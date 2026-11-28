@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMF - Geometric Langlands & Moduli Stack of Bundles Bun_G</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #030712;
+            color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            border-radius: 8px;
+            padding: 16px 20px;
+            max-width: 440px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+        h1 {
+            font-size: 1.15rem;
+            margin: 0 0 8px 0;
+            color: #10b981;
+            letter-spacing: -0.01em;
+        }
+        p {
+            font-size: 0.82rem;
+            margin: 4px 0;
+            line-height: 1.4;
+            color: #9ca3af;
+        }
+        .metric-badge {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.15);
+            color: #a7f3d0;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: monospace;
+            font-size: 0.78rem;
+            margin-right: 4px;
+            margin-top: 4px;
+        }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+    </style>
+    <!-- Three.js from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <div id="hud">
+        <h1>Geometric Langlands Duality & Moduli Stack Bun_G</h1>
+        <p>Categorical equivalence \(\mathcal{D}(\mathrm{Bun}_G) \simeq \mathrm{IndCoh}_{\mathrm{Nilp}}(\mathrm{LocSys}_{\widehat{G}})\).</p>
+        <p><strong>Hecke Eigensheaf Action:</strong> Convolution along affine Grassmannian fibers matching spectral local systems on \(X\).</p>
+        <div>
+            <span class="metric-badge">Rank Symmetry: rank(G) = rank(^G)</span>
+            <span class="metric-badge">dim(Bun_G) = (g-1)dim(G)</span>
+            <span class="metric-badge">NTT: 8.053B pts</span>
+        </div>
+    </div>
+    <div id="controls">
+        Rotate: Left Click + Drag | Pan: Right Click + Drag | Zoom: Scroll
+    </div>
+
+    <script>
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x030712, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 16, 30);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+
+        const emeraldLight = new THREE.PointLight(0x10b981, 3.0, 70);
+        emeraldLight.position.set(0, 15, 12);
+        scene.add(emeraldLight);
+
+        const tealLight = new THREE.PointLight(0x14b8a6, 2.0, 70);
+        tealLight.position.set(0, -15, -12);
+        scene.add(tealLight);
+
+        // Moduli stack Bun_G sheet representation (Riemann surface fiber bundle)
+        const sheetGeo = new THREE.ParametricBufferGeometry((u, v, target) => {
+            const x = (u - 0.5) * 22;
+            const z = (v - 0.5) * 22;
+            const r = Math.sqrt(x * x + z * z);
+            const y = Math.sin(x * 0.4) * Math.cos(z * 0.4) * 3.5 + Math.exp(-r * 0.15) * 2.0;
+            target.set(x, y, z);
+        }, 48, 48);
+
+        const sheetMat = new THREE.MeshStandardMaterial({
+            color: 0x10b981,
+            roughness: 0.3,
+            metalness: 0.6,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.55
+        });
+        const sheet = new THREE.Mesh(sheetGeo, sheetMat);
+        scene.add(sheet);
+
+        // Hecke correspondence modifications along Grassmannian stalks
+        const stalkGroup = new THREE.Group();
+        const numStalks = 32;
+        for (let i = 0; i < numStalks; i++) {
+            const angle = (i / numStalks) * Math.PI * 2;
+            const rad = 5 + (i % 3) * 2.5;
+            const x = Math.cos(angle) * rad;
+            const z = Math.sin(angle) * rad;
+            const y = Math.sin(x * 0.4) * Math.cos(z * 0.4) * 3.5;
+
+            const cylinderGeo = new THREE.CylinderGeometry(0.12, 0.12, 5, 16);
+            const cylinderMat = new THREE.MeshStandardMaterial({
+                color: 0x34d399,
+                emissive: 0x065f46,
+                roughness: 0.2
+            });
+            const stalk = new THREE.Mesh(cylinderGeo, cylinderMat);
+            stalk.position.set(x, y + 2.5, z);
+            stalkGroup.add(stalk);
+        }
+        scene.add(stalkGroup);
+
+        // Particle stream representing eigensheaves Aut_σ
+        const particleCount = 2000;
+        const particleGeo = new THREE.BufferGeometry();
+        const pos = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        for (let i = 0; i < particleCount; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const r = Math.random() * 11;
+            const x = Math.cos(angle) * r;
+            const z = Math.sin(angle) * r;
+            const y = Math.sin(x * 0.4) * Math.cos(z * 0.4) * 3.5 + (Math.random() - 0.5) * 4.0;
+
+            pos[i * 3] = x;
+            pos[i * 3 + 1] = y;
+            pos[i * 3 + 2] = z;
+
+            colors[i * 3] = 0.2 + Math.random() * 0.2;
+            colors[i * 3 + 1] = 0.8 + Math.random() * 0.2;
+            colors[i * 3 + 2] = 0.5 + Math.random() * 0.3;
+        }
+
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const particleMat = new THREE.PointsMaterial({
+            size: 0.15,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.85
+        });
+        const particles = new THREE.Points(particleGeo, particleMat);
+        scene.add(particles);
+
+        // Animation Loop
+        let clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            sheet.rotation.y = time * 0.04;
+            stalkGroup.rotation.y = time * 0.04;
+            particles.rotation.y = time * 0.04;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
