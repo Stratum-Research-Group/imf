@@ -2426,7 +2426,7 @@ We execute empirical benchmarks on an NVIDIA GeForce RTX 5060 Ti (Blackwell micr
 
 \section{7. Conclusion}
 
-Sub-Bit Polytope Lattice Quantization (PLQ) resolves the geometric inefficiency of scalar quantization by replacing hypercubic cells with the optimal Voronoi packing of the exceptional $E_8$ lattice. By eliminating the $98.4\%$ empty corner volume of 8-dimensional cubes, PLQ yields a $14.0\%$ reduction in quantization noise power and unlocks compression down to $0.58\text{--}1.58$ bits per parameter while maintaining $>98.5\%$ cosine fidelity. Fused within GPU register files, PLQ executes at $50.72\text{ Billion weights/sec}$, demonstrating that discrete exceptional geometry provides the definitive path to sub-bit neural compression.
+Sub-Bit Polytope Lattice Quantization (PLQ) resolves the geometric inefficiency of scalar quantization by replacing hypercubic cells with the optimal Voronoi packing of the exceptional $E_8$ lattice. By eliminating the $98.4\%$ empty corner volume of 8-dimensional cubes, PLQ yields a $14.0\%$ reduction in quantization noise power and unlocks compression down to $0.58\text{--}1.58$ bits per parameter, exhibiting measured cosine fidelity across compression regimes ranging from $61.36\%$ (in aggressive PLQ-0.58) up to $98.46\%$ (mean $0.98452$ in the high-fidelity PLQ-1.58 Matryoshka regime). Fused within GPU register files, PLQ executes at $50.72\text{ Billion weights/sec}$, demonstrating that discrete exceptional geometry provides the definitive path to sub-bit neural compression.
 
 In Chapter 6, we examine how these high-dimensional polytope frames are integrated into dynamic inference engines: \textbf{Fine-Grained Polytope MoPE and the 98.4375% Activation Sparsity Horizon}.
 
