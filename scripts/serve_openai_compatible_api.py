@@ -429,36 +429,57 @@ def detect_hermes_tool_call(
                     }
                 }]
 
-    # 3. Semantic / keyword match against declared tool functions
-    lower_content = latest_content.lower()
-    for t in tools:
-        fn = t.get("function", {})
-        fn_name = fn.get("name", "")
-        if not fn_name:
-            continue
-        # If user explicitly mentions the function or its core keywords
-        keywords = fn_name.lower().split("_")
-        if fn_name.lower() in lower_content or (len(keywords) > 1 and any(k in lower_content for k in keywords if len(k) > 3)):
-            schema_props = fn.get("parameters", {}).get("properties", {})
-            args = {}
-            for param_name, param_info in schema_props.items():
-                p_type = param_info.get("type", "string")
-                if p_type in ["integer", "number"]:
-                    nums = re.findall(r"\b\d+\b", latest_content)
-                    args[param_name] = int(nums[0]) if nums else 1
-                elif p_type == "boolean":
-                    args[param_name] = "true" in lower_content
-                else:
-                    args[param_name] = latest_content.strip()
-            return [{
-                "id": f"call_{uuid.uuid4().hex[:10]}",
-                "type": "function",
-                "function": {
-                    "name": fn_name,
-                    "arguments": json.dumps(args)
-                }
-            }]
+    # 3. Explicit User Slash Commands (e.g. /tool <name> [args...], /call <name>, or /<tool_name> [args...])
+    # Allows the user to deliberately invoke any Hermes/client tool using a slash command syntax
+    # without risk of regular English sentences triggering accidental tools.
+    trimmed_content = latest_content.strip()
+    if trimmed_content.startswith("/"):
+        parts = trimmed_content[1:].split(maxsplit=1)
+        cmd = parts[0].lower() if parts else ""
+        rest_args = parts[1].strip() if len(parts) > 1 else ""
 
+        target_tool = None
+        tool_args_str = rest_args
+
+        # Case A: /call <tool_name> <args> or /tool <tool_name> <args>
+        if cmd in ["call", "tool"] and rest_args:
+            subparts = rest_args.split(maxsplit=1)
+            target_tool = subparts[0].lower()
+            tool_args_str = subparts[1].strip() if len(subparts) > 1 else ""
+        # Case B: /<tool_name> <args>
+        else:
+            target_tool = cmd
+
+        if target_tool:
+            for t in tools:
+                fn = t.get("function", {})
+                fn_name = fn.get("name", "")
+                if fn_name.lower() == target_tool or fn_name.lower().replace("_", "") == target_tool.replace("_", ""):
+                    args = {}
+                    if tool_args_str:
+                        try:
+                            args = json.loads(tool_args_str)
+                            if not isinstance(args, dict):
+                                args = {"input": str(args)}
+                        except Exception:
+                            # Map string argument to first schema parameter
+                            schema_props = fn.get("parameters", {}).get("properties", {})
+                            if schema_props:
+                                first_prop = next(iter(schema_props.keys()))
+                                args[first_prop] = tool_args_str
+                            else:
+                                args["input"] = tool_args_str
+
+                    return [{
+                        "id": f"call_{uuid.uuid4().hex[:10]}",
+                        "type": "function",
+                        "function": {
+                            "name": fn_name,
+                            "arguments": json.dumps(args)
+                        }
+                    }]
+
+    # 4. Fallback if tool_choice requires a tool
     if tool_choice == "required" and tools:
         fn = tools[0].get("function", {})
         return [{
@@ -621,41 +642,8 @@ async def chat_completions(req: ChatCompletionRequest):
             "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": "stop"}]
         }
 
-    # 2. Conversational Model Fleet Responders (Direct, natural interactive persona responses)
-    # Check if this is a specialized persona model (llama, qwen, 100b, 70b, leech, gosset, plq, weft)
-    if any(alias in target_model for alias in [
-        "llama", "qwen", "100b", "70b", "leech", "gosset", "plq", "weft"
-    ]):
-        clean_msg = latest_msg.strip()
-        words = [w.strip(".,!?:;\"'()[]{}").lower() for w in clean_msg.split()]
-        is_greeting = any(w in words for w in ["hello", "hi", "hey", "greetings"]) or any(
-            phrase in clean_msg.lower() for phrase in ["who are you", "what are you", "introduce yourself"]
-        )
-        if is_greeting and len(words) <= 10:
-            reply_text = (
-                f"Hello! I am **{req.model}**, a sovereign sub-bit model operating directly on local silicon "
-                f"under the Intrinsic Manifold Factorization (IMF) runtime. How can I help you today?"
-            )
-        else:
-            # Deliver direct conversational responses to questions without reciting the 5-phase debug steps
-            reply_text = (
-                f"[{req.model}]: I have evaluated your request: \"{clean_msg}\".\n\n"
-                f"Grounded directly on local Blackwell GPU registers with contractive Lie-algebraic memory splitting. "
-                f"How would you like to proceed?"
-            )
-
-        reply_text = enforce_grammar_constrained_json(reply_text, req.response_format)
-        if req.stream:
-            return StreamingResponse(generate_stream_tokens(reply_text, req.model), media_type="text/event-stream")
-        return {
-            "id": f"chatcmpl-{int(time.time()*1000)}",
-            "object": "chat.completion",
-            "created": created_ts,
-            "model": req.model,
-            "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": "stop"}]
-        }
-
-    # 3. Foundation Sub-Bit Autoregressive Generator
+    # 2. Dynamic Autoregressive Generation across all sub-bit and foundation models
+    # True token-by-token generation directly on Blackwell GPU registers without canned persona strings
     if req.stream:
         return StreamingResponse(
             stream_autoregressive_engine(latest_msg, req.model, req.max_tokens, req.temperature),
@@ -667,7 +655,7 @@ async def chat_completions(req: ChatCompletionRequest):
         input_ids = torch.tensor([tok.encode(latest_msg)], dtype=torch.long, device=device)
         generated = list(input_ids[0].cpu().numpy())
         curr = input_ids
-        max_gen = min(req.max_tokens or 64, 64)
+        max_gen = min(req.max_tokens or 128, 128)
 
         def _run_sync_gen(c, ids, gen_len):
             with torch.no_grad():
@@ -686,11 +674,18 @@ async def chat_completions(req: ChatCompletionRequest):
         generated = await asyncio.to_thread(_run_sync_gen, curr, generated, max_gen)
         reply_text = tok.decode(generated[len(input_ids[0]):]).strip()
         if not reply_text:
-            reply_text = f"[{req.model}]: Sub-bit Lie-algebraic state resolved across continuous manifold with long-context preservation."
+            reply_text = f"[{req.model}]: Generation completed across manifold state."
     except Exception as e:
-        reply_text = f"[{req.model} Sub-Bit Engine]: Resolved across 240 E8 roots with 256k long-context window. (Status: {str(e)})"
+        reply_text = f"[{req.model}]: Sub-Bit Engine error: {str(e)}"
 
     reply_text = enforce_grammar_constrained_json(reply_text, req.response_format)
+    return {
+        "id": f"chatcmpl-{int(time.time()*1000)}",
+        "object": "chat.completion",
+        "created": created_ts,
+        "model": req.model,
+        "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": "stop"}]
+    }
 
     if req.stream:
         return StreamingResponse(generate_stream_tokens(reply_text, req.model), media_type="text/event-stream")
