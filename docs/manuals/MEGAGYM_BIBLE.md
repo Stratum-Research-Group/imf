@@ -514,6 +514,37 @@ for p in sorted(glob.glob("dist/parquet_lake/*.parquet")):
 
 ---
 
+### 8.7 Interactive Hermes Agent & Sovereign Fleet Integration
+
+The local IMF inference fleet serves an OpenAI-compatible HTTP endpoint (`http://127.0.0.1:8092/v1`) designed for zero-latency, streaming multi-turn conversations and agentic workflows via tools like Nous Hermes Agent (`hermes`).
+
+#### 1. Zero-Latency Streaming Architecture
+- **Instant Response Kickoff**: The `/v1/chat/completions` endpoint yields an initial assistant role Server-Sent Event (`{"role": "assistant", "content": ""}`) on the first millisecond ($< 5\text{ ms}$). This immediately transitions client interfaces away from waiting/pondering spinners (`(°ロ°) reflecting...` / `(◔_◔) pondering...`) into active text streaming.
+- **Async Event Loop Isolation**: Autoregressive decoding passes on local Blackwell GPU registers run asynchronously within worker threads (`asyncio.to_thread`), preventing CPU/GPU token generation from blocking FastAPI's async event loop.
+- **Dynamic Generation vs. Placeholders**: All persona models (`imf-70b-plq`, `weft2-extended-rlvr`, `imf-foundation-1.14b`, etc.) invoke real autoregressive token generation directly on local silicon without canned persona templates or repetitive placeholder text.
+
+#### 2. Explicit Slash Commands for Tool Invocation
+To prevent normal English conversational inquiries (such as *"how do we code a webpage"* or *"how does one chemical create peppermint emulsion"*) from triggering false-positive client tools matching words like `code`, `file`, or `read`, tool calling is routed through explicit slash commands:
+- **Direct Tool Slash Command**:
+  ```text
+  /<tool_name> <arguments>
+  ```
+  *Example*: `/browser_vault_enter_code 123456`
+- **Formal Call Prefix**:
+  ```text
+  /call <tool_name> <arguments>
+  /tool <tool_name> <arguments>
+  ```
+  *Example*: `/call exec_command ls -la`
+- **Structured JSON Call**:
+  ```text
+  /<tool_name> {"key": "value"}
+  ```
+
+Any message without an explicit slash command or native `<tool_call>` tag passes directly through to dynamic token generation.
+
+---
+
 ```
 ====================================================================================================
                         END OF THE MEGAGYM BIBLE - STRATUM RESEARCH GROUP

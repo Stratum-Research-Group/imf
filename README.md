@@ -603,7 +603,21 @@ python3 scripts/run_megagym_pipeline.py
 python3 scripts/run_megagym_pipeline.py --fast
 ```
 
-### 5. Run the Paged VRAM Swapper Silicon Benchmark
+### 5. Run with Hermes Agent & Interactive Client
+Connect your interactive Hermes Agent CLI or any OpenAI-compatible client to the sovereign local fleet:
+
+```bash
+# Chat with any sovereign sub-bit model interactively
+hermes chat -m imf-70b-plq --provider imf
+```
+
+- **Zero-Latency Streaming**: Initial SSE tokens stream in $< 5\text{ ms}$, eliminating client spinner stalls (`reflecting...`).
+- **Dynamic Token Generation**: All canned persona templates are disabled; queries execute real autoregressive generation directly on local Blackwell GPU registers.
+- **Explicit Slash Commands**: Plain conversational questions containing words like *code*, *read*, or *file* generate natural responses. To trigger client tools intentionally, use clean slash commands:
+  - `/<tool_name> <arguments>` (e.g. `/browser_vault_enter_code 123456`)
+  - `/call <tool_name> <arguments>` or `/tool <tool_name> <arguments>`
+
+### 6. Run the Paged VRAM Swapper Silicon Benchmark
 ```bash
 # Verifies zero-copy Direct-DMA swap latencies and strict <= 8GB ceiling on RTX 5060 Ti
 uv run python scripts/benchmark_vram_swapper_latency.py
