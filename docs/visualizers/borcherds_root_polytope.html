@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMF - Borcherds Root Polytope & Automorphic Products</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #030712;
+            color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            border-radius: 8px;
+            padding: 16px 20px;
+            max-width: 440px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+        h1 {
+            font-size: 1.15rem;
+            margin: 0 0 8px 0;
+            color: #06b6d4;
+            letter-spacing: -0.01em;
+        }
+        p {
+            font-size: 0.82rem;
+            margin: 4px 0;
+            line-height: 1.4;
+            color: #9ca3af;
+        }
+        .metric-badge {
+            display: inline-block;
+            background: rgba(6, 182, 212, 0.15);
+            color: #a5f3fc;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: monospace;
+            font-size: 0.78rem;
+            margin-right: 4px;
+            margin-top: 4px;
+        }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+    </style>
+    <!-- Three.js from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <div id="hud">
+        <h1>Borcherds Root Polytope & Lorentzian Lattice II_{1,25}</h1>
+        <p>Geometry of the 26-dimensional unimodular Lorentzian lattice \(II_{1,25}\) and the Weyl-Kac-Borcherds denominator formula.</p>
+        <p><strong>Automorphic Product:</strong> \(p^{-1} \prod (1 - p^m q^n)^{c(mn)} = j(\sigma) - j(\tau)\), vanishing along reflection hyperplanes.</p>
+        <div>
+            <span class="metric-badge">Lattice: II_{1,25} (Dim 26)</span>
+            <span class="metric-badge">Lightlike Weyl: (ρ, ρ) = 0</span>
+            <span class="metric-badge">NTT: 4.026B pts</span>
+        </div>
+    </div>
+    <div id="controls">
+        Rotate: Left Click + Drag | Pan: Right Click + Drag | Zoom: Scroll
+    </div>
+
+    <script>
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x030712, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 18, 30);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+
+        const cyanLight = new THREE.PointLight(0x06b6d4, 3.0, 70);
+        cyanLight.position.set(0, 15, 12);
+        scene.add(cyanLight);
+
+        const violetLight = new THREE.PointLight(0x8b5cf6, 2.0, 70);
+        violetLight.position.set(0, -15, -12);
+        scene.add(violetLight);
+
+        // Hyperbolic light cone representing the Lorentzian metric (v, v) = 0
+        const coneGroup = new THREE.Group();
+        const coneGeo = new THREE.ConeGeometry(12, 20, 64, 16, true);
+        const coneMat = new THREE.MeshStandardMaterial({
+            color: 0x06b6d4,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.35,
+            roughness: 0.2
+        });
+        const upperCone = new THREE.Mesh(coneGeo, coneMat);
+        upperCone.position.y = 10;
+        coneGroup.add(upperCone);
+
+        const lowerCone = new THREE.Mesh(coneGeo, coneMat);
+        lowerCone.position.y = -10;
+        lowerCone.rotation.x = Math.PI;
+        coneGroup.add(lowerCone);
+        scene.add(coneGroup);
+
+        // Lightlike Weyl vector ray ρ with (ρ, ρ) = 0
+        const rayCurve = new THREE.LineCurve3(new THREE.Vector3(0, -10, 0), new THREE.Vector3(0, 10, 0));
+        const rayGeo = new THREE.TubeGeometry(rayCurve, 32, 0.2, 12, false);
+        const rayMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            emissive: 0x38bdf8,
+            emissiveIntensity: 0.9,
+            roughness: 0.1
+        });
+        const rayMesh = new THREE.Mesh(rayGeo, rayMat);
+        scene.add(rayMesh);
+
+        // Real root reflection hyperplanes arranged in Coxeter arrangement
+        const planesGroup = new THREE.Group();
+        const numPlanes = 12;
+        for (let i = 0; i < numPlanes; i++) {
+            const planeGeo = new THREE.PlaneGeometry(16, 16);
+            const planeMat = new THREE.MeshStandardMaterial({
+                color: i % 2 === 0 ? 0x06b6d4 : 0x8b5cf6,
+                transparent: true,
+                opacity: 0.12,
+                side: THREE.DoubleSide
+            });
+            const plane = new THREE.Mesh(planeGeo, planeMat);
+            plane.rotation.y = (i * Math.PI) / numPlanes;
+            plane.rotation.x = Math.PI / 6;
+            planesGroup.add(plane);
+        }
+        scene.add(planesGroup);
+
+        // Particle roots in the Lorentzian interior
+        const rootCount = 1800;
+        const rootGeo = new THREE.BufferGeometry();
+        const rootPos = new Float32Array(rootCount * 3);
+        const rootColors = new Float32Array(rootCount * 3);
+
+        for (let i = 0; i < rootCount; i++) {
+            const h = (Math.random() - 0.5) * 18;
+            const maxR = (Math.abs(h) / 10) * 5.5;
+            const r = Math.random() * maxR;
+            const angle = Math.random() * Math.PI * 2;
+
+            rootPos[i * 3] = r * Math.cos(angle);
+            rootPos[i * 3 + 1] = h;
+            rootPos[i * 3 + 2] = r * Math.sin(angle);
+
+            rootColors[i * 3] = 0.2 + Math.random() * 0.3;
+            rootColors[i * 3 + 1] = 0.7 + Math.random() * 0.3;
+            rootColors[i * 3 + 2] = 0.9 + Math.random() * 0.1;
+        }
+
+        rootGeo.setAttribute('position', new THREE.BufferAttribute(rootPos, 3));
+        rootGeo.setAttribute('color', new THREE.BufferAttribute(rootColors, 3));
+
+        const rootMat = new THREE.PointsMaterial({
+            size: 0.14,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.85
+        });
+        const roots = new THREE.Points(rootGeo, rootMat);
+        scene.add(roots);
+
+        // Animation Loop
+        let clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            coneGroup.rotation.y = time * 0.05;
+            planesGroup.rotation.y = -time * 0.03;
+            roots.rotation.y = time * 0.06;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
