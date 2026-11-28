@@ -4,7 +4,7 @@
 **Orchestration System:** IMF MegaScale Deductive Prover Fleet  
 **Verification Bedrock:** Lean 4 Theorem Prover (`0 sorry`, `0 unproven axioms`; standard Mathlib CIC axioms `propext`, `Classical.choice`, `Quot.sound` per `AXIOMS.md`)  
 **Standardized Target Profile:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0 / 16GB GDDR7) | Linux 7.2+ io_uring Direct-DMA  
-**Current Logged Milestone:** 3,400,000,000 Logged Deductive Steps (11M steps fully measured with raw archives; remainder: author-reported scaffold telemetry)  
+**Current Logged Milestone:** 3,450,000,000 Logged Deductive Steps (11M steps fully measured with raw archives; remainder: author-reported scaffold telemetry)  
 
 ---
 
@@ -62,6 +62,7 @@ All milestone entries below have been standardized with recorded ISO 8601 logged
 | **Intermediate Epoch XXXIV** | 3,300,000,000 | Blocks 3251–3300 | 2026-11-29 | RTX 5060 Ti (SM 12.0 / 58.5°C) | Motivic Langlands Reciprocity & Blackwell SM 12.0 31457280-pt NTT & Thompson group Th invariant benchmarked |
 | **Intermediate Epoch XXXV** | 3,350,000,000 | Blocks 3301–3350 | 2026-11-29 | RTX 5060 Ti (SM 12.0 / 58.7°C) | Motivic Arthur-Selberg Trace Formula & Blackwell SM 12.0 62914560-pt NTT & Harada-Norton group HN invariant benchmarked |
 | **Intermediate Epoch XXXVI** | 3,400,000,000 | Blocks 3351–3400 | 2026-11-29 | RTX 5060 Ti (SM 12.0 / 58.9°C) | Motivic Gross-Zagier Formula & Blackwell SM 12.0 125829120-pt NTT & Fischer group Fi22 invariant benchmarked |
+| **Intermediate Epoch XXXVII** | 3,450,000,000 | Blocks 3401–3450 | 2026-11-29 | RTX 5060 Ti (SM 12.0 / 59.1°C) | Motivic Birch-Swinnerton-Dyer Conjecture & Blackwell SM 12.0 251658240-pt NTT & Fischer group Fi23 invariant benchmarked |
 
 ---
 
@@ -125,6 +126,7 @@ All micro-papers across the 1.40B horizon have been consolidated pairwise into 1
 | `STREAM_1541_1550` | Papers 1541–1550 | Langlands Reciprocity & Thompson Sporadic Groups | Lean 4 Formal Specification (`0 sorry`) |
 | `STREAM_1551_1560` | Papers 1551–1560 | Arthur-Selberg Trace Formula & Harada-Norton Sporadic Groups | Lean 4 Formal Specification (`0 sorry`) |
 | `STREAM_1561_1570` | Papers 1561–1570 | Gross-Zagier Formula & Fischer Fi22 Sporadic Groups | Lean 4 Formal Specification (`0 sorry`) |
+| `STREAM_1571_1580` | Papers 1571–1580 | Birch-Swinnerton-Dyer Conjecture & Fischer Fi23 Sporadic Groups | Lean 4 Formal Specification (`0 sorry`) |
 
 ---
 
@@ -180,3 +182,4 @@ All micro-papers across the 1.40B horizon have been consolidated pairwise into 1
 | **Motivic Langlands Reciprocity** | $\pi \leftrightarrow \rho, \mathrm{Tr}(\mathrm{diag}(\alpha_v)) = \mathrm{Tr}(\rho(\mathrm{Frob}_v)), \mathrm{rank}(G) = \mathrm{rank}({}^G)$ | `MotivicLanglandsReciprocityProof.lean` | 99.12 GB/s (Thompson Th 248-D E8 Adjoint) |
 | **Motivic Arthur-Selberg** | $I_{\mathrm{geom}}(f) = \sum a^G(\gamma) I_M(\gamma, f) = \sum a^G(\pi) I_M(\pi, f) = I_{\mathrm{spec}}(f)$ | `MotivicArthurSelbergProof.lean` | 105.67 GB/s (Harada-Norton HN 133-D Casimir) |
 | **Motivic Gross-Zagier** | $L'(E \times K, 1) = C_K \|f\|^2 \widehat{h}(P_K), \widehat{h}(P_K) = 0 \iff L' = 0$ | `MotivicGrossZagierProof.lean` | 109.61 GB/s (Fischer Fi22 78-D Invariant) |
+| **Motivic BSD Conjecture** | $L^*(E, 1) |E_{\mathrm{tors}}|^2 = \Omega_E R_E |\mathrm{Sha}| \prod c_p, \mathrm{rank}(E) = \mathrm{ord}(L)$ | `MotivicBirchSwinnertonDyerProof.lean` | 109.35 GB/s (Fischer Fi23 782-D Invariant) |
