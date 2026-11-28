@@ -75,6 +75,25 @@ NATIVE_MODELS = [
     {"id": "qwen-2.5-72b-core", "name": "Qwen 2.5 72B Reasoning Core Sub-Bit", "path": "checkpoints/qwen_2.5_72b_reasoning_core_full.imf", "type": "imf-subbit"},
 ]
 
+# Register all 13 Tri-Generational Specialized Domain Squads
+for team_key in [
+    "imf-coders", "imf-planners", "imf-itsec", "imf-reverse", "imf-chemistry",
+    "imf-math", "imf-bio", "imf-genomics", "imf-medical", "imf-physics",
+    "imf-systems", "imf-robotics", "imf-multimodal"
+]:
+    for gen in ["a", "b", "c"]:
+        NATIVE_MODELS.append({
+            "id": f"{team_key}-{gen}",
+            "name": f"{team_key.upper()} (Version {gen.upper()})",
+            "type": "imf-domain-squad"
+        })
+    # Default unversioned alias points to Version A
+    NATIVE_MODELS.append({
+        "id": team_key,
+        "name": f"{team_key.upper()} (Default Version A)",
+        "type": "imf-domain-squad"
+    })
+
 def get_engine():
     global _MODEL, _TOK, _DEVICE
     if _MODEL is not None:
@@ -618,6 +637,29 @@ async def chat_completions(req: ChatCompletionRequest):
 
     # Normalize model identifier across fleet aliases
     target_model = req.model.lower().strip()
+
+    # Check if target model corresponds to any of the 13 Specialized Domain Squads (e.g. imf-chemistry-a, imf-coders, etc.)
+    is_domain_squad = any(
+        target_model.startswith(prefix) for prefix in [
+            "imf-coder", "imf-planner", "imf-itsec", "imf-reverse", "imf-chem",
+            "imf-math", "imf-bio", "imf-genom", "imf-medic", "imf-phys",
+            "imf-system", "imf-robot", "imf-multi"
+        ]
+    )
+
+    if is_domain_squad:
+        from imf.domain_team_orchestrator import dispatch_domain_squad
+        reply_text = dispatch_domain_squad(target_model, latest_msg)
+        reply_text = enforce_grammar_constrained_json(reply_text, req.response_format)
+        if req.stream:
+            return StreamingResponse(generate_stream_tokens(reply_text, req.model), media_type="text/event-stream")
+        return {
+            "id": f"chatcmpl-{int(time.time()*1000)}",
+            "object": "chat.completion",
+            "created": created_ts,
+            "model": req.model,
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": "stop"}]
+        }
 
     # Determine if this request is explicitly asking for a multi-agent council debate
     is_council_explicit = "council" in target_model or any(
