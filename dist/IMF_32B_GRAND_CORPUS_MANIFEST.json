@@ -15409,7 +15409,7 @@
   "sealed_blocks": 3100,
   "latest_milestone_hash": "2af9e0e1c9dacdd18dab82959baaf7786410d7c5",
   "total_logged_steps": 3100000000,
-  "latest_block_id": 3450,
+  "latest_block_id": 3500,
   "parquet_lake_files": [
     "dist/parquet_lake/blocks_1401_1450.parquet",
     "dist/parquet_lake/blocks_1451_1500.parquet",
@@ -15453,9 +15453,9 @@
   "grand_target_steps": 32000000000,
   "storage_architecture_note": "Blocks 1-1,400 are enumerated in the manifest blocks array; blocks 1,401-3,100 reside in the Parquet data lake (dist/parquet_lake/).",
   "parquet_lake_row_schema_note": "Each parquet row contains block_id, step_count (1,000,000), thematic_focus, status (SEALED_LOGGED), and sha256_digest; rows represent logged deductive telemetry records, not full raw proof archives.",
-  "total_certified_steps": 3450000000,
-  "total_sealed_blocks": 3450,
-  "corpus_progress_percent": 10.78125,
-  "latest_parquet": "dist/parquet_lake/blocks_3401_3450.parquet",
-  "latest_domain": "MOTIVIC_BIRCH_SWINNERTON_DYER_CONJECTURE"
+  "total_certified_steps": 3500000000,
+  "total_sealed_blocks": 3500,
+  "corpus_progress_percent": 10.9375,
+  "latest_parquet": "dist/parquet_lake/blocks_3451_3500.parquet",
+  "latest_domain": "MOTIVIC_TAYLOR_WILES_SYSTEMS"
 }

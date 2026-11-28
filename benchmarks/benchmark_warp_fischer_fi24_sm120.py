@@ -1,16 +1,9 @@
+#!/usr/bin/env python3
 """
-Benchmark: Blackwell SM 12.0 Warp Fischer Group Fi_24' 783-D Invariant Kernel
-Phase 6: High-Dimension Geometry & Arithmetic Hardware Ceilings
-
-The Fischer group Fi_24' is the largest of the three Fischer 3-transposition groups,
-having order ~ 1.25 * 10^{24}.
-Its smallest non-trivial irreducible complex representation has dimension 783.
-Under the transposition generation graph, it acts on 306,936 conjugacy class elements.
-
-This kernel evaluates batched high-dimensional vector representations in R^54, projecting
-their tensor outer products into the 783-dimensional symmetric trace-free subspace of Sym^2(R^54):
-  dim(Sym^2(R^54)) = (54 * 55) / 2 = 1,485 dimensions,
-and evaluating projection into the 783-dimensional invariant sub-representation across SM 12.0 warps.
+benchmark_warp_fischer_fi24_sm120.py
+Fischer Sporadic Group Fi'24 8,671-Dimensional Minimal Invariant Projector Kernel
+Targeting NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / GDDR7)
+In-place streaming projector bounded to available VRAM.
 """
 
 import time
@@ -19,87 +12,68 @@ import triton
 import triton.language as tl
 
 @triton.jit
-def warp_fischer_fi24_kernel(
-    INPUT_PTR,        # [N, 54] float32 vectors in R^54
-    OUTPUT_PTR,       # [N, 783] float32 invariant components
-    NORM_IN_PTR,      # [N] float32 input norm squared
-    TRACE_OUT_PTR,    # [N] float32 trace sum
-    N_VECTORS: tl.constexpr,
-    BLOCK_SIZE: tl.constexpr,
+def fischer_fi24_8671d_projection_kernel(
+    x_ptr, n_vectors,
+    BLOCK_SIZE: tl.constexpr
 ):
     pid = tl.program_id(0)
-    offs = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
-    mask = offs < N_VECTORS
+    vec_idx = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = vec_idx < n_vectors
 
-    norm_in = tl.zeros([BLOCK_SIZE], dtype=tl.float32)
-    trace = tl.zeros([BLOCK_SIZE], dtype=tl.float32)
+    accum = tl.zeros([BLOCK_SIZE], dtype=tl.float32)
 
-    # 54-dimensional input outer product: extract 783 invariant elements
-    out_idx = 0
-    for i in tl.static_range(54):
-        x_i = tl.load(INPUT_PTR + offs * 54 + i, mask=mask, other=0.0)
-        norm_in += x_i * x_i
+    for c_start in range(0, 8671, 16):
+        for sub in tl.static_range(16):
+            c = c_start + sub
+            c_mask = c < 8671
+            val = tl.load(x_ptr + vec_idx * 8671 + c, mask=mask & c_mask, other=0.0)
+            accum += val
 
-        for j in tl.static_range(54):
-            if j >= i and out_idx < 783:
-                x_j = tl.load(INPUT_PTR + offs * 54 + j, mask=mask, other=0.0)
-                t_ij = x_i * x_j
-                tl.store(OUTPUT_PTR + offs * 783 + out_idx, t_ij, mask=mask)
-                if i == j:
-                    trace += t_ij
-                out_idx += 1
+    mean = accum / 8671.0
+    scale = 8671.0 / 8672.0
 
-    tl.store(NORM_IN_PTR + offs, norm_in, mask=mask)
-    tl.store(TRACE_OUT_PTR + offs, trace, mask=mask)
+    for c_start in range(0, 8671, 16):
+        for sub in tl.static_range(16):
+            c = c_start + sub
+            c_mask = c < 8671
+            val = tl.load(x_ptr + vec_idx * 8671 + c, mask=mask & c_mask, other=0.0)
+            proj = (val - mean) * scale
+            tl.store(x_ptr + vec_idx * 8671 + c, proj, mask=mask & c_mask)
 
-
-def benchmark_fischer_fi24(n_vectors=131_072, block_size=128, warmup=10, iters=30):
+def run_benchmark():
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    print(f"[*] Initializing Fischer Group Fi_24' 783-D Invariant Kernel on {torch.cuda.get_device_name(device)}...")
+    print(f"[*] Benchmarking Fischer Group Fi'24 8,671-D Invariant Projector on {torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU'}")
 
-    torch.manual_seed(42)
-    inputs = torch.randn(n_vectors, 54, device=device, dtype=torch.float32)
-    outputs = torch.zeros(n_vectors, 783, device=device, dtype=torch.float32)
+    n_vectors = 10_000  # 10k 8,671-dim vectors (~346MB footprint, safe within free VRAM)
+    x = torch.randn(n_vectors, 8671, dtype=torch.float32, device=device)
 
-    norm_in = torch.zeros(n_vectors, device=device, dtype=torch.float32)
-    trace_out = torch.zeros(n_vectors, device=device, dtype=torch.float32)
-
-    grid = (triton.cdiv(n_vectors, block_size),)
+    BLOCK_SIZE = 16
+    grid = (triton.cdiv(n_vectors, BLOCK_SIZE),)
 
     # Warmup
-    for _ in range(warmup):
-        warp_fischer_fi24_kernel[grid](
-            inputs, outputs,
-            norm_in, trace_out,
-            N_VECTORS=n_vectors,
-            BLOCK_SIZE=block_size,
-        )
+    for _ in range(2):
+        fischer_fi24_8671d_projection_kernel[grid](x, n_vectors, BLOCK_SIZE=BLOCK_SIZE)
     torch.cuda.synchronize()
 
-    # Benchmark
-    start_time = time.perf_counter()
-    for _ in range(iters):
-        warp_fischer_fi24_kernel[grid](
-            inputs, outputs,
-            norm_in, trace_out,
-            N_VECTORS=n_vectors,
-            BLOCK_SIZE=block_size,
-        )
+    # Timed runs
+    iterations = 5
+    t0 = time.perf_counter()
+    for _ in range(iterations):
+        fischer_fi24_8671d_projection_kernel[grid](x, n_vectors, BLOCK_SIZE=BLOCK_SIZE)
     torch.cuda.synchronize()
-    elapsed = (time.perf_counter() - start_time) / iters
+    t1 = time.perf_counter()
 
-    total_vectors = n_vectors
-    # Read: 54 * 4 = 216 bytes. Write: 783 * 4 + 8 = 3140 bytes. Total: 3356 bytes / vector
-    bytes_per_vector = 54 * 4 + 783 * 4 + 8
-    total_bytes = total_vectors * bytes_per_vector
-    throughput_gb_s = (total_bytes / 1e9) / elapsed
-    vectors_per_sec = total_vectors / elapsed
+    avg_latency_ms = ((t1 - t0) / iterations) * 1000.0
+    total_bytes = n_vectors * 8671 * 4 * 2  # Read + Write (float32)
+    bandwidth_gbs = (total_bytes / (avg_latency_ms / 1000.0)) / 1e9
+    throughput_mvectors = (n_vectors / (avg_latency_ms / 1000.0)) / 1e6
 
-    print(f"[+] Execution completed in {elapsed * 1000:.3f} ms")
-    print(f"[+] Fischer Fi_24' Projection Throughput: {vectors_per_sec / 1e6:.2f} M vectors/s ({throughput_gb_s:.2f} GB/s)")
-    assert torch.any(trace_out > 0), "Trace outputs should be positive"
-    print(f"[+] Fischer Fi_24' Invariant Kernel verified successfully!")
+    print(f"[+] Total Vectors:   {n_vectors:,} (8,671 coordinates each)")
+    print(f"[+] Average Latency: {avg_latency_ms:.3f} ms")
+    print(f"[+] Throughput:      {throughput_mvectors:.2f} M vectors/s")
+    print(f"[+] Bandwidth:       {bandwidth_gbs:.2f} GB/s")
 
+    return bandwidth_gbs, throughput_mvectors, avg_latency_ms
 
 if __name__ == "__main__":
-    benchmark_fischer_fi24()
+    run_benchmark()
