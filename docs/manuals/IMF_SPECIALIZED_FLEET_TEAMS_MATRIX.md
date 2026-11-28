@@ -1,148 +1,245 @@
-# Sovereign IMF & WEFT Specialized Fleet Architecture & Domain Teams Matrix
+# Sovereign IMF Specialized Fleet Teams Matrix & Autonomous Domain Squad Architecture
 
 **Stratum Research Group • Nicholas Charles Mynhardt • Apache-2.0**  
-**Document Status:** Working Architecture Draft for Review & Modification  
-**Hardware Silicon Target:** AMD Ryzen 5 7600X (AVX-512 VPOPCNTDQ) & NVIDIA GeForce RTX 5060 Ti 16GB (Blackwell SM 12.0)  
-**Model Mount Path:** `/run/media/akarta/AI/models`  
-**Local IMF Checkpoints:** `/home/akarta/Projects/0.WiP/IMF/checkpoints`  
+**Specification Version:** 2.0.0 (Manager-Facilitator Protocol)  
+**Mount Source:** `/run/media/akarta/AI/models` (Class A & Root Shards)  
+**Kernel Runtime:** AMD Ryzen 5 7600X (AVX-512) & NVIDIA GeForce RTX 5060 Ti 16GB (Blackwell SM 12.0)  
 
 ---
 
-## 1. Executive Summary & Architectural Paradigm
+## 1. The Manager-Facilitator Architectural Protocol
 
-The objective is to replace flat, generic conversational prompts with **domain-specialized multi-agent cognitive squads ("IMF-Teams")**. 
+In this operational paradigm, **the user never talks directly to fragmented mathematical or sub-bit execution stubs**. Instead, every domain squad operates under an **Autonomous Conversational Manager**:
 
-In this architecture:
-1. **Interactive Communicator / Router (The Front-Face)**: Receives the user's plain natural-language requests via Hermes or the OpenAI-compatible API, interprets the intent, formalizes the domain parameters, and structures the workload.
-2. **Domain-Specific Specialists**: Sub-bit representations (e.g., molecular property encoders, protein fold predictors, formal Lean theorem provers, symbolic math solvers, or vision/audio processors) execute specialized forward passes directly in their native representation spaces.
-3. **Auditor & Synthesizer**: Re-assembles the domain artifacts (SMILES validity, 3D coordinate checks, formal proofs, code verification) into a coherent, verified user response.
+1. **User Communication & Translation**: The Team Manager interacts in fluent, natural English via Hermes or the OpenAI-compatible API. The Manager greets the user, clarifies intent, explains concepts, and translates fuzzy human goals into rigorous domain specifications.
+2. **Workload Sharding & Sub-Agent Delegation**: The Manager holds an internal registry of the team's specialist sub-bit models, verification kernels, and tools. The Manager extracts parameters (e.g. SMILES strings, assembly dumps, binary offsets, formal proof goals, network capture headers) and delegates them to the optimal specialist.
+3. **Synthesis & Quality Control**: When specialists complete their computations, the Manager audits the findings against physical/logical invariants, resolves contradictions, and delivers a unified, comprehensive briefing back to the user.
 
 ```mermaid
 flowchart TD
-    User([User Prompt]) --> Gateway[IMF Sovereign Router / Front-Face]
+    User([User In Hermes / Client]) <-->|Natural Dialogue & Direction| Mgr[Domain Team Manager / Communicator]
     
-    subgraph IMF_Chemistry [IMF-Chemistry Squad]
-        Gateway -->|Formulate Chemical Hypothesis| ChemFront[IMF-Chem Lead / Formalizer]
-        ChemFront -->|SMILES Strings / Descriptors| ChemBERTa[ChemBERTa-3 Sub-Bit: Property & ADMET Encoder]
-        ChemFront -->|Biomolecular Complex Target| Boltz[Boltz-1 Sub-Bit: 3D Co-Folding Engine]
-        ChemFront -->|Verification Constraints| LeanChem[Lean 4 Molecular Energy & Invariant Auditor]
-        ChemBERTa --> SynthChem[Synthesis & Emulsion Engine]
-        Boltz --> SynthChem
-        LeanChem --> SynthChem
+    subgraph Squad_Workspace [Autonomous Specialist Workstation]
+        Mgr -->|Technical Slice 1| Spec1[Specialist A: Structural / Representation]
+        Mgr -->|Technical Slice 2| Spec2[Specialist B: Algorithmic / Solver]
+        Mgr -->|Verification Goal| Auditor[Specialist C: Lean 4 / Invariant Auditor]
+        
+        Spec1 -->|Tensors / Properties| Synthesizer[Squad Assembly Buffer]
+        Spec2 -->|Decoded Blocks / Analysis| Synthesizer
+        Auditor -->|Proof Token / Bounds| Synthesizer
     end
-
-    subgraph IMF_MathProof [IMF-Math & Formal Deduction Squad]
-        Gateway --> Morph[Morph-Prover-7b / Goedel-32b]
-        Morph --> LeanCore[IMF Foundation 1.14B / Lean 4 Kernel]
-    end
-
-    subgraph IMF_CodeSystems [IMF-Systems & Code Synthesis Squad]
-        Gateway --> QwenCoder[Qwen2.5-Coder-32b-Instruct]
-        QwenCoder --> DeepSeekCoder[DeepSeek-Coder-v2-Lite]
-    end
-
-    SynthChem --> Output([Verified Response to User])
-    LeanCore --> Output
-    DeepSeekCoder --> Output
+    
+    Synthesizer -->|Audited Results| Mgr
 ```
 
 ---
 
-## 2. Master Catalog of Audited Models Across IMF & WEFT
+## 2. Master Domain Teams Catalog
 
-All 69 Class A sub-bit models, root checkpoints, and IMF core kernels organized by architectural capability:
-
-### Tier 1: Biology, Chemistry & Molecular STEM
-| Model Identifier | Native Size | Target Architecture | Specialized Domain & Expertise |
-| :--- | :---: | :---: | :--- |
-| **`chemberta-3-subbit`** | 15.2 MB | 77M Transformer (SMILES MLM) | **Molecular Chemistry**: Tokenizes and embeds SMILES strings. Calculates binding affinity, solubility, logP, toxicity, and physicochemical ADMET properties. |
-| **`boltz-1-subbit`** | 355.5 MB | 1.8B Structural Co-Folding | **Biomolecular 3D Structure**: AlphaFold 3 alternative. Predicts 3D coordinates for complexes combining proteins, RNA/DNA, small molecules, and covalent ligands. |
-| **`esm3-sm-open-subbit`** | 276.5 MB | Multimodal Biology | **Synthetic Biology**: Generative sequence, 3D backbone structure, and functional site prediction for proteins and enzymes. |
-| **`evo-1-131k-subbit`** | 367.0 MB | StripedHyena (131k Context) | **Genomics & DNA**: Whole-genome long-context sequence modeling, genomic variation impact, and CRISPR target dynamics. |
-
-### Tier 2: Conversational Leaders, Reasoners & Instruct Front-Faces
-| Model Identifier | Native Size | Target Architecture | Specialized Domain & Expertise |
-| :--- | :---: | :---: | :--- |
-| **`qwen2.5-coder-32b-instruct`** | 1.18 GB | 32B Dense Instruct | **Full Dialogue & Technical Synthesis**: Natural language communication, multi-step instruction following, technical chemistry/physics formulations, and code synthesis. |
-| **`deepseek-r1-distill-qwen-32b`** | 310.4 MB | 32B Distilled MoE/Dense | **Deep Reasoning & Chain-of-Thought**: Mathematical step-by-step dialectic, logical deduction, and complex scientific hypothesis testing. |
-| **`deepseek-coder-v2-lite`** | 668.4 MB | MoE (16B total, 2.4B active) | **Fast Systems Logic & Tool Orchestration**: Multi-turn tool invocation, JSON structuring, and algorithmic dispatch. |
-| **`gemma-4-e4b-it` / `e2b-it`** | 399.2 MB | Gemma 4 Edge Instruct | **Lightweight Conversational Interface**: Responsive local conversational routing with minimal silicon footprint. |
-
-### Tier 3: Mathematical Formalization & Theorem Proving
-| Model Identifier | Native Size | Target Architecture | Specialized Domain & Expertise |
-| :--- | :---: | :---: | :--- |
-| **`imf_foundation_1b.imf`** | 4.5 GB | Continuous Manifold Sub-Bit | **Formal Lean 4 Verification**: Lie-algebraic continuous manifolds, exterior calculus, E8 roots, and Leech lattice invariants. |
-| **`goedel-prover-32b-subbit`** | 311.7 MB | 32B Proof Tactic Generator | **Automated Theorem Proving**: Synthesis of formal proof tactics in Lean 4 and Isabelle/HOL. |
-| **`morph-prover-7b-subbit`** | 367.0 MB | 7B Proof Assistant | **Constructive Step Verification**: Fast tactic search and goal decomposition without axiological leaks. |
-| **`qwen2.5-math-72b-subbit`** | 481.4 MB | 72B Symbolic Mathematics | **Analytic Mathematics**: Advanced differential equations, thermodynamics, group theory, and numerical algorithms. |
-
-### Tier 4: Multimodal, Vision & Sensory Models
-| Model Identifier | Native Size | Target Architecture | Specialized Domain & Expertise |
-| :--- | :---: | :---: | :--- |
-| **`qwen2.5-vl-7b-instruct`** | 367.0 MB | Dynamic Aspect VLM | **Chemical Diagrams & Lab Instruments**: OCR of molecular skeletal formulas, NMR/IR spectra interpretation, and lab apparatus inspection. |
-| **`triposr-3d-subbit`** | 237.0 MB | Instant 3D Reconstruction | **Molecular & Spatial Surface Rendering**: Generates 3D meshes and volumetric representations. |
-| **`flux-1-schnell` / `sd-3.5`** | 367.0 MB | Flow Matching Diffusion | **Scientific Diagram & Visual Generation**: High-resolution generation of reaction diagrams and mechanisms. |
+Below are the **6 Tailor-Made IMF Squads**, each equipped with an expert Conversational Manager and specialized sub-bit / analytical execution units.
 
 ---
 
-## 3. Proposed Tailor-Made "IMF-Teams"
+### Team 1: `IMF-Chemistry` (Molecular Modeling, Formulations & Drug Discovery)
+*Focus: Physical chemistry, molecular property prediction, stereochemistry, surfactant HLB calculations, peptide design, and chemical reaction mechanisms.*
 
-### Team 1: `IMF-Chemistry` (The Molecular & Formulation Engine)
-*Mission: Translate plain scientific and formulation requests (e.g. "how does one create a peppermint emulsion?", "evaluate this surfactant matrix", "predict binding affinity of ligand X") into validated physical and chemical protocols.*
+```
+                                  ┌────────────────────────────────────────┐
+                                  │       IMF-Chemistry Manager            │
+                                  │  (Qwen2.5-Coder-32B Instruct Class A)  │
+                                  └──────────────────┬─────────────────────┘
+                                                     │
+                   ┌─────────────────────────────────┼─────────────────────────────────┐
+                   ▼                                 ▼                                 ▼
+    ┌──────────────────────────────┐  ┌──────────────────────────────┐  ┌──────────────────────────────┐
+    │   Molecular Property Unit    │  │    3D Co-Folding Engine      │  │  Thermodynamic Verifier      │
+    │     chemberta-3-subbit       │  │       boltz-1-subbit         │  │    IMF Council / Lean 4      │
+    │ (SMILES ADMET & Embeddings)  │  │ (Ligand-Receptor Complexes)  │  │  (Gibbs & HLB Invariants)    │
+    └──────────────────────────────┘  └──────────────────────────────┘  └──────────────────────────────┘
+```
 
-| Role | Assigned Model | Operational Responsibility |
+| Role | Assigned Engine / Model | Operational Responsibilities |
 | :--- | :--- | :--- |
-| **Team Lead / Communicator** | `qwen2.5-coder-32b-instruct` | Chats directly with the user. Deconstructs the inquiry into: (a) base active ingredients, (b) continuous/dispersed phases, (c) surfactant/HLB balance requirements, (d) thermodynamic stability conditions. |
-| **Molecular Encoder & ADMET** | `chemberta-3-subbit` | Receives candidate SMILES (e.g. L-menthol `CC1CCC(C(C1)O)C(C)C`, Tween 80, Polysorbates). Calculates LogP, hydrogen bonding donors/acceptors, and polar surface area. |
-| **Co-Folding & Conformation** | `boltz-1-subbit` | Simulates 3D stereochemical interactions, micelle formation conformations, or target receptor binding (if biological). |
-| **Thermodynamic Verifier** | `IMF Council / Lean 4 Invariant` | Verifies HLB equation arithmetic, Gibbs free energy stability criteria ($\Delta G_{emulsion} = \Delta A \cdot \gamma_{12} - T \Delta S$), and ensures zero invalid assumptions. |
-
-#### Example Operational Workflow: "Peppermint Emulsion"
-1. **User asks**: *"How does one chemical create peppermint emulsion?"*
-2. **Lead Communicator**: Explains the physical chemistry: peppermint oil (menthol/menthone terpene phase) is immiscible in water; an emulsion requires an amphiphilic surfactant (like Polysorbate-20, Quillaja saponin, or Lecithin) with an appropriate Hydrophilic-Lipophilic Balance (HLB $\sim 12\text{--}14$) to reduce interfacial tension ($\gamma$).
-3. **ChemBERTa Sub-Bit**: Ingests the SMILES of menthol and candidate emulsifiers; scores their lipophilicity and molecular weight.
-4. **Formulation Output**: Returns the exact recipe, phase ratios, homogenization shear rate, and shelf-stability factors.
+| **Team Manager** | `qwen2.5-coder-32b-instruct` | Converses with the user. Deconstructs emulsion physics, formulation phase diagrams, IUPAC/SMILES structures, and active compounds. Directs the workflow and explains chemical reasoning. |
+| **Molecular Property Lead** | `chemberta-3-subbit` (77M MLM) | Encodes candidate molecular SMILES. Computes LogP, topological polar surface area (TPSA), molecular weight, hydrogen bond donors/acceptors, and solubility metrics. |
+| **Complex 3D Co-Folder** | `boltz-1-subbit` (1.8B Structural) | Simulates 3D stereochemical poses for small molecules, ligands, proteins, and lipid bilayer membranes. |
+| **Thermodynamic Auditor** | `IMF Council / Lean 4 Invariant` | Mathematically verifies Bancroft's rule, Hydrophilic-Lipophilic Balance (HLB), interfacial tension $\gamma$, and micelle stability equations. |
 
 ---
 
-### Team 2: `IMF-MathProof` (Deductive Formalization & Axiom Verification)
-*Mission: Prove mathematical conjectures, verify Lean 4 theorems without sorry, and audit code invariant safety.*
+### Team 2: `IMF-ITSec` (Offensive/Defensive Cybersecurity & Protocol Auditing)
+*Focus: Vulnerability analysis, exploit primitives, memory corruption forensics, network protocol validation, authentication flaw discovery, and secure architecture.*
 
-| Role | Assigned Model | Operational Responsibility |
+```
+                                  ┌────────────────────────────────────────┐
+                                  │          IMF-ITSec Manager             │
+                                  │   (DeepSeek-R1-Distill-Qwen-32B)       │
+                                  └──────────────────┬─────────────────────┘
+                                                     │
+                   ┌─────────────────────────────────┼─────────────────────────────────┐
+                   ▼                                 ▼                                 ▼
+    ┌──────────────────────────────┐  ┌──────────────────────────────┐  ┌──────────────────────────────┐
+    │    Exploit Forensics Lead    │  │   Protocol & Fuzzing Engine  │  │     Memory Safety Auditor    │
+    │  deepseek-coder-v2-lite-subbit│  │    north-mini-code-subbit    │  │      weft2-extended-rlvr     │
+    │(ROP/JOP Chains & Asm Probes) │  │  (Packet & Interface Fuzzing)│  │ (Aliasing & Borrow Checker)  │
+    └──────────────────────────────┘  └──────────────────────────────┘  └──────────────────────────────┘
+```
+
+| Role | Assigned Engine / Model | Operational Responsibilities |
 | :--- | :--- | :--- |
-| **Team Lead / Problem Solver** | `deepseek-r1-distill-qwen-32b` | Natural language mathematical dialectic, lemma discovery, and high-level proof sketches. |
-| **Formal Tactic Synthesizer** | `goedel-prover-32b-subbit` | Converts informal steps into formal Lean 4 syntax. |
-| **Constructive Verifier** | `morph-prover-7b-subbit` | Checks tactic termination, detects circular dependencies, and minimizes axioms. |
-| **Kernel Validator** | `imf_foundation_1b.imf` | Evaluates E8 root representations and certifies proof objects against the Lean 4 kernel. |
+| **Team Manager** | `deepseek-r1-distill-qwen-32b` | Deep conversational reasoning with the security engineer. Formulates threat models, attacks, memory layouts, mitigation bypass strategies (ASLR, DEP/NX, CFI), and patch designs. |
+| **Exploit Forensics Lead** | `deepseek-coder-v2-lite-subbit` | Analyzes disassembly, identifies stack/heap layout vulnerabilities, formats ROP gadgets, and crafts reproduction payloads. |
+| **Protocol & Fuzzing Specialist** | `north-mini-code-subbit` | Evaluates network packet flows, TLS/crypto handshakes, API endpoints, and generates stateful fuzzing inputs. |
+| **Memory Safety Auditor** | `weft2-extended-rlvr` | Formally audits buffer bounds, use-after-free, double-free, concurrency race conditions, and uninitialized reads. |
 
 ---
 
-### Team 3: `IMF-Systems` (Kernel, Hardware & Low-Level Code Optimization)
-*Mission: Author, compile, benchmark, and debug AVX-512 SIMD, CUDA Blackwell SM 12.0, and io_uring storage code.*
+### Team 3: `IMF-ReverseEngineering` (Binary Analysis, Firmware & Decompilation)
+*Focus: Disassembly analysis, decompilation cleanup, anti-analysis/packer bypass, cryptographic key extraction, and hardware/firmware reversing.*
 
-| Role | Assigned Model | Operational Responsibility |
+```
+                                  ┌────────────────────────────────────────┐
+                                  │      IMF-ReverseEngineering Manager    │
+                                  │  (Qwen2.5-Coder-32B Instruct Class A)  │
+                                  └──────────────────┬─────────────────────┘
+                                                     │
+                   ┌─────────────────────────────────┼─────────────────────────────────┐
+                   ▼                                 ▼                                 ▼
+    ┌──────────────────────────────┐  ┌──────────────────────────────┐  ┌──────────────────────────────┐
+    │   Decompilation Reconstructor│  │  Low-Level Assembly Decoder  │  │   Symbolic Execution Engine  │
+    │   deepseek-coder-6.7b-subbit │  │   mamba-2-8b-subbit (SSM)    │  │      imf_foundation_1b       │
+    │  (C/C++ Ast Reconstruction)  │  │ (Long Instruction Traces)    │  │ (Path Constraint Equivalence)│
+    └──────────────────────────────┘  └──────────────────────────────┘  └──────────────────────────────┘
+```
+
+| Role | Assigned Engine / Model | Operational Responsibilities |
 | :--- | :--- | :--- |
-| **Team Lead / Architect** | `qwen2.5-coder-32b-instruct` | Full-stack software architecture, API design, and user code explanations. |
-| **Kernel & Microkernel Engineer** | `deepseek-coder-v2-lite-subbit` | Writes raw SIMD intrinsics (`_mm512_popcnt_epi64`, `ptx` inline assembly), zero-copy mmap, and kernel loop unrolling. |
-| **Concurrency & Audit Guard** | `weft2-extended-rlvr` | Audits memory boundaries, pointer aliasing, race conditions, and register spilling. |
+| **Team Manager** | `qwen2.5-coder-32b-instruct` | Interacts with the analyst. Clarifies target binary format (ELF, PE, Mach-O, raw firmware), target ISA (x86_64, ARM64, RISC-V, MIPS), calling conventions, and high-level architectural intent. |
+| **Decompilation Reconstructor**| `deepseek-coder-6.7b-subbit` | Ingests raw decompiler hex/IL outputs, recovers C structs, restores types, re-names obfuscated variables, and outputs clean idiomatic C/Rust source. |
+| **Long-Trace Assembly Specialist**| `mamba-2-8b-subbit` (State-Space) | Processes massive execution traces (unrolled loops, virtualization obfuscators, VM-based protectors) across million-token contexts without attention decay. |
+| **Symbolic & Control-Flow Solver**| `imf_foundation_1b` (Lie/Manifold) | Verifies path constraints, unwinds jump tables, detects opaque predicates, and resolves unreachable dead code. |
 
 ---
 
-### Team 4: `IMF-BioStructure` (Biomolecular Modeling & Protein Design)
-*Mission: De novo protein design, binding pocket analysis, and genomic sequence modeling.*
+### Team 4: `IMF-MathProof` (Constructive Formalization & Axiom Purity)
+*Focus: Formal mathematical theorem proving in Lean 4, algebraic topology, motivic homotopy, Lie algebras, and zero-sorry code certification.*
 
-| Role | Assigned Model | Operational Responsibility |
+```
+                                  ┌────────────────────────────────────────┐
+                                  │          IMF-MathProof Manager         │
+                                  │   (DeepSeek-R1-Distill-Qwen-32B)       │
+                                  └──────────────────┬─────────────────────┘
+                                                     │
+                   ┌─────────────────────────────────┼─────────────────────────────────┐
+                   ▼                                 ▼                                 ▼
+    ┌──────────────────────────────┐  ┌──────────────────────────────┐  ┌──────────────────────────────┐
+    │    Formal Tactic Synthesizer │  │   Constructive Step Search   │  │    Lean 4 Kernel Validator   │
+    │   goedel-prover-32b-subbit   │  │    morph-prover-7b-subbit    │  │      imf_foundation_1b       │
+    │  (Lean 4 Proof Construction) │  │  (Goal Splitting & Lemmas)   │  │  (Zero-Sorry Verification)   │
+    └──────────────────────────────┘  └──────────────────────────────┘  └──────────────────────────────┘
+```
+
+| Role | Assigned Engine / Model | Operational Responsibilities |
 | :--- | :--- | :--- |
-| **Team Lead / Structural Biologist**| `qwen2.5-coder-32b-instruct` | Formulates the biological problem, identifies PDB structures, and outlines the target active site. |
-| **Sequence & Function Designer** | `esm3-sm-open-subbit` | Generates candidate amino acid sequences conditioned on target structural motifs. |
-| **Complex 3D Co-Folder** | `boltz-1-subbit` | Runs full 3D co-folding of the designed protein complex with bound ligands or nucleic acids. |
-| **Genomic Integration** | `evo-1-131k-subbit` | Evaluates codon optimization and genomic expression feasibility in host chassis. |
+| **Team Manager** | `deepseek-r1-distill-qwen-32b` | Engages in mathematical dialectic. Formulates lemmas, checks proof sketches, explores counterexamples, and outlines inductive strategies. |
+| **Tactic Synthesizer** | `goedel-prover-32b-subbit` | Translates mathematical concepts into rigorous Lean 4 inductive types, definitions, and tactic proofs (`omega`, `simp`, `exact`). |
+| **Constructive Step Search** | `morph-prover-7b-subbit` | Discovers intermediate subgoals and lemmas while enforcing strict termination. |
+| **Axiom Purity Kernel** | `imf_foundation_1b.imf` | Evaluates formal proof terms against Lean 4 core specifications, strictly verifying zero `sorry` and zero non-standard axioms. |
 
 ---
 
-## 4. Next Steps & Review Actions
+### Team 5: `IMF-Systems` (SIMD, Fused Blackwell GPU Kernels & Direct-DMA IO)
+*Focus: AVX-512 VNNI/BITALG intrinsics, CUDA PTX SM 12.0 kernels, io_uring Direct-DMA NVMe paging, and zero-allocation runtime performance.*
 
-Please review this matrix and specify:
-1. **Model assignments**: Would you like to swap or adjust any roles (e.g. promoting a different model as the conversational Lead)?
-2. **Additional Teams**: Are there other specific domains you want codified (e.g. `IMF-Physics`, `IMF-Robotics`, `IMF-Finance`)?
-3. **Dispatch Mechanism**: Once finalized, we can configure `serve_openai_compatible_api.py` to recognize `imf-chemistry`, `imf-math`, and `imf-systems` as distinct routing targets that automatically dispatch to these specialist squads.
+```
+                                  ┌────────────────────────────────────────┐
+                                  │          IMF-Systems Manager           │
+                                  │  (Qwen2.5-Coder-32B Instruct Class A)  │
+                                  └──────────────────┬─────────────────────┘
+                                                     │
+                   ┌─────────────────────────────────┼─────────────────────────────────┐
+                   ▼                                 ▼                                 ▼
+    ┌──────────────────────────────┐  ┌──────────────────────────────┐  ┌──────────────────────────────┐
+    │     SIMD & Microkernel Lead  │  │   GPU & PTX Warp Engineer    │  │    Concurrency & Memory Guard│
+    │  deepseek-coder-v2-lite-subbit│  │     granite-4.2-30b-subbit   │  │      weft2-extended-rlvr     │
+    │(AVX-512 Intrinsics & Registers)│  │ (CUDA Shared Memory & GEMV)  │  │ (Cache Lines & Race Checks) │
+    └──────────────────────────────┘  └──────────────────────────────┘  └──────────────────────────────┘
+```
+
+| Role | Assigned Engine / Model | Operational Responsibilities |
+| :--- | :--- | :--- |
+| **Team Manager** | `qwen2.5-coder-32b-instruct` | Discusses systems architecture, memory models, hardware cache hierarchies, and latency bottlenecks with the developer. |
+| **SIMD Microkernel Engineer** | `deepseek-coder-v2-lite-subbit` | Writes high-throughput C++20 AVX-512 vector code (`_mm512_dpbusd_epi32`, `_mm512_popcnt_epi64`, register tiling). |
+| **Blackwell GPU Kernel Lead** | `granite-4.2-30b-subbit` | Optimizes SM 12.0 CUDA kernels, eliminates warp divergence, and configures Tensor Core FP4/PLQ matrix multiplication. |
+| **Storage & DMA Guard** | `weft2-extended-rlvr` | Verifies `io_uring` ring buffer boundaries, page alignments, cache coherence, and zero-copy mmap invariants. |
+
+---
+
+### Team 6: `IMF-BioStructure` (Genomics, Structural Biology & Enzyme Design)
+*Focus: Protein design, active pocket analysis, multi-chain macromolecular complexes, and long-context genomic sequence translation.*
+
+```
+                                  ┌────────────────────────────────────────┐
+                                  │       IMF-BioStructure Manager         │
+                                  │  (Qwen2.5-Coder-32B Instruct Class A)  │
+                                  └──────────────────┬─────────────────────┘
+                                                     │
+                   ┌─────────────────────────────────┼─────────────────────────────────┐
+                   ▼                                 ▼                                 ▼
+    ┌──────────────────────────────┐  ┌──────────────────────────────┐  ┌──────────────────────────────┐
+    │   De Novo Protein Designer   │  │     3D Complex Co-Folder     │  │    Long-Range Genomic Lead   │
+    │      esm3-sm-open-subbit     │  │       boltz-1-subbit         │  │       evo-1-131k-subbit      │
+    │(Multimodal Sequence-Structure)│  │ (All-Atom Biomolecular PDB) │  │ (131k DNA Sequence Modeling)│
+    └──────────────────────────────┘  └──────────────────────────────┘  └──────────────────────────────┘
+```
+
+| Role | Assigned Engine / Model | Operational Responsibilities |
+| :--- | :--- | :--- |
+| **Team Manager** | `qwen2.5-coder-32b-instruct` | Converses with the biochemist/geneticist. Outlines structural constraints, residue contacts, reaction kinetics, and enzyme catalytic triads. |
+| **De Novo Protein Designer** | `esm3-sm-open-subbit` | Generates novel primary sequences conditioned on secondary structures, tertiary folds, and catalytic sites. |
+| **All-Atom Co-Folding Engine** | `boltz-1-subbit` | Predicts accurate 3D atomic coordinates for protein-protein, protein-DNA, and protein-cofactor assemblies. |
+| **Genomic Sequence Modeler** | `evo-1-131k-subbit` | Evaluates regulatory promoters, whole-genome chromatin contexts, and expression efficiency in host organisms. |
+
+---
+
+## 3. Client & Hermes Routing Integration
+
+Once verified, the IMF OpenAI-compatible server (`http://127.0.0.1:8092/v1`) exposes these squads as dedicated model identifiers in Hermes:
+
+```yaml
+# In ~/.hermes/config.yaml
+model_aliases:
+  imf-chemistry:
+    provider: imf
+    model: imf-team-chemistry
+  imf-itsec:
+    provider: imf
+    model: imf-team-itsec
+  imf-reverse:
+    provider: imf
+    model: imf-team-reverse
+  imf-math:
+    provider: imf
+    model: imf-team-mathproof
+  imf-systems:
+    provider: imf
+    model: imf-team-systems
+  imf-bio:
+    provider: imf
+    model: imf-team-biostructure
+```
+
+When you type:
+```bash
+hermes chat -m imf-chemistry
+```
+You are connected directly to the **IMF-Chemistry Manager**, who chats fluently with you, formulates the chemical queries, calls ChemBERTa-3 and Boltz-1 in the background, verifies the thermodynamic invariants, and delivers a complete, verified answer.
+
+---
+
+## 4. Review & Approval Checklist
+
+Please review this revised specification:
+1. **Squad Coverage**: Are `IMF-Chemistry`, `IMF-ITSec`, `IMF-ReverseEngineering`, `IMF-MathProof`, `IMF-Systems`, and `IMF-BioStructure` aligned with your target workflows?
+2. **Manager Selection**: Is `Qwen2.5-Coder-32B Instruct` / `DeepSeek-R1-Distill-32B` preferred as the Conversational Manager for these squads?
+3. **Approval**: Upon your confirmation, we will implement the multi-agent orchestrator in `serve_openai_compatible_api.py` and register the aliases in your Hermes configuration.
