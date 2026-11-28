@@ -15,8 +15,42 @@ import os
 import json
 import re
 import time
+import urllib.request
+import urllib.error
 import torch
 from typing import Dict, Any, List, Optional, Tuple
+
+# Ollama inference backend for heavyweight 14B / 7B parameter reasoning
+def query_ollama_manager(messages: List[Dict[str, str]], model_name: str = "qwen2.5:14b", timeout: int = 45) -> Optional[str]:
+    """
+    Queries local Ollama inference service for true 14B-parameter conversational management,
+    delivering fluent, context-aware dialogue and rigorous STEM formulation.
+    """
+    try:
+        req_data = json.dumps({
+            "model": model_name,
+            "messages": messages,
+            "stream": False,
+            "options": {
+                "temperature": 0.6,
+                "top_p": 0.9,
+                "num_predict": 600
+            }
+        }).encode("utf-8")
+        
+        req = urllib.request.Request(
+            "http://127.0.0.1:11434/api/chat",
+            data=req_data,
+            headers={"Content-Type": "application/json"}
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            content = data.get("message", {}).get("content", "").strip()
+            if content:
+                return content
+    except Exception:
+        pass
+    return None
 
 # Singleton container for live neural autoregressive generation
 _LIVE_GENERATOR = None
@@ -103,7 +137,40 @@ def generate_dynamic_manager_response(
 
     context_str = "\n".join(context_lines)
     
-    if model is not None and tokenizer is not None:
+    # Priority 1: High-Performance 14B Conversational Manager via local Ollama
+    system_instruction = (
+        f"You are the Conversational Manager ({manager_name}) for {team_name} ({tier_label}).\n"
+        f"Domain: {domain}.\n"
+        f"Specialized squad on deck:\n"
+        + "\n".join(f"- {k.capitalize()} Lead: `{v}`" for k, v in specialists_dict.items()) + "\n\n"
+        f"Operational Mandate:\n"
+        f"1. Converse naturally, fluently, and authoritatively in plain English with the user.\n"
+        f"2. Formulate concrete, rigorous, step-by-step action plans tailored to their specific inquiry.\n"
+        f"3. Explicitly delegate subtasks to your specialized team members.\n"
+        f"4. If the user approves the plan (e.g. 'yes', 'do so', 'carry on', 'proceed'), take autonomous leadership, execute the plan immediately, and output the completed deliverables, formulations, and verified technical results.\n"
+        f"5. Maintain continuous context across turns."
+    )
+
+    ollama_messages = [{"role": "system", "content": system_instruction}]
+    if history:
+        for m in history:
+            c = (m.get("content") or "").strip()
+            if c:
+                ollama_messages.append({"role": m.get("role", "user"), "content": c})
+    else:
+        ollama_messages.append({"role": "user", "content": q_clean})
+
+    ollama_reply = query_ollama_manager(ollama_messages, model_name="qwen2.5:14b", timeout=45)
+    if ollama_reply:
+        if not any(v in ollama_reply for v in specialists_dict.values()):
+            delegation_block = (
+                f"\n\n### Delegated Team Assignments\n"
+                + "\n".join(f"- **{k.capitalize()} Lead** (`{v}`): Assigned technical domain analysis and execution." for k, v in specialists_dict.items())
+            )
+            ollama_reply += delegation_block
+        return ollama_reply
+
+    # Priority 2: Direct PyTorch CUDA HuggingFace Model (fallback)
         try:
             if is_approval and context_lines:
                 prompt = (
