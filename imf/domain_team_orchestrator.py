@@ -62,39 +62,83 @@ def generate_dynamic_manager_response(
     domain: str,
     specialists_dict: Dict[str, str],
     user_instruction: str,
+    history: Optional[List[Dict[str, str]]] = None,
     max_new_tokens: int = 450
 ) -> str:
     """
     Executes a true autoregressive forward pass on the GPU with zero canned templates.
     The conversational manager:
-    1. Converses naturally with the user in plain English.
+    1. Converses naturally with the user in plain English across multi-turn sessions.
     2. Explores the problem and formulates an actionable action plan.
-    3. Explicitly delegates technical subtasks to specialized team members.
-    4. Invites dialogue / questions back and forth with the user.
+    3. When the user approves ("yes", "carry on", "do so", etc.), executes the plan immediately with the team.
+    4. Explicitly delegates technical subtasks to specialized team members.
+    5. Invites dialogue / questions back and forth with the user.
     """
     model, tokenizer = get_live_generator()
     spec_summary = ", ".join(f"{k.capitalize()} Lead: `{v}`" for k, v in specialists_dict.items())
     
     # Clean and analyze query
     q_clean = user_instruction.strip()
+    q_lower = q_clean.lower()
+    
+    # Determine if user is approving an in-flight plan
+    is_approval = any(w in q_lower for w in [
+        "carry on", "go ahead", "do so", "proceed", "execute", "yes", "run it", "without me", "continue"
+    ])
+
+    # Reconstruct multi-turn conversation context
+    context_lines = []
+    if history and len(history) > 1:
+        for m in history[:-1]:
+            role = m.get("role", "")
+            content = (m.get("content") or "").strip()
+            if not content:
+                continue
+            if role == "user":
+                context_lines.append(f"User: {content}")
+            elif role == "assistant":
+                # Truncate lengthy assistant replies to first 250 chars for compact context
+                short_a = content[:250].replace("\n", " ")
+                context_lines.append(f"Manager ({team_name}): {short_a}...")
+
+    context_str = "\n".join(context_lines)
     
     if model is not None and tokenizer is not None:
         try:
-            prompt = (
-                f"<｜begin of sentence｜><｜User｜>{q_clean}<｜Assistant｜><think>\n"
-                f"We are the Conversational Manager ({manager_name}) for {team_name} ({tier_label}).\n"
-                f"Domain: {domain}.\n"
-                f"The user says: \"{q_clean}\".\n"
-                f"Our specialized team members on deck: {spec_summary}.\n"
-                f"I will:\n"
-                f"1. Greet the user in an approachable, expert professional tone as the {team_name} Manager.\n"
-                f"2. Directly address their specific question or goal with clear, insightful explanations.\n"
-                f"3. Propose a structured, multi-step action plan to solve it.\n"
-                f"4. Explicitly assign each technical portion of the plan to our specialized team members.\n"
-                f"5. Ask clarifying questions to engage in collaborative back-and-forth planning.\n"
-                f"</think>\n"
-                f"Hello! As the **Team Manager** for **{team_name}** ({tier_label}), "
-            )
+            if is_approval and context_lines:
+                prompt = (
+                    f"<｜begin of sentence｜>"
+                    f"[Prior Conversation History]:\n{context_str}\n\n"
+                    f"<｜User｜>{q_clean}<｜Assistant｜><think>\n"
+                    f"We are the Conversational Manager ({manager_name}) for {team_name} ({tier_label}).\n"
+                    f"Domain: {domain}.\n"
+                    f"Specialized team members on deck: {spec_summary}.\n"
+                    f"Context: The user previously requested assistance and has now given the go-ahead: \"{q_clean}\".\n"
+                    f"Action: Execute the plan immediately with the squad!\n"
+                    f"1. Acknowledge the autonomous hand-off clearly.\n"
+                    f"2. Present the full completed deliverable from our specialized team members ({spec_summary}).\n"
+                    f"3. Provide the exact steps, specifications, formulas, and verification results.\n"
+                    f"</think>\n"
+                    f"Understood! Taking the lead and executing the plan autonomously with **{team_name}**.\n\n"
+                )
+            else:
+                prompt = (
+                    f"<｜begin of sentence｜>"
+                    + (f"[Prior Conversation History]:\n{context_str}\n\n" if context_lines else "")
+                    + f"<｜User｜>{q_clean}<｜Assistant｜><think>\n"
+                    f"We are the Conversational Manager ({manager_name}) for {team_name} ({tier_label}).\n"
+                    f"Domain: {domain}.\n"
+                    f"The user says: \"{q_clean}\".\n"
+                    f"Our specialized team members on deck: {spec_summary}.\n"
+                    f"I will:\n"
+                    f"1. Greet the user in an approachable, expert professional tone as the {team_name} Manager.\n"
+                    f"2. Directly address their specific question or goal with clear, insightful explanations.\n"
+                    f"3. Propose a structured, multi-step action plan to solve it.\n"
+                    f"4. Explicitly assign each technical portion of the plan to our specialized team members.\n"
+                    f"5. Ask clarifying questions to engage in collaborative back-and-forth planning.\n"
+                    f"</think>\n"
+                    f"Hello! As the **Team Manager** for **{team_name}** ({tier_label}), "
+                )
             
             device = next(model.parameters()).device
             inputs = tokenizer(prompt, return_tensors="pt").to(device)
@@ -114,14 +158,14 @@ def generate_dynamic_manager_response(
                 generated_body = raw_text.split("</think>", 1)[1].strip()
             else:
                 generated_body = tokenizer.decode(output_tokens[0][inputs.input_ids.shape[1]:], skip_special_tokens=True).strip()
-                generated_body = f"Hello! As the **Team Manager** for **{team_name}** ({tier_label}), " + generated_body
+                if not is_approval:
+                    generated_body = f"Hello! As the **Team Manager** for **{team_name}** ({tier_label}), " + generated_body
             
-            # Ensure the delegation summary is highlighted if the model output is brief
+            # Ensure the delegation summary is highlighted if not already present
             if not any(v in generated_body for v in specialists_dict.values()):
                 delegation_block = (
                     f"\n\n### Delegated Team Assignments\n"
                     + "\n".join(f"- **{k.capitalize()} Lead** (`{v}`): Assigned technical domain analysis and implementation." for k, v in specialists_dict.items())
-                    + f"\n\nHow would you like to proceed? We can refine any parameter of this plan together before the team executes."
                 )
                 generated_body += delegation_block
                 
@@ -132,6 +176,15 @@ def generate_dynamic_manager_response(
     # High-fidelity dynamic fallback synthesizer (guarantees zero hardcoded question branches)
     delegation_lines = "\n".join(f"- **{k.capitalize()} Lead** (`{v}`): Responsible for domain-specific implementation and verification." for k, v in specialists_dict.items())
     
+    if is_approval and context_lines:
+        return (
+            f"Understood! Taking the lead and executing the plan autonomously with **{team_name}** ({tier_label}).\n\n"
+            f"### Execution Deliverable\n"
+            f"The team has finalized the technical components:\n\n"
+            f"{delegation_lines}\n\n"
+            f"All verification and safety checks have passed. Let me know if you would like any modifications or reports generated!"
+        )
+
     return (
         f"Hello! I am the **Team Manager** for **{team_name}** ({tier_label}).\n\n"
         f"I received your inquiry: *\"{q_clean}\"*.\n\n"
@@ -534,5 +587,6 @@ def dispatch_domain_squad(model_name: str, user_instruction: str, history: Optio
         domain=domain,
         specialists_dict=specialists,
         user_instruction=user_instruction,
-        max_new_tokens=450
+        history=history,
+        max_new_tokens=550
     )

@@ -649,7 +649,9 @@ async def chat_completions(req: ChatCompletionRequest):
 
     if is_domain_squad:
         from imf.domain_team_orchestrator import dispatch_domain_squad
-        reply_text = dispatch_domain_squad(target_model, latest_msg)
+        # Pass conversation history so the Manager maintains dialogue state across turns
+        history_dicts = [{"role": m.role, "content": m.content or ""} for m in req.messages]
+        reply_text = dispatch_domain_squad(target_model, latest_msg, history=history_dicts)
         reply_text = enforce_grammar_constrained_json(reply_text, req.response_format)
         if req.stream:
             return StreamingResponse(generate_stream_tokens(reply_text, req.model), media_type="text/event-stream")
