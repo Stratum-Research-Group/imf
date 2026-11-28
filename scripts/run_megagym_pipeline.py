@@ -292,6 +292,38 @@ def stage_gpu_benchmarks(skip_gpu: bool = False) -> bool:
     return all_passed
 
 
+def remove_comments_nested(code: str) -> str:
+    out = []
+    i = 0
+    n = len(code)
+    while i < n:
+        if code[i:i+2] == '--':
+            nl = code.find('\n', i)
+            if nl == -1:
+                break
+            else:
+                out.append('\n')
+                i = nl + 1
+            continue
+        if code[i:i+2] == '/-':
+            depth = 1
+            i += 2
+            while i < n and depth > 0:
+                if code[i:i+2] == '/-':
+                    depth += 1
+                    i += 2
+                elif code[i:i+2] == '-/':
+                    depth -= 1
+                    i += 2
+                else:
+                    if code[i] == '\n':
+                        out.append('\n')
+                    i += 1
+            continue
+        out.append(code[i])
+        i += 1
+    return "".join(out)
+
 # ------------------------------------------------------------------------------
 # STAGE 7: Lean 4 Kernel Axiom Purity & Sorry Audit
 # ------------------------------------------------------------------------------
@@ -305,15 +337,16 @@ def stage_lean4_audit(skip_lean: bool = False) -> bool:
     PipelineLogger.info("Scanning lean/ directory for unproven 'sorry' axioms...")
     lean_files = list((REPO_ROOT / "lean").glob("*.lean"))
     sorry_count = 0
+
     for lf in lean_files:
         with open(lf, "r", encoding="utf-8", errors="ignore") as f:
-            for line_no, line in enumerate(f, 1):
-                clean = line.strip()
-                if clean.startswith("--") or clean.startswith("/-"):
-                    continue
-                if "sorry" in clean.split():
-                    PipelineLogger.error(f"Found 'sorry' in {lf.name}:{line_no}")
-                    sorry_count += 1
+            content = f.read()
+        clean_code = remove_comments_nested(content)
+        for line_no, line in enumerate(clean_code.splitlines(), 1):
+            clean = line.strip()
+            if "sorry" in clean.split() or "admit" in clean.split():
+                PipelineLogger.error(f"Found 'sorry' in {lf.name}:{line_no}")
+                sorry_count += 1
 
     if sorry_count == 0:
         PipelineLogger.success(f"Zero 'sorry' found across all {len(lean_files)} Lean 4 modules")
