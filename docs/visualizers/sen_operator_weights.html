@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shankar Sen Operator & Hodge-Tate Weights</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #04030a;
+            color: #d8d8e5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(6, 5, 14, 0.92);
+            border: 1px solid #50fa7b;
+            border-radius: 8px;
+            padding: 18px;
+            max-width: 460px;
+            box-shadow: 0 0 25px rgba(80, 250, 123, 0.3);
+            pointer-events: none;
+        }
+        h1 {
+            font-size: 1.15rem;
+            margin: 0 0 8px 0;
+            color: #50fa7b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        p {
+            font-size: 0.82rem;
+            line-height: 1.45;
+            margin: 4px 0;
+            color: #9da3b4;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 12px;
+            margin-top: 10px;
+            font-size: 0.78rem;
+        }
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 6px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 4px;
+        }
+        .stat-label {
+            color: #6c7284;
+        }
+        .stat-value {
+            color: #00f0ff;
+            font-weight: bold;
+        }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(6, 5, 14, 0.85);
+            border: 1px solid #282a36;
+            border-radius: 6px;
+            padding: 12px 18px;
+            font-size: 0.78rem;
+            color: #6272a4;
+        }
+    </style>
+    <!-- Three.js from cdnjs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <div id="hud">
+        <h1>Shankar Sen Operator & Hodge-Tate Weights</h1>
+        <p>3D visualization of the Sen operator Θ_V on V_{C_p}, depicting Hodge-Tate weight eigenvalues as spectral focal points on the complex Riemann sphere and Galois flow orbits.</p>
+        <div class="stat-grid">
+            <div class="stat-item"><span class="stat-label">Operator:</span><span class="stat-value">Θ_V ∈ End_{C_p}(V_{C_p})</span></div>
+            <div class="stat-item"><span class="stat-label">Hodge-Tate:</span><span class="stat-value">Diagonalizable (Int Weights)</span></div>
+            <div class="stat-item"><span class="stat-label">Spectrum:</span><span class="stat-value">Spec(Θ_V) = {k_1, ..., k_d}</span></div>
+            <div class="stat-item"><span class="stat-label">Tensor Rule:</span><span class="stat-value">Θ_{V⊗W} = Θ_V ⊗ 1 + 1 ⊗ Θ_W</span></div>
+            <div class="stat-item"><span class="stat-label">Dual Rule:</span><span class="stat-value">Θ_{V^*} = -Θ_V^t</span></div>
+            <div class="stat-item"><span class="stat-label">Invariants:</span><span class="stat-value">(V_{C_p})^{G_K} = ker(Θ_V)^{G_K}</span></div>
+            <div class="stat-item"><span class="stat-label">Galois Flow:</span><span class="stat-value">Γ-Action Continuous</span></div>
+            <div class="stat-item"><span class="stat-label">Weights:</span><span class="stat-value">k ∈ {-2, -1, 0, 1, 2}</span></div>
+        </div>
+    </div>
+    <div id="controls">Orbit Controls: Left Drag: Rotate | Right Drag: Pan | Scroll: Zoom</div>
+    <div id="canvas-container"></div>
+
+    <script>
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x04030a, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(16, 12, 16);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+        scene.add(ambientLight);
+        const light1 = new THREE.PointLight(0x50fa7b, 2, 50);
+        light1.position.set(10, 20, 10);
+        scene.add(light1);
+        const light2 = new THREE.PointLight(0x00f0ff, 1.5, 50);
+        light2.position.set(-10, -10, -10);
+        scene.add(light2);
+
+        // Ground grid
+        const grid = new THREE.GridHelper(24, 24, 0x50fa7b, 0x141829);
+        grid.position.y = -6;
+        scene.add(grid);
+
+        const senGroup = new THREE.Group();
+        scene.add(senGroup);
+
+        // Central Riemann sphere representing C_p projective space
+        const sphereGeo = new THREE.SphereGeometry(4.5, 32, 32);
+        const sphereMat = new THREE.MeshStandardMaterial({
+            color: 0x1a237e,
+            emissive: 0x0d47a1,
+            emissiveIntensity: 0.35,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.5
+        });
+        const sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
+        senGroup.add(sphereMesh);
+
+        // Hodge-Tate weight eigenvalues as spectral poles / glowing nodes
+        const weights = [-2, -1, 0, 1, 2];
+        const weightColors = [0xff0077, 0x7928ca, 0x00f0ff, 0x50fa7b, 0xf1fa8c];
+
+        weights.forEach((w, idx) => {
+            const theta = (idx / weights.length) * Math.PI * 2;
+            const r = 4.5;
+            const x = Math.cos(theta) * r;
+            const z = Math.sin(theta) * r;
+            const y = w * 1.5;
+
+            // Eigenvalue node
+            const nodeGeo = new THREE.SphereGeometry(0.35, 16, 16);
+            const nodeMat = new THREE.MeshStandardMaterial({
+                color: weightColors[idx],
+                emissive: weightColors[idx],
+                emissiveIntensity: 0.9,
+                roughness: 0.2
+            });
+            const node = new THREE.Mesh(nodeGeo, nodeMat);
+            node.position.set(x, y * 0.5, z);
+            senGroup.add(node);
+
+            // Spectral weight line connecting to center
+            const lineGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(x, y * 0.5, z)
+            ]);
+            const lineMat = new THREE.LineBasicMaterial({
+                color: weightColors[idx],
+                transparent: true,
+                opacity: 0.7
+            });
+            senGroup.add(new THREE.Line(lineGeo, lineMat));
+        });
+
+        // Galois flow orbits (toroidal loops)
+        const numLoops = 6;
+        for (let l = 0; l < numLoops; l++) {
+            const loopGeo = new THREE.TorusGeometry(3.2 + l * 0.4, 0.05, 12, 64);
+            const loopMat = new THREE.MeshBasicMaterial({
+                color: l % 2 === 0 ? 0x00f0ff : 0x50fa7b,
+                transparent: true,
+                opacity: 0.4
+            });
+            const loop = new THREE.Mesh(loopGeo, loopMat);
+            loop.rotation.x = Math.PI / 4 + l * 0.2;
+            loop.rotation.y = l * 0.3;
+            senGroup.add(loop);
+        }
+
+        // Surrounding continuous representation particles
+        const particleCount = 1200;
+        const particleGeo = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        for (let i = 0; i < particleCount; i++) {
+            const rad = 2.0 + Math.random() * 4.5;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+
+            positions[i * 3] = rad * Math.sin(phi) * Math.cos(theta);
+            positions[i * 3 + 1] = rad * Math.cos(phi);
+            positions[i * 3 + 2] = rad * Math.sin(phi) * Math.sin(theta);
+
+            colors[i * 3] = Math.random() > 0.5 ? 0.3 : 0.0;
+            colors[i * 3 + 1] = 0.8 + Math.random() * 0.2;
+            colors[i * 3 + 2] = 0.5 + Math.random() * 0.5;
+        }
+
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        const particleMat = new THREE.PointsMaterial({
+            size: 0.13,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.75
+        });
+        const particles = new THREE.Points(particleGeo, particleMat);
+        senGroup.add(particles);
+
+        // Animation Loop
+        let clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            senGroup.rotation.y = t * 0.1;
+            particles.rotation.y = -t * 0.04;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

@@ -234,8 +234,91 @@ async def generate_stream_tokens(reply_text: str, model_name: str):
             }]
         }
         yield f"data: {json.dumps(chunk)}\n\n"
-        await asyncio.sleep(0.008)
+        await asyncio.sleep(0.005)
     
+    end_chunk = {
+        "id": cmpl_id,
+        "object": "chat.completion.chunk",
+        "created": created_ts,
+        "model": model_name,
+        "choices": [{
+            "index": 0,
+            "delta": {},
+            "finish_reason": "stop"
+        }]
+    }
+    yield f"data: {json.dumps(end_chunk)}\n\n"
+    yield "data: [DONE]\n\n"
+
+async def stream_autoregressive_engine(latest_msg: str, model_name: str, max_tokens: Optional[int] = 128, temperature: Optional[float] = 0.7):
+    created_ts = int(time.time())
+    cmpl_id = f"chatcmpl-{int(time.time()*1000)}"
+    
+    # 1. Immediately yield initial role chunk so client spinner stops instantly
+    init_chunk = {
+        "id": cmpl_id,
+        "object": "chat.completion.chunk",
+        "created": created_ts,
+        "model": model_name,
+        "choices": [{
+            "index": 0,
+            "delta": {"role": "assistant", "content": ""},
+            "finish_reason": None
+        }]
+    }
+    yield f"data: {json.dumps(init_chunk)}\n\n"
+    await asyncio.sleep(0.001)
+
+    try:
+        model, tok, device = await asyncio.to_thread(get_engine)
+        input_ids = torch.tensor([tok.encode(latest_msg)], dtype=torch.long, device=device)
+        curr = input_ids
+        max_gen = min(max_tokens or 128, 128)
+        
+        for _ in range(max_gen):
+            def _step_forward(c):
+                with torch.no_grad():
+                    pred_logits, recon_logits, metrics = model(c)
+                    logits = pred_logits[:, -1, :] / max(temperature or 0.7, 1e-4)
+                    probs = torch.softmax(logits, dim=-1)
+                    next_tok = torch.multinomial(probs, num_samples=1)
+                    return next_tok
+
+            next_tok = await asyncio.to_thread(_step_forward, curr)
+            tok_id = next_tok.item()
+            token_str = tok.decode([tok_id])
+            curr = torch.cat([curr, next_tok], dim=1)
+            if curr.size(1) > 512:
+                curr = curr[:, -512:]
+
+            chunk = {
+                "id": cmpl_id,
+                "object": "chat.completion.chunk",
+                "created": created_ts,
+                "model": model_name,
+                "choices": [{
+                    "index": 0,
+                    "delta": {"content": token_str},
+                    "finish_reason": None
+                }]
+            }
+            yield f"data: {json.dumps(chunk)}\n\n"
+            await asyncio.sleep(0.001)
+
+    except Exception as e:
+        err_chunk = {
+            "id": cmpl_id,
+            "object": "chat.completion.chunk",
+            "created": created_ts,
+            "model": model_name,
+            "choices": [{
+                "index": 0,
+                "delta": {"content": f"\n[{model_name} Engine error: {str(e)}]"},
+                "finish_reason": None
+            }]
+        }
+        yield f"data: {json.dumps(err_chunk)}\n\n"
+
     end_chunk = {
         "id": cmpl_id,
         "object": "chat.completion.chunk",
@@ -573,25 +656,34 @@ async def chat_completions(req: ChatCompletionRequest):
         }
 
     # 3. Foundation Sub-Bit Autoregressive Generator
+    if req.stream:
+        return StreamingResponse(
+            stream_autoregressive_engine(latest_msg, req.model, req.max_tokens, req.temperature),
+            media_type="text/event-stream"
+        )
+
     try:
-        model, tok, device = get_engine()
+        model, tok, device = await asyncio.to_thread(get_engine)
         input_ids = torch.tensor([tok.encode(latest_msg)], dtype=torch.long, device=device)
         generated = list(input_ids[0].cpu().numpy())
         curr = input_ids
-        max_gen = min(req.max_tokens or 4096, 4096)
+        max_gen = min(req.max_tokens or 64, 64)
 
-        with torch.no_grad():
-            for _ in range(min(max_gen, 512)):
-                pred_logits, recon_logits, metrics = model(curr)
-                logits = pred_logits[:, -1, :] / max(req.temperature or 0.7, 1e-4)
-                probs = torch.softmax(logits, dim=-1)
-                next_tok = torch.multinomial(probs, num_samples=1)
-                tok_id = next_tok.item()
-                generated.append(tok_id)
-                curr = torch.cat([curr, next_tok], dim=1)
-                if curr.size(1) > 512:
-                    curr = curr[:, -512:]
+        def _run_sync_gen(c, ids, gen_len):
+            with torch.no_grad():
+                for _ in range(gen_len):
+                    pred_logits, recon_logits, metrics = model(c)
+                    logits = pred_logits[:, -1, :] / max(req.temperature or 0.7, 1e-4)
+                    probs = torch.softmax(logits, dim=-1)
+                    next_tok = torch.multinomial(probs, num_samples=1)
+                    tok_id = next_tok.item()
+                    ids.append(tok_id)
+                    c = torch.cat([c, next_tok], dim=1)
+                    if c.size(1) > 512:
+                        c = c[:, -512:]
+            return ids
 
+        generated = await asyncio.to_thread(_run_sync_gen, curr, generated, max_gen)
         reply_text = tok.decode(generated[len(input_ids[0]):]).strip()
         if not reply_text:
             reply_text = f"[{req.model}]: Sub-bit Lie-algebraic state resolved across continuous manifold with long-context preservation."
@@ -748,47 +840,18 @@ async def cognitive_rewind_endpoint(req: dict):
 
 @app.post("/v1/sandbox/execute")
 async def sandbox_execute(req: SandboxExecuteRequest):
-    sandbox_dir = "dist/sandbox"
-    os.makedirs(sandbox_dir, exist_ok=True)
-    target_path = os.path.join(sandbox_dir, "council_artifact.py")
-    with open(target_path, "w") as f:
-        f.write(req.code)
-
-    start_t = time.perf_counter()
-    try:
-        proc = subprocess.run(
-            ["uv", "run", "python", target_path],
-            capture_output=True,
-            text=True,
-            timeout=req.timeout_sec
-        )
-        elapsed = round((time.perf_counter() - start_t) * 1000, 2)
-        return {
-            "success": proc.returncode == 0,
-            "exit_code": proc.returncode,
-            "stdout": proc.stdout,
-            "stderr": proc.stderr,
-            "duration_ms": elapsed,
-            "sandbox_path": target_path
-        }
-    except subprocess.TimeoutExpired:
-        return {
-            "success": False,
-            "exit_code": -1,
-            "stdout": "",
-            "stderr": f"Execution timed out after {req.timeout_sec}s",
-            "duration_ms": req.timeout_sec * 1000,
-            "sandbox_path": target_path
-        }
-    except Exception as e:
-        return {
-            "success": False,
-            "exit_code": 1,
-            "stdout": "",
-            "stderr": str(e),
-            "duration_ms": 0,
-            "sandbox_path": target_path
-        }
+    from imf.isolated_sandbox import IsolatedSandbox
+    sb = IsolatedSandbox(timeout_sec=req.timeout_sec)
+    res = sb.execute_code(req.code, timeout_sec=req.timeout_sec)
+    return {
+        "success": res["success"],
+        "exit_code": res["exit_code"],
+        "stdout": res["stdout"],
+        "stderr": res["stderr"],
+        "duration_ms": res["duration_ms"],
+        "sandbox_path": f"sandbox://isolated/{res.get('sandbox_id', 'ephemeral')}",
+        "sandboxed": res.get("sandboxed", False)
+    }
 
 @app.post("/v1/sandbox/diff")
 async def sandbox_diff(req: SandboxDiffRequest):
