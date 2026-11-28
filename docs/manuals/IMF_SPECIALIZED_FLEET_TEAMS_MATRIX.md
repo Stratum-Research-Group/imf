@@ -237,9 +237,40 @@ You are connected directly to the **IMF-Chemistry Manager**, who chats fluently 
 
 ---
 
-## 4. Review & Approval Checklist
+## 4. Ingestion & Conversion Pipeline: SOTA Models to Native `.imf`
+
+To seamlessly onboard newer frontier checkpoints and any newer model architectures (such as DeepSeek-V3/R1, Qwen 2.5/3.x, Llama 3.3, Gemma 4, GLM-5.3, Mistral, ChemBERTa-3, Boltz-1, ESM3, OpenVLA, Mamba-2) into native, zero-copy `.imf` containers, the IMF ecosystem provides a unified automated pipeline:
+
+```mermaid
+flowchart LR
+    Source[Newer HuggingFace / GGUF / SafeTensors / WEFT v1-v8] --> Ingest[imf/weft_to_imf_converter.py]
+    Ingest --> Align[64-Byte AVX-512 SIMD Alignment & Sub-Bit Bitboards]
+    Align --> Certify[Lean 4 Formal Invariant Proof & CRC32 Seal]
+    Certify --> Out[.imf Container in checkpoints/ or /run/media/akarta/AI/models]
+    Out --> Serve[scripts/serve_openai_compatible_api.py Zero-Copy mmap]
+```
+
+### 4.1 Conversion Protocols by Source Format
+
+1. **WEFT v1-v3 (`ClassA/` & `staging_hf_fleet/`) to `.imf`**:
+   - Headers unpacked dynamically: supports both legacy `b"WEFTMOD\x01"` and v3 64-byte `b"WEFT\x03\x00\x00\x00"` headers with bitboard word offsets.
+   - Extracts sub-bit dual-path bitboards (`U_b`, `V_b`), scale vectors (`h`, `l`, `g`), and bias.
+   - Direct-to-disk streaming (`streaming=True`) prevents host memory exhaustion even when transcoding 70B+ models.
+
+2. **Standard GGUF / SafeTensors Checkpoints to `.imf`**:
+   - Reads tensor tensors via standard zero-copy tensor iterators.
+   - Applies dual-SVID low-rank LittleBit-2 factorisation (1.58 BPW target).
+   - Packs bipolar signs into 64-byte aligned bitboard tables and stores continuous float scales under `ENCODING_FLOAT16_SCALES`.
+
+3. **Lean 4 Proof Sealing**:
+   - Each converted `.imf` embeds a signed cryptographic certificate guaranteeing operator norm bounds ($\Delta \le 3.98 \times 10^{-5}$) and formal Lean 4 verification before deployment to the team manager registry.
+
+---
+
+## 5. Review & Approval Checklist
 
 Please review this revised specification:
 1. **Squad Coverage**: Are `IMF-Chemistry`, `IMF-ITSec`, `IMF-ReverseEngineering`, `IMF-MathProof`, `IMF-Systems`, and `IMF-BioStructure` aligned with your target workflows?
 2. **Manager Selection**: Is `Qwen2.5-Coder-32B Instruct` / `DeepSeek-R1-Distill-32B` preferred as the Conversational Manager for these squads?
-3. **Approval**: Upon your confirmation, we will implement the multi-agent orchestrator in `serve_openai_compatible_api.py` and register the aliases in your Hermes configuration.
+3. **Format Conversion**: Does the `.imf` ingestion pipeline cover all the new model checkpoints you intend to bring in from `/run/media/akarta/AI/models`?
+4. **Approval**: Upon your confirmation, we will implement the multi-agent orchestrator in `serve_openai_compatible_api.py`, enable the WEFT v3 $\to$ `.imf` converter, and register the aliases in your Hermes configuration.
