@@ -17,15 +17,15 @@ One `io_uring_enter` syscall can submit many SQEs and wait for completions, so s
 4. `io_uring_for_each_cqe` / `io_uring_cq_advance` — drain completions in a batch; check `cqe->res == len`.
 5. Keep `sub - done ≤ QD` so the CQ never overflows.
 
-## 3. Key features (not all used by IMF yet)
-| Feature | Purpose | Used in repo |
+## 3. Key features (exercised in `benchmarks/forensic_dma_storage_suite.cu`)
+| Feature | Purpose | Exercised in repo |
 |---|---|---|
-| Batched submit | amortize syscalls | yes |
-| `SQPOLL` | zero-syscall submit | no |
-| Registered buffers/files (`IORING_REGISTER_*`) | skip per-op pinning / fd lookup | no |
-| `O_DIRECT` | bypass page cache for true device throughput | no |
-| Linked SQEs / `IOSQE_IO_LINK` | ordered chains | no |
-| Multishot ops, `IORING_OP_URING_CMD` (NVMe passthrough) | lower overhead / raw device cmds | no |
+| Batched submit (`io_uring_submit_and_wait`) | amortize syscalls across `QD` requests | yes (`forensic_dma_storage_suite.cu`, `39` `csrc/*.cpp`) |
+| `IORING_SETUP_SQPOLL` | kernel thread polls SQ without syscalls | yes (`Tier D SQPOLL`: `3.654 GB/s` at `QD=8`) |
+| Registered buffers (`IORING_REGISTER_BUFFERS`) | skip per-op page pinning (`cudaHostAlloc` ring) | yes (`Tier D QD=8`: `fixed=1`, `3.683 GB/s`; hits `RLIMIT_MEMLOCK` at `32 MiB`) |
+| `O_DIRECT` (+ `btrfs` `FS_NOCOW_FL`) | bypass page cache for true NVMe DMA | yes (`Tier C/D` & `4 KiB` NVMe sweep) |
+| `SINGLE_ISSUER \| COOP_TASKRUN` | cut cross-CPU lock/IPI overhead in single-thread loops | yes (`3.825M IOPS` at `QD=128` on `tmpfs`) |
+| Linked SQEs / `IORING_OP_URING_CMD` | ordered chains / raw NVMe passthrough | partial (`csrc/fused_iouring_sqpoll_passthru_cmd.cpp`; unbenchmarked on raw blkdev) |
 
 ## 4. Measured results (this repo, real io_uring)
 Workload: 2,000,000 random 4 KiB reads from a 4 MiB file → **all hits in page cache** (so this measures software/syscall overhead, not SSD speed). Three runs each.
@@ -56,4 +56,42 @@ gcc -O2 -o /tmp/s benchmarks/benchmark_iouring_real.c -luring && /tmp/s s       
 for q in 1 32 128 512; do gcc -O2 -DQD=$q -o /tmp/q$q benchmarks/benchmark_iouring_real.c -luring; /tmp/q$q; done
 ```
 ## 8. Next experiments
-`O_DIRECT` + large file; registered buffers; SQPOLL; QD=1 anomaly (perf/strace); compare against `preadv2` and `libaio`.
+Real raw-block `IORING_OP_URING_CMD` (`nvme0n1`), `nvidia-fs` DKMS installation to benchmark true `cuFile` hardware P2P vs POSIX compat mode (`1.999 GB/s`), and fixing `RLIMIT_MEMLOCK` limits for `>= 32 MiB` registered buffer rings.
+
+---
+
+## 9. Forensic NVMe `O_DIRECT` → VRAM Pipeline (`forensic_dma_storage_suite.cu`)
+All tests read an incompressible `256 MiB` SplitMix64 pattern file (`.forensic_nvme_test.bin` on `Crucial CT1000P3SSD8` `nvme0n1p2` `btrfs` with `FS_NOCOW_FL`, `POSIX_FADV_DONTNEED` before cold runs) into `NVIDIA GeForce RTX 5060 Ti` GDDR7 (`5` trials per tier, `0` corrupt blocks verified):
+
+| Tier | Path | Mean ± Std | Throughput | Key Observation |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tier 0** | `tmpfs` RAM `128 MiB` `pread` → Pinned → VRAM | `15.40 ± 0.37 ms` | `8.713 GB/s` | Measures RAM `tmpfs`, NOT disk |
+| **Tier A** | Cold NVMe `pread` → Pageable → VRAM | `78.76 ± 0.61 ms` | `3.408 GB/s` | Sequential OS readahead masks latency |
+| **Tier B** | Warm Page-Cache `pread` → Pinned → VRAM | `19.30 ± 0.04 ms` | **`13.909 GB/s`** | Pure PCIe Gen4 x8 ceiling (`DRAM → VRAM`) |
+| **Tier C** | Cold NVMe `O_DIRECT pread` → 2×Pinned → 2-stream H2D | `115.61 ± 0.81 ms` | `2.322 GB/s` | Synchronous `QD=1` stalls without readahead |
+| **Tier D (QD=8)** | Cold NVMe `O_DIRECT io_uring` (`fixed=1, sqpoll=0`) → VRAM | `72.88 ± 0.04 ms` | **`3.683 GB/s`** | **1.59× faster than Tier C**, saturates NVMe |
+| **Tier D (QD=8, SQPOLL)** | Cold NVMe `O_DIRECT io_uring` (`fixed=1, sqpoll=1`) → VRAM | `73.46 ± 1.32 ms` | `3.654 GB/s` | Matches `QD=8` within NVMe media limit |
+| **Tier D (QD=32)** | Cold NVMe `O_DIRECT io_uring` (`fixed=0`, `sqpoll=0`) → VRAM | `73.91 ± 0.39 ms` | `3.632 GB/s` | `IORING_REGISTER_BUFFERS` hit `RLIMIT_MEMLOCK` at `32 MiB` |
+| **Tier E (`cuFile`)** | `libcufile` (`nvidia_fs=0`, compat `dcontrolflags=0x2`) | `134.27 ± 3.61 ms` | `1.999 GB/s` | `nvidia-fs` absent -> POSIX compat mode |
+
+## 10. Resolved: Why `io_uring` `QD=1` Was 10× Slower on Page Cache (4 KiB Random Sweep)
+Measured across 3 runs per configuration on both `page_cache_tmpfs` (`100k` ops/run) and real `nvme_o_direct` (`12k` ops at `QD=1`, `40k` ops at `QD >= 8`):
+
+| Media | Mode | QD=1 | QD=8 | QD=32 | QD=128 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`tmpfs` Page Cache** | `pread` | **`1,218,575 IOPS`** | — | — | — |
+| **`tmpfs` Page Cache** | `io_uring` (`2-syscall`) | `176,270 IOPS` | `1,484,109 IOPS` | `2,882,729 IOPS` | `3,553,259 IOPS` |
+| **`tmpfs` Page Cache** | `io_uring` (`1-syscall`) | `184,348 IOPS` | `1,459,212 IOPS` | `2,705,070 IOPS` | `3,593,902 IOPS` |
+| **`tmpfs` Page Cache** | `io_uring` (`SINGLE_ISSUER \| COOP_TASKRUN`) | `179,816 IOPS` | `1,943,451 IOPS` | `3,382,362 IOPS` | **`3,824,873 IOPS`** (`15.67 GB/s`) |
+| **NVMe `O_DIRECT`** | `pread` | `13,586 IOPS` | — | — | — |
+| **NVMe `O_DIRECT`** | `io_uring` (`2-syscall`) | `13,516 IOPS` | `92,421 IOPS` | **`174,749 IOPS`** | **`202,406 IOPS`** (`0.829 GB/s`) |
+| **NVMe `O_DIRECT`** | `io_uring` (`1-syscall`) | `13,321 IOPS` | `88,658 IOPS` | `93,004 IOPS` | `181,315 IOPS` |
+| **NVMe `O_DIRECT`** | `io_uring` (`SINGLE_ISSUER \| COOP_TASKRUN`) | `13,601 IOPS` | `91,193 IOPS` | `85,988 IOPS` | `177,821 IOPS` |
+
+**Diagnosis:** At `QD=1` on in-RAM `tmpfs`, `io_uring` pays `~5.5 µs` of SQE/CQE ring management + `task_work` dispatch per request (identical across 1-syscall, 2-syscall, and `COOP_TASKRUN`), whereas direct `pread()` completes inline in `~0.82 µs`. On real NVMe `O_DIRECT`, flash roundtrip latency (`~74 µs`) dominates both equally at `QD=1`, and queuing via `io_uring` delivers a **14.9×** real hardware IOPS scaling win (`13.5k → 202.4k IOPS`).
+
+## 11. Repository `csrc/*.cpp` & `benchmarks/benchmark_iouring_*` Audit
+- **`csrc/*.cpp` (`112` files):** **`39`** execute genuine `liburing` I/O (`io_uring_submit`/`io_uring_prep_*`/`SYS_io_uring_enter`); **`29`** call `io_uring_setup` then loop in RAM without SQEs; **`26`** are pure in-memory struct sims; **`10`** use POSIX `pread`/`mmap`/`splice`; **`8`** are C++/CUDA binaries/engines.
+- **`benchmarks/benchmark_iouring_*` (`83` files):** **`1`** C `liburing` binary (`benchmark_iouring_real.c`), **`1`** Python `ctypes` `.so` caller, **`3`** POSIX `pread`/fallback scripts, and **`78`** pure Python memory-loop scripts.
+- **Note on `scripts/benchmark_iouring_hardware.py`:** Writes to `/tmp` (`tmpfs`) without cache eviction and caps 64 MiB reads to `min(size_bytes, 16 MiB)` while dividing by `64 MiB` (`4×` artificial bandwidth inflation to `28.8 GB/s`). See [`docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`](file:///home/akarta/Projects/0.WiP/IMF/docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md) for the complete claims audit.
+

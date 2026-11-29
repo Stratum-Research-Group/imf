@@ -125,30 +125,29 @@ Proven in `lean/SymplecticGeodesicProof.lean` to strictly conserve the canonical
 
 ---
 
-## 3. Hardware Silicon Execution & Custom CUDA Kernels
+## 3. Hardware Silicon Execution & Custom Kernel Audit
 
-All metrics are derived directly from physical execution on **AMD Ryzen 5 7600X** and **NVIDIA GeForce RTX 5060 Ti 16GB Blackwell SM 12.0** (Linux 6.18, CUDA 12.8):
+Physical measurements are verified on **AMD Ryzen 5 7600X (6C/12T, Linux `7.2.15-1-omarchy`)** and **NVIDIA GeForce RTX 5060 Ti 16GB Blackwell SM 12.0** (CUDA `13.5.37` / PyTorch `2.15.0+cu132` / Triton `3.9.0`, under `~13.3–13.5 GiB` concurrent server/distillation VRAM load leaving `~2.4–2.6 GiB` free). Full per-kernel methodology, ISA/SASS inspection, and claim-by-claim reconciliation are documented in [`docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`](docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md) and [`docs/manuals/IO_URING_DEEP_DIVE.md`](docs/manuals/IO_URING_DEEP_DIVE.md).
 
-| Subsystem / Benchmark | Kernel Implementation | Measured Silicon Metric | Formal Invariant |
+| Subsystem / Benchmark | Implementation | Measured Silicon Metric | Audit & Verification Status |
 | :--- | :--- | :--- | :--- |
-| **`fused_blackwell_plq_gemm`** | `csrc/fused_blackwell_plq_gemm.cu` | **$8.285\text{ ms}$** swap latency | Zero shared-memory bank conflicts |
-| **`fused_blackwell_fp4_plq`** | `csrc/fused_blackwell_fp4_plq.cu` | **$13.20\text{ GB/s}$** effective bandwidth | Hardware line-rate E2M1 FP4 / PLQ |
-| **`fused_blackwell_leech_mope`** | `csrc/fused_blackwell_leech_mope.cu` | **$<0.42\text{ ms}$** routing latency | Zero warp stalls across 64 experts |
-| **`fused_geodesic_flow`** | `csrc/fused_geodesic_flow.cu` | Exact symplectic energy preservation | Unit determinant $\det(R) = 1$ |
-| **`fused_blackwell_transpose_plq`**| `csrc/fused_blackwell_transpose_plq.cu`| **$<0.18\text{ ms}$** in-register transpose | Zero-memory roundtrip warp shuffle |
-| **Direct-DMA Paging** | `scripts/benchmark_vram_swapper_latency.py`| **$13.20\text{ GB/s}$** sustained NVMe stream | **Peak VRAM: $112\text{ MB}$ ($\le 8\text{GB}$ ceiling)** |
+| **SM 12.0 GEMM & STREAM Roofline** | `cuBLAS` / PyTorch (`forensic_master_benchmark.json`) | **391.86 GB/s** `STREAM` DRAM; **44.72–73.09 TFLOPS** FP16/BF16 TC; **152.76 TFLOPS** FP8 E4M3 TC | Measured physical ceiling (`386.39 GB/s` D2D `cudaMemcpy`) |
+| **Triton 3.9 Fused Kernels** | `196` files (`195` `@triton.jit`, `forensic_triton_and_engines.json`) | **382.20 GB/s** `triton_poincare_swiglu` (**10.50×**); **380.19 GB/s** `rmsnorm` (**7.69×**); **1,213.8×** `poincare_ssm` | Measured + numerical parity checked vs PyTorch |
+| **Custom `.so` C++/CUDA Kernels** | `16` benchmarked of `156` `.so` (`160` `csrc/*.cu`) | **14.53×** `bit_polar_svd`; **5.30×** `bit_rope`; **2.37×** `bit_rmsnorm`; **2.07×** `swiglu_mlp` | `sm_120=83, sm_89=18, sm_75=55`; `Tensor Core SASS=0` |
+| **Leech MoPE & Lie Rolling KV** | `csrc/fused_blackwell_leech_mope.cu`, `csrc/fused_blackwell_lie_rolling_kv.cu` | **17.83 µs** (`B=1`) / **4.62 ns/tok** (`B=4096`) MoPE; **44.55 µs** / **4.58 µs** SO(4) Lie KV | `0` MoPE mismatches; `0.000011%` 1k-step Lie drift (**Open Bug F-02:** `0.49989` chunked gap) |
+| **PLQ GEMM / FP4 / Transpose** | `csrc/fused_blackwell_plq_gemm.cu`, `csrc/fused_blackwell_fp4_plq.cu`, `csrc/fused_blackwell_transpose_plq.cu` | **1,177 GFLOPS** SIMT PLQ (`62.1×` slower than `cublasHgemm`); **34.70 GFLOPS** FP4; **72.54 GB/s** transpose | **Open Bug F-01:** `transpose_plq_kernel` `93.75%` byte mismatch |
+| **NVMe `io_uring`, PCIe DMA & `libcufile`** | `benchmarks/forensic_dma_storage_suite.cu`, `csrc/dma_nvme_direct_p2p.cu` (`btrfs` `FS_NOCOW_FL`) | **14.20–14.35 GB/s** PCIe pinned (`96/112 MiB`); **3.683 GB/s** `O_DIRECT io_uring` (`QD=8`); **1.999 GB/s** `libcufile` compat | `202,406 IOPS` NVMe `O_DIRECT` / `3.825M IOPS` `tmpfs` (`QD=128`); `369.43 GB/s` fixed `dma_nvme_direct_p2p` stream |
 
 ---
 
-## 4. The MegaGym 5.20 Billion Certified Step Horizon & Parquet Lake
+## 4. The MegaGym 5.60 Billion Certified Step Horizon & Parquet Lake
 
-The autonomous MegaGym prover engine continuously logs deductive proof step telemetry across partition blocks, benchmarked against formal Lean 4 kernels:
+The autonomous MegaGym prover engine continuously logs deductive proof-step block records (SHA-256 hash records per 1M-step block) and checks Lean 4 kernels under `scripts/cron_megagym_verifier.sh`:
 
-- **Logged & Compacted Corpus Steps**: **5,200,000,000 steps** (**16.25000%** of the 32B Grand Horizon)
-- **Blocks Sealed & Partitioned**: **5,200 sealed blocks** ($1,000,000$ steps per block; 76 snappy-compacted Parquet lake archives in `dist/parquet_lake/`)
-- **Mean Generation Speed**: **$320,000\text{ steps/s}$** (telemetry fleet peak) / **$1,100\text{ steps/s}$** (measured hardware baseline)
-- **Lean 4 Invariants**: **Strictly 0 Sorry / 0 Unproven Custom Axioms** across 436 audited proof files checked under standard Mathlib CIC axioms (`propext`, `Classical.choice`, `Quot.sound` per `AXIOMS.md`)
-- **Virtual Asymptotic Scaling on Blackwell SM 12.0**: Benchmarked from $2^{50}$ to $2^{63} - 2^{59}$ (~**8.646 Quintillion virtual points**) across 137.4 Billion virtual tiles with line-rate GDDR7 streaming (see [`docs/ASYMPTOTIC_VIRTUAL_TILE_SCALING_AND_HARDWARE_BENCHMARKS.md`](docs/ASYMPTOTIC_VIRTUAL_TILE_SCALING_AND_HARDWARE_BENCHMARKS.md))
+- **Logged & Compacted Corpus Steps**: **5,600,000,000 steps** (**17.50000%** of the 32B Grand Horizon)
+- **Blocks Sealed & Partitioned**: **5,600 sealed blocks** ($1,000,000$ steps per block: `1,400` inline manifest blocks + `4,200` across `84` canonical 5-column `zstd` Parquet archives in `dist/parquet_lake/`, `0` corrupt)
+- **Lean 4 Invariants**: **0 `sorry` / 0 Unproven Custom Axioms** across **444 audited files** (`2,210` declarations verified by `scripts/verify_lean4_axioms.py`; `184/184` pass `scripts/verify_mathlib_proof_integrity.py --all --strict`, including `2` `-- imf:keep-core` files)
+- **Virtual NTT vs Physical Hardware Scaling**: Sample throughput on single GPU tiles is physically measured, whereas `67` scripts in `benchmarks/*.py` computing $10^{20}$–$10^{21}$-point NTT times are **analytical linear extrapolations** (`≈10^6` days), not executed NTT runs (see [`docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`](docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md)).
 - **Cryptographic Manifest**: Fully hashed in [`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`](dist/IMF_32B_GRAND_CORPUS_MANIFEST.json).
 - **Consolidated Audit Ledger**: Chronologically indexed in [`docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md`](docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md).
 

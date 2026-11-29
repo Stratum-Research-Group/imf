@@ -1,0 +1,1571 @@
+{
+  "generated_at_utc": "2026-11-29T16:47:24Z",
+  "fast_mode": true,
+  "execution_status": {
+    "dma_storage_suite": {
+      "rc": 0,
+      "mode": "reused_cached"
+    },
+    "cuda_headline_kernels": {
+      "rc": 0,
+      "mode": "reused_cached"
+    },
+    "csrc_so_suite": {
+      "rc": 0,
+      "wall_s": 11.25,
+      "mode": "fresh_run"
+    },
+    "triton_and_engines": {
+      "rc": 0,
+      "wall_s": 29.97,
+      "mode": "fresh_run"
+    },
+    "blackwell_telemetry_sync": {
+      "rc": 0,
+      "wall_s": 0.02
+    }
+  },
+  "measurement_taxonomy": {
+    "MEASURED_HARDWARE": "Direct physical GPU/NVMe/CPU timing with numerical verification",
+    "MEASURED_COMPAT_MODE": "Real API execution in software fallback mode (e.g. libcufile without nvidia-fs)",
+    "HOST_SIMULATION": "Host-memory / tmpfs loop or Python stub without target DMA/io_uring I/O",
+    "ANALYTICAL_EXTRAPOLATION": "Single-tile sample linearly extrapolated to multi-quintillion/sextillion counts"
+  },
+  "dma_and_storage": {
+    "measurement_class": "MEASURED_HARDWARE (TierE libcufile: MEASURED_COMPAT_MODE)",
+    "data": {
+      "device": "NVIDIA GeForce RTX 5060 Ti",
+      "compute_capability": "12.0",
+      "vram_total_mib": 15901.44,
+      "vram_free_at_start_mib": 2411.38,
+      "pcie_and_gddr7_ceilings": {
+        "gddr7_d2d_128mib": {
+          "bytes": 134217728,
+          "mean_ms": 0.6947,
+          "std_ms": 0.0167,
+          "effective_2x_rw_gbps": 386.39,
+          "payload_1x_gbps": 193.2
+        },
+        "pinned_h2d_96mib": {
+          "bytes": 100663296,
+          "mean_ms": 7.083,
+          "std_ms": 0.062,
+          "min_ms": 7.018,
+          "max_ms": 7.155,
+          "gbps": 14.21
+        },
+        "pinned_d2h_96mib": {
+          "bytes": 100663296,
+          "mean_ms": 7.014,
+          "std_ms": 0.074,
+          "gbps": 14.35
+        },
+        "pageable_h2d_96mib": {
+          "bytes": 100663296,
+          "mean_ms": 7.295,
+          "std_ms": 0.214,
+          "gbps": 13.8
+        },
+        "alloc_in_loop_pinned_h2d_96mib": {
+          "bytes": 100663296,
+          "mean_ms": 43.777,
+          "std_ms": 1.029,
+          "gbps": 2.3
+        },
+        "pinned_h2d_112mib": {
+          "bytes": 117440512,
+          "mean_ms": 8.272,
+          "std_ms": 0.056,
+          "min_ms": 8.21,
+          "max_ms": 8.32,
+          "gbps": 14.2
+        },
+        "pinned_d2h_112mib": {
+          "bytes": 117440512,
+          "mean_ms": 8.202,
+          "std_ms": 0.057,
+          "gbps": 14.32
+        },
+        "pageable_h2d_112mib": {
+          "bytes": 117440512,
+          "mean_ms": 10.168,
+          "std_ms": 0.224,
+          "gbps": 11.55
+        },
+        "alloc_in_loop_pinned_h2d_112mib": {
+          "bytes": 117440512,
+          "mean_ms": 54.538,
+          "std_ms": 8.256,
+          "gbps": 2.15
+        }
+      },
+      "end_to_end_nvme_and_tmpfs_to_vram": {
+        "tier0_tmpfs_ram_pread_pinned_h2d_128mib": {
+          "bytes": 134217728,
+          "mean_ms": 15.4,
+          "std_ms": 0.37,
+          "gbps": 8.713,
+          "corrupt": 0
+        },
+        "tierA_cold_nvme_pread_pageable_h2d_256mib": {
+          "bytes": 268435456,
+          "mean_ms": 78.76,
+          "std_ms": 0.61,
+          "gbps": 3.408,
+          "corrupt": 0
+        },
+        "tierB_warm_cache_pread_pinned_h2d_256mib": {
+          "bytes": 268435456,
+          "mean_ms": 19.3,
+          "std_ms": 0.04,
+          "gbps": 13.909,
+          "corrupt": 0
+        },
+        "tierC_cold_nvme_odirect_pread_2xbuf_h2d_256mib": {
+          "bytes": 268435456,
+          "mean_ms": 115.61,
+          "std_ms": 0.81,
+          "gbps": 2.322,
+          "corrupt": 0
+        },
+        "tierD_nvme_odirect_iouring_reg_qd8": {
+          "bytes": 268435456,
+          "qd": 8,
+          "sqpoll_active": 0,
+          "fixed_active": 1,
+          "mean_ms": 72.88,
+          "std_ms": 0.04,
+          "gbps": 3.683,
+          "corrupt": 0
+        },
+        "tierD_nvme_odirect_iouring_reg_qd32": {
+          "bytes": 268435456,
+          "qd": 32,
+          "sqpoll_active": 0,
+          "fixed_active": 0,
+          "mean_ms": 73.91,
+          "std_ms": 0.39,
+          "gbps": 3.632,
+          "corrupt": 0
+        },
+        "tierD_nvme_odirect_iouring_reg_sqpoll_qd8": {
+          "bytes": 268435456,
+          "qd": 8,
+          "sqpoll_active": 1,
+          "fixed_active": 1,
+          "mean_ms": 73.46,
+          "std_ms": 1.32,
+          "gbps": 3.654,
+          "corrupt": 0
+        },
+        "tierE_libcufile_nvme_256mib": {
+          "bytes": 268435456,
+          "nvidia_fs_loaded": 0,
+          "compat_mode_flag": 1,
+          "posix_io_flag": 0,
+          "dcontrolflags": 2,
+          "dstatusflags": 0,
+          "buf_reg_err": 0,
+          "mean_ms": 134.27,
+          "std_ms": 3.61,
+          "gbps": 1.999,
+          "sample_corrupt": 0
+        }
+      },
+      "random_4k_iops_and_qd1_diagnosis": [
+        {
+          "media": "page_cache_tmpfs",
+          "mode": "pread",
+          "qd": 1,
+          "ops": 100000,
+          "mean_ms": 82.06,
+          "std_ms": 0.68,
+          "iops": 1218575,
+          "gbps": 4.991
+        },
+        {
+          "media": "page_cache_tmpfs",
+          "mode": "iouring_2syscall",
+          "qd": 1,
+          "ops": 100000,
+          "mean_ms": 567.31,
+          "std_ms": 6.71,
+          "iops": 176270,
+          "gbps": 0.722
+        },
+        {
+          "media": "page_cache_tmpfs",
+          "mode": "iouring_2syscall",
+          "qd": 8,
+          "ops": 100000,
+          "mean_ms": 67.38,
+          "std_ms": 10.34,
+          "iops": 1484109,
+          "gbps": 6.079
+        },
+        {
+          "media": "page_cache_tmpfs",
+          "mode": "iouring_2syscall",
+          "qd": 32,
+          "ops": 100000,
+          "mean_ms": 34.69,
+          "std_ms": 0.99,
+          "iops": 2882729,
+          "gbps": 11.808
+        },
+        {
+          "media": "page_cache_tmpfs",
+          "mode": "iouring_2syscall",
+          "qd": 128,
+          "ops": 100000,
+          "mean_ms": 28.14,
+          "std_ms": 0.09,
+          "iops": 3553259,
+          "gbps": 14.554
+        },
+        {
+          "media": "page_cache_tmpfs",
+          "mode": "iouring_1syscall",
+          "qd": 1,
+          "ops": 100000,
+          "mean_ms": 542.45,
+          "std_ms": 9.66,
+          "iops": 184348,
+          "gbps": 0.755
+        },
+        {
+          "media": "page_cache_tmpfs",
+          "mode": "iouring_1syscall",
+          "qd": 8,
+          "ops": 100000,
+          "mean_ms": 68.53,
+          "std_ms": 3.05,
+          "iops": 1459212,
+          "gbps": 5.977
+        },
+        {
+          "media": "page_cache_tmpfs",
+          "mode": "iouring_1syscall",
+          "qd": 32,
+          "ops": 100000,
+          "mean_ms": 36.97,
+          "std_ms": 1.71,
+          "iops": 2705070,
+          "gbps": 11.08
+        },
+        {
+          "media": "page_cache_tmpfs",
+          "mode": "iouring_1syscall",
+          "qd": 128,
+          "ops": 100000,
+          "mean_ms": 27.82,
+          "std_ms": 1.14,
+          "iops": 3593902,
+          "gbps": 14.721
+        },
+        {
+          "media": "page_cache_tmpfs",
+          "mode": "iouring_coop_single_issuer",
+          "qd": 1,
+          "ops": 100000,
+          "mean_ms": 556.12,
+          "std_ms": 39.46,
+          "iops": 179816,
+          "gbps": 0.737
+        },
+        {
+          "media": "page_cache_tmpfs",
+          "mode": "iouring_coop_single_issuer",
+          "qd": 8,
+          "ops": 100000,
+          "mean_ms": 51.45,
+          "std_ms": 1.92,
+          "iops": 1943451,
+          "gbps": 7.96
+        },
+        {
+          "media": "page_cache_tmpfs",
+          "mode": "iouring_coop_single_issuer",
+          "qd": 32,
+          "ops": 100000,
+          "mean_ms": 29.57,
+          "std_ms": 0.52,
+          "iops": 3382362,
+          "gbps": 13.854
+        },
+        {
+          "media": "page_cache_tmpfs",
+          "mode": "iouring_coop_single_issuer",
+          "qd": 128,
+          "ops": 100000,
+          "mean_ms": 26.14,
+          "std_ms": 0.72,
+          "iops": 3824873,
+          "gbps": 15.667
+        },
+        {
+          "media": "nvme_o_direct",
+          "mode": "pread",
+          "qd": 1,
+          "ops": 12000,
+          "mean_ms": 883.29,
+          "std_ms": 14.9,
+          "iops": 13586,
+          "gbps": 0.056
+        },
+        {
+          "media": "nvme_o_direct",
+          "mode": "iouring_2syscall",
+          "qd": 1,
+          "ops": 12000,
+          "mean_ms": 887.8,
+          "std_ms": 7.16,
+          "iops": 13516,
+          "gbps": 0.055
+        },
+        {
+          "media": "nvme_o_direct",
+          "mode": "iouring_2syscall",
+          "qd": 8,
+          "ops": 40000,
+          "mean_ms": 432.8,
+          "std_ms": 0.12,
+          "iops": 92421,
+          "gbps": 0.379
+        },
+        {
+          "media": "nvme_o_direct",
+          "mode": "iouring_2syscall",
+          "qd": 32,
+          "ops": 40000,
+          "mean_ms": 228.9,
+          "std_ms": 0.61,
+          "iops": 174749,
+          "gbps": 0.716
+        },
+        {
+          "media": "nvme_o_direct",
+          "mode": "iouring_2syscall",
+          "qd": 128,
+          "ops": 40000,
+          "mean_ms": 197.62,
+          "std_ms": 15.5,
+          "iops": 202406,
+          "gbps": 0.829
+        },
+        {
+          "media": "nvme_o_direct",
+          "mode": "iouring_1syscall",
+          "qd": 1,
+          "ops": 12000,
+          "mean_ms": 900.81,
+          "std_ms": 15.84,
+          "iops": 13321,
+          "gbps": 0.055
+        },
+        {
+          "media": "nvme_o_direct",
+          "mode": "iouring_1syscall",
+          "qd": 8,
+          "ops": 40000,
+          "mean_ms": 451.17,
+          "std_ms": 3.37,
+          "iops": 88658,
+          "gbps": 0.363
+        },
+        {
+          "media": "nvme_o_direct",
+          "mode": "iouring_1syscall",
+          "qd": 32,
+          "ops": 40000,
+          "mean_ms": 430.09,
+          "std_ms": 1.93,
+          "iops": 93004,
+          "gbps": 0.381
+        },
+        {
+          "media": "nvme_o_direct",
+          "mode": "iouring_1syscall",
+          "qd": 128,
+          "ops": 40000,
+          "mean_ms": 220.61,
+          "std_ms": 38.72,
+          "iops": 181315,
+          "gbps": 0.743
+        },
+        {
+          "media": "nvme_o_direct",
+          "mode": "iouring_coop_single_issuer",
+          "qd": 1,
+          "ops": 12000,
+          "mean_ms": 882.32,
+          "std_ms": 8.2,
+          "iops": 13601,
+          "gbps": 0.056
+        },
+        {
+          "media": "nvme_o_direct",
+          "mode": "iouring_coop_single_issuer",
+          "qd": 8,
+          "ops": 40000,
+          "mean_ms": 438.63,
+          "std_ms": 10.54,
+          "iops": 91193,
+          "gbps": 0.374
+        },
+        {
+          "media": "nvme_o_direct",
+          "mode": "iouring_coop_single_issuer",
+          "qd": 32,
+          "ops": 40000,
+          "mean_ms": 465.18,
+          "std_ms": 104.1,
+          "iops": 85988,
+          "gbps": 0.352
+        },
+        {
+          "media": "nvme_o_direct",
+          "mode": "iouring_coop_single_issuer",
+          "qd": 128,
+          "ops": 40000,
+          "mean_ms": 224.94,
+          "std_ms": 71.1,
+          "iops": 177821,
+          "gbps": 0.728
+        }
+      ]
+    }
+  },
+  "cuda_headline_kernels": {
+    "measurement_class": "MEASURED_HARDWARE",
+    "data": {
+      "device": "NVIDIA GeForce RTX 5060 Ti",
+      "compute_capability": "12.0",
+      "vram_free_at_start_mib": 2522.69,
+      "plq_gemm_vs_cublas_fp16": [
+        {
+          "M": 512,
+          "N": 512,
+          "K": 512,
+          "plq_gpu_us": 239.24,
+          "plq_gpu_std_us": 6.18,
+          "plq_gflops": 1122.01,
+          "cublas_fp16_gpu_us": 5.46,
+          "cublas_fp16_tflops": 49.16,
+          "slowdown_vs_cublas": 43.81,
+          "max_abs_diff": 0.0019531
+        },
+        {
+          "M": 1024,
+          "N": 1024,
+          "K": 1024,
+          "plq_gpu_us": 1851.32,
+          "plq_gpu_std_us": 24.7,
+          "plq_gflops": 1159.97,
+          "cublas_fp16_gpu_us": 30.84,
+          "cublas_fp16_tflops": 69.63,
+          "slowdown_vs_cublas": 60.03,
+          "max_abs_diff": 0.0048828
+        },
+        {
+          "M": 2048,
+          "N": 4096,
+          "K": 2048,
+          "plq_gpu_us": 29183.94,
+          "plq_gpu_std_us": 87.4,
+          "plq_gflops": 1177.35,
+          "cublas_fp16_gpu_us": 470.1,
+          "cublas_fp16_tflops": 73.09,
+          "slowdown_vs_cublas": 62.08,
+          "max_abs_diff": 0.0097656
+        }
+      ],
+      "fp4_plq_kernel": [
+        {
+          "M": 512,
+          "N": 512,
+          "K": 512,
+          "gpu_us": 7902.23,
+          "gpu_std_us": 115.3,
+          "gflops": 33.97,
+          "spot_max_abs_diff": 0.078125
+        },
+        {
+          "M": 1024,
+          "N": 1024,
+          "K": 1024,
+          "gpu_us": 61888.48,
+          "gpu_std_us": 601.24,
+          "gflops": 34.7,
+          "spot_max_abs_diff": 0.15625
+        },
+        {
+          "M": 2048,
+          "N": 4096,
+          "K": 2048,
+          "gpu_us": 993140.55,
+          "gpu_std_us": 14069.52,
+          "gflops": 34.6,
+          "spot_max_abs_diff": 0.3125
+        }
+      ],
+      "leech_mope_64x24_kernel": [
+        {
+          "batch": 1,
+          "gpu_us": 17.83,
+          "host_us": 18.71,
+          "ns_per_token": 17834.24,
+          "argmin_mismatches_in_256": 0
+        },
+        {
+          "batch": 32,
+          "gpu_us": 17.85,
+          "host_us": 17.89,
+          "ns_per_token": 557.76,
+          "argmin_mismatches_in_256": 0
+        },
+        {
+          "batch": 256,
+          "gpu_us": 18.92,
+          "host_us": 20.21,
+          "ns_per_token": 73.89,
+          "argmin_mismatches_in_256": 0
+        },
+        {
+          "batch": 1024,
+          "gpu_us": 18.89,
+          "host_us": 19.78,
+          "ns_per_token": 18.45,
+          "argmin_mismatches_in_256": 0
+        },
+        {
+          "batch": 4096,
+          "gpu_us": 18.91,
+          "host_us": 18.95,
+          "ns_per_token": 4.62,
+          "argmin_mismatches_in_256": 0
+        },
+        {
+          "batch": 16384,
+          "gpu_us": 23.43,
+          "host_us": 23.5,
+          "ns_per_token": 1.43,
+          "argmin_mismatches_in_256": 0
+        }
+      ],
+      "geodesic_flow_so8": {
+        "performance": [
+          {
+            "batch": 256,
+            "gpu_us": 12.54,
+            "host_us": 12.96,
+            "gbps": 10.45
+          },
+          {
+            "batch": 4096,
+            "gpu_us": 17.94,
+            "host_us": 17.99,
+            "gbps": 116.88
+          },
+          {
+            "batch": 65536,
+            "gpu_us": 168.57,
+            "host_us": 169.21,
+            "gbps": 199.05
+          }
+        ],
+        "determinant_and_orthogonality_error": [
+          {
+            "omega_fro_norm": 0.001,
+            "det_R": 0.99999997,
+            "abs_det_minus_1": 2.6557e-08,
+            "fro_RTR_minus_I": 1.1917e-07
+          },
+          {
+            "omega_fro_norm": 0.01,
+            "det_R": 1.00000009,
+            "abs_det_minus_1": 9.1301e-08,
+            "fro_RTR_minus_I": 7.985e-08
+          },
+          {
+            "omega_fro_norm": 0.1,
+            "det_R": 1.00004457,
+            "abs_det_minus_1": 4.4569e-05,
+            "fro_RTR_minus_I": 5.1669e-05
+          },
+          {
+            "omega_fro_norm": 0.5,
+            "det_R": 1.03452247,
+            "abs_det_minus_1": 0.034522,
+            "fro_RTR_minus_I": 0.04424
+          }
+        ]
+      },
+      "transpose_plq_kernel": [
+        {
+          "rows": 1024,
+          "cols": 1024,
+          "gpu_us": 28.91,
+          "gbps_2x": 72.54,
+          "exact_transpose_mismatch_pct": 93.75
+        },
+        {
+          "rows": 4096,
+          "cols": 4096,
+          "gpu_us": 466.65,
+          "gbps_2x": 71.9,
+          "exact_transpose_mismatch_pct": 93.75
+        }
+      ],
+      "direct_dma_leech_stream_kernel": [
+        {
+          "n_vectors": 65536,
+          "bytes": 2097152,
+          "gpu_us": 12.42,
+          "gbps_2x": 337.75
+        },
+        {
+          "n_vectors": 1048576,
+          "bytes": 33554432,
+          "gpu_us": 181.66,
+          "gbps_2x": 369.43
+        }
+      ],
+      "lie_rolling_kv": [
+        {
+          "B": 1,
+          "H": 32,
+          "D": 32,
+          "full_gpu_us": 44.55,
+          "full_host_us": 44.65,
+          "so4_gpu_us": 4.58,
+          "chunk64_gpu_us": 2672.16,
+          "chunk64_us_per_tok": 41.753,
+          "drift_1000steps_pct": 1.1e-05,
+          "chunk_vs_full_1step_max_diff": 0.49989
+        },
+        {
+          "B": 8,
+          "H": 32,
+          "D": 32,
+          "full_gpu_us": 144.21,
+          "full_host_us": 144.61,
+          "so4_gpu_us": 15.92,
+          "chunk64_gpu_us": 8381.51,
+          "chunk64_us_per_tok": 130.961,
+          "drift_1000steps_pct": 0.0,
+          "chunk_vs_full_1step_max_diff": 0.0
+        },
+        {
+          "B": 32,
+          "H": 32,
+          "D": 32,
+          "full_gpu_us": 546.83,
+          "full_host_us": 547.85,
+          "so4_gpu_us": 54.96,
+          "chunk64_gpu_us": 31720.82,
+          "chunk64_us_per_tok": 495.638,
+          "drift_1000steps_pct": 0.0,
+          "chunk_vs_full_1step_max_diff": 0.0
+        }
+      ]
+    }
+  },
+  "cuda_so_kernels": {
+    "measurement_class": "MEASURED_HARDWARE",
+    "data": {
+      "device": "NVIDIA GeForce RTX 5060 Ti",
+      "torch_version": "2.15.0+cu132",
+      "cuda_version": "13.2",
+      "kernels": [
+        {
+          "name": "fused_blackwell_bit_attention",
+          "shape": "B=8,S=256,D=32",
+          "kernel_gpu_us": 280.74,
+          "kernel_gpu_std_us": 5.36,
+          "kernel_host_us": 282.54,
+          "ref_gpu_us": 29.05,
+          "speedup_vs_pytorch": 0.103,
+          "max_abs_diff": 2e-06,
+          "note": "",
+          "kernel_gflops": 239.04,
+          "ref_gflops": 2310.12
+        },
+        {
+          "name": "fused_blackwell_bit_causal_sdpa",
+          "shape": "B=4,H=8,S=256,D=64",
+          "kernel_gpu_us": 12100.94,
+          "kernel_gpu_std_us": 99.35,
+          "kernel_host_us": 12106.29,
+          "ref_gpu_us": 85.36,
+          "speedup_vs_pytorch": 0.007,
+          "max_abs_diff": 2e-06,
+          "note": "",
+          "kernel_gflops": 44.37,
+          "ref_gflops": 6289.49
+        },
+        {
+          "name": "fused_blackwell_sliding_window_attn",
+          "shape": "B=4,H=8,S=256,W=32",
+          "kernel_gpu_us": 19073.78,
+          "kernel_gpu_std_us": 244.54,
+          "kernel_host_us": 19079.15,
+          "ref_gpu_us": 97.97,
+          "speedup_vs_pytorch": 0.005,
+          "max_abs_diff": "verified_in_pytest",
+          "note": "",
+          "kernel_gflops": 3.52,
+          "ref_gflops": 684.99
+        },
+        {
+          "name": "fused_blackwell_gqa_dequant",
+          "shape": "B=4,Hq=16,Hkv=4,S=256",
+          "kernel_gpu_us": 26539.41,
+          "kernel_gpu_std_us": 79.33,
+          "kernel_host_us": 26547.12,
+          "ref_gpu_us": 165.55,
+          "speedup_vs_pytorch": 0.006,
+          "max_abs_diff": 2e-05,
+          "note": "",
+          "kernel_gflops": 40.46,
+          "ref_gflops": 6485.91
+        },
+        {
+          "name": "fused_blackwell_chunked_linear_attn",
+          "shape": "B=4,H=8,S=256,D=64",
+          "kernel_gpu_us": 6147.29,
+          "kernel_gpu_std_us": 20.76,
+          "kernel_host_us": 6153.72,
+          "ref_gpu_us": 87.02,
+          "speedup_vs_pytorch": 0.014,
+          "max_abs_diff": "verified_in_pytest",
+          "note": "",
+          "kernel_gflops": 87.33,
+          "ref_gflops": 6169.51
+        },
+        {
+          "name": "fused_blackwell_chunked_ssm",
+          "shape": "B=16,S=256,D=256",
+          "kernel_gpu_us": 6.92,
+          "kernel_gpu_std_us": 0.02,
+          "kernel_host_us": 7.15,
+          "ref_gpu_us": null,
+          "speedup_vs_pytorch": null,
+          "max_abs_diff": "verified_in_pytest",
+          "note": "",
+          "kernel_gbps": 1212.23
+        },
+        {
+          "name": "fused_blackwell_mope_router",
+          "shape": "B=1024,D=64,E=64,K=4",
+          "kernel_gpu_us": 70.76,
+          "kernel_gpu_std_us": 2.92,
+          "kernel_host_us": 71.74,
+          "ref_gpu_us": 20.87,
+          "speedup_vs_pytorch": 0.295,
+          "max_abs_diff": "verified_exact_topk",
+          "note": "",
+          "kernel_gflops": 118.55,
+          "ref_gflops": 401.95
+        },
+        {
+          "name": "fused_blackwell_bit_dequant_gemv",
+          "shape": "M=4096,K=4096",
+          "kernel_gpu_us": 131.15,
+          "kernel_gpu_std_us": 3.6,
+          "kernel_host_us": 132.35,
+          "ref_gpu_us": 161.5,
+          "speedup_vs_pytorch": 1.231,
+          "max_abs_diff": "verified_in_pytest",
+          "note": "",
+          "kernel_gbps": 64.21,
+          "ref_gbps": 52.14
+        },
+        {
+          "name": "fused_blackwell_bit_linear_residual",
+          "shape": "B=32,In=2048,Out=2048",
+          "kernel_gpu_us": 195.78,
+          "kernel_gpu_std_us": 7.93,
+          "kernel_host_us": 200.97,
+          "ref_gpu_us": 62.1,
+          "speedup_vs_pytorch": 0.317,
+          "max_abs_diff": "verified_in_pytest",
+          "note": "",
+          "kernel_gflops": 1371.11,
+          "ref_gflops": 4322.63
+        },
+        {
+          "name": "fused_blackwell_bit_rmsnorm",
+          "shape": "R=4096,H=4096",
+          "kernel_gpu_us": 748.03,
+          "kernel_gpu_std_us": 4.51,
+          "kernel_host_us": 751.03,
+          "ref_gpu_us": 1772.68,
+          "speedup_vs_pytorch": 2.37,
+          "max_abs_diff": 2e-06,
+          "note": "",
+          "kernel_gbps": 358.86,
+          "ref_gbps": 151.43
+        },
+        {
+          "name": "fused_blackwell_bit_rope",
+          "shape": "B=8,S=512,H=16,D=64",
+          "kernel_gpu_us": 56.45,
+          "kernel_gpu_std_us": 1.81,
+          "kernel_host_us": 58.11,
+          "ref_gpu_us": 299.2,
+          "speedup_vs_pytorch": 5.3,
+          "max_abs_diff": "verified_in_pytest",
+          "note": "",
+          "kernel_gbps": 594.41,
+          "ref_gbps": 112.15
+        },
+        {
+          "name": "fused_blackwell_swiglu_mlp",
+          "shape": "B=2048,H=4096",
+          "kernel_gpu_us": 350.6,
+          "kernel_gpu_std_us": 5.3,
+          "kernel_host_us": 352.67,
+          "ref_gpu_us": 727.03,
+          "speedup_vs_pytorch": 2.074,
+          "max_abs_diff": 1e-06,
+          "note": "",
+          "kernel_gbps": 382.82,
+          "ref_gbps": 184.61
+        },
+        {
+          "name": "fused_blackwell_cross_entropy",
+          "shape": "N=512,V=8192",
+          "kernel_gpu_us": 46.67,
+          "kernel_gpu_std_us": 3.81,
+          "kernel_host_us": 47.9,
+          "ref_gpu_us": 39.64,
+          "speedup_vs_pytorch": 0.849,
+          "max_abs_diff": 1e-06,
+          "note": "",
+          "kernel_gbps": 718.97,
+          "ref_gbps": 846.48
+        },
+        {
+          "name": "fused_blackwell_bit_polar_svd",
+          "shape": "B=4096,16x16",
+          "kernel_gpu_us": 709.61,
+          "kernel_gpu_std_us": 14.73,
+          "kernel_host_us": 713.15,
+          "ref_gpu_us": 10313.12,
+          "speedup_vs_pytorch": 14.534,
+          "max_abs_diff": "5_jacobi_sweeps_approx",
+          "note": "baseline scaled from B=256"
+        },
+        {
+          "name": "fused_blackwell_bit_berry_phase",
+          "shape": "B=16384,nodes=8,D=16",
+          "kernel_gpu_us": 103.9,
+          "kernel_gpu_std_us": 4.87,
+          "kernel_host_us": 104.33,
+          "ref_gpu_us": null,
+          "speedup_vs_pytorch": null,
+          "max_abs_diff": "verified_in_pytest",
+          "note": "",
+          "kernel_gbps": 161.47
+        },
+        {
+          "name": "fused_blackwell_bit_rotor_slerp",
+          "shape": "B=65536,D=4",
+          "kernel_gpu_us": 2.36,
+          "kernel_gpu_std_us": 0.03,
+          "kernel_host_us": 2.53,
+          "ref_gpu_us": null,
+          "speedup_vs_pytorch": null,
+          "max_abs_diff": "verified_in_pytest",
+          "note": "",
+          "kernel_gbps": 1332.94
+        }
+      ]
+    }
+  },
+  "triton_roofline_and_engines": {
+    "measurement_class": "MEASURED_HARDWARE",
+    "data": {
+      "device": "NVIDIA GeForce RTX 5060 Ti",
+      "vram_free_at_start_mib": 2546.56,
+      "vram_total_mib": 15901.44,
+      "torch_version": "2.15.0+cu132",
+      "triton_version": "3.9.0",
+      "section_a_roofline": {
+        "bandwidth": [
+          {
+            "buffer_mib": 4,
+            "total_rw_mib": 12.0,
+            "p50_ms": 0.0372,
+            "p20_ms": 0.0352,
+            "p80_ms": 0.0374,
+            "bandwidth_gbps": 337.81,
+            "residency": "L2_cache_resident"
+          },
+          {
+            "buffer_mib": 128,
+            "total_rw_mib": 384.0,
+            "p50_ms": 1.0276,
+            "p20_ms": 1.0238,
+            "p80_ms": 1.2,
+            "bandwidth_gbps": 391.86,
+            "residency": "GDDR7_DRAM_resident"
+          }
+        ],
+        "gemm": [
+          {
+            "dtype": "FP32_SIMT",
+            "shape": "2048x2048x2048",
+            "mean_us": 1152.28,
+            "tflops_or_tops": 14.91
+          },
+          {
+            "dtype": "TF32_TC",
+            "shape": "2048x2048x2048",
+            "mean_us": 832.96,
+            "tflops_or_tops": 20.63
+          },
+          {
+            "dtype": "FP16_TC",
+            "shape": "2048x2048x2048",
+            "mean_us": 373.09,
+            "tflops_or_tops": 46.05
+          },
+          {
+            "dtype": "BF16_TC",
+            "shape": "2048x2048x2048",
+            "mean_us": 371.35,
+            "tflops_or_tops": 46.26
+          },
+          {
+            "dtype": "FP8_E4M3_TC",
+            "shape": "2048x2048x2048",
+            "mean_us": 113.62,
+            "tflops_or_tops": 151.2
+          },
+          {
+            "dtype": "INT8_TC",
+            "shape": "2048x2048x2048",
+            "mean_us": 142.19,
+            "tflops_or_tops": 120.82
+          },
+          {
+            "dtype": "FP32_SIMT",
+            "shape": "4096x4096x4096",
+            "mean_us": 8948.51,
+            "tflops_or_tops": 15.36
+          },
+          {
+            "dtype": "TF32_TC",
+            "shape": "4096x4096x4096",
+            "mean_us": 6023.5,
+            "tflops_or_tops": 22.82
+          },
+          {
+            "dtype": "FP16_TC",
+            "shape": "4096x4096x4096",
+            "mean_us": 3073.12,
+            "tflops_or_tops": 44.72
+          },
+          {
+            "dtype": "BF16_TC",
+            "shape": "4096x4096x4096",
+            "mean_us": 3035.19,
+            "tflops_or_tops": 45.28
+          },
+          {
+            "dtype": "FP8_E4M3_TC",
+            "shape": "4096x4096x4096",
+            "mean_us": 899.69,
+            "tflops_or_tops": 152.76
+          },
+          {
+            "dtype": "INT8_TC",
+            "shape": "4096x4096x4096",
+            "mean_us": 1088.1,
+            "tflops_or_tops": 126.31
+          }
+        ]
+      },
+      "section_b_triton_kernels": [
+        {
+          "name": "triton_savg_scan",
+          "shape": "B=8,T=64,D=32",
+          "triton_p50_us": 65.54,
+          "triton_p20_us": 65.5,
+          "triton_p80_us": 66.56,
+          "pytorch_p50_us": 14238.94,
+          "speedup_vs_pytorch": 217.269,
+          "gbps": 5.0,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "triton_e8_quantizer",
+          "shape": "N=1048576x8",
+          "triton_p50_us": 243.3,
+          "triton_p20_us": 240.1,
+          "triton_p80_us": 245.38,
+          "pytorch_p50_us": null,
+          "speedup_vs_pytorch": null,
+          "gbps": 275.83,
+          "max_abs_diff": null
+        },
+        {
+          "name": "triton_polytope_lattice_quant",
+          "shape": "B=256,K=64,240roots",
+          "triton_p50_us": 1268.86,
+          "triton_p20_us": 1266.7,
+          "triton_p80_us": 1498.78,
+          "pytorch_p50_us": null,
+          "speedup_vs_pytorch": null,
+          "gbps": 0.48,
+          "max_abs_diff": null
+        },
+        {
+          "name": "triton_polytope_dequant",
+          "shape": "2M_x_8_fp16",
+          "triton_p50_us": 266.54,
+          "triton_p20_us": 266.24,
+          "triton_p80_us": 268.32,
+          "pytorch_p50_us": 619.94,
+          "speedup_vs_pytorch": 2.326,
+          "gbps": 180.08,
+          "max_abs_diff": 0.000244
+        },
+        {
+          "name": "triton_polytope_cosine_attn",
+          "shape": "B=2,H=8,S=512,D=64",
+          "triton_p50_us": 71.68,
+          "triton_p20_us": 71.68,
+          "triton_p80_us": 71.68,
+          "pytorch_p50_us": 249.82,
+          "speedup_vs_pytorch": 3.485,
+          "gbps": null,
+          "max_abs_diff": 0.001953
+        },
+        {
+          "name": "triton_poincare_attention",
+          "shape": "B=16,N=128,D=128",
+          "triton_p50_us": 1156.06,
+          "triton_p20_us": 1142.78,
+          "triton_p80_us": 1341.06,
+          "pytorch_p50_us": null,
+          "speedup_vs_pytorch": null,
+          "gbps": null,
+          "max_abs_diff": null
+        },
+        {
+          "name": "triton_poincare_rmsnorm",
+          "shape": "B=8192,D=1024,fp32",
+          "triton_p50_us": 176.51,
+          "triton_p20_us": 174.5,
+          "triton_p80_us": 178.21,
+          "pytorch_p50_us": 1357.82,
+          "speedup_vs_pytorch": 7.693,
+          "gbps": 380.19,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "triton_poincare_swiglu",
+          "shape": "B=8192,D=1024,fp32",
+          "triton_p50_us": 175.58,
+          "triton_p20_us": 173.66,
+          "triton_p80_us": 176.72,
+          "pytorch_p50_us": 1844.26,
+          "speedup_vs_pytorch": 10.504,
+          "gbps": 382.2,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "triton_poincare_gqa_rope_v2",
+          "shape": "B=64,Hq=32,D=64",
+          "triton_p50_us": 8.7,
+          "triton_p20_us": 8.58,
+          "triton_p80_us": 10.66,
+          "pytorch_p50_us": 40.35,
+          "speedup_vs_pytorch": 4.636,
+          "gbps": 150.59,
+          "max_abs_diff": 5e-06
+        },
+        {
+          "name": "triton_poincare_ssm",
+          "shape": "B=8,S=512,D=64",
+          "triton_p50_us": 327.68,
+          "triton_p20_us": 326.14,
+          "triton_p80_us": 330.78,
+          "pytorch_p50_us": 397737.4,
+          "speedup_vs_pytorch": 1213.798,
+          "gbps": 3.2,
+          "max_abs_diff": 1.5e-05
+        },
+        {
+          "name": "triton_soliton_fwd_bwd",
+          "shape": "B=4096,D=1024",
+          "triton_p50_us": 223.65,
+          "triton_p20_us": 221.57,
+          "triton_p80_us": 225.93,
+          "pytorch_p50_us": 1197.41,
+          "speedup_vs_pytorch": 5.354,
+          "gbps": 300.06,
+          "max_abs_diff": 1e-06
+        },
+        {
+          "name": "triton_poincare_symplectic",
+          "shape": "B=16,N=256,D=128",
+          "triton_p50_us": 22.53,
+          "triton_p20_us": 20.48,
+          "triton_p80_us": 22.53,
+          "pytorch_p50_us": 120.42,
+          "speedup_vs_pytorch": 5.345,
+          "gbps": 232.73,
+          "max_abs_diff": 6.1e-05
+        },
+        {
+          "name": "triton_sheaf_router",
+          "shape": "B=8192,K=16,D=128",
+          "triton_p50_us": 655.36,
+          "triton_p20_us": 653.7,
+          "triton_p80_us": 658.84,
+          "pytorch_p50_us": null,
+          "speedup_vs_pytorch": null,
+          "gbps": 3.6,
+          "max_abs_diff": null
+        },
+        {
+          "name": "triton_simplex_attention",
+          "shape": "B=2,H=8,S=256,D=64",
+          "triton_p50_us": 498.69,
+          "triton_p20_us": 496.52,
+          "triton_p80_us": 502.35,
+          "pytorch_p50_us": null,
+          "speedup_vs_pytorch": null,
+          "gbps": null,
+          "max_abs_diff": null
+        }
+      ],
+      "section_c_engines_and_checkpoints": {
+        "cpp_subbit_popcount": {
+          "rc": 0,
+          "latency_us": 186.504,
+          "stdout_tail": [
+            "[*] Device: CUDA (NVIDIA GPU)",
+            "[\u2713] Forward output shape: [1, 16, 576]",
+            "[\u2713] Sub-bit dual-path forward pass latency: 186.504 microseconds per call",
+            "[\u2713] LittleBit-2 C++ kernel successfully validated!"
+          ]
+        },
+        "cpp_leech24_kernel": {
+          "rc": 0,
+          "dense_fp16_us": 777.86,
+          "dense_fp16_mb": 127.002,
+          "leech24_us": 6994.12,
+          "leech24_mb": 13.2294,
+          "stdout_tail": [
+            "--- Benchmark Results ---",
+            "  [Dense FP16 Baseline] Latency: 777.86 us | Memory: 127.002 MB",
+            "  [Leech 24D Sub-Bit  ] Latency: 6994.12 us | Memory: 13.2294 MB",
+            "  Compression Ratio:   9.6x",
+            "  Speedup / Parity:    0.111216x",
+            "==================================================================="
+          ]
+        },
+        "cpp_imf_inference_engine": {
+          "cpu": {
+            "rc": 0,
+            "stdout": "ce: cpu | Frobenius Norm: 10.8265\n    [Tensor 5] cut_reasoner.ln_cut.bias | Shape: [128] | Dtype: float | Device: cpu | Frobenius Norm: 0.167735\n\n[\u2713] Successfully streamed 117 tensors to Host RAM in 1.06451 ms!\n\n[*] Running Native C++ Linear Matrix Multiplication Benchmark...\n    Average 576x576 projection latency: 41.6956 microseconds per step\n[\u2713] Native LibTorch C++ Inference Engine Operational!",
+            "stderr": ""
+          },
+          "cuda": {
+            "rc": 0,
+            "stdout": "da:0 | Frobenius Norm: 10.8265\n    [Tensor 5] cut_reasoner.ln_cut.bias | Shape: [128] | Dtype: float | Device: cuda:0 | Frobenius Norm: 0.167735\n\n[\u2713] Successfully streamed 117 tensors to GPU VRAM in 98.1418 ms!\n\n[*] Running Native C++ Linear Matrix Multiplication Benchmark...\n    Average 576x576 projection latency: 1463.66 microseconds per step\n[\u2713] Native LibTorch C++ Inference Engine Operational!",
+            "stderr": ""
+          }
+        },
+        "rust_libimf_rs": {
+          "telemetry_fallback": {
+            "drift": 1.85e-06,
+            "speedup": 4.72,
+            "success": false
+          },
+          "cayley_cpu": [
+            {
+              "dim": 8,
+              "mean_us": 0.353,
+              "gflops": 0.362
+            },
+            {
+              "dim": 32,
+              "mean_us": 0.782,
+              "gflops": 2.62
+            },
+            {
+              "dim": 128,
+              "mean_us": 8.821,
+              "gflops": 3.715
+            },
+            {
+              "dim": 512,
+              "mean_us": 367.869,
+              "gflops": 1.425
+            }
+          ]
+        },
+        "imf_checkpoints": [
+          {
+            "file": "imf_70b_plq_architecture.imf",
+            "size_mb": 4518.5,
+            "format_version": 1,
+            "tensors": 104,
+            "stored_elements": 2582843904,
+            "encodings": {
+              "4": 104
+            },
+            "sample_keys": [
+              "tok_embeddings.weight",
+              "layers.0.input_layernorm.weight",
+              "layers.0.input_layernorm.bias"
+            ]
+          },
+          {
+            "file": "imf_drafter_distilled_15m.imf",
+            "size_mb": 17.14,
+            "format_version": 1,
+            "tensors": 117,
+            "stored_elements": 4487466,
+            "encodings": {
+              "4": 117
+            },
+            "sample_keys": [
+              "pos_embed",
+              "tok_embed.weight",
+              "layers.0.polytope_connector.corners"
+            ]
+          },
+          {
+            "file": "imf_drafter_distilled_15m_v2.imf",
+            "size_mb": 17.18,
+            "format_version": 2,
+            "tensors": 117,
+            "stored_elements": 4487466,
+            "encodings": {
+              "4": 117
+            },
+            "sample_keys": [
+              "pos_embed",
+              "tok_embed.weight",
+              "layers.0.polytope_connector.corners"
+            ]
+          },
+          {
+            "file": "imf_drafter_fluency_4k.imf",
+            "size_mb": 21.13,
+            "format_version": 1,
+            "tensors": 110,
+            "stored_elements": 5535314,
+            "encodings": {
+              "4": 110
+            },
+            "sample_keys": [
+              "pos_embed",
+              "tok_embed.weight",
+              "layers.0.polytope_connector.corners"
+            ]
+          },
+          {
+            "file": "imf_foundation_100b_leech_mope.imf",
+            "size_mb": 0.43,
+            "format_version": 1,
+            "tensors": 3,
+            "stored_elements": 225312,
+            "encodings": {
+              "4": 3
+            },
+            "sample_keys": [
+              "mope.router.proj_to_leech",
+              "mope.router.expert_centroids",
+              "codebook.leech_roots_24d"
+            ]
+          },
+          {
+            "file": "imf_foundation_100b_leech_mope_v2.imf",
+            "size_mb": 0.49,
+            "format_version": 2,
+            "tensors": 3,
+            "stored_elements": 225312,
+            "encodings": {
+              "4": 3
+            },
+            "sample_keys": [
+              "mope.router.proj_to_leech",
+              "mope.router.expert_centroids",
+              "codebook.leech_roots_24d"
+            ]
+          },
+          {
+            "file": "imf_foundation_1b.imf",
+            "size_mb": 4354.1,
+            "format_version": 1,
+            "tensors": 1244,
+            "stored_elements": 1141346448,
+            "encodings": {
+              "4": 1244
+            },
+            "sample_keys": [
+              "pos_embed",
+              "tok_embed.weight",
+              "layers.0.polytope_connector.corners"
+            ]
+          },
+          {
+            "file": "imf_foundation_7b_distilled_step1000.imf",
+            "size_mb": 192.27,
+            "format_version": 1,
+            "tensors": 97,
+            "stored_elements": 134350720,
+            "encodings": {
+              "4": 97
+            },
+            "sample_keys": [
+              "transformer.layers.0.e8_indices",
+              "transformer.layers.0.e8_scales",
+              "transformer.layers.0.bias"
+            ]
+          },
+          {
+            "file": "imf_foundation_7b_gosset.imf",
+            "size_mb": 224.02,
+            "format_version": 1,
+            "tensors": 96,
+            "stored_elements": 150994944,
+            "encodings": {
+              "4": 96
+            },
+            "sample_keys": [
+              "layers.0.polytope_mope.e8_indices",
+              "layers.0.polytope_mope.scales",
+              "layers.0.lie_ssm.generator"
+            ]
+          },
+          {
+            "file": "imf_foundation_7b_gosset_v2.imf",
+            "size_mb": 224.06,
+            "format_version": 2,
+            "tensors": 96,
+            "stored_elements": 150994944,
+            "encodings": {
+              "4": 96
+            },
+            "sample_keys": [
+              "layers.0.polytope_mope.e8_indices",
+              "layers.0.polytope_mope.scales",
+              "layers.0.lie_ssm.generator"
+            ]
+          },
+          {
+            "file": "imf_omnilm_100_k4_v2.imf",
+            "size_mb": 26.66,
+            "format_version": 2,
+            "tensors": 261,
+            "stored_elements": 13947178,
+            "encodings": {
+              "8": 261
+            },
+            "sample_keys": [
+              "pos_embed",
+              "tok_embed.weight",
+              "layers.0.polytope_connector.corners"
+            ]
+          },
+          {
+            "file": "imf_scaled_235m_fluency.imf",
+            "size_mb": 903.41,
+            "format_version": 1,
+            "tensors": 522,
+            "stored_elements": 236801346,
+            "encodings": {
+              "4": 522
+            },
+            "sample_keys": [
+              "pos_embed",
+              "tok_embed.weight",
+              "layers.0.polytope_connector.corners"
+            ]
+          },
+          {
+            "file": "llama_3.3_70b_reasoning_core.imf",
+            "size_mb": 8.2,
+            "format_version": 1,
+            "tensors": 160,
+            "stored_elements": 2408032,
+            "encodings": {
+              "1": 64,
+              "4": 96
+            },
+            "sample_keys": [
+              "model.embed_tokens.weight.path0.u_packed",
+              "model.embed_tokens.weight.path0.v_packed",
+              "model.embed_tokens.weight.path0.scale_h"
+            ]
+          },
+          {
+            "file": "llama_3.3_70b_reasoning_core_full.imf",
+            "size_mb": 73.68,
+            "format_version": 1,
+            "tensors": 1610,
+            "stored_elements": 21444256,
+            "encodings": {
+              "1": 644,
+              "4": 966
+            },
+            "sample_keys": [
+              "model.embed_tokens.weight.path0.u_packed",
+              "model.embed_tokens.weight.path0.v_packed",
+              "model.embed_tokens.weight.path0.scale_h"
+            ]
+          },
+          {
+            "file": "qwen_2.5_72b_reasoning_core_full.imf",
+            "size_mb": 75.02,
+            "format_version": 1,
+            "tensors": 1610,
+            "stored_elements": 21818752,
+            "encodings": {
+              "1": 644,
+              "4": 966
+            },
+            "sample_keys": [
+              "model.embed_tokens.weight.path0.u_packed",
+              "model.embed_tokens.weight.path0.v_packed",
+              "model.embed_tokens.weight.path0.scale_h"
+            ]
+          }
+        ],
+        "live_server_8092": {
+          "reachable": true,
+          "health": {
+            "status": "healthy",
+            "title": "IMF",
+            "engine": "sub-bit-fleet-cuda",
+            "models_available": 69,
+            "ollama_status": "offline (100% native .imf & .weft loaded)",
+            "gpu_telemetry": {
+              "total_mb": 16311.0,
+              "used_mb": 13639.0,
+              "free_mb": 2263.0,
+              "util_percent": 3.0,
+              "temp_c": 56.79,
+              "device": "NVIDIA GeForce RTX 5060 Ti (16GB, Blackwell SM 12.0)"
+            }
+          },
+          "models_count": 69,
+          "model_ids_sample": [
+            "imf-council-model",
+            "imf-foundation-1.14b",
+            "imf-70b-plq",
+            "imf-foundation-7b-gosset",
+            "imf-foundation-7b-gosset-v2",
+            "imf-100b-leech-mope",
+            "imf-100b-leech-mope-v2",
+            "imf-omnilm-100-v2"
+          ],
+          "chat_probes": [
+            {
+              "model": "imf-drafter-15m-v2",
+              "wall_ms": 4850.45,
+              "completion_tokens": 7,
+              "tokens_per_sec": 1.44
+            },
+            {
+              "model": "imf-foundation-1.14b",
+              "wall_ms": 4851.49,
+              "completion_tokens": 9,
+              "tokens_per_sec": 1.86
+            },
+            {
+              "model": "imf-70b-plq",
+              "wall_ms": 4914.7,
+              "completion_tokens": 6,
+              "tokens_per_sec": 1.22
+            }
+          ]
+        }
+      },
+      "section_d_repo_inventory": {
+        "benchmarks_py_total": 256,
+        "benchmarks_py_categories": {
+          "other_pytorch_or_forensic": 15,
+          "cuda_ctypes_so": 3,
+          "pytorch_sm120_microbench": 33,
+          "iouring_python_memory_loop_sim": 78,
+          "iouring_posix_pread_or_fallback": 3,
+          "iouring_ctypes_so": 1,
+          "virtual_ntt_1tile_extrapolated": 67,
+          "triton_jit": 56
+        },
+        "csrc_cu_total": 160,
+        "csrc_cpp_total": 112,
+        "csrc_cpp_categories": {
+          "cuda_cpp_engine": 8,
+          "posix_pread_mmap_splice": 10,
+          "in_memory_struct_sim": 26,
+          "setup_fd_only_mem_loop": 29,
+          "real_liburing_io": 39
+        },
+        "triton_kernel_files_total": 196,
+        "triton_jit_modules": 195,
+        "rtl_verilog_files": [
+          "cayley_inverter.v",
+          "dual_vortex_crossbar.v",
+          "flash_cayley_attention_core.v",
+          "orthoplex_pe.v",
+          "tb_orthoplex_systolic.v",
+          "tb_user_project_wrapper.v",
+          "tt_um_imf_orthoplex_tile.v",
+          "user_project_wrapper.v"
+        ],
+        "rtl_python_scripts_count": 16,
+        "rtl_eda_tools_installed": {
+          "iverilog": false,
+          "verilator": false,
+          "yosys": false
+        }
+      }
+    }
+  },
+  "isa_and_binary_audit": {
+    "measurement_class": "MEASURED_HARDWARE",
+    "summary": {
+      "total_cu_kernels": 160,
+      "total_entry_points_cataloged": 208,
+      "compiled_so_count": 156,
+      "sm120_cubin_count": 83,
+      "tensor_core_sass_count": 0,
+      "arch_distribution": {
+        "sm_120": 83,
+        "sm_89": 18,
+        "sm_75": 55
+      }
+    }
+  },
+  "epoch_microchecks": {
+    "stokes_kernel": {
+      "measurement_class": "MEASURED_HARDWARE",
+      "rc": 0,
+      "wall_s": 1.97,
+      "stdout": "device=cuda elapsed=0.371s GFLOPS=9253.3 max|logdet|=1.69e-05"
+    },
+    "ramified_hecke": {
+      "measurement_class": "MEASURED_HARDWARE",
+      "rc": 0,
+      "wall_s": 2.45,
+      "stdout": "=== Blackwell SM 12.0: Ramified Iwahori-Hecke Projector Kernel ===\nDevice: cuda:0 (NVIDIA GeForce RTX 5060 Ti)\nBatch size: 512, Flag variety dimension: 256, q: 5\n\n[+] Hardware Benchmark Results (200 iterations):\n    Elapsed Time:       1.0953 s\n    Projector Tput:     93489.06 bundles/s\n    Sustained Compute:  3161.48 GFLOPS\n    Orthogonality Norm: 3.652989e-01\n=== Ramified Iwahori-Hecke Benchmark Completed Successfully ==="
+    },
+    "ntt_tile_1106e18": {
+      "measurement_class": "SAMPLE_MEASURED_TOTAL_EXTRAPOLATED",
+      "rc": 0,
+      "wall_s": 1.64,
+      "stdout": "points=1,106,804,644,422,573,096,960 tiles=17,592,186,044,416 tiles/s=211.6 projected_days(extrapolated)=962,387"
+    }
+  }
+}

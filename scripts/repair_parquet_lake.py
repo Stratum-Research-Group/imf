@@ -34,9 +34,12 @@ def repair():
         needs_rewrite = False
         try:
             table = pq.read_table(f)
+            expected_rows = end_b - start_b + 1
             if table.column_names != ['block_id', 'step_count', 'thematic_focus', 'status', 'sha256_digest']:
                 needs_rewrite = True
             elif set(table['status'].to_pylist()) != {'SEALED_LOGGED'}:
+                needs_rewrite = True
+            elif table.num_rows != expected_rows:
                 needs_rewrite = True
         except Exception as e:
             print(f"[!] Corruption in {f}: {e}")

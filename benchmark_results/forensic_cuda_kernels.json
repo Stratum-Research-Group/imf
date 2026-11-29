@@ -1,0 +1,49 @@
+{
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "compute_capability": "12.0",
+  "vram_free_at_start_mib": 2522.69,
+  "plq_gemm_vs_cublas_fp16": [
+    {"M": 512, "N": 512, "K": 512, "plq_gpu_us": 239.24, "plq_gpu_std_us": 6.18, "plq_gflops": 1122.01, "cublas_fp16_gpu_us": 5.46, "cublas_fp16_tflops": 49.16, "slowdown_vs_cublas": 43.81, "max_abs_diff": 1.9531e-03},
+    {"M": 1024, "N": 1024, "K": 1024, "plq_gpu_us": 1851.32, "plq_gpu_std_us": 24.70, "plq_gflops": 1159.97, "cublas_fp16_gpu_us": 30.84, "cublas_fp16_tflops": 69.63, "slowdown_vs_cublas": 60.03, "max_abs_diff": 4.8828e-03},
+    {"M": 2048, "N": 4096, "K": 2048, "plq_gpu_us": 29183.94, "plq_gpu_std_us": 87.40, "plq_gflops": 1177.35, "cublas_fp16_gpu_us": 470.10, "cublas_fp16_tflops": 73.09, "slowdown_vs_cublas": 62.08, "max_abs_diff": 9.7656e-03}
+  ],
+  "fp4_plq_kernel": [
+    {"M": 512, "N": 512, "K": 512, "gpu_us": 7902.23, "gpu_std_us": 115.30, "gflops": 33.97, "spot_max_abs_diff": 7.8125e-02},
+    {"M": 1024, "N": 1024, "K": 1024, "gpu_us": 61888.48, "gpu_std_us": 601.24, "gflops": 34.70, "spot_max_abs_diff": 1.5625e-01},
+    {"M": 2048, "N": 4096, "K": 2048, "gpu_us": 993140.55, "gpu_std_us": 14069.52, "gflops": 34.60, "spot_max_abs_diff": 3.1250e-01}
+  ],
+  "leech_mope_64x24_kernel": [
+    {"batch": 1, "gpu_us": 17.83, "host_us": 18.71, "ns_per_token": 17834.24, "argmin_mismatches_in_256": 0},
+    {"batch": 32, "gpu_us": 17.85, "host_us": 17.89, "ns_per_token": 557.76, "argmin_mismatches_in_256": 0},
+    {"batch": 256, "gpu_us": 18.92, "host_us": 20.21, "ns_per_token": 73.89, "argmin_mismatches_in_256": 0},
+    {"batch": 1024, "gpu_us": 18.89, "host_us": 19.78, "ns_per_token": 18.45, "argmin_mismatches_in_256": 0},
+    {"batch": 4096, "gpu_us": 18.91, "host_us": 18.95, "ns_per_token": 4.62, "argmin_mismatches_in_256": 0},
+    {"batch": 16384, "gpu_us": 23.43, "host_us": 23.50, "ns_per_token": 1.43, "argmin_mismatches_in_256": 0}
+  ],
+  "geodesic_flow_so8": {
+    "performance": [
+      {"batch": 256, "gpu_us": 12.54, "host_us": 12.96, "gbps": 10.45},
+      {"batch": 4096, "gpu_us": 17.94, "host_us": 17.99, "gbps": 116.88},
+      {"batch": 65536, "gpu_us": 168.57, "host_us": 169.21, "gbps": 199.05}
+    ],
+    "determinant_and_orthogonality_error": [
+      {"omega_fro_norm": 0.001, "det_R": 0.99999997, "abs_det_minus_1": 2.6557e-08, "fro_RTR_minus_I": 1.1917e-07},
+      {"omega_fro_norm": 0.01, "det_R": 1.00000009, "abs_det_minus_1": 9.1301e-08, "fro_RTR_minus_I": 7.9850e-08},
+      {"omega_fro_norm": 0.1, "det_R": 1.00004457, "abs_det_minus_1": 4.4569e-05, "fro_RTR_minus_I": 5.1669e-05},
+      {"omega_fro_norm": 0.5, "det_R": 1.03452247, "abs_det_minus_1": 3.4522e-02, "fro_RTR_minus_I": 4.4240e-02}
+    ]
+  },
+  "transpose_plq_kernel": [
+    {"rows": 1024, "cols": 1024, "gpu_us": 28.91, "gbps_2x": 72.54, "exact_transpose_mismatch_pct": 93.75},
+    {"rows": 4096, "cols": 4096, "gpu_us": 466.65, "gbps_2x": 71.90, "exact_transpose_mismatch_pct": 93.75}
+  ],
+  "direct_dma_leech_stream_kernel": [
+    {"n_vectors": 65536, "bytes": 2097152, "gpu_us": 12.42, "gbps_2x": 337.75},
+    {"n_vectors": 1048576, "bytes": 33554432, "gpu_us": 181.66, "gbps_2x": 369.43}
+  ],
+  "lie_rolling_kv": [
+    {"B": 1, "H": 32, "D": 32, "full_gpu_us": 44.55, "full_host_us": 44.65, "so4_gpu_us": 4.58, "chunk64_gpu_us": 2672.16, "chunk64_us_per_tok": 41.753, "drift_1000steps_pct": 0.000011, "chunk_vs_full_1step_max_diff": 4.9989e-01},
+    {"B": 8, "H": 32, "D": 32, "full_gpu_us": 144.21, "full_host_us": 144.61, "so4_gpu_us": 15.92, "chunk64_gpu_us": 8381.51, "chunk64_us_per_tok": 130.961, "drift_1000steps_pct": 0.000000, "chunk_vs_full_1step_max_diff": 0.0000e+00},
+    {"B": 32, "H": 32, "D": 32, "full_gpu_us": 546.83, "full_host_us": 547.85, "so4_gpu_us": 54.96, "chunk64_gpu_us": 31720.82, "chunk64_us_per_tok": 495.638, "drift_1000steps_pct": 0.000000, "chunk_vs_full_1step_max_diff": 0.0000e+00}
+  ]
+}

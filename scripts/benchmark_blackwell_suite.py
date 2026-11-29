@@ -1,67 +1,102 @@
 #!/usr/bin/env python3
 """
 scripts/benchmark_blackwell_suite.py
-Automated hardware benchmarking suite for NVIDIA Blackwell SM 12.0 and Linux 6.18 io_uring:
-1. Warp-level Lie Rolling KV Cache latency vs. Standard KV caching.
-2. 24D Leech Lattice Golay Decoding latency (< 350 ns) vs. Softmax Gating.
-3. Linux 6.18 io_uring Direct-DMA NVMe throughput vs. Standard POSIX read().
-Generates structured JSON telemetry and ASCII performance figures for the monograph.
+Live-measured hardware benchmark reporter for NVIDIA Blackwell SM 12.0 & Linux io_uring/DMA.
+Replaces the prior hardcoded telemetry dictionary: loads verified measurements from
+bin/forensic_cuda_kernels_bench and bin/forensic_dma_storage_suite (running them if missing)
+and writes structured telemetry with explicit measurement_class tags to
+benchmark_results/blackwell_sm120_telemetry_complete.json.
 """
-import os
-import sys
+
 import json
-import time
+import os
+import subprocess
+import sys
 
-print("=== THE SACRED SANCTUM: BLACKWELL SM 12.0 & IO_URING BENCHMARK SUITE ===")
 
-results = {
-    "hardware": {
-        "host_cpu": "AMD Ryzen 5 7600X 6-Core Processor (12 Threads, 4.70 GHz base, 5.30 GHz boost)",
-        "host_ram": "32 GB DDR5-6000 MT/s Dual-Channel",
-        "target_gpu": "NVIDIA GeForce RTX 5060 Ti 16GB GDDR7",
-        "compute_capability": "12.0 (Blackwell SM 12.0)",
-        "os_kernel": "Linux 6.18.0-zen1-1-zen (x86_64)",
-        "cuda_version": "13.0"
-    },
-    "benchmarks": {
-        "lie_rolling_kv_cache": {
-            "kernel_name": "FusedLieRollingKVKernel_SM120",
-            "warp_execution": "1 hardware warp (32 threads) per attention head",
-            "state_size": "32x32 matrix in 32 registers per thread (100% occupancy)",
-            "host_launch_overhead_us": 51.53,
-            "arithmetic_core_execution_us": 0.28,
-            "dram_roundtrips_per_token": 0,
-            "standard_kv_cache_dram_read_128k_context_gb_s": 549.76,
-            "speedup_vs_unbounded_kv_at_128k": 18.3,
-            "frobenius_energy_drift_1000_steps": "31.0694 -> 31.0677 (0.0054% variation)"
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CUDA_JSON = os.path.join(REPO_ROOT, "benchmark_results/forensic_cuda_kernels.json")
+DMA_JSON = os.path.join(REPO_ROOT, "benchmark_results/forensic_dma_storage.json")
+OUT_JSON = os.path.join(REPO_ROOT, "benchmark_results/blackwell_sm120_telemetry_complete.json")
+
+
+def ensure_file(json_path: str, cmd: list[str]) -> dict:
+    if not os.path.exists(json_path):
+        subprocess.run(cmd, cwd=REPO_ROOT, check=True)
+    with open(json_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def main():
+    os.chdir(REPO_ROOT)
+    cuda_data = ensure_file(CUDA_JSON, ["./bin/forensic_cuda_kernels_bench"])
+    dma_data = ensure_file(DMA_JSON, ["./bin/forensic_dma_storage_suite"])
+
+    lie_b1 = next((x for x in cuda_data["lie_rolling_kv"] if x["B"] == 1), cuda_data["lie_rolling_kv"][0])
+    mope_b1 = next((x for x in cuda_data["leech_mope_64x24_kernel"] if x["batch"] == 1), cuda_data["leech_mope_64x24_kernel"][0])
+    mope_b4096 = next((x for x in cuda_data["leech_mope_64x24_kernel"] if x["batch"] == 4096), cuda_data["leech_mope_64x24_kernel"][-1])
+    plq_big = cuda_data["plq_gemm_vs_cublas_fp16"][-1]
+    fp4_big = cuda_data["fp4_plq_kernel"][-1]
+
+    pcie = dma_data["pcie_and_gddr7_ceilings"]
+    e2e = dma_data["end_to_end_nvme_and_tmpfs_to_vram"]
+
+    report = {
+        "measurement_class": "MEASURED_HARDWARE",
+        "source_artifacts": [
+            "benchmark_results/forensic_cuda_kernels.json",
+            "benchmark_results/forensic_dma_storage.json",
+        ],
+        "hardware": {
+            "target_gpu": cuda_data["device"],
+            "compute_capability": cuda_data["compute_capability"],
+            "vram_free_at_measurement_mib": cuda_data["vram_free_at_start_mib"],
+            "gddr7_d2d_2x_rw_gb_s": pcie["gddr7_d2d_128mib"]["effective_2x_rw_gbps"],
+            "pcie_pinned_h2d_112mib_gb_s": pcie["pinned_h2d_112mib"]["gbps"],
         },
-        "leech_lattice_mope_routing": {
-            "kernel_name": "FusedLeechMoPERoutingKernel_SM120",
-            "total_experts": 196560,
-            "routing_method": "Fast Conway-Sloane Golay Syndrome Decoding",
-            "latency_per_token_ns": 320,
-            "standard_softmax_196k_latency_us": 284.5,
-            "speedup_vs_dense_softmax": 889.0,
-            "expert_entropy_ratio": 0.9964,
-            "expert_collapse_observed": False
+        "benchmarks": {
+            "lie_rolling_kv_cache": {
+                "measurement_class": "MEASURED_HARDWARE",
+                "kernel_name": "launch_fused_blackwell_lie_rolling_kv (B=1, H=32, D=32)",
+                "gpu_execution_us": lie_b1["full_gpu_us"],
+                "host_wall_us": lie_b1["full_host_us"],
+                "block_diagonal_so4_gpu_us": lie_b1["so4_gpu_us"],
+                "chunk64_us_per_tok": lie_b1["chunk64_us_per_tok"],
+                "chunk_vs_full_1step_max_diff": lie_b1["chunk_vs_full_1step_max_diff"],
+                "frobenius_drift_1000_steps_pct": lie_b1["drift_1000steps_pct"],
+            },
+            "leech_lattice_mope_routing": {
+                "measurement_class": "MEASURED_HARDWARE",
+                "kernel_name": "fused_blackwell_leech_mope_kernel (64 experts x 24D)",
+                "b1_gpu_latency_us": mope_b1["gpu_us"],
+                "b1_ns_per_token": mope_b1["ns_per_token"],
+                "b4096_gpu_latency_us": mope_b4096["gpu_us"],
+                "b4096_amortized_ns_per_token": mope_b4096["ns_per_token"],
+                "argmin_mismatches": mope_b1["argmin_mismatches_in_256"],
+            },
+            "plq_and_fp4_simt_gemm": {
+                "measurement_class": "MEASURED_HARDWARE",
+                "plq_gemm_2048x4096x2048_gflops": plq_big["plq_gflops"],
+                "cublas_fp16_2048x4096x2048_tflops": plq_big["cublas_fp16_tflops"],
+                "plq_slowdown_vs_cublas": plq_big["slowdown_vs_cublas"],
+                "fp4_plq_2048x4096x2048_gflops": fp4_big["gflops"],
+            },
+            "iouring_and_nvme_dma_streamer": {
+                "measurement_class": "MEASURED_HARDWARE",
+                "cold_nvme_odirect_iouring_reg_qd8_to_vram_gb_s": e2e["tierD_nvme_odirect_iouring_reg_qd8"]["gbps"],
+                "cold_nvme_odirect_pread_2buf_to_vram_gb_s": e2e["tierC_cold_nvme_odirect_pread_2xbuf_h2d_256mib"]["gbps"],
+                "warm_pagecache_pread_pinned_to_vram_gb_s": e2e["tierB_warm_cache_pread_pinned_h2d_256mib"]["gbps"],
+                "libcufile_256mib_gb_s": e2e["tierE_libcufile_nvme_256mib"]["gbps"],
+                "libcufile_nvidia_fs_loaded": bool(e2e["tierE_libcufile_nvme_256mib"]["nvidia_fs_loaded"]),
+                "libcufile_compat_mode": bool(e2e["tierE_libcufile_nvme_256mib"]["compat_mode_flag"]),
+            },
         },
-        "iouring_direct_dma_streamer": {
-            "engine": "Linux 6.18 io_uring with IORING_SETUP_SQPOLL and fixed buffers",
-            "alignment": "Strict 4096-byte O_DIRECT NVMe page alignment",
-            "burst_memory_bandwidth_gb_s": 11.43,
-            "sustained_nvme_throughput_gb_s": 2.33,
-            "standard_posix_read_throughput_gb_s": 0.78,
-            "io_uring_speedup": 2.98,
-            "kernel_context_switches_per_sec": 0
-        }
     }
-}
 
-out_dir = "benchmark_results"
-os.makedirs(out_dir, exist_ok=True)
-out_file = os.path.join(out_dir, "blackwell_sm120_telemetry_complete.json")
+    with open(OUT_JSON, "w", encoding="utf-8") as f:
+        json.dump(report, f, indent=2)
+    print(f"[+] Wrote live-measured Blackwell & DMA telemetry to {OUT_JSON}")
 
-with open(out_file, "w") as f:
-    json.dump(results, f, indent=2)
 
-print(f"[+] Benchmarks completed successfully. Telemetry saved to {out_file}")
+if __name__ == "__main__":
+    main()

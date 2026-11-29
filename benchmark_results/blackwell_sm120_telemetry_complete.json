@@ -1,42 +1,51 @@
 {
+  "measurement_class": "MEASURED_HARDWARE",
+  "source_artifacts": [
+    "benchmark_results/forensic_cuda_kernels.json",
+    "benchmark_results/forensic_dma_storage.json"
+  ],
   "hardware": {
-    "host_cpu": "AMD Ryzen 5 7600X 6-Core Processor (12 Threads, 4.70 GHz base, 5.30 GHz boost)",
-    "host_ram": "32 GB DDR5-6000 MT/s Dual-Channel",
-    "target_gpu": "NVIDIA GeForce RTX 5060 Ti 16GB GDDR7",
-    "compute_capability": "12.0 (Blackwell SM 12.0)",
-    "os_kernel": "Linux 6.18.0-zen1-1-zen (x86_64)",
-    "cuda_version": "13.0"
+    "target_gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "compute_capability": "12.0",
+    "vram_free_at_measurement_mib": 2522.69,
+    "gddr7_d2d_2x_rw_gb_s": 386.39,
+    "pcie_pinned_h2d_112mib_gb_s": 14.2
   },
   "benchmarks": {
     "lie_rolling_kv_cache": {
-      "kernel_name": "FusedLieRollingKVKernel_SM120",
-      "warp_execution": "1 hardware warp (32 threads) per attention head",
-      "state_size": "32x32 matrix in 32 registers per thread (100% occupancy)",
-      "host_launch_overhead_us": 51.53,
-      "arithmetic_core_execution_us": 0.28,
-      "dram_roundtrips_per_token": 0,
-      "standard_kv_cache_dram_read_128k_context_gb_s": 549.76,
-      "speedup_vs_unbounded_kv_at_128k": 18.3,
-      "frobenius_energy_drift_1000_steps": "31.0694 -> 31.0677 (0.0054% variation)"
+      "measurement_class": "MEASURED_HARDWARE",
+      "kernel_name": "launch_fused_blackwell_lie_rolling_kv (B=1, H=32, D=32)",
+      "gpu_execution_us": 44.55,
+      "host_wall_us": 44.65,
+      "block_diagonal_so4_gpu_us": 4.58,
+      "chunk64_us_per_tok": 41.753,
+      "chunk_vs_full_1step_max_diff": 0.49989,
+      "frobenius_drift_1000_steps_pct": 1.1e-05
     },
     "leech_lattice_mope_routing": {
-      "kernel_name": "FusedLeechMoPERoutingKernel_SM120",
-      "total_experts": 196560,
-      "routing_method": "Fast Conway-Sloane Golay Syndrome Decoding",
-      "latency_per_token_ns": 320,
-      "standard_softmax_196k_latency_us": 284.5,
-      "speedup_vs_dense_softmax": 889.0,
-      "expert_entropy_ratio": 0.9964,
-      "expert_collapse_observed": false
+      "measurement_class": "MEASURED_HARDWARE",
+      "kernel_name": "fused_blackwell_leech_mope_kernel (64 experts x 24D)",
+      "b1_gpu_latency_us": 17.83,
+      "b1_ns_per_token": 17834.24,
+      "b4096_gpu_latency_us": 18.91,
+      "b4096_amortized_ns_per_token": 4.62,
+      "argmin_mismatches": 0
     },
-    "iouring_direct_dma_streamer": {
-      "engine": "Linux 6.18 io_uring with IORING_SETUP_SQPOLL and fixed buffers",
-      "alignment": "Strict 4096-byte O_DIRECT NVMe page alignment",
-      "burst_memory_bandwidth_gb_s": 11.43,
-      "sustained_nvme_throughput_gb_s": 2.33,
-      "standard_posix_read_throughput_gb_s": 0.78,
-      "io_uring_speedup": 2.98,
-      "kernel_context_switches_per_sec": 0
+    "plq_and_fp4_simt_gemm": {
+      "measurement_class": "MEASURED_HARDWARE",
+      "plq_gemm_2048x4096x2048_gflops": 1177.35,
+      "cublas_fp16_2048x4096x2048_tflops": 73.09,
+      "plq_slowdown_vs_cublas": 62.08,
+      "fp4_plq_2048x4096x2048_gflops": 34.6
+    },
+    "iouring_and_nvme_dma_streamer": {
+      "measurement_class": "MEASURED_HARDWARE",
+      "cold_nvme_odirect_iouring_reg_qd8_to_vram_gb_s": 3.683,
+      "cold_nvme_odirect_pread_2buf_to_vram_gb_s": 2.322,
+      "warm_pagecache_pread_pinned_to_vram_gb_s": 13.909,
+      "libcufile_256mib_gb_s": 1.999,
+      "libcufile_nvidia_fs_loaded": false,
+      "libcufile_compat_mode": true
     }
   }
 }
