@@ -356,7 +356,12 @@ def stage_lean4_audit(skip_lean: bool = False) -> bool:
 
     # Execute verify_lean4_axioms.py
     ok, dt, _ = run_subcommand(["uv", "run", "python", "scripts/verify_lean4_axioms.py"], "Running Lean 4 Axiom Validator", timeout=600)
-    return ok
+    if not ok:
+        return False
+
+    # Execute verify_mathlib_proof_integrity.py (Mathlib pipeline audit)
+    ok_mathlib, _, _ = run_subcommand(["uv", "run", "python", "scripts/verify_mathlib_proof_integrity.py", "--all"], "Running Mathlib Proof Integrity & Constructive Standards Audit", timeout=300)
+    return ok_mathlib
 
 
 # ------------------------------------------------------------------------------
