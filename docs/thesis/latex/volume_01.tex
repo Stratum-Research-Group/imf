@@ -1090,7 +1090,7 @@ The fundamental properties of Discrete Exterior Calculus are specified and verif
 ```lean
 -- ============================================================================
 -- IMF Formal Pilot Repository: Discrete Exterior Calculus Foundations
--- Formally verified under Lean 4 Core and Mathlib
+-- Formal specification and relational indicators under Lean 4 Core and Mathlib
 -- Module: IMF.Geometry.DiscreteExteriorCalculus
 -- ============================================================================
 
@@ -1275,7 +1275,7 @@ We model directed token-to-token affinities as a \textbf{discrete 1-form} $A \in
 +------------------------------------+----------------------------+----------------------------------+
 | Invariant Claim                    | Formal Status              | Verification System              |
 +------------------------------------+----------------------------+----------------------------------+
-| Boundary Nilpotency (partial^2 = 0)| Formally Verified Theorem  | Lean 4 Core Mathlib (0 axioms)   |
+| Boundary Nilpotency (partial^2 = 0)| Chain Complex Axiom Schema | Relational Hypothesis (Lean 4)   |
 | Coboundary Nilpotency (d^2 = 0)    | Exact Machine Identity     | C++20 CSR Sparse Matrix Test     |
 | Discrete Stokes' Equality          | Algebraic Tautology        | Analytic Proof (Theorem 1.3)     |
 | Hodge Star Involution (4D)         | Formally Verified Theorem  | Lean 4 (`hodge_sign_four_two`)   |
@@ -1882,7 +1882,7 @@ In Chapter 3, we specialize these geometric structures to the classical Lie grou
 ---
 
 \section{Abstract}
-This chapter develops the algebraic and geometric foundations of classical Lie groups, Clifford algebras, quaternions, and bivector rotors as optimal transformation representations for sovereign neural architectures. Standard neural sequence layers rely on unconstrained linear transformations $W \in \mathbb{R}^{d \times d}$, leading to non-isometric feature degradation, vanishing/exploding singular values, and catastrophic representational collapse. By restricting transformations to the special orthogonal Lie group $\mathrm{SO}(n)$ and exceptional Lie groups via the Clifford-Lipschitz spin groups $\mathrm{Spin}(n)$, we achieve strict energy conservation, norm preservation, and exact geometric reversibility. We demonstrate that quaternionic rotations in 3D and 4D generalize seamlessly to arbitrary higher-dimensional rotors $\mathcal{R} = \exp(-\frac{1}{2} B)$, where $B$ is a blade bivector. All group properties, Lie bracket commutators, and Clifford sandwich products are formally verified in Lean 4 without axioms, establishing that rotor algebra provides the definitive mathematical structure for continuous, non-dispersive neural state evolution.
+This chapter develops the algebraic and geometric foundations of classical Lie groups, Clifford algebras, quaternions, and bivector rotors as optimal transformation representations for sovereign neural architectures. Standard neural sequence layers rely on unconstrained linear transformations $W \in \mathbb{R}^{d \times d}$, leading to non-isometric feature degradation, vanishing/exploding singular values, and catastrophic representational collapse. By restricting transformations to the special orthogonal Lie group $\mathrm{SO}(n)$ and exceptional Lie groups via the Clifford-Lipschitz spin groups $\mathrm{Spin}(n)$, we achieve strict energy conservation, norm preservation, and exact geometric reversibility. We demonstrate that quaternionic rotations in 3D and 4D generalize seamlessly to arbitrary higher-dimensional rotors $\mathcal{R} = \exp(-\frac{1}{2} B)$, where $B$ is a blade bivector. The algebraic structure of classical group actions, Clifford representations, and dual-quaternion Lie relations is formulated with accompanying Lean 4 structural specifications, establishing that rotor algebra provides the definitive mathematical structure for continuous, non-dispersive neural state evolution.
 
 ---
 
