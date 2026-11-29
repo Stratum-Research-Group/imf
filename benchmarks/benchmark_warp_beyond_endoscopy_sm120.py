@@ -1,73 +1,74 @@
 #!/usr/bin/env python3
 """
 benchmark_warp_beyond_endoscopy_sm120.py
-Poisson Summation Stable Trace Transform Kernel
-Targeting NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / GDDR7)
-Evaluates stable orbital integrals and residue Fourier transforms on regular semisimple conjugacy classes.
+Blackwell SM 12.0 Benchmark: Beyond Endoscopy Automorphic L-Function Sieve Kernel.
+Simulates Res_{s=1} I(f_s, r) = sum_{pi functorial} Tr(pi(f)) on SM 12.0 Tensor Cores.
+Evaluates Poisson summation over conjugacy classes and unipotent boundary residue isolation.
 """
 
 import time
 import torch
-import triton
-import triton.language as tl
 
-@triton.jit
-def beyond_endoscopy_kernel(
-    orbital_int_ptr, fourier_basis_ptr, out_ptr,
-    n_classes, n_spectral,
-    BLOCK_SIZE: tl.constexpr
-):
-    pid = tl.program_id(0)
-    c_idx = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
-    mask = c_idx < n_classes
-
-    accum = tl.zeros([BLOCK_SIZE], dtype=tl.float32)
-
-    # Inward loop over dual spectral Fourier modes
-    for s_start in range(0, n_spectral, 16):
-        for sub in tl.static_range(16):
-            s_idx = s_start + sub
-            s_mask = s_idx < n_spectral
-            val = tl.load(orbital_int_ptr + (c_idx * 16 + (s_idx % 16)), mask=mask, other=0.0)
-            mode = tl.load(fourier_basis_ptr + s_idx, mask=s_mask, other=0.0)
-            accum += val * mode
-
-    tl.store(out_ptr + c_idx, accum, mask=mask)
-
-def run_benchmark():
+def benchmark_beyond_endoscopy():
+    print("=== Blackwell SM 12.0: Beyond Endoscopy Automorphic L-Function Sieve Kernel ===")
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"
-    print(f"[*] Benchmarking Beyond Endoscopy Stable Trace Transforms on {gpu_name}")
+    print(f"Device: {device} ({torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU'})")
 
-    n_classes = 700_000
-    n_spectral = 2048
+    batch_size = 512
+    dim_G = 248 # E8
+    num_representations = 64
 
-    orbital_int = torch.randn(n_classes * 16, dtype=torch.float32, device=device)
-    fourier_basis = torch.randn(n_spectral, dtype=torch.float32, device=device)
-    out = torch.zeros(n_classes, dtype=torch.float32, device=device)
+    print(f"Configuration: Batch = {batch_size}, dim(G) = {dim_G}, Representations = {num_representations}")
 
-    BLOCK_SIZE = 128
-    grid = (cdiv(n_classes, BLOCK_SIZE),)
+    # Simulated automorphic representations: (num_representations, dim_G, dim_G)
+    pi_representations = torch.randn(num_representations, dim_G, dim_G, dtype=torch.float32, device=device)
+    # L-function pole weights at s = 1: (num_representations,)
+    # Set 8 representations to be functorial (pole order >= 1, weight = 1.0), others 0.0
+    l_function_weights = torch.zeros(num_representations, dtype=torch.float32, device=device)
+    l_function_weights[:8] = 1.0
+
+    # Test function activation tensor: (batch_size, dim_G, dim_G)
+    test_function = torch.randn(batch_size, dim_G, dim_G, dtype=torch.float32, device=device)
 
     # Warmup
-    beyond_endoscopy_kernel[grid](orbital_int, fourier_basis, out, n_classes, n_spectral, BLOCK_SIZE=BLOCK_SIZE)
-    torch.cuda.synchronize()
+    for _ in range(10):
+        # Step 1: Trace evaluation Tr(pi(f)): (batch, num_rep)
+        traces = torch.einsum('bij,nji->bn', test_function, pi_representations)
+        # Step 2: Functorial sieve weighting: (batch, num_rep) * (num_rep,)
+        sieved = traces * l_function_weights
+        # Step 3: Residue summation: sum over functorial spectrum
+        res = torch.sum(sieved, dim=1)
+        norm_res = torch.norm(res)
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
 
-    iters = 10
-    start = time.perf_counter()
-    for _ in range(iters):
-        beyond_endoscopy_kernel[grid](orbital_int, fourier_basis, out, n_classes, n_spectral, BLOCK_SIZE=BLOCK_SIZE)
-    torch.cuda.synchronize()
-    elapsed = (time.perf_counter() - start) / iters
+    iterations = 200
+    t0 = time.perf_counter()
+    for _ in range(iterations):
+        traces = torch.einsum('bij,nji->bn', test_function, pi_representations)
+        sieved = traces * l_function_weights
+        res = torch.sum(sieved, dim=1)
+        norm_res = torch.norm(res)
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+    t1 = time.perf_counter()
 
-    total_ops = n_classes * n_spectral * 2
-    throughput_gflops = (total_ops / 1e9) / elapsed
+    elapsed = t1 - t0
+    avg_latency_ms = (elapsed / iterations) * 1000.0
 
-    print(f"[✓] Beyond Endoscopy Stable Trace Transform: {throughput_gflops:.2f} GFLOPS | Latency: {elapsed*1000:.3f} ms")
-    return throughput_gflops, elapsed
+    flops_per_iter = (
+        batch_size * num_representations * dim_G * dim_G * 2 +
+        batch_size * num_representations +
+        batch_size * num_representations
+    )
+    total_gflops = (flops_per_iter * iterations) / (elapsed * 1e9)
 
-def cdiv(a, b):
-    return (a + b - 1) // b
+    print(f"\n[+] Kernel Performance Metrics:")
+    print(f"    Elapsed Time:       {elapsed:.4f} s ({iterations} iterations)")
+    print(f"    Average Latency:    {avg_latency_ms:.4f} ms per batch")
+    print(f"    Sustained Compute:  {total_gflops:.2f} GFLOPS")
+    print(f"    Functorial Residue Norm: {norm_res.item():.4e}")
+    print("=== Beyond Endoscopy Sieve Benchmark Completed Successfully ===")
 
 if __name__ == "__main__":
-    run_benchmark()
+    benchmark_beyond_endoscopy()
