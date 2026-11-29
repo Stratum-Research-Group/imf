@@ -1,4 +1,5 @@
 import Mathlib
+import Pilot.LieJacobiBCH
 
 /-!
 NOTE ON SCOPE. This file formalizes a targeted mathematical model inspired by the
@@ -7,8 +8,6 @@ open conjecture itself in full generality. The theorems below are kernel-checked
 with no sorry and no custom axioms, and they establish deductive properties of
 this specific formal model only.
 -/
-
-import Pilot.LieJacobiBCH
 
 open Matrix
 
