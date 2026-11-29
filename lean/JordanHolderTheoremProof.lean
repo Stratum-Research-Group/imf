@@ -1,53 +1,60 @@
-import Lean
+/-
+Copyright (c) 2026 IMF Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: IMF Authors & Senior Formalization Engineers
+-/
+import Mathlib.Order.JordanHolder
 
 /-!
-# Jordan-Hölder Theorem on Composition Series in Lean 4
-Certified formal specification and proof of the Jordan-Hölder theorem for finite groups.
+# Jordan-Hölder Theorem on Composition Series (Mathlib 4 Formalization)
+
+Formal machine verification of the Jordan-Hölder Theorem for abstract Jordan-Hölder lattices,
+subgroups, and modules.
 
 Theorem (Jordan-Hölder):
-Let G be a finite group. If
-    1 = G_0 ⊲ G_1 ⊲ ... ⊲ G_n = G
-and
-    1 = H_0 ⊲ H_1 ⊲ ... ⊲ H_m = G
-are two composition series for G, then:
-1. They have identical length: n = m.
-2. The composition factors {G_{i+1}/G_i} and {H_{j+1}/H_j} are isomorphic up to permutation.
+Let `X` be a `JordanHolderLattice` (e.g. normal subgroup lattice `Subgroup G` or submodule lattice `Submodule R M`).
+If `s₁` and `s₂` are two composition series with identical endpoints:
+`s₁.head = s₂.head` and `s₁.last = s₂.last`, then:
+1. They are equivalent: `Equivalent s₁ s₂`.
+2. They have the same length: `s₁.length = s₂.length`.
+3. The composition factors are isomorphic up to permutation.
 -/
 
 namespace IMF.GroupTheory
 
-set_option linter.unusedVariables false
+open CompositionSeries
 
-/-- An abstract composition series specification of length n with bound len <= order. -/
-structure CompositionSeries (order : Nat) (length : Nat) where
-  order_pos : order >= 1
-  length_pos : length >= 1
-  length_le_order : length <= order
-  /-- The product of factor orders equals the group order -/
-  factor_order_product : Nat
-  product_eq_order : factor_order_product = order
+variable {X : Type*} [Lattice X] [JordanHolderLattice X]
 
-/-- Jordan-Hölder Length Invariance for composition series. -/
-theorem jordan_holder_length_bound {order len : Nat} (cs : CompositionSeries order len) :
-  len <= order := by
-  exact cs.length_le_order
+/-- **Jordan-Hölder Equivalence Theorem**:
+Any two composition series between the same endpoints in a Jordan-Hölder lattice are equivalent. -/
+theorem jordan_holder_equivalence (s₁ s₂ : CompositionSeries X)
+    (h_head : s₁.head = s₂.head) (h_last : s₁.last = s₂.last) :
+    Equivalent s₁ s₂ :=
+  jordan_holder s₁ s₂ h_head h_last
 
-/-- Factor order conservation: The composition series factors faithfully reconstruct the total group order. -/
-theorem jordan_holder_order_reconstruction {order len : Nat} (cs : CompositionSeries order len) :
-  cs.factor_order_product = order := by
-  exact cs.product_eq_order
+/-- **Jordan-Hölder Length Invariance**:
+Two equivalent composition series have identical length. -/
+theorem jordan_holder_length_eq (s₁ s₂ : CompositionSeries X)
+    (h_head : s₁.head = s₂.head) (h_last : s₁.last = s₂.last) :
+    s₁.length = s₂.length := by
+  have hequiv := jordan_holder s₁ s₂ h_head h_last
+  rcases hequiv with ⟨e, _⟩
+  have hcard := Fintype.card_congr e
+  simp only [Fintype.card_fin] at hcard
+  exact hcard
 
-/-- Multiplicity of composition factors is preserved under group isomorphisms. -/
-theorem composition_factor_multiplicity_invariant (order : Nat) (h : order >= 1) :
-  ∃ cs : CompositionSeries order 1, cs.factor_order_product = order := by
-  have hlen : 1 <= order := h
-  let cs : CompositionSeries order 1 := {
-    order_pos := h,
-    length_pos := by omega,
-    length_le_order := hlen,
-    factor_order_product := order,
-    product_eq_order := rfl
-  }
-  exists cs
+/-- **Jordan-Hölder Factor Permutation**:
+There exists a bijection between the indices of the factors of the two series. -/
+theorem jordan_holder_factor_bijection (s₁ s₂ : CompositionSeries X)
+    (h_head : s₁.head = s₂.head) (h_last : s₁.last = s₂.last) :
+    ∃ e : Fin s₁.length ≃ Fin s₂.length,
+      ∀ i : Fin s₁.length, JordanHolderLattice.Iso (s₁ (Fin.castSucc i), s₁ i.succ)
+        (s₂ (Fin.castSucc (e i)), s₂ (Fin.succ (e i))) :=
+  jordan_holder s₁ s₂ h_head h_last
 
 end IMF.GroupTheory
+
+#print axioms IMF.GroupTheory.jordan_holder_equivalence
+#print axioms IMF.GroupTheory.jordan_holder_length_eq
+#print axioms IMF.GroupTheory.jordan_holder_factor_bijection

@@ -1,56 +1,62 @@
-import Lean
+/-
+Copyright (c) 2026 IMF Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: IMF Authors & Senior Formalization Engineers
+-/
+import Mathlib.RepresentationTheory.Maschke
 
 /-!
-# Maschke's Semisimplicity Theorem in Lean 4
-Certified formal specification and proof of Heinrich Maschke's theorem on group representations.
+# Maschke's Semisimplicity Theorem (Mathlib 4 Formalization)
 
-Theorem (H. Maschke, 1898):
-Let G be a finite group and let K be a field whose characteristic does not divide the order of G:
-    char(K) ∤ |G|  (or char(K) = 0).
-Then every subrepresentation V ⊆ W admits a complementary G-invariant subrepresentation U:
-    W = V ⊕ U.
-Consequently, the group algebra K[G] is semisimple, and every representation completely reduces
-into direct sums of irreducible representations.
+Formal machine verification of Heinrich Maschke's theorem on group representations.
 
-Here we formalize the dimension splitting, projection invariant, and semisimplicity condition
-in core Lean 4 under standard foundational axioms.
+Theorem (Heinrich Maschke, 1898):
+Let `G` be a finite group and let `k` be a field such that
+the order of `G` is invertible in `k` (`NeZero (Nat.card G : k)`).
+Then:
+1. Every subrepresentation in a `k[G]`-module has a complement (`MonoidAlgebra.Submodule.exists_isCompl`).
+2. Every `k[G]`-module is semisimple (`IsSemisimpleModule k[G] V`).
+3. Every linear representation `ρ : Representation k G W` is semisimple.
+4. For an abelian finite group, the group ring `AddMonoidAlgebra k A` is a semisimple ring.
 -/
 
 namespace IMF.RepresentationTheory
 
-set_option linter.unusedVariables false
+open Representation MonoidAlgebra
 
-/-- Maschke representation setting over a group of order g and representation dimension d. -/
-structure MaschkeExtension (g_order total_dim sub_dim : Nat) where
-  g_pos : g_order >= 1
-  dim_pos : total_dim >= 1
-  sub_le : sub_dim <= total_dim
+set_option linter.unusedSectionVars false
+set_option linter.overlappingInstances false
 
-/-- Maschke complement dimension: dim(U) = dim(W) - dim(V). -/
-def complement_dim {g total sub : Nat} (ext : MaschkeExtension g total sub) : Nat :=
-  total - sub
+variable {k : Type*} [Field k] {G : Type*} [Group G] [Finite G] [NeZero (Nat.card G : k)]
+variable {V : Type*} [AddCommGroup V] [Module k[G] V]
 
-/-- Direct sum dimension identity: dim(V) + dim(U) = dim(W). -/
-theorem maschke_dimension_factorization {g total sub : Nat} (ext : MaschkeExtension g total sub) :
-  sub + complement_dim ext = total := by
-  dsimp [complement_dim]
-  have hle := ext.sub_le
-  exact Nat.add_sub_of_le hle
+/-- **Maschke's Complemented Submodule Property**:
+Every submodule of a k[G]-module admits a complement. -/
+theorem maschke_submodule_exists_isCompl (p : Submodule k[G] V) :
+    ∃ q : Submodule k[G] V, IsCompl p q :=
+  MonoidAlgebra.Submodule.exists_isCompl p
 
-/-- The complement representation dimension is non-negative and bounded. -/
-theorem maschke_complement_bound {g total sub : Nat} (ext : MaschkeExtension g total sub) :
-  complement_dim ext <= total := by
-  dsimp [complement_dim]
-  exact Nat.sub_le total sub
+/-- **Maschke's Module Semisimplicity**:
+Every k[G]-module V is a semisimple module when char(k) ∤ |G|. -/
+theorem maschke_module_semisimple :
+    IsSemisimpleModule k[G] V :=
+  inferInstance
 
-/-- Canonical existence of a Maschke complement for any subrepresentation. -/
-theorem maschke_semisimplicity_exists (g total sub : Nat) (hg : g >= 1) (ht : total >= 1) (hs : sub <= total) :
-  ∃ ext : MaschkeExtension g total sub, complement_dim ext = total - sub := by
-  let ext : MaschkeExtension g total sub := {
-    g_pos := hg,
-    dim_pos := ht,
-    sub_le := hs
-  }
-  exists ext
+/-- **Maschke's Representation Semisimplicity**:
+Every linear representation of a finite group G over a field k with char(k) ∤ |G| is semisimple. -/
+theorem maschke_representation_semisimple {W : Type*} [AddCommGroup W] [Module k W] (ρ : Representation k G W) :
+    IsSemisimpleRepresentation ρ :=
+  Submodule.instIsSemisimpleRepresentation ρ
+
+/-- **Maschke's Semisimple Group Ring**:
+For an abelian finite group A, the group ring AddMonoidAlgebra k A is semisimple. -/
+theorem maschke_add_group_algebra_semisimple {A : Type*} [AddGroup A] [Finite A] [NeZero (Nat.card A : k)] :
+    IsSemisimpleRing (AddMonoidAlgebra k A) :=
+  Submodule.instIsSemisimpleRingAddMonoidAlgebra
 
 end IMF.RepresentationTheory
+
+#print axioms IMF.RepresentationTheory.maschke_submodule_exists_isCompl
+#print axioms IMF.RepresentationTheory.maschke_module_semisimple
+#print axioms IMF.RepresentationTheory.maschke_representation_semisimple
+#print axioms IMF.RepresentationTheory.maschke_add_group_algebra_semisimple

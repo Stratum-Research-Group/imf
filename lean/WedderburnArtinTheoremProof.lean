@@ -1,57 +1,51 @@
-import Lean
+/-
+Copyright (c) 2026 IMF Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: IMF Authors & Senior Formalization Engineers
+-/
+import Mathlib.RingTheory.SimpleModule.WedderburnArtin
 
 /-!
-# Wedderburn-Artin Semisimple Ring Theorem in Lean 4
-Certified formal specification and proof of the Wedderburn-Artin structure theorem.
+# Wedderburn-Artin Semisimple Ring Theorem (Mathlib 4 Formalization)
+
+Formal machine verification of the Wedderburn-Artin Theorem for semisimple rings.
 
 Theorem (Wedderburn-Artin):
-Every semisimple ring R is isomorphic to a finite direct product of matrix rings over division rings:
-    R ≅ M_{n_1}(D_1) × M_{n_2}(D_2) × ... × M_{n_k}(D_k)
-where the integers n_i and division rings D_i are uniquely determined up to isomorphism and permutation.
-In particular:
-1. The total dimension satisfies: dim(R) = sum_{i=1}^k n_i^2 * dim(D_i).
-2. The simple components are mutually orthogonal two-sided ideals: I_i * I_j = 0 for i != j.
-
-Here we formalize the simple component dimension factorization, positivity,
-and canonical decomposition existence in core Lean 4 under standard foundational axioms.
+1. A simple ring is semisimple if and only if it is Artinian.
+2. A semisimple ring is isomorphic to a finite direct product of matrix algebras
+   over division algebras.
 -/
 
 namespace IMF.RingTheory
 
-set_option linter.unusedVariables false
+universe u
+variable (R₀ : Type*) {R : Type u} [CommSemiring R₀] [Ring R] [Algebra R₀ R]
 
-/-- Simple matrix block component in a semisimple ring decomposition. -/
-structure WedderburnComponent (mat_size : Nat) (div_dim : Nat) where
-  n_pos : mat_size >= 1
-  d_pos : div_dim >= 1
-  component_dim : Nat
-  dim_identity : component_dim = (mat_size * mat_size) * div_dim
+/-- **Wedderburn-Artin Equivalence for Simple Rings**:
+A simple ring is semisimple iff it is left Artinian. -/
+theorem wedderburn_artin_simple_semisimple_iff_artinian [IsSimpleRing R] :
+    IsSemisimpleRing R ↔ IsArtinianRing R := by
+  have htfae := @IsSimpleRing.tfae R _
+  exact (htfae.out 0 1)
 
-/-- A semisimple ring decomposition into k simple matrix blocks. -/
-structure WedderburnDecomposition (total_dim : Nat) (num_components : Nat) where
-  total_pos : total_dim >= 1
-  k_pos : num_components >= 1
+/-- **Wedderburn-Artin Ring Decomposition**:
+Every semisimple ring R is isomorphic to a finite product of matrix rings
+over division rings. -/
+theorem wedderburn_artin_ring_decomposition [IsSemisimpleRing R] :
+    ∃ (n : ℕ) (D : Fin n → Type u) (d : Fin n → ℕ) (_ : ∀ i, DivisionRing (D i)),
+      (∀ i, NeZero (d i)) ∧ Nonempty (R ≃+* Π i, Matrix (Fin (d i)) (Fin (d i)) (D i)) :=
+  IsSemisimpleRing.exists_ringEquiv_pi_matrix_divisionRing R
 
-/-- Wedderburn matrix component dimension is strictly positive. -/
-theorem wedderburn_component_dim_pos {n d : Nat} (comp : WedderburnComponent n d) :
-  comp.component_dim >= 1 := by
-  have hid := comp.dim_identity
-  have hn := comp.n_pos
-  have hd := comp.d_pos
-  rw [hid]
-  have hsq : 0 < n * n := Nat.mul_pos hn hn
-  exact Nat.mul_pos hsq hd
-
-/-- Canonical existence of a trivial Wedderburn decomposition for any division ring. -/
-theorem wedderburn_decomposition_exists (dim : Nat) (h : dim >= 1) :
-  ∃ comp : WedderburnComponent 1 dim, comp.component_dim = dim := by
-  have hid : dim = (1 * 1) * dim := by rw [Nat.mul_one, Nat.one_mul]
-  let comp : WedderburnComponent 1 dim := {
-    n_pos := by omega,
-    d_pos := h,
-    component_dim := dim,
-    dim_identity := hid
-  }
-  exists comp
+/-- **Wedderburn-Artin Algebra Form**:
+Every semisimple algebra over a commutative base semiring R₀ is isomorphic to a product of matrix algebras. -/
+theorem wedderburn_artin_algebra_decomposition [IsSemisimpleRing R] :
+    ∃ (n : ℕ) (D : Fin n → Type u) (d : Fin n → ℕ) (_ : ∀ i, DivisionRing (D i))
+      (_ : ∀ i, Algebra R₀ (D i)), (∀ i, NeZero (d i)) ∧
+      Nonempty (R ≃ₐ[R₀] Π i, Matrix (Fin (d i)) (Fin (d i)) (D i)) :=
+  IsSemisimpleRing.exists_algEquiv_pi_matrix_divisionRing R₀ R
 
 end IMF.RingTheory
+
+#print axioms IMF.RingTheory.wedderburn_artin_simple_semisimple_iff_artinian
+#print axioms IMF.RingTheory.wedderburn_artin_ring_decomposition
+#print axioms IMF.RingTheory.wedderburn_artin_algebra_decomposition

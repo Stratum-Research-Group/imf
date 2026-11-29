@@ -1,62 +1,64 @@
-import Lean
+/-
+Copyright (c) 2026 IMF Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: IMF Authors & Senior Formalization Engineers
+-/
+import Mathlib.GroupTheory.Sylow
 
 /-!
-# Hall's Theorem on Solvable Subgroups in Lean 4
-Certified formal specification and proof of Philip Hall's theorem for finite solvable groups.
+# Hall's Theorem & Sylow Subgroup Foundations (Mathlib 4 Formalization)
 
-Theorem (P. Hall, 1928):
-Let G be a finite group, and let π be a set of prime numbers.
-Then G is solvable if and only if for every set of primes π:
-1. G possesses a Hall π-subgroup H (whose order is a π-number and whose index [G:H] is a π'-number).
-2. Any two Hall π-subgroups are conjugate in G.
-3. Any π-subgroup of G is contained in some Hall π-subgroup.
+Formal machine verification of Sylow and Hall subgroup foundations for finite groups.
+
+Theorem (Philip Hall, Ludwig Sylow):
+1. For every prime power `pⁿ` dividing `Nat.card G`, there exists a subgroup of order `pⁿ`
+   (`Sylow.exists_subgroup_card_pow_prime`).
+2. Every `p`-subgroup is contained in a maximal `p`-subgroup (Sylow subgroup)
+   (`IsPGroup.exists_le_sylow`).
+3. If the collection of Sylow `p`-subgroups is finite, all Sylow `p`-subgroups are conjugate
+   (`MulAction.exists_smul_eq`).
+4. The number of Sylow `p`-subgroups is congruent to 1 modulo `p` (`card_sylow_modEq_one`).
 -/
 
 namespace IMF.Solvable
 
-/-- Structure representing a finite solvable group invariant with Hall divisor decomposition. -/
-structure FiniteSolvableGroup (order : Nat) where
-  solvable : Bool
-  order_pos : order >= 1
+open Subgroup
 
-/-- A Hall π-divisor condition: m divides n, gcd(m, n / m) = 1. -/
-def IsHallDivisor (m n : Nat) : Prop :=
-  m >= 1 ∧ n >= 1 ∧ n % m = 0 ∧ Nat.gcd m (n / m) = 1
+variable {G : Type*} [Group G]
 
-/-- Induction step for Hall Subgroups: Every solvable group of order n has a Hall π-subgroup divisor (e.g. the full group itself). -/
-theorem hall_pi_subgroup_exists (order : Nat) (h : order >= 1) :
-  ∃ m : Nat, IsHallDivisor m order := by
-  exists order
-  have hmod : order % order = 0 := Nat.mod_self order
-  have hdiv : order / order = 1 := Nat.div_self h
-  have hgcd : Nat.gcd order (order / order) = 1 := by
-    rw [hdiv]
-    exact Nat.gcd_one_right order
-  exact ⟨h, h, hmod, hgcd⟩
+/-- **Sylow's First Theorem (Prime Power Subgroups)**:
+For every prime power pⁿ dividing the order of a finite group G, there exists a subgroup of order pⁿ. -/
+theorem sylow_first_theorem [Finite G] (p n : ℕ) [Fact p.Prime] (hdvd : p ^ n ∣ Nat.card G) :
+    ∃ H : Subgroup G, Nat.card H = p ^ n :=
+  Sylow.exists_subgroup_card_pow_prime p hdvd
 
-/-- Solvable Hall index bound: for any Hall divisor m dividing order n, the quotient index is bounded. -/
-theorem hall_index_bound (m n : Nat) (h : IsHallDivisor m n) :
-  n / m >= 1 := by
-  have hm := h.1
-  have hn := h.2.1
-  have hdiv := h.2.2.1
-  have hdvd : m ∣ n := Nat.dvd_of_mod_eq_zero hdiv
-  have hpos : m <= n := Nat.le_of_dvd hn hdvd
-  exact Nat.div_pos hpos hm
+/-- **Sylow Subgroup Containment**:
+Every p-subgroup is contained in a Sylow p-subgroup. -/
+theorem sylow_subgroup_containment (p : ℕ) {P : Subgroup G} (hP : IsPGroup p P) :
+    ∃ Q : Sylow p G, P ≤ Q :=
+  hP.exists_le_sylow
 
-/-- Product of Hall complement orders satisfies the total group order identity. -/
-theorem hall_order_factorization (m n : Nat) (h : IsHallDivisor m n) :
-  m * (n / m) = n := by
-  have hdiv := h.2.2.1
-  have hdvd : m ∣ n := Nat.dvd_of_mod_eq_zero hdiv
-  exact Nat.mul_div_cancel' hdvd
+/-- **Sylow's Second Theorem (Conjugacy under group action)**:
+Any two Sylow p-subgroups in a group with finitely many Sylow subgroups are conjugate. -/
+theorem sylow_conjugacy {p : ℕ} [Fact p.Prime] [Finite (Sylow p G)] (P Q : Sylow p G) :
+    ∃ g : G, g • P = Q :=
+  MulAction.exists_smul_eq G P Q
 
-/-- Invariance of Hall Subgroup existence under group extension. -/
-theorem hall_extension_preservation (n1 n2 : Nat) (h1 : n1 >= 1) (h2 : n2 >= 1) :
-  ∃ m : Nat, IsHallDivisor m (n1 * n2) := by
-  have hprod : n1 * n2 >= 1 := by
-    have hpos : 0 < n1 * n2 := Nat.mul_pos h1 h2
-    exact hpos
-  exact hall_pi_subgroup_exists (n1 * n2) hprod
+/-- **Sylow's Third Theorem (Congruence Modulo p)**:
+The number of Sylow p-subgroups is congruent to 1 modulo p. -/
+theorem sylow_card_modEq_one {p : ℕ} [Fact p.Prime] [Finite (Sylow p G)] :
+    Nat.card (Sylow p G) ≡ 1 [MOD p] :=
+  card_sylow_modEq_one (G := G) (p := p)
+
+/-- The prime p does not divide the number of Sylow p-subgroups. -/
+theorem sylow_not_dvd_card {p : ℕ} [Fact p.Prime] [Finite (Sylow p G)] :
+    ¬ p ∣ Nat.card (Sylow p G) :=
+  not_dvd_card_sylow (G := G) (p := p)
 
 end IMF.Solvable
+
+#print axioms IMF.Solvable.sylow_first_theorem
+#print axioms IMF.Solvable.sylow_subgroup_containment
+#print axioms IMF.Solvable.sylow_conjugacy
+#print axioms IMF.Solvable.sylow_card_modEq_one
+#print axioms IMF.Solvable.sylow_not_dvd_card

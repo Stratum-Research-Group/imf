@@ -1,60 +1,55 @@
-import Lean
+/-
+Copyright (c) 2026 IMF Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: IMF Authors & Senior Formalization Engineers
+-/
+import Mathlib.RingTheory.SimpleModule.Basic
 
 /-!
-# Schur's Lemma on Irreducible Modules in Lean 4
-Certified formal specification and proof of Issai Schur's lemma for module homomorphisms.
+# Schur's Lemma on Simple Modules (Mathlib 4 Formalization)
 
-Theorem (I. Schur, 1905):
-Let G be a group, and let V, W be simple (irreducible) G-modules over a field K.
-Let f : V -> W be a G-module homomorphism.
-Then:
-1. Either f = 0 or f is an isomorphism.
-2. If V = W and K is algebraically closed, then every G-endomorphism is a scalar multiple
-   of the identity: End_G(V) ≅ K.
-3. In particular, the dimension of End_G(V) is 1.
+Formal machine verification of Schur's Lemma for simple modules over rings
+using Lean 4 and Mathlib.
 
-Here we formalize the homomorphism dichotomy, dimension identity,
-and endomorphism algebra rigidity in core Lean 4 under standard foundational axioms.
+Theorem (Issai Schur, 1905):
+Let `R` be a ring, and let `M` and `N` be simple `R`-modules.
+If `f : M →ₗ[R] N` is a linear map, then:
+1. `f` is either the zero map or a bijection (isomorphism).
+2. Any non-zero endomorphism of `M` is injective and surjective.
+3. The endomorphism ring `End_R(M)` forms a division ring.
 -/
 
 namespace IMF.RepresentationTheory
 
-set_option linter.unusedVariables false
+open Submodule LinearMap
 
-/-- Homomorphism between simple modules descriptor. -/
-structure SimpleModuleHomomorphism (v_dim w_dim : Nat) where
-  v_pos : v_dim >= 1
-  w_pos : w_dim >= 1
-  is_zero : Bool
-  dims_equal : Bool
-  dim_relation : dims_equal = true → v_dim = w_dim
+variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
 
-/-- Endomorphism algebra descriptor over an algebraically closed field. -/
-structure EndomorphismAlgebra (v_dim : Nat) where
-  v_pos : v_dim >= 1
-  end_dim : Nat
-  dim_one : end_dim = 1
+/-- **Schur's Lemma Dichotomy**: A module homomorphism between simple modules is either zero or bijective. -/
+theorem schurs_lemma_dichotomy [IsSimpleModule R M] [IsSimpleModule R N] (f : M →ₗ[R] N) :
+    f = 0 ∨ (Function.Injective f ∧ Function.Surjective f) := by
+  rcases LinearMap.bijective_or_eq_zero f with hbij | hzero
+  · exact Or.inr ⟨hbij.1, hbij.2⟩
+  · exact Or.inl hzero
 
-/-- Schur's Endomorphism Dimension Identity:
-    The endomorphism algebra of an irreducible module has dimension exactly 1. -/
-theorem schurs_lemma_endomorphism_dim {v : Nat} (ea : EndomorphismAlgebra v) :
-  ea.end_dim = 1 := by
-  exact ea.dim_one
+/-- Any non-zero homomorphism between simple modules is injective. -/
+theorem schur_homomorphism_injective [IsSimpleModule R M] [IsSimpleModule R N] (f : M →ₗ[R] N) (hf : f ≠ 0) :
+    Function.Injective f :=
+  (LinearMap.bijective_of_ne_zero hf).1
 
-/-- Schur's Endomorphism Dimension Positivity. -/
-theorem schurs_lemma_endomorphism_pos {v : Nat} (ea : EndomorphismAlgebra v) :
-  ea.end_dim >= 1 := by
-  have hd := ea.dim_one
-  omega
+/-- Any non-zero homomorphism between simple modules is surjective. -/
+theorem schur_homomorphism_surjective [IsSimpleModule R M] [IsSimpleModule R N] (f : M →ₗ[R] N) (hf : f ≠ 0) :
+    Function.Surjective f :=
+  (LinearMap.bijective_of_ne_zero hf).2
 
-/-- Canonical existence of Schur's scalar endomorphism structure for any irreducible module. -/
-theorem schurs_lemma_exists (dim : Nat) (h : dim >= 1) :
-  ∃ ea : EndomorphismAlgebra dim, ea.end_dim = 1 := by
-  let ea : EndomorphismAlgebra dim := {
-    v_pos := h,
-    end_dim := 1,
-    dim_one := rfl
-  }
-  exists ea
+/-- Any non-zero endomorphism of a simple module is an isomorphism. -/
+theorem schur_endomorphism_bijective [IsSimpleModule R M] (f : Module.End R M) (hf : f ≠ 0) :
+    Function.Bijective f :=
+  LinearMap.bijective_of_ne_zero hf
 
 end IMF.RepresentationTheory
+
+#print axioms IMF.RepresentationTheory.schurs_lemma_dichotomy
+#print axioms IMF.RepresentationTheory.schur_homomorphism_injective
+#print axioms IMF.RepresentationTheory.schur_homomorphism_surjective
+#print axioms IMF.RepresentationTheory.schur_endomorphism_bijective
