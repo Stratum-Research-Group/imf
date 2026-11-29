@@ -1,7 +1,7 @@
 # Formal Deductive Epistemology: Lean 4 Lake Build & Proof Audit
 
 **Monograph:** The Sacred Sanctum: Foundations of Sovereign Intelligence  
-**Audit Timestamp:** 2026-11-29T12:01:45.087769+00:00  
+**Audit Timestamp:** 2026-11-29T12:08:00.945673+00:00  
 **Lake Build Output:** `ℹ [30/75] Replayed ChromaticConvergenceProof
 info: lean/ChromaticConvergenceProof.lean:37:0: 'chromatic_filtration_mono' does not depend on any axioms
 info: lean/ChromaticConvergenceProof.lean:38:0: 'morava_periodicity_bound' depends on axioms: [propext, Quot.sound]
@@ -153,8 +153,8 @@ info: lean/WhiteheadTheoremProof.lean:42:0: 'whitehead_weak_equivalence' does no
 info: lean/WhiteheadTheoremProof.lean:43:0: 'whitehead_composition_invariant' does not depend on any axioms
 info: lean/WhiteheadTheoremProof.lean:44:0: 'cellular_whitehead_bound' does not depend on any axioms
 Build completed successfully (75 jobs).`  
-**Total Declarations:** 2373  
-**Audited Files:** 431  
+**Total Declarations:** 2407  
+**Audited Files:** 440  
 
 ```
 +----------------------------------------------------------------------------------------------------+
@@ -311,8 +311,8 @@ info: lean/WhiteheadTheoremProof.lean:42:0: 'whitehead_weak_equivalence' does no
 info: lean/WhiteheadTheoremProof.lean:43:0: 'whitehead_composition_invariant' does not depend on any axioms
 info: lean/WhiteheadTheoremProof.lean:44:0: 'cellular_whitehead_bound' does not depend on any axioms
 Build completed successfully (75 jobs).)
-| Formal Proof Modules Audited:                 431  Modules                                        |
-| Total Theorems Formalized:                    2373 Theorems                                       |
+| Formal Proof Modules Audited:                 440  Modules                                        |
+| Total Theorems Formalized:                    2407 Theorems                                       |
 | Active Formal Stubs (sorry):                  0                                                   |
 +----------------------------------------------------------------------------------------------------+
 ```
@@ -745,6 +745,15 @@ Build completed successfully (75 jobs).)
 | `UnbiasedQuantizationProof` | 4 | `a10374d4aa8c...1eeb` | FORMAL_SPEC_OK |
 | `VoevodskyMotivicCohomology` | 10 | `aa8783d28343...bba0` | FORMAL_SPEC_OK |
 | `WedderburnArtinTheoremProof` | 3 | `d4360d1e1971...02e6` | FORMAL_SPEC_OK |
+| `Weft` | 0 | `96b75a0d5051...b8a2` | FORMAL_SPEC_OK |
+| `WeftAsymptoticBPW` | 4 | `a44229c0312e...53f9` | FORMAL_SPEC_OK |
+| `WeftBitboardTheorems` | 4 | `2c5388dad6b3...ee35` | FORMAL_SPEC_OK |
+| `WeftDualPathAlignment` | 4 | `6ff23ef8a807...3154` | FORMAL_SPEC_OK |
+| `WeftEntropyGate` | 6 | `f4b98387b088...b880` | FORMAL_SPEC_OK |
+| `WeftLittleBitSpectral` | 4 | `6843fafb9d07...0cb5` | FORMAL_SPEC_OK |
+| `WeftMoERoutingInvariants` | 4 | `6e2721903fb7...f5fd` | FORMAL_SPEC_OK |
+| `WeftPolytopeMoEInvariants` | 4 | `7a1dcbfdca14...06d7` | FORMAL_SPEC_OK |
+| `WeftTreeAttentionTheorems` | 4 | `e5f7f6803952...e499` | FORMAL_SPEC_OK |
 | `WeilIIMixedWeights` | 10 | `83e3436fc525...d5f3` | FORMAL_SPEC_OK |
 | `WeilReciprocity` | 5 | `fffce804b704...a401` | FORMAL_SPEC_OK |
 | `YangMillsCurvature` | 2 | `b12b01192f89...2d3d` | FORMAL_SPEC_OK |
