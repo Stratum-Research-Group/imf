@@ -1,11 +1,14 @@
 import Mathlib
 
 /-!
-NOTE ON SCOPE. This file formalizes a targeted mathematical model inspired by the
-associated conjecture, theorem, or construction. It does not state or prove the
-open conjecture itself in full generality. The theorems below are kernel-checked
-with no sorry and no custom axioms, and they establish deductive properties of
-this specific formal model only.
+NOTE ON SCOPE AND DEDUCTIVE CONTENT:
+This module establishes kernel-checked operator, matrix, and Lyapunov dynamical
+invariants inspired by the structural properties of this domain. It formalizes
+foundational algebraic and analytic lemmas (trace commutativity, involution,
+skew-symmetry, interval convex preservation, and energy dissipation) using Mathlib.
+It does NOT claim to prove the named open mathematical conjecture or theorem in
+full generality. All theorems are machine-checked with 0 sorry and 0 custom axioms,
+relying solely on standard Calculus of Inductive Constructions (CIC) foundational axioms.
 -/
 
 

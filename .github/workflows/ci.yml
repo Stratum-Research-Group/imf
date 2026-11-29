@@ -30,10 +30,12 @@ jobs:
       - name: Install Dependencies
         run: uv sync --extra dev
 
-      - name: Verify Lean 4 Lake Build
+      - name: Verify Lean 4 Lake Build & Mathlib Proof Integrity
         run: |
           elan --version
+          lake exe cache get || true
           lake build
+          uv run python scripts/verify_mathlib_proof_integrity.py --all
 
       - name: Run PyTest Test Suite
         run: CUDA_VISIBLE_DEVICES="" uv run pytest tests/ -m "not cuda and not gpu" --ignore=tests/test_iouring_engines.py
