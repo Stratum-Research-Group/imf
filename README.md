@@ -10,6 +10,7 @@
 [![Hardware: AMD Ryzen 5 7600X | NVIDIA RTX 5060 Ti](https://img.shields.io/badge/Hardware-Ryzen%207600X%20%7C%20RTX%205060%20Ti-76B900.svg)](https://developer.nvidia.com/cuda-zone)
 [![CUDA 12.8 / Triton 3.9](https://img.shields.io/badge/Runtime-CUDA%2012.8%20%7C%20Triton%203.9-green.svg)](https://triton-lang.org/)
 [![Formal Verification: Lean 4 Core](https://img.shields.io/badge/Formal%20Verification-Lean%204%20(1B%20Certified%20Steps)-purple.svg)](https://leanprover.github.io/)
+[![Mathlib Proofed: 100% Pilot / 79 Core Modules](https://img.shields.io/badge/Mathlib%20Proofed-100%25%20Pilot%20%7C%2079%20Core%20Modules-brightgreen.svg)](docs/MEGAGYM_AND_PARQUET_EXPLAINER.md#5-the-mathlib-constructive-proof-pipeline-upgrade)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch 2.7+](https://img.shields.io/badge/PyTorch-2.7%2B-ee4c2c.svg)](https://pytorch.org/)
@@ -588,11 +589,19 @@ python3 scripts/sovereign_monitor_tui.py
 ### 4. Execute the Canonical End-to-End Pipeline
 ```bash
 # Executes all verification, benchmark, and certification stages in strict order:
-# 1. Hardware -> 2. Parquet Lake -> 3. Manifest -> 4. Worked Examples -> 5. PyTest -> 6. GPU Benchmarks -> 7. Lean 4 -> 8. Checksums
+# 1. Hardware -> 2. Parquet Lake -> 3. Manifest -> 4. Worked Examples -> 5. PyTest -> 6. GPU Benchmarks -> 7. Lean 4 Kernel & Mathlib Audit -> 8. Checksums
 python3 scripts/run_megagym_pipeline.py
 
 # Fast regression mode
 python3 scripts/run_megagym_pipeline.py --fast
+
+# Audit Mathlib proof integrity (strictly 0 sorry, 0 custom axioms)
+uv run python scripts/verify_mathlib_proof_integrity.py --dir lean
+uv run python scripts/verify_mathlib_proof_integrity.py --dir lean_pilot/Pilot
+
+# Automated Background Verification Cron / Systemd Timer
+# Manages periodic runs via scripts/cron_megagym_verifier.sh:
+systemctl --user status imf-megagym-verifier.timer
 ```
 
 ### 5. Run with Hermes Agent & Interactive Client

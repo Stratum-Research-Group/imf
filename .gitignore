@@ -70,3 +70,4 @@ cmd.md
 hermes*.md
 *hermes*
 
+logs/megagym_cron/

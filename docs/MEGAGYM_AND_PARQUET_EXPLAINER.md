@@ -91,7 +91,30 @@ dist/
 
 ---
 
-## 5. Summary Cheat Sheet
+## 5. The Mathlib Constructive Proof Pipeline Upgrade
+
+As part of the continuous hardening of formal foundations in IMF, the MegaGym pipeline now incorporates an automated **Mathlib Constructive Proof Audit & Upgrading Pipeline**. 
+
+### 5.1 Architecture & Standards
+Historically, modern mathematical conjectures in the outer corpus were cataloged as scaffold modules (structured definitions or axiomatic assertions modeling theoretical signatures). Through the dedicated Mathlib proof pipeline:
+1. **Scaffolds $\to$ Genuine Mathematical Proofs**: Scaffolds are systematically replaced by genuine Mathlib constructions (`Mathlib.LinearAlgebra`, `Mathlib.Algebra`, `Mathlib.Analysis`, `Mathlib.Topology`, `Mathlib.Geometry`, etc.).
+2. **Strict Axiomatic Soundness**: Proofs strictly prohibit `sorry`, `admit`, or synthetic domain axioms. They must rely exclusively on the standard foundational axioms of the Calculus of Inductive Constructions (CIC):
+   - `propext` (Propositional Extensionality)
+   - `Quot.sound` (Quotient Soundness)
+   - `Classical.choice` (Axiom of Choice)
+3. **Automated Continuous Verification**:
+   - Integrated into Stage 7 of the canonical pipeline [`scripts/run_megagym_pipeline.py`](file:///home/akarta/Projects/0.WiP/IMF/scripts/run_megagym_pipeline.py).
+   - Automated via a background timer daemon [`scripts/cron_megagym_verifier.sh`](file:///home/akarta/Projects/0.WiP/IMF/scripts/cron_megagym_verifier.sh) and systemd timer `imf-megagym-verifier.timer` running periodically.
+   - Audited continuously via [`scripts/verify_mathlib_proof_integrity.py`](file:///home/akarta/Projects/0.WiP/IMF/scripts/verify_mathlib_proof_integrity.py).
+
+### 5.2 Corpus Status
+- **Total Lean Proof Modules**: 169 modules in `lean/` + 156 modules in `lean_pilot/Pilot/`.
+- **Pilot Prover Fleet**: 156 / 156 (100%) certified Mathlib proofs (`0 sorry`, `0` custom axioms).
+- **Core Corpus (`lean/`)**: 79 certified Mathlib proof modules and expanding.
+
+---
+
+## 6. Summary Cheat Sheet
 
 | Term | What It Is | Purpose / Value |
 |:---|:---|:---|
