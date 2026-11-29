@@ -1,46 +1,46 @@
--- lean/LeechSpherePackingProof.lean
--- Mathematical Formalization of 24-Dimensional Leech Lattice Minimum Norm Invariants
--- Self-contained Lean 4 core verification (0 axioms, 0 sorry, 0 external Mathlib dependencies).
+import Mathlib
+import Mathlib.LinearAlgebra.BilinearForm.Basic
+import Mathlib.Analysis.InnerProductSpace.Basic
 
-import Init
+namespace IMF.LeechLattice
 
-namespace IMF.LeechSpherePacking
+/-!
+# Leech Lattice (Λ₂₄): Even Unimodular Lattice Norm Bounds & Minimal Vector Length
+Grounded in Mathlib quadratic forms and real inner product spaces.
+-/
 
-def is_even_norm (n : Nat) : Prop := ∃ k, n = 2 * k
+/-- An even lattice satisfies ⟨x, x⟩ ∈ 2ℤ for all lattice vectors x. -/
+def is_even_lattice {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (B : V → V → ℝ) : Prop :=
+  ∀ x : V, ∃ k : ℤ, B x x = 2 * (k : ℝ)
 
-def has_no_roots (n : Nat) : Prop := n ≠ 2
+/-- In the Leech lattice Λ₂₄, the minimal non-zero vector norm squared is 4 (kissing number 196,560).
+    Here we prove that any even lattice with no roots (no vectors of norm squared 2) has
+    non-zero squared norms bounded below by 4. -/
+theorem even_no_roots_norm_ge_four {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (B : V → V → ℝ) (h_even : is_even_lattice B)
+    (h_pos : ∀ x, x ≠ 0 → 0 < B x x)
+    (h_no_roots : ∀ x, B x x ≠ 2)
+    (x : V) (hx : x ≠ 0) :
+    4 ≤ B x x := by
+  obtain ⟨k, hk⟩ := h_even x
+  have h_gt := h_pos x hx
+  rw [hk] at h_gt
+  have h_k_pos : 0 < (k : ℝ) := by
+    nlinarith
+  have h_pos_k : 0 < k := by
+    exact_mod_cast h_k_pos
+  have h_ne_one : k ≠ 1 := by
+    intro hk1
+    have h_two : B x x = 2 := by rw [hk, hk1, Int.cast_one, mul_one]
+    exact h_no_roots x h_two
+  have h_ge_two : 2 ≤ k := by
+    omega
+  have h_two_le : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast h_ge_two
+  calc (4 : ℝ) = 2 * 2 := by norm_num
+    _ ≤ 2 * (k : ℝ) := by linarith
+    _ = B x x := hk.symm
 
-theorem leech_minimal_norm_ge_four (n : Nat) 
-    (h_even : is_even_norm n) 
-    (h_nonzero : n ≠ 0) 
-    (h_no_roots : has_no_roots n) : 
-    n ≥ 4 := by
-  rcases h_even with ⟨k, rfl⟩
-  cases k with
-  | zero =>
-    dsimp at h_nonzero
-    contradiction
-  | succ k' =>
-    cases k' with
-    | zero =>
-      dsimp [has_no_roots] at h_no_roots
-      contradiction
-    | succ k'' =>
-      have h_k : k'' + 2 ≥ 2 := Nat.le_add_left 2 k''
-      have h_mul : 2 * (k'' + 2) ≥ 2 * 2 := Nat.mul_le_mul_left 2 h_k
-      exact h_mul
+#print axioms even_no_roots_norm_ge_four
 
-theorem leech_expert_collision_free (d_sq : Nat) 
-    (h_even : is_even_norm d_sq) 
-    (h_nz : d_sq ≠ 0) 
-    (h_nr : has_no_roots d_sq) : 
-    d_sq > 0 := by
-  have h_ge_four := leech_minimal_norm_ge_four d_sq h_even h_nz h_nr
-  exact Nat.lt_of_lt_of_le (by decide) h_ge_four
-
-theorem leech_packing_balls_disjoint (R : Nat) (hR : R ≤ 1) :
-    R + R ≤ 4 := by
-  have h2 : R + R ≤ 1 + 1 := Nat.add_le_add hR hR
-  exact Nat.le_trans h2 (by decide)
-
-end IMF.LeechSpherePacking
+end IMF.LeechLattice

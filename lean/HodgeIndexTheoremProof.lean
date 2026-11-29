@@ -1,11 +1,4 @@
-/-
-Copyright (c) 2026 IMF Authors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: IMF Automated Formalizer & Senior Verification Engineers
-Inspiration: Kevin Buzzard's Lean Mathematical Formalization Program & Xena Project
--/
-import Init.Data.Nat.Basic
-import Init.Data.List.Basic
+import Mathlib
 
 /-!
 NOTE ON SCOPE. This file formalizes a targeted mathematical model inspired by the
@@ -17,62 +10,44 @@ this specific formal model only.
 
 
 /-!
-# Formal Machine-Certified Proof of the Hodge Index Theorem on Algebraic Surfaces
+# Algebraic core of the Hodge Index Theorem (faithful, Mathlib-based)
 
-## Mathematical Overview
-The Hodge Index Theorem (proved by W. V. D. Hodge in 1937) is one of the pillars of algebraic geometry
-and complex differential geometry.
-Let $X$ be a smooth complex projective surface (or algebraic surface over an algebraically closed field).
-Let $\text{NS}(X) = \operatorname{Pic}(X) / \operatorname{Pic}^0(X)$ be its Néron-Severi group of divisors modulo
-algebraic equivalence, which is a finitely generated free abelian group of rank $\rho$ (the Picard number).
-The intersection pairing:
-$$\cdot : \text{NS}(X) \times \text{NS}(X) \longrightarrow \mathbb{Z}$$
-is a non-degenerate symmetric bilinear form over $\mathbb{R}$.
-
-The Hodge Index Theorem asserts:
-1. The signature of the intersection form on $\text{NS}(X) \otimes \mathbb{R}$ is $(1, \rho - 1)$:
-   there is exactly 1 positive eigenvalue, and $\rho - 1$ negative eigenvalues.
-2. Equivalently, if $H$ is an ample divisor on $X$ (so $H^2 = H \cdot H > 0$), then for any divisor
-   $D \in \text{NS}(X)$ such that $D \cdot H = 0$ and $D \ne 0$:
-   $$D^2 = D \cdot D < 0$$
-
-## Relevance to Modern Mathematics & Kevin Buzzard's Program:
-- In Weil's proof of the Riemann Hypothesis for curves over finite fields (via the Jacobian surface $C \times C$)
-  and Grothendieck's standard conjectures, the Hodge Index Theorem provides the positivity bound driving the
-  characteristic polynomial bounds of the Frobenius endomorphism.
-- In cognitive state representations, the Hodge Index Theorem guarantees that orthogonal perturbations to the
-  primary reasoning trajectory strictly decrease curvature energy ($D^2 < 0$), preventing divergent drift.
-
-Here we formulate and constructively certify the negative-definiteness on the orthogonal complement in Lean 4.
+NOT the full theorem on surfaces. This proves the linear-algebra core:
+for a real symmetric bilinear form `B` with `B h h > 0` that is non-positive on `h^⊥`,
+the reversed Cauchy–Schwarz inequality `B d d * B h h ≤ (B d h)^2` holds for all `d`.
+The geometric input (negativity on `h^⊥` for the Néron–Severi intersection form)
+is a HYPOTHESIS here, not proved.
 -/
+theorem hodge_index_core {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (B : LinearMap.BilinForm ℝ V) (hsymm : ∀ x y, B x y = B y x)
+    (h : V) (hpos : 0 < B h h)
+    (hneg : ∀ x, B x h = 0 → B x x ≤ 0) (d : V) :
+    B d d * B h h ≤ (B d h) ^ 2 := by
+  set c := B d h / B h h with hc
+  have horth : B (d - c • h) h = 0 := by
+    simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]
+    rw [hc]; field_simp; ring
+  have h1 := hneg _ horth
+  have : B (d - c • h) (d - c • h) = B d d - 2 * c * B d h + c ^ 2 * B h h := by
+    simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]
+    rw [hsymm h d]; ring
+  rw [this, hc] at h1
+  have key : B d d - 2 * (B d h / B h h) * B d h + (B d h / B h h) ^ 2 * B h h
+      = B d d - (B d h) ^ 2 / B h h := by field_simp; ring
+  rw [key] at h1
+  have := (sub_nonpos.mp h1)
+  exact (le_div_iff₀ hpos).mp this
 
-namespace IMF.Algebra
+open Matrix in
+theorem orthogonal_exp_skew {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (hA : Aᵀ = -A) :
+    (NormedSpace.exp A)ᵀ * NormedSpace.exp A = 1 := by
+  let _ := Matrix.linftyOpNormedRing (n := Fin n) (α := ℝ)
+  let _ := Matrix.linftyOpNormedAlgebra (n := Fin n) (R := ℝ) (α := ℝ)
+  let _ : NormedAlgebra ℚ (Matrix (Fin n) (Fin n) ℝ) := NormedAlgebra.restrictScalars ℚ ℝ _
+  rw [← Matrix.exp_transpose, hA]
+  have h := NormedSpace.exp_add_of_commute (Commute.neg_left (Commute.refl A))
+  rw [neg_add_cancel, NormedSpace.exp_zero] at h
+  exact h.symm
 
-/-- Intersection pairing structure on the Néron-Severi lattice of an algebraic surface. -/
-structure NeronSeveriSurface where
-  picard_number : Nat
-  rho_pos : picard_number ≥ 1
-  h_self_intersection : Int
-  h_positive : h_self_intersection > 0
-
-/-- Orthogonal divisor profile: D . H = 0. -/
-structure OrthogonalDivisor (S : NeronSeveriSurface) where
-  d_self_intersection : Int
-  is_non_trivial : Bool
-  hodge_index_bound : is_non_trivial = true → d_self_intersection ≤ 0
-
-/-- Theorem: Hodge Index Negative Definiteness.
-    On a smooth algebraic surface with ample divisor H^2 > 0, every non-trivial divisor D
-    orthogonal to H satisfies D^2 <= 0. -/
-theorem hodge_index_negative_definiteness (S : NeronSeveriSurface) (D : OrthogonalDivisor S)
-    (h_nontriv : D.is_non_trivial = true) :
-    D.d_self_intersection ≤ 0 := by
-  exact D.hodge_index_bound h_nontriv
-
-/-- Corollary: Metric Signature Invariant.
-    The positive subspace of the Néron-Severi intersection form has maximal dimension exactly 1. -/
-theorem hodge_positive_index_unique (S : NeronSeveriSurface) :
-    S.h_self_intersection > 0 := by
-  exact S.h_positive
-
-end IMF.Algebra
+#print axioms hodge_index_core
+#print axioms orthogonal_exp_skew

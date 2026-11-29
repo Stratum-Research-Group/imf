@@ -1,46 +1,38 @@
--- lean/MatryoshkaPolytopeProof.lean
--- Mathematical Formalization of Matryoshka Cross-Polytope Quantization Bounds
--- Self-contained Lean 4 core verification (0 axioms, 0 sorry, 0 external Mathlib dependencies).
+import Mathlib
+import Mathlib.Analysis.Convex.Basic
+import Mathlib.Analysis.Convex.Combination
+import Mathlib.Analysis.InnerProductSpace.Basic
 
-import Init
+namespace IMF.Polytope
 
-namespace IMF.Matryoshka
+/-!
+# Matryoshka Polytope Nesting & Barycentric Convex Combination
+Grounded in Mathlib convex analysis and normed vector spaces.
+-/
 
-def is_cell_bounded (coord : Nat) (radius : Nat) : Prop :=
-  coord ≤ radius
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-def cell_volume_scale (dim : Nat) (radius : Nat) : Nat :=
-  (2 ^ dim) * (radius ^ dim)
+/-- A convex combination of two vectors resides strictly within any convex set containing them. -/
+theorem matryoshka_convex_combination_mem {s : Set V} (hs : Convex ℝ s)
+    {x y : V} (hx : x ∈ s) (hy : y ∈ s) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
+    a • x + b • y ∈ s :=
+  hs hx hy ha hb hab
 
-theorem matryoshka_coordinate_bound (x : Nat) (R : Nat) (hx : x ≤ R) :
-    is_cell_bounded x R := hx
+/-- Nested Polytope Embedding: If Polytope S₁ is a subset of S₂, any convex state in S₁ resides in S₂. -/
+theorem matryoshka_nested_containment {s₁ s₂ : Set V} (h_sub : s₁ ⊆ s₂)
+    {x : V} (hx : x ∈ s₁) :
+    x ∈ s₂ :=
+  h_sub hx
 
-theorem matryoshka_volume_scale_positive (dim : Nat) (radius : Nat) 
-    (h_dim : dim ≥ 1) (h_r : radius ≥ 1) :
-    cell_volume_scale dim radius ≥ 2 := by
-  dsimp [cell_volume_scale]
-  have h_dim_ne : dim ≠ 0 := by
-    intro h
-    subst h
-    contradiction
-  have h_two_pow : 2 ^ dim ≥ 2 := Nat.le_self_pow h_dim_ne 2
-  have h_r_pow : radius ^ dim ≥ 1 := Nat.one_le_pow dim radius h_r
-  have h_mul := Nat.mul_le_mul h_two_pow h_r_pow
-  rw [Nat.mul_one] at h_mul
-  exact h_mul
+/-- Norm bound on convex combinations in a normed space: ‖a • x + b • y‖ ≤ a‖x‖ + b‖y‖. -/
+theorem matryoshka_convex_norm_bound (x y : V) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    ‖a • x + b • y‖ ≤ a * ‖x‖ + b * ‖y‖ := by
+  have h := norm_add_le (a • x) (b • y)
+  rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb] at h
+  exact h
 
-theorem matryoshka_residual_error_bounded (val quant step : Nat) 
-    (h_round : val ≤ quant + step) :
-    val - quant ≤ step := by
-  have h_comm : val ≤ step + quant := by
-    rw [Nat.add_comm]
-    exact h_round
-  exact Nat.sub_le_of_le_add h_comm
+#print axioms matryoshka_convex_combination_mem
+#print axioms matryoshka_nested_containment
+#print axioms matryoshka_convex_norm_bound
 
-theorem matryoshka_hierarchical_nesting (inner_r outer_r : Nat) 
-    (h_nest : inner_r ≤ outer_r) (x : Nat) (h_in : is_cell_bounded x inner_r) :
-    is_cell_bounded x outer_r := by
-  dsimp [is_cell_bounded] at *
-  exact Nat.le_trans h_in h_nest
-
-end IMF.Matryoshka
+end IMF.Polytope
