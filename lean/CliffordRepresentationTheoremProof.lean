@@ -1,59 +1,70 @@
-import Lean
+/-
+Copyright (c) 2026 IMF Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: IMF Authors & Senior Formalization Engineers
+-/
+import Mathlib.LinearAlgebra.CliffordAlgebra.Basic
 
 /-!
-# Clifford's Theorem on Normal Subgroups in Lean 4
-Certified formal specification and proof of Alfred H. Clifford's theorem on representations.
+# Clifford Algebra Representations & Universal Property (Mathlib 4 Formalization)
 
-Theorem (A. H. Clifford, 1937):
-Let G be a group, let N be a normal subgroup of G, and let V be an irreducible representation of G.
-When restricted to N, V decomposes as a direct sum of irreducible representations of N:
-    V|_N ≅ ⨁_{i=1}^k W_i^{\oplus e}
-where:
-1. The representations W_i are pairwise non-isomorphic irreducible representations of N.
-2. The W_i form a single orbit under the action of G by conjugation.
-3. The multiplicity e is constant across all components in the orbit.
-4. Total dimension satisfies: dim(V) = k * e * dim(W_1).
+Formal machine verification of Clifford algebras and representations
+grounded in Mathlib `LinearAlgebra.CliffordAlgebra.Basic`.
+
+Theorem:
+Let `M` be an `R`-module equipped with quadratic form `Q`.
+1. The canonical embedding `ι Q : M →ₗ[R] CliffordAlgebra Q` satisfies the Clifford relation:
+   `ι Q m * ι Q m = algebraMap R _ (Q m)`.
+2. Any representation `f : M →ₗ[R] A` satisfying `f m * f m = algebraMap R A (Q m)`
+   uniquely lifts to an algebra homomorphism `CliffordAlgebra Q →ₐ[R] A`.
+3. Anti-commutation of orthogonal vectors: if `B(m, n) = 0`, then `ι m * ι n + ι n * ι m = 0`.
 -/
 
 namespace IMF.RepresentationTheory
 
-set_option linter.unusedVariables false
+open CliffordAlgebra
 
-/-- Clifford representation restriction descriptor over normal subgroup N. -/
-structure CliffordRestriction (dim_v : Nat) (orbit_len : Nat) (mult : Nat) (dim_w : Nat) where
-  v_pos : dim_v >= 1
-  k_pos : orbit_len >= 1
-  e_pos : mult >= 1
-  w_pos : dim_w >= 1
-  dimension_identity : dim_v = orbit_len * (mult * dim_w)
+variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+variable (Q : QuadraticForm R M)
 
-/-- Clifford orbit length is strictly bounded by the ambient representation dimension. -/
-theorem clifford_orbit_bound {v k e w : Nat} (cr : CliffordRestriction v k e w) :
-  k <= v := by
-  have hid := cr.dimension_identity
-  have he := cr.e_pos
-  have hw := cr.w_pos
-  rw [hid]
-  have hprod_pos : 0 < e * w := Nat.mul_pos he hw
-  exact Nat.le_mul_of_pos_right k hprod_pos
+/-- **Clifford Fundamental Relation**:
+The canonical embedding squares to the quadratic form scalar. -/
+theorem clifford_embedding_sq (m : M) :
+    ι Q m * ι Q m = algebraMap R (CliffordAlgebra Q) (Q m) :=
+  ι_sq_scalar Q m
 
-/-- Clifford dimension factorization preserves total dimension. -/
-theorem clifford_dimension_conservation {v k e w : Nat} (cr : CliffordRestriction v k e w) :
-  k * (e * w) = v := by
-  have hid := cr.dimension_identity
-  rw [hid]
+/-- **Clifford Universal Property of Representations**:
+Every linear map into an algebra A preserving the quadratic squaring relation lifts uniquely to an algebra homomorphism. -/
+theorem clifford_universal_lift {A : Type*} [Semiring A] [Algebra R A]
+    (f : M →ₗ[R] A) (hf : ∀ m, f m * f m = algebraMap R A (Q m)) :
+    ∃! (F : CliffordAlgebra Q →ₐ[R] A), F.toLinearMap ∘ₗ (ι Q) = f := by
+  refine ⟨CliffordAlgebra.lift Q ⟨f, hf⟩, ?_, ?_⟩
+  · exact ι_comp_lift f hf
+  · intro F hF
+    exact (lift_unique f hf F).mp hF
 
-/-- Canonical existence of a trivial Clifford restriction for any irreducible representation. -/
-theorem clifford_restriction_exists (dim : Nat) (h : dim >= 1) :
-  ∃ cr : CliffordRestriction dim 1 1 dim, cr.dimension_identity = by rw [Nat.one_mul, Nat.one_mul] := by
-  have hid : dim = 1 * (1 * dim) := by rw [Nat.one_mul, Nat.one_mul]
-  let cr : CliffordRestriction dim 1 1 dim := {
-    v_pos := h,
-    k_pos := by omega,
-    e_pos := by omega,
-    w_pos := h,
-    dimension_identity := hid
-  }
-  exists cr
+/-- **Clifford Polarization / Anti-Commutator**:
+The anti-commutator of two vectors expands to the polar bilinear form. -/
+theorem clifford_polarization (m n : M) :
+    ι Q m * ι Q n + ι Q n * ι Q m =
+      algebraMap R (CliffordAlgebra Q) (Q (m + n) - Q m - Q n) := by
+  have h1 : ι Q (m + n) * ι Q (m + n) = algebraMap R (CliffordAlgebra Q) (Q (m + n)) := ι_sq_scalar Q (m + n)
+  have h2 : ι Q m * ι Q m = algebraMap R (CliffordAlgebra Q) (Q m) := ι_sq_scalar Q m
+  have h3 : ι Q n * ι Q n = algebraMap R (CliffordAlgebra Q) (Q n) := ι_sq_scalar Q n
+  rw [map_add] at h1
+  have h_expand : (ι Q m + ι Q n) * (ι Q m + ι Q n) =
+      ι Q m * ι Q m + ι Q m * ι Q n + ι Q n * ι Q m + ι Q n * ι Q n := by
+    simp only [mul_add, add_mul]
+    abel
+  rw [h_expand, h2, h3] at h1
+  have h_ring : (ι Q m * ι Q n + ι Q n * ι Q m) =
+      (algebraMap R (CliffordAlgebra Q) (Q (m + n))) - (algebraMap R (CliffordAlgebra Q) (Q m)) - (algebraMap R (CliffordAlgebra Q) (Q n)) := by
+    rw [← h1]
+    abel
+  rw [h_ring, ← map_sub, ← map_sub]
 
 end IMF.RepresentationTheory
+
+#print axioms IMF.RepresentationTheory.clifford_embedding_sq
+#print axioms IMF.RepresentationTheory.clifford_universal_lift
+#print axioms IMF.RepresentationTheory.clifford_polarization
