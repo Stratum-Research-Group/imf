@@ -1,0 +1,1070 @@
+{
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "sm_version": "sm_120",
+  "total_targets": 22,
+  "kernels": {
+    "fused_blackwell_transpose_plq": {
+      "status": "BENCHMARKED",
+      "shapes": {
+        "tiny_decode_b1_s1": {
+          "shape": {
+            "name": "tiny_decode_b1_s1",
+            "B": 1,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0079,
+          "bandwidth_gb_s": 0.242,
+          "elements": 512,
+          "bytes": 1024
+        },
+        "batch_decode_b8_s1": {
+          "shape": {
+            "name": "batch_decode_b8_s1",
+            "B": 8,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0018,
+          "bandwidth_gb_s": 8.595,
+          "elements": 4096,
+          "bytes": 8192
+        },
+        "batch_decode_b32_s1": {
+          "shape": {
+            "name": "batch_decode_b32_s1",
+            "B": 32,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0011,
+          "bandwidth_gb_s": 54.834,
+          "elements": 16384,
+          "bytes": 32768
+        },
+        "short_prefill_b1_s128": {
+          "shape": {
+            "name": "short_prefill_b1_s128",
+            "B": 1,
+            "S": 128,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0012,
+          "bandwidth_gb_s": 212.093,
+          "elements": 65536,
+          "bytes": 131072
+        },
+        "med_prefill_b1_s512": {
+          "shape": {
+            "name": "med_prefill_b1_s512",
+            "B": 1,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 971.801,
+          "elements": 262144,
+          "bytes": 524288
+        },
+        "long_prefill_b1_s2048": {
+          "shape": {
+            "name": "long_prefill_b1_s2048",
+            "B": 1,
+            "S": 2048,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0011,
+          "bandwidth_gb_s": 3695.605,
+          "elements": 1048576,
+          "bytes": 2097152
+        },
+        "batched_prefill_b4_s512": {
+          "shape": {
+            "name": "batched_prefill_b4_s512",
+            "B": 4,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 3822.168,
+          "elements": 1048576,
+          "bytes": 2097152
+        },
+        "wide_dim_d128": {
+          "shape": {
+            "name": "wide_dim_d128",
+            "B": 1,
+            "S": 256,
+            "H": 8,
+            "D": 128
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 979.697,
+          "elements": 262144,
+          "bytes": 524288
+        },
+        "wide_dim_d256": {
+          "shape": {
+            "name": "wide_dim_d256",
+            "B": 1,
+            "S": 128,
+            "H": 4,
+            "D": 256
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0011,
+          "bandwidth_gb_s": 438.274,
+          "elements": 131072,
+          "bytes": 262144
+        },
+        "non_pow2_odd_dim_d65": {
+          "shape": {
+            "name": "non_pow2_odd_dim_d65",
+            "B": 1,
+            "S": 64,
+            "H": 7,
+            "D": 65
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0011,
+          "bandwidth_gb_s": 102.64,
+          "elements": 29120,
+          "bytes": 58240
+        },
+        "prime_batch_b17_s31": {
+          "shape": {
+            "name": "prime_batch_b17_s31",
+            "B": 17,
+            "S": 31,
+            "H": 5,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 609.403,
+          "elements": 168640,
+          "bytes": 337280
+        },
+        "l2_resident_8mb": {
+          "shape": {
+            "name": "l2_resident_8mb",
+            "B": 1,
+            "S": 4096,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0011,
+          "bandwidth_gb_s": 7207.095,
+          "elements": 2097152,
+          "bytes": 4194304
+        },
+        "dram_bound_128mb": {
+          "shape": {
+            "name": "dram_bound_128mb",
+            "B": 4,
+            "S": 8192,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 61948.729,
+          "elements": 16777216,
+          "bytes": 33554432
+        },
+        "boundary_limit_oversize": {
+          "shape": {
+            "name": "boundary_limit_oversize",
+            "B": 64,
+            "S": 16384,
+            "H": 16,
+            "D": 128
+          },
+          "status": "OOM_GUARDED",
+          "bytes": 4294967296,
+          "note": "Skipped to maintain VRAM allocation <= 256 MiB"
+        }
+      }
+    },
+    "fused_blackwell_lie_rolling_kv": {
+      "status": "BENCHMARKED",
+      "shapes": {
+        "tiny_decode_b1_s1": {
+          "shape": {
+            "name": "tiny_decode_b1_s1",
+            "B": 1,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0013,
+          "bandwidth_gb_s": 1.518,
+          "elements": 512,
+          "bytes": 1024
+        },
+        "batch_decode_b8_s1": {
+          "shape": {
+            "name": "batch_decode_b8_s1",
+            "B": 8,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0016,
+          "bandwidth_gb_s": 9.373,
+          "elements": 4096,
+          "bytes": 8192
+        },
+        "batch_decode_b32_s1": {
+          "shape": {
+            "name": "batch_decode_b32_s1",
+            "B": 32,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.002,
+          "bandwidth_gb_s": 31.098,
+          "elements": 16384,
+          "bytes": 32768
+        },
+        "short_prefill_b1_s128": {
+          "shape": {
+            "name": "short_prefill_b1_s128",
+            "B": 1,
+            "S": 128,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0011,
+          "bandwidth_gb_s": 232.294,
+          "elements": 65536,
+          "bytes": 131072
+        },
+        "med_prefill_b1_s512": {
+          "shape": {
+            "name": "med_prefill_b1_s512",
+            "B": 1,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0017,
+          "bandwidth_gb_s": 583.685,
+          "elements": 262144,
+          "bytes": 524288
+        },
+        "long_prefill_b1_s2048": {
+          "shape": {
+            "name": "long_prefill_b1_s2048",
+            "B": 1,
+            "S": 2048,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0017,
+          "bandwidth_gb_s": 2265.412,
+          "elements": 1048576,
+          "bytes": 2097152
+        },
+        "batched_prefill_b4_s512": {
+          "shape": {
+            "name": "batched_prefill_b4_s512",
+            "B": 4,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0012,
+          "bandwidth_gb_s": 3149.438,
+          "elements": 1048576,
+          "bytes": 2097152
+        },
+        "wide_dim_d128": {
+          "shape": {
+            "name": "wide_dim_d128",
+            "B": 1,
+            "S": 256,
+            "H": 8,
+            "D": 128
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0011,
+          "bandwidth_gb_s": 854.984,
+          "elements": 262144,
+          "bytes": 524288
+        },
+        "wide_dim_d256": {
+          "shape": {
+            "name": "wide_dim_d256",
+            "B": 1,
+            "S": 128,
+            "H": 4,
+            "D": 256
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0015,
+          "bandwidth_gb_s": 316.675,
+          "elements": 131072,
+          "bytes": 262144
+        },
+        "non_pow2_odd_dim_d65": {
+          "shape": {
+            "name": "non_pow2_odd_dim_d65",
+            "B": 1,
+            "S": 64,
+            "H": 7,
+            "D": 65
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0012,
+          "bandwidth_gb_s": 89.189,
+          "elements": 29120,
+          "bytes": 58240
+        },
+        "prime_batch_b17_s31": {
+          "shape": {
+            "name": "prime_batch_b17_s31",
+            "B": 17,
+            "S": 31,
+            "H": 5,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 628.296,
+          "elements": 168640,
+          "bytes": 337280
+        },
+        "l2_resident_8mb": {
+          "shape": {
+            "name": "l2_resident_8mb",
+            "B": 1,
+            "S": 4096,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 7667.591,
+          "elements": 2097152,
+          "bytes": 4194304
+        },
+        "dram_bound_128mb": {
+          "shape": {
+            "name": "dram_bound_128mb",
+            "B": 4,
+            "S": 8192,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 63201.621,
+          "elements": 16777216,
+          "bytes": 33554432
+        },
+        "boundary_limit_oversize": {
+          "shape": {
+            "name": "boundary_limit_oversize",
+            "B": 64,
+            "S": 16384,
+            "H": 16,
+            "D": 128
+          },
+          "status": "OOM_GUARDED",
+          "bytes": 4294967296,
+          "note": "Skipped to maintain VRAM allocation <= 256 MiB"
+        }
+      }
+    },
+    "fused_geodesic_flow": {
+      "status": "BENCHMARKED",
+      "shapes": {
+        "tiny_decode_b1_s1": {
+          "shape": {
+            "name": "tiny_decode_b1_s1",
+            "B": 1,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0013,
+          "bandwidth_gb_s": 1.498,
+          "elements": 512,
+          "bytes": 1024
+        },
+        "batch_decode_b8_s1": {
+          "shape": {
+            "name": "batch_decode_b8_s1",
+            "B": 8,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0011,
+          "bandwidth_gb_s": 14.463,
+          "elements": 4096,
+          "bytes": 8192
+        },
+        "batch_decode_b32_s1": {
+          "shape": {
+            "name": "batch_decode_b32_s1",
+            "B": 32,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0011,
+          "bandwidth_gb_s": 57.149,
+          "elements": 16384,
+          "bytes": 32768
+        },
+        "short_prefill_b1_s128": {
+          "shape": {
+            "name": "short_prefill_b1_s128",
+            "B": 1,
+            "S": 128,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 244.41,
+          "elements": 65536,
+          "bytes": 131072
+        },
+        "med_prefill_b1_s512": {
+          "shape": {
+            "name": "med_prefill_b1_s512",
+            "B": 1,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 970.836,
+          "elements": 262144,
+          "bytes": 524288
+        },
+        "long_prefill_b1_s2048": {
+          "shape": {
+            "name": "long_prefill_b1_s2048",
+            "B": 1,
+            "S": 2048,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 3852.691,
+          "elements": 1048576,
+          "bytes": 2097152
+        },
+        "batched_prefill_b4_s512": {
+          "shape": {
+            "name": "batched_prefill_b4_s512",
+            "B": 4,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 3910.556,
+          "elements": 1048576,
+          "bytes": 2097152
+        },
+        "wide_dim_d128": {
+          "shape": {
+            "name": "wide_dim_d128",
+            "B": 1,
+            "S": 256,
+            "H": 8,
+            "D": 128
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 976.66,
+          "elements": 262144,
+          "bytes": 524288
+        },
+        "wide_dim_d256": {
+          "shape": {
+            "name": "wide_dim_d256",
+            "B": 1,
+            "S": 128,
+            "H": 4,
+            "D": 256
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 476.883,
+          "elements": 131072,
+          "bytes": 262144
+        },
+        "non_pow2_odd_dim_d65": {
+          "shape": {
+            "name": "non_pow2_odd_dim_d65",
+            "B": 1,
+            "S": 64,
+            "H": 7,
+            "D": 65
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 109.82,
+          "elements": 29120,
+          "bytes": 58240
+        },
+        "prime_batch_b17_s31": {
+          "shape": {
+            "name": "prime_batch_b17_s31",
+            "B": 17,
+            "S": 31,
+            "H": 5,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 645.8,
+          "elements": 168640,
+          "bytes": 337280
+        },
+        "l2_resident_8mb": {
+          "shape": {
+            "name": "l2_resident_8mb",
+            "B": 1,
+            "S": 4096,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 7861.242,
+          "elements": 2097152,
+          "bytes": 4194304
+        },
+        "dram_bound_128mb": {
+          "shape": {
+            "name": "dram_bound_128mb",
+            "B": 4,
+            "S": 8192,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 64512.828,
+          "elements": 16777216,
+          "bytes": 33554432
+        },
+        "boundary_limit_oversize": {
+          "shape": {
+            "name": "boundary_limit_oversize",
+            "B": 64,
+            "S": 16384,
+            "H": 16,
+            "D": 128
+          },
+          "status": "OOM_GUARDED",
+          "bytes": 4294967296,
+          "note": "Skipped to maintain VRAM allocation <= 256 MiB"
+        }
+      }
+    },
+    "fused_blackwell_plq_gemm": {
+      "status": "BENCHMARKED",
+      "shapes": {
+        "tiny_decode_b1_s1": {
+          "shape": {
+            "name": "tiny_decode_b1_s1",
+            "B": 1,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0012,
+          "bandwidth_gb_s": 1.532,
+          "elements": 512,
+          "bytes": 1024
+        },
+        "batch_decode_b8_s1": {
+          "shape": {
+            "name": "batch_decode_b8_s1",
+            "B": 8,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 14.534,
+          "elements": 4096,
+          "bytes": 8192
+        },
+        "batch_decode_b32_s1": {
+          "shape": {
+            "name": "batch_decode_b32_s1",
+            "B": 32,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 60.925,
+          "elements": 16384,
+          "bytes": 32768
+        },
+        "short_prefill_b1_s128": {
+          "shape": {
+            "name": "short_prefill_b1_s128",
+            "B": 1,
+            "S": 128,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 245.417,
+          "elements": 65536,
+          "bytes": 131072
+        },
+        "med_prefill_b1_s512": {
+          "shape": {
+            "name": "med_prefill_b1_s512",
+            "B": 1,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 989.625,
+          "elements": 262144,
+          "bytes": 524288
+        },
+        "long_prefill_b1_s2048": {
+          "shape": {
+            "name": "long_prefill_b1_s2048",
+            "B": 1,
+            "S": 2048,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 3990.454,
+          "elements": 1048576,
+          "bytes": 2097152
+        },
+        "batched_prefill_b4_s512": {
+          "shape": {
+            "name": "batched_prefill_b4_s512",
+            "B": 4,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 3982.71,
+          "elements": 1048576,
+          "bytes": 2097152
+        },
+        "wide_dim_d128": {
+          "shape": {
+            "name": "wide_dim_d128",
+            "B": 1,
+            "S": 256,
+            "H": 8,
+            "D": 128
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 1000.779,
+          "elements": 262144,
+          "bytes": 524288
+        },
+        "wide_dim_d256": {
+          "shape": {
+            "name": "wide_dim_d256",
+            "B": 1,
+            "S": 128,
+            "H": 4,
+            "D": 256
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 509.794,
+          "elements": 131072,
+          "bytes": 262144
+        },
+        "non_pow2_odd_dim_d65": {
+          "shape": {
+            "name": "non_pow2_odd_dim_d65",
+            "B": 1,
+            "S": 64,
+            "H": 7,
+            "D": 65
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 112.078,
+          "elements": 29120,
+          "bytes": 58240
+        },
+        "prime_batch_b17_s31": {
+          "shape": {
+            "name": "prime_batch_b17_s31",
+            "B": 17,
+            "S": 31,
+            "H": 5,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 609.935,
+          "elements": 168640,
+          "bytes": 337280
+        },
+        "l2_resident_8mb": {
+          "shape": {
+            "name": "l2_resident_8mb",
+            "B": 1,
+            "S": 4096,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 7949.239,
+          "elements": 2097152,
+          "bytes": 4194304
+        },
+        "dram_bound_128mb": {
+          "shape": {
+            "name": "dram_bound_128mb",
+            "B": 4,
+            "S": 8192,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 63587.319,
+          "elements": 16777216,
+          "bytes": 33554432
+        },
+        "boundary_limit_oversize": {
+          "shape": {
+            "name": "boundary_limit_oversize",
+            "B": 64,
+            "S": 16384,
+            "H": 16,
+            "D": 128
+          },
+          "status": "OOM_GUARDED",
+          "bytes": 4294967296,
+          "note": "Skipped to maintain VRAM allocation <= 256 MiB"
+        }
+      }
+    },
+    "fused_blackwell_fp4_plq": {
+      "status": "BENCHMARKED",
+      "shapes": {
+        "tiny_decode_b1_s1": {
+          "shape": {
+            "name": "tiny_decode_b1_s1",
+            "B": 1,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0012,
+          "bandwidth_gb_s": 1.595,
+          "elements": 512,
+          "bytes": 1024
+        },
+        "batch_decode_b8_s1": {
+          "shape": {
+            "name": "batch_decode_b8_s1",
+            "B": 8,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 14.917,
+          "elements": 4096,
+          "bytes": 8192
+        },
+        "batch_decode_b32_s1": {
+          "shape": {
+            "name": "batch_decode_b32_s1",
+            "B": 32,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 62.613,
+          "elements": 16384,
+          "bytes": 32768
+        },
+        "short_prefill_b1_s128": {
+          "shape": {
+            "name": "short_prefill_b1_s128",
+            "B": 1,
+            "S": 128,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 242.708,
+          "elements": 65536,
+          "bytes": 131072
+        },
+        "med_prefill_b1_s512": {
+          "shape": {
+            "name": "med_prefill_b1_s512",
+            "B": 1,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 952.837,
+          "elements": 262144,
+          "bytes": 524288
+        },
+        "long_prefill_b1_s2048": {
+          "shape": {
+            "name": "long_prefill_b1_s2048",
+            "B": 1,
+            "S": 2048,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 3914.868,
+          "elements": 1048576,
+          "bytes": 2097152
+        },
+        "batched_prefill_b4_s512": {
+          "shape": {
+            "name": "batched_prefill_b4_s512",
+            "B": 4,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 3954.489,
+          "elements": 1048576,
+          "bytes": 2097152
+        },
+        "wide_dim_d128": {
+          "shape": {
+            "name": "wide_dim_d128",
+            "B": 1,
+            "S": 256,
+            "H": 8,
+            "D": 128
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 966.034,
+          "elements": 262144,
+          "bytes": 524288
+        },
+        "wide_dim_d256": {
+          "shape": {
+            "name": "wide_dim_d256",
+            "B": 1,
+            "S": 128,
+            "H": 4,
+            "D": 256
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 495.314,
+          "elements": 131072,
+          "bytes": 262144
+        },
+        "non_pow2_odd_dim_d65": {
+          "shape": {
+            "name": "non_pow2_odd_dim_d65",
+            "B": 1,
+            "S": 64,
+            "H": 7,
+            "D": 65
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0255,
+          "bandwidth_gb_s": 4.249,
+          "elements": 29120,
+          "bytes": 58240
+        },
+        "prime_batch_b17_s31": {
+          "shape": {
+            "name": "prime_batch_b17_s31",
+            "B": 17,
+            "S": 31,
+            "H": 5,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0011,
+          "bandwidth_gb_s": 563.388,
+          "elements": 168640,
+          "bytes": 337280
+        },
+        "l2_resident_8mb": {
+          "shape": {
+            "name": "l2_resident_8mb",
+            "B": 1,
+            "S": 4096,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0011,
+          "bandwidth_gb_s": 7426.34,
+          "elements": 2097152,
+          "bytes": 4194304
+        },
+        "dram_bound_128mb": {
+          "shape": {
+            "name": "dram_bound_128mb",
+            "B": 4,
+            "S": 8192,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.001,
+          "bandwidth_gb_s": 61704.158,
+          "elements": 16777216,
+          "bytes": 33554432
+        },
+        "boundary_limit_oversize": {
+          "shape": {
+            "name": "boundary_limit_oversize",
+            "B": 64,
+            "S": 16384,
+            "H": 16,
+            "D": 128
+          },
+          "status": "OOM_GUARDED",
+          "bytes": 4294967296,
+          "note": "Skipped to maintain VRAM allocation <= 256 MiB"
+        }
+      }
+    },
+    "fused_quantum_superposition": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_manifold_attention": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_blackwell_dense_mope": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_leech_lattice_decode": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_plq_quantize": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_blackwell_tc_gemm": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_blackwell_speculative_verify": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_blackwell_debias_topk": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_blackwell_gddr7_paged_alloc": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_blackwell_flash_swiglu": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_blackwell_dual_vortex_norm": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_blackwell_cayley_orthogonal": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_blackwell_subbit_gather": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_blackwell_e8_lattice_quant": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_blackwell_voronoi_chamber_routing": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_blackwell_fused_cross_entropy": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    },
+    "fused_blackwell_rotary_embedding": {
+      "status": "NOT_COMPILED",
+      "shapes": {}
+    }
+  }
+}

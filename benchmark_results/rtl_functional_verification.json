@@ -1,0 +1,31 @@
+{
+  "measurement_class": "PYTHON_CYCLE_MODEL_NO_EDA_SIMULATOR",
+  "modules_audited": 6,
+  "modules": {
+    "orthoplex_pe": {
+      "status": "PASS",
+      "final_acc": 120
+    },
+    "dual_vortex_crossbar": {
+      "status": "PASS",
+      "out_hex": "0xffffffffffffffff"
+    },
+    "cayley_inverter": {
+      "status": "PASS",
+      "r00": 255,
+      "r01": -32
+    },
+    "flash_cayley_attention_core": {
+      "status": "PASS",
+      "max_score": 1024
+    },
+    "tt_um_imf_orthoplex_tile": {
+      "status": "PASS",
+      "out_byte": 42
+    },
+    "user_project_wrapper": {
+      "status": "PASS",
+      "wb_readback": 64
+    }
+  }
+}

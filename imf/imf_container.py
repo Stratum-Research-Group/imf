@@ -23,6 +23,7 @@ from typing import Dict, Any, List, Optional, Tuple, BinaryIO
 import torch
 
 # Container Magic Constants
+IMF_MAGIC = 0x494D4601          # Legacy alias
 IMF_V1_MAGIC = 0x494D4601       # b"IMF\x01"
 IMF_V1_VERSION = 1
 

@@ -37,6 +37,7 @@ def run_step(desc: str, cmd: list[str]) -> tuple[int, float, str]:
 def main():
     ap = argparse.ArgumentParser(description="Forensic Hardware Master Benchmark Runner")
     ap.add_argument("--fast", action="store_true", help="Reuse heavy C++/NVMe JSONs if already present")
+    ap.add_argument("--sweep", action="store_true", help="Run multi-shape permutation sweeps and generate Atlas")
     args = ap.parse_args()
     os.chdir(REPO_ROOT)
 
@@ -135,6 +136,12 @@ def main():
     with open("benchmark_results/forensic_master_benchmark.json", "w", encoding="utf-8") as f:
         json.dump(master, f, indent=2)
     print("[+] Wrote benchmark_results/forensic_master_benchmark.json and benchmarks/results.json")
+
+    if getattr(args, "sweep", False):
+        print("\n=== Running Multi-Shape Permutation Sweeps & Generating Shape Atlas ===")
+        subprocess.run([sys.executable, "benchmarks/sweep_cuda_so_shapes.py"], check=True)
+        subprocess.run([sys.executable, "benchmarks/sweep_triton_jit_shapes.py"], check=True)
+        subprocess.run([sys.executable, "scripts/generate_kernel_shape_atlas.py"], check=True)
 
 
 if __name__ == "__main__":

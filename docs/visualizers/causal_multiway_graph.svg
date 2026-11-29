@@ -14,7 +14,7 @@
   </defs>
 
   <rect width="900" height="450" fill="url(#bgGrad)" rx="8" stroke="#1f2937" stroke-width="1.5"/>
-  <text x="35" y="38" fill="#f3f4f6" font-family="'Liberation Sans', sans-serif" font-size="15" font-weight="bold">Wolfram Multiway Causal State-Graph &amp; Discrete Homotopy Folia</text>
+  <text x="35" y="38" fill="#f3f4f6" font-family="'Liberation Sans', sans-serif" font-size="15" font-weight="bold">IMF Multiway Causal State-Graph &amp; Discrete Homotopy Folia</text>
   <text x="35" y="58" fill="#9ca3af" font-family="'Liberation Sans', sans-serif" font-size="11">Causal invariance branchings under rewriting rules $\sigma_{i} 	o \sigma_{i+1}$ yielding conformal geodesics across step depths</text>
 
   <!-- Edges -->

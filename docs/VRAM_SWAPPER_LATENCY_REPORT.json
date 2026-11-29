@@ -1,0 +1,37 @@
+{
+  "hardware": {
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5060 Ti",
+    "cuda_version": "13.2",
+    "torch_version": "2.15.0+cu132"
+  },
+  "vram_ceiling_mb": 512.0,
+  "benchmarks": [
+    {
+      "model": "imf-70b-plq",
+      "total_layers": 80,
+      "layer_size_mb": 96.0,
+      "swaps_measured": 15,
+      "prealloc_pinned_mean_ms": 7.069,
+      "prealloc_pinned_bw_gb_s": 13.26,
+      "dyn_alloc_mean_ms": 7.145,
+      "dyn_alloc_bw_gb_s": 13.12,
+      "file_to_dev_mean_ms": 10.36,
+      "peak_vram_used_mb": 96.0,
+      "within_512mb_ceiling": true
+    },
+    {
+      "model": "imf-100b-leech-mope",
+      "total_layers": 96,
+      "layer_size_mb": 112.0,
+      "swaps_measured": 15,
+      "prealloc_pinned_mean_ms": 8.25,
+      "prealloc_pinned_bw_gb_s": 13.26,
+      "dyn_alloc_mean_ms": 8.264,
+      "dyn_alloc_bw_gb_s": 13.24,
+      "file_to_dev_mean_ms": 5.215,
+      "peak_vram_used_mb": 112.0,
+      "within_512mb_ceiling": true
+    }
+  ]
+}

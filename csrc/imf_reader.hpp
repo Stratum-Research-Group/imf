@@ -1,25 +1,27 @@
 #pragma once
 
+#include <cctype>
 #include <cstdint>
-#include <string>
-#include <vector>
-#include <unordered_map>
+#include <cstring>
+#include <fcntl.h>
+#include <iostream>
 #include <memory>
 #include <stdexcept>
+#include <string>
 #include <sys/mman.h>
 #include <sys/stat.h>
-#include <fcntl.h>
 #include <unistd.h>
-#include <cstring>
-#include <iostream>
+#include <unordered_map>
+#include <vector>
 
 namespace imf {
 
-constexpr uint32_t IMF_MAGIC = 0x494D4601; // "IMF\x01"
-constexpr uint32_t IMF_VERSION = 1;
+constexpr uint32_t IMF_V1_MAGIC = 0x494D4601; // "IMF\x01"
+constexpr uint32_t IMF_V1_VERSION = 1;
+constexpr uint32_t IMF_V2_VERSION = 2;
 
 #pragma pack(push, 1)
-struct IMFHeader {
+struct IMFHeaderV1 {
     uint32_t magic;
     uint32_t version;
     uint64_t index_offset;
@@ -29,17 +31,35 @@ struct IMFHeader {
     uint32_t index_crc32;
     uint8_t  reserved[20];
 };
+static_assert(sizeof(IMFHeaderV1) == 64, "IMFHeaderV1 must be exactly 64 bytes");
+
+struct IMFHeaderV2 {
+    char     magic[8];          // "IMFMOD\x02\x00"
+    uint32_t version;           // 2
+    uint32_t header_size;       // 128
+    uint64_t json_meta_offset;
+    uint64_t json_meta_length;
+    uint64_t tensor_data_offset;
+    uint64_t tensor_data_length;
+    uint64_t total_file_size;
+    uint32_t tensor_count;
+    uint32_t flags;
+    uint64_t proof_cert_offset;
+    uint64_t proof_cert_length;
+    uint32_t payload_crc;
+    uint8_t  reserved[44];
+};
+static_assert(sizeof(IMFHeaderV2) == 128, "IMFHeaderV2 must be exactly 128 bytes");
 #pragma pack(pop)
-static_assert(sizeof(IMFHeader) == 64, "IMFHeader must be exactly 64 bytes");
 
 struct TensorMetadata {
     std::string name;
     std::vector<int64_t> shape;
     std::string dtype;
-    uint32_t encoding;
-    uint64_t offset;
-    uint64_t length;
-    uint32_t checksum;
+    uint32_t encoding = 0;
+    uint64_t offset = 0;
+    uint64_t length = 0;
+    uint32_t checksum = 0;
 };
 
 class IMFReader {
@@ -55,9 +75,9 @@ public:
             close(fd_);
             throw std::runtime_error("Failed to stat IMF file: " + filepath);
         }
-        file_size_ = sb.st_size;
+        file_size_ = static_cast<size_t>(sb.st_size);
 
-        if (file_size_ < sizeof(IMFHeader)) {
+        if (file_size_ < sizeof(IMFHeaderV1)) {
             close(fd_);
             throw std::runtime_error("File smaller than 64-byte IMF header");
         }
@@ -88,6 +108,10 @@ public:
         return tensors_;
     }
 
+    const std::vector<std::string>& tensor_order() const {
+        return tensor_order_;
+    }
+
     bool has_tensor(const std::string& name) const {
         return tensors_.find(name) != tensors_.end();
     }
@@ -102,98 +126,173 @@ public:
 
     const uint8_t* get_tensor_data(const std::string& name) const {
         const auto& meta = get_metadata(name);
-        uint64_t abs_offset = header_.data_offset + meta.offset;
+        uint64_t abs_offset = data_offset_ + meta.offset;
         if (abs_offset + meta.length > file_size_) {
             throw std::runtime_error("Tensor data out of bounds: " + name);
         }
         return mmap_ptr_ + abs_offset;
     }
 
-    size_t num_tensors() const {
-        return tensors_.size();
-    }
-
-    size_t file_size() const {
-        return file_size_;
-    }
+    size_t num_tensors() const { return tensors_.size(); }
+    size_t file_size() const { return file_size_; }
+    uint32_t container_version() const { return version_; }
 
 private:
+    static bool is_v2_magic(const uint8_t* ptr) {
+        static constexpr uint8_t kV2Magic[8] = {'I', 'M', 'F', 'M', 'O', 'D', 0x02, 0x00};
+        return std::memcmp(ptr, kV2Magic, 8) == 0;
+    }
+
     void parse_header() {
-        std::memcpy(&header_, mmap_ptr_, sizeof(IMFHeader));
-        if (header_.magic != IMF_MAGIC) {
+        if (is_v2_magic(mmap_ptr_)) {
+            if (file_size_ < sizeof(IMFHeaderV2)) {
+                throw std::runtime_error("File smaller than 128-byte IMF v2 header");
+            }
+            std::memcpy(&header_v2_, mmap_ptr_, sizeof(IMFHeaderV2));
+            if (header_v2_.version != IMF_V2_VERSION || header_v2_.header_size < sizeof(IMFHeaderV2)) {
+                throw std::runtime_error("Unsupported IMF v2 header metadata");
+            }
+            version_ = IMF_V2_VERSION;
+            index_offset_ = header_v2_.json_meta_offset;
+            index_length_ = header_v2_.json_meta_length;
+            data_offset_ = header_v2_.tensor_data_offset;
+            data_length_ = header_v2_.tensor_data_length;
+            return;
+        }
+
+        std::memcpy(&header_v1_, mmap_ptr_, sizeof(IMFHeaderV1));
+        if (header_v1_.magic != IMF_V1_MAGIC) {
             throw std::runtime_error("Invalid IMF magic number");
         }
-        if (header_.version != IMF_VERSION) {
-            throw std::runtime_error("Unsupported IMF version: " + std::to_string(header_.version));
+        if (header_v1_.version != IMF_V1_VERSION) {
+            throw std::runtime_error("Unsupported IMF version: " + std::to_string(header_v1_.version));
         }
+        version_ = IMF_V1_VERSION;
+        index_offset_ = header_v1_.index_offset;
+        index_length_ = header_v1_.index_length;
+        data_offset_ = header_v1_.data_offset;
+        data_length_ = header_v1_.data_length;
+    }
+
+    static void skip_ws(const std::string& s, size_t& i) {
+        while (i < s.size() && std::isspace(static_cast<unsigned char>(s[i]))) {
+            ++i;
+        }
+    }
+
+    static size_t find_key_colon(const std::string& obj, const std::string& key) {
+        std::string needle = "\"" + key + "\"";
+        size_t pos = 0;
+        while ((pos = obj.find(needle, pos)) != std::string::npos) {
+            size_t j = pos + needle.size();
+            skip_ws(obj, j);
+            if (j < obj.size() && obj[j] == ':') {
+                ++j;
+                skip_ws(obj, j);
+                return j;
+            }
+            pos += needle.size();
+        }
+        return std::string::npos;
+    }
+
+    static std::string extract_string_field(const std::string& obj, const std::string& key) {
+        size_t p = find_key_colon(obj, key);
+        if (p == std::string::npos || p >= obj.size() || obj[p] != '"') return "";
+        ++p;
+        std::string out;
+        while (p < obj.size() && obj[p] != '"') {
+            if (obj[p] == '\\' && p + 1 < obj.size()) ++p;
+            out.push_back(obj[p++]);
+        }
+        return out;
+    }
+
+    static uint64_t extract_u64_field(const std::string& obj, const std::string& key, uint64_t def = 0) {
+        size_t p = find_key_colon(obj, key);
+        if (p == std::string::npos || p >= obj.size()) return def;
+        if (!std::isdigit(static_cast<unsigned char>(obj[p]))) return def;
+        return std::stoull(obj.substr(p));
+    }
+
+    static std::vector<int64_t> extract_shape_field(const std::string& obj) {
+        std::vector<int64_t> shape;
+        size_t p = find_key_colon(obj, "shape");
+        if (p == std::string::npos || p >= obj.size() || obj[p] != '[') return shape;
+        size_t end = obj.find(']', p);
+        if (end == std::string::npos) return shape;
+        std::string inner = obj.substr(p + 1, end - p - 1);
+        size_t i = 0;
+        while (i < inner.size()) {
+            while (i < inner.size() && (std::isspace(static_cast<unsigned char>(inner[i])) || inner[i] == ',')) ++i;
+            if (i >= inner.size()) break;
+            size_t start = i;
+            if (inner[i] == '-') ++i;
+            while (i < inner.size() && std::isdigit(static_cast<unsigned char>(inner[i]))) ++i;
+            if (i > start) {
+                shape.push_back(std::stoll(inner.substr(start, i - start)));
+            } else {
+                ++i;
+            }
+        }
+        return shape;
     }
 
     void parse_index() {
-        if (header_.index_offset + header_.index_length > file_size_) {
+        if (index_offset_ + index_length_ > file_size_) {
             throw std::runtime_error("Index exceeds file boundaries");
         }
 
-        std::string json_str(
-            reinterpret_cast<const char*>(mmap_ptr_ + header_.index_offset),
-            header_.index_length
-        );
+        const char* raw = reinterpret_cast<const char*>(mmap_ptr_ + index_offset_);
+        size_t actual_len = static_cast<size_t>(index_length_);
+        // v2 pads metadata block with trailing NUL bytes up to page_align
+        while (actual_len > 0 && raw[actual_len - 1] == '\0') {
+            --actual_len;
+        }
+        std::string json_str(raw, actual_len);
 
-        // Minimal high-speed JSON scanner for tensor records
-        // Format: {"name": "...", "shape": [...], "dtype": "...", "encoding": ..., "offset": ..., "length": ..., "checksum": ...}
-        size_t pos = 0;
-        while ((pos = json_str.find("{\"name\":", pos)) != std::string::npos) {
-            size_t end_pos = json_str.find("}", pos);
-            if (end_pos == std::string::npos) break;
+        // Locate `"tensors": [` (whitespace-agnostic for compact v1 or indented v2)
+        size_t t_val = find_key_colon(json_str, "tensors");
+        if (t_val == std::string::npos || t_val >= json_str.size() || json_str[t_val] != '[') {
+            throw std::runtime_error("Missing tensors array in IMF metadata");
+        }
 
-            std::string entry = json_str.substr(pos, end_pos - pos + 1);
-            TensorMetadata meta;
+        size_t i = t_val + 1;
+        while (i < json_str.size()) {
+            skip_ws(json_str, i);
+            if (i >= json_str.size() || json_str[i] == ']') break;
+            if (json_str[i] == ',') { ++i; continue; }
+            if (json_str[i] != '{') { ++i; continue; }
 
-            // Extract name
-            size_t n_start = entry.find("\"name\": \"") + 9;
-            size_t n_end = entry.find("\"", n_start);
-            meta.name = entry.substr(n_start, n_end - n_start);
-
-            // Extract dtype
-            size_t d_start = entry.find("\"dtype\": \"");
-            if (d_start != std::string::npos) {
-                d_start += 10;
-                size_t d_end = entry.find("\"", d_start);
-                meta.dtype = entry.substr(d_start, d_end - d_start);
-            }
-
-            // Extract offset
-            size_t off_start = entry.find("\"offset\": ");
-            if (off_start != std::string::npos) {
-                off_start += 10;
-                meta.offset = std::stoull(entry.substr(off_start));
-            }
-
-            // Extract length
-            size_t len_start = entry.find("\"length\": ");
-            if (len_start != std::string::npos) {
-                len_start += 10;
-                meta.length = std::stoull(entry.substr(len_start));
-            }
-
-            // Extract shape
-            size_t sh_start = entry.find("\"shape\": [");
-            if (sh_start != std::string::npos) {
-                sh_start += 10;
-                size_t sh_end = entry.find("]", sh_start);
-                std::string sh_str = entry.substr(sh_start, sh_end - sh_start);
-                size_t c_pos = 0;
-                while (c_pos < sh_str.size()) {
-                    while (c_pos < sh_str.size() && (sh_str[c_pos] == ' ' || sh_str[c_pos] == ',')) c_pos++;
-                    if (c_pos >= sh_str.size()) break;
-                    size_t next_c = sh_str.find(',', c_pos);
-                    if (next_c == std::string::npos) next_c = sh_str.size();
-                    meta.shape.push_back(std::stoll(sh_str.substr(c_pos, next_c - c_pos)));
-                    c_pos = next_c + 1;
+            size_t obj_start = i;
+            int depth = 0;
+            bool in_str = false;
+            while (i < json_str.size()) {
+                char c = json_str[i];
+                if (c == '"' && (i == 0 || json_str[i - 1] != '\\')) {
+                    in_str = !in_str;
+                } else if (!in_str) {
+                    if (c == '{') ++depth;
+                    else if (c == '}') {
+                        --depth;
+                        if (depth == 0) { ++i; break; }
+                    }
                 }
+                ++i;
             }
-
-            tensors_[meta.name] = meta;
-            pos = end_pos + 1;
+            std::string entry = json_str.substr(obj_start, i - obj_start);
+            TensorMetadata meta;
+            meta.name = extract_string_field(entry, "name");
+            meta.dtype = extract_string_field(entry, "dtype");
+            meta.encoding = static_cast<uint32_t>(extract_u64_field(entry, "encoding", 0));
+            meta.offset = extract_u64_field(entry, "offset", 0);
+            meta.length = extract_u64_field(entry, "length", 0);
+            meta.checksum = static_cast<uint32_t>(extract_u64_field(entry, "checksum", 0));
+            meta.shape = extract_shape_field(entry);
+            if (!meta.name.empty()) {
+                tensor_order_.push_back(meta.name);
+                tensors_[meta.name] = std::move(meta);
+            }
         }
     }
 
@@ -201,7 +300,14 @@ private:
     int fd_ = -1;
     size_t file_size_ = 0;
     uint8_t* mmap_ptr_ = nullptr;
-    IMFHeader header_{};
+    uint32_t version_ = 0;
+    uint64_t index_offset_ = 0;
+    uint64_t index_length_ = 0;
+    uint64_t data_offset_ = 0;
+    uint64_t data_length_ = 0;
+    IMFHeaderV1 header_v1_{};
+    IMFHeaderV2 header_v2_{};
+    std::vector<std::string> tensor_order_;
     std::unordered_map<std::string, TensorMetadata> tensors_;
 };
 

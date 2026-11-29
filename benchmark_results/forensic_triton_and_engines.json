@@ -1,6 +1,6 @@
 {
   "device": "NVIDIA GeForce RTX 5060 Ti",
-  "vram_free_at_start_mib": 2546.56,
+  "vram_free_at_start_mib": 2373.12,
   "vram_total_mib": 15901.44,
   "torch_version": "2.15.0+cu132",
   "triton_version": "3.9.0",
@@ -12,16 +12,16 @@
         "p50_ms": 0.0372,
         "p20_ms": 0.0352,
         "p80_ms": 0.0374,
-        "bandwidth_gbps": 337.81,
+        "bandwidth_gbps": 338.1,
         "residency": "L2_cache_resident"
       },
       {
         "buffer_mib": 128,
         "total_rw_mib": 384.0,
-        "p50_ms": 1.0276,
-        "p20_ms": 1.0238,
-        "p80_ms": 1.2,
-        "bandwidth_gbps": 391.86,
+        "p50_ms": 1.0281,
+        "p20_ms": 1.0232,
+        "p80_ms": 1.2062,
+        "bandwidth_gbps": 391.65,
         "residency": "GDDR7_DRAM_resident"
       }
     ],
@@ -29,74 +29,74 @@
       {
         "dtype": "FP32_SIMT",
         "shape": "2048x2048x2048",
-        "mean_us": 1152.28,
-        "tflops_or_tops": 14.91
+        "mean_us": 1153.34,
+        "tflops_or_tops": 14.9
       },
       {
         "dtype": "TF32_TC",
         "shape": "2048x2048x2048",
-        "mean_us": 832.96,
-        "tflops_or_tops": 20.63
+        "mean_us": 822.54,
+        "tflops_or_tops": 20.89
       },
       {
         "dtype": "FP16_TC",
         "shape": "2048x2048x2048",
-        "mean_us": 373.09,
-        "tflops_or_tops": 46.05
+        "mean_us": 367.91,
+        "tflops_or_tops": 46.7
       },
       {
         "dtype": "BF16_TC",
         "shape": "2048x2048x2048",
-        "mean_us": 371.35,
-        "tflops_or_tops": 46.26
+        "mean_us": 368.18,
+        "tflops_or_tops": 46.66
       },
       {
         "dtype": "FP8_E4M3_TC",
         "shape": "2048x2048x2048",
-        "mean_us": 113.62,
-        "tflops_or_tops": 151.2
+        "mean_us": 111.28,
+        "tflops_or_tops": 154.38
       },
       {
         "dtype": "INT8_TC",
         "shape": "2048x2048x2048",
-        "mean_us": 142.19,
-        "tflops_or_tops": 120.82
+        "mean_us": 141.17,
+        "tflops_or_tops": 121.7
       },
       {
         "dtype": "FP32_SIMT",
         "shape": "4096x4096x4096",
-        "mean_us": 8948.51,
-        "tflops_or_tops": 15.36
+        "mean_us": 8893.09,
+        "tflops_or_tops": 15.45
       },
       {
         "dtype": "TF32_TC",
         "shape": "4096x4096x4096",
-        "mean_us": 6023.5,
-        "tflops_or_tops": 22.82
+        "mean_us": 5933.93,
+        "tflops_or_tops": 23.16
       },
       {
         "dtype": "FP16_TC",
         "shape": "4096x4096x4096",
-        "mean_us": 3073.12,
-        "tflops_or_tops": 44.72
+        "mean_us": 3060.01,
+        "tflops_or_tops": 44.91
       },
       {
         "dtype": "BF16_TC",
         "shape": "4096x4096x4096",
-        "mean_us": 3035.19,
-        "tflops_or_tops": 45.28
+        "mean_us": 3000.04,
+        "tflops_or_tops": 45.81
       },
       {
         "dtype": "FP8_E4M3_TC",
         "shape": "4096x4096x4096",
-        "mean_us": 899.69,
-        "tflops_or_tops": 152.76
+        "mean_us": 889.38,
+        "tflops_or_tops": 154.53
       },
       {
         "dtype": "INT8_TC",
         "shape": "4096x4096x4096",
-        "mean_us": 1088.1,
-        "tflops_or_tops": 126.31
+        "mean_us": 1070.64,
+        "tflops_or_tops": 128.37
       }
     ]
   },
@@ -104,31 +104,31 @@
     {
       "name": "triton_savg_scan",
       "shape": "B=8,T=64,D=32",
-      "triton_p50_us": 65.54,
-      "triton_p20_us": 65.5,
-      "triton_p80_us": 66.56,
-      "pytorch_p50_us": 14238.94,
-      "speedup_vs_pytorch": 217.269,
-      "gbps": 5.0,
+      "triton_p50_us": 67.58,
+      "triton_p20_us": 65.54,
+      "triton_p80_us": 67.58,
+      "pytorch_p50_us": 15215.79,
+      "speedup_vs_pytorch": 225.139,
+      "gbps": 4.85,
       "max_abs_diff": 0.0
     },
     {
       "name": "triton_e8_quantizer",
       "shape": "N=1048576x8",
-      "triton_p50_us": 243.3,
-      "triton_p20_us": 240.1,
-      "triton_p80_us": 245.38,
+      "triton_p50_us": 242.14,
+      "triton_p20_us": 240.35,
+      "triton_p80_us": 243.33,
       "pytorch_p50_us": null,
       "speedup_vs_pytorch": null,
-      "gbps": 275.83,
+      "gbps": 277.14,
       "max_abs_diff": null
     },
     {
       "name": "triton_polytope_lattice_quant",
       "shape": "B=256,K=64,240roots",
-      "triton_p50_us": 1268.86,
-      "triton_p20_us": 1266.7,
-      "triton_p80_us": 1498.78,
+      "triton_p50_us": 1266.72,
+      "triton_p20_us": 1265.66,
+      "triton_p80_us": 1473.27,
       "pytorch_p50_us": null,
       "speedup_vs_pytorch": null,
       "gbps": 0.48,
@@ -137,31 +137,31 @@
     {
       "name": "triton_polytope_dequant",
       "shape": "2M_x_8_fp16",
-      "triton_p50_us": 266.54,
-      "triton_p20_us": 266.24,
-      "triton_p80_us": 268.32,
-      "pytorch_p50_us": 619.94,
-      "speedup_vs_pytorch": 2.326,
-      "gbps": 180.08,
+      "triton_p50_us": 266.24,
+      "triton_p20_us": 265.24,
+      "triton_p80_us": 268.29,
+      "pytorch_p50_us": 620.54,
+      "speedup_vs_pytorch": 2.331,
+      "gbps": 180.29,
       "max_abs_diff": 0.000244
     },
     {
       "name": "triton_polytope_cosine_attn",
       "shape": "B=2,H=8,S=512,D=64",
       "triton_p50_us": 71.68,
-      "triton_p20_us": 71.68,
-      "triton_p80_us": 71.68,
-      "pytorch_p50_us": 249.82,
-      "speedup_vs_pytorch": 3.485,
+      "triton_p20_us": 71.66,
+      "triton_p80_us": 72.06,
+      "pytorch_p50_us": 247.81,
+      "speedup_vs_pytorch": 3.457,
       "gbps": null,
       "max_abs_diff": 0.001953
     },
     {
       "name": "triton_poincare_attention",
       "shape": "B=16,N=128,D=128",
-      "triton_p50_us": 1156.06,
-      "triton_p20_us": 1142.78,
-      "triton_p80_us": 1341.06,
+      "triton_p50_us": 1150.59,
+      "triton_p20_us": 1140.72,
+      "triton_p80_us": 1344.28,
       "pytorch_p50_us": null,
       "speedup_vs_pytorch": null,
       "gbps": null,
@@ -170,56 +170,56 @@
     {
       "name": "triton_poincare_rmsnorm",
       "shape": "B=8192,D=1024,fp32",
-      "triton_p50_us": 176.51,
-      "triton_p20_us": 174.5,
-      "triton_p80_us": 178.21,
-      "pytorch_p50_us": 1357.82,
-      "speedup_vs_pytorch": 7.693,
-      "gbps": 380.19,
+      "triton_p50_us": 177.82,
+      "triton_p20_us": 175.79,
+      "triton_p80_us": 179.84,
+      "pytorch_p50_us": 1358.85,
+      "speedup_vs_pytorch": 7.642,
+      "gbps": 377.39,
       "max_abs_diff": 0.0
     },
     {
       "name": "triton_poincare_swiglu",
       "shape": "B=8192,D=1024,fp32",
-      "triton_p50_us": 175.58,
-      "triton_p20_us": 173.66,
-      "triton_p80_us": 176.72,
-      "pytorch_p50_us": 1844.26,
-      "speedup_vs_pytorch": 10.504,
-      "gbps": 382.2,
+      "triton_p50_us": 177.82,
+      "triton_p20_us": 176.13,
+      "triton_p80_us": 179.84,
+      "pytorch_p50_us": 1851.38,
+      "speedup_vs_pytorch": 10.411,
+      "gbps": 377.39,
       "max_abs_diff": 0.0
     },
     {
       "name": "triton_poincare_gqa_rope_v2",
       "shape": "B=64,Hq=32,D=64",
-      "triton_p50_us": 8.7,
-      "triton_p20_us": 8.58,
-      "triton_p80_us": 10.66,
-      "pytorch_p50_us": 40.35,
-      "speedup_vs_pytorch": 4.636,
-      "gbps": 150.59,
+      "triton_p50_us": 10.66,
+      "triton_p20_us": 8.63,
+      "triton_p80_us": 10.72,
+      "pytorch_p50_us": 40.54,
+      "speedup_vs_pytorch": 3.805,
+      "gbps": 123.0,
       "max_abs_diff": 5e-06
     },
     {
       "name": "triton_poincare_ssm",
       "shape": "B=8,S=512,D=64",
       "triton_p50_us": 327.68,
-      "triton_p20_us": 326.14,
-      "triton_p80_us": 330.78,
-      "pytorch_p50_us": 397737.4,
-      "speedup_vs_pytorch": 1213.798,
+      "triton_p20_us": 325.63,
+      "triton_p80_us": 329.73,
+      "pytorch_p50_us": 396692.99,
+      "speedup_vs_pytorch": 1210.611,
       "gbps": 3.2,
       "max_abs_diff": 1.5e-05
     },
     {
       "name": "triton_soliton_fwd_bwd",
       "shape": "B=4096,D=1024",
-      "triton_p50_us": 223.65,
-      "triton_p20_us": 221.57,
-      "triton_p80_us": 225.93,
-      "pytorch_p50_us": 1197.41,
-      "speedup_vs_pytorch": 5.354,
-      "gbps": 300.06,
+      "triton_p50_us": 223.23,
+      "triton_p20_us": 221.18,
+      "triton_p80_us": 225.28,
+      "pytorch_p50_us": 1185.98,
+      "speedup_vs_pytorch": 5.313,
+      "gbps": 300.62,
       "max_abs_diff": 1e-06
     },
     {
@@ -228,17 +228,17 @@
       "triton_p50_us": 22.53,
       "triton_p20_us": 20.48,
       "triton_p80_us": 22.53,
-      "pytorch_p50_us": 120.42,
-      "speedup_vs_pytorch": 5.345,
+      "pytorch_p50_us": 120.83,
+      "speedup_vs_pytorch": 5.364,
       "gbps": 232.73,
       "max_abs_diff": 6.1e-05
     },
     {
       "name": "triton_sheaf_router",
       "shape": "B=8192,K=16,D=128",
-      "triton_p50_us": 655.36,
-      "triton_p20_us": 653.7,
-      "triton_p80_us": 658.84,
+      "triton_p50_us": 655.33,
+      "triton_p20_us": 653.31,
+      "triton_p80_us": 656.38,
       "pytorch_p50_us": null,
       "speedup_vs_pytorch": null,
       "gbps": 3.6,
@@ -247,9 +247,9 @@
     {
       "name": "triton_simplex_attention",
       "shape": "B=2,H=8,S=256,D=64",
-      "triton_p50_us": 498.69,
-      "triton_p20_us": 496.52,
-      "triton_p80_us": 502.35,
+      "triton_p50_us": 495.65,
+      "triton_p20_us": 494.59,
+      "triton_p80_us": 498.68,
       "pytorch_p50_us": null,
       "speedup_vs_pytorch": null,
       "gbps": null,
@@ -259,38 +259,38 @@
   "section_c_engines_and_checkpoints": {
     "cpp_subbit_popcount": {
       "rc": 0,
-      "latency_us": 186.504,
+      "latency_us": 167.365,
       "stdout_tail": [
         "[*] Device: CUDA (NVIDIA GPU)",
         "[\u2713] Forward output shape: [1, 16, 576]",
-        "[\u2713] Sub-bit dual-path forward pass latency: 186.504 microseconds per call",
+        "[\u2713] Sub-bit dual-path forward pass latency: 167.365 microseconds per call",
         "[\u2713] LittleBit-2 C++ kernel successfully validated!"
       ]
     },
     "cpp_leech24_kernel": {
       "rc": 0,
-      "dense_fp16_us": 777.86,
+      "dense_fp16_us": 773.02,
       "dense_fp16_mb": 127.002,
-      "leech24_us": 6994.12,
+      "leech24_us": 6922.1,
       "leech24_mb": 13.2294,
       "stdout_tail": [
         "--- Benchmark Results ---",
-        "  [Dense FP16 Baseline] Latency: 777.86 us | Memory: 127.002 MB",
-        "  [Leech 24D Sub-Bit  ] Latency: 6994.12 us | Memory: 13.2294 MB",
+        "  [Dense FP16 Baseline] Latency: 773.02 us | Memory: 127.002 MB",
+        "  [Leech 24D Sub-Bit  ] Latency: 6922.1 us | Memory: 13.2294 MB",
         "  Compression Ratio:   9.6x",
-        "  Speedup / Parity:    0.111216x",
+        "  Speedup / Parity:    0.111674x",
         "==================================================================="
       ]
     },
     "cpp_imf_inference_engine": {
       "cpu": {
         "rc": 0,
-        "stdout": "ce: cpu | Frobenius Norm: 10.8265\n    [Tensor 5] cut_reasoner.ln_cut.bias | Shape: [128] | Dtype: float | Device: cpu | Frobenius Norm: 0.167735\n\n[\u2713] Successfully streamed 117 tensors to Host RAM in 1.06451 ms!\n\n[*] Running Native C++ Linear Matrix Multiplication Benchmark...\n    Average 576x576 projection latency: 41.6956 microseconds per step\n[\u2713] Native LibTorch C++ Inference Engine Operational!",
+        "stdout": "ice: cpu | Frobenius Norm: 10.8265\n    [Tensor 5] cut_reasoner.ln_cut.bias | Shape: [128] | Dtype: float | Device: cpu | Frobenius Norm: 0.167735\n\n[\u2713] Successfully streamed 117 tensors to Host RAM in 1.0091 ms!\n\n[*] Running Native C++ Linear Matrix Multiplication Benchmark...\n    Average 576x576 projection latency: 31.4604 microseconds per step\n[\u2713] Native LibTorch C++ Inference Engine Operational!",
         "stderr": ""
       },
       "cuda": {
         "rc": 0,
-        "stdout": "da:0 | Frobenius Norm: 10.8265\n    [Tensor 5] cut_reasoner.ln_cut.bias | Shape: [128] | Dtype: float | Device: cuda:0 | Frobenius Norm: 0.167735\n\n[\u2713] Successfully streamed 117 tensors to GPU VRAM in 98.1418 ms!\n\n[*] Running Native C++ Linear Matrix Multiplication Benchmark...\n    Average 576x576 projection latency: 1463.66 microseconds per step\n[\u2713] Native LibTorch C++ Inference Engine Operational!",
+        "stdout": "da:0 | Frobenius Norm: 10.8265\n    [Tensor 5] cut_reasoner.ln_cut.bias | Shape: [128] | Dtype: float | Device: cuda:0 | Frobenius Norm: 0.167735\n\n[\u2713] Successfully streamed 117 tensors to GPU VRAM in 101.459 ms!\n\n[*] Running Native C++ Linear Matrix Multiplication Benchmark...\n    Average 576x576 projection latency: 1497.74 microseconds per step\n[\u2713] Native LibTorch C++ Inference Engine Operational!",
         "stderr": ""
       }
     },
@@ -303,23 +303,23 @@
       "cayley_cpu": [
         {
           "dim": 8,
-          "mean_us": 0.353,
-          "gflops": 0.362
+          "mean_us": 0.399,
+          "gflops": 0.321
         },
         {
           "dim": 32,
-          "mean_us": 0.782,
-          "gflops": 2.62
+          "mean_us": 0.709,
+          "gflops": 2.887
         },
         {
           "dim": 128,
-          "mean_us": 8.821,
-          "gflops": 3.715
+          "mean_us": 8.786,
+          "gflops": 3.73
         },
         {
           "dim": 512,
-          "mean_us": 367.869,
-          "gflops": 1.425
+          "mean_us": 349.017,
+          "gflops": 1.502
         }
       ]
     },
@@ -563,10 +563,10 @@
         "ollama_status": "offline (100% native .imf & .weft loaded)",
         "gpu_telemetry": {
           "total_mb": 16311.0,
-          "used_mb": 13639.0,
-          "free_mb": 2263.0,
+          "used_mb": 13625.0,
+          "free_mb": 2278.0,
           "util_percent": 3.0,
-          "temp_c": 56.79,
+          "temp_c": 55.61,
           "device": "NVIDIA GeForce RTX 5060 Ti (16GB, Blackwell SM 12.0)"
         }
       },
@@ -584,36 +584,36 @@
       "chat_probes": [
         {
           "model": "imf-drafter-15m-v2",
-          "wall_ms": 4850.45,
+          "wall_ms": 5017.31,
           "completion_tokens": 7,
-          "tokens_per_sec": 1.44
+          "tokens_per_sec": 1.4
         },
         {
           "model": "imf-foundation-1.14b",
-          "wall_ms": 4851.49,
-          "completion_tokens": 9,
-          "tokens_per_sec": 1.86
+          "wall_ms": 5045.53,
+          "completion_tokens": 7,
+          "tokens_per_sec": 1.39
         },
         {
           "model": "imf-70b-plq",
-          "wall_ms": 4914.7,
-          "completion_tokens": 6,
-          "tokens_per_sec": 1.22
+          "wall_ms": 4952.5,
+          "completion_tokens": 8,
+          "tokens_per_sec": 1.62
         }
       ]
     }
   },
   "section_d_repo_inventory": {
-    "benchmarks_py_total": 256,
+    "benchmarks_py_total": 258,
     "benchmarks_py_categories": {
       "other_pytorch_or_forensic": 15,
-      "cuda_ctypes_so": 3,
+      "cuda_ctypes_so": 4,
       "pytorch_sm120_microbench": 33,
       "iouring_python_memory_loop_sim": 78,
       "iouring_posix_pread_or_fallback": 3,
       "iouring_ctypes_so": 1,
       "virtual_ntt_1tile_extrapolated": 67,
-      "triton_jit": 56
+      "triton_jit": 57
     },
     "csrc_cu_total": 160,
     "csrc_cpp_total": 112,
@@ -624,8 +624,8 @@
       "setup_fd_only_mem_loop": 29,
       "real_liburing_io": 39
     },
-    "triton_kernel_files_total": 196,
-    "triton_jit_modules": 195,
+    "triton_kernel_files_total": 197,
+    "triton_jit_modules": 196,
     "rtl_verilog_files": [
       "cayley_inverter.v",
       "dual_vortex_crossbar.v",

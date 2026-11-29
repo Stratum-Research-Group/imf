@@ -133,8 +133,20 @@ for m in audited_modules:
     short_hash = m["sha256"][:12] + "..." + m["sha256"][-4:]
     report += f"| `{m['name']}` | {m['theorems']} | `{short_hash}` | {m['status']} |\n"
 
-with open(REPORT_PATH, "w", encoding="utf-8") as f:
-    f.write(report)
+existing_report = ""
+if os.path.exists(REPORT_PATH):
+    with open(REPORT_PATH, "r", encoding="utf-8") as f:
+        existing_report = f.read()
+
+import re
+def strip_transient(text):
+    return re.sub(r"Timestamp:.*|Date:.*|Generated:.*", "", text).strip()
+
+if strip_transient(existing_report) != strip_transient(report) or not existing_report:
+    with open(REPORT_PATH, "w", encoding="utf-8") as f:
+        f.write(report)
+else:
+    print("[*] Lean 4 audit manifest unchanged; preserving file timestamp.")
 
 print(f"[+] Lean 4 audit manifest written to {REPORT_PATH} ({len(audited_modules)} files audited)")
 

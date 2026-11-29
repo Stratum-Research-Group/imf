@@ -325,8 +325,8 @@ The minimal vectors have $\sum x_i^2 = 32$ ($\|u\|^2 = 4$). They partition into 
 **Total Kissing Number:**
 $$N_{\text{total}} = N_1 + N_2 + N_3 = 1,104 + 97,152 + 98,304 = \mathbf{196,560} \quad \blacksquare$$
 
-![Wolfram 24D Leech Lattice Lambda_24 Kissing Census & Conway Orbit Foliation](../visualizers/wolfram_leech_kissing_graph.svg)
-*Figure 4.1: Wolfram algebraic census and Conway orbit foliation of the 24-dimensional Leech lattice $\Lambda_{24}$. The 196,560 minimal kissing vectors partition strictly into 1,104 cross vectors, 97,152 octad vectors over $S(5,8,24)$, and 98,304 odd vectors under the automorphism group $\operatorname{Co}_0$.*
+![Stratum 24D Leech Lattice Lambda_24 Kissing Census & Conway Orbit Foliation](../visualizers/leech_kissing_graph.svg)
+*Figure 4.1: Stratum algebraic census and Conway orbit foliation of the 24-dimensional Leech lattice $\Lambda_{24}$. The 196,560 minimal kissing vectors partition strictly into 1,104 cross vectors, 97,152 octad vectors over $S(5,8,24)$, and 98,304 odd vectors under the automorphism group $\operatorname{Co}_0$.*
 
 
 ---

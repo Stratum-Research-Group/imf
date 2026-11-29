@@ -7,15 +7,12 @@ import json
 def benchmark_iouring_gather_scatter():
     lib = ctypes.CDLL("csrc/fused_iouring_gather_scatter.so")
     
-    # GatherScatterContext* iouring_gather_scatter_init(const char* filepath, size_t num_vectors, size_t chunk_size, unsigned int queue_depth);
     lib.iouring_gather_scatter_init.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_uint]
     lib.iouring_gather_scatter_init.restype = ctypes.c_void_p
 
-    # int iouring_gather_scatter_read(GatherScatterContext* ctx, uint8_t** dst_buffers, size_t num_vectors, off_t file_offset);
     lib.iouring_gather_scatter_read.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_longlong]
     lib.iouring_gather_scatter_read.restype = ctypes.c_int
 
-    # void iouring_gather_scatter_close(GatherScatterContext* ctx);
     lib.iouring_gather_scatter_close.argtypes = [ctypes.c_void_p]
     lib.iouring_gather_scatter_close.restype = None
 
@@ -24,7 +21,7 @@ def benchmark_iouring_gather_scatter():
     
     for num_vecs in [16, 64, 256, 1024]:
         total_bytes = num_vecs * chunk_size
-        with tempfile.NamedTemporaryFile(delete=False) as tf:
+        with tempfile.NamedTemporaryFile(delete=False, dir=".") as tf:
             tf.write(os.urandom(total_bytes))
             tf.flush()
             temp_path = tf.name
@@ -60,19 +57,15 @@ def benchmark_iouring_gather_scatter():
 def benchmark_checkpoint_rollback():
     lib = ctypes.CDLL("csrc/fused_iouring_checkpoint_rollback.so")
 
-    # struct checkpoint_rollback_engine* init_checkpoint_rollback_engine(const char* checkpoint_path, int depth);
     lib.init_checkpoint_rollback_engine.argtypes = [ctypes.c_char_p, ctypes.c_int]
     lib.init_checkpoint_rollback_engine.restype = ctypes.c_void_p
 
-    # int submit_checkpoint_rollback_read(struct checkpoint_rollback_engine* eng, void* target_weights_buf, size_t length, off_t file_offset);
     lib.submit_checkpoint_rollback_read.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_longlong]
     lib.submit_checkpoint_rollback_read.restype = ctypes.c_int
 
-    # int reap_checkpoint_rollback_completions(struct checkpoint_rollback_engine* eng, int min_complete);
     lib.reap_checkpoint_rollback_completions.argtypes = [ctypes.c_void_p, ctypes.c_int]
     lib.reap_checkpoint_rollback_completions.restype = ctypes.c_int
 
-    # void close_checkpoint_rollback_engine(struct checkpoint_rollback_engine* eng);
     lib.close_checkpoint_rollback_engine.argtypes = [ctypes.c_void_p]
     lib.close_checkpoint_rollback_engine.restype = None
 
@@ -81,8 +74,8 @@ def benchmark_checkpoint_rollback():
 
     for size_mb in [1, 4, 16, 64]:
         size_bytes = size_mb * 1024 * 1024
-        with tempfile.NamedTemporaryFile(delete=False) as tf:
-            # write in 1MB chunks
+        # Use workspace directory for true NVMe measurement
+        with tempfile.NamedTemporaryFile(delete=False, dir=".") as tf:
             one_mb = b'\xaa' * (1024 * 1024)
             for _ in range(size_mb):
                 tf.write(one_mb)
@@ -121,10 +114,11 @@ def benchmark_checkpoint_rollback():
 if __name__ == "__main__":
     print("Executing io_uring Direct DMA storage benchmarks on host...")
     res = {
-        "storage_subsystem": "Linux 6.18+ NVMe / tmpfs io_uring zero-copy DMA",
+        "storage_subsystem": "Linux 6.18+ NVMe io_uring zero-copy DMA",
         "gather_scatter_engine": benchmark_iouring_gather_scatter(),
         "checkpoint_rollback_engine": benchmark_checkpoint_rollback()
     }
+    os.makedirs("docs/benchmarks", exist_ok=True)
     with open("docs/benchmarks/reproducible_iouring_hardware_benchmark.json", "w") as f:
         json.dump(res, f, indent=2)
     print("Benchmark complete:")

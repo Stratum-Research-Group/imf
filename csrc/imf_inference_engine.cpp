@@ -24,10 +24,22 @@ torch::Tensor load_tensor_to_torch(const IMFReader& reader, const std::string& n
         stype = torch::kInt32;
     }
 
-    // Zero-copy from_blob pointing directly to the mmap virtual address
-    std::vector<int64_t> shape = meta.shape;
-    auto options = torch::TensorOptions().dtype(stype).device(torch::kCPU);
-    torch::Tensor t = torch::from_blob(const_cast<uint8_t*>(raw_data), shape, options);
+    // Zero-copy from_blob pointing directly to the mmap virtual address.
+    // For packed/compressed sub-bit encodings whose stored byte length differs from dense numel * elem_bytes,
+    // map raw payload bytes cleanly as kUInt8 so callers never overrun the mmap region.
+    int64_t dense_numel = 1;
+    for (int64_t dim : meta.shape) dense_numel *= dim;
+    size_t elem_bytes = torch::elementSize(stype);
+    uint64_t expected_dense_bytes = static_cast<uint64_t>(dense_numel) * static_cast<uint64_t>(elem_bytes);
+
+    torch::Tensor t;
+    if (!meta.shape.empty() && meta.length == expected_dense_bytes) {
+        auto options = torch::TensorOptions().dtype(stype).device(torch::kCPU);
+        t = torch::from_blob(const_cast<uint8_t*>(raw_data), meta.shape, options);
+    } else {
+        auto options = torch::TensorOptions().dtype(torch::kUInt8).device(torch::kCPU);
+        t = torch::from_blob(const_cast<uint8_t*>(raw_data), {static_cast<int64_t>(meta.length)}, options);
+    }
 
     // If target is CUDA, stream transfer asynchronously
     if (device.is_cuda()) {
@@ -61,6 +73,7 @@ int main(int argc, char* argv[]) {
         double mmap_ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
 
         std::cout << "[✓] Container mapped in " << mmap_ms << " ms" << std::endl;
+        std::cout << "    Format version: IMF v" << reader.container_version() << std::endl;
         std::cout << "    File size: " << (reader.file_size() / (1024.0 * 1024.0)) << " MB" << std::endl;
         std::cout << "    Tensors registered: " << reader.num_tensors() << std::endl;
 

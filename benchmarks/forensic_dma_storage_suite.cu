@@ -408,20 +408,23 @@ int main() {
     }
 
     // Tier D: Cold NVMe O_DIRECT io_uring (registered pinned buffers, overlapped CUDA streams)
-    struct DConfig { const char* name; unsigned qd; int sqpoll; } dcfgs[] = {
-        {"tierD_nvme_odirect_iouring_reg_qd8", 8, 0},
-        {"tierD_nvme_odirect_iouring_reg_qd32", 32, 0},
-        {"tierD_nvme_odirect_iouring_reg_sqpoll_qd8", 8, 1}
+    struct DConfig { const char* name; unsigned qd; int sqpoll; size_t block_sz; } dcfgs[] = {
+        {"tierD_nvme_odirect_iouring_reg_qd8", 8, 0, BLOCK_1M},
+        {"tierD_nvme_odirect_iouring_reg_qd32", 32, 0, BLOCK_1M},
+        {"tierD_nvme_odirect_iouring_reg_sqpoll_qd8", 8, 1, BLOCK_1M},
+        {"tierD_nvme_odirect_iouring_reg_qd32_128k", 32, 0, 128 * 1024}
     };
-    for (int di = 0; di < 3; ++di) {
+    for (int di = 0; di < 4; ++di) {
         unsigned qd = dcfgs[di].qd;
+        size_t blk_sz = dcfgs[di].block_sz;
+        size_t total_blocks = NVME_BYTES / blk_sz;
         std::vector<void*> bufs(qd, nullptr);
         std::vector<struct iovec> iov(qd);
         std::vector<cudaStream_t> strms(qd);
         for (unsigned i = 0; i < qd; ++i) {
-            CUDA_CHK(cudaHostAlloc(&bufs[i], BLOCK_1M, cudaHostAllocDefault));
+            CUDA_CHK(cudaHostAlloc(&bufs[i], blk_sz, cudaHostAllocDefault));
             iov[i].iov_base = bufs[i];
-            iov[i].iov_len = BLOCK_1M;
+            iov[i].iov_len = blk_sz;
             CUDA_CHK(cudaStreamCreate(&strms[i]));
         }
 
@@ -451,16 +454,15 @@ int main() {
             size_t sub = 0, done = 0;
 
             double t0 = now_sec();
-            while (done < NVME_BLOCKS) {
-                while (sub < NVME_BLOCKS && !free_slots.empty()) {
+            while (done < total_blocks) {
+                while (sub < total_blocks && !free_slots.empty()) {
                     unsigned slot = free_slots.back();
                     free_slots.pop_back();
-                    // Wait until any previous H2D on this slot finishes before NVMe writes to it
                     CUDA_CHK(cudaStreamSynchronize(strms[slot]));
                     struct io_uring_sqe* sqe = io_uring_get_sqe(&ring);
                     if (!sqe) { free_slots.push_back(slot); break; }
-                    if (reg_active) io_uring_prep_read_fixed(sqe, fd, bufs[slot], (unsigned)BLOCK_1M, (off_t)(sub * BLOCK_1M), (int)slot);
-                    else            io_uring_prep_read(sqe, fd, bufs[slot], (unsigned)BLOCK_1M, (off_t)(sub * BLOCK_1M));
+                    if (reg_active) io_uring_prep_read_fixed(sqe, fd, bufs[slot], (unsigned)blk_sz, (off_t)(sub * blk_sz), (int)slot);
+                    else            io_uring_prep_read(sqe, fd, bufs[slot], (unsigned)blk_sz, (off_t)(sub * blk_sz));
                     io_uring_sqe_set_data64(sqe, ((uint64_t)slot << 32) | (uint32_t)sub);
                     sub++;
                 }
@@ -471,10 +473,10 @@ int main() {
                     uint64_t ud = cqe->user_data;
                     unsigned slot = (unsigned)(ud >> 32);
                     size_t blk = (size_t)(ud & 0xFFFFFFFFu);
-                    if (cqe->res != (int)BLOCK_1M || !spot_verify_block((uint8_t*)bufs[slot], blk, BLOCK_1M)) {
+                    if (cqe->res != (int)blk_sz || (blk_sz == BLOCK_1M && !spot_verify_block((uint8_t*)bufs[slot], blk, BLOCK_1M))) {
                         corrupt++;
                     }
-                    CUDA_CHK(cudaMemcpyAsync((char*)d_vram + blk * BLOCK_1M, bufs[slot], BLOCK_1M, cudaMemcpyHostToDevice, strms[slot]));
+                    CUDA_CHK(cudaMemcpyAsync((char*)d_vram + blk * blk_sz, bufs[slot], blk_sz, cudaMemcpyHostToDevice, strms[slot]));
                     free_slots.push_back(slot);
                     n++;
                     done++;
@@ -493,7 +495,7 @@ int main() {
             CUDA_CHK(cudaFreeHost(bufs[i]));
         }
 
-        Stats st = secs.empty() ? Stats{} : compute_stats(secs, (double)NVME_BYTES, (double)NVME_BLOCKS);
+        Stats st = secs.empty() ? Stats{} : compute_stats(secs, (double)NVME_BYTES, (double)total_blocks);
         fprintf(jf, "    \"%s\": {\"bytes\": %zu, \"qd\": %u, \"sqpoll_active\": %d, \"fixed_active\": %d, \"mean_ms\": %.2f, \"std_ms\": %.2f, \"gbps\": %.3f, \"corrupt\": %zu},\n",
                 dcfgs[di].name, NVME_BYTES, qd, sqpoll_active, reg_active, st.mean_ms, st.std_ms, st.mean_gbps, corrupt);
         printf("  TierD %s (sqpoll=%d, fixed=%d): %.2f ms (%.3f GB/s), corrupt=%zu\n",

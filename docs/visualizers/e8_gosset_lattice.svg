@@ -14,7 +14,7 @@
   <rect width="900" height="460" fill="url(#e8bgGrad)" rx="8" stroke="#1e293b" stroke-width="1.5"/>
   
   <!-- Header -->
-  <text x="40" y="38" fill="#f8fafc" font-family="'Liberation Sans', sans-serif" font-size="15" font-weight="bold">Wolfram E₈ Gosset 4₂₁ Root Polytope &amp; Petrie Orthogonal Coxeter Projection</text>
+  <text x="40" y="38" fill="#f8fafc" font-family="'Liberation Sans', sans-serif" font-size="15" font-weight="bold">Stratum E₈ Gosset 4₂₁ Root Polytope &amp; Petrie Orthogonal Coxeter Projection</text>
   <text x="40" y="58" fill="#94a3b8" font-family="'Liberation Sans', sans-serif" font-size="11">D₈ ⊕ (D₈ + ½1) root kissing configuration: 112 integral (±1,±1,0⁶) + 128 half-integral (±½⁸) roots, ||r||² = 2</text>
 
   <!-- Concentric Rings & Coxeter Axes -->

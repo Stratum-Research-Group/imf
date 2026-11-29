@@ -1,3 +1,5 @@
+import os
+os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
 """
 IMF: Interaction Primitive Families & Higher-Dimensional Polytope Virtual Grid Memory.
 Core exports:

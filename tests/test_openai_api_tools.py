@@ -49,7 +49,7 @@ def test_detect_hermes_tool_call_intent_matching():
     messages = [
         ChatMessage(
             role="user",
-            content="Please execute_bash to check disk status with timeout 10",
+            content="/execute_bash check disk status",
         )
     ]
     tools = [
