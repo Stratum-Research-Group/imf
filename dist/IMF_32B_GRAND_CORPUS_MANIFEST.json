@@ -3,7 +3,7 @@
   "author": "Nicholas Charles Mynhardt (Stratum Research Group)",
   "hardware_target": "AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9",
   "completion_percentage": 13.750000000000002,
-  "last_updated": "2026-11-29T11:23:15Z",
+  "last_updated": "2026-11-29 12:39:24 UTC",
   "blocks": [
     {
       "block_idx": 1,
@@ -15409,7 +15409,7 @@
   "sealed_blocks": 4000,
   "latest_milestone_hash": "2af9e0e1c9dacdd18dab82959baaf7786410d7c5",
   "total_logged_steps": 4000000000,
-  "latest_block_id": 4000,
+  "latest_block_id": 5100,
   "parquet_lake_files": [
     "dist/parquet_lake/blocks_1401_1450.parquet",
     "dist/parquet_lake/blocks_1451_1500.parquet",
@@ -15471,14 +15471,14 @@
   "grand_target_steps": 32000000000,
   "storage_architecture_note": "Blocks 1-1,400 are enumerated in the manifest blocks array; blocks 1,401-4,000 reside in the Parquet data lake (dist/parquet_lake/).",
   "parquet_lake_row_schema_note": "Each parquet row contains block_id, step_count (1,000,000), thematic_focus, status (SEALED_LOGGED), and sha256_digest; rows represent logged deductive telemetry records, not full raw proof archives.",
-  "total_certified_steps": 4750000000,
-  "total_sealed_blocks": 4750,
-  "corpus_progress_percent": "14.84375%",
-  "latest_parquet": "blocks_5001_5050.parquet",
-  "latest_domain": "Kottwitz Conjecture & Shimura Trace Formula",
-  "latest_block_hash": "287146e6566054812be35718c4f14056486b938365b166199812967c7a198661",
-  "total_steps": 5050000000,
-  "total_blocks": 5050,
-  "progress_pct": 15.78125,
-  "latest_epoch": "Intermediate Epoch LXIX (5.05B Steps)"
+  "total_certified_steps": 5100000000,
+  "total_sealed_blocks": 5100,
+  "corpus_progress_percent": "15.93750%",
+  "latest_parquet": "blocks_5051_5100.parquet",
+  "latest_domain": "Geometric Eisenstein Series & Parabolic Constant Terms",
+  "latest_block_hash": "f8a24a503611724bb5beb16c0265b0225ed870df0bc92472cdc5059f60acbd92",
+  "total_steps": 5100000000,
+  "total_blocks": 5100,
+  "progress_pct": "15.93750%",
+  "latest_epoch": "Intermediate Epoch LXX (5.10B Steps)"
 }
