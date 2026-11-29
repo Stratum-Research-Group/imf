@@ -60,6 +60,7 @@ def program_specification : String :=
 
 end IMF.Notes.{stem.replace("Proof", "")}
 """
+            print(f"[!] OVERWRITING {f.name} with NOTES stub (add `-- imf:keep-core` to opt out)")
             f.write_text(header, encoding="utf-8")
             count += 1
     if count > 0:

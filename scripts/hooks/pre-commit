@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Install: ln -sf ../../scripts/hooks/pre-commit .git/hooks/pre-commit
+# Rejects staged lean files that are NOTES stubs without keep-core, contain sorry/admit, or fail to compile.
+for f in $(git diff --cached --name-only --diff-filter=AM | grep '^lean/.*\.lean$'); do
+  if grep -qE '\b(sorry|admit)\b' <(sed 's/--.*//' "$f"); then echo "REJECT $f: sorry/admit"; exit 1; fi
+  if ! grep -q 'import Mathlib' "$f" && ! grep -q 'imf:keep-core' "$f"; then echo "REJECT $f: no Mathlib import / keep-core"; exit 1; fi
+  if grep -q 'import Init' "$f" && ! lean "$f" >/dev/null 2>&1; then echo "REJECT $f: does not compile"; exit 1; fi
+done

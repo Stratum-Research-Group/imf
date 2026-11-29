@@ -1,0 +1,20 @@
+{
+  "stokes_kernel": {
+    "kind": "measured",
+    "rc": 0,
+    "wall_s": 1.93,
+    "stdout": "device=cuda elapsed=0.372s GFLOPS=9231.3 max|logdet|=2.04e-05"
+  },
+  "ramified_hecke": {
+    "kind": "measured",
+    "rc": 0,
+    "wall_s": 2.42,
+    "stdout": "=== Blackwell SM 12.0: Ramified Iwahori-Hecke Projector Kernel ===\nDevice: cuda:0 (NVIDIA GeForce RTX 5060 Ti)\nBatch size: 512, Flag variety dimension: 256, q: 5\n\n[+] Hardware Benchmark Results (200 iterations):\n    Elapsed Time:       1.0958 s\n    Projector Tput:     93444.18 bundles/s\n    Sustained Compute:  3159.96 GFLOPS\n    Orthogonality Norm: 3.652035e-01\n=== Ramified Iwahori-Hecke Benchmark Completed Successfully ==="
+  },
+  "ntt_tile_1106e18": {
+    "kind": "sample measured; total EXTRAPOLATED",
+    "rc": 0,
+    "wall_s": 1.72,
+    "stdout": "points=1,106,804,644,422,573,096,960 tiles=17,592,186,044,416 tiles/s=205.6 projected_days(extrapolated)=990,243"
+  }
+}

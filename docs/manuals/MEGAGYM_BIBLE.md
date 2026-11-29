@@ -545,6 +545,36 @@ Any message without an explicit slash command or native `<tool_call>` tag passes
 
 ---
 
+# 9. OPERATIONS UPDATE — EPOCHS 5.50B–5.60B, AUTOMATION & INTEGRITY NOTES
+
+### 9.1 Current state
+- Manifest: **5,600,000,000 logged steps / 5,600 blocks / 17.50000%** of the 32B horizon (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`).
+- Parquet rows are **SHA-256 hash records per 1M-step block, not proof-search steps**. The digest audit (`scripts/verify_parquet_manifest_digests.py`) verifies file/manifest consistency only.
+
+### 9.2 One-command automation (new)
+| Tool | Purpose |
+|---|---|
+| `scripts/scale_megagym.py --start S --end E --domain "..."` | write block parquet + update manifest |
+| `scripts/run_epoch.sh S E "Domain" [--push]` | scale → digest audit → `lean` on changed files → ledger → commit → optional dual push; writes `STATUS.md`; stops on first failure |
+| `scripts/update_ledger.py E "Domain"` | idempotent ledger row |
+| `scripts/hooks/pre-commit` | rejects staged Lean files with `sorry`/`admit`, stub without `import Mathlib`/`imf:keep-core`, or non-compiling Init files |
+| `scripts/bench_all.py` | runs benchmarks → `benchmarks/results.json` with measured/extrapolated flags |
+| `scripts/gen_paper.py` | 5-stage paper skeleton from a Lean file |
+
+### 9.3 Lean normalizer hazard (important)
+`scripts/cron_megagym_verifier.sh` → `normalize_scaffolds()` overwrites any `lean/*.lean` lacking `import Mathlib` with a NOTES stub. This silently destroyed two real models before the fix. Files that are genuine compiling core-Lean models must carry the first-line marker `-- imf:keep-core`; the normalizer now skips them and logs each overwrite. Note `verify_mathlib_proof_integrity.py --strict` still requires a Mathlib import, so keep-core files will fail that audit unless it is updated.
+
+### 9.4 Lean scope
+Models such as `MotivicLanglandsRamifiedHeckeProof.lean` and `...WildRamificationProof.lean` prove arithmetic consequences of hypotheses stored in structures (0 `sorry`, 0 custom axioms). They are **not** proofs of the Langlands statements they are named after.
+
+### 9.5 Hardware benchmarks — measured vs extrapolated
+Sample throughput of a modular mul-add on one 240 MB tile (~203 tiles/s, ~51 GB/s) is measured; "full NTT over 10^20-10^21 points" runtimes are linear extrapolations (≈10^6 days) and no real NTT of that size is executed. Batched-matmul kernels (Hecke ~3.1 TFLOPS, Stokes ~8.8 TFLOPS, RTX 5060 Ti) are measured.
+
+### 9.6 io_uring
+See `docs/manuals/IO_URING_DEEP_DIVE.md`. Only `benchmarks/benchmark_iouring_real.c` performs real io_uring I/O (page-cache reads: ~2–3.7M IOPS at QD 32–128, ~0.19M at QD=1, pread ~2.2M). Older "io_uring engine" figures were simulations.
+
+---
+
 ```
 ====================================================================================================
                         END OF THE MEGAGYM BIBLE - STRATUM RESEARCH GROUP
