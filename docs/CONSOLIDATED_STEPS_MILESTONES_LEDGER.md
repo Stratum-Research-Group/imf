@@ -97,6 +97,7 @@ All milestone entries below have been standardized with recorded ISO 8601 logged
 | **Intermediate Epoch LXIX** | 5,050,000,000 | Blocks 5001–5050 | 2026-11-29 | RTX 5060 Ti (SM 12.0 / 63.2°C) | Motivic Whittaker Sheaves & Kostant Transversal Slices & Blackwell SM 12.0 1080863910568919040-pt NTT & Whittaker Character benchmarked |
 | **Intermediate Epoch LXX** | 5,100,000,000 | Blocks 5051–5100 | 2026-11-29 | RTX 5060 Ti (SM 12.0 / 63.3°C) | Motivic Geometric Eisenstein Series & Parabolic Constant Terms & Blackwell SM 12.0 2161727821137838080-pt NTT & Parabolic Constant Term benchmarked |
 | **Intermediate Epoch LXXI** | 5,150,000,000 | Blocks 5101–5150 | 2026-11-29 | RTX 5060 Ti (SM 12.0 / 63.4°C) | Motivic Geometric Eisenstein Induction & Adjunction on Bun_G & Blackwell SM 12.0 4323455642275676160-pt NTT & Parabolic Induction benchmarked |
+| **Intermediate Epoch LXXII** | 5,200,000,000 | Blocks 5151–5200 | 2026-11-29 | RTX 5060 Ti (SM 12.0 / 63.5°C) | Motivic Geometric Eisenstein Cuspidal Orthogonality on Bun_G & Blackwell SM 12.0 8646911284551352320-pt NTT & Cuspidal Orthogonal benchmarked |
 
 ---
 

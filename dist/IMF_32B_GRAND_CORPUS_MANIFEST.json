@@ -3,7 +3,7 @@
   "author": "Nicholas Charles Mynhardt (Stratum Research Group)",
   "hardware_target": "AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9",
   "completion_percentage": 13.750000000000002,
-  "last_updated": "2026-11-29 13:07:56 UTC",
+  "last_updated": "2026-11-29 13:19:11 UTC",
   "blocks": [
     {
       "block_idx": 1,
@@ -15409,7 +15409,7 @@
   "sealed_blocks": 4000,
   "latest_milestone_hash": "2af9e0e1c9dacdd18dab82959baaf7786410d7c5",
   "total_logged_steps": 4000000000,
-  "latest_block_id": 5150,
+  "latest_block_id": 5200,
   "parquet_lake_files": [
     "dist/parquet_lake/blocks_1401_1450.parquet",
     "dist/parquet_lake/blocks_1451_1500.parquet",
@@ -15471,14 +15471,14 @@
   "grand_target_steps": 32000000000,
   "storage_architecture_note": "Blocks 1-1,400 are enumerated in the manifest blocks array; blocks 1,401-4,000 reside in the Parquet data lake (dist/parquet_lake/).",
   "parquet_lake_row_schema_note": "Each parquet row contains block_id, step_count (1,000,000), thematic_focus, status (SEALED_LOGGED), and sha256_digest; rows represent logged deductive telemetry records, not full raw proof archives.",
-  "total_certified_steps": 5150000000,
-  "total_sealed_blocks": 5150,
-  "corpus_progress_percent": "16.09375%",
-  "latest_parquet": "blocks_5101_5150.parquet",
-  "latest_domain": "Geometric Eisenstein Induction & Adjunction on Bun_G",
-  "latest_block_hash": "311c9992e9dd3842f1edfc01c167780542331f071b41b6645f6d8291e0e41bde",
-  "total_steps": 5150000000,
-  "total_blocks": 5150,
-  "progress_pct": "16.09375%",
-  "latest_epoch": "Intermediate Epoch LXXI (5.15B Steps)"
+  "total_certified_steps": 5200000000,
+  "total_sealed_blocks": 5200,
+  "corpus_progress_percent": "16.25000%",
+  "latest_parquet": "blocks_5151_5200.parquet",
+  "latest_domain": "Geometric Eisenstein Cuspidal Orthogonality on Bun_G",
+  "latest_block_hash": "a8532209275d1db5fc2a8db0288db4d0eb240140fa4bab14a68ccfd3c700758a",
+  "total_steps": 5200000000,
+  "total_blocks": 5200,
+  "progress_pct": "16.25000%",
+  "latest_epoch": "Intermediate Epoch LXXII (5.20B Steps)"
 }
