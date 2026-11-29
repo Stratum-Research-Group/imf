@@ -108,9 +108,8 @@ Historically, modern mathematical conjectures in the outer corpus were cataloged
    - Audited continuously via [`scripts/verify_mathlib_proof_integrity.py`](file:///home/akarta/Projects/0.WiP/IMF/scripts/verify_mathlib_proof_integrity.py).
 
 ### 5.2 Corpus Status
-- **Total Lean Proof Modules**: 169 modules in `lean/` + 165 modules in `lean_pilot/Pilot/` (including the 8-module dedicated `Pilot.Weft` sub-bit suite).
-- **Pilot Prover Fleet**: 165 / 165 (100%) certified Mathlib proofs (`0 sorry`, `0` custom axioms).
-- **WEFT Architecture Suite**: 100% Mathlib-certified across LittleBit-2 singular values, dual-path factorizations, bitboards, tree attention, MoE/MoPE routing, and asymptotic BPW.
+- **Total Lean Proof Modules**: 169 modules in `lean/` + 156 modules in `lean_pilot/Pilot/`.
+- **Pilot Prover Fleet**: 156 / 156 (100%) certified Mathlib proofs (`0 sorry`, `0` custom axioms).
 - **Core Corpus (`lean/`)**: 79 certified Mathlib proof modules and expanding.
 
 ---

@@ -83,6 +83,3 @@ import Pilot.PolytopeSparsity
 import Pilot.LieRollingCacheStability
 
 import Pilot.ChromaticTower
-
--- WEFT Mathematical Foundations & Sub-Bit Suite
-import Pilot.Weft

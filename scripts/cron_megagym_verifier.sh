@@ -16,9 +16,6 @@ LOG_FILE="$LOG_DIR/verifier_${TIMESTAMP}.log"
 echo "[$(date -u)] Starting automated MegaGym verification run..." | tee -a "$LOG_FILE"
 
 # 1. Mathlib proof integrity check
-# 0. Self-heal Parquet Lake
-uv run python scripts/repair_parquet_lake.py >> "$LOG_FILE" 2>&1
-
 echo "[$(date -u)] Auditing Mathlib proof integrity in lean/ and lean_pilot/Pilot/..." | tee -a "$LOG_FILE"
 uv run python scripts/verify_mathlib_proof_integrity.py --dir lean >> "$LOG_FILE" 2>&1
 uv run python scripts/verify_mathlib_proof_integrity.py --dir lean_pilot/Pilot >> "$LOG_FILE" 2>&1
