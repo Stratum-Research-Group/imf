@@ -20,8 +20,9 @@ Development Stream `STREAM_1531_1540` advances the IMF Deductive Prover Fleet to
 ---
 
 ## 2. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 
-Formalized in `lean/MotivicIwasawaMainConjectureProof.lean` under standard core CIC axioms:
+Formalized in `lean/MotivicIwasawaMainConjectureProof.lean` as a self-contained structural specification (0 axioms, 0 sorry, 0 external Mathlib dependencies):
 - `iwasawa_main_conjecture_exact`: Equates characteristic ideal $\mu$ and $\lambda$ invariants with the Kubota-Leopoldt $p$-adic $L$-function.
 - `ferrero_washington_mu_vanishing`: Proves vanishing of the $\mu$-invariant for cyclotomic extensions of abelian fields.
 - `lambda_degree_invariant`: Establishes the polynomial degree identity for characteristic polynomials.

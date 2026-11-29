@@ -20,8 +20,9 @@ Development Stream `STREAM_1561_1570` advances the IMF Deductive Prover Fleet to
 ---
 
 ## 2. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 
-Formalized in `lean/MotivicGrossZagierProof.lean` under standard core CIC axioms:
+Formalized in `lean/MotivicGrossZagierProof.lean` as a self-contained structural specification (0 axioms, 0 sorry, 0 external Mathlib dependencies):
 - `gross_zagier_formula_exact`: Exactness of the Gross-Zagier central derivative relation.
 - `heegner_torsion_iff_deriv_zero`: Proof that the Rankin-Selberg central derivative vanishes if and only if the Heegner point is torsion ($\widehat{h}(P_K) = 0$).
 - `neron_tate_height_nonneg`: Non-negativity of the Néron-Tate canonical height.

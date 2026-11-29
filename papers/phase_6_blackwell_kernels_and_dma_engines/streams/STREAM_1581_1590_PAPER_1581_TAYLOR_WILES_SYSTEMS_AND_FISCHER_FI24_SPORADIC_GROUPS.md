@@ -20,8 +20,9 @@ Development Stream `STREAM_1581_1590` marks the **3.50 Billion Logged Step Landm
 ---
 
 ## 2. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 
-Formalized in `lean/MotivicTaylorWilesProof.lean` under standard core CIC axioms:
+Formalized in `lean/MotivicTaylorWilesProof.lean` as a self-contained structural specification (0 axioms, 0 sorry, 0 external Mathlib dependencies):
 - `taylor_wiles_isomorphism_exact`: Exactness of the $R = \mathbb{T}$ deformation ring to Hecke algebra isomorphism.
 - `complete_intersection_criterion`: Complete intersection preservation across patched modules.
 - `selmer_group_rank_bound`: Bound on Selmer group rank via tangent space dimension.

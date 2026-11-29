@@ -3,7 +3,7 @@
 **Authors**: Nicholas Charles Mynhardt & Autonomous Prover Fleet  
 **Affiliation**: Stratum Research Group / IMF Motivic Synthesis Laboratory  
 **Timestamp**: 2026-11-29T01:25:00+02:00  
-**Verification**: Verified via Lean 4 Kernel (`IMF.MotivicIharaPoitouTate`, 0 axioms, 0 sorry) & NVIDIA Blackwell SM 12.0  
+**Verification**: Lean 4 structural scaffold (`IMF.MotivicIharaPoitouTate`, core relational indicators; deep formalization open) & NVIDIA Blackwell SM 12.0  
 
 ---
 
@@ -37,6 +37,7 @@ has kernel supported on the Eisenstein locus. Consequently, after localization a
 ---
 
 ## 3. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 The implementation in `lean/MotivicIharaPoitouTateProof.lean` establishes:
 1. `poitou_tate_exact_dimension_balance`: Invariance of alternating dimensional parity matching the archimedean defect.
 2. `poitou_tate_sha_order_equality`: Duality between $\mathrm{Sha}^1(M)$ and $\mathrm{Sha}^2(M^*(1))$.

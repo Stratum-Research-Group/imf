@@ -21,8 +21,9 @@ Development Stream `STREAM_1511_1520` advances the IMF Deductive Prover Fleet to
 ---
 
 ## 2. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 
-Formalized in `lean/MotivicColmezTateConjectureProof.lean` under strict foundational axioms (`propext`, `Quot.sound`, `Classical.choice`):
+Formalized in `lean/MotivicColmezTateConjectureProof.lean` as a self-contained structural specification (0 axioms, 0 sorry, 0 external Mathlib dependencies):
 - `colmez_product_formula_exact`: Establishes the exact identity between Colmez period valuations and evaluated Artin conductor derivatives.
 - `colmez_product_multiplicative`: Proves product decomposition across isogenous CM factors.
 - `tate_conjecture_rank_equality`: Formally equates the algebraic cycle rank to the motivic $L$-function pole order.

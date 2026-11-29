@@ -20,8 +20,9 @@ Development Stream `STREAM_1521_1530` marks the **3.20 Billion Logged Step Landm
 ---
 
 ## 2. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 
-Formalized in `lean/MotivicShimuraTaniyamaProof.lean` under standard core CIC axioms:
+Formalized in `lean/MotivicShimuraTaniyamaProof.lean` as a self-contained structural specification (0 axioms, 0 sorry, 0 external Mathlib dependencies):
 - `modularity_identification_exact`: Proves exactness of trace and conductor level matching.
 - `isogeny_preserves_conductor_level`: Verifies invariance of modular level $N$ under isogenies.
 - `modular_form_weight_two_hodge_numbers`: Confirms weight 2 Hodge grading.

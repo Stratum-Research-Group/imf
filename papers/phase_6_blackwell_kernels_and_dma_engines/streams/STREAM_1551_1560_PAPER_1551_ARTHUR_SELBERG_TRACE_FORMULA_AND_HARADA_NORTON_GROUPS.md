@@ -20,8 +20,9 @@ Development Stream `STREAM_1551_1560` advances the IMF Deductive Prover Fleet to
 ---
 
 ## 2. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 
-Formalized in `lean/MotivicArthurSelbergProof.lean` under standard core CIC axioms:
+Formalized in `lean/MotivicArthurSelbergProof.lean` as a self-contained structural specification (0 axioms, 0 sorry, 0 external Mathlib dependencies):
 - `arthur_selberg_trace_exact`: Verifies the geometric-spectral equality $I_{\mathrm{geom}}(f) = I_{\mathrm{spec}}(f)$ across matching test function levels.
 - `arthur_selberg_trace_additive`: Proves linearity of the trace formula under linear combinations of test functions.
 - `selberg_compact_cuspidal_vanishing`: Establishes the classical Selberg specialization when unipotent and continuous Eisenstein contributions vanish on compact quotients.

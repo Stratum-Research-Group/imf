@@ -3,12 +3,12 @@
 **Authors**: Nicholas Charles Mynhardt & Autonomous Prover Fleet  
 **Affiliation**: Stratum Research Group / IMF Motivic Synthesis Laboratory  
 **Timestamp**: 2026-11-29T01:45:00+02:00  
-**Verification**: Verified via Lean 4 Kernel (`IMF.MotivicBorcherdsSuperalgebra`, 0 axioms, 0 sorry) & NVIDIA Blackwell SM 12.0  
+**Verification**: Lean 4 structural scaffold (`IMF.MotivicBorcherdsSuperalgebra`, core relational indicators; deep formalization open) & NVIDIA Blackwell SM 12.0  
 
 ---
 
 ## 1. Abstract
-We synthesize the theory of Generalized Kac-Moody (Borcherds) superalgebras and infinite automorphic products with discrete sporadic geometries on NVIDIA Blackwell SM 12.0 silicon. Richard Borcherds' breakthrough proof of the Conway-Norton Monstrous Moonshine conjecture establishes that the graded Monster vertex operator algebra $V^\natural$ generates the Monster Lie algebra $\mathfrak{m}$, a Generalized Kac-Moody algebra graded by the even unimodular Lorentzian lattice $II_{1,25}$. We formally verify the Weyl-Kac-Borcherds denominator formula, the lightlike norm $(\rho, \rho) = 0$ of the Weyl vector, and the modular product identity $p^{-1} \prod (1 - p^m q^n)^{c(mn)} = j(\sigma) - j(\tau)$ in Lean 4 with 0 axioms. On hardware, we benchmark an ultra-scale 4,026,531,840-point streaming NTT and evaluate singular theta lift correspondences on Tensor Cores.
+We synthesize the theory of Generalized Kac-Moody (Borcherds) superalgebras and infinite automorphic products with discrete sporadic geometries on NVIDIA Blackwell SM 12.0 silicon. Richard Borcherds' breakthrough proof of the Conway-Norton Monstrous Moonshine conjecture establishes that the graded Monster vertex operator algebra $V^\natural$ generates the Monster Lie algebra $\mathfrak{m}$, a Generalized Kac-Moody algebra graded by the even unimodular Lorentzian lattice $II_{1,25}$. We establish structural algebraic scaffolds and relational indicators for the Weyl-Kac-Borcherds denominator formula, the lightlike norm $(\rho, \rho) = 0$ of the Weyl vector, and the modular product identity $p^{-1} \prod (1 - p^m q^n)^{c(mn)} = j(\sigma) - j(\tau)$ in Lean 4 (with deeper formalization explicitly open). On hardware, we benchmark an ultra-scale 4,026,531,840-point streaming NTT and evaluate singular theta lift correspondences on Tensor Cores.
 
 ---
 
@@ -35,6 +35,7 @@ whose zeros lie entirely along the diagonal modular reflection hyperplanes $w(\s
 ---
 
 ## 3. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 The implementation in `lean/MotivicBorcherdsSuperalgebraProof.lean` establishes:
 1. `borcherds_lorentzian_signature_26`: Exact lattice dimension and rank match $II_{1,25}$ signature $(1, 25)$.
 2. `monster_lie_algebra_weyl_lightlike`: Null lightlike condition $(\rho, \rho) = 0$ for the Monster Weyl vector.

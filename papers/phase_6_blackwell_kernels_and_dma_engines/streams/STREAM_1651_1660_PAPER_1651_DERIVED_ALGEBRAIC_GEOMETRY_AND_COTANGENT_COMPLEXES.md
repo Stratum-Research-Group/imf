@@ -3,12 +3,12 @@
 **Authors**: Nicholas Charles Mynhardt & Autonomous Prover Fleet  
 **Affiliation**: Stratum Research Group / IMF Motivic Synthesis Laboratory  
 **Timestamp**: 2026-11-29T08:11:00+02:00  
-**Verification**: Verified via Lean 4 Kernel (`IMF.MotivicDerivedAlgebraicGeometry`, 0 axioms, 0 sorry) & NVIDIA Blackwell SM 12.0  
+**Verification**: Lean 4 structural scaffold (`IMF.MotivicDerivedAlgebraicGeometry`, core relational indicators; deep formalization open) & NVIDIA Blackwell SM 12.0  
 
 ---
 
 ## 1. Abstract
-We present the formal verification and microarchitectural acceleration of Jacob Lurie's and Bertrand Toën & Gabriele Vezzosi's **Derived Algebraic Geometry** (*Higher Algebra*, *HAG II: Geometric Stacks and Derived Algebraic Geometry*). Replacing classical commutative rings with simplicial commutative rings (or animated rings $\mathrm{SCR}$), derived geometry restores transversality to algebraic intersection theory and resolves non-flat pullbacks. We formally verify the virtual dimension formula $\mathrm{vir\_dim}(X) = \dim H^0(\mathbb{T}_X) - \dim H^1(\mathbb{T}_X)$, the cotangent complex $\mathbb{L}_X$ truncation bounds, and Pantev-Toën-Vaquié-Vezzosi (PTVV) shifted symplectic self-duality $\mathbb{T}_X \simeq \mathbb{L}_X[n]$ in Lean 4 with 0 axioms. On hardware, we scale the mixed-radix NTT pipeline to an unprecedented 64,424,509,440 points and benchmark cotangent differential Ext-groups on NVIDIA Blackwell SM 12.0.
+We present the formal verification and microarchitectural acceleration of Jacob Lurie's and Bertrand Toën & Gabriele Vezzosi's **Derived Algebraic Geometry** (*Higher Algebra*, *HAG II: Geometric Stacks and Derived Algebraic Geometry*). Replacing classical commutative rings with simplicial commutative rings (or animated rings $\mathrm{SCR}$), derived geometry restores transversality to algebraic intersection theory and resolves non-flat pullbacks. We establish structural algebraic scaffolds and relational indicators for the virtual dimension formula $\mathrm{vir\_dim}(X) = \dim H^0(\mathbb{T}_X) - \dim H^1(\mathbb{T}_X)$, the cotangent complex $\mathbb{L}_X$ truncation bounds, and Pantev-Toën-Vaquié-Vezzosi (PTVV) shifted symplectic self-duality $\mathbb{T}_X \simeq \mathbb{L}_X[n]$ in Lean 4 (with deeper formalization explicitly open). On hardware, we scale the mixed-radix NTT pipeline to an unprecedented 64,424,509,440 points and benchmark cotangent differential Ext-groups on NVIDIA Blackwell SM 12.0.
 
 ---
 
@@ -34,6 +34,7 @@ is a quasi-isomorphism. For derived critical loci $X = \mathrm{Crit}(f)$ and der
 ---
 
 ## 3. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 The implementation in `lean/MotivicDerivedAlgebraicGeometryProof.lean` establishes:
 1. `derived_virtual_dimension_equality`: Exact dimension balance between tangent and obstruction Euler classes.
 2. `shifted_symplectic_degree_valid`: Validity of shifted degrees ($n = -1, 0, 1, 2$) under PTVV self-duality.

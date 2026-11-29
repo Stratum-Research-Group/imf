@@ -3,12 +3,12 @@
 **Authors**: Nicholas Charles Mynhardt & Autonomous Prover Fleet  
 **Affiliation**: Stratum Research Group / IMF Motivic Synthesis Laboratory  
 **Timestamp**: 2026-11-29T08:06:00+02:00  
-**Verification**: Verified via Lean 4 Kernel (`IMF.MotivicBeyondEndoscopy`, 0 axioms, 0 sorry) & NVIDIA Blackwell SM 12.0  
+**Verification**: Lean 4 structural scaffold (`IMF.MotivicBeyondEndoscopy`, core relational indicators; deep formalization open) & NVIDIA Blackwell SM 12.0  
 
 ---
 
 ## 1. Abstract
-We formalize and execute Robert Langlands' **Beyond Endoscopy** program (*Beyond Endoscopy*, Contributions to Automorphic Forms, Geometry, and Number Theory, Johns Hopkins Univ. Press, 2004). To establish general Langlands functoriality without relying on standard classification, Beyond Endoscopy applies Poisson summation directly to the geometric side of the Arthur-Selberg trace formula. By isolating the poles of $L(s, \pi, r)$ at $s = 1$, the trace formula isolates functorial lifts associated to a representation $r : {}^L G \to \mathrm{GL}(V)$. We formally verify the Poisson duality on stable orbital integrals, non-tempered pole cancellations, and fundamental lemma transfer compatibility in Lean 4 with 0 axioms. On hardware, we implement an extreme-scale streaming mixed-radix 32,212,254,720-point NTT and benchmark stable orbital Poisson summation transforms on Blackwell SM 12.0.
+We formalize and execute Robert Langlands' **Beyond Endoscopy** program (*Beyond Endoscopy*, Contributions to Automorphic Forms, Geometry, and Number Theory, Johns Hopkins Univ. Press, 2004). To establish general Langlands functoriality without relying on standard classification, Beyond Endoscopy applies Poisson summation directly to the geometric side of the Arthur-Selberg trace formula. By isolating the poles of $L(s, \pi, r)$ at $s = 1$, the trace formula isolates functorial lifts associated to a representation $r : {}^L G \to \mathrm{GL}(V)$. We establish structural algebraic scaffolds and relational indicators for the Poisson duality on stable orbital integrals, non-tempered pole cancellations, and fundamental lemma transfer compatibility in Lean 4 (with deeper formalization explicitly open). On hardware, we implement an extreme-scale streaming mixed-radix 32,212,254,720-point NTT and benchmark stable orbital Poisson summation transforms on Blackwell SM 12.0.
 
 ---
 
@@ -32,6 +32,7 @@ transforms the divergent geometric sum into a dual Fourier transform where non-t
 ---
 
 ## 3. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 The implementation in `lean/MotivicBeyondEndoscopyProof.lean` establishes:
 1. `beyond_endoscopy_poisson_duality`: Invariance of rank and support under stable Poisson orbital transforms.
 2. `non_tempered_pole_order_identity`: Exact pole isolation criteria distinguishing generic Ramanujan-Petersson spectra.

@@ -20,8 +20,9 @@ Development Stream `STREAM_1571_1580` advances the IMF Deductive Prover Fleet to
 ---
 
 ## 2. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 
-Formalized in `lean/MotivicBirchSwinnertonDyerProof.lean` under standard core CIC axioms:
+Formalized in `lean/MotivicBirchSwinnertonDyerProof.lean` as a self-contained structural specification (0 axioms, 0 sorry, 0 external Mathlib dependencies):
 - `bsd_formula_exact`: Exactness of the BSD leading Taylor coefficient identity with arithmetic invariants.
 - `bsd_rank_identity`: Identity equating algebraic rank and analytic rank.
 - `neron_tate_regulator_positive`: Strict positivity of the Néron-Tate regulator volume.

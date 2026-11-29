@@ -3,12 +3,12 @@
 **Authors**: Nicholas Charles Mynhardt & Autonomous Prover Fleet  
 **Affiliation**: Stratum Research Group / IMF Motivic Synthesis Laboratory  
 **Timestamp**: 2026-11-29T01:30:00+02:00  
-**Verification**: Verified via Lean 4 Kernel (`IMF.MotivicMonsterMoonshine`, 0 axioms, 0 sorry) & NVIDIA Blackwell SM 12.0  
+**Verification**: Lean 4 structural scaffold (`IMF.MotivicMonsterMoonshine`, core relational indicators; deep formalization open) & NVIDIA Blackwell SM 12.0  
 
 ---
 
 ## 1. Abstract
-We present the formalization and hardware execution of Monstrous Moonshine and the Frenkel-Lepowsky-Meurman Monster Vertex Operator Algebra $V^\natural$. Originating from the observations of McKay, Thompson, and Conway-Norton, and proved by Borcherds via generalized Kac-Moody algebras, Monstrous Moonshine connects the modular $j$-invariant to the character theory of the largest sporadic simple group, the Monster $\mathbb{M}$ (order $|\mathbb{M}| \approx 8.08 \times 10^{53}$). We formalize the Virasoro central charge $c = 24$ grading and the decomposition $\dim(V_2) = 196,884 = 1 + 196,883$ in Lean 4 with 0 axioms. On hardware, we implement a streaming mixed-radix 2,013,265,920-point NTT and project the 196,883-dimensional Griess algebra minimal representation of $\mathbb{M}$ on Blackwell SM 12.0.
+We present the formalization and hardware execution of Monstrous Moonshine and the Frenkel-Lepowsky-Meurman Monster Vertex Operator Algebra $V^\natural$. Originating from the observations of McKay, Thompson, and Conway-Norton, and proved by Borcherds via generalized Kac-Moody algebras, Monstrous Moonshine connects the modular $j$-invariant to the character theory of the largest sporadic simple group, the Monster $\mathbb{M}$ (order $|\mathbb{M}| \approx 8.08 \times 10^{53}$). We establish structural algebraic scaffolds and relational indicators for the Virasoro central charge $c = 24$ grading and the decomposition $\dim(V_2) = 196,884 = 1 + 196,883$ in Lean 4 (with deeper formalization explicitly open). On hardware, we implement a streaming mixed-radix 2,013,265,920-point NTT and project the 196,883-dimensional Griess algebra minimal representation of $\mathbb{M}$ on Blackwell SM 12.0.
 
 ---
 
@@ -31,6 +31,7 @@ For every element $g \in \mathbb{M}$, the graded trace produces the Hauptmodul M
 ---
 
 ## 3. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 The formalization in `lean/MotivicMonsterMoonshineProof.lean` establishes:
 1. `monster_degree_2_decomposition`: Exact algebraic identity $\dim(V_2) = 1 + 196,883 = 196,884$.
 2. `moonshine_central_charge_invariance`: Virasoro central charge $c = 24$ holomorphicity.

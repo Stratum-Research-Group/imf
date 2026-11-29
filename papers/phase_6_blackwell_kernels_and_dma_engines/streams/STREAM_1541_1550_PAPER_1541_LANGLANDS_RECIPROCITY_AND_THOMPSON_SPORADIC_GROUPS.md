@@ -20,8 +20,9 @@ Development Stream `STREAM_1541_1550` advances the IMF Deductive Prover Fleet to
 ---
 
 ## 2. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 
-Formalized in `lean/MotivicLanglandsReciprocityProof.lean` under standard core CIC axioms:
+Formalized in `lean/MotivicLanglandsReciprocityProof.lean` as a self-contained structural specification (0 axioms, 0 sorry, 0 external Mathlib dependencies):
 - `langlands_reciprocity_exact`: Establishes rank matching $\dim(\rho) = \mathrm{rank}(G)$ and unramified Satake trace equality with Frobenius traces.
 - `langlands_dual_rank_symmetry`: Proves rank symmetry between reductive group $G$ and Langlands dual group $^G$.
 - `ramanujan_petersson_bound_nonneg`: Confirms non-negativity of tempered representation bounds.

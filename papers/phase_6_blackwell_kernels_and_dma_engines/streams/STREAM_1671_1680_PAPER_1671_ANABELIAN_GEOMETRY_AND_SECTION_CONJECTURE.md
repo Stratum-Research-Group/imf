@@ -3,12 +3,12 @@
 **Authors**: Nicholas Charles Mynhardt & Autonomous Prover Fleet  
 **Affiliation**: Stratum Research Group / IMF Motivic Synthesis Laboratory  
 **Timestamp**: 2026-11-29T08:26:00+02:00  
-**Verification**: Verified via Lean 4 Kernel (`IMF.MotivicAnabelianGeometry`, 0 axioms, 0 sorry) & NVIDIA Blackwell SM 12.0  
+**Verification**: Lean 4 structural scaffold (`IMF.MotivicAnabelianGeometry`, core relational indicators; deep formalization open) & NVIDIA Blackwell SM 12.0  
 
 ---
 
 ## 1. Abstract
-We present the formalization and microarchitectural acceleration of Alexander Grothendieck's **Anabelian Geometry** (*Esquisse d'un Programme*, 1984; Letter to Faltings, 1983). Focusing on hyperbolic algebraic curves over number fields, anabelian geometry posits that the arithmetic fundamental group $\pi_1(X)$ completely determines the isomorphism class of the variety $X$. In particular, the **Section Conjecture** posits that the set of rational points $X(K)$ bijectively corresponds to the set of conjugacy classes of continuous splitting sections $\sigma : G_K \to \pi_1(X)$ of the fundamental exact sequence $1 \to \pi_1(X_{\overline{K}}) \to \pi_1(X) \to G_K \to 1$. We verify the hyperbolicity criterion $\chi(X) = 2 - 2g - n < 0$, the section bijection, and the faithfulness of the outer Galois representation $\rho_X : G_K \to \mathrm{Out}(\pi_1(X_{\overline{K}}))$ in Lean 4 with 0 axioms. On hardware, we scale the mixed-radix NTT pipeline to an unprecedented 257,698,037,760 points and benchmark anabelian cocycle splitting on NVIDIA Blackwell SM 12.0.
+We present the formalization and microarchitectural acceleration of Alexander Grothendieck's **Anabelian Geometry** (*Esquisse d'un Programme*, 1984; Letter to Faltings, 1983). Focusing on hyperbolic algebraic curves over number fields, anabelian geometry posits that the arithmetic fundamental group $\pi_1(X)$ completely determines the isomorphism class of the variety $X$. In particular, the **Section Conjecture** posits that the set of rational points $X(K)$ bijectively corresponds to the set of conjugacy classes of continuous splitting sections $\sigma : G_K \to \pi_1(X)$ of the fundamental exact sequence $1 \to \pi_1(X_{\overline{K}}) \to \pi_1(X) \to G_K \to 1$. We establish structural algebraic scaffolds and relational indicators for the hyperbolicity criterion $\chi(X) = 2 - 2g - n < 0$, the section bijection, and the faithfulness of the outer Galois representation $\rho_X : G_K \to \mathrm{Out}(\pi_1(X_{\overline{K}}))$ in Lean 4 (with deeper formalization explicitly open). On hardware, we scale the mixed-radix NTT pipeline to an unprecedented 257,698,037,760 points and benchmark anabelian cocycle splitting on NVIDIA Blackwell SM 12.0.
 
 ---
 
@@ -31,6 +31,7 @@ Furthermore, by the Neukirch-Uchida theorem and Mochizuki's work on absolute ana
 ---
 
 ## 3. Lean 4 Formal Verification Summary
+*(Lean 4 structural scaffold: relational signatures and indicators; deep formalization open)*
 The implementation in `lean/MotivicAnabelianGeometryProof.lean` establishes:
 1. `hyperbolic_curve_euler_characteristic_negative`: Invariance of the topological hyperbolicity criterion $2 < 2g + n$.
 2. `grothendieck_section_bijection`: Cardinality and class bijection between rational points and section classes.
