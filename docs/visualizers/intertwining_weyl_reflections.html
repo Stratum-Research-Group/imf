@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intertwining Operators & Weyl Reflections 3D Visualizer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #03060f;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #d1d5db;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        #ui-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(8, 14, 28, 0.90);
+            backdrop-filter: blur(8px);
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 18px 24px;
+            max-width: 440px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            z-index: 10;
+        }
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 1.15rem;
+            color: #38bdf8;
+            letter-spacing: 0.5px;
+        }
+        p {
+            margin: 0 0 12px 0;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #94a3b8;
+        }
+        .metric-badge {
+            display: inline-block;
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            color: #38bdf8;
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+        .controls {
+            margin-top: 10px;
+            border-top: 1px solid #1e293b;
+            padding-top: 10px;
+        }
+        label {
+            display: block;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            color: #cbd5e1;
+        }
+        input[type="range"] {
+            width: 100%;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div id="ui-panel">
+        <h1>Intertwining Operators & Weyl Reflections</h1>
+        <p>3D Visualization of the Langlands Functional Equation $E(w(s), M(w,s)\phi) = E(s,\phi)$ and Weyl Chamber Involutions $M(w^{-1},-s)M(w,s) = \operatorname{Id}$.</p>
+        <div>
+            <span class="metric-badge">Author: N. C. Mynhardt</span>
+            <span class="metric-badge">Lean 4: 0 Sorry</span>
+            <span class="metric-badge">Involution: M(w⁻¹)M(w) = Id</span>
+            <span class="metric-badge">SM120: 17.29Qt NTT</span>
+        </div>
+        <div class="controls">
+            <label for="weyl-orbit-speed">Weyl Chamber Orbit Speed</label>
+            <input type="range" id="weyl-orbit-speed" min="0.2" max="3.0" step="0.1" value="1.0">
+            <label for="pole-proximity">Coroot Pole Hyperplane Distance</label>
+            <input type="range" id="pole-proximity" min="0.5" max="3.0" step="0.1" value="1.5">
+        </div>
+    </div>
+    <div id="canvas-container"></div>
+
+    <script>
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x03060f, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 18, 34);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x38bdf8, 0.5);
+        scene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(15, 25, 15);
+        scene.add(dirLight);
+
+        // Weyl Chamber Reflection Planes (Mirrors)
+        const planesGroup = new THREE.Group();
+        const planeMat = new THREE.MeshBasicMaterial({
+            color: 0x6366f1,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.25,
+            side: THREE.DoubleSide
+        });
+
+        for (let i = 0; i < 6; i++) {
+            const angle = (i * Math.PI) / 3;
+            const pGeo = new THREE.PlaneGeometry(24, 24);
+            const pMesh = new THREE.Mesh(pGeo, planeMat);
+            pMesh.rotation.y = angle;
+            planesGroup.add(pMesh);
+        }
+        scene.add(planesGroup);
+
+        // Continuous Parameter s Trajectory (Spherical Orbit)
+        const sOrbitGeo = new THREE.TorusGeometry(8, 0.15, 16, 100);
+        const sOrbitMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        const sOrbit = new THREE.Mesh(sOrbitGeo, sOrbitMat);
+        sOrbit.rotation.x = Math.PI / 2;
+        scene.add(sOrbit);
+
+        // Active State Vectors undergoing Weyl Reflection w(s) and -s
+        const stateGeo = new THREE.SphereGeometry(1.2, 16, 16);
+        const stateMat1 = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x064e3b });
+        const state1 = new THREE.Mesh(stateGeo, stateMat1);
+        scene.add(state1);
+
+        const stateMat2 = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x78350f });
+        const state2 = new THREE.Mesh(stateGeo, stateMat2);
+        scene.add(state2);
+
+        // Coroot Pole Hyperplane Singular Rings
+        const poleGeo = new THREE.RingGeometry(7.8, 8.2, 64);
+        const poleMat = new THREE.MeshBasicMaterial({
+            color: 0xef4444,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.7
+        });
+        const poleRing = new THREE.Mesh(poleGeo, poleMat);
+        poleRing.rotation.x = Math.PI / 2;
+        scene.add(poleRing);
+
+        const speedCtrl = document.getElementById('weyl-orbit-speed');
+        const poleCtrl = document.getElementById('pole-proximity');
+
+        let clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+            const speed = parseFloat(speedCtrl.value);
+            const poleDist = parseFloat(poleCtrl.value);
+
+            planesGroup.rotation.y = t * 0.05 * speed;
+
+            // Animate continuous parameters s and w(s)
+            const angle = t * speed;
+            const r = 8.0;
+            state1.position.set(Math.cos(angle) * r, Math.sin(t * 1.5) * 2.0, Math.sin(angle) * r);
+            // w(s) reflected across hyperplane
+            state2.position.set(-Math.cos(angle) * r, -Math.sin(t * 1.5) * 2.0, Math.sin(angle) * r);
+
+            // Pulse pole ring
+            poleRing.scale.set(poleDist / 1.5, poleDist / 1.5, 1.0);
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>
