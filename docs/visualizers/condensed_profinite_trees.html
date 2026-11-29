@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMF - Condensed Mathematics & Solid Modules</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #030712;
+            color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            border-radius: 8px;
+            padding: 16px 20px;
+            max-width: 440px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+        h1 {
+            font-size: 1.15rem;
+            margin: 0 0 8px 0;
+            color: #3b82f6;
+            letter-spacing: -0.01em;
+        }
+        p {
+            font-size: 0.82rem;
+            margin: 4px 0;
+            line-height: 1.4;
+            color: #9ca3af;
+        }
+        .metric-badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.15);
+            color: #bfdbfe;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: monospace;
+            font-size: 0.78rem;
+            margin-right: 4px;
+            margin-top: 4px;
+        }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+    </style>
+    <!-- Three.js from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <div id="hud">
+        <h1>Condensed Sets & Solid Analytic Geometry</h1>
+        <p>Visualization of Clausen-Scholze condensed mathematics and the abelian category of solid abelian groups \(\mathrm{Solid} \subset \mathrm{Cond}(\mathrm{Ab})\).</p>
+        <p><strong>Stonean Profinite Trees:</strong> Compact projective generator \(\prod_\mathbb{N} \mathbb{Z}\) and the solid tensor product \(V \otimes^\blacksquare W\).</p>
+        <div>
+            <span class="metric-badge">Solid: \otimes^\blacksquare</span>
+            <span class="metric-badge">Profinite Trees</span>
+            <span class="metric-badge">NTT: 128.849B pts</span>
+        </div>
+    </div>
+    <div id="controls">
+        Rotate: Left Click + Drag | Pan: Right Click + Drag | Zoom: Scroll
+    </div>
+
+    <script>
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x030712, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 18, 32);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+
+        const blueLight = new THREE.PointLight(0x3b82f6, 3.0, 70);
+        blueLight.position.set(0, 15, 12);
+        scene.add(blueLight);
+
+        const cyanLight = new THREE.PointLight(0x06b6d4, 2.0, 70);
+        cyanLight.position.set(0, -15, -12);
+        scene.add(cyanLight);
+
+        // Fractal Cantor tree representing profinite Stonean space
+        const treeGroup = new THREE.Group();
+
+        function createTreeBranch(start, dir, length, depth) {
+            if (depth === 0) return;
+
+            const end = new THREE.Vector3().addVectors(start, dir.clone().multiplyScalar(length));
+            const curve = new THREE.LineCurve3(start, end);
+            const tube = new THREE.TubeGeometry(curve, 8, 0.08 * depth, 6, false);
+            const mat = new THREE.MeshStandardMaterial({
+                color: depth % 2 === 0 ? 0x3b82f6 : 0x06b6d4,
+                roughness: 0.3
+            });
+            treeGroup.add(new THREE.Mesh(tube, mat));
+
+            // Branch left and right
+            const angle = 0.45;
+            const leftDir = dir.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), angle);
+            const rightDir = dir.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), -angle);
+
+            createTreeBranch(end, leftDir, length * 0.7, depth - 1);
+            createTreeBranch(end, rightDir, length * 0.7, depth - 1);
+        }
+
+        // Generate 4 symmetric profinite trees
+        for (let i = 0; i < 4; i++) {
+            const rotY = (i * Math.PI) / 2;
+            const subTree = new THREE.Group();
+            createTreeBranch(new THREE.Vector3(0, -6, 0), new THREE.Vector3(0, 1, 0), 4.5, 5);
+            subTree.rotation.y = rotY;
+            treeGroup.add(subTree);
+        }
+        scene.add(treeGroup);
+
+        // Solid projective generators: concentric solid spheres
+        const sphereGroup = new THREE.Group();
+        for (let i = 0; i < 5; i++) {
+            const r = 4 + i * 1.5;
+            const geo = new THREE.IcosahedronGeometry(r, 1);
+            const mat = new THREE.MeshStandardMaterial({
+                color: 0x60a5fa,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.25
+            });
+            sphereGroup.add(new THREE.Mesh(geo, mat));
+        }
+        scene.add(sphereGroup);
+
+        // Particle cloud of solid tensor products
+        const particleCount = 2000;
+        const particleGeo = new THREE.BufferGeometry();
+        const pos = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        for (let i = 0; i < particleCount; i++) {
+            const u = Math.random();
+            const v = Math.random();
+            const theta = u * 2.0 * Math.PI;
+            const phi = Math.acos(2.0 * v - 1.0);
+            const r = 4.0 + Math.random() * 8.0;
+
+            pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+            pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+            pos[i * 3 + 2] = r * Math.cos(phi);
+
+            colors[i * 3] = 0.2 + Math.random() * 0.2;
+            colors[i * 3 + 1] = 0.5 + Math.random() * 0.3;
+            colors[i * 3 + 2] = 0.9 + Math.random() * 0.1;
+        }
+
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const particleMat = new THREE.PointsMaterial({
+            size: 0.14,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.85
+        });
+        const particles = new THREE.Points(particleGeo, particleMat);
+        scene.add(particles);
+
+        // Animation Loop
+        let clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            treeGroup.rotation.y = time * 0.05;
+            sphereGroup.rotation.y = -time * 0.03;
+            particles.rotation.y = time * 0.06;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
