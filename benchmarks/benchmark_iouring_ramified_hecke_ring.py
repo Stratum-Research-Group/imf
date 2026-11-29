@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """
+NOTE: DESPITE THE NAME THIS DOES NOT CALL io_uring; it is a pure-Python memory-write loop. See benchmark_iouring_real.c for a real ring.
 benchmark_iouring_ramified_hecke_ring.py
 Linux 6.18+ Asynchronous io_uring Ring Engine for Parahoric Flag Variety Streaming.
 Evaluates high-throughput async submission and completion queues for Iwahori-Hecke packets.

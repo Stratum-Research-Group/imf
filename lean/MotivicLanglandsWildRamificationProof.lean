@@ -1,3 +1,4 @@
+-- imf:keep-core (compiling Init-only model; exempt from NOTES normalizer)
 -- Wild ramification: Swan conductor / slope bookkeeping (Nat arithmetic model).
 -- Author: Nicholas Charles Mynhardt (Stratum Research Group)
 -- Scope: STRUCTURAL MODEL. Hypotheses are packaged in structures; theorems are
@@ -6,7 +7,6 @@ import Init
 
 namespace IMF.WildRamification
 
-/-- Artin conductor = Swan conductor + (dim - dim of inertia invariants). -/
 structure ConductorData where
   dim : Nat
   inv_dim : Nat
@@ -22,7 +22,6 @@ theorem tame_iff_swan_zero (c : ConductorData) (h : c.swan = 0) :
     c.artin = c.dim - c.inv_dim := by
   have := c.h_artin; omega
 
-/-- Irregularity of a connection = sum of slope multiplicities. -/
 structure SlopeData where
   slopes_sum : Nat
   stokes_sectors : Nat

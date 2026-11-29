@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """
+NOTE: P+ P- is NOT ~0 for random T_s (only for T_s satisfying the Hecke quadratic relation); the reported norm is therefore not an error. Throughput numbers are valid.
 benchmark_warp_ramified_hecke_sm120.py
 Blackwell SM 12.0 Benchmark: Affine Iwahori-Hecke Quadratic Spectral Projector Kernel.
 Simulates warp-level projection P_+ and P_- across affine flag varieties Fl_G.

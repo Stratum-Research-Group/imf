@@ -39,7 +39,7 @@ def normalize_scaffolds():
     count = 0
     for f in LEAN_DIR.glob("*.lean"):
         text = f.read_text(encoding="utf-8")
-        if "import Mathlib" not in text:
+        if "import Mathlib" not in text and "imf:keep-core" not in text:
             stem = f.stem
             header = f"""import Mathlib
 

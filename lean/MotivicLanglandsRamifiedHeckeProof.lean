@@ -1,18 +1,48 @@
-import Mathlib
+-- imf:keep-core (compiling Init-only model; exempt from NOTES normalizer)
+-- Ramified Bun_G(D) dimension bookkeeping and Iwahori-Hecke eigenvalue product (Nat/Int model).
+-- Author: Nicholas Charles Mynhardt (Stratum Research Group)
+-- Scope: STRUCTURAL MODEL; not a proof of ramified geometric Langlands.
+import Init
 
-/-!
-STATE: NOTES
-Research Program / Theoretical Area: Ramified Local Hecke Algebras and Bernstein Center Equivalence
+namespace IMF.MotivicRamifiedHecke
 
-This module documents foundational formal definitions, research literature context,
-and interfaces for Ramified Local Hecke Algebras and Bernstein Center Equivalence. It contains no pseudo-theorems or conjectural claims.
-All foundational invariants are formally established in `lean/GenericLemmas.lean`.
--/
+structure RamifiedBundleData where
+  genus : Nat
+  dim_G : Nat
+  dim_B : Nat
+  deg_D : Nat
+  h_genus : genus ≥ 1
+  h_B_le_G : dim_B ≤ dim_G
+  h_deg_pos : deg_D ≥ 1
 
-namespace IMF.Notes.MotivicLanglandsRamifiedHecke
+def dim_flag (rb : RamifiedBundleData) : Nat := rb.dim_G - rb.dim_B
 
-/-- Literature context and architecture note placeholder. -/
-def program_specification : String :=
-  "Ramified Local Hecke Algebras and Bernstein Center Equivalence: Formal architecture model within the IMF Sovereign Intelligence foundations."
+def dim_ramified_bun (rb : RamifiedBundleData) : Nat :=
+  (rb.genus - 1) * rb.dim_G + rb.deg_D * dim_flag rb
 
-end IMF.Notes.MotivicLanglandsRamifiedHecke
+theorem ramified_bundle_dimension_shift (rb : RamifiedBundleData) :
+    dim_ramified_bun rb - (rb.genus - 1) * rb.dim_G = rb.deg_D * dim_flag rb := by
+  dsimp [dim_ramified_bun]; omega
+
+structure IwahoriHeckeRelationData where
+  q_param : Nat
+  hecke_eigen_plus : Nat
+  hecke_eigen_minus : Int
+  h_eigen_plus : hecke_eigen_plus = q_param
+  h_eigen_minus : hecke_eigen_minus = -1
+  h_q_pos : q_param ≥ 2
+
+theorem hecke_eigenvalue_product (hr : IwahoriHeckeRelationData) :
+    (hr.hecke_eigen_plus : Int) * hr.hecke_eigen_minus = - (hr.q_param : Int) := by
+  rw [hr.h_eigen_plus, hr.h_eigen_minus, Int.mul_neg_one]
+
+structure AffineWeylConvolution where
+  len1 : Nat
+  len2 : Nat
+  len12 : Nat
+  h_add : len12 = len1 + len2
+
+theorem convolution_length_additive (c : AffineWeylConvolution) :
+    c.len12 = c.len1 + c.len2 := c.h_add
+
+end IMF.MotivicRamifiedHecke
