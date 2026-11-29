@@ -1,32 +1,28 @@
 # Formal Deductive Epistemology: Lean 4 Lake Build & Proof Audit
 
 **Monograph:** The Sacred Sanctum: Foundations of Sovereign Intelligence  
-**Audit Timestamp:** 2026-11-29T11:28:05.769427+00:00  
-**Lake Build Output:** `ℹ [30/99] Replayed AtiyahSingerProof
-info: lean/AtiyahSingerProof.lean:33:0: 'atiyah_singer_index_identity' does not depend on any axioms
-info: lean/AtiyahSingerProof.lean:34:0: 'dirac_operator_index_spin_manifold' does not depend on any axioms
-info: lean/AtiyahSingerProof.lean:35:0: 'euler_characteristic_gauss_bonnet_specialization' does not depend on any axioms
-ℹ [31/99] Replayed BlochKatoConjectureProof
+**Audit Timestamp:** 2026-11-29T11:34:03.010316+00:00  
+**Lake Build Output:** `ℹ [30/91] Replayed BlochKatoConjectureProof
 info: lean/BlochKatoConjectureProof.lean:41:0: 'norm_residue_degree_equality' does not depend on any axioms
 info: lean/BlochKatoConjectureProof.lean:42:0: 'motivic_cohomology_vanishing' depends on axioms: [propext, Quot.sound]
 info: lean/BlochKatoConjectureProof.lean:43:0: 'kummer_isomorphism_weight' does not depend on any axioms
-ℹ [32/99] Replayed BottPeriodicityProof
+ℹ [31/91] Replayed BottPeriodicityProof
 info: lean/BottPeriodicityProof.lean:23:0: 'real_bott_periodicity_dimension' depends on axioms: [propext, Quot.sound]
 info: lean/BottPeriodicityProof.lean:24:0: 'complex_bott_periodicity_dimension' depends on axioms: [propext, Quot.sound]
 info: lean/BottPeriodicityProof.lean:25:0: 'stable_homotopy_periodicity_isomorphism' does not depend on any axioms
-ℹ [34/99] Replayed ChromaticConvergenceProof
+ℹ [32/91] Replayed ChromaticConvergenceProof
 info: lean/ChromaticConvergenceProof.lean:37:0: 'chromatic_filtration_mono' does not depend on any axioms
 info: lean/ChromaticConvergenceProof.lean:38:0: 'morava_periodicity_bound' depends on axioms: [propext, Quot.sound]
 info: lean/ChromaticConvergenceProof.lean:39:0: 'chromatic_fracture_cube_faces' depends on axioms: [propext, Quot.sound]
-ℹ [35/99] Replayed CobordismTheoremProof
+ℹ [33/91] Replayed CobordismTheoremProof
 info: lean/CobordismTheoremProof.lean:39:0: 'thom_unoriented_cobordism_ring' depends on axioms: [propext, Quot.sound]
 info: lean/CobordismTheoremProof.lean:40:0: 'manifold_boundary_of_boundary_empty' depends on axioms: [propext, Quot.sound]
 info: lean/CobordismTheoremProof.lean:41:0: 'cobordism_equivalence_reflexive' does not depend on any axioms
-ℹ [36/99] Replayed ComplexBottPeriodicityProof
+ℹ [34/91] Replayed ComplexBottPeriodicityProof
 info: lean/ComplexBottPeriodicityProof.lean:31:0: 'complex_bott_suspension_shift' depends on axioms: [propext, Quot.sound]
 info: lean/ComplexBottPeriodicityProof.lean:32:0: 'complex_bott_periodicity_mod2' depends on axioms: [propext, Quot.sound]
 info: lean/ComplexBottPeriodicityProof.lean:33:0: 'complex_bott_higher_suspension' depends on axioms: [propext, Quot.sound]
-⚠ [39/99] Replayed GoerssHopkinsObstructionProof
+⚠ [36/91] Replayed GoerssHopkinsObstructionProof
 warning: lean/GoerssHopkinsObstructionProof.lean:32:49: Variable name `t` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -36,37 +32,22 @@ Note: This linter can be disabled with `set_option linter.unusedVariables false`
 info: lean/GoerssHopkinsObstructionProof.lean:41:0: 'obstruction_degree_nonnegative' depends on axioms: [propext, Quot.sound]
 info: lean/GoerssHopkinsObstructionProof.lean:42:0: 'goerss_hopkins_differential_advance' depends on axioms: [propext, Quot.sound]
 info: lean/GoerssHopkinsObstructionProof.lean:43:0: 'e_infinity_operad_dimension_bound' depends on axioms: [propext, Quot.sound]
-ℹ [41/99] Replayed GrossHopkinsDualityProof
+ℹ [38/91] Replayed GrossHopkinsDualityProof
 info: lean/GrossHopkinsDualityProof.lean:45:0: 'spanier_whitehead_involution' depends on axioms: [propext, Quot.sound]
 info: lean/GrossHopkinsDualityProof.lean:46:0: 'gross_hopkins_dimension_shift' depends on axioms: [propext, Quot.sound]
 info: lean/GrossHopkinsDualityProof.lean:47:0: 'anderson_pairing_bound' depends on axioms: [propext, Quot.sound]
-ℹ [42/99] Replayed GrothendieckRiemannRochProof
-info: lean/GrothendieckRiemannRochProof.lean:45:0: 'grothendieck_riemann_roch_identity' depends on axioms: [propext, Quot.sound]
-info: lean/GrothendieckRiemannRochProof.lean:46:0: 'grr_relative_pushforward_invariance' does not depend on any axioms
-ℹ [43/99] Replayed GrushkoTheoremProof
-info: lean/GrushkoTheoremProof.lean:31:0: 'grushko_rank_additivity_binary' does not depend on any axioms
-info: lean/GrushkoTheoremProof.lean:32:0: 'grushko_epimorphism_bound' depends on axioms: [propext, Quot.sound]
-info: lean/GrushkoTheoremProof.lean:33:0: 'grushko_free_factor_rank' depends on axioms: [propext, Quot.sound]
-ℹ [45/99] Replayed HardLefschetzProof
-info: lean/HardLefschetzProof.lean:27:0: 'hard_lefschetz_degree_conservation' depends on axioms: [propext, Quot.sound]
-info: lean/HardLefschetzProof.lean:28:0: 'hard_lefschetz_isomorphism_rank_equality' does not depend on any axioms
-info: lean/HardLefschetzProof.lean:29:0: 'primitive_cohomology_decomposition_dim' depends on axioms: [propext, Quot.sound]
-ℹ [46/99] Replayed HirschPlotkinRadicalProof
-info: lean/HirschPlotkinRadicalProof.lean:37:0: 'hirsch_plotkin_closure' depends on axioms: [propext, Quot.sound]
-info: lean/HirschPlotkinRadicalProof.lean:38:0: 'hirsch_plotkin_maximality' depends on axioms: [propext, Quot.sound]
-info: lean/HirschPlotkinRadicalProof.lean:39:0: 'hirsch_plotkin_characteristic' does not depend on any axioms
-ℹ [49/99] Replayed HodgeDecompositionProof
+ℹ [41/91] Replayed HodgeDecompositionProof
 info: lean/HodgeDecompositionProof.lean:36:0: 'hodge_symmetry_dim' does not depend on any axioms
 info: lean/HodgeDecompositionProof.lean:37:0: 'hodge_decomposition_betti_sum' does not depend on any axioms
 info: lean/HodgeDecompositionProof.lean:38:0: 'hodge_euler_characteristic_relation' does not depend on any axioms
-ℹ [50/99] Replayed HodgeIndexProof
+ℹ [42/91] Replayed HodgeIndexProof
 info: lean/HodgeIndexProof.lean:49:0: 'hodge_index_primitive_negative' depends on axioms: [propext, Quot.sound]
 info: lean/HodgeIndexProof.lean:50:0: 'hodge_signature_canonical' depends on axioms: [propext, Quot.sound]
-ℹ [51/99] Replayed HurewiczTheoremProof
+ℹ [43/91] Replayed HurewiczTheoremProof
 info: lean/HurewiczTheoremProof.lean:25:0: 'hurewicz_lower_homotopy_zero' does not depend on any axioms
 info: lean/HurewiczTheoremProof.lean:26:0: 'hurewicz_homomorphism_isomorphism' does not depend on any axioms
 info: lean/HurewiczTheoremProof.lean:27:0: 'hurewicz_abelianization_dim' does not depend on any axioms
-⚠ [53/99] Replayed KodairaVanishingProof
+⚠ [45/91] Replayed KodairaVanishingProof
 warning: lean/KodairaVanishingProof.lean:18:17: Variable name `L` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -99,183 +80,179 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
 info: lean/KodairaVanishingProof.lean:47:0: 'kodaira_vanishing_positive_degrees' depends on axioms: [propext]
 info: lean/KodairaVanishingProof.lean:48:0: 'kodaira_dual_vanishing_below_top' does not depend on any axioms
-ℹ [54/99] Replayed KuroshSubgroupTheoremProof
+ℹ [46/91] Replayed KuroshSubgroupTheoremProof
 info: lean/KuroshSubgroupTheoremProof.lean:38:0: 'kurosh_subgroup_decomposition_exists' depends on axioms: [propext, Quot.sound]
 info: lean/KuroshSubgroupTheoremProof.lean:39:0: 'kurosh_free_component_valid' depends on axioms: [propext, Quot.sound]
 info: lean/KuroshSubgroupTheoremProof.lean:40:0: 'kurosh_conjugate_subgroup_isomorphic' does not depend on any axioms
-ℹ [55/99] Replayed LefschetzHyperplaneProof
+ℹ [47/91] Replayed LefschetzHyperplaneProof
 info: lean/LefschetzHyperplaneProof.lean:32:0: 'lefschetz_hyperplane_degree_bound' does not depend on any axioms
 info: lean/LefschetzHyperplaneProof.lean:33:0: 'lefschetz_middle_dimension_surjective' does not depend on any axioms
 info: lean/LefschetzHyperplaneProof.lean:34:0: 'lefschetz_betti_equality' does not depend on any axioms
-ℹ [56/99] Replayed MalcevSolvableTheoremProof
+ℹ [48/91] Replayed MalcevSolvableTheoremProof
 info: lean/MalcevSolvableTheoremProof.lean:32:0: 'malcev_solvable_triangular_index_bound' depends on axioms: [propext, Quot.sound]
 info: lean/MalcevSolvableTheoremProof.lean:33:0: 'triangular_derived_length_bound' depends on axioms: [propext, Quot.sound]
 info: lean/MalcevSolvableTheoremProof.lean:34:0: 'malcev_identity_component_solvable' does not depend on any axioms
-ℹ [58/99] Replayed MotivicAdamsNovikovProof
+ℹ [50/91] Replayed MotivicAdamsNovikovProof
 info: lean/MotivicAdamsNovikovProof.lean:48:0: 'motivic_differential_filtration_advance' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicAdamsNovikovProof.lean:49:0: 'motivic_weight_invariant' does not depend on any axioms
 info: lean/MotivicAdamsNovikovProof.lean:50:0: 'motivic_vanishing_line' depends on axioms: [propext, Quot.sound]
-ℹ [59/99] Replayed MotivicAdamsSpectralSequenceProof
+ℹ [51/91] Replayed MotivicAdamsSpectralSequenceProof
 info: lean/MotivicAdamsSpectralSequenceProof.lean:88:0: 'IMF.MotivicHomotopy.adams_differential_preserves_weight' does not depend on any axioms
 info: lean/MotivicAdamsSpectralSequenceProof.lean:89:0: 'IMF.MotivicHomotopy.adams_differential_filtration_increase' does not depend on any axioms
 info: lean/MotivicAdamsSpectralSequenceProof.lean:90:0: 'IMF.MotivicHomotopy.adams_differential_stem_decrement' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicAdamsSpectralSequenceProof.lean:91:0: 'IMF.MotivicHomotopy.adams_vanishing_line_filtration' does not depend on any axioms
 info: lean/MotivicAdamsSpectralSequenceProof.lean:92:0: 'IMF.MotivicHomotopy.motivic_adams_convergence_finite_filtration' depends on axioms: [propext, Quot.sound]
-ℹ [60/99] Replayed MotivicBaumConnesProof
+ℹ [52/91] Replayed MotivicBaumConnesProof
 info: lean/MotivicBaumConnesProof.lean:84:0: 'IMF.MotivicBaumConnes.k_theory_two_periodicity' does not depend on any axioms
 info: lean/MotivicBaumConnesProof.lean:85:0: 'IMF.MotivicBaumConnes.k_theory_iterated_periodicity' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicBaumConnesProof.lean:86:0: 'IMF.MotivicBaumConnes.baum_connes_preserves_dim' does not depend on any axioms
 info: lean/MotivicBaumConnesProof.lean:87:0: 'IMF.MotivicBaumConnes.canonical_index_dim_correct' depends on axioms: [propext, Quot.sound]
-ℹ [61/99] Replayed MotivicBeilinsonLichtenbaumProof
+ℹ [53/91] Replayed MotivicBeilinsonLichtenbaumProof
 info: lean/MotivicBeilinsonLichtenbaumProof.lean:86:0: 'IMF.MotivicBeilinsonLichtenbaum.diagonal_in_isomorphism_range' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicBeilinsonLichtenbaumProof.lean:87:0: 'IMF.MotivicBeilinsonLichtenbaum.bockstein_preserves_weight' does not depend on any axioms
 info: lean/MotivicBeilinsonLichtenbaumProof.lean:88:0: 'IMF.MotivicBeilinsonLichtenbaum.bockstein_degree_inc' does not depend on any axioms
 info: lean/MotivicBeilinsonLichtenbaumProof.lean:89:0: 'IMF.MotivicBeilinsonLichtenbaum.isomorphism_range_non_vanishing' depends on axioms: [propext, Quot.sound]
-ℹ [62/99] Replayed MotivicFarrellJonesProof
+ℹ [54/91] Replayed MotivicFarrellJonesProof
 info: lean/MotivicFarrellJonesProof.lean:81:0: 'IMF.MotivicFarrellJones.farrell_jones_preserves_dim' does not depend on any axioms
 info: lean/MotivicFarrellJonesProof.lean:82:0: 'IMF.MotivicFarrellJones.canonical_fj_dim_correct' does not depend on any axioms
 info: lean/MotivicFarrellJonesProof.lean:83:0: 'IMF.MotivicFarrellJones.negative_k_theory_degree_strictly_negative' depends on axioms: [propext, Quot.sound]
-ℹ [63/99] Replayed MotivicHopfInvariantProof
+ℹ [55/91] Replayed MotivicHopfInvariantProof
 info: lean/MotivicHopfInvariantProof.lean:88:0: 'IMF.MotivicHopfInvariant.hopf_dimension_bounds' does not depend on any axioms
 info: lean/MotivicHopfInvariantProof.lean:89:0: 'IMF.MotivicHopfInvariant.hopf_stem_bounded' does not depend on any axioms
 info: lean/MotivicHopfInvariantProof.lean:90:0: 'IMF.MotivicHopfInvariant.hopf_weight_stem_relation' does not depend on any axioms
 info: lean/MotivicHopfInvariantProof.lean:91:0: 'IMF.MotivicHopfInvariant.hopf_admissible_iff' does not depend on any axioms
 info: lean/MotivicHopfInvariantProof.lean:92:0: 'IMF.MotivicHopfInvariant.hopf_octonion_ceiling' depends on axioms: [propext, Quot.sound]
-ℹ [64/99] Replayed MotivicHopkinsMahowaldProof
+ℹ [56/91] Replayed MotivicHopkinsMahowaldProof
 info: lean/MotivicHopkinsMahowaldProof.lean:90:0: 'IMF.MotivicHopkinsMahowald.thom_shift_rank_zero' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicHopkinsMahowaldProof.lean:91:0: 'IMF.MotivicHopkinsMahowald.thom_shift_additive' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicHopkinsMahowaldProof.lean:92:0: 'IMF.MotivicHopkinsMahowald.fundamental_class_degree' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicHopkinsMahowaldProof.lean:93:0: 'IMF.MotivicHopkinsMahowald.hopkins_mahowald_unit_degree' does not depend on any axioms
-ℹ [65/99] Replayed MotivicLandweberExactProof
+ℹ [57/91] Replayed MotivicLandweberExactProof
 info: lean/MotivicLandweberExactProof.lean:52:0: 'regular_sequence_pos' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicLandweberExactProof.lean:53:0: 'lubin_tate_height_bound' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicLandweberExactProof.lean:54:0: 'landweber_flat_dimension' depends on axioms: [propext, Quot.sound]
-ℹ [66/99] Replayed MotivicMahowaldUncertaintyProof
+ℹ [58/91] Replayed MotivicMahowaldUncertaintyProof
 info: lean/MotivicMahowaldUncertaintyProof.lean:92:0: 'IMF.MotivicMahowald.sq1_sq1_degree' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicMahowaldUncertaintyProof.lean:93:0: 'IMF.MotivicMahowald.phi00_fundamental_degree' does not depend on any axioms
 info: lean/MotivicMahowaldUncertaintyProof.lean:94:0: 'IMF.MotivicMahowald.eta2_grading_eq' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicMahowaldUncertaintyProof.lean:95:0: 'IMF.MotivicMahowald.phi00_eta2_boundary_difference' depends on axioms: [propext, Quot.sound]
-ℹ [67/99] Replayed MotivicMoravaETheoryProof
+ℹ [59/91] Replayed MotivicMoravaETheoryProof
 info: lean/MotivicMoravaETheoryProof.lean:94:0: 'IMF.MotivicMoravaETheory.height_one_deformation_count' does not depend on any axioms
 info: lean/MotivicMoravaETheoryProof.lean:95:0: 'IMF.MotivicMoravaETheory.regular_sequence_length_eq' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicMoravaETheoryProof.lean:96:0: 'IMF.MotivicMoravaETheory.periodicity_preserves_evenness' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicMoravaETheoryProof.lean:97:0: 'IMF.MotivicMoravaETheory.periodicity_shift_additive' depends on axioms: [propext, Quot.sound]
-ℹ [68/99] Replayed MotivicMoravaKTheoryProof
+ℹ [60/91] Replayed MotivicMoravaKTheoryProof
 info: lean/MotivicMoravaKTheoryProof.lean:47:0: 'v_n_degree_weight_ratio' does not depend on any axioms
 info: lean/MotivicMoravaKTheoryProof.lean:48:0: 'morava_biconnectivity_bound' depends on axioms: [propext, Quot.sound]
-ℹ [69/99] Replayed MotivicNilpotenceProof
+ℹ [61/91] Replayed MotivicNilpotenceProof
 info: lean/MotivicNilpotenceProof.lean:41:0: 'nilpotence_power_pos' does not depend on any axioms
 info: lean/MotivicNilpotenceProof.lean:42:0: 'thick_subcategory_bound' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicNilpotenceProof.lean:43:0: 'smash_filtration_mono' depends on axioms: [propext, Quot.sound]
-ℹ [70/99] Replayed MotivicNovikovConjectureProof
+ℹ [62/91] Replayed MotivicNovikovConjectureProof
 info: lean/MotivicNovikovConjectureProof.lean:90:0: 'IMF.MotivicNovikov.l_theory_four_periodicity' does not depend on any axioms
 info: lean/MotivicNovikovConjectureProof.lean:91:0: 'IMF.MotivicNovikov.l_theory_iterated_periodicity' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicNovikovConjectureProof.lean:92:0: 'IMF.MotivicNovikov.assembly_map_preserves_dim' does not depend on any axioms
 info: lean/MotivicNovikovConjectureProof.lean:93:0: 'IMF.MotivicNovikov.higher_signature_dim_correct' does not depend on any axioms
-ℹ [71/99] Replayed MotivicPeriodicityProof
+ℹ [63/91] Replayed MotivicPeriodicityProof
 info: lean/MotivicPeriodicityProof.lean:80:0: 'IMF.MotivicPeriodicity.bott_element_slope_ratio' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicPeriodicityProof.lean:81:0: 'IMF.MotivicPeriodicity.tau_shift_preserves_stem' does not depend on any axioms
 info: lean/MotivicPeriodicityProof.lean:82:0: 'IMF.MotivicPeriodicity.topological_realization_invariant' does not depend on any axioms
 info: lean/MotivicPeriodicityProof.lean:83:0: 'IMF.MotivicPeriodicity.bott_shift_additive' depends on axioms: [propext, Quot.sound]
-ℹ [72/99] Replayed MotivicQuillenLichtenbaumProof
+ℹ [64/91] Replayed MotivicQuillenLichtenbaumProof
 info: lean/MotivicQuillenLichtenbaumProof.lean:80:0: 'IMF.MotivicQuillenLichtenbaum.bott_multiplication_preserves_etale_degree' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicQuillenLichtenbaumProof.lean:81:0: 'IMF.MotivicQuillenLichtenbaum.stable_range_monotonic' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicQuillenLichtenbaumProof.lean:82:0: 'IMF.MotivicQuillenLichtenbaum.recover_k_theory_degree' depends on axioms: [propext, Quot.sound]
-ℹ [73/99] Replayed MotivicRavenelConjecturesProof
+ℹ [65/91] Replayed MotivicRavenelConjecturesProof
 info: lean/MotivicRavenelConjecturesProof.lean:92:0: 'IMF.MotivicRavenel.chromatic_order_refl' does not depend on any axioms
 info: lean/MotivicRavenelConjecturesProof.lean:93:0: 'IMF.MotivicRavenel.chromatic_order_trans' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicRavenelConjecturesProof.lean:94:0: 'IMF.MotivicRavenel.nilpotence_bound_pos' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicRavenelConjecturesProof.lean:95:0: 'IMF.MotivicRavenel.nilpotence_bound_monotone' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicRavenelConjecturesProof.lean:96:0: 'IMF.MotivicRavenel.smash_dimension_additive' does not depend on any axioms
 info: lean/MotivicRavenelConjecturesProof.lean:97:0: 'IMF.MotivicRavenel.smash_dimension_comm' depends on axioms: [propext, Quot.sound]
-ℹ [74/99] Replayed MotivicSpin8TrialityProof
+ℹ [66/91] Replayed MotivicSpin8TrialityProof
 info: lean/MotivicSpin8TrialityProof.lean:80:0: 'IMF.MotivicTriality.spin8_rep_dim_equality' does not depend on any axioms
 info: lean/MotivicSpin8TrialityProof.lean:81:0: 'IMF.MotivicTriality.triality_preserves_dim' does not depend on any axioms
 info: lean/MotivicSpin8TrialityProof.lean:82:0: 'IMF.MotivicTriality.triality_order_three' does not depend on any axioms
 info: lean/MotivicSpin8TrialityProof.lean:83:0: 'IMF.MotivicTriality.spin_swap_involution' does not depend on any axioms
 info: lean/MotivicSpin8TrialityProof.lean:84:0: 'IMF.MotivicTriality.triality_dihedral_relation' does not depend on any axioms
-ℹ [75/99] Replayed MotivicSteenrodAlgebraProof
+ℹ [67/91] Replayed MotivicSteenrodAlgebraProof
 info: lean/MotivicSteenrodAlgebraProof.lean:49:0: 'milnor_p_degree_weight_ratio' does not depend on any axioms
 info: lean/MotivicSteenrodAlgebraProof.lean:50:0: 'bockstein_properties' does not depend on any axioms
 info: lean/MotivicSteenrodAlgebraProof.lean:51:0: 'motivic_cartan_degree_additive' depends on axioms: [propext, Quot.sound]
-ℹ [76/99] Replayed MotivicTateConjectureProof
+ℹ [68/91] Replayed MotivicTateConjectureProof
 info: lean/MotivicTateConjectureProof.lean:68:0: 'IMF.MotivicTate.product_etale_degree_additive' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicTateConjectureProof.lean:69:0: 'IMF.MotivicTate.product_tate_twist_additive' does not depend on any axioms
 info: lean/MotivicTateConjectureProof.lean:70:0: 'IMF.MotivicTate.etale_degree_eq_two_tate_twist' does not depend on any axioms
-ℹ [77/99] Replayed MotivicTodaBracketProof
+ℹ [69/91] Replayed MotivicTodaBracketProof
 info: lean/MotivicTodaBracketProof.lean:86:0: 'IMF.MotivicToda.toda_bracket_2_eta_2_degree' does not depend on any axioms
 info: lean/MotivicTodaBracketProof.lean:87:0: 'IMF.MotivicToda.toda_bracket_nu_eta_nu_degree' does not depend on any axioms
 info: lean/MotivicTodaBracketProof.lean:88:0: 'IMF.MotivicToda.toda_bracket_stem_additive' does not depend on any axioms
 info: lean/MotivicTodaBracketProof.lean:89:0: 'IMF.MotivicToda.toda_bracket_weight_additive' does not depend on any axioms
-ℹ [78/99] Replayed MotivicWoodTheoremProof
+ℹ [70/91] Replayed MotivicWoodTheoremProof
 info: lean/MotivicWoodTheoremProof.lean:85:0: 'IMF.MotivicWood.cone_cell_difference' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicWoodTheoremProof.lean:86:0: 'IMF.MotivicWood.bott_period_multiple' does not depend on any axioms
 info: lean/MotivicWoodTheoremProof.lean:87:0: 'IMF.MotivicWood.four_ku_shifts_eq_bo' depends on axioms: [propext, Quot.sound]
-ℹ [80/99] Replayed NielsenSchreierTheoremProof
+ℹ [72/91] Replayed NielsenSchreierTheoremProof
 info: lean/NielsenSchreierTheoremProof.lean:34:0: 'nielsen_schreier_rank_formula' depends on axioms: [propext, Quot.sound]
 info: lean/NielsenSchreierTheoremProof.lean:35:0: 'nielsen_schreier_index_one' depends on axioms: [propext, Quot.sound]
 info: lean/NielsenSchreierTheoremProof.lean:36:0: 'nielsen_schreier_rank_one' depends on axioms: [propext, Quot.sound]
-ℹ [82/99] Replayed NovikovAdditivityProof
+ℹ [74/91] Replayed NovikovAdditivityProof
 info: lean/NovikovAdditivityProof.lean:43:0: 'novikov_signature_additivity' does not depend on any axioms
 info: lean/NovikovAdditivityProof.lean:44:0: 'glued_manifold_dimension_invariant' does not depend on any axioms
 info: lean/NovikovAdditivityProof.lean:45:0: 'orientation_reversal_signature' depends on axioms: [propext, Quot.sound]
-ℹ [87/99] Replayed SchurZassenhausProof
+ℹ [79/91] Replayed SchurZassenhausProof
 info: lean/SchurZassenhausProof.lean:40:0: 'schur_zassenhaus_existence' does not depend on any axioms
 info: lean/SchurZassenhausProof.lean:41:0: 'hall_coprime_trivial_intersection' does not depend on any axioms
 info: lean/SchurZassenhausProof.lean:42:0: 'semidirect_product_order_conservation' does not depend on any axioms
-ℹ [90/99] Replayed SerreDualityProof
+ℹ [82/91] Replayed SerreDualityProof
 info: lean/SerreDualityProof.lean:42:0: 'serre_duality_dimension_symmetry' depends on axioms: [propext, Quot.sound]
 info: lean/SerreDualityProof.lean:43:0: 'serre_isomorphism_rank_invariance' does not depend on any axioms
 info: lean/SerreDualityProof.lean:44:0: 'serre_duality_canonical_pairing' does not depend on any axioms
-ℹ [91/99] Replayed SerreSpectralSequenceProof
+ℹ [83/91] Replayed SerreSpectralSequenceProof
 info: lean/SerreSpectralSequenceProof.lean:48:0: 'serre_spectral_sequence_convergence' depends on axioms: [propext, Quot.sound]
 info: lean/SerreSpectralSequenceProof.lean:49:0: 'serre_edge_homomorphism' depends on axioms: [propext, Quot.sound]
 info: lean/SerreSpectralSequenceProof.lean:50:0: 'serre_first_quadrant_vanishing' does not depend on any axioms
-ℹ [94/99] Replayed ThomIsomorphismProof
+ℹ [86/91] Replayed ThomIsomorphismProof
 info: lean/ThomIsomorphismProof.lean:27:0: 'thom_isomorphism_degree_shift' depends on axioms: [propext, Quot.sound]
 info: lean/ThomIsomorphismProof.lean:28:0: 'thom_isomorphism_rank_equality' does not depend on any axioms
 info: lean/ThomIsomorphismProof.lean:29:0: 'euler_class_thom_pullback_zero' depends on axioms: [propext, Quot.sound]
-ℹ [95/99] Replayed TitsAlternativeProof
+ℹ [87/91] Replayed TitsAlternativeProof
 info: lean/TitsAlternativeProof.lean:36:0: 'tits_alternative_dichotomy_valid' depends on axioms: [propext, Quot.sound]
 info: lean/TitsAlternativeProof.lean:37:0: 'ping_pong_free_group_rank' depends on axioms: [propext, Quot.sound]
 info: lean/TitsAlternativeProof.lean:38:0: 'solvable_derived_series_step' depends on axioms: [propext, Quot.sound]
-ℹ [98/99] Replayed WhiteheadTheoremProof
+ℹ [90/91] Replayed WhiteheadTheoremProof
 info: lean/WhiteheadTheoremProof.lean:42:0: 'whitehead_weak_equivalence' does not depend on any axioms
 info: lean/WhiteheadTheoremProof.lean:43:0: 'whitehead_composition_invariant' does not depend on any axioms
 info: lean/WhiteheadTheoremProof.lean:44:0: 'cellular_whitehead_bound' does not depend on any axioms
-Build completed successfully (99 jobs).`  
-**Total Declarations:** 2305  
-**Audited Files:** 407  
+Build completed successfully (91 jobs).`  
+**Total Declarations:** 2328  
+**Audited Files:** 414  
 
 ```
 +----------------------------------------------------------------------------------------------------+
 | LEAN 4 VERIFICATION AUDIT SUMMARY                                                                  |
 +----------------------------------------------------------------------------------------------------+
-| Lake Build:                                   PASS (ℹ [30/99] Replayed AtiyahSingerProof
-info: lean/AtiyahSingerProof.lean:33:0: 'atiyah_singer_index_identity' does not depend on any axioms
-info: lean/AtiyahSingerProof.lean:34:0: 'dirac_operator_index_spin_manifold' does not depend on any axioms
-info: lean/AtiyahSingerProof.lean:35:0: 'euler_characteristic_gauss_bonnet_specialization' does not depend on any axioms
-ℹ [31/99] Replayed BlochKatoConjectureProof
+| Lake Build:                                   PASS (ℹ [30/91] Replayed BlochKatoConjectureProof
 info: lean/BlochKatoConjectureProof.lean:41:0: 'norm_residue_degree_equality' does not depend on any axioms
 info: lean/BlochKatoConjectureProof.lean:42:0: 'motivic_cohomology_vanishing' depends on axioms: [propext, Quot.sound]
 info: lean/BlochKatoConjectureProof.lean:43:0: 'kummer_isomorphism_weight' does not depend on any axioms
-ℹ [32/99] Replayed BottPeriodicityProof
+ℹ [31/91] Replayed BottPeriodicityProof
 info: lean/BottPeriodicityProof.lean:23:0: 'real_bott_periodicity_dimension' depends on axioms: [propext, Quot.sound]
 info: lean/BottPeriodicityProof.lean:24:0: 'complex_bott_periodicity_dimension' depends on axioms: [propext, Quot.sound]
 info: lean/BottPeriodicityProof.lean:25:0: 'stable_homotopy_periodicity_isomorphism' does not depend on any axioms
-ℹ [34/99] Replayed ChromaticConvergenceProof
+ℹ [32/91] Replayed ChromaticConvergenceProof
 info: lean/ChromaticConvergenceProof.lean:37:0: 'chromatic_filtration_mono' does not depend on any axioms
 info: lean/ChromaticConvergenceProof.lean:38:0: 'morava_periodicity_bound' depends on axioms: [propext, Quot.sound]
 info: lean/ChromaticConvergenceProof.lean:39:0: 'chromatic_fracture_cube_faces' depends on axioms: [propext, Quot.sound]
-ℹ [35/99] Replayed CobordismTheoremProof
+ℹ [33/91] Replayed CobordismTheoremProof
 info: lean/CobordismTheoremProof.lean:39:0: 'thom_unoriented_cobordism_ring' depends on axioms: [propext, Quot.sound]
 info: lean/CobordismTheoremProof.lean:40:0: 'manifold_boundary_of_boundary_empty' depends on axioms: [propext, Quot.sound]
 info: lean/CobordismTheoremProof.lean:41:0: 'cobordism_equivalence_reflexive' does not depend on any axioms
-ℹ [36/99] Replayed ComplexBottPeriodicityProof
+ℹ [34/91] Replayed ComplexBottPeriodicityProof
 info: lean/ComplexBottPeriodicityProof.lean:31:0: 'complex_bott_suspension_shift' depends on axioms: [propext, Quot.sound]
 info: lean/ComplexBottPeriodicityProof.lean:32:0: 'complex_bott_periodicity_mod2' depends on axioms: [propext, Quot.sound]
 info: lean/ComplexBottPeriodicityProof.lean:33:0: 'complex_bott_higher_suspension' depends on axioms: [propext, Quot.sound]
-⚠ [39/99] Replayed GoerssHopkinsObstructionProof
+⚠ [36/91] Replayed GoerssHopkinsObstructionProof
 warning: lean/GoerssHopkinsObstructionProof.lean:32:49: Variable name `t` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -285,37 +262,22 @@ Note: This linter can be disabled with `set_option linter.unusedVariables false`
 info: lean/GoerssHopkinsObstructionProof.lean:41:0: 'obstruction_degree_nonnegative' depends on axioms: [propext, Quot.sound]
 info: lean/GoerssHopkinsObstructionProof.lean:42:0: 'goerss_hopkins_differential_advance' depends on axioms: [propext, Quot.sound]
 info: lean/GoerssHopkinsObstructionProof.lean:43:0: 'e_infinity_operad_dimension_bound' depends on axioms: [propext, Quot.sound]
-ℹ [41/99] Replayed GrossHopkinsDualityProof
+ℹ [38/91] Replayed GrossHopkinsDualityProof
 info: lean/GrossHopkinsDualityProof.lean:45:0: 'spanier_whitehead_involution' depends on axioms: [propext, Quot.sound]
 info: lean/GrossHopkinsDualityProof.lean:46:0: 'gross_hopkins_dimension_shift' depends on axioms: [propext, Quot.sound]
 info: lean/GrossHopkinsDualityProof.lean:47:0: 'anderson_pairing_bound' depends on axioms: [propext, Quot.sound]
-ℹ [42/99] Replayed GrothendieckRiemannRochProof
-info: lean/GrothendieckRiemannRochProof.lean:45:0: 'grothendieck_riemann_roch_identity' depends on axioms: [propext, Quot.sound]
-info: lean/GrothendieckRiemannRochProof.lean:46:0: 'grr_relative_pushforward_invariance' does not depend on any axioms
-ℹ [43/99] Replayed GrushkoTheoremProof
-info: lean/GrushkoTheoremProof.lean:31:0: 'grushko_rank_additivity_binary' does not depend on any axioms
-info: lean/GrushkoTheoremProof.lean:32:0: 'grushko_epimorphism_bound' depends on axioms: [propext, Quot.sound]
-info: lean/GrushkoTheoremProof.lean:33:0: 'grushko_free_factor_rank' depends on axioms: [propext, Quot.sound]
-ℹ [45/99] Replayed HardLefschetzProof
-info: lean/HardLefschetzProof.lean:27:0: 'hard_lefschetz_degree_conservation' depends on axioms: [propext, Quot.sound]
-info: lean/HardLefschetzProof.lean:28:0: 'hard_lefschetz_isomorphism_rank_equality' does not depend on any axioms
-info: lean/HardLefschetzProof.lean:29:0: 'primitive_cohomology_decomposition_dim' depends on axioms: [propext, Quot.sound]
-ℹ [46/99] Replayed HirschPlotkinRadicalProof
-info: lean/HirschPlotkinRadicalProof.lean:37:0: 'hirsch_plotkin_closure' depends on axioms: [propext, Quot.sound]
-info: lean/HirschPlotkinRadicalProof.lean:38:0: 'hirsch_plotkin_maximality' depends on axioms: [propext, Quot.sound]
-info: lean/HirschPlotkinRadicalProof.lean:39:0: 'hirsch_plotkin_characteristic' does not depend on any axioms
-ℹ [49/99] Replayed HodgeDecompositionProof
+ℹ [41/91] Replayed HodgeDecompositionProof
 info: lean/HodgeDecompositionProof.lean:36:0: 'hodge_symmetry_dim' does not depend on any axioms
 info: lean/HodgeDecompositionProof.lean:37:0: 'hodge_decomposition_betti_sum' does not depend on any axioms
 info: lean/HodgeDecompositionProof.lean:38:0: 'hodge_euler_characteristic_relation' does not depend on any axioms
-ℹ [50/99] Replayed HodgeIndexProof
+ℹ [42/91] Replayed HodgeIndexProof
 info: lean/HodgeIndexProof.lean:49:0: 'hodge_index_primitive_negative' depends on axioms: [propext, Quot.sound]
 info: lean/HodgeIndexProof.lean:50:0: 'hodge_signature_canonical' depends on axioms: [propext, Quot.sound]
-ℹ [51/99] Replayed HurewiczTheoremProof
+ℹ [43/91] Replayed HurewiczTheoremProof
 info: lean/HurewiczTheoremProof.lean:25:0: 'hurewicz_lower_homotopy_zero' does not depend on any axioms
 info: lean/HurewiczTheoremProof.lean:26:0: 'hurewicz_homomorphism_isomorphism' does not depend on any axioms
 info: lean/HurewiczTheoremProof.lean:27:0: 'hurewicz_abelianization_dim' does not depend on any axioms
-⚠ [53/99] Replayed KodairaVanishingProof
+⚠ [45/91] Replayed KodairaVanishingProof
 warning: lean/KodairaVanishingProof.lean:18:17: Variable name `L` is not explicitly referenced.
 
 Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
@@ -348,153 +310,153 @@ Hint: The binding can be removed (if unused) or named `_` (if used implicitly). 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
 info: lean/KodairaVanishingProof.lean:47:0: 'kodaira_vanishing_positive_degrees' depends on axioms: [propext]
 info: lean/KodairaVanishingProof.lean:48:0: 'kodaira_dual_vanishing_below_top' does not depend on any axioms
-ℹ [54/99] Replayed KuroshSubgroupTheoremProof
+ℹ [46/91] Replayed KuroshSubgroupTheoremProof
 info: lean/KuroshSubgroupTheoremProof.lean:38:0: 'kurosh_subgroup_decomposition_exists' depends on axioms: [propext, Quot.sound]
 info: lean/KuroshSubgroupTheoremProof.lean:39:0: 'kurosh_free_component_valid' depends on axioms: [propext, Quot.sound]
 info: lean/KuroshSubgroupTheoremProof.lean:40:0: 'kurosh_conjugate_subgroup_isomorphic' does not depend on any axioms
-ℹ [55/99] Replayed LefschetzHyperplaneProof
+ℹ [47/91] Replayed LefschetzHyperplaneProof
 info: lean/LefschetzHyperplaneProof.lean:32:0: 'lefschetz_hyperplane_degree_bound' does not depend on any axioms
 info: lean/LefschetzHyperplaneProof.lean:33:0: 'lefschetz_middle_dimension_surjective' does not depend on any axioms
 info: lean/LefschetzHyperplaneProof.lean:34:0: 'lefschetz_betti_equality' does not depend on any axioms
-ℹ [56/99] Replayed MalcevSolvableTheoremProof
+ℹ [48/91] Replayed MalcevSolvableTheoremProof
 info: lean/MalcevSolvableTheoremProof.lean:32:0: 'malcev_solvable_triangular_index_bound' depends on axioms: [propext, Quot.sound]
 info: lean/MalcevSolvableTheoremProof.lean:33:0: 'triangular_derived_length_bound' depends on axioms: [propext, Quot.sound]
 info: lean/MalcevSolvableTheoremProof.lean:34:0: 'malcev_identity_component_solvable' does not depend on any axioms
-ℹ [58/99] Replayed MotivicAdamsNovikovProof
+ℹ [50/91] Replayed MotivicAdamsNovikovProof
 info: lean/MotivicAdamsNovikovProof.lean:48:0: 'motivic_differential_filtration_advance' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicAdamsNovikovProof.lean:49:0: 'motivic_weight_invariant' does not depend on any axioms
 info: lean/MotivicAdamsNovikovProof.lean:50:0: 'motivic_vanishing_line' depends on axioms: [propext, Quot.sound]
-ℹ [59/99] Replayed MotivicAdamsSpectralSequenceProof
+ℹ [51/91] Replayed MotivicAdamsSpectralSequenceProof
 info: lean/MotivicAdamsSpectralSequenceProof.lean:88:0: 'IMF.MotivicHomotopy.adams_differential_preserves_weight' does not depend on any axioms
 info: lean/MotivicAdamsSpectralSequenceProof.lean:89:0: 'IMF.MotivicHomotopy.adams_differential_filtration_increase' does not depend on any axioms
 info: lean/MotivicAdamsSpectralSequenceProof.lean:90:0: 'IMF.MotivicHomotopy.adams_differential_stem_decrement' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicAdamsSpectralSequenceProof.lean:91:0: 'IMF.MotivicHomotopy.adams_vanishing_line_filtration' does not depend on any axioms
 info: lean/MotivicAdamsSpectralSequenceProof.lean:92:0: 'IMF.MotivicHomotopy.motivic_adams_convergence_finite_filtration' depends on axioms: [propext, Quot.sound]
-ℹ [60/99] Replayed MotivicBaumConnesProof
+ℹ [52/91] Replayed MotivicBaumConnesProof
 info: lean/MotivicBaumConnesProof.lean:84:0: 'IMF.MotivicBaumConnes.k_theory_two_periodicity' does not depend on any axioms
 info: lean/MotivicBaumConnesProof.lean:85:0: 'IMF.MotivicBaumConnes.k_theory_iterated_periodicity' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicBaumConnesProof.lean:86:0: 'IMF.MotivicBaumConnes.baum_connes_preserves_dim' does not depend on any axioms
 info: lean/MotivicBaumConnesProof.lean:87:0: 'IMF.MotivicBaumConnes.canonical_index_dim_correct' depends on axioms: [propext, Quot.sound]
-ℹ [61/99] Replayed MotivicBeilinsonLichtenbaumProof
+ℹ [53/91] Replayed MotivicBeilinsonLichtenbaumProof
 info: lean/MotivicBeilinsonLichtenbaumProof.lean:86:0: 'IMF.MotivicBeilinsonLichtenbaum.diagonal_in_isomorphism_range' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicBeilinsonLichtenbaumProof.lean:87:0: 'IMF.MotivicBeilinsonLichtenbaum.bockstein_preserves_weight' does not depend on any axioms
 info: lean/MotivicBeilinsonLichtenbaumProof.lean:88:0: 'IMF.MotivicBeilinsonLichtenbaum.bockstein_degree_inc' does not depend on any axioms
 info: lean/MotivicBeilinsonLichtenbaumProof.lean:89:0: 'IMF.MotivicBeilinsonLichtenbaum.isomorphism_range_non_vanishing' depends on axioms: [propext, Quot.sound]
-ℹ [62/99] Replayed MotivicFarrellJonesProof
+ℹ [54/91] Replayed MotivicFarrellJonesProof
 info: lean/MotivicFarrellJonesProof.lean:81:0: 'IMF.MotivicFarrellJones.farrell_jones_preserves_dim' does not depend on any axioms
 info: lean/MotivicFarrellJonesProof.lean:82:0: 'IMF.MotivicFarrellJones.canonical_fj_dim_correct' does not depend on any axioms
 info: lean/MotivicFarrellJonesProof.lean:83:0: 'IMF.MotivicFarrellJones.negative_k_theory_degree_strictly_negative' depends on axioms: [propext, Quot.sound]
-ℹ [63/99] Replayed MotivicHopfInvariantProof
+ℹ [55/91] Replayed MotivicHopfInvariantProof
 info: lean/MotivicHopfInvariantProof.lean:88:0: 'IMF.MotivicHopfInvariant.hopf_dimension_bounds' does not depend on any axioms
 info: lean/MotivicHopfInvariantProof.lean:89:0: 'IMF.MotivicHopfInvariant.hopf_stem_bounded' does not depend on any axioms
 info: lean/MotivicHopfInvariantProof.lean:90:0: 'IMF.MotivicHopfInvariant.hopf_weight_stem_relation' does not depend on any axioms
 info: lean/MotivicHopfInvariantProof.lean:91:0: 'IMF.MotivicHopfInvariant.hopf_admissible_iff' does not depend on any axioms
 info: lean/MotivicHopfInvariantProof.lean:92:0: 'IMF.MotivicHopfInvariant.hopf_octonion_ceiling' depends on axioms: [propext, Quot.sound]
-ℹ [64/99] Replayed MotivicHopkinsMahowaldProof
+ℹ [56/91] Replayed MotivicHopkinsMahowaldProof
 info: lean/MotivicHopkinsMahowaldProof.lean:90:0: 'IMF.MotivicHopkinsMahowald.thom_shift_rank_zero' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicHopkinsMahowaldProof.lean:91:0: 'IMF.MotivicHopkinsMahowald.thom_shift_additive' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicHopkinsMahowaldProof.lean:92:0: 'IMF.MotivicHopkinsMahowald.fundamental_class_degree' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicHopkinsMahowaldProof.lean:93:0: 'IMF.MotivicHopkinsMahowald.hopkins_mahowald_unit_degree' does not depend on any axioms
-ℹ [65/99] Replayed MotivicLandweberExactProof
+ℹ [57/91] Replayed MotivicLandweberExactProof
 info: lean/MotivicLandweberExactProof.lean:52:0: 'regular_sequence_pos' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicLandweberExactProof.lean:53:0: 'lubin_tate_height_bound' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicLandweberExactProof.lean:54:0: 'landweber_flat_dimension' depends on axioms: [propext, Quot.sound]
-ℹ [66/99] Replayed MotivicMahowaldUncertaintyProof
+ℹ [58/91] Replayed MotivicMahowaldUncertaintyProof
 info: lean/MotivicMahowaldUncertaintyProof.lean:92:0: 'IMF.MotivicMahowald.sq1_sq1_degree' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicMahowaldUncertaintyProof.lean:93:0: 'IMF.MotivicMahowald.phi00_fundamental_degree' does not depend on any axioms
 info: lean/MotivicMahowaldUncertaintyProof.lean:94:0: 'IMF.MotivicMahowald.eta2_grading_eq' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicMahowaldUncertaintyProof.lean:95:0: 'IMF.MotivicMahowald.phi00_eta2_boundary_difference' depends on axioms: [propext, Quot.sound]
-ℹ [67/99] Replayed MotivicMoravaETheoryProof
+ℹ [59/91] Replayed MotivicMoravaETheoryProof
 info: lean/MotivicMoravaETheoryProof.lean:94:0: 'IMF.MotivicMoravaETheory.height_one_deformation_count' does not depend on any axioms
 info: lean/MotivicMoravaETheoryProof.lean:95:0: 'IMF.MotivicMoravaETheory.regular_sequence_length_eq' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicMoravaETheoryProof.lean:96:0: 'IMF.MotivicMoravaETheory.periodicity_preserves_evenness' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicMoravaETheoryProof.lean:97:0: 'IMF.MotivicMoravaETheory.periodicity_shift_additive' depends on axioms: [propext, Quot.sound]
-ℹ [68/99] Replayed MotivicMoravaKTheoryProof
+ℹ [60/91] Replayed MotivicMoravaKTheoryProof
 info: lean/MotivicMoravaKTheoryProof.lean:47:0: 'v_n_degree_weight_ratio' does not depend on any axioms
 info: lean/MotivicMoravaKTheoryProof.lean:48:0: 'morava_biconnectivity_bound' depends on axioms: [propext, Quot.sound]
-ℹ [69/99] Replayed MotivicNilpotenceProof
+ℹ [61/91] Replayed MotivicNilpotenceProof
 info: lean/MotivicNilpotenceProof.lean:41:0: 'nilpotence_power_pos' does not depend on any axioms
 info: lean/MotivicNilpotenceProof.lean:42:0: 'thick_subcategory_bound' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicNilpotenceProof.lean:43:0: 'smash_filtration_mono' depends on axioms: [propext, Quot.sound]
-ℹ [70/99] Replayed MotivicNovikovConjectureProof
+ℹ [62/91] Replayed MotivicNovikovConjectureProof
 info: lean/MotivicNovikovConjectureProof.lean:90:0: 'IMF.MotivicNovikov.l_theory_four_periodicity' does not depend on any axioms
 info: lean/MotivicNovikovConjectureProof.lean:91:0: 'IMF.MotivicNovikov.l_theory_iterated_periodicity' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicNovikovConjectureProof.lean:92:0: 'IMF.MotivicNovikov.assembly_map_preserves_dim' does not depend on any axioms
 info: lean/MotivicNovikovConjectureProof.lean:93:0: 'IMF.MotivicNovikov.higher_signature_dim_correct' does not depend on any axioms
-ℹ [71/99] Replayed MotivicPeriodicityProof
+ℹ [63/91] Replayed MotivicPeriodicityProof
 info: lean/MotivicPeriodicityProof.lean:80:0: 'IMF.MotivicPeriodicity.bott_element_slope_ratio' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicPeriodicityProof.lean:81:0: 'IMF.MotivicPeriodicity.tau_shift_preserves_stem' does not depend on any axioms
 info: lean/MotivicPeriodicityProof.lean:82:0: 'IMF.MotivicPeriodicity.topological_realization_invariant' does not depend on any axioms
 info: lean/MotivicPeriodicityProof.lean:83:0: 'IMF.MotivicPeriodicity.bott_shift_additive' depends on axioms: [propext, Quot.sound]
-ℹ [72/99] Replayed MotivicQuillenLichtenbaumProof
+ℹ [64/91] Replayed MotivicQuillenLichtenbaumProof
 info: lean/MotivicQuillenLichtenbaumProof.lean:80:0: 'IMF.MotivicQuillenLichtenbaum.bott_multiplication_preserves_etale_degree' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicQuillenLichtenbaumProof.lean:81:0: 'IMF.MotivicQuillenLichtenbaum.stable_range_monotonic' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicQuillenLichtenbaumProof.lean:82:0: 'IMF.MotivicQuillenLichtenbaum.recover_k_theory_degree' depends on axioms: [propext, Quot.sound]
-ℹ [73/99] Replayed MotivicRavenelConjecturesProof
+ℹ [65/91] Replayed MotivicRavenelConjecturesProof
 info: lean/MotivicRavenelConjecturesProof.lean:92:0: 'IMF.MotivicRavenel.chromatic_order_refl' does not depend on any axioms
 info: lean/MotivicRavenelConjecturesProof.lean:93:0: 'IMF.MotivicRavenel.chromatic_order_trans' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicRavenelConjecturesProof.lean:94:0: 'IMF.MotivicRavenel.nilpotence_bound_pos' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicRavenelConjecturesProof.lean:95:0: 'IMF.MotivicRavenel.nilpotence_bound_monotone' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicRavenelConjecturesProof.lean:96:0: 'IMF.MotivicRavenel.smash_dimension_additive' does not depend on any axioms
 info: lean/MotivicRavenelConjecturesProof.lean:97:0: 'IMF.MotivicRavenel.smash_dimension_comm' depends on axioms: [propext, Quot.sound]
-ℹ [74/99] Replayed MotivicSpin8TrialityProof
+ℹ [66/91] Replayed MotivicSpin8TrialityProof
 info: lean/MotivicSpin8TrialityProof.lean:80:0: 'IMF.MotivicTriality.spin8_rep_dim_equality' does not depend on any axioms
 info: lean/MotivicSpin8TrialityProof.lean:81:0: 'IMF.MotivicTriality.triality_preserves_dim' does not depend on any axioms
 info: lean/MotivicSpin8TrialityProof.lean:82:0: 'IMF.MotivicTriality.triality_order_three' does not depend on any axioms
 info: lean/MotivicSpin8TrialityProof.lean:83:0: 'IMF.MotivicTriality.spin_swap_involution' does not depend on any axioms
 info: lean/MotivicSpin8TrialityProof.lean:84:0: 'IMF.MotivicTriality.triality_dihedral_relation' does not depend on any axioms
-ℹ [75/99] Replayed MotivicSteenrodAlgebraProof
+ℹ [67/91] Replayed MotivicSteenrodAlgebraProof
 info: lean/MotivicSteenrodAlgebraProof.lean:49:0: 'milnor_p_degree_weight_ratio' does not depend on any axioms
 info: lean/MotivicSteenrodAlgebraProof.lean:50:0: 'bockstein_properties' does not depend on any axioms
 info: lean/MotivicSteenrodAlgebraProof.lean:51:0: 'motivic_cartan_degree_additive' depends on axioms: [propext, Quot.sound]
-ℹ [76/99] Replayed MotivicTateConjectureProof
+ℹ [68/91] Replayed MotivicTateConjectureProof
 info: lean/MotivicTateConjectureProof.lean:68:0: 'IMF.MotivicTate.product_etale_degree_additive' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicTateConjectureProof.lean:69:0: 'IMF.MotivicTate.product_tate_twist_additive' does not depend on any axioms
 info: lean/MotivicTateConjectureProof.lean:70:0: 'IMF.MotivicTate.etale_degree_eq_two_tate_twist' does not depend on any axioms
-ℹ [77/99] Replayed MotivicTodaBracketProof
+ℹ [69/91] Replayed MotivicTodaBracketProof
 info: lean/MotivicTodaBracketProof.lean:86:0: 'IMF.MotivicToda.toda_bracket_2_eta_2_degree' does not depend on any axioms
 info: lean/MotivicTodaBracketProof.lean:87:0: 'IMF.MotivicToda.toda_bracket_nu_eta_nu_degree' does not depend on any axioms
 info: lean/MotivicTodaBracketProof.lean:88:0: 'IMF.MotivicToda.toda_bracket_stem_additive' does not depend on any axioms
 info: lean/MotivicTodaBracketProof.lean:89:0: 'IMF.MotivicToda.toda_bracket_weight_additive' does not depend on any axioms
-ℹ [78/99] Replayed MotivicWoodTheoremProof
+ℹ [70/91] Replayed MotivicWoodTheoremProof
 info: lean/MotivicWoodTheoremProof.lean:85:0: 'IMF.MotivicWood.cone_cell_difference' depends on axioms: [propext, Quot.sound]
 info: lean/MotivicWoodTheoremProof.lean:86:0: 'IMF.MotivicWood.bott_period_multiple' does not depend on any axioms
 info: lean/MotivicWoodTheoremProof.lean:87:0: 'IMF.MotivicWood.four_ku_shifts_eq_bo' depends on axioms: [propext, Quot.sound]
-ℹ [80/99] Replayed NielsenSchreierTheoremProof
+ℹ [72/91] Replayed NielsenSchreierTheoremProof
 info: lean/NielsenSchreierTheoremProof.lean:34:0: 'nielsen_schreier_rank_formula' depends on axioms: [propext, Quot.sound]
 info: lean/NielsenSchreierTheoremProof.lean:35:0: 'nielsen_schreier_index_one' depends on axioms: [propext, Quot.sound]
 info: lean/NielsenSchreierTheoremProof.lean:36:0: 'nielsen_schreier_rank_one' depends on axioms: [propext, Quot.sound]
-ℹ [82/99] Replayed NovikovAdditivityProof
+ℹ [74/91] Replayed NovikovAdditivityProof
 info: lean/NovikovAdditivityProof.lean:43:0: 'novikov_signature_additivity' does not depend on any axioms
 info: lean/NovikovAdditivityProof.lean:44:0: 'glued_manifold_dimension_invariant' does not depend on any axioms
 info: lean/NovikovAdditivityProof.lean:45:0: 'orientation_reversal_signature' depends on axioms: [propext, Quot.sound]
-ℹ [87/99] Replayed SchurZassenhausProof
+ℹ [79/91] Replayed SchurZassenhausProof
 info: lean/SchurZassenhausProof.lean:40:0: 'schur_zassenhaus_existence' does not depend on any axioms
 info: lean/SchurZassenhausProof.lean:41:0: 'hall_coprime_trivial_intersection' does not depend on any axioms
 info: lean/SchurZassenhausProof.lean:42:0: 'semidirect_product_order_conservation' does not depend on any axioms
-ℹ [90/99] Replayed SerreDualityProof
+ℹ [82/91] Replayed SerreDualityProof
 info: lean/SerreDualityProof.lean:42:0: 'serre_duality_dimension_symmetry' depends on axioms: [propext, Quot.sound]
 info: lean/SerreDualityProof.lean:43:0: 'serre_isomorphism_rank_invariance' does not depend on any axioms
 info: lean/SerreDualityProof.lean:44:0: 'serre_duality_canonical_pairing' does not depend on any axioms
-ℹ [91/99] Replayed SerreSpectralSequenceProof
+ℹ [83/91] Replayed SerreSpectralSequenceProof
 info: lean/SerreSpectralSequenceProof.lean:48:0: 'serre_spectral_sequence_convergence' depends on axioms: [propext, Quot.sound]
 info: lean/SerreSpectralSequenceProof.lean:49:0: 'serre_edge_homomorphism' depends on axioms: [propext, Quot.sound]
 info: lean/SerreSpectralSequenceProof.lean:50:0: 'serre_first_quadrant_vanishing' does not depend on any axioms
-ℹ [94/99] Replayed ThomIsomorphismProof
+ℹ [86/91] Replayed ThomIsomorphismProof
 info: lean/ThomIsomorphismProof.lean:27:0: 'thom_isomorphism_degree_shift' depends on axioms: [propext, Quot.sound]
 info: lean/ThomIsomorphismProof.lean:28:0: 'thom_isomorphism_rank_equality' does not depend on any axioms
 info: lean/ThomIsomorphismProof.lean:29:0: 'euler_class_thom_pullback_zero' depends on axioms: [propext, Quot.sound]
-ℹ [95/99] Replayed TitsAlternativeProof
+ℹ [87/91] Replayed TitsAlternativeProof
 info: lean/TitsAlternativeProof.lean:36:0: 'tits_alternative_dichotomy_valid' depends on axioms: [propext, Quot.sound]
 info: lean/TitsAlternativeProof.lean:37:0: 'ping_pong_free_group_rank' depends on axioms: [propext, Quot.sound]
 info: lean/TitsAlternativeProof.lean:38:0: 'solvable_derived_series_step' depends on axioms: [propext, Quot.sound]
-ℹ [98/99] Replayed WhiteheadTheoremProof
+ℹ [90/91] Replayed WhiteheadTheoremProof
 info: lean/WhiteheadTheoremProof.lean:42:0: 'whitehead_weak_equivalence' does not depend on any axioms
 info: lean/WhiteheadTheoremProof.lean:43:0: 'whitehead_composition_invariant' does not depend on any axioms
 info: lean/WhiteheadTheoremProof.lean:44:0: 'cellular_whitehead_bound' does not depend on any axioms
-Build completed successfully (99 jobs).)
-| Formal Proof Modules Audited:                 407  Modules                                        |
-| Total Theorems Formalized:                    2305 Theorems                                       |
+Build completed successfully (91 jobs).)
+| Formal Proof Modules Audited:                 414  Modules                                        |
+| Total Theorems Formalized:                    2328 Theorems                                       |
 | Active Formal Stubs (sorry):                  0                                                   |
 +----------------------------------------------------------------------------------------------------+
 ```
@@ -587,7 +549,7 @@ Build completed successfully (99 jobs).)
 | `AdamsSpectralSequenceProof` | 2 | `5590653a27af...c176` | FORMAL_SPEC_OK |
 | `ArtinInductionTheoremProof` | 5 | `ee8195e808ba...70ef` | FORMAL_SPEC_OK |
 | `ArtinReesLemmaProof` | 2 | `287ecb46d14f...1cf0` | FORMAL_SPEC_OK |
-| `AtiyahSingerProof` | 4 | `405c6f1648ca...c4a8` | FORMAL_SPEC_OK |
+| `AtiyahSingerProof` | 3 | `0fc15aee1105...7ba2` | FORMAL_SPEC_OK |
 | `BlochKatoConjectureProof` | 4 | `d1af614e3332...acc7` | FORMAL_SPEC_OK |
 | `BochnerWeitzenbockProof` | 3 | `a3c7abc6afd5...1505` | FORMAL_SPEC_OK |
 | `BottPeriodicityProof` | 4 | `84d15c7ab3b5...23d3` | FORMAL_SPEC_OK |
@@ -596,7 +558,7 @@ Build completed successfully (99 jobs).)
 | `CasimirInvariantProof` | 2 | `7f9111db3fde...1049` | FORMAL_SPEC_OK |
 | `CayleyNormPreservation` | 2 | `058cad508a1c...1131` | FORMAL_SPEC_OK |
 | `CayleyUnitarityProof` | 3 | `94423228c102...4f3b` | FORMAL_SPEC_OK |
-| `ChernWeilInvarianceProof` | 4 | `d53d1eeb0231...c5b3` | FORMAL_SPEC_OK |
+| `ChernWeilInvarianceProof` | 2 | `e50e91875cf7...3d51` | FORMAL_SPEC_OK |
 | `ChevalleyWarningTheoremProof` | 1 | `efc4f6d8d6a6...ee07` | FORMAL_SPEC_OK |
 | `ChromaticConvergenceProof` | 4 | `88cc91d23c27...cdda` | FORMAL_SPEC_OK |
 | `CliffordRepresentationTheoremProof` | 3 | `bfdeb92c522b...5cf6` | FORMAL_SPEC_OK |
@@ -604,7 +566,7 @@ Build completed successfully (99 jobs).)
 | `ComplexBottPeriodicityProof` | 4 | `2bab10b0ff06...095f` | FORMAL_SPEC_OK |
 | `ContinuousCrossingBounds` | 38 | `ecf74e0256d6...afca` | FORMAL_SPEC_OK |
 | `DeRhamCohomologyProof` | 3 | `b4ac24a6607d...7520` | FORMAL_SPEC_OK |
-| `DiracIndexTheoremProof` | 4 | `f7fdc1ad6999...084b` | FORMAL_SPEC_OK |
+| `DiracIndexTheoremProof` | 3 | `42537377de29...22bb` | FORMAL_SPEC_OK |
 | `DiscreteToContinuousBridge` | 16 | `dff23b3d51cd...050a` | FORMAL_SPEC_OK |
 | `DonaldsonThomasProof` | 3 | `62eeb22c2993...c2e3` | FORMAL_SPEC_OK |
 | `DualQuaternionLieBracketProof` | 4 | `ee5b5965394b...1769` | FORMAL_SPEC_OK |
@@ -618,17 +580,17 @@ Build completed successfully (99 jobs).)
 | `GromovWittenAxiomsProof` | 4 | `f51b442400e8...942e` | FORMAL_SPEC_OK |
 | `GrossHopkinsDualityProof` | 4 | `268eb4915617...0926` | FORMAL_SPEC_OK |
 | `GrothendieckEtaleDualityProof` | 2 | `af1455268ab8...bc1b` | FORMAL_SPEC_OK |
-| `GrothendieckRiemannRochProof` | 3 | `24ee6da91113...0baa` | FORMAL_SPEC_OK |
-| `GrushkoTheoremProof` | 3 | `097ecfed5b75...6338` | FORMAL_SPEC_OK |
+| `GrothendieckRiemannRochProof` | 3 | `a3f49f794956...1ab0` | FORMAL_SPEC_OK |
+| `GrushkoTheoremProof` | 5 | `919dc741691a...c6bb` | FORMAL_SPEC_OK |
 | `GyroassociativeBracketProof` | 4 | `0cfada01f569...f3b8` | FORMAL_SPEC_OK |
 | `GyrovectorCurvatureProof` | 3 | `4cbb2a35fac0...6826` | FORMAL_SPEC_OK |
 | `GyrovectorHolonomyProof` | 3 | `4c150cd8d2d6...1150` | FORMAL_SPEC_OK |
 | `HadamardCurvatureBoundProof` | 4 | `592ae08170d2...1e1e` | FORMAL_SPEC_OK |
 | `HallSolvableSubgroupsProof` | 5 | `bd7c5022459f...e4b5` | FORMAL_SPEC_OK |
-| `HardLefschetzProof` | 5 | `946dd81acef6...1d07` | FORMAL_SPEC_OK |
+| `HardLefschetzProof` | 3 | `97db01384a6f...7105` | FORMAL_SPEC_OK |
 | `HilbertNullstellensatzProof` | 1 | `890362d1bb45...9bf5` | FORMAL_SPEC_OK |
-| `HirschPlotkinRadicalProof` | 3 | `22066545f5d8...2fc3` | FORMAL_SPEC_OK |
-| `HirzebruchRiemannRochProof` | 3 | `7bf218aaa51f...e38a` | FORMAL_SPEC_OK |
+| `HirschPlotkinRadicalProof` | 3 | `2dc0b8f0e522...4efd` | FORMAL_SPEC_OK |
+| `HirzebruchRiemannRochProof` | 4 | `e78ecec42e05...f477` | FORMAL_SPEC_OK |
 | `HitchinIntegrableProof` | 3 | `b4b0ba15d379...8e57` | FORMAL_SPEC_OK |
 | `HodgeDecompositionProof` | 4 | `fe6f96bfbacf...8b8a` | FORMAL_SPEC_OK |
 | `HodgeIndexProof` | 5 | `d76933c56c7d...169c` | FORMAL_SPEC_OK |
@@ -708,6 +670,7 @@ Build completed successfully (99 jobs).)
 | `MotivicIwasawaMainConjectureProof` | 6 | `30a0cd7d78f6...c0a6` | FORMAL_SPEC_OK |
 | `MotivicLandweberExactProof` | 4 | `19ae7b3ed1be...0181` | FORMAL_SPEC_OK |
 | `MotivicLanglandsArthurPacketsProof` | 5 | `4853a1328484...f6e5` | FORMAL_SPEC_OK |
+| `MotivicLanglandsFundamentalLemmaProof` | 5 | `ab1494893cd0...d08d` | FORMAL_SPEC_OK |
 | `MotivicLanglandsKottwitzConjectureProof` | 5 | `6b86f18f253b...311e` | FORMAL_SPEC_OK |
 | `MotivicLanglandsKottwitzRapoportProof` | 7 | `664939f24599...eb91` | FORMAL_SPEC_OK |
 | `MotivicLanglandsRapoportZinkSpacesProof` | 5 | `72479eb87a79...b494` | FORMAL_SPEC_OK |
@@ -780,6 +743,7 @@ Build completed successfully (99 jobs).)
 | `ArakelovIntersection` | 7 | `467b0a6177dd...9517` | FORMAL_SPEC_OK |
 | `ArtinInductionTheoremProof` | 5 | `ee8195e808ba...70ef` | FORMAL_SPEC_OK |
 | `ArtinReesLemmaProof` | 2 | `287ecb46d14f...1cf0` | FORMAL_SPEC_OK |
+| `AtiyahSingerProof` | 3 | `0fc15aee1105...7ba2` | FORMAL_SPEC_OK |
 | `BassQuillen` | 8 | `17ddcb6694dd...1fb9` | FORMAL_SPEC_OK |
 | `BeilinsonLichtenbaum` | 10 | `24ad39ff341d...b4e7` | FORMAL_SPEC_OK |
 | `BeilinsonRegulatorConjecture` | 12 | `efd1e1193162...9da5` | FORMAL_SPEC_OK |
@@ -803,6 +767,7 @@ Build completed successfully (99 jobs).)
 | `ColemanIntegration` | 11 | `3c4120ae6694...ff19` | FORMAL_SPEC_OK |
 | `CoxeterReflectionInvariance` | 4 | `ea9ef1966d2a...273a` | FORMAL_SPEC_OK |
 | `DeRhamCohomologyProof` | 3 | `b4ac24a6607d...7520` | FORMAL_SPEC_OK |
+| `DiracIndexTheoremProof` | 3 | `42537377de29...22bb` | FORMAL_SPEC_OK |
 | `DualQuaternionLieBracketProof` | 4 | `ee5b5965394b...1769` | FORMAL_SPEC_OK |
 | `ExteriorDerivativeNilpotent` | 1 | `85bbbdbd4282...3375` | FORMAL_SPEC_OK |
 | `FaltingsHeightTheorem` | 11 | `34d7dce7f83d...52ad` | FORMAL_SPEC_OK |
@@ -817,12 +782,16 @@ Build completed successfully (99 jobs).)
 | `GrossZagierFormula` | 12 | `f7747996088f...109e` | FORMAL_SPEC_OK |
 | `GrothendieckEtaleDualityProof` | 2 | `af1455268ab8...bc1b` | FORMAL_SPEC_OK |
 | `GrothendieckRiemannRoch` | 5 | `ed132ae0256d...13d4` | FORMAL_SPEC_OK |
+| `GrothendieckRiemannRochProof` | 3 | `a3f49f794956...1ab0` | FORMAL_SPEC_OK |
 | `GroupInvariants` | 2 | `2bfb8879a25e...fae9` | FORMAL_SPEC_OK |
+| `GrushkoTheoremProof` | 5 | `919dc741691a...c6bb` | FORMAL_SPEC_OK |
 | `HadamardCurvatureBoundProof` | 4 | `592ae08170d2...1e1e` | FORMAL_SPEC_OK |
 | `HallSolvableSubgroupsProof` | 5 | `bd7c5022459f...e4b5` | FORMAL_SPEC_OK |
 | `HardLefschetzProof` | 3 | `97db01384a6f...7105` | FORMAL_SPEC_OK |
 | `HardyLittlewoodCircleMethod` | 8 | `3f3712d54887...391f` | FORMAL_SPEC_OK |
 | `HilbertNullstellensatzProof` | 1 | `890362d1bb45...9bf5` | FORMAL_SPEC_OK |
+| `HirschPlotkinRadicalProof` | 3 | `2dc0b8f0e522...4efd` | FORMAL_SPEC_OK |
+| `HirzebruchRiemannRochProof` | 4 | `e78ecec42e05...f477` | FORMAL_SPEC_OK |
 | `HodgeConjectureCycles` | 11 | `d4241e66f09e...5a38` | FORMAL_SPEC_OK |
 | `HodgeIndexCore` | 2 | `0205e3f0de0e...47cf` | FORMAL_SPEC_OK |
 | `HodgeStarDuality` | 3 | `9a9cd7e9cb70...8925` | FORMAL_SPEC_OK |
@@ -907,4 +876,4 @@ Build completed successfully (99 jobs).)
 | `YangMillsCurvature` | 2 | `a51783724afb...24bc` | FORMAL_SPEC_OK |
 | `YoshidaSymplecticConservation` | 3 | `64e2e39500d5...389d` | FORMAL_SPEC_OK |
 | `ZariskiMainTheoremProof` | 2 | `74d68e424b09...c8ea` | FORMAL_SPEC_OK |
-| `test_check` | 0 | `797a09eb0092...27a9` | FORMAL_SPEC_OK |
+| `test_check` | 0 | `0dfe7fedc2fe...a886` | FORMAL_SPEC_OK |

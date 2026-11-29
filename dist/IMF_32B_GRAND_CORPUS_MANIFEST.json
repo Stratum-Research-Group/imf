@@ -15474,7 +15474,11 @@
   "total_certified_steps": 4750000000,
   "total_sealed_blocks": 4750,
   "corpus_progress_percent": "14.84375%",
-  "latest_parquet": "dist/parquet_lake/blocks_4701_4750.parquet",
+  "latest_parquet": "blocks_4751_4800.parquet",
   "latest_domain": "Kottwitz Conjecture & Shimura Trace Formula",
-  "latest_block_hash": "287146e6566054812be35718c4f14056486b938365b166199812967c7a198661"
+  "latest_block_hash": "287146e6566054812be35718c4f14056486b938365b166199812967c7a198661",
+  "total_steps": 4800000000,
+  "total_blocks": 4800,
+  "progress_pct": 15.0,
+  "latest_epoch": "Intermediate Epoch LXIV (4.80B Steps)"
 }
