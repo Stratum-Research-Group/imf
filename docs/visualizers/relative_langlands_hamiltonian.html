@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMF - Relative Langlands Dual Hamiltonian Variety M_X</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #030712;
+            color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            border-radius: 8px;
+            padding: 16px 20px;
+            max-width: 440px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+        h1 {
+            font-size: 1.15rem;
+            margin: 0 0 8px 0;
+            color: #a855f7;
+            letter-spacing: -0.01em;
+        }
+        p {
+            font-size: 0.82rem;
+            margin: 4px 0;
+            line-height: 1.4;
+            color: #9ca3af;
+        }
+        .metric-badge {
+            display: inline-block;
+            background: rgba(168, 85, 247, 0.15);
+            color: #e9d5ff;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: monospace;
+            font-size: 0.78rem;
+            margin-right: 4px;
+            margin-top: 4px;
+        }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+    </style>
+    <!-- Three.js from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <div id="hud">
+        <h1>Relative Langlands Dual Hamiltonian Space \(\check{M}_X\)</h1>
+        <p>Geometry of Sakellaridis-Venkatesh duality for spherical varieties \(X = H \backslash G\).</p>
+        <p><strong>Symplectic Balance:</strong> \(\dim(\check{M}_X) = 2 \mathrm{rank}(G_X^\vee)\), equipped with moment map \(\mu : \check{M}_X \to \mathfrak{g}_X^{*\vee}\).</p>
+        <div>
+            <span class="metric-badge">rank(G_X^∨) = rank(X)</span>
+            <span class="metric-badge">dim(M_X) = 2 rank</span>
+            <span class="metric-badge">NTT: 16.106B pts</span>
+        </div>
+    </div>
+    <div id="controls">
+        Rotate: Left Click + Drag | Pan: Right Click + Drag | Zoom: Scroll
+    </div>
+
+    <script>
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x030712, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 18, 30);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+
+        const purpleLight = new THREE.PointLight(0xa855f7, 3.0, 70);
+        purpleLight.position.set(0, 15, 12);
+        scene.add(purpleLight);
+
+        const fuchsiaLight = new THREE.PointLight(0xd946ef, 2.0, 70);
+        fuchsiaLight.position.set(0, -15, -12);
+        scene.add(fuchsiaLight);
+
+        // Symplectic Hamiltonian manifold torus / phase space
+        const torusGroup = new THREE.Group();
+        const numTori = 8;
+        for (let i = 0; i < numTori; i++) {
+            const r = 7 + i * 1.0;
+            const geo = new THREE.TorusGeometry(r, 0.14, 16, 64);
+            const mat = new THREE.MeshStandardMaterial({
+                color: i % 2 === 0 ? 0xa855f7 : 0xd946ef,
+                emissive: i % 2 === 0 ? 0x581c87 : 0x701a75,
+                roughness: 0.25,
+                metalness: 0.75,
+                transparent: true,
+                opacity: 0.65
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.rotation.x = (i * Math.PI) / numTori;
+            mesh.rotation.y = (i * Math.PI) / (numTori * 2);
+            torusGroup.add(mesh);
+        }
+        scene.add(torusGroup);
+
+        // Moment map fiber rays connecting phase space to the dual Lie algebra
+        const rayGroup = new THREE.Group();
+        const numRays = 16;
+        for (let i = 0; i < numRays; i++) {
+            const angle = (i / numRays) * Math.PI * 2;
+            const x = Math.cos(angle) * 11;
+            const z = Math.sin(angle) * 11;
+            const curve = new THREE.LineCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(x, (i % 2 === 0 ? 4 : -4), z));
+            const tube = new THREE.TubeGeometry(curve, 16, 0.08, 8, false);
+            const mat = new THREE.MeshStandardMaterial({
+                color: 0x38bdf8,
+                emissive: 0x0369a1,
+                roughness: 0.2
+            });
+            const tubeMesh = new THREE.Mesh(tube, mat);
+            rayGroup.add(tubeMesh);
+        }
+        scene.add(rayGroup);
+
+        // Particle cloud of spherical orbits and period functionals
+        const particleCount = 2000;
+        const particleGeo = new THREE.BufferGeometry();
+        const pos = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        for (let i = 0; i < particleCount; i++) {
+            const u = Math.random();
+            const v = Math.random();
+            const theta = u * 2.0 * Math.PI;
+            const phi = Math.acos(2.0 * v - 1.0);
+            const r = 5.0 + Math.random() * 8.0;
+
+            pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+            pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+            pos[i * 3 + 2] = r * Math.cos(phi);
+
+            colors[i * 3] = 0.7 + Math.random() * 0.3;
+            colors[i * 3 + 1] = 0.3 + Math.random() * 0.3;
+            colors[i * 3 + 2] = 0.9 + Math.random() * 0.1;
+        }
+
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const particleMat = new THREE.PointsMaterial({
+            size: 0.16,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.85
+        });
+        const particles = new THREE.Points(particleGeo, particleMat);
+        scene.add(particles);
+
+        // Animation Loop
+        let clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            torusGroup.rotation.x = time * 0.05;
+            torusGroup.rotation.y = time * 0.07;
+            rayGroup.rotation.y = -time * 0.04;
+            particles.rotation.y = time * 0.05;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
