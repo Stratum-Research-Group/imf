@@ -1,7 +1,7 @@
 # Formal Deductive Epistemology: Lean 4 Lake Build & Proof Audit
 
 **Monograph:** The Sacred Sanctum: Foundations of Sovereign Intelligence  
-**Audit Timestamp:** 2026-11-29T13:10:12.886014+00:00  
+**Audit Timestamp:** 2026-11-29T13:12:30.887274+00:00  
 **Lake Build Output:** `ℹ [8706/8791] Replayed Pilot.HodgeIndexCore
 info: Pilot/HodgeIndexCore.lean:52:0: 'hodge_index_core' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Pilot/HodgeIndexCore.lean:53:0: 'orthogonal_exp_skew' depends on axioms: [propext, Classical.choice, Quot.sound]

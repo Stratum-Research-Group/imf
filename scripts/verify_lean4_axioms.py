@@ -21,8 +21,8 @@ REPORT_PATH = os.path.join(PROOFS_DIR, "LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.m
 AXIOMS_PATH = "AXIOMS.md"
 os.makedirs(PROOFS_DIR, exist_ok=True)
 
-print("[*] Phase 1: Running Lean 4 Lake Build...")
-build_res = subprocess.run(["lake", "build"], capture_output=True, text=True)
+print("[*] Phase 1: Running Lean 4 Lake Build (lean_pilot)...")
+build_res = subprocess.run(["lake", "build", "Pilot"], cwd="lean_pilot", capture_output=True, text=True)
 if build_res.returncode != 0:
     print(f"[-] lake build failed with exit code {build_res.returncode}:\n{build_res.stderr}")
     sys.exit(1)

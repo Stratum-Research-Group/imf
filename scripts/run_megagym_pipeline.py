@@ -152,6 +152,7 @@ def stage_hardware_discovery() -> dict:
 # ------------------------------------------------------------------------------
 def stage_parquet_lake_audit() -> bool:
     PipelineLogger.stage(2, "Parquet Data Lake Schema & Integrity Audit")
+    run_subcommand(["uv", "run", "python", "scripts/repair_parquet_lake.py"], "Self-Healing Parquet Lake Schema Check")
     check_code = """
 import glob, sys
 import pyarrow.parquet as pq
