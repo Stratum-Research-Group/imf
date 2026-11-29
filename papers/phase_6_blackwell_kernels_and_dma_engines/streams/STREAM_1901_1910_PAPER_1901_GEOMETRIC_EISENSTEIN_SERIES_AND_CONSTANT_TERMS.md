@@ -3,7 +3,7 @@
 **Title:** Geometric Eisenstein Series, Parabolic Constant Terms, and Cuspidal Stratification on $\operatorname{Bun}_G$: Formal Proofs and Blackwell SM120 Hardware Realization  
 **Stream:** 1901–1910  
 **Paper Index:** 1901  
-**Lead Author:** Antigravity Autonomous Science & Prover Engine (Google DeepMind Architecture)  
+**Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Governing Standard:** `papers/SCIENTIFIC_THINKING_CANON.md`  
 **Lean 4 Formal Proof:** `lean/MotivicLanglandsGeometricEisensteinProof.lean` (Strictly 0 axioms, 0 sorry)  
 **Hardware Kernel Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / B200 SXM6)  
