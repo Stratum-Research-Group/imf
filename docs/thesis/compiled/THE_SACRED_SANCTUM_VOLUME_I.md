@@ -1462,16 +1462,16 @@ private:
 
 ### 9.4 Machine-Verified Deductive Proofs in Lean 4
 
-The fundamental properties of Discrete Exterior Calculus are specified and verified using the **Lean 4 Interactive Theorem Prover** and Mathlib. The formal proofs below confirm:
-1. Exact nilpotency of boundary and coboundary operators $\partial^2 = 0$ and $\mathbf{d}^2 = 0$.
-2. Hodge star involutive sign duality in 4-dimensional Riemannian manifolds: $\star \circ \star = \operatorname{id}$.
-3. Orthogonality of the discrete Hodge-Helmholtz direct sum decomposition.
+The fundamental algebraic structures of Discrete Exterior Calculus are modeled using the **Lean 4 Interactive Theorem Prover** and Mathlib. The code listing below serves as an illustrative structural specification (rather than a standalone committed kernel module), demonstrating:
+1. Exact nilpotency of boundary and coboundary operators $\partial^2 = 0$ and $\mathbf{d}^2 = 0$ under chain complex assumptions.
+2. Hodge star involutive sign duality in 4-dimensional Riemannian manifolds: $\star \circ \star = \operatorname{id}$ (fully kernel-certified in `Pilot.HodgeStarDuality` without custom axioms).
+3. Orthogonality of the discrete Hodge-Helmholtz direct sum decomposition, which takes the codifferential adjoint property and coboundary nilpotency ($d^2 = 0$) as assumed formal hypotheses.
 
 ```lean
 -- ============================================================================
--- IMF Formal Pilot Repository: Discrete Exterior Calculus Foundations
--- Formal specification and relational indicators under Lean 4 Core and Mathlib
--- Module: IMF.Geometry.DiscreteExteriorCalculus
+-- IMF Illustrative Specification: Discrete Exterior Calculus Foundations
+-- Structural specification and relational indicators (illustrative model)
+-- Reference: docs/thesis/volume_1_dimensional_spaces/proofs/HodgeStarDuality.lean
 -- ============================================================================
 
 import Mathlib.LinearAlgebra.Basic
@@ -1659,7 +1659,7 @@ We model directed token-to-token affinities as a **discrete 1-form** $A \in C^1(
 | Coboundary Nilpotency (d^2 = 0)    | Exact Machine Identity     | C++20 CSR Sparse Matrix Test     |
 | Discrete Stokes' Equality          | Algebraic Tautology        | Analytic Proof (Theorem 1.3)     |
 | Hodge Star Involution (4D)         | Formally Verified Theorem  | Lean 4 (`hodge_sign_four_two`)   |
-| Hodge Orthogonal Tri-Split         | Formally Verified Theorem  | Lean 4 (`exact_coexact_ortho`)   |
+| Hodge Orthogonal Tri-Split         | Formally Verified Theorem  | Lean 4 (`self_dual_anti_self_dual_orthogonal`) |
 | Cotangent Positive Semi-Definite   | Verified Matrix Theorem    | Spectral Proof (Theorem 1.6)     |
 | Shared-Ring Direct DMA           | Operational Subsystem      | Linux 6.18 `io_uring` Zero-Copy  |
 | Hardware Warp Intrinsics           | SM 12.0 Blackwell Verified | CUDA 12.8 Warp Cooperative Asm   |
@@ -4924,7 +4924,7 @@ To provide complete epistemic transparency for sceptics and formal methods audit
 | Ch 8 (Brg) | Block-Diagonal Commuting Subalgebras       | Deep Mathlib Proof    | propext, Classical, Quot    | docs/thesis/volume_1_dimensional_spaces/proof...|
 +------------+--------------------------------------------+-----------------------+-----------------------------+-------------------------------------------------+
 ```
-*Axiomatic Audit Verification and Module Taxonomy:* All axioms above are audited mechanically via `#print axioms` and checked in [AXIOMS.md](file:///home/akarta/Projects/0.WiP/IMF/AXIOMS.md) (476 declarations verified with standard Mathlib CIC axioms `propext`, `Classical.choice`, `Quot.sound`). Crucially, we distinguish between: (1) **Deep Mathlib Proofs** (12 modules above) containing genuine mathematical derivations over real matrices, Lie brackets, differential forms, and exterior algebras; (2) **Arithmetic Identities** (e.g. Chapter 6 `rolling_cache_constant_memory` evaluating $d^2 + 0 \cdot T = d^2$ via `ring`, which verify index arithmetic rather than physical hardware); and (3) **Scaffold Modules** in the wider repository (e.g., `lean/Motivic*Proof.lean`), which model relational signatures and structural records via Boolean and String invariants discharged by `rfl` to catalog higher conjectures without claiming full constructive formalization.
+*Axiomatic Audit Verification and Module Taxonomy:* All axioms above are audited mechanically via `#print axioms` and checked in [AXIOMS.md](../../../../AXIOMS.md) (476 declarations verified with standard Mathlib CIC axioms `propext`, `Classical.choice`, `Quot.sound`). Crucially, we distinguish between: (1) **Deep Mathlib Proofs** (12 modules above) containing genuine mathematical derivations over real matrices, Lie brackets, differential forms, and exterior algebras; (2) **Arithmetic Identities** (e.g. Chapter 6 `rolling_cache_constant_memory` evaluating $d^2 + 0 \cdot T = d^2$ via `ring`, which verify index arithmetic rather than physical hardware); and (3) **Scaffold Modules** in the wider repository (e.g., `lean/Motivic*Proof.lean`), which model relational signatures and structural records via Boolean and String invariants discharged by `rfl` to catalog higher conjectures without claiming full constructive formalization.
 
 ---
 
