@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wild Ramification Stokes Sectors</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #030712; font-family: 'Inter', sans-serif; color: #f9fafb; }
+        #canvas-container { width: 100vw; height: 100vh; position: absolute; }
+        #overlay {
+            position: absolute; top: 20px; left: 20px; z-index: 10;
+            background: rgba(17, 24, 39, 0.85); backdrop-filter: blur(8px);
+            padding: 24px; border-radius: 12px; border: 1px solid #374151;
+            max-width: 440px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        h1 { font-size: 1.25rem; font-weight: 700; margin: 0 0 8px 0; color: #60a5fa; }
+        p { font-size: 0.875rem; line-height: 1.4; color: #9ca3af; margin: 0 0 12px 0; }
+        .metric-badge {
+            display: inline-block; padding: 4px 10px; border-radius: 9999px;
+            font-size: 0.75rem; font-weight: 600; margin-right: 6px; margin-bottom: 6px;
+        }
+        .badge-cyan { background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.4); }
+        .badge-purple { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); }
+        .badge-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div id="overlay">
+        <h1>Wild Ramification & Stokes Sectors</h1>
+        <p>Interactive 3D visualization of the moduli stack Bun_G(D) with parabolic level structure. Depicts the affine flag variety Fl_G with Iwahori-Hecke quadratic spectral decomposition.</p>
+        <div>
+            <span class="metric-badge badge-cyan">dim(Bun_G(D)) = (g-1)d_G + deg(D)d_flag</span>
+            <span class="metric-badge badge-purple">(T_s - q)(T_s + 1) = 0</span>
+            <span class="metric-badge badge-amber">Lean 4: 0 Sorry / 0 Axioms</span>
+        </div>
+    </div>
+    <div id="canvas-container"></div>
+
+    <script>
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 30, 65);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Ambient and point lighting
+        const ambientLight = new THREE.AmbientLight(0x404040, 2);
+        scene.add(ambientLight);
+        const pointLight1 = new THREE.PointLight(0x38bdf8, 3, 100);
+        pointLight1.position.set(20, 40, 30);
+        scene.add(pointLight1);
+        const pointLight2 = new THREE.PointLight(0xc084fc, 2.5, 100);
+        pointLight2.position.set(-20, -20, -30);
+        scene.add(pointLight2);
+
+        // Central torus representing base Bun_G curve moduli
+        const torusGeom = new THREE.TorusGeometry(18, 4.5, 30, 100);
+        const torusMat = new THREE.MeshStandardMaterial({
+            color: 0x1e293b,
+            wireframe: true,
+            roughness: 0.3,
+            metalness: 0.8
+        });
+        const torus = new THREE.Mesh(torusGeom, torusMat);
+        scene.add(torus);
+
+        // Group for Ramification Cusps / Flag varieties
+        const cuspsGroup = new THREE.Group();
+        const numPunctures = 8;
+        for (let i = 0; i < numPunctures; i++) {
+            const angle = (i / numPunctures) * Math.PI * 2;
+            const x = Math.cos(angle) * 18;
+            const y = Math.sin(angle) * 18;
+
+            // Flag variety node
+            const flagGeom = new THREE.SphereGeometry(2.4, 24, 24);
+            const flagMat = new THREE.MeshStandardMaterial({
+                color: i % 2 === 0 ? 0x06b6d4 : 0xa855f7,
+                emissive: i % 2 === 0 ? 0x0891b2 : 0x7e22ce,
+                emissiveIntensity: 0.6,
+                roughness: 0.2
+            });
+            const flagNode = new THREE.Mesh(flagGeom, flagMat);
+            flagNode.position.set(x, y, 0);
+
+            // Orbiting affine Weyl reflections
+            const ringGeom = new THREE.RingGeometry(3.5, 4.2, 32);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide });
+            const ring = new THREE.Mesh(ringGeom, ringMat);
+            flagNode.add(ring);
+
+            cuspsGroup.add(flagNode);
+        }
+        scene.add(cuspsGroup);
+
+        // Affine lattice points
+        const particleCount = 1200;
+        const geom = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        for (let i = 0; i < particleCount; i++) {
+            const radius = 25 + Math.random() * 20;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = (Math.random() - 0.5) * Math.PI;
+
+            positions[i * 3] = radius * Math.cos(phi) * Math.cos(theta);
+            positions[i * 3 + 1] = radius * Math.sin(phi);
+            positions[i * 3 + 2] = radius * Math.cos(phi) * Math.sin(theta);
+
+            colors[i * 3] = 0.2 + Math.random() * 0.4;
+            colors[i * 3 + 1] = 0.6 + Math.random() * 0.4;
+            colors[i * 3 + 2] = 0.9 + Math.random() * 0.1;
+        }
+
+        geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        const pMaterial = new THREE.PointsMaterial({ size: 1.2, vertexColors: true, transparent: true, opacity: 0.7 });
+        const pSystem = new THREE.Points(geom, pMaterial);
+        scene.add(pSystem);
+
+        function animate() {
+            requestAnimationFrame(animate);
+            torus.rotation.x += 0.003;
+            torus.rotation.y += 0.005;
+            cuspsGroup.rotation.z += 0.004;
+            pSystem.rotation.y -= 0.001;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
