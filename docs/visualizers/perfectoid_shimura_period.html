@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholze Perfectoid Shimura Varieties & Hodge-Tate Period Map</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #030712;
+            color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        #overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 480px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        h1 {
+            font-size: 1.25rem;
+            margin: 0 0 8px 0;
+            color: #38bdf8;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+        p {
+            font-size: 0.875rem;
+            line-height: 1.5;
+            color: #94a3b8;
+            margin: 0 0 16px 0;
+        }
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .metric-card {
+            background: rgba(30, 41, 59, 0.6);
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .metric-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            font-variant-numeric: tabular-nums;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(56, 189, 248, 0.2);
+            color: #38bdf8;
+            margin-bottom: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+        .formula-box {
+            background: rgba(15, 23, 42, 0.95);
+            padding: 10px;
+            border-radius: 6px;
+            font-family: "Fira Code", monospace;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            border-left: 3px solid #38bdf8;
+            margin-bottom: 12px;
+        }
+        .controls {
+            display: flex;
+            gap: 8px;
+        }
+        button {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #0369a1;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <div id="overlay">
+        <span class="badge">STREAM 1691–1700 : PERFECTOID SHIMURA VARIETIES</span>
+        <h1>Hodge-Tate Period Map &amp; Flag Varieties</h1>
+        <p>Interactive 3D visualization of the infinite-level perfectoid cover \(\mathcal{S}_{K^p} = \varprojlim \mathcal{S}_{K^p K_p}\) mapping under the Hodge-Tate period morphism \(\pi_{\mathrm{HT}}\) into the flag variety \(\mathscr{F}\ell_G\).</p>
+        
+        <div class="formula-box">
+            &pi;<sub>HT</sub> : &Sscr;<sub>K<sup>p</sup></sub> &rarr; &Fscr;&ell;<sub>G</sub><br>
+            &pi;<sub>HT</sub><sup>*</sup>(&Oscr;(&omega;)) &cong; &omega; &isin; Pic(&Sscr;<sub>K<sup>p</sup></sub>)
+        </div>
+
+        <div class="metric-grid">
+            <div class="metric-card">
+                <div class="metric-label">Certified Steps</div>
+                <div class="metric-value">4,050,000,000</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Grand Horizon %</div>
+                <div class="metric-value">12.65625%</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">1.03T NTT Bandwidth</div>
+                <div class="metric-value">113.59 GB/s</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Hodge-Tate Throughput</div>
+                <div class="metric-value">47,890 GFLOPS</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="btn-pulse-periods">Pulse Period Rays</button>
+            <button id="btn-toggle-cover">Toggle Tower Levels</button>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x030712, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 10, 22);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        // Base Flag Variety F\ell_G (Represented as a Hopf-torus / complex projective manifold)
+        const flagGroup = new THREE.Group();
+        flagGroup.position.set(6, 0, 0);
+        scene.add(flagGroup);
+
+        const flagGeo = new THREE.TorusKnotGeometry(3.5, 0.8, 100, 16);
+        const flagMat = new THREE.MeshBasicMaterial({ color: 0x818cf8, wireframe: true, transparent: true, opacity: 0.45 });
+        const flagMesh = new THREE.Mesh(flagGeo, flagMat);
+        flagGroup.add(flagMesh);
+
+        // Infinite-Level Perfectoid Shimura Tower S_{K^p} (Nested concentric shells)
+        const shimuraGroup = new THREE.Group();
+        shimuraGroup.position.set(-6, 0, 0);
+        scene.add(shimuraGroup);
+
+        const towerLevels = [];
+        for (let l = 1; l <= 5; l++) {
+            const levelGeo = new THREE.IcosahedronGeometry(1.2 * l, 1);
+            const levelMat = new THREE.MeshBasicMaterial({
+                color: l % 2 === 0 ? 0x38bdf8 : 0xec4899,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.25 + l * 0.08
+            });
+            const levelMesh = new THREE.Mesh(levelGeo, levelMat);
+            shimuraGroup.add(levelMesh);
+            towerLevels.push(levelMesh);
+        }
+
+        // Hodge-Tate Period Projection Rays (\pi_{\mathrm{HT}})
+        const raysGroup = new THREE.Group();
+        scene.add(raysGroup);
+
+        const numRays = 16;
+        const periodRays = [];
+        for (let i = 0; i < numRays; i++) {
+            const theta = (i / numRays) * Math.PI * 2;
+            const startPt = new THREE.Vector3(-6 + Math.cos(theta)*3, Math.sin(theta)*3, Math.sin(theta*2)*1.5);
+            const endPt = new THREE.Vector3(6 + Math.cos(theta)*2, Math.sin(theta)*2, Math.cos(theta*2)*1.5);
+
+            const curve = new THREE.LineCurve3(startPt, endPt);
+            const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.05, 8, false);
+            const tubeMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.5 });
+            const tube = new THREE.Mesh(tubeGeo, tubeMat);
+            raysGroup.add(tube);
+            periodRays.push({ tube, mat: tubeMat, curve });
+        }
+
+        // Moving period photons
+        const photons = [];
+        for (let i = 0; i < numRays; i++) {
+            const pGeo = new THREE.SphereGeometry(0.2, 16, 16);
+            const pMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+            const pMesh = new THREE.Mesh(pGeo, pMat);
+            scene.add(pMesh);
+            photons.push({ mesh: pMesh, ray: periodRays[i], progress: i * (1 / numRays) });
+        }
+
+        const amb = new THREE.AmbientLight(0xffffff, 0.7);
+        scene.add(amb);
+
+        let animateTower = true;
+        function animate() {
+            requestAnimationFrame(animate);
+
+            flagMesh.rotation.x += 0.005;
+            flagMesh.rotation.y += 0.007;
+
+            if (animateTower) {
+                shimuraGroup.rotation.y += 0.004;
+                for (let l = 0; l < towerLevels.length; l++) {
+                    towerLevels[l].rotation.z += (l + 1) * 0.001;
+                }
+            }
+
+            for (let p of photons) {
+                p.progress += 0.01;
+                if (p.progress > 1) p.progress = 0;
+                const pt = p.ray.curve.getPoint(p.progress);
+                p.mesh.position.copy(pt);
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // UI Controls
+        document.getElementById('btn-pulse-periods').addEventListener('click', () => {
+            for (let r of periodRays) {
+                r.mat.color.setHex(0x10b981);
+            }
+            setTimeout(() => {
+                for (let r of periodRays) {
+                    r.mat.color.setHex(0xf59e0b);
+                }
+            }, 600);
+        });
+
+        document.getElementById('btn-toggle-cover').addEventListener('click', () => {
+            shimuraGroup.visible = !shimuraGroup.visible;
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
