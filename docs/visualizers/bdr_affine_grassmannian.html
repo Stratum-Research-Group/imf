@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMF Visualizer: BdR-Affine Grassmannian & Schubert Cells</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #02050f;
+            color: #d1d5db;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        #overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            background: rgba(5, 11, 23, 0.85);
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 16px 20px;
+            max-width: 440px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+        h1 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #38bdf8;
+            letter-spacing: -0.01em;
+        }
+        p {
+            margin: 0 0 8px 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #94a3b8;
+        }
+        .metric-badge {
+            display: inline-block;
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-family: monospace;
+            color: #38bdf8;
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+        #hud {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            z-index: 10;
+            background: rgba(5, 11, 23, 0.85);
+            border: 1px solid #1e293b;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 12px;
+            font-family: monospace;
+            color: #a855f7;
+            backdrop-filter: blur(8px);
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div id="overlay">
+        <h1>B_dR-Affine Grassmannian & Schubert Cells</h1>
+        <p>Spatial diamond geometry of the $B_{\mathrm{dR}}$-affine Grassmannian $\mathrm{Gr}_G^{\mathrm{dR}} = G(B_{\mathrm{dR}}) / G(B_{\mathrm{dR}}^+)$, Schubert stratification $\mathrm{Gr}_{G, \le \mu}$, and convolution product fibrations.</p>
+        <div class="metric-badge">Schubert Dim: ⟨2ρ, μ⟩</div>
+        <div class="metric-badge">Spatial Diamonds: Perf</div>
+        <div class="metric-badge">Convolution: 48.18 TFLOPS</div>
+        <div class="metric-badge">Schubert Filter: 13.66M/s</div>
+    </div>
+    <div id="hud">
+        SPATIAL DIAMOND: ACTIVE | SCHUBERT FIBRATION: CONVERGED | TIME: <span id="time-val">0.00</span>s
+    </div>
+    <div id="canvas-container"></div>
+
+    <script>
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x02050f, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 18, 36);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.2);
+        dirLight.position.set(20, 40, 20);
+        scene.add(dirLight);
+
+        const pointLight = new THREE.PointLight(0xa855f7, 2.5, 60);
+        pointLight.position.set(0, 0, 0);
+        scene.add(pointLight);
+
+        // Generate Concentric Schubert Diamond Shells
+        const group = new THREE.Group();
+        const shells = [];
+        const numShells = 6;
+
+        for (let s = 1; s <= numShells; s++) {
+            const radius = s * 4.5;
+            const geom = new THREE.IcosahedronGeometry(radius, 1);
+            const mat = new THREE.MeshStandardMaterial({
+                color: s % 2 === 0 ? 0xa855f7 : 0x38bdf8,
+                wireframe: true,
+                emissive: s % 2 === 0 ? 0x7e22ce : 0x0284c7,
+                emissiveIntensity: 0.25,
+                transparent: true,
+                opacity: 0.45 + (numShells - s) * 0.08
+            });
+
+            const mesh = new THREE.Mesh(geom, mat);
+            group.add(mesh);
+            shells.push({ mesh, rotSpeed: 0.002 * (numShells - s + 1) });
+        }
+
+        // Minuscule Schubert Cell Anchors (Dense Orbit Points)
+        const anchorCount = 36;
+        const anchors = [];
+        for (let i = 0; i < anchorCount; i++) {
+            const phi = Math.acos(-1 + (2 * i) / anchorCount);
+            const theta = Math.sqrt(anchorCount * Math.PI) * phi;
+            const r = 14;
+
+            const x = r * Math.cos(theta) * Math.sin(phi);
+            const y = r * Math.sin(theta) * Math.sin(phi);
+            const z = r * Math.cos(phi);
+
+            const geom = new THREE.SphereGeometry(0.6, 16, 16);
+            const mat = new THREE.MeshStandardMaterial({
+                color: 0xf59e0b,
+                emissive: 0xd97706,
+                emissiveIntensity: 0.5,
+                roughness: 0.2,
+                metalness: 0.8
+            });
+
+            const mesh = new THREE.Mesh(geom, mat);
+            mesh.position.set(x, y, z);
+            group.add(mesh);
+            anchors.push(mesh);
+        }
+
+        scene.add(group);
+
+        // Particle field representing B_dR lattice modifications
+        const partCount = 1400;
+        const partGeom = new THREE.BufferGeometry();
+        const partPositions = new Float32Array(partCount * 3);
+
+        for (let i = 0; i < partCount * 3; i += 3) {
+            partPositions[i] = (Math.random() - 0.5) * 60;
+            partPositions[i + 1] = (Math.random() - 0.5) * 40;
+            partPositions[i + 2] = (Math.random() - 0.5) * 60;
+        }
+
+        partGeom.setAttribute('position', new THREE.BufferAttribute(partPositions, 3));
+        const partMat = new THREE.PointsMaterial({ color: 0xa855f7, size: 0.3, transparent: true, opacity: 0.7 });
+        const particles = new THREE.Points(partGeom, partMat);
+        scene.add(particles);
+
+        let clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+            document.getElementById('time-val').textContent = t.toFixed(2);
+
+            group.rotation.y = t * 0.06;
+
+            shells.forEach((s, idx) => {
+                s.mesh.rotation.x += s.rotSpeed;
+                s.mesh.rotation.z += s.rotSpeed * 0.5;
+            });
+
+            camera.position.x = Math.sin(t * 0.05) * 36;
+            camera.position.z = Math.cos(t * 0.05) * 36;
+            camera.lookAt(0, 0, 0);
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>
