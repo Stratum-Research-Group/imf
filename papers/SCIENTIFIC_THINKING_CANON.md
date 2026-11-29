@@ -100,10 +100,23 @@ Every manuscript must structure its theoretical exposition through five distinct
 
 ## 3. Standard Manuscript Template Structure
 
-When authoring or revising theoretical treatises in the IMF series, authors and autonomous agents must organize the core exposition to explicitly mirror this trajectory:
+When authoring or revising theoretical treatises in the IMF series, authors and autonomous agents must organize the manuscript with the standard canonical frontmatter and metadata block (parameterized dynamically to reflect the active benchmark and execution environment), followed by the five-stage epistemic trajectory:
 
 ```markdown
-# Paper N: [Title]
+# Paper N: [Title: Subtitle]
+
+**Hardware Target:** [Active Hardware & Environment Specification, e.g.: Target GPU / Architecture | Host CPU | Kernel / Driver / I/O Engine]
+**Series:** Phase [I–VI]: [Phase Context / Sub-series Title]  
+**Paper Type:** [Theoretical Monograph | GPU Kernel Design & Microbenchmark | Machine-Certified Formal Proof]  
+**Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
+**Date:** [Month Year]  
+**Status:** [Evidence Included — Machine-Certified in Mathlib (0 sorry) | Evidence Included — Not Independently Reviewed]  
+**Verification Level:** [Lean 4 abstract-model check (core Lean, no Mathlib) | Machine-Certified Formal Proof (Lean 4 + Mathlib)]  
+
+---
+
+<!-- FORMALIZATION-SCOPE-NOTICE -->
+> **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, verifying the formal invariants of the architectural model with zero non-standard axioms.
 
 ## Abstract
 [Summary of the paradox, the heuristic leap, the deduction, the bottleneck, and the verified invariant.]
@@ -141,6 +154,10 @@ When authoring or revising theoretical treatises in the IMF series, authors and 
 ## 6. Conclusion and Future Horizons
 [Synthesis and implications for subsequent treatises in the stream.]
 ```
+
+---
+
+> **Note on Dynamic Metadata:** Fields such as `Hardware Target`, `Series / Phase`, `Date`, and `Verification Level` are dynamic and continuously evolving across research phases (e.g., varying between Linux 6.18 io_uring / Direct-DMA, CUDA 12.8 / Triton, PREEMPT_RT, and specific Blackwell SM120 or Ryzen testbeds). Templates must not hardcode static environment strings as permanent dogma, but rather specify the active platform under evaluation.
 
 ---
 
