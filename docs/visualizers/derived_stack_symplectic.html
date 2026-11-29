@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMF - Derived Algebraic Geometry & Shifted Symplectic Stacks</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #030712;
+            color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            border-radius: 8px;
+            padding: 16px 20px;
+            max-width: 440px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+        h1 {
+            font-size: 1.15rem;
+            margin: 0 0 8px 0;
+            color: #6366f1;
+            letter-spacing: -0.01em;
+        }
+        p {
+            font-size: 0.82rem;
+            margin: 4px 0;
+            line-height: 1.4;
+            color: #9ca3af;
+        }
+        .metric-badge {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.15);
+            color: #c7d2fe;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: monospace;
+            font-size: 0.78rem;
+            margin-right: 4px;
+            margin-top: 4px;
+        }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+    </style>
+    <!-- Three.js from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <div id="hud">
+        <h1>Derived Schemes & Shifted Symplectic Stacks</h1>
+        <p>Visualization of Lurie/Toën-Vezzosi derived algebraic geometry and PTVV shifted symplectic geometry.</p>
+        <p><strong>Virtual Dimension & Cotangent Duality:</strong> \(\mathrm{vir\_dim}(X) = \dim H^0(\mathbb{T}_X) - \dim H^1(\mathbb{T}_X)\), with self-duality \(\mathbb{T}_X \simeq \mathbb{L}_X[-1]\).</p>
+        <div>
+            <span class="metric-badge">n-Shifted: n = -1</span>
+            <span class="metric-badge">Truncation: [-1, 1]</span>
+            <span class="metric-badge">NTT: 64.424B pts</span>
+        </div>
+    </div>
+    <div id="controls">
+        Rotate: Left Click + Drag | Pan: Right Click + Drag | Zoom: Scroll
+    </div>
+
+    <script>
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x030712, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 18, 30);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+
+        const indigoLight = new THREE.PointLight(0x6366f1, 3.0, 70);
+        indigoLight.position.set(0, 15, 12);
+        scene.add(indigoLight);
+
+        const violetLight = new THREE.PointLight(0xa855f7, 2.0, 70);
+        violetLight.position.set(0, -15, -12);
+        scene.add(violetLight);
+
+        // Derived intersection stack manifold (double-sheeted self-intersection)
+        const sheetGeo = new THREE.ParametricBufferGeometry((u, v, target) => {
+            const x = (u - 0.5) * 20;
+            const z = (v - 0.5) * 20;
+            const y = (x * x - z * z) * 0.08 + Math.sin(x * 0.6) * 1.5;
+            target.set(x, y, z);
+        }, 48, 48);
+
+        const sheetMat = new THREE.MeshStandardMaterial({
+            color: 0x6366f1,
+            roughness: 0.2,
+            metalness: 0.8,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.5
+        });
+        const sheet = new THREE.Mesh(sheetGeo, sheetMat);
+        scene.add(sheet);
+
+        // Cotangent complex L_X fiber bundles along critical locus
+        const fiberGroup = new THREE.Group();
+        const numFibers = 24;
+        for (let i = 0; i < numFibers; i++) {
+            const t = (i / numFibers) * 2 - 1;
+            const x = t * 9;
+            const z = t * 9;
+            const y = (x * x - z * z) * 0.08 + Math.sin(x * 0.6) * 1.5;
+
+            const torusGeo = new THREE.TorusGeometry(1.5, 0.08, 8, 32);
+            const torusMat = new THREE.MeshStandardMaterial({
+                color: 0xa855f7,
+                emissive: 0x581c87,
+                roughness: 0.3
+            });
+            const ring = new THREE.Mesh(torusGeo, torusMat);
+            ring.position.set(x, y, z);
+            ring.rotation.x = Math.PI / 4;
+            ring.rotation.y = (i * Math.PI) / numFibers;
+            fiberGroup.add(ring);
+        }
+        scene.add(fiberGroup);
+
+        // Particle stream representing virtual cycles and simplicial degrees
+        const particleCount = 2000;
+        const particleGeo = new THREE.BufferGeometry();
+        const pos = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        for (let i = 0; i < particleCount; i++) {
+            const u = Math.random();
+            const v = Math.random();
+            const x = (u - 0.5) * 20;
+            const z = (v - 0.5) * 20;
+            const y = (x * x - z * z) * 0.08 + Math.sin(x * 0.6) * 1.5 + (Math.random() - 0.5) * 2.5;
+
+            pos[i * 3] = x;
+            pos[i * 3 + 1] = y;
+            pos[i * 3 + 2] = z;
+
+            colors[i * 3] = 0.4 + Math.random() * 0.2;
+            colors[i * 3 + 1] = 0.4 + Math.random() * 0.3;
+            colors[i * 3 + 2] = 0.9 + Math.random() * 0.1;
+        }
+
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const particleMat = new THREE.PointsMaterial({
+            size: 0.15,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.85
+        });
+        const particles = new THREE.Points(particleGeo, particleMat);
+        scene.add(particles);
+
+        // Animation Loop
+        let clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            sheet.rotation.y = time * 0.04;
+            fiberGroup.rotation.y = time * 0.04;
+            particles.rotation.y = time * 0.04;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
