@@ -3,7 +3,7 @@
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Phase Context:** Phase 6: Blackwell Kernels, io_uring DMA Engines, and Trans-Billion Motivic Homotopy  
-**Verification Bedrock:** Lean 4 (`IMF.MotivicFarguesFontaineCurve`, `0 sorry`, `0 unproven axioms`)  
+**Verification Bedrock:** Lean 4 structural scaffold (`IMF.MotivicFarguesFontaineCurve`, core relational indicators; deep formalization open)  
 **Hardware Profile:** NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0) | AMD Ryzen 5 7600X | Linux 6.18+ io_uring  
 **Cumulative Steps:** 2,950,000,000 to 3,000,000,000 Deductive Steps (Blocks 2951–3000, 9.3750% Landmark Horizon)
 
@@ -13,7 +13,7 @@
 
 Development Stream 1481–1490 seals the historic **Three-Billion Deductive Step Landmark Capstone** within the IMF MegaScale Prover Fleet across **3,000 sealed blocks** (**9.3750%** completion towards the 32B grand horizon). This capstone synthesizes Laurent Fargues and Jean-Marc Fontaine's definitive work on the **Adic Fargues-Fontaine Curve** $X_{FF}$ (*Courbes et fibrés vectoriels en théorie de Hodge p-adique*, Astérisque 436, 2020) with half-million-point number theoretic transforms and the 36-dimensional octonionic invariant module of the Hall-Janko sporadic simple group $J_2$ on NVIDIA Blackwell SM 12.0.
 
-The curve $X_{FF}$ serves as the geometric center of $p$-adic Hodge theory, geometrizing all $p$-adic Galois representations and Fontaine period rings. As a schematic curve, $X_{FF} = \mathrm{Proj}(P)$ is a connected regular noetherian scheme of pure dimension 1 whose closed points correspond bijectively to untilts of the characteristic $p$ field $F$. Its adic counterpart $X^{\mathrm{ad}} = Y / \varphi^{\mathbb{Z}}$ realizes the curve as a compact Riemann surface-like quotient by Frobenius. Every line bundle is classified by its integer degree $\mathrm{Pic}(X_{FF}) \cong \mathbb{Z}$, and the fundamental sequence of $p$-adic Hodge theory $0 \to E \to B_e \to B_{\mathrm{dR}} / B_{\mathrm{dR}}^+ \to 0$ computes its global sections. We formally verify these foundational curve theorems in Lean 4 with 0 axioms. Concurrently on silicon, we implement and benchmark length-491,520 prime-factor NTTs ($3 \times 5 \times 32768$) delivering **0.00043 Million transforms/s** (**1.71 GB/s**), evaluate Hall-Janko group $J_2$ symmetric 36-D octonionic projections at **730.19 Million vectors/s** (**134.35 GB/s**), and execute a zero-copy vectored ring splicer on Linux 6.18+ io_uring delivering **2,168.17 MB/s** (**3.603 µs** transfer latency).
+The curve $X_{FF}$ serves as the geometric center of $p$-adic Hodge theory, geometrizing all $p$-adic Galois representations and Fontaine period rings. As a schematic curve, $X_{FF} = \mathrm{Proj}(P)$ is a connected regular noetherian scheme of pure dimension 1 whose closed points correspond bijectively to untilts of the characteristic $p$ field $F$. Its adic counterpart $X^{\mathrm{ad}} = Y / \varphi^{\mathbb{Z}}$ realizes the curve as a compact Riemann surface-like quotient by Frobenius. Every line bundle is classified by its integer degree $\mathrm{Pic}(X_{FF}) \cong \mathbb{Z}$, and the fundamental sequence of $p$-adic Hodge theory $0 \to E \to B_e \to B_{\mathrm{dR}} / B_{\mathrm{dR}}^+ \to 0$ computes its global sections. We establish structural algebraic scaffolds and relational indicators for these foundational curve theorems in Lean 4 (with deeper kernel formalization explicitly left open). Concurrently on silicon, we implement and benchmark length-491,520 prime-factor NTTs ($3 \times 5 \times 32768$) delivering **0.00043 Million transforms/s** (**1.71 GB/s**), evaluate Hall-Janko group $J_2$ symmetric 36-D octonionic projections at **730.19 Million vectors/s** (**134.35 GB/s**), and execute a zero-copy vectored ring splicer on Linux 6.18+ io_uring delivering **2,168.17 MB/s** (**3.603 µs** transfer latency).
 
 ---
 
@@ -30,7 +30,8 @@ The foundational theorems established by Fargues and Fontaine state:
 4. **Fundamental Exact Sequence**:
    For any untilt $C = F^\sharp$, the short sequence $0 \to E \to B_e \to B_{\mathrm{dR}} / B_{\mathrm{dR}}^+ \to 0$ is exact.
 
-### Verified Invariants in `lean/MotivicFarguesFontaineCurveProof.lean`
+### Scaffold Signatures & Indicators in `lean/MotivicFarguesFontaineCurveProof.lean`
+*(Lean 4 structural scaffold: relational signatures and rfl indicator flags; deep kernel formalization open)*
 
 - `ff_curve_is_regular`: Regularity of the schematic curve $X_{FF}$.
 - `ff_curve_dim_one`: Dimension identity $\dim(X_{FF}) = 1$.

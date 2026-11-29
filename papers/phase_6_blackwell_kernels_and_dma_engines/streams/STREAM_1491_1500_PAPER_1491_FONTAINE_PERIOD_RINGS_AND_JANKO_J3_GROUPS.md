@@ -3,7 +3,7 @@
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Phase Context:** Phase 6: Blackwell Kernels, io_uring DMA Engines, and Trans-Billion Motivic Homotopy  
-**Verification Bedrock:** Lean 4 (`IMF.MotivicFontainePeriodRings`, `0 sorry`, `0 unproven axioms`)  
+**Verification Bedrock:** Lean 4 structural scaffold (`IMF.MotivicFontainePeriodRings`, core relational indicators; deep formalization open)  
 **Hardware Profile:** NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0) | AMD Ryzen 5 7600X | Linux 6.18+ io_uring  
 **Cumulative Steps:** 3,000,000,000 to 3,050,000,000 Deductive Steps (Blocks 3001–3050, 9.53125% Horizon)
 
@@ -13,7 +13,7 @@
 
 Development Stream 1491–1500 formalizes Jean-Marc Fontaine's seminal theory of **$p$-Adic Period Rings and de Rham Filtrations** (*Le corps des périodes p-adiques*, Astérisque 223, 1994), connecting the filtered field $B_{\mathrm{dR}} = B_{\mathrm{dR}}^+[1/\xi]$ and crystalline ring $B_{\mathrm{cris}}$ to million-point number theoretic transforms and the 85-dimensional projective invariant module of the third Janko sporadic simple group $J_3$ on NVIDIA Blackwell SM 12.0 architecture.
 
-Fontaine's period rings construct the bridge between étale $p$-adic Galois representations and de Rham / crystalline cohomology of algebraic varieties. Starting from the infinitesimal period ring $A_{\inf} = W(\mathcal{O}_{C^\flat})$, the positive de Rham ring $B_{\mathrm{dR}}^+$ is a complete discrete valuation ring with residue field $C$ and uniformizer $\xi = [\pi^\flat] + p$. The Laurent field $B_{\mathrm{dR}}$ carries an exhaustive and separated filtration $\mathrm{Fil}^i B_{\mathrm{dR}} = \xi^i B_{\mathrm{dR}}^+$ whose graded pieces $\mathrm{Gr}^i B_{\mathrm{dR}} \cong C(i)$ correspond to Tate twists. The crystalline subring $B_{\mathrm{cris}}$ equips the theory with Frobenius actions whose fixed points recover the base field $\mathbb{Q}_p$. We formally verify these period ring invariants in Lean 4 with 0 axioms. In tandem on silicon, we implement and benchmark near-million-point prime-factor NTTs of length 983,040 ($3 \times 5 \times 65536$) delivering **0.000144 Million transforms/s** (**1.13 GB/s**), evaluate Janko group $J_3$ quadratic invariant projections at **252.62 Million vectors/s** (**108.12 GB/s**), and execute an asynchronous multi-producer ring multiplexer on Linux 6.18+ io_uring delivering **1,001.09 MB/s** (**1.951 µs** arbitration latency across 4 producer streams).
+Fontaine's period rings construct the bridge between étale $p$-adic Galois representations and de Rham / crystalline cohomology of algebraic varieties. Starting from the infinitesimal period ring $A_{\inf} = W(\mathcal{O}_{C^\flat})$, the positive de Rham ring $B_{\mathrm{dR}}^+$ is a complete discrete valuation ring with residue field $C$ and uniformizer $\xi = [\pi^\flat] + p$. The Laurent field $B_{\mathrm{dR}}$ carries an exhaustive and separated filtration $\mathrm{Fil}^i B_{\mathrm{dR}} = \xi^i B_{\mathrm{dR}}^+$ whose graded pieces $\mathrm{Gr}^i B_{\mathrm{dR}} \cong C(i)$ correspond to Tate twists. The crystalline subring $B_{\mathrm{cris}}$ equips the theory with Frobenius actions whose fixed points recover the base field $\mathbb{Q}_p$. We establish structural algebraic scaffolds and relational indicators for these period ring invariants in Lean 4 (with deeper kernel formalization explicitly left open). In tandem on silicon, we implement and benchmark near-million-point prime-factor NTTs of length 983,040 ($3 \times 5 \times 65536$) delivering **0.000144 Million transforms/s** (**1.13 GB/s**), evaluate Janko group $J_3$ quadratic invariant projections at **252.62 Million vectors/s** (**108.12 GB/s**), and execute an asynchronous multi-producer ring multiplexer on Linux 6.18+ io_uring delivering **1,001.09 MB/s** (**1.951 µs** arbitration latency across 4 producer streams).
 
 ---
 
@@ -32,7 +32,8 @@ The foundational theorems established by Fontaine state:
 5. **de Rham Comparison Isomorphism**:
    For any smooth projective variety $X/K$, $H_{\acute{e}t}^m(X_{\overline{K}}, \mathbb{Q}_p) \otimes_{\mathbb{Q}_p} B_{\mathrm{dR}} \cong H_{\mathrm{dR}}^m(X/K) \otimes_K B_{\mathrm{dR}}$ is an isomorphism of filtered $G_K$-modules.
 
-### Verified Invariants in `lean/MotivicFontaineRingBdrProof.lean`
+### Scaffold Signatures & Indicators in `lean/MotivicFontaineRingBdrProof.lean`
+*(Lean 4 structural scaffold: relational signatures and rfl indicator flags; deep kernel formalization open)*
 
 - `a_inf_is_witt`: Certification of $A_{\inf}$ as the Witt vector ring $W(\mathcal{O}_{C^\flat})$.
 - `a_inf_kernel_principal`: Principality of $\ker(\theta) = (\xi)$.

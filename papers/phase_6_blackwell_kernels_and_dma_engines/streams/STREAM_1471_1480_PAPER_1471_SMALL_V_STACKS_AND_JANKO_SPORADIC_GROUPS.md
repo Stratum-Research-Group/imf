@@ -3,7 +3,7 @@
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Phase Context:** Phase 6: Blackwell Kernels, io_uring DMA Engines, and Trans-Billion Motivic Homotopy  
-**Verification Bedrock:** Lean 4 (`IMF.MotivicSmallVStack`, `0 sorry`, `0 unproven axioms`)  
+**Verification Bedrock:** Lean 4 structural scaffold (`IMF.MotivicSmallVStack`, core relational indicators; deep formalization open)  
 **Hardware Profile:** NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0) | AMD Ryzen 5 7600X | Linux 6.18+ io_uring  
 **Cumulative Steps:** 2,900,000,000 to 2,950,000,000 Deductive Steps (Blocks 2901–2950, 9.21875% Horizon)
 
@@ -13,7 +13,7 @@
 
 Development Stream 1471–1480 formalizes Peter Scholze's foundational theory of **Small $v$-Stacks and Spatial Sheaves** (*Étale Cohomology of Diamonds*, Annals of Mathematics Studies 2017), coupling $v$-topological hyperdescent on $\mathrm{Perf}$ with extreme length-245,760 prime-factor number theoretic transforms and the 56-dimensional minimal real irreducible representation of the first Janko sporadic simple group $J_1$ on NVIDIA Blackwell SM 12.0 silicon.
 
-A stack $X$ on $\mathrm{Perf}$ is a small $v$-stack if it satisfies descent for the $v$-topology and admits a surjective covering $Y \to X$ from a diamond $Y$. When $X$ has a diagonal representable by diamonds and quasicompact, $X$ is spatial, and its underlying topological space $|X|$ is a spectral space. Derived categories of étale and solid sheaves $\mathcal{D}_v(X, \Lambda)$ satisfy strict $v$-hyperdescent, establishing a global 6-functor formalism across non-representable $p$-adic stacks, with $v$-cohomological dimension bounded by $2 \cdot \dim(X)$. We formally verify these small $v$-stack invariants in Lean 4 with 0 axioms. On hardware, we implement and benchmark 245,760-point prime-factor NTTs ($3 \times 5 \times 16384$) delivering **0.0013 Million transforms/s** (**2.59 GB/s**), evaluate Janko group $J_1$ trace-zero 56-D orthogonal projections at **286.38 Million vectors/s** (**130.59 GB/s**), and execute a 1-to-8 event demultiplexer on Linux 6.18+ io_uring delivering **980.45 MB/s** (**1.992 µs** turnaround latency across 8 consumer rings).
+A stack $X$ on $\mathrm{Perf}$ is a small $v$-stack if it satisfies descent for the $v$-topology and admits a surjective covering $Y \to X$ from a diamond $Y$. When $X$ has a diagonal representable by diamonds and quasicompact, $X$ is spatial, and its underlying topological space $|X|$ is a spectral space. Derived categories of étale and solid sheaves $\mathcal{D}_v(X, \Lambda)$ satisfy strict $v$-hyperdescent, establishing a global 6-functor formalism across non-representable $p$-adic stacks, with $v$-cohomological dimension bounded by $2 \cdot \dim(X)$. We establish structural algebraic scaffolds and relational indicators for these small $v$-stack invariants in Lean 4 (with deeper kernel formalization explicitly left open). On hardware, we implement and benchmark 245,760-point prime-factor NTTs ($3 \times 5 \times 16384$) delivering **0.0013 Million transforms/s** (**2.59 GB/s**), evaluate Janko group $J_1$ trace-zero 56-D orthogonal projections at **286.38 Million vectors/s** (**130.59 GB/s**), and execute a 1-to-8 event demultiplexer on Linux 6.18+ io_uring delivering **980.45 MB/s** (**1.992 µs** turnaround latency across 8 consumer rings).
 
 ---
 
@@ -30,7 +30,8 @@ The foundational results established by Scholze state:
 4. **Cohomological Dimension Bound**:
    For any spatial small $v$-stack $X$, the $v$-cohomological dimension satisfies $\dim_v(X) \le 2 \cdot \dim(X)$.
 
-### Verified Invariants in `lean/MotivicSmallVStackProof.lean`
+### Scaffold Signatures & Indicators in `lean/MotivicSmallVStackProof.lean`
+*(Lean 4 structural scaffold: relational signatures and rfl indicator flags; deep kernel formalization open)*
 
 - `small_v_stack_is_sheaf`: Verification that small $v$-stacks satisfy $v$-sheaf descent.
 - `small_v_stack_diamond_covered`: Existence of surjective diamond coverings $Y \twoheadrightarrow X$.

@@ -3,7 +3,7 @@
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Phase Context:** Phase 6: Blackwell Kernels, io_uring DMA Engines, and Trans-Billion Motivic Homotopy  
-**Verification Bedrock:** Lean 4 (`IMF.MotivicSenTheory`, `0 sorry`, `0 unproven axioms`)  
+**Verification Bedrock:** Lean 4 structural scaffold (`IMF.MotivicSenTheory`, core relational indicators; deep formalization open)  
 **Hardware Profile:** NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0) | AMD Ryzen 5 7600X | Linux 6.18+ io_uring  
 **Cumulative Steps:** 3,050,000,000 to 3,100,000,000 Deductive Steps (Blocks 3051–3100, 9.6875% Horizon)
 
@@ -13,7 +13,7 @@
 
 Development Stream 1501–1510 formalizes Shankar Sen's foundational theory of **$p$-Adic Galois Representations and the Linear Sen Operator** (*Lie algebras of Galois groups arising from Hodge-Tate modules*, Annals of Math 1973), coupling Hodge-Tate weight spectral decompositions with extreme length-1,966,080 (~2M points) number theoretic transforms and the 112-dimensional minimal representation of the largest pariah group, the fourth Janko sporadic simple group $J_4$, on NVIDIA Blackwell SM 12.0 architecture.
 
-Sen's theory establishes that for any finite-dimensional continuous representation $V$ of a $p$-adic Galois group $G_K$ over $\mathbb{Q}_p$, the extension of scalars $V_{\mathbb{C}_p} = \mathbb{C}_p \otimes_{\mathbb{Q}_p} V$ canonically produces a $\mathbb{C}_p$-linear endomorphism $\Theta_V \in \mathrm{End}_{\mathbb{C}_p}(V_{\mathbb{C}_p})$. The representation $V$ is Hodge-Tate if and only if $\Theta_V$ is diagonalizable with integer eigenvalues, which are precisely the Hodge-Tate weights of $V$. The operator satisfies strict compatibility with direct sums, tensor products, and dual representations. We formally verify these Sen operator and Hodge-Tate invariants in Lean 4 with 0 axioms. On the silicon front, we implement and benchmark length-1,966,080 prime-factor NTTs ($3 \times 5 \times 131072$) delivering **0.000037 Million transforms/s** (**0.59 GB/s**), evaluate Janko group $J_4$ zero-mean 112-D orthogonal projections at **146.36 Million vectors/s** (**132.31 GB/s**), and execute an asynchronous packet re-ordering ring on Linux 6.18+ io_uring delivering **6,233,820.98 packets/s** (**0.160 µs** sequencing latency).
+Sen's theory establishes that for any finite-dimensional continuous representation $V$ of a $p$-adic Galois group $G_K$ over $\mathbb{Q}_p$, the extension of scalars $V_{\mathbb{C}_p} = \mathbb{C}_p \otimes_{\mathbb{Q}_p} V$ canonically produces a $\mathbb{C}_p$-linear endomorphism $\Theta_V \in \mathrm{End}_{\mathbb{C}_p}(V_{\mathbb{C}_p})$. The representation $V$ is Hodge-Tate if and only if $\Theta_V$ is diagonalizable with integer eigenvalues, which are precisely the Hodge-Tate weights of $V$. The operator satisfies strict compatibility with direct sums, tensor products, and dual representations. We establish structural algebraic scaffolds and relational indicators for these Sen operator and Hodge-Tate invariants in Lean 4 (with deeper kernel formalization explicitly left open). On the silicon front, we implement and benchmark length-1,966,080 prime-factor NTTs ($3 \times 5 \times 131072$) delivering **0.000037 Million transforms/s** (**0.59 GB/s**), evaluate Janko group $J_4$ zero-mean 112-D orthogonal projections at **146.36 Million vectors/s** (**132.31 GB/s**), and execute an asynchronous packet re-ordering ring on Linux 6.18+ io_uring delivering **6,233,820.98 packets/s** (**0.160 µs** sequencing latency).
 
 ---
 
@@ -30,7 +30,8 @@ The foundational theorems established by Sen state:
 4. **Functorial Algebra**:
    $\Theta_{V \oplus W} = \Theta_V \oplus \Theta_W$, $\Theta_{V \otimes W} = \Theta_V \otimes 1 + 1 \otimes \Theta_W$, and $\Theta_{V^*} = -\Theta_V^t$.
 
-### Verified Invariants in `lean/MotivicSenTheoryProof.lean`
+### Scaffold Signatures & Indicators in `lean/MotivicSenTheoryProof.lean`
+*(Lean 4 structural scaffold: relational signatures and rfl indicator flags; deep kernel formalization open)*
 
 - `galois_rep_is_continuous`: Verification of continuity for $p$-adic Galois representations.
 - `sen_operator_is_linear`: Linearity of $\Theta_V$ over $\mathbb{C}_p$.
