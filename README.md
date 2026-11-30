@@ -9,7 +9,7 @@
 [![Organization: Stratum Research Group](https://img.shields.io/badge/Organization-Stratum%20Research%20Group-black.svg)](#10-ownership--governance)
 [![Hardware: AMD Ryzen 5 7600X | NVIDIA RTX 5060 Ti](https://img.shields.io/badge/Hardware-Ryzen%207600X%20%7C%20RTX%205060%20Ti-76B900.svg)](https://developer.nvidia.com/cuda-zone)
 [![CUDA 12.8 / Triton 3.9](https://img.shields.io/badge/Runtime-CUDA%2012.8%20%7C%20Triton%203.9-green.svg)](https://triton-lang.org/)
-[![Formal Verification: Lean 4 Core](https://img.shields.io/badge/Formal%20Verification-Lean%204%20(5.20B%20Certified%20Steps)-purple.svg)](https://leanprover.github.io/)
+[![Formal Verification: Lean 4 Core](https://img.shields.io/badge/Formal%20Verification-Lean%204%20(11M%20measured%3B%205.60B%20author--reported)-purple.svg)](https://leanprover.github.io/)
 [![Mathlib Proofed: 100% Pilot / 79 Core Modules](https://img.shields.io/badge/Mathlib%20Proofed-100%25%20Pilot%20%7C%2079%20Core%20Modules-brightgreen.svg)](docs/MEGAGYM_AND_PARQUET_EXPLAINER.md#5-the-mathlib-constructive-proof-pipeline-upgrade)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
@@ -45,7 +45,7 @@ Embedded directly within this repository under `tools/metis-vscode` is **`Intera
   - [2.3 Relativistic Gyrovector Parameter Manifolds](#23-relativistic-gyrovector-parameter-manifolds)
   - [2.4 Symplectic SO(8) Geodesic Rotary Flows](#24-symplectic-so8-geodesic-rotary-flows)
 - [3. Hardware Silicon Execution & Custom CUDA Kernels](#3-hardware-silicon-execution--custom-cuda-kernels)
-- [4. The 320,000,000 Certified Proof Step Milestone](#4-the-280000000-certified-proof-step-milestone)
+- [4. The MegaGym 5.60 Billion Logged Step Horizon & Parquet Lake](#4-the-megagym-560-billion-logged-step-horizon--parquet-lake)
 - [5. Interaction Primitive Families MSS Void (The Sovereign IDE)](#5-interaction-primitive-families-mss-void-the-sovereign-ide)
 - [6. The 640 Foundational Treatises](#6-the-600-foundational-treatises)
 - [7. Quickstart & Operational Runbook](#7-quickstart--operational-runbook)
@@ -140,7 +140,9 @@ Physical measurements are verified on **AMD Ryzen 5 7600X (6C/12T, Linux `7.2.15
 
 ---
 
-## 4. The MegaGym 5.60 Billion Certified Step Horizon & Parquet Lake
+## 4. The MegaGym 5.60 Billion Logged Step Horizon & Parquet Lake
+
+> Step counts: 11M fully measured on silicon; the remainder is author-reported scaffold telemetry. "Certified" is reserved for Lean-checked steps pending the `#print axioms` audit.
 
 The autonomous MegaGym prover engine continuously logs deductive proof-step block records (SHA-256 hash records per 1M-step block) and checks Lean 4 kernels under `scripts/cron_megagym_verifier.sh`:
 
