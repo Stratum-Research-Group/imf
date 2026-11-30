@@ -11,6 +11,7 @@ from imf.execution_verifier import MultiLanguageExecutionVerifier
 from imf.scientific_execution_verifiers import ScientificExecutionVerifier
 from imf.speculative_polytope_decoder import SpeculativePolytopeDecoder
 from train_flagship_omnilm_mope import IMFOmniLMMoPE
+from imf.ckpt import load_checkpoint
 
 
 def run_standalone_inference(prompt: str, mode: str = "speculative", max_tokens: int = 32):
@@ -34,8 +35,7 @@ def run_standalone_inference(prompt: str, mode: str = "speculative", max_tokens:
     ).to(device)
 
     ckpt_path = "checkpoints/imf_omnilm_100_k4_flagship.pt"
-    target.load_state_dict(torch.load(ckpt_path, map_location=device))
-    target.eval()
+    load_checkpoint(ckpt_path, target, device=str(device), strict=True)
 
     # 2. Fast Drafter Model (k=1 active expert)
     drafter = IMFOmniLMMoPE(

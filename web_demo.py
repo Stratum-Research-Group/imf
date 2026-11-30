@@ -16,11 +16,12 @@ import torch
 
 from imf.bpe_tokenizer import BPETokenizer
 from train_scaled_imf import ScaledIMFDecoderLM
+from imf.ckpt import load_checkpoint
 
 PORT = int(os.environ.get("PORT", 8090))
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-BASE_CHECKPOINT_PATH = Path("imf_tinystories_checkpoint.pt")
-ARITY_CHECKPOINT_PATH = Path("checkpoints/imf_tinystories_higher_arity.pt")
+BASE_CHECKPOINT_PATH = "imf_tinystories_checkpoint.pt"
+ARITY_CHECKPOINT_PATH = "checkpoints/imf_tinystories_higher_arity.pt"
 TOKENIZER_PATH = Path("data/tinystories_bpe.json")
 
 print("[*] Initializing IMF Web Demo...")
@@ -40,12 +41,7 @@ base_model = ScaledIMFDecoderLM(
     preset="decayotton_orthoplex",
     use_higher_arity=False,
 ).to(DEVICE)
-if BASE_CHECKPOINT_PATH.exists():
-    print(f"[*] Loading base checkpoint from {BASE_CHECKPOINT_PATH}...")
-    ckpt = torch.load(BASE_CHECKPOINT_PATH, map_location=DEVICE)
-    state = ckpt["model_state"] if "model_state" in ckpt else ckpt.get("model", ckpt)
-    base_model.load_state_dict(state)
-    base_model.eval()
+load_checkpoint(BASE_CHECKPOINT_PATH, base_model, device=str(DEVICE), strict=True)
 models["base"] = base_model
 
 # 2. Higher-Arity 3-Simplex Hyperface Model
@@ -57,12 +53,7 @@ arity_model = ScaledIMFDecoderLM(
     preset="decayotton_orthoplex",
     use_higher_arity=True,
 ).to(DEVICE)
-if ARITY_CHECKPOINT_PATH.exists():
-    print(f"[*] Loading higher-arity checkpoint from {ARITY_CHECKPOINT_PATH}...")
-    ckpt_ar = torch.load(ARITY_CHECKPOINT_PATH, map_location=DEVICE)
-    state_ar = ckpt_ar["model_state"] if "model_state" in ckpt_ar else ckpt_ar.get("model", ckpt_ar)
-    arity_model.load_state_dict(state_ar)
-    arity_model.eval()
+load_checkpoint(ARITY_CHECKPOINT_PATH, arity_model, device=str(DEVICE), strict=True)
 models["higher_arity"] = arity_model
 
 

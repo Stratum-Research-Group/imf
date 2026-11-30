@@ -17,6 +17,7 @@ from imf.code_bpe_tokenizer import CodeBPETokenizer
 from train_flagship_omnilm_mope import IMFOmniLMMoPE
 from imf.joint_recon_predictor import IMFJointReconPredictorLM
 from imf.speculative_polytope_decoder import SpeculativePolytopeDecoder
+from imf.ckpt import load_checkpoint
 
 
 def load_imf_fluency_system(device: str = "cuda"):
@@ -33,9 +34,7 @@ def load_imf_fluency_system(device: str = "cuda"):
         max_seq_len=128,
         alpha_recon=0.2,
     ).to(device)
-    state_dict = torch.load("checkpoints/imf_fluency_lm_4k.pt", map_location=device)
-    model.load_state_dict(state_dict)
-    model.eval()
+    load_checkpoint("checkpoints/imf_fluency_lm_4k.pt", model, device=device, strict=True)
     return tok, model
 
 
@@ -55,8 +54,7 @@ def load_imf_system(device: str = "cuda"):
         max_seq_len=128,
         alpha_recon=0.3,
     ).to(device)
-    target.load_state_dict(torch.load("checkpoints/imf_scaled_125m_omni118.pt", map_location=device))
-    target.eval()
+    load_checkpoint("checkpoints/imf_scaled_125m_omni118.pt", target, device=device, strict=True)
 
     # 2. Distilled Drafter
     drafter = IMFOmniLMMoPE(
@@ -70,8 +68,7 @@ def load_imf_system(device: str = "cuda"):
         max_seq_len=128,
         alpha_recon=0.1,
     ).to(device)
-    drafter.load_state_dict(torch.load("checkpoints/imf_drafter_distilled_15m.pt", map_location=device))
-    drafter.eval()
+    load_checkpoint("checkpoints/imf_drafter_distilled_15m.pt", drafter, device=device, strict=True)
 
     return tok, target, drafter
 

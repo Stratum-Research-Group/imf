@@ -12,6 +12,7 @@ import torch
 from train_flagship_omnilm_mope import IMFOmniLMMoPE
 from imf.code_bpe_tokenizer import CodeBPETokenizer
 from imf.execution_verifier import MultiLanguageExecutionVerifier
+from imf.ckpt import load_checkpoint
 
 
 def run_repl():
@@ -37,7 +38,7 @@ def run_repl():
         max_seq_len=256,
         alpha_recon=0.3,
     ).to(device)
-    model.load_state_dict(torch.load(ckpt_path, map_location=device, weights_only=True))
+    load_checkpoint(ckpt_path, model, device=str(device), strict=True)
     model.eval()
 
     verifier = MultiLanguageExecutionVerifier()
