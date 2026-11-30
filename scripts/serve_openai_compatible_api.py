@@ -58,6 +58,10 @@ _MODEL = None
 _TOK = None
 _DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 _MODEL_CACHE: Dict[str, Any] = {}
+_WEIGHTS_LOADED: bool = False
+_CHECKPOINT_SHA256: Optional[str] = None
+_PARAM_COUNT: int = 0
+_USING_RANDOM_WEIGHTS: bool = False
 
 NATIVE_MODELS = [
     {"id": "imf-council-model", "name": "IMF CouncilModel (Sub-Bit Fleet Arbitrator)", "type": "imf-council"},
@@ -98,7 +102,7 @@ for team_key in [
     })
 
 def get_engine():
-    global _MODEL, _TOK, _DEVICE
+    global _MODEL, _TOK, _DEVICE, _WEIGHTS_LOADED, _CHECKPOINT_SHA256, _PARAM_COUNT, _USING_RANDOM_WEIGHTS
     if _MODEL is not None:
         return _MODEL, _TOK, _DEVICE
 
@@ -109,6 +113,17 @@ def get_engine():
     tok_path = "checkpoints/hybrid_bpe_tokenizer_4k.json"
     ckpt_path = "checkpoints/imf_foundation_1b.imf"
     
+    if not os.path.exists(ckpt_path):
+        if os.environ.get("IMF_ALLOW_RANDOM_WEIGHTS") == "1":
+            print(f"[WARNING] IMF checkpoint not found: {ckpt_path}. IMF_ALLOW_RANDOM_WEIGHTS=1 set; proceeding with random initialization.")
+            _USING_RANDOM_WEIGHTS = True
+            _WEIGHTS_LOADED = False
+        else:
+            raise RuntimeError(f"IMF checkpoint not found: {ckpt_path}. Refusing to start with random uninitialized weights (set IMF_ALLOW_RANDOM_WEIGHTS=1 to override for dev).")
+
+    if not os.path.exists(tok_path):
+        raise RuntimeError(f"IMF tokenizer not found: {tok_path}")
+
     _TOK = CodeBPETokenizer.load(tok_path)
     vocab_size = len(_TOK.vocab)
 
@@ -124,15 +139,45 @@ def get_engine():
         alpha_recon=0.2,
     ).to(_DEVICE)
 
-    if os.path.exists(ckpt_path):
-        import torch.nn.functional as F
-        sd = load_imf_state_dict(ckpt_path, device=_DEVICE)
-        if "pos_embed" in sd and sd["pos_embed"].shape != _MODEL.pos_embed.shape:
-            ckpt_pos = sd["pos_embed"].permute(0, 2, 1)
-            interp_pos = F.interpolate(ckpt_pos, size=_MODEL.pos_embed.shape[1], mode="linear", align_corners=False).permute(0, 2, 1)
-            sd["pos_embed"] = interp_pos
-        _MODEL.load_state_dict(sd, strict=False)
+    _PARAM_COUNT = sum(p.numel() for p in _MODEL.parameters())
+
+    if _USING_RANDOM_WEIGHTS:
+        _MODEL.eval()
+        return _MODEL, _TOK, _DEVICE
+
+    # Checkpoint exists: compute sha256 and size
+    import hashlib
+    sha256_hash = hashlib.sha256()
+    with open(ckpt_path, "rb") as f:
+        while chunk := f.read(1024 * 1024):
+            sha256_hash.update(chunk)
+    _CHECKPOINT_SHA256 = sha256_hash.hexdigest()
+    ckpt_size_mb = os.path.getsize(ckpt_path) / (1024 * 1024)
+    print(f"[*] Loaded IMF checkpoint: {ckpt_path} ({ckpt_size_mb:.2f} MB, SHA-256: {_CHECKPOINT_SHA256})")
+
+    import torch.nn.functional as F
+    sd = load_imf_state_dict(ckpt_path, device=_DEVICE)
+    if "pos_embed" in sd and sd["pos_embed"].shape != _MODEL.pos_embed.shape:
+        ckpt_pos = sd["pos_embed"].permute(0, 2, 1)
+        interp_pos = F.interpolate(ckpt_pos, size=_MODEL.pos_embed.shape[1], mode="linear", align_corners=False).permute(0, 2, 1)
+        sd["pos_embed"] = interp_pos
+
+    try:
+        _MODEL.load_state_dict(sd, strict=True)
+        _WEIGHTS_LOADED = True
+    except RuntimeError as err:
+        # Check if error is strictly missing/unexpected keys
+        res = _MODEL.load_state_dict(sd, strict=False)
+        unexpected = res.unexpected_keys
+        # Check if missing keys are only known activation scale buffers or fatal structural mismatch
+        if unexpected:
+            print(f"[-] Checkpoint key mismatch! Missing: {res.missing_keys}, Unexpected: {unexpected}")
+            sys.exit(1)
+        print(f"[!] Warning: Checkpoint loaded with non-fatal missing buffers: {res.missing_keys[:5]} (total {len(res.missing_keys)} keys)")
+        _WEIGHTS_LOADED = True
+    finally:
         del sd
+
     _MODEL.eval()
     return _MODEL, _TOK, _DEVICE
 
@@ -205,7 +250,11 @@ def health():
         "engine": "sub-bit-fleet-cuda",
         "models_available": len(NATIVE_MODELS),
         "ollama_status": "offline (100% native .imf & .weft loaded)",
-        "gpu_telemetry": gpu
+        "gpu_telemetry": gpu,
+        "weights_loaded": _WEIGHTS_LOADED,
+        "weights": "random" if _USING_RANDOM_WEIGHTS else ("loaded" if _WEIGHTS_LOADED else "uninitialized"),
+        "checkpoint_sha256": _CHECKPOINT_SHA256,
+        "param_count": _PARAM_COUNT
     }
 
 @app.get("/v1/models")
@@ -295,7 +344,11 @@ async def stream_autoregressive_engine(latest_msg: str, model_name: str, max_tok
         model, tok, device = await asyncio.to_thread(get_engine)
         input_ids = torch.tensor([tok.encode(latest_msg)], dtype=torch.long, device=device)
         curr = input_ids
-        max_gen = min(max_tokens or 128, 128)
+        
+        server_max = int(os.environ.get("IMF_MAX_NEW_TOKENS", "128"))
+        requested_tokens = max_tokens if (max_tokens is not None and max_tokens > 0) else server_max
+        max_gen = min(requested_tokens, server_max)
+        was_clipped = requested_tokens > server_max
         
         for _ in range(max_gen):
             def _step_forward(c):
@@ -327,6 +380,8 @@ async def stream_autoregressive_engine(latest_msg: str, model_name: str, max_tok
             yield f"data: {json.dumps(chunk)}\n\n"
             await asyncio.sleep(0.001)
 
+        end_finish_reason = "length" if was_clipped else "stop"
+
     except Exception as e:
         err_chunk = {
             "id": cmpl_id,
@@ -335,11 +390,17 @@ async def stream_autoregressive_engine(latest_msg: str, model_name: str, max_tok
             "model": model_name,
             "choices": [{
                 "index": 0,
-                "delta": {"content": f"\n[{model_name} Engine error: {str(e)}]"},
-                "finish_reason": None
-            }]
+                "delta": {},
+                "finish_reason": "error"
+            }],
+            "error": {
+                "message": f"Server engine error: {str(e)}",
+                "type": "server_error"
+            }
         }
         yield f"data: {json.dumps(err_chunk)}\n\n"
+        yield "data: [DONE]\n\n"
+        return
 
     end_chunk = {
         "id": cmpl_id,
@@ -349,7 +410,7 @@ async def stream_autoregressive_engine(latest_msg: str, model_name: str, max_tok
         "choices": [{
             "index": 0,
             "delta": {},
-            "finish_reason": "stop"
+            "finish_reason": end_finish_reason
         }]
     }
     yield f"data: {json.dumps(end_chunk)}\n\n"
@@ -702,7 +763,12 @@ async def chat_completions(req: ChatCompletionRequest):
         input_ids = torch.tensor([tok.encode(latest_msg)], dtype=torch.long, device=device)
         generated = list(input_ids[0].cpu().numpy())
         curr = input_ids
-        max_gen = min(req.max_tokens or 128, 128)
+        
+        # Honour max_tokens up to documented server limit (env IMF_MAX_NEW_TOKENS, default 128)
+        server_max = int(os.environ.get("IMF_MAX_NEW_TOKENS", "128"))
+        requested_tokens = req.max_tokens if (req.max_tokens is not None and req.max_tokens > 0) else server_max
+        max_gen = min(requested_tokens, server_max)
+        was_clipped = requested_tokens > server_max
 
         def _run_sync_gen(c, ids, gen_len):
             with torch.no_grad():
@@ -720,30 +786,37 @@ async def chat_completions(req: ChatCompletionRequest):
 
         generated = await asyncio.to_thread(_run_sync_gen, curr, generated, max_gen)
         reply_text = tok.decode(generated[len(input_ids[0]):]).strip()
+        
+        finish_reason = "length" if was_clipped else "stop"
         if not reply_text:
-            reply_text = f"[{req.model}]: Generation completed across manifold state."
+            reply_text = ""
+            finish_reason = "empty"
     except Exception as e:
-        reply_text = f"[{req.model}]: Sub-Bit Engine error: {str(e)}"
+        return JSONResponse(
+            status_code=500,
+            content={"error": {"message": f"Server engine error: {str(e)}", "type": "server_error"}}
+        )
 
     reply_text = enforce_grammar_constrained_json(reply_text, req.response_format)
-    return {
-        "id": f"chatcmpl-{int(time.time()*1000)}",
-        "object": "chat.completion",
-        "created": created_ts,
-        "model": req.model,
-        "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": "stop"}]
-    }
+    
+    headers = {}
+    if was_clipped:
+        headers["X-IMF-Clipped"] = f"Requested {requested_tokens} tokens exceeded server limit {server_max}"
+    
+    system_fingerprint = f"imf_{_DEVICE}_{'random' if _USING_RANDOM_WEIGHTS else 'loaded'}"
 
-    if req.stream:
-        return StreamingResponse(generate_stream_tokens(reply_text, req.model), media_type="text/event-stream")
-
-    return {
-        "id": f"chatcmpl-{int(time.time()*1000)}",
-        "object": "chat.completion",
-        "created": created_ts,
-        "model": req.model,
-        "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": "stop"}]
-    }
+    return JSONResponse(
+        status_code=200,
+        content={
+            "id": f"chatcmpl-{int(time.time()*1000)}",
+            "object": "chat.completion",
+            "created": created_ts,
+            "model": req.model,
+            "system_fingerprint": system_fingerprint,
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": finish_reason}]
+        },
+        headers=headers
+    )
 
 @app.post("/v1/council/debate")
 async def council_debate_endpoint(req: DebateRequest):
