@@ -628,7 +628,7 @@ def dispatch_domain_squad(model_name: str, user_instruction: str, history: Optio
     """
     Primary Conversational Manager Turn:
     - Truly dynamic open-ended autoregressive generation directly on RTX 5060 Ti Blackwell GPU.
-    - Zero hardcoded responses or question heuristics.
+    - Backend is a stock model (Ollama qwen2.5:14b, else HF stock fallback), NOT IMF weights; the reply is tagged accordingly.
     - Converses naturally with the user in plain English.
     - Formulates an actionable technical plan tailored to the user's exact words.
     - Explicitly assigns slices of the plan to specialized team members.
@@ -646,8 +646,8 @@ def dispatch_domain_squad(model_name: str, user_instruction: str, history: Optio
 
     specialists = {k: v for k, v in spec.items() if k not in ["manager", "focus"]}
 
-    # Perform genuine autoregressive forward pass on GPU
-    return generate_dynamic_manager_response(
+    # Backend is a stock model, not IMF weights: tag the reply honestly.
+    reply = generate_dynamic_manager_response(
         team_name=team_key.upper(),
         tier_label=tier_label,
         manager_name=manager,
@@ -657,3 +657,4 @@ def dispatch_domain_squad(model_name: str, user_instruction: str, history: Optio
         history=history,
         max_new_tokens=550
     )
+    return f"[backend: stock model via ollama:qwen2.5:14b or hf fallback; not IMF weights | squad: {team_key}-{gen}]\n\n{reply}"
