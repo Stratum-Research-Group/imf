@@ -34,6 +34,7 @@ import json
 import asyncio
 import subprocess
 import os
+os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
 import re
 import uuid
 from typing import List, Optional, Dict, Any

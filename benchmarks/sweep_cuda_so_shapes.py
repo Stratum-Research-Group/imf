@@ -81,7 +81,7 @@ def run_cuda_so_shape_sweep():
     for tgt in targets:
         k_name = os.path.basename(tgt).replace(".so", "")
         if not os.path.exists(tgt):
-            results["kernels"][k_name] = {"status": "NOT_COMPILED", "shapes": {}}
+            results["kernels"][k_name] = {"status": "NOT_COMPILED", "reason": f"file not found: {tgt} (no matching csrc/*.cu target built; target name not in csrc)", "shapes": {}}
             continue
 
         try:

@@ -1000,71 +1000,88 @@
     },
     "fused_quantum_superposition": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_quantum_superposition.so (no matching csrc/fused_quantum_superposition.cu target built)"
     },
     "fused_manifold_attention": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_manifold_attention.so (no matching csrc/fused_manifold_attention.cu target built)"
     },
     "fused_blackwell_dense_mope": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_blackwell_dense_mope.so (no matching csrc/fused_blackwell_dense_mope.cu target built)"
     },
     "fused_leech_lattice_decode": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_leech_lattice_decode.so (no matching csrc/fused_leech_lattice_decode.cu target built)"
     },
     "fused_plq_quantize": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_plq_quantize.so (no matching csrc/fused_plq_quantize.cu target built)"
     },
     "fused_blackwell_tc_gemm": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_blackwell_tc_gemm.so (no matching csrc/fused_blackwell_tc_gemm.cu target built)"
     },
     "fused_blackwell_speculative_verify": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_blackwell_speculative_verify.so (no matching csrc/fused_blackwell_speculative_verify.cu target built)"
     },
     "fused_blackwell_debias_topk": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_blackwell_debias_topk.so (no matching csrc/fused_blackwell_debias_topk.cu target built)"
     },
     "fused_blackwell_gddr7_paged_alloc": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_blackwell_gddr7_paged_alloc.so (no matching csrc/fused_blackwell_gddr7_paged_alloc.cu target built)"
     },
     "fused_blackwell_flash_swiglu": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_blackwell_flash_swiglu.so (no matching csrc/fused_blackwell_flash_swiglu.cu target built)"
     },
     "fused_blackwell_dual_vortex_norm": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_blackwell_dual_vortex_norm.so (no matching csrc/fused_blackwell_dual_vortex_norm.cu target built)"
     },
     "fused_blackwell_cayley_orthogonal": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_blackwell_cayley_orthogonal.so (no matching csrc/fused_blackwell_cayley_orthogonal.cu target built)"
     },
     "fused_blackwell_subbit_gather": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_blackwell_subbit_gather.so (no matching csrc/fused_blackwell_subbit_gather.cu target built)"
     },
     "fused_blackwell_e8_lattice_quant": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_blackwell_e8_lattice_quant.so (no matching csrc/fused_blackwell_e8_lattice_quant.cu target built)"
     },
     "fused_blackwell_voronoi_chamber_routing": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_blackwell_voronoi_chamber_routing.so (no matching csrc/fused_blackwell_voronoi_chamber_routing.cu target built)"
     },
     "fused_blackwell_fused_cross_entropy": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_blackwell_fused_cross_entropy.so (no matching csrc/fused_blackwell_fused_cross_entropy.cu target built)"
     },
     "fused_blackwell_rotary_embedding": {
       "status": "NOT_COMPILED",
-      "shapes": {}
+      "shapes": {},
+      "reason": "file not found: csrc/fused_blackwell_rotary_embedding.so (no matching csrc/fused_blackwell_rotary_embedding.cu target built)"
     }
   }
 }

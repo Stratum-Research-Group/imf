@@ -9,6 +9,7 @@ Outputs benchmark_results/triton_jit_shape_permutations.json.
 """
 
 import os
+os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
 import sys
 import glob
 import time
