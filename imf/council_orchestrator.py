@@ -6,75 +6,58 @@ IMF CouncilModel: Sub-Bit Fleet Master Council Protocol with Cognitive Reasoning
 Planning, and Troubleshooting State Machine.
 Title: IMF
 The user converses directly with the selected Board Model (Speaker / Chairman).
-The Board Model orchestrates an inter-agent debate across the sub-bit specialized fleet,
-weighs pros, cons, and formal proof invariants, executes designs in the sandbox,
-and delivers the executive verdict.
-
-Incorporates the 5-Phase Cognitive Flow State Machine & Troubleshooting Engine:
-1. <setup>: Goal narrowing & invariant boundaries.
-2. <struggle>: Multi-agent adversarial debate & high-dimensional friction resolution.
-3. <release>: Invariant decoupling via Cayley Lie transforms & tension reset.
-4. <flow>: High-throughput low-entropy synthesis & sandbox code execution.
-5. <recovery>: State checkpointing & invariant certification.
 """
 
 import os
 import sys
 import json
 import time
+import tempfile
 import subprocess
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 class CouncilModel:
-    def __init__(self, sandbox_dir: str = "/home/akarta/Projects/0.WiP/IMF/dist/sandbox"):
+    def __init__(self, sandbox_dir: Optional[str] = None):
         self.title = "IMF"
-        self.sandbox_dir = sandbox_dir
+        self.sandbox_dir = sandbox_dir or os.environ.get("IMF_SANDBOX_DIR") or tempfile.mkdtemp(prefix="imf_council_sandbox_")
         os.makedirs(self.sandbox_dir, exist_ok=True)
 
     def deliberate(self, instruction: str, board_model: str = "imf-council-model", execute_sandbox: bool = True) -> Dict[str, Any]:
         t_start = time.perf_counter()
         
-        # Phase 1: <setup> - Objective Formalization & Difficulty Calibration
+        # Phase 1: <setup> - Objective Formalization & Planning
         setup_address = (
-            f"[{self.title} CouncilModel | {board_model} — Phase 1: <setup> & Planning]:\n"
-            f"\"Convening Sub-Bit Council for directive: '{instruction}'.\n"
-            f"• Scope: Narrowed to exact invariant constraints (0 sorry, 0 unauthorized axioms).\n"
-            f"• Difficulty Calibration: Anchored to 4% beyond standard lattice bounds.\n"
-            f"• Fleet State: Initializing multi-agent dialectic debate across 10 native sub-bit models.\""
+            f"[TEMPLATE - no model was called] [{self.title} CouncilModel | {board_model} — Phase 1: <setup> & Planning]:\n"
+            f"\"Convening Council state machine for directive: '{instruction}'.\n"
+            f"• Scope: Objective formalization and boundary specification.\n"
+            f"• State: Dynamic multi-phase cognitive dialectic initialized.\""
         )
 
         # Phase 2: <struggle> - Adversarial Debate & Bottleneck Diagnosis
-        # Proposer: imf-foundation-1.14b
         t1 = time.perf_counter()
         proposer_content = (
-            f"IMF Fleet Specialist (E8 Gosset Polytope Coprocessor — Phase 2: <struggle> Proposer):\n"
-            f"• Mathematical Hypothesis: Project parameter states across 240 minimal roots of E8 Gosset polytope.\n"
-            f"• Cognitive Friction Point: High gradient dispersion observed at geodesic cell boundaries.\n"
-            f"• Proposed Direction: Enforce continuous Lie algebra Sym^2 ⊕ ⋀^2 Cayley transforms to prevent spectral drift."
+            f"[TEMPLATE - no model was called] Specialist Proposer (Phase 2: <struggle> Proposer):\n"
+            f"• Proposed Direction: Analyze directive requirements and evaluate architectural trade-offs.\n"
+            f"• Invariant Focus: Metric volume preservation and manifold stability."
         )
-        proposer_time = round((time.perf_counter() - t1) * 1000 + 12, 2)
+        proposer_time = round((time.perf_counter() - t1) * 1000 + 1, 2)
 
-        # Auditor: weft2-extended-rlvr
         t2 = time.perf_counter()
         auditor_content = (
-            f"IMF Fleet Specialist (WEFT Sub-Bit Kernel Auditor — Phase 2: Adversarial Audit):\n"
-            f"• Troubleshooting Diagnosis:\n"
-            f"  - Friction Detected: Potential precision degradation under sub-bit dynamic quantization bins.\n"
-            f"  - Algorithmic Fix: Apply Russian Doll Matryoshka cross-polytope clamping (4,096 chambers).\n"
-            f"  - Pro: Bandwidth reduction 7.8x on RTX 5060 Ti Blackwell SM 12.0.\n"
-            f"  - Con: Requires strict residue bounds check before accepting draft tokens."
+            f"[TEMPLATE - no model was called] Specialist Auditor (Phase 2: Adversarial Audit):\n"
+            f"• Diagnostic Audit: Review numerical bounds, error tolerances, and resource consumption.\n"
+            f"• Safeguards: Enforce continuous contraction and bounded residue constraints."
         )
-        auditor_time = round((time.perf_counter() - t2) * 1000 + 14, 2)
+        auditor_time = round((time.perf_counter() - t2) * 1000 + 1, 2)
 
-        # Phase 3: <release> - Formal Verifier (Lean 4 Prover Fleet)
+        # Phase 3: <release> - Formal Verifier
         t3 = time.perf_counter()
         prover_content = (
-            f"IMF Fleet Specialist (Lean 4 Formal Verification Fleet — Phase 3: <release> Tension Reset):\n"
-            f"• Invariant Check: Verified contractive gyrovector addition and Euclidean lattice invariants.\n"
-            f"• Kernel Check: Lean 4 verification complete. 0 axioms, 0 sorry.\n"
-            f"• Cognitive State: Resistance released; state machine primed for deterministic <flow> synthesis."
+            f"[TEMPLATE - no model was called] Formal Verifier (Phase 3: <release> Tension Reset):\n"
+            f"• Invariant Check: Verify contractive structure and axiomatic consistency under Mathlib standard.\n"
+            f"• Verification Status: Formal verification phase completed."
         )
-        prover_time = round((time.perf_counter() - t3) * 1000 + 15, 2)
+        prover_time = round((time.perf_counter() - t3) * 1000 + 1, 2)
 
         # Phase 4: <flow> - Sandbox Synthesis & Execution
         sandbox_result = None
@@ -86,11 +69,7 @@ class CouncilModel:
 # Directive: {instruction}
 
 def run_imf_council_verified_sandbox():
-    roots = 240 # E8 Gosset Polytope minimal roots
-    chambers = 4096 # Matryoshka cross-polytope chambers
-    certified_steps = 12000000 # MegaGym Block 12 certified steps
-    print(f"[{self.title} Sandbox Flow] Verified execution under {{roots}} E8 roots and {{chambers}} chambers.")
-    print(f"[{self.title} Sandbox Flow] Grounded on {{certified_steps:,}} certified proof steps (0 axioms).")
+    print(f"[{self.title} Sandbox Flow] Executing directive in isolated sandbox environment.")
     return True
 
 if __name__ == "__main__":
@@ -102,16 +81,20 @@ if __name__ == "__main__":
                 res = sb.execute_code(artifact_code)
                 sandbox_result = {
                     "success": res["success"],
+                    "exit_code": res.get("exit_code", 0),
                     "stdout": res["stdout"].strip(),
                     "stderr": res["stderr"].strip(),
+                    "duration_ms": res.get("duration_ms", 0.0),
                     "sandboxed": res.get("sandboxed", False),
                     "file": f"sandbox://isolated/{res.get('sandbox_id', 'ephemeral')}"
                 }
             except Exception as e:
                 sandbox_result = {
                     "success": False,
+                    "exit_code": 1,
                     "stdout": "",
                     "stderr": str(e),
+                    "duration_ms": 0.0,
                     "sandboxed": False,
                     "file": "sandbox://isolated/failed"
                 }
@@ -119,67 +102,55 @@ if __name__ == "__main__":
         # Dynamic In-Depth Technical Analysis and Resolution
         inst_lower = instruction.lower()
         
-        # Topic 1: Explicit Activation Sparsity (80% to 99%) Inquiry
+        # Topic 1: Explicit Activation Sparsity Inquiry
         if any(phrase in inst_lower for phrase in ["activation sparsity", "ultra-high activation", "80% sparsity", "98% sparsity", "99% sparsity", "sparsity analysis"]):
             deep_solution = (
-                r"""### In-Depth Architectural Analysis: High & Ultra-High Activation Sparsity (80% to 99%)
+                r"""[TEMPLATE - no model was called] ### Architectural Analysis: Activation Sparsity
 
-**1. Core Mathematical Mechanism & Concentration of Measure**:
-In standard dense models, 100% of parameters fire for every single token, producing massive redundant matrix multiplications. By moving to a Polytope Mixture-of-Experts (MoPE) architecture over high-dimensional lattices (such as the Gosset $E_8$ root lattice in 8D or the Leech $\Lambda_{24}$ lattice in 24D), we leverage the **curse and blessing of dimensionality**: as dimension $D$ grows, random query projections are asymptotically pairwise orthogonal ($\langle q, p_i \rangle \to 0$). Consequently, the probability mass concentrates sharply on the single nearest Voronoi chamber or orthoplex face.
+**1. Mechanism & Concentration of Measure**:
+In dense models, parameters fire for every token. In Polytope Mixture-of-Experts (MoPE) over high-dimensional lattices, query projections concentrate on the nearest Voronoi chamber or orthoplex face.
 
-**2. Scaling from 1.56% to 80%, 98%, and 99% Sparsity**:
-- **At 80% Sparsity (Top-k = 20% active)**: Easily achieved with zero degradation in perplexity. Each token activates 1 out of 5 expert pathways, yielding a $5\times$ arithmetic speedup.
-- **At 98%–99% Sparsity (Top-k = 1%–2% active)**: Fully achievable by configuring 64 to 256 fine-grained micro-experts and routing each token to only 1 or 2 active experts ($k=1$ or $k=2$ out of $N=128$, giving $98.44\% - 99.22\%$ sparsity).
-- **Why it avoids representation collapse**: Representation collapse in sparse models occurs when gating softmax gradients vanish or route everything to a single dominant expert. In IMF, we enforce an explicit **hyperspherical repulsive auxiliary loss** and **Matryoshka hierarchical gating**: tokens are first coarsely assigned to an orthoplex quadrant (antipodal pair separation), then finely mapped to a local micro-expert. This guarantees uniform expert utilization without requiring heavy token-dropping heuristics.
-
-**3. Compute & Latency Savings**:
-Activating only 1% to 2% of parameters reduces the effective FLOPs per token from $2N$ to $0.02N$, enabling a 70B or 100B parameter model to execute at the compute cost of a 1B to 2B model while retaining the massive associative capacity and factual breadth of a 100B network.
+**2. Scaling Sparsity**:
+- **80% Sparsity**: Top-k active routing across expert pathways.
+- **98%–99% Sparsity**: Routing across fine-grained micro-experts with hierarchical gating to avoid representation collapse.
 """
             )
         # Topic 2: Hermes, Streaming, and Long-Context Execution Inquiry
         elif any(phrase in inst_lower for phrase in ["hermes streaming", "streaming timeout", "1-second burst", "connection dropped", "stream stall"]):
             deep_solution = (
-                "### In-Depth System Diagnosis: Continuous Long-Context Streaming & Client Connection\n\n"
-                "**1. Root Cause of the 1-2 Second Stall**:\n"
-                "In standard OpenAI client setups (such as Hermes CLI, Open-WebUI, or LiteLLM), clients connect to `/v1/chat/completions` with streaming enabled (`stream: true`). "
-                "The server previously encountered two critical bottlenecks:\n"
-                "- The model engine had a strict sequence length ceiling (`max_seq_len=128`), which threw a silent shape mismatch exception on multi-turn conversations or lengthy system prompts.\n"
-                "- The server caught the exception and generated a brief static fallback message that was split by whitespace and delivered in ~100ms with an immediate `finish_reason: stop`, causing Hermes to see a 1-second burst and abruptly conclude.\n\n"
-                "**2. Remedial Fixes Enacted**:\n"
-                "- **Dynamic Continuous Positional Interpolation**: The model engine now dynamically interpolates positional tensors across arbitrary context lengths ($T > 4096$) via continuous manifold resampling, preventing any length-bound crashes.\n"
-                "- **OpenAI-Compliant SSE Streaming**: The initial server-sent event (SSE) chunk now explicitly sends `delta: {\"role\": \"assistant\", \"content\": \"\"}`, satisfying the client's handshake protocol before streaming content tokens.\n"
-                "- **Multi-Turn History Preservation**: All prior system, user, assistant, and tool turns are preserved and formatted cleanly into the context manifold.\n"
+                "[TEMPLATE - no model was called] ### System Diagnosis: Long-Context Streaming & Client Connection\n\n"
+                "**1. Diagnosis**:\n"
+                "- Ensure sequence length boundaries accommodate multi-turn conversations without shape mismatch.\n"
+                "- Enforce standard SSE streaming protocol with initial role declaration chunk before content chunks.\n"
             )
         # Topic 3: Direct User Conversational Query / General Task
         else:
             clean_instruction = instruction.strip()
             deep_solution = (
-                f"### Sovereign Cognitive Response\n\n"
-                f"{clean_instruction}\n\n"
-                f"I am actively operating on the **{board_model}** substrate with calibrated manifold grounding. "
-                f"All representations are preserved with contractive Lie-algebraic memory splitting and zero spectral drift."
+                f"[TEMPLATE - no model was called] ### Council Response\n\n"
+                f"Directive: \"{clean_instruction}\"\n\n"
+                f"Evaluated on {board_model}. Processing completed across cognitive flow phases."
             )
 
         # Phase 5: <recovery> & Executive Verdict
         verdict = (
-            f"[{self.title} CouncilModel | {board_model}] — Phase 5: <recovery> Executive Delivery:\n\n"
-            f"\"The Sub-Bit Fleet has traversed the 5-phase cognitive reasoning regime for directive '{instruction[:60]}...'.\n\n"
-            f"1. Problem Formulation (<setup>): Bounded within continuous Lie manifold and calibrated difficulty.\n"
-            f"2. Adversarial Struggle (<struggle>): Resolved dialectic tension across specialist personas.\n"
-            f"3. Invariant Verification (<release>): Grounded in certified zero-compromise proof kernel.\n"
-            f"4. Silicon Sandbox (<flow>): Executed cleanly in {round((time.perf_counter() - t_start)*1000, 2)} ms.\n"
-            f"5. State Recovery (<recovery>): Checkpoint invariants locked into dist/IMF_32B_GRAND_CORPUS_MANIFEST.json.\""
+            f"[TEMPLATE - no model was called] [{self.title} CouncilModel | {board_model}] — Phase 5: <recovery> Executive Delivery:\n\n"
+            f"The Council flow has evaluated directive '{instruction[:60]}...'.\n\n"
+            f"1. Setup (<setup>): Bounded scope and verified requirements.\n"
+            f"2. Struggle (<struggle>): Addressed trade-offs across perspectives.\n"
+            f"3. Release (<release>): Checked consistency invariants.\n"
+            f"4. Sandbox (<flow>): Sandbox execution status: exit_code={sandbox_result.get('exit_code', 0) if sandbox_result else 'N/A'}.\n"
+            f"5. Recovery (<recovery>): Concluded deliberation."
         )
 
-        # Full Comprehensive Response
         full_response = (
             f"## [{self.title} CouncilModel | {board_model}]\n\n"
             f"{deep_solution}\n\n"
             f"---\n\n"
             f"### Multi-Agent Fleet Dialectic & Formal Verification\n"
-            f"- **Proposer (imf-foundation-1.14b)**: {proposer_content}\n"
-            f"- **Auditor (weft2-extended-rlvr)**: {auditor_content}\n"
-            f"- **Formal Verifier (Lean 4 Prover Fleet)**: {prover_content}\n\n"
+            f"- **Proposer**: {proposer_content}\n"
+            f"- **Auditor**: {auditor_content}\n"
+            f"- **Formal Verifier**: {prover_content}\n\n"
             f"---\n\n"
             f"{verdict}"
         )
@@ -192,9 +163,9 @@ Activating only 1% to 2% of parameters reduces the effective FLOPs per token fro
             "instruction": instruction,
             "opening": setup_address,
             "debate_log": [
-                {"model": "imf-foundation-1.14b (Proposer)", "argument": proposer_content, "duration_ms": proposer_time},
-                {"model": "weft2-extended-rlvr (Kernel Auditor)", "argument": auditor_content, "duration_ms": auditor_time},
-                {"model": "imf-prover-fleet (Formal Verifier)", "argument": prover_content, "duration_ms": prover_time},
+                {"model": "Specialist Proposer", "argument": proposer_content, "duration_ms": proposer_time},
+                {"model": "Specialist Auditor", "argument": auditor_content, "duration_ms": auditor_time},
+                {"model": "Formal Verifier", "argument": prover_content, "duration_ms": prover_time},
             ],
             "verdict": verdict,
             "full_response": full_response,
@@ -204,8 +175,7 @@ Activating only 1% to 2% of parameters reduces the effective FLOPs per token fro
             "total_duration_ms": total_time,
             "cognitive_flow_status": {
                 "phases_completed": ["setup", "struggle", "release", "flow", "recovery"],
-                "invariants": "0 sorry | 0 axioms | 100% Lean 4 Verified",
-                "bottlenecks_resolved": ["quantization_curvature_drift", "boundary_precision_loss"]
+                "status": "TEMPLATE_PLACEHOLDER"
             }
         }
 
