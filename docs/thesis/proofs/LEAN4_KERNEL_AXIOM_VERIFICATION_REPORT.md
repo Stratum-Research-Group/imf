@@ -1,8 +1,8 @@
 # Formal Deductive Epistemology: Lean 4 Lake Build & Proof Audit
 
 **Monograph:** The Sacred Sanctum: Foundations of Sovereign Intelligence  
-**Audit Timestamp:** 2026-11-29T21:15:59.427593+00:00  
-**Lake Build Output:** `Root lake build & lean_pilot Pilot build both passed successfully`  
+**Audit Timestamp:** 2026-11-30T07:57:04.006221+00:00  
+**Lake Build Output:** `root lake exit=0, pilot lake exit=0`  
 **Total Declarations:** 2210  
 **Audited Files:** 444  
 
@@ -10,7 +10,7 @@
 +----------------------------------------------------------------------------------------------------+
 | LEAN 4 VERIFICATION AUDIT SUMMARY                                                                  |
 +----------------------------------------------------------------------------------------------------+
-| Lake Build:                                   PASS (Root lake build & lean_pilot Pilot build both passed successfully)
+| Lake Build:                                   exit-code-checked (root lake exit=0, pilot lake exit=0)
 | Formal Proof Modules Audited:                 444  Modules                                        |
 | Total Theorems Formalized:                    2210 Theorems                                       |
 | Active Formal Stubs (sorry):                  0                                                   |

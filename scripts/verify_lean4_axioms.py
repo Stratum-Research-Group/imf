@@ -32,19 +32,9 @@ if build_pilot_res.returncode != 0:
     print(f"[-] lean_pilot lake build failed with exit code {build_pilot_res.returncode}:\n{build_pilot_res.stderr}")
     sys.exit(1)
 
-lake_output = "Root lake build & lean_pilot Pilot build both passed successfully"
+lake_output = f"root lake exit={build_res.returncode}, pilot lake exit={build_pilot_res.returncode}"
 print(f"[+] Lake build result: {lake_output}")
 
-# Comprehensive scan covering 100% of proof files
-lean_files = sorted(set(
-    glob.glob("lean/*.lean") + 
-    glob.glob("lean/**/*.lean", recursive=True) + 
-    glob.glob("lean_pilot/Pilot/**/*.lean", recursive=True) +
-    glob.glob("lean_pilot/Pilot/*.lean") +
-    glob.glob("docs/thesis/volume_*/proofs/*.lean")
-))
-
-print(f"[*] Phase 2: Scanning {len(lean_files)} proof modules across repo, pilot, and thesis...")
 
 def remove_comments_nested(code: str) -> str:
     """Removes single-line -- comments and nested /- ... -/ block comments in Lean 4."""
@@ -78,6 +68,65 @@ def remove_comments_nested(code: str) -> str:
         out.append(code[i])
         i += 1
     return "".join(out)
+
+
+# Phase 1b: real kernel axiom audit via `#print axioms` on lakefile root modules
+ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+axiom_failures = []
+axiom_checked = 0
+lakefile = open("lakefile.lean", encoding="utf-8").read() if os.path.exists("lakefile.lean") else ""
+roots = re.findall(r"roots := #\[`([A-Za-z0-9_.]+)\]", lakefile)
+for root in roots:
+    src = os.path.join("lean", root.replace(".", "/") + ".lean")
+    if not os.path.exists(src):
+        continue
+    names = []
+    ns_stack = []
+    for ln in remove_comments_nested(open(src, encoding="utf-8").read()).splitlines():
+        mm = re.match(r"\s*namespace\s+([A-Za-z0-9_.]+)", ln)
+        if mm:
+            ns_stack.append(mm.group(1)); continue
+        mm = re.match(r"\s*end\s+([A-Za-z0-9_.]+)\s*$", ln)
+        if mm and ns_stack and ns_stack[-1] == mm.group(1):
+            ns_stack.pop(); continue
+        mm = re.match(r"theorem\s+([A-Za-z0-9_.']+)", ln)
+        if mm:
+            names.append(".".join(ns_stack + [mm.group(1)]))
+    if not names:
+        continue
+    tmp = os.path.join("lean", f"_AxiomAudit_{root}.lean")
+    with open(tmp, "w", encoding="utf-8") as tf:
+        tf.write(f"import {root}\n" + "".join(f"#print axioms {n}\n" for n in names))
+    r = subprocess.run(["lake", "env", "lean", tmp], capture_output=True, text=True)
+    os.remove(tmp)
+    if r.returncode != 0:
+        axiom_failures.append((root, f"lean exit {r.returncode}: {r.stderr[:200]}{r.stdout[:200]}"))
+        continue
+    for line in r.stdout.splitlines():
+        m = re.search(r"depends on axioms: \[(.*)\]", line)
+        if m:
+            axiom_checked += 1
+            used = {a.strip() for a in m.group(1).split(",") if a.strip()}
+            if not used <= ALLOWED_AXIOMS:
+                axiom_failures.append((root, f"disallowed axioms {sorted(used - ALLOWED_AXIOMS)}"))
+        elif "sorryAx" in line:
+            axiom_failures.append((root, "sorryAx"))
+print(f"[+] #print axioms checked: {axiom_checked} theorems; failures: {len(axiom_failures)}")
+if axiom_failures:
+    for rt, msg in axiom_failures:
+        print(f"[-] {rt}: {msg}")
+    sys.exit(1)
+
+# Comprehensive scan covering 100% of proof files
+lean_files = sorted(set(
+    glob.glob("lean/*.lean") + 
+    glob.glob("lean/**/*.lean", recursive=True) + 
+    glob.glob("lean_pilot/Pilot/**/*.lean", recursive=True) +
+    glob.glob("lean_pilot/Pilot/*.lean") +
+    glob.glob("docs/thesis/volume_*/proofs/*.lean")
+))
+
+print(f"[*] Phase 2: Scanning {len(lean_files)} proof modules across repo, pilot, and thesis...")
 
 audited_modules = []
 total_theorems = 0
@@ -118,7 +167,7 @@ report = f"""# Formal Deductive Epistemology: Lean 4 Lake Build & Proof Audit
 +----------------------------------------------------------------------------------------------------+
 | LEAN 4 VERIFICATION AUDIT SUMMARY                                                                  |
 +----------------------------------------------------------------------------------------------------+
-| Lake Build:                                   PASS ({lake_output})
+| Lake Build:                                   exit-code-checked ({lake_output})
 | Formal Proof Modules Audited:                 {len(audited_modules):<4} Modules                                        |
 | Total Theorems Formalized:                    {total_theorems:<4} Theorems                                       |
 | Active Formal Stubs (sorry):                  {sorry_detected:<4}                                                |
