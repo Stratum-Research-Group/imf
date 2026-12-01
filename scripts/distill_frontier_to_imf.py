@@ -19,7 +19,7 @@ def main() -> None:
     writer = IMFWriter(args.out, version=2)
     for name, param in model.state_dict().items():
         writer.add_tensor(name, param.detach().cpu())
-    writer.finalize()
+    writer.write()
     print(f"[+] Saved .imf v2 frontier container: {args.out}")
 
 
