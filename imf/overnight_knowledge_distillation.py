@@ -93,6 +93,13 @@ class OvernightDistillationEngine:
             self.optimizer.step()
             self.student.update_router_biases(gamma=0.05)
             self.student.update_jepa_ema(tau=0.99)
+            if step % 100 == 0:
+                from imf.imf_container import IMFWriter, ENCODING_FLOAT16_SCALES
+                snap = self.output_dir / "overnight_student_latest.imf"
+                w = IMFWriter(str(snap), model_config={"architecture": "IMFNextGenPolytopeLM", "step": step}, version=2)
+                for k, v in self.student.state_dict().items():
+                    w.add_tensor(k, v.detach().cpu().half() if v.is_floating_point() else v.detach().cpu(), encoding=ENCODING_FLOAT16_SCALES)
+                w.write()
         else:
             batch_size = 64
             x = torch.randn(batch_size, 8, device=self.device, requires_grad=True)

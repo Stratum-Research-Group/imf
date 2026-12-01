@@ -110,7 +110,7 @@ def load_imf(device="cuda"):
         max_seq_len=128,
         alpha_recon=0.3,
     ).to(device)
-    target.load_state_dict(torch.load("imf_scaled_125m_omni118.pt", map_location=device))
+    target.load_state_dict(torch.load("imf_scaled_125m_omni118.pt", map_location=device, weights_only=True))
     target.eval()
 
     drafter = IMFOmniLMMoPE(
@@ -124,7 +124,7 @@ def load_imf(device="cuda"):
         max_seq_len=128,
         alpha_recon=0.1,
     ).to(device)
-    drafter.load_state_dict(torch.load("imf_drafter_distilled_15m.pt", map_location=device))
+    drafter.load_state_dict(torch.load("imf_drafter_distilled_15m.pt", map_location=device, weights_only=True))
     drafter.eval()
 
     return tok, target, drafter

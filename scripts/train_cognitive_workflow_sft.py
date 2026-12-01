@@ -31,7 +31,7 @@ def train():
     tok = CodeBPETokenizer.load(tokenizer_path)
     vocab_size = len(tok.vocab)
 
-    tokens = torch.load("data/expanded_corpus/cognitive_workflow_tokens.pt", map_location="cpu").long()
+    tokens = torch.load("data/expanded_corpus/cognitive_workflow_tokens.pt", map_location="cpu", weights_only=True).long()
     n_tokens = len(tokens)
     print(f"[✓] Loaded {n_tokens:,} cognitive workflow tokens.")
 

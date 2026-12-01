@@ -569,3 +569,54 @@ def test_round4_item8_cognitive_state_store_pruning(tmp_path):
         store.record_cycle({"cycle": i + 1, "final_verdict": f"v{i}"})
     hist = store.get_history(limit=10)
     assert len(hist) == 3
+
+
+# ------------------------------------------------------------------------------
+# Phase-5 Regression Tests (Items 1-8)
+# ------------------------------------------------------------------------------
+def test_round5_item1_ablation_report_present():
+    data = json.loads(Path("benchmark_results/nextgen_polytope_training_ablation.json").read_text(encoding="utf-8"))
+    assert data["nextgen"]["final_val_ppl"] < data["baseline"]["final_val_ppl"]
+
+
+def test_round5_item4_megagym_resume_flag():
+    src = Path("imf/run_megagym_32b.py").read_text(encoding="utf-8")
+    assert "--resume" in src
+
+
+def test_round5_item5_overnight_distillation_imf_snapshot():
+    src = Path("imf/overnight_knowledge_distillation.py").read_text(encoding="utf-8")
+    assert "overnight_student_latest.imf" in src
+
+
+def test_round5_item6_top_level_scripts_weights_only():
+    import re as _re
+    for p in Path("scripts").glob("*.py"):
+        txt = p.read_text(encoding="utf-8")
+        for m in _re.finditer(r"torch\.load\(([^()]+?)\)", txt):
+            assert "weights_only=" in m.group(1), f"Missing weights_only in {p}: {m.group(0)}"
+
+
+def test_round5_item7_meridional_rz_grid():
+    from imf.physics.ring_magnet_magneto_optics import render_meridional_rz_grid
+
+    res = render_meridional_rz_grid(nr=13, nz=13)
+    assert res["side_reflectance"].shape == (13, 13)
+    assert float(res["br_tesla"][6, 6].abs().item()) < 1e-12
+
+
+def test_round5_item8_api_and_telemetry_integration():
+    from fastapi.testclient import TestClient
+    from scripts.serve_openai_compatible_api import app
+    from imf.telemetry_ws_server import execute_lake_query
+
+    client = TestClient(app)
+    r_models = client.get("/v1/models")
+    assert r_models.status_code == 200
+    r_routine = client.get("/v1/megagym/routine")
+    assert r_routine.status_code == 200
+    assert "manifest_summary" in r_routine.json()
+
+    q_res = execute_lake_query("SELECT COUNT(*) FROM lake")
+    assert q_res["status"] == "success"
+    assert q_res["rows"][0][0] >= 4300

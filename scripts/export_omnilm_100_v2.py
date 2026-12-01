@@ -21,7 +21,7 @@ def export_omnilm_100_v2():
     print("=" * 80)
     
     t0 = time.perf_counter()
-    state_dict = torch.load(pt_path, map_location="cpu")
+    state_dict = torch.load(pt_path, map_location="cpu", weights_only=True)
     print(f"[*] Loaded {len(state_dict)} state tensors from PyTorch checkpoint.")
     
     config = {

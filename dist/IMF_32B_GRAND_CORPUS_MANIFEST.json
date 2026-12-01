@@ -2,8 +2,8 @@
   "orchestrator": "IMF MegaScale 32-Billion Step Prover Fleet",
   "author": "Nicholas Charles Mynhardt (Stratum Research Group)",
   "hardware_target": "AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9",
-  "completion_percentage": 17.8125,
-  "last_updated": "2026-12-01 12:42:20 UTC",
+  "completion_percentage": 17.96875,
+  "last_updated": "2026-12-01 14:33:38 UTC",
   "blocks": [
     {
       "block_idx": 1,
@@ -151,13 +151,13 @@
     {
       "block_idx": 14,
       "steps": 1000000,
-      "elapsed_seconds": 2.95,
-      "steps_per_sec": 338983.05,
-      "raw_sha256": "ca87a7c9d9f91db87b452f90af1215b7492dea49258d7e7141874cb355328f29",
+      "elapsed_seconds": 886.85,
+      "steps_per_sec": 1127.59,
+      "raw_sha256": "9173c595e9851f36d615b3cb8ed3e5ce4bbc733a1ebe6b74f7b42895a8ddc16a",
       "archive_file": "dist/gym_32b_corpus/block_00014.tar.zst",
-      "archive_size_bytes": 20871646,
-      "archive_sha256": "b4da7fb7008dd66a58cc6ff4c450c71de6c3d6e7b308c8caf4bb046cac7db99b",
-      "status": "placeholder_telemetry_scaffold"
+      "archive_size_bytes": 25357369,
+      "archive_sha256": "58e2ebfb6324e51dea12fc1ab5b5c8fb495d7708eddf1a8fa76225d204ab6079",
+      "status": "fully_measured_archive"
     },
     {
       "block_idx": 15,
@@ -15406,10 +15406,10 @@
       "status": "placeholder_telemetry_scaffold"
     }
   ],
-  "sealed_blocks": 5700,
+  "sealed_blocks": 5750,
   "latest_milestone_hash": "2af9e0e1c9dacdd18dab82959baaf7786410d7c5",
-  "total_logged_steps": 5700000000,
-  "latest_block_id": 5700,
+  "total_logged_steps": 5750000000,
+  "latest_block_id": 5750,
   "parquet_lake_files": [
     "dist/parquet_lake/blocks_1401_1450.parquet",
     "dist/parquet_lake/blocks_1451_1500.parquet",
@@ -15496,25 +15496,26 @@
     "dist/parquet_lake/blocks_5501_5550.parquet",
     "dist/parquet_lake/blocks_5551_5600.parquet",
     "dist/parquet_lake/blocks_5601_5650.parquet",
-    "dist/parquet_lake/blocks_5651_5700.parquet"
+    "dist/parquet_lake/blocks_5651_5700.parquet",
+    "dist/parquet_lake/blocks_5701_5750.parquet"
   ],
   "measured_blocks_completed": 4750,
   "measured_steps": 4750000000,
-  "telemetry_logged_steps": 5700000000,
-  "telemetry_sealed_blocks": 5700,
+  "telemetry_logged_steps": 5750000000,
+  "telemetry_sealed_blocks": 5750,
   "grand_target_steps": 32000000000,
-  "storage_architecture_note": "Blocks 1-1,400 are enumerated in the manifest blocks array; blocks 1,401-5,700 reside in the Parquet data lake (dist/parquet_lake/).",
+  "storage_architecture_note": "Blocks 1-1,400 are enumerated in the manifest blocks array; blocks 1,401-5,750 reside in the Parquet data lake (dist/parquet_lake/).",
   "parquet_lake_row_schema_note": "Each parquet row contains block_id, step_count (1,000,000), thematic_focus, status (SEALED_LOGGED), and sha256_digest; rows represent logged deductive telemetry records, not full raw proof archives.",
-  "total_certified_steps": 5700000000,
-  "total_sealed_blocks": 5700,
-  "corpus_progress_percent": "17.81250%",
-  "latest_parquet": "blocks_5651_5700.parquet",
-  "latest_domain": "Laumon Fourier-Laplace Transform & Stationary Phase",
-  "latest_block_hash": "14f4ef5195c3ada7a3e4804ceda4fabf65f16b53a43748276d5fededbeb17b74",
-  "total_steps": 5700000000,
-  "total_blocks": 5700,
-  "progress_pct": "17.81250%",
-  "latest_epoch": "Intermediate Epoch LXXXII (5.70B Steps)",
-  "fully_measured_archives": 13,
-  "fully_measured_steps": 13000000
+  "total_certified_steps": 5750000000,
+  "total_sealed_blocks": 5750,
+  "corpus_progress_percent": "17.96875%",
+  "latest_parquet": "blocks_5701_5750.parquet",
+  "latest_domain": "Wild De Rham Moduli & Stokes Irregularity",
+  "latest_block_hash": "31f7ec0d9ccb562a0d597038c63165cf172452c5b6f3316ce84541aacf46a1b5",
+  "total_steps": 5750000000,
+  "total_blocks": 5750,
+  "progress_pct": "17.96875%",
+  "latest_epoch": "Intermediate Epoch LXXXIII (5.75B Steps)",
+  "fully_measured_archives": 14,
+  "fully_measured_steps": 14000000
 }

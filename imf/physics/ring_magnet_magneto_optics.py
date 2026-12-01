@@ -223,6 +223,25 @@ def halbach_bore_flux_amplification(
     }
 
 
+def render_meridional_rz_grid(
+    nr: int = 25,
+    nz: int = 25,
+    r_max_mm: float = 16.0,
+    z_max_mm: float = 10.0,
+    r_in: float = 0.006,
+    r_out: float = 0.0125,
+    half_len: float = 0.003,
+    b_rem: float = 1.45,
+) -> Dict[str, torch.Tensor]:
+    """Computes 2D (r, z) meridional B_r, B_z, and side-wall film reflectance (B_parallel=B_z, B_normal=B_r)."""
+    r_vec = torch.linspace(0.0, r_max_mm * 1e-3, nr, dtype=torch.float64)
+    z_vec = torch.linspace(-z_max_mm * 1e-3, z_max_mm * 1e-3, nz, dtype=torch.float64)
+    gr, gz = torch.meshgrid(r_vec, z_vec, indexing="ij")
+    br, bz = ring_magnet_field_rz(gr, gz, r_in=r_in, r_out=r_out, half_len=half_len, b_rem=b_rem, n_phi=64, n_z=32)
+    side_refl = viewing_film_reflectance(bz, br)
+    return {"br_tesla": br, "bz_tesla": bz, "side_reflectance": side_refl}
+
+
 def analyze_n52_ring_magnet(
     r_in: float = 0.006,
     r_out: float = 0.0125,

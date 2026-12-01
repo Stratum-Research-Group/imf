@@ -35,7 +35,7 @@ def main():
     ).to(device)
 
     ckpt_path = "checkpoints/imf_omnilm_mope_flagship.pt"
-    state_dict = torch.load(ckpt_path, map_location=device)
+    state_dict = torch.load(ckpt_path, map_location=device, weights_only=True)
     model.load_state_dict(state_dict)
     model.eval()
 

@@ -97,7 +97,7 @@ model = IMFJointReconPredictorLM(
     top_k=2,
     max_seq_len=256,
 )
-model.load_state_dict(torch.load("imf_fluency_lm_4k.pt", map_location="cuda"))
+model.load_state_dict(torch.load("imf_fluency_lm_4k.pt", map_location="cuda", weights_only=True))
 model.cuda().eval()
 ```
 

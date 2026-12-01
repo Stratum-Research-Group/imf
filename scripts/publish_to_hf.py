@@ -131,7 +131,7 @@ def main():
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"[*] Loading IMF checkpoint from {args.checkpoint} on {device}...")
-    ckpt = torch.load(args.checkpoint, map_location=device)
+    ckpt = torch.load(args.checkpoint, map_location=device, weights_only=True)
     meta = ckpt["tokenizer_meta"]
     tokenizer = BPETokenizer(vocab=meta["vocab"], merges=meta["merges"])
     print(f"[✓] Checkpoint loaded (Vocab size: {len(tokenizer.vocab)}).")

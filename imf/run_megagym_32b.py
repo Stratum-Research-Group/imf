@@ -246,6 +246,7 @@ def main():
     parser.add_argument("--workers", type=int, default=DEFAULT_WORKERS, help="Number of parallel Lean 4 workers")
     parser.add_argument("--block-id", type=int, default=None, help="Explicit 1-indexed block ID to certify")
     parser.add_argument("--certify-range", type=str, default=None, help="Inclusive block range START-END (e.g. 14-15)")
+    parser.add_argument("--resume", action="store_true", help="Skip blocks already marked fully_measured_archive")
     args = parser.parse_args()
 
     DIST_DIR.mkdir(parents=True, exist_ok=True)
@@ -284,6 +285,9 @@ def main():
 
     for i in range(args.blocks):
         current_block = next_block + i
+        if args.resume and current_block in by_id and by_id[current_block].get("status") == "fully_measured_archive":
+            print(f"[*] Skipping already-certified Block {current_block:05d} (--resume)")
+            continue
         res = run_single_block(current_block, num_workers=args.workers)
         if current_block in by_id:
             idx_pos = completed_blocks.index(by_id[current_block])

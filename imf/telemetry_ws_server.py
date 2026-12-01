@@ -30,10 +30,10 @@ def _ensure_readonly_lake_view():
         return
     parquet_glob = str(PARQUET_LAKE_DIR / "*.parquet")
     if list(PARQUET_LAKE_DIR.glob("*.parquet")):
-        duckdb_con.execute(f"CREATE OR REPLACE VIEW lake AS SELECT * FROM read_parquet('{parquet_glob}')")
+        duckdb_con.execute(f"CREATE OR REPLACE TABLE lake AS SELECT * FROM read_parquet('{parquet_glob}')")
     else:
         duckdb_con.execute(
-            "CREATE OR REPLACE VIEW lake AS SELECT 0::BIGINT AS block_id, 0::BIGINT AS step_count, "
+            "CREATE OR REPLACE TABLE lake AS SELECT 0::BIGINT AS block_id, 0::BIGINT AS step_count, "
             "''::VARCHAR AS thematic_focus, ''::VARCHAR AS status, ''::VARCHAR AS sha256_digest WHERE FALSE"
         )
     duckdb_con.execute("SET enable_external_access = false")

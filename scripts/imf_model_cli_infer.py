@@ -34,7 +34,7 @@ def infer_imf_flagship(checkpoint_path: str, prompt: str, max_tokens: int = 48) 
             polytope_dim=5, num_experts=32, top_k=4, max_seq_len=128, alpha_recon=0.3
         ).to(device)
 
-    model.load_state_dict(torch.load(checkpoint_path, map_location=device))
+    model.load_state_dict(torch.load(checkpoint_path, map_location=device, weights_only=True))
     model.eval()
 
     p_ids = tok.encode(prompt)
