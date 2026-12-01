@@ -242,6 +242,22 @@ def render_meridional_rz_grid(
     return {"br_tesla": br, "bz_tesla": bz, "side_reflectance": side_refl}
 
 
+def export_ring_magnet_grids(out_dir: str, grid_n: int = 17) -> Dict[str, str]:
+    """Exports 2D face-film and meridional (r, z) reflectance grids to JSON files."""
+    from pathlib import Path
+    import json
+
+    out_p = Path(out_dir)
+    out_p.mkdir(parents=True, exist_ok=True)
+    face = render_face_film_grid(grid_n=grid_n)
+    merid = render_meridional_rz_grid(nr=grid_n, nz=grid_n)
+    f_path = out_p / "face_film_grid.json"
+    m_path = out_p / "meridional_rz_grid.json"
+    f_path.write_text(json.dumps({"reflectance": face["reflectance"].tolist()}), encoding="utf-8")
+    m_path.write_text(json.dumps({"side_reflectance": merid["side_reflectance"].tolist()}), encoding="utf-8")
+    return {"face_json": str(f_path), "meridional_json": str(m_path)}
+
+
 def analyze_n52_ring_magnet(
     r_in: float = 0.006,
     r_out: float = 0.0125,

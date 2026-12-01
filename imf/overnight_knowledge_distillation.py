@@ -86,8 +86,10 @@ class OvernightDistillationEngine:
             ix = torch.randint(0, self.corpus_tokens.size(0) - seq_len - 1, (bs,))
             x = torch.stack([self.corpus_tokens[i : i + seq_len] for i in ix]).to(self.device)
             y = torch.stack([self.corpus_tokens[i + 1 : i + seq_len + 1] for i in ix]).to(self.device)
-            _, m = self.student(x, targets=y)
-            loss = m["total_loss"]
+            use_amp = self.device.type == "cuda" and torch.cuda.is_bf16_supported()
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
+                _, m = self.student(x, targets=y)
+                loss = m["total_loss"]
             loss.backward()
             torch.nn.utils.clip_grad_norm_(self.student.parameters(), 1.0)
             self.optimizer.step()

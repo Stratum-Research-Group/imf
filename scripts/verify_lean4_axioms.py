@@ -100,8 +100,11 @@ for root in roots:
     tmp = os.path.join("lean", f"_AxiomAudit_{root}.lean")
     with open(tmp, "w", encoding="utf-8") as tf:
         tf.write(f"import {root}\n" + "".join(f"#print axioms {n}\n" for n in names))
-    r = subprocess.run(["lake", "env", "lean", tmp], capture_output=True, text=True)
-    os.remove(tmp)
+    try:
+        r = subprocess.run(["lake", "env", "lean", tmp], capture_output=True, text=True)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
     if r.returncode != 0:
         axiom_failures.append((root, f"lean exit {r.returncode}: {r.stderr[:200]}{r.stdout[:200]}"))
         continue

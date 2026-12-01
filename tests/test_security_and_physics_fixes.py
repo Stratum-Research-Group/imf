@@ -620,3 +620,61 @@ def test_round5_item8_api_and_telemetry_integration():
     q_res = execute_lake_query("SELECT COUNT(*) FROM lake")
     assert q_res["status"] == "success"
     assert q_res["rows"][0][0] >= 4300
+
+
+# ------------------------------------------------------------------------------
+# Phase-6 Regression Tests (Items 1-8)
+# ------------------------------------------------------------------------------
+def test_round6_item1_inspect_imf_weights_and_repair(tmp_path):
+    from imf.imf_container import ENCODING_FLOAT16_SCALES, IMFWriter
+    from scripts.inspect_imf_weights import inspect_imf_weights
+
+    bad_imf = str(tmp_path / "bad.imf")
+    fixed_imf = str(tmp_path / "fixed.imf")
+    w = IMFWriter(bad_imf, model_config={"arch": "test"}, version=2)
+    w.add_tensor("layer.raw_omega", torch.ones(2, 8, 8), encoding=ENCODING_FLOAT16_SCALES)
+    w.write()
+
+    rep = inspect_imf_weights(bad_imf, repair_out=fixed_imf)
+    assert rep["anomaly_count"] == 1
+    rep2 = inspect_imf_weights(fixed_imf)
+    assert rep2["anomaly_count"] == 0
+
+
+def test_round6_item4_verify_lean4_axioms_cleanup():
+    src = Path("scripts/verify_lean4_axioms.py").read_text(encoding="utf-8")
+    assert "finally:" in src
+    assert not list(Path("lean").glob("_AxiomAudit_*.lean"))
+
+
+def test_round6_item5_bpe_v2_checkpoint_lossless():
+    from imf.code_bpe_tokenizer import CodeBPETokenizer
+
+    tok = CodeBPETokenizer.load("checkpoints/code_bpe_tokenizer_v2.json")
+    s = "theorem k : ∀ n : ℕ, n ≤ n + 1 := by omega\n"
+    assert tok.decode(tok.encode(s)) == s
+
+
+def test_round6_item6_distillation_bf16_autocast():
+    src = Path("imf/overnight_knowledge_distillation.py").read_text(encoding="utf-8")
+    assert "torch.amp.autocast" in src
+
+
+def test_round6_item7_export_ring_magnet_grids(tmp_path):
+    from imf.physics.ring_magnet_magneto_optics import export_ring_magnet_grids
+
+    res = export_ring_magnet_grids(str(tmp_path), grid_n=9)
+    assert Path(res["face_json"]).exists()
+    assert Path(res["meridional_json"]).exists()
+
+
+def test_round6_item8_telemetry_ws_async_query():
+    import asyncio
+    from imf.telemetry_ws_server import execute_lake_query
+
+    async def _run():
+        return execute_lake_query("SELECT block_id FROM lake LIMIT 3")
+
+    out = asyncio.run(_run())
+    assert out["status"] == "success"
+    assert len(out["rows"]) == 3
