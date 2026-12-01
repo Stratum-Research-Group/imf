@@ -1,0 +1,153 @@
+"""tests/test_nextgen_polytope_training.py
+Parity, orthogonality, load-balancing, and end-to-end training tests for:
+- BlackwellFusedRoPE, BlackwellFusedSwiGLU, BlackwellDualVortexRMSNorm, BlackwellFusedCrossEntropy
+- CayleyStiefelOrthogonal8x8 & RiemannianMuonCayleyOptimizer
+- DebiasedE8ProductVoronoiRouter & IMFNextGenPolytopeLM
+"""
+
+import torch
+import torch.nn.functional as F
+import pytest
+
+from imf.nextgen_blackwell_ops import (
+    BlackwellDualVortexRMSNorm,
+    CayleyStiefelOrthogonal8x8,
+    DebiasedE8ProductVoronoiRouter,
+    RiemannianMuonCayleyOptimizer,
+    blackwell_cross_entropy,
+    blackwell_rope,
+    blackwell_swiglu,
+)
+from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+
+
+@pytest.fixture(autouse=True)
+def _require_cuda():
+    if not torch.cuda.is_available():
+        pytest.skip("CUDA unavailable")
+
+
+def test_blackwell_rope_fwd_bwd_parity():
+    B, H, S, D = 2, 4, 16, 32
+    x1 = torch.randn(B, H, S, D, device="cuda", requires_grad=True)
+    x2 = x1.detach().clone().requires_grad_(True)
+    y_cuda = blackwell_rope(x1)
+    y_cuda.sum().backward()
+
+    half = D // 2
+    pos = torch.arange(S, device="cuda", dtype=torch.float32).unsqueeze(1)
+    freq = 10000.0 ** (-2.0 * torch.arange(half, device="cuda", dtype=torch.float32) / D)
+    ang = pos * freq.unsqueeze(0)
+    c, s = torch.cos(ang), torch.sin(ang)
+    y_ref = torch.cat([x2[..., :half] * c - x2[..., half:] * s, x2[..., half:] * c + x2[..., :half] * s], dim=-1)
+    y_ref.sum().backward()
+
+    assert (y_cuda - y_ref).abs().max().item() < 1e-4
+    assert (x1.grad - x2.grad).abs().max().item() < 1e-4
+
+
+def test_blackwell_swiglu_fwd_bwd_parity():
+    a1 = torch.randn(4, 128, device="cuda", requires_grad=True)
+    b1 = torch.randn(4, 128, device="cuda", requires_grad=True)
+    a2 = a1.detach().clone().requires_grad_(True)
+    b2 = b1.detach().clone().requires_grad_(True)
+
+    y1 = blackwell_swiglu(a1, b1)
+    y1.square().mean().backward()
+
+    y2 = F.silu(a2) * b2
+    y2.square().mean().backward()
+
+    assert (y1 - y2).abs().max().item() < 1e-5
+    assert (a1.grad - a2.grad).abs().max().item() < 1e-5
+    assert (b1.grad - b2.grad).abs().max().item() < 1e-5
+
+
+def test_blackwell_dual_vortex_norm_fwd_bwd_parity():
+    xp1 = torch.randn(4, 64, device="cuda", requires_grad=True)
+    xn1 = torch.randn(4, 64, device="cuda", requires_grad=True)
+    xp2 = xp1.detach().clone().requires_grad_(True)
+    xn2 = xn1.detach().clone().requires_grad_(True)
+
+    norm = BlackwellDualVortexRMSNorm(64).cuda()
+    y1 = norm(xp1, xn1)
+    g1 = torch.autograd.grad(y1.sum(), [xp1, xn1, norm.weight])
+
+    d = xp2 - xn2
+    y2 = d * torch.rsqrt(d.pow(2).mean(dim=-1, keepdim=True) + 1e-6) * norm.weight
+    g2 = torch.autograd.grad(y2.sum(), [xp2, xn2, norm.weight])
+
+    assert (y1 - y2).abs().max().item() < 1e-5
+    for a, b in zip(g1, g2):
+        assert (a - b).abs().max().item() < 1e-4
+
+
+def test_blackwell_cross_entropy_fwd_bwd_parity():
+    l1 = torch.randn(32, 128, device="cuda", requires_grad=True)
+    l2 = l1.detach().clone().requires_grad_(True)
+    t = torch.randint(0, 128, (32,), device="cuda")
+
+    loss1 = blackwell_cross_entropy(l1, t)
+    loss1.backward()
+
+    loss2 = F.cross_entropy(l2, t)
+    loss2.backward()
+
+    assert abs(loss1.item() - loss2.item()) < 1e-4
+    assert (l1.grad - l2.grad).abs().max().item() < 1e-5
+
+
+def test_cayley_stiefel_orthogonality_under_muon_steps():
+    cayley = CayleyStiefelOrthogonal8x8(32).cuda()
+    opt = RiemannianMuonCayleyOptimizer([{"params": [cayley.raw_omega], "kind": "cayley", "lr_adamw": 1e-2}])
+
+    for _ in range(5):
+        opt.zero_grad()
+        x = torch.randn(8, 32, device="cuda")
+        y = cayley(x)
+        loss = (y - x).square().mean()
+        loss.backward()
+        opt.step()
+
+    with torch.no_grad():
+        R = cayley.rotation_matrices()  # [4, 8, 8]
+        eye = torch.eye(8, device="cuda").unsqueeze(0).expand_as(R)
+        ortho_err = (torch.bmm(R.transpose(-1, -2), R) - eye).abs().max().item()
+        det_err = (torch.det(R) - 1.0).abs().max().item()
+        assert ortho_err < 1e-5
+        assert det_err < 1e-5
+
+
+def test_debiased_e8_router_balances_skewed_load():
+    torch.manual_seed(0)
+    router = DebiasedE8ProductVoronoiRouter(d_model=64, num_experts=8, top_k=2, num_subspaces=2).cuda()
+    # Anisotropically skewed distribution (mean shift + moderate variance)
+    x = torch.randn(16, 16, 64, device="cuda") * 0.3 + 0.8
+    _, _, _ = router(x)
+    cv_before = (router.last_expert_counts.std() / (router.last_expert_counts.mean() + 1e-6)).item()
+    router.update_expert_biases(gamma=0.5)
+    for _ in range(30):
+        xb = torch.randn(16, 16, 64, device="cuda") * 0.3 + 0.8
+        _, _, _ = router(xb)
+        router.update_expert_biases(gamma=0.5)
+    # Measure balanced load on final skewed batch
+    _, _, _ = router(x)
+    cv_after = (router.last_expert_counts.std() / (router.last_expert_counts.mean() + 1e-6)).item()
+    assert cv_after < cv_before
+
+
+def test_nextgen_polytope_lm_training_step():
+    model = IMFNextGenPolytopeLM(vocab_size=128, d_model=64, num_layers=2, num_heads=4, num_experts=4, top_k=2, max_seq_len=32).cuda()
+    opt = model.make_optimizer()
+    x = torch.randint(0, 128, (4, 32), device="cuda")
+    y = torch.randint(0, 128, (4, 32), device="cuda")
+
+    losses = []
+    for _ in range(8):
+        opt.zero_grad()
+        _, m = model(x, targets=y)
+        m["total_loss"].backward()
+        opt.step()
+        model.update_router_biases()
+        losses.append(m["ce_loss"].item())
+    assert losses[-1] < losses[0]

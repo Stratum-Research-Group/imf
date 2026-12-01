@@ -43,9 +43,21 @@ class OvernightDistillationEngine:
         print(f"[*] Scanning models in: {self.models_dir}")
         print(f"[*] Safety limits: Max VRAM 2.0 GB | Max Thermal 75.0°C")
 
-        # Compact student network (Virtualized Polytope Cell Layer)
-        self.student = VirtualizedPolytopeCell(depth=4, scale_factor=0.5).to(self.device)
-        self.optimizer = torch.optim.AdamW(self.student.parameters(), lr=1e-4, weight_decay=1e-2)
+        # Compact student network: Next-Gen Polytope LM on real corpus tokens when available
+        self.tokens_path = Path("data/expanded_corpus/sft_1b_tokens.pt")
+        self.corpus_tokens = None
+        if self.tokens_path.exists():
+            self.corpus_tokens = torch.load(self.tokens_path, map_location="cpu", weights_only=True).long()[:1_000_000]
+            from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+            self.student = IMFNextGenPolytopeLM(
+                vocab_size=4096, d_model=192, num_layers=3, num_heads=6, num_experts=8, top_k=2, max_seq_len=128
+            ).to(self.device)
+            self.optimizer = self.student.make_optimizer(lr_muon=0.005, lr_adamw=3e-4)
+            self.lm_mode = True
+        else:
+            self.student = VirtualizedPolytopeCell(depth=4, scale_factor=0.5).to(self.device)
+            self.optimizer = torch.optim.AdamW(self.student.parameters(), lr=1e-4, weight_decay=1e-2)
+            self.lm_mode = False
         self.verifier = DomainExecutionVerifierRegistry()
 
     def discover_ready_models(self):
@@ -66,14 +78,27 @@ class OvernightDistillationEngine:
             print(f"[!] Thermal threshold exceeded ({temp}°C > 75°C). Sleeping 30s to cool down...")
             time.sleep(30)
 
-        # 2. Synthetic formal challenge synthesis & projection
-        batch_size = 64
-        x = torch.randn(batch_size, 8, device=self.device, requires_grad=True)
+        # 2. Training step on real tokenized corpus slice (if available) or fallback cell
         self.optimizer.zero_grad()
-        out, addresses = self.student(x)
-        loss = nn.functional.mse_loss(out, x)
-        loss.backward()
-        self.optimizer.step()
+        if getattr(self, "lm_mode", False) and self.corpus_tokens is not None:
+            seq_len = 128
+            bs = 4
+            ix = torch.randint(0, self.corpus_tokens.size(0) - seq_len - 1, (bs,))
+            x = torch.stack([self.corpus_tokens[i : i + seq_len] for i in ix]).to(self.device)
+            y = torch.stack([self.corpus_tokens[i + 1 : i + seq_len + 1] for i in ix]).to(self.device)
+            _, m = self.student(x, targets=y)
+            loss = m["total_loss"]
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(self.student.parameters(), 1.0)
+            self.optimizer.step()
+            self.student.update_router_biases(gamma=0.05)
+        else:
+            batch_size = 64
+            x = torch.randn(batch_size, 8, device=self.device, requires_grad=True)
+            out, addresses = self.student(x)
+            loss = nn.functional.mse_loss(out, x)
+            loss.backward()
+            self.optimizer.step()
 
         # 3. Lean 4 Zero-Axiom validation check
         lean_code = f"""

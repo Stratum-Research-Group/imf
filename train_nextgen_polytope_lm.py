@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""
+train_nextgen_polytope_lm.py
+
+Next-Generation High-Dimensional Polytope Language Model Trainer & Ablation Harness.
+Supports:
+- Controlled head-to-head `--ablate` benchmark on real tokenized corpora comparing
+  Baseline Euclidean AdamW+Aux-Loss vs. Next-Gen Blackwell+Muon-Cayley+Debiased-E8+Geodesic-JEPA.
+- Standalone training with `.pt` + `.imf` v2 checkpoint export.
+"""
+
+import argparse
+import json
+import math
+import os
+os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
+import time
+from typing import Dict, Any
+
+import torch
+
+from imf.code_bpe_tokenizer import CodeBPETokenizer
+from imf.imf_container import IMFWriter, ENCODING_FLOAT16_SCALES
+from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+
+
+def _load_corpus_tokens(path: str, max_tokens: int = 2_000_000) -> torch.Tensor:
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"Training token corpus not found: {path}")
+    t = torch.load(path, map_location="cpu", weights_only=True).long()
+    if t.numel() > max_tokens:
+        t = t[:max_tokens]
+    return t
+
+
+def _get_batch(data: torch.Tensor, batch_size: int, seq_len: int, device: str):
+    high = data.size(0) - seq_len - 1
+    ix = torch.randint(0, high, (batch_size,))
+    x = torch.stack([data[i : i + seq_len] for i in ix]).to(device)
+    y = torch.stack([data[i + 1 : i + seq_len + 1] for i in ix]).to(device)
+    return x, y
+
+
+def _expert_cv(counts: torch.Tensor) -> float:
+    c = counts.float()
+    if c.sum() <= 0:
+        return 0.0
+    return float((c.std() / (c.mean() + 1e-8)).item())
+
+
+def run_single_training_run(
+    label: str,
+    use_nextgen_geometry: bool,
+    train_tokens: torch.Tensor,
+    val_tokens: torch.Tensor,
+    vocab_size: int,
+    steps: int = 200,
+    batch_size: int = 8,
+    seq_len: int = 128,
+    d_model: int = 256,
+    num_layers: int = 4,
+    num_heads: int = 8,
+    num_experts: int = 8,
+    save_prefix: str = "",
+) -> Dict[str, Any]:
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    torch.manual_seed(42)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(42)
+
+    model = IMFNextGenPolytopeLM(
+        vocab_size=vocab_size,
+        d_model=d_model,
+        num_layers=num_layers,
+        num_heads=num_heads,
+        num_experts=num_experts,
+        top_k=2,
+        max_seq_len=seq_len,
+        use_nextgen_geometry=use_nextgen_geometry,
+        jepa_weight=0.1 if use_nextgen_geometry else 0.0,
+    ).to(device)
+
+    opt = model.make_optimizer(lr_muon=0.008, lr_adamw=4e-4)
+    param_count = sum(p.numel() for p in model.parameters())
+
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
+
+    def _eval_val():
+        model.eval()
+        ce_list = []
+        with torch.no_grad():
+            torch.manual_seed(1234)
+            for _ in range(10):
+                vx, vy = _get_batch(val_tokens, batch_size, seq_len, device)
+                _, m = model(vx, targets=vy)
+                ce_list.append(m["ce_loss"].item())
+        model.train()
+        mean_ce = sum(ce_list) / len(ce_list)
+        return mean_ce, math.exp(min(mean_ce, 20.0))
+
+    init_ce, init_ppl = _eval_val()
+    expert_hist = torch.zeros(num_experts, device=device)
+    t0 = time.perf_counter()
+
+    model.train()
+    for step in range(1, steps + 1):
+        # Warmup-Stable-Decay LR multiplier
+        if step < max(1, steps // 10):
+            lr_mult = step / max(1, steps // 10)
+        elif step > int(steps * 0.8):
+            rem = (steps - step) / max(1, steps - int(steps * 0.8))
+            lr_mult = 0.1 + 0.9 * max(0.0, rem)
+        else:
+            lr_mult = 1.0
+
+        for pg in opt.param_groups:
+            if pg.get("kind") == "muon":
+                pg["lr_muon"] = 0.008 * lr_mult
+            else:
+                pg["lr_adamw"] = 4e-4 * lr_mult
+                if "lr" in pg:
+                    pg["lr"] = 4e-4 * lr_mult
+
+        x, y = _get_batch(train_tokens, batch_size, seq_len, device)
+        opt.zero_grad(set_to_none=True)
+        _, metrics = model(x, targets=y)
+        metrics["total_loss"].backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+
+        if use_nextgen_geometry:
+            model.update_router_biases(gamma=0.05)
+
+        if "last_topk" in metrics:
+            expert_hist += torch.bincount(metrics["last_topk"].reshape(-1), minlength=num_experts).float()
+
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+    elapsed = time.perf_counter() - t0
+    final_ce, final_ppl = _eval_val()
+    tok_s = (steps * batch_size * seq_len) / max(elapsed, 1e-6)
+    peak_mb = (torch.cuda.max_memory_allocated() / (1024 * 1024)) if torch.cuda.is_available() else 0.0
+    cv = _expert_cv(expert_hist)
+
+    if save_prefix:
+        pt_path = f"{save_prefix}.pt"
+        imf_path = f"{save_prefix}.imf"
+        torch.save(model.state_dict(), pt_path)
+        w = IMFWriter(
+            imf_path,
+            model_config={"architecture": "IMFNextGenPolytopeLM", "d_model": d_model, "num_layers": num_layers, "val_ppl": round(final_ppl, 2)},
+            version=2,
+        )
+        for k, v in model.state_dict().items():
+            w.add_tensor(k, v.detach().cpu().half() if v.is_floating_point() else v.detach().cpu(), encoding=ENCODING_FLOAT16_SCALES)
+        w.write()
+
+    res = {
+        "label": label,
+        "use_nextgen_geometry": use_nextgen_geometry,
+        "param_count": param_count,
+        "steps": steps,
+        "init_val_ce": round(init_ce, 4),
+        "init_val_ppl": round(init_ppl, 2),
+        "final_val_ce": round(final_ce, 4),
+        "final_val_ppl": round(final_ppl, 2),
+        "tokens_per_sec": round(tok_s, 1),
+        "elapsed_s": round(elapsed, 2),
+        "peak_vram_mb": round(peak_mb, 2),
+        "expert_load_cv": round(cv, 4),
+    }
+    print(f"[{label}] init_ppl={init_ppl:.2f} -> final_ppl={final_ppl:.2f} (ce={final_ce:.4f}) | {tok_s:,.0f} tok/s | expert_cv={cv:.3f} | vram={peak_mb:.1f} MiB")
+
+    del model, opt
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    return res
+
+
+def main():
+    ap = argparse.ArgumentParser(description="IMF Next-Gen Polytope LM Trainer & Ablation")
+    ap.add_argument("--tokens", default="data/expanded_corpus/sft_1b_tokens.pt")
+    ap.add_argument("--tokenizer", default="checkpoints/hybrid_bpe_tokenizer_4k.json")
+    ap.add_argument("--steps", type=int, default=200)
+    ap.add_argument("--ablate", action="store_true")
+    ap.add_argument("--save-prefix", default="")
+    args = ap.parse_args()
+
+    tok = CodeBPETokenizer.load(args.tokenizer)
+    vocab_size = len(tok.vocab)
+    tokens = _load_corpus_tokens(args.tokens)
+    split = int(tokens.size(0) * 0.9)
+    train_tokens, val_tokens = tokens[:split], tokens[split:]
+
+    if args.ablate:
+        base_res = run_single_training_run(
+            "Baseline_Euclidean_AdamW_AuxLoss", False, train_tokens, val_tokens, vocab_size, steps=args.steps
+        )
+        ng_res = run_single_training_run(
+            "NextGen_Blackwell_MuonCayley_DebiasedE8_JEPA", True, train_tokens, val_tokens, vocab_size, steps=args.steps,
+            save_prefix=args.save_prefix or "checkpoints/imf_nextgen_polytope_demo"
+        )
+        report = {
+            "measurement_class": "MEASURED_HARDWARE",
+            "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
+            "corpus": args.tokens,
+            "baseline": base_res,
+            "nextgen": ng_res,
+            "val_ppl_reduction": round(base_res["final_val_ppl"] - ng_res["final_val_ppl"], 2),
+        }
+        os.makedirs("benchmark_results", exist_ok=True)
+        with open("benchmark_results/nextgen_polytope_training_ablation.json", "w") as f:
+            json.dump(report, f, indent=2)
+        print("[+] Saved ablation report to benchmark_results/nextgen_polytope_training_ablation.json")
+    else:
+        run_single_training_run(
+            "NextGen_Polytope_LM", True, train_tokens, val_tokens, vocab_size, steps=args.steps,
+            save_prefix=args.save_prefix or "checkpoints/imf_nextgen_polytope_lm"
+        )
+
+
+if __name__ == "__main__":
+    main()

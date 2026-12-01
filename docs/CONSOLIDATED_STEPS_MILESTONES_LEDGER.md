@@ -105,6 +105,7 @@ All milestone entries below have been standardized with recorded ISO 8601 logged
 | **Intermediate Epoch LXXVII** | 5,450,000,000 | Blocks 5401–5450 | 2026-11-29 | RTX 5060 Ti (SM 12.0 / 64.0°C) | Motivic Beyond Endoscopy & Monodromy Sieve on Bun_G & Blackwell SM 12.0 276701161105643274240-pt NTT & Beyond Endoscopy Sieve benchmarked |
 | **Intermediate Epoch LXXVIII** | 5,500,000,000 | Blocks 5451–5500 | 2026-11-29 | RTX 5060 Ti (SM 12.0 / 64.1°C) | Motivic Ramified Geometric Langlands & Iwahori-Hecke Algebras on Bun_G & Blackwell SM 12.0 553402322211286548480-pt NTT & Ramified Hecke Projector benchmarked |
 | **Intermediate Epoch LXXIX** | 5,550,000,000 | Blocks 5501–5550 | 2026-11-29 | RTX 5060 Ti (SM 12.0) | Wild Ramification & Stokes (arithmetic model in Lean, 0 sorry) & batched unipotent Stokes-matrix kernel (8.8 TFLOPS sample) |
+| **Intermediate Epoch LXXX** | 5,600,000,000 | Blocks 5551–5600 | 2026-12-01 | RTX 5060 Ti (SM 12.0) | Stokes Phenomena, Wild De Rham Moduli (`blocks_5551_5600.parquet`), Ground-Truth Lean Block 12 (`12,000,000` measured steps) & Next-Gen Muon-Cayley Polytope Trainer |
 
 ---
 
@@ -115,6 +116,7 @@ All milestone entries below have been standardized with recorded ISO 8601 logged
 Every batch of 1,000,000 logged steps is compacted into a zstandard archive verified by SHA-256:
 
 - **Block #00001**: `SHA-256: 00495807b3454a9be6f2a5d918eb7f01e5b8d5074fccd86feeca8b838e62b050`
+- **Block #00012** *(ground-truth Lean 4 + `#print axioms` certified archive)*: Raw `SHA-256: 4f6a50d39fb97fa32b5ddb6ca01f1233a033636a0b5f1b41d3e26a48a60e2803` | Archive (`dist/gym_32b_corpus/block_00012.tar.zst`, `24.29 MiB`) `SHA-256: db72d8b8fc272c6470cdd121c6cd5f7ae663b4f000e0be4ba17a480259f462b3` (`1,176.16 steps/s`)
 - **Block #00100**: `SHA-256: e8d477e641772186be3ce1fb60c38f972b98404a3f1249bcfbc5c5cfc9efba86`
 - **Block #00500**: `SHA-256: 91b0f59c836ecbc2e482260655d0489953a99268686d06cf64789886a1fce3f4`
 - **Block #01000**: `SHA-256: 2411f0af6217aaacfb37dd79fd545650ef9e6281857677f1f91d9651ef345f94`

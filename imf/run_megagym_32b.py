@@ -20,6 +20,7 @@ Features:
 """
 
 import os
+os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
 import sys
 import time
 import json
@@ -37,8 +38,8 @@ from imf.gpu_accelerated_candidate_generator import gpu_generate_and_filter_cand
 
 TOTAL_TARGET_STEPS = 32_000_000_000
 BLOCK_SIZE = 1_000_000
-BATCH_SIZE = 1_000
-DEFAULT_WORKERS = 10
+BATCH_SIZE = 4_000
+DEFAULT_WORKERS = 12
 
 LOG_DIR = Path("data/rsi_experience_buffer")
 DIST_DIR = Path("dist/gym_32b_corpus")
@@ -214,7 +215,8 @@ def run_single_block(block_idx: int, num_workers: int = DEFAULT_WORKERS) -> Dict
         "raw_sha256": raw_sha256,
         "archive_file": str(archive_file),
         "archive_size_bytes": arc_size,
-        "archive_sha256": arc_sha256
+        "archive_sha256": arc_sha256,
+        "status": "fully_measured_archive",
     }
 
 
@@ -222,49 +224,63 @@ def main():
     parser = argparse.ArgumentParser(description="IMF MegaScale 32-Billion Step Prover Orchestrator")
     parser.add_argument("--blocks", type=int, default=1, help="Number of 1M-step blocks to execute in this run")
     parser.add_argument("--workers", type=int, default=DEFAULT_WORKERS, help="Number of parallel Lean 4 workers")
+    parser.add_argument("--block-id", type=int, default=None, help="Explicit 1-indexed block ID to certify")
     args = parser.parse_args()
 
     DIST_DIR.mkdir(parents=True, exist_ok=True)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 
-    completed_blocks = []
+    manifest_data: Dict[str, Any] = {}
+    completed_blocks: List[Dict[str, Any]] = []
     if MANIFEST_FILE.exists():
         try:
-            with open(MANIFEST_FILE, "r") as f:
-                data = json.load(f)
-                completed_blocks = data.get("blocks", [])
+            with open(MANIFEST_FILE, "r", encoding="utf-8") as f:
+                manifest_data = json.load(f)
+                completed_blocks = manifest_data.get("blocks", [])
         except Exception:
-            pass
+            manifest_data = {}
+            completed_blocks = []
 
-    completed_ids = {b["block_idx"] for b in completed_blocks}
-    next_block = 1
-    while next_block in completed_ids:
-        next_block += 1
+    by_id = {b["block_idx"]: b for b in completed_blocks if "block_idx" in b}
+    if args.block_id is not None:
+        next_block = args.block_id
+    else:
+        next_block = 1
+        while next_block in by_id and by_id[next_block].get("status") == "fully_measured_archive":
+            next_block += 1
 
+    measured_before = sum(1 for b in completed_blocks if b.get("status") == "fully_measured_archive")
     print("=" * 80)
-    print("  IMF MEGASCLAE 32-BILLION STEP PROVER ORCHESTRATOR")
+    print("  IMF MEGASCALE 32-BILLION STEP PROVER ORCHESTRATOR")
     print(f"  Target: {TOTAL_TARGET_STEPS:,} Steps across 32 Families")
-    print(f"  Completed Blocks: {len(completed_blocks)} ({len(completed_blocks)*BLOCK_SIZE:,} steps)")
-    print(f"  Starting Next Block: {next_block:05d} | Blocks to run: {args.blocks}")
+    print(f"  Fully Measured Blocks: {measured_before} ({measured_before*BLOCK_SIZE:,} steps)")
+    print(f"  Starting Block: {next_block:05d} | Blocks to run: {args.blocks} | Workers: {args.workers}")
     print("=" * 80)
 
     for i in range(args.blocks):
         current_block = next_block + i
         res = run_single_block(current_block, num_workers=args.workers)
-        completed_blocks.append(res)
+        if current_block in by_id:
+            idx_pos = completed_blocks.index(by_id[current_block])
+            completed_blocks[idx_pos] = res
+        else:
+            completed_blocks.append(res)
+            completed_blocks.sort(key=lambda b: b.get("block_idx", 0))
+        by_id[current_block] = res
 
-        manifest_data = {
+        measured_count = sum(1 for b in completed_blocks if b.get("status") == "fully_measured_archive")
+        manifest_data.update({
             "orchestrator": "IMF MegaScale 32-Billion Step Prover Fleet",
             "author": "Nicholas Charles Mynhardt (Stratum Research Group)",
             "hardware_target": "AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9",
-            "total_certified_theorems": len(completed_blocks) * BLOCK_SIZE,
-            "blocks_completed": len(completed_blocks),
-            "grand_target_theorems": TOTAL_TARGET_STEPS,
-            "completion_percentage": round((len(completed_blocks) * BLOCK_SIZE / TOTAL_TARGET_STEPS) * 100, 4),
-            "last_updated": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-            "blocks": completed_blocks
-        }
-        with open(MANIFEST_FILE, "w") as f:
+            "measured_blocks_completed": max(manifest_data.get("measured_blocks_completed", 0), measured_count),
+            "measured_steps": max(manifest_data.get("measured_steps", 0), measured_count * BLOCK_SIZE),
+            "fully_measured_archives": measured_count,
+            "fully_measured_steps": measured_count * BLOCK_SIZE,
+            "last_updated": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+            "blocks": completed_blocks,
+        })
+        with open(MANIFEST_FILE, "w", encoding="utf-8") as f:
             json.dump(manifest_data, f, indent=2)
 
 
