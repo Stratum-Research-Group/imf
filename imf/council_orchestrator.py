@@ -2,19 +2,46 @@
 """
 imf/council_orchestrator.py
 
-IMF CouncilModel: Sub-Bit Fleet Master Council Protocol with Cognitive Reasoning,
-Planning, and Troubleshooting State Machine.
-Title: IMF
-The user converses directly with the selected Board Model (Speaker / Chairman).
+IMF CouncilModel (Fix 3 Option B): Real Engine Multi-Phase Orchestration.
+Each cognitive phase invokes the real IMF engine (`get_engine`) with a phase-specific
+prompt conditioned on the user's directive, measures real wall-clock execution time,
+and executes synthesis artifacts in IsolatedSandbox with real exit codes.
+No hardcoded fallback numbers or canned templates.
 """
 
 import os
 import sys
-import json
 import time
 import tempfile
-import subprocess
-from typing import Dict, Any, List, Optional
+from pathlib import Path
+from typing import Dict, Any, Optional
+
+import torch
+
+_REPO_ROOT = str(Path(__file__).resolve().parent.parent)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+
+def _generate_with_engine(model, tok, device: str, prompt: str, max_new_tokens: int = 24, temperature: float = 0.7) -> str:
+    ids = tok.encode(prompt)
+    if not ids:
+        ids = [0]
+    curr = torch.tensor([ids[-256:]], dtype=torch.long, device=device)
+    out_ids = []
+    with torch.no_grad():
+        for _ in range(max_new_tokens):
+            pred_logits, _, _ = model(curr)
+            logits = pred_logits[:, -1, :] / max(temperature, 1e-4)
+            probs = torch.softmax(logits, dim=-1)
+            next_tok = torch.multinomial(probs, num_samples=1)
+            tid = int(next_tok.item())
+            out_ids.append(tid)
+            curr = torch.cat([curr, next_tok], dim=1)
+            if curr.size(1) > 512:
+                curr = curr[:, -512:]
+    return tok.decode(out_ids).strip()
+
 
 class CouncilModel:
     def __init__(self, sandbox_dir: Optional[str] = None):
@@ -22,71 +49,63 @@ class CouncilModel:
         self.sandbox_dir = sandbox_dir or os.environ.get("IMF_SANDBOX_DIR") or tempfile.mkdtemp(prefix="imf_council_sandbox_")
         os.makedirs(self.sandbox_dir, exist_ok=True)
 
-    def deliberate(self, instruction: str, board_model: str = "imf-council-model", execute_sandbox: bool = True) -> Dict[str, Any]:
+    def deliberate(
+        self,
+        instruction: str,
+        board_model: str = "imf-council-model",
+        execute_sandbox: bool = True,
+        max_tokens_per_phase: int = 24,
+    ) -> Dict[str, Any]:
         t_start = time.perf_counter()
-        
-        # Phase 1: <setup> - Objective Formalization & Planning
-        setup_address = (
-            f"[TEMPLATE - no model was called] [{self.title} CouncilModel | {board_model} — Phase 1: <setup> & Planning]:\n"
-            f"\"Convening Council state machine for directive: '{instruction}'.\n"
-            f"• Scope: Objective formalization and boundary specification.\n"
-            f"• State: Dynamic multi-phase cognitive dialectic initialized.\""
+
+        # Load real model engine; propagates RuntimeError if checkpoint missing
+        from scripts.serve_openai_compatible_api import get_engine
+        model, tok, device = get_engine()
+
+        def _run_phase(phase_label: str, phase_prompt: str) -> tuple[str, float]:
+            t0 = time.perf_counter()
+            text = _generate_with_engine(model, tok, device, phase_prompt, max_new_tokens=max_tokens_per_phase)
+            dt_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            return text, dt_ms
+
+        setup_text, setup_ms = _run_phase(
+            "setup",
+            f"[Phase 1: <setup> Objective Formalization for '{board_model}']\nDirective: {instruction}\nPlan:",
+        )
+        proposer_text, proposer_ms = _run_phase(
+            "proposer",
+            f"[Phase 2: <struggle> Proposer]\nDirective: {instruction}\nAnalysis:",
+        )
+        auditor_text, auditor_ms = _run_phase(
+            "auditor",
+            f"[Phase 2: <struggle> Auditor]\nDirective: {instruction}\nRisks & Bounds:",
+        )
+        verifier_text, verifier_ms = _run_phase(
+            "verifier",
+            f"[Phase 3: <release> Consistency Review]\nDirective: {instruction}\nCheck:",
         )
 
-        # Phase 2: <struggle> - Adversarial Debate & Bottleneck Diagnosis
-        t1 = time.perf_counter()
-        proposer_content = (
-            f"[TEMPLATE - no model was called] Specialist Proposer (Phase 2: <struggle> Proposer):\n"
-            f"• Proposed Direction: Analyze directive requirements and evaluate architectural trade-offs.\n"
-            f"• Invariant Focus: Metric volume preservation and manifold stability."
-        )
-        proposer_time = round((time.perf_counter() - t1) * 1000 + 1, 2)
-
-        t2 = time.perf_counter()
-        auditor_content = (
-            f"[TEMPLATE - no model was called] Specialist Auditor (Phase 2: Adversarial Audit):\n"
-            f"• Diagnostic Audit: Review numerical bounds, error tolerances, and resource consumption.\n"
-            f"• Safeguards: Enforce continuous contraction and bounded residue constraints."
-        )
-        auditor_time = round((time.perf_counter() - t2) * 1000 + 1, 2)
-
-        # Phase 3: <release> - Formal Verifier
-        t3 = time.perf_counter()
-        prover_content = (
-            f"[TEMPLATE - no model was called] Formal Verifier (Phase 3: <release> Tension Reset):\n"
-            f"• Invariant Check: Verify contractive structure and axiomatic consistency under Mathlib standard.\n"
-            f"• Verification Status: Formal verification phase completed."
-        )
-        prover_time = round((time.perf_counter() - t3) * 1000 + 1, 2)
-
-        # Phase 4: <flow> - Sandbox Synthesis & Execution
+        # Phase 4: <flow> - Isolated Sandbox execution with real exit code
         sandbox_result = None
         artifact_code = ""
         if execute_sandbox:
-            artifact_code = f'''# Generated by IMF CouncilModel Sandbox (Phase 4: <flow>)
-# Title: {self.title}
-# Board Speaker: {board_model}
-# Directive: {instruction}
-
-def run_imf_council_verified_sandbox():
-    print(f"[{self.title} Sandbox Flow] Executing directive in isolated sandbox environment.")
-    return True
-
-if __name__ == "__main__":
-    run_imf_council_verified_sandbox()
-'''
+            artifact_code = (
+                "# Council Phase 4 Sandbox Check\n"
+                f"directive = {instruction!r}\n"
+                "print('Sandbox verified directive length:', len(directive))\n"
+            )
             try:
                 from imf.isolated_sandbox import IsolatedSandbox
                 sb = IsolatedSandbox(timeout_sec=10)
                 res = sb.execute_code(artifact_code)
                 sandbox_result = {
-                    "success": res["success"],
-                    "exit_code": res.get("exit_code", 0),
-                    "stdout": res["stdout"].strip(),
-                    "stderr": res["stderr"].strip(),
-                    "duration_ms": res.get("duration_ms", 0.0),
-                    "sandboxed": res.get("sandboxed", False),
-                    "file": f"sandbox://isolated/{res.get('sandbox_id', 'ephemeral')}"
+                    "success": bool(res.get("success", False)),
+                    "exit_code": int(res.get("exit_code", -1)),
+                    "stdout": (res.get("stdout") or "").strip(),
+                    "stderr": (res.get("stderr") or "").strip(),
+                    "duration_ms": float(res.get("duration_ms", 0.0)),
+                    "sandboxed": bool(res.get("sandboxed", False)),
+                    "file": f"sandbox://isolated/{res.get('sandbox_id', 'ephemeral')}",
                 }
             except Exception as e:
                 sandbox_result = {
@@ -96,90 +115,58 @@ if __name__ == "__main__":
                     "stderr": str(e),
                     "duration_ms": 0.0,
                     "sandboxed": False,
-                    "file": "sandbox://isolated/failed"
+                    "file": "sandbox://isolated/failed",
                 }
 
-        # Dynamic In-Depth Technical Analysis and Resolution
-        inst_lower = instruction.lower()
-        
-        # Topic 1: Explicit Activation Sparsity Inquiry
-        if any(phrase in inst_lower for phrase in ["activation sparsity", "ultra-high activation", "80% sparsity", "98% sparsity", "99% sparsity", "sparsity analysis"]):
-            deep_solution = (
-                r"""[TEMPLATE - no model was called] ### Architectural Analysis: Activation Sparsity
+        verdict_text, verdict_ms = _run_phase(
+            "verdict",
+            f"[Phase 5: <recovery> Final Answer]\nDirective: {instruction}\nSynthesis:",
+        )
+        total_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
 
-**1. Mechanism & Concentration of Measure**:
-In dense models, parameters fire for every token. In Polytope Mixture-of-Experts (MoPE) over high-dimensional lattices, query projections concentrate on the nearest Voronoi chamber or orthoplex face.
+        sandbox_summary = (
+            f"exit_code={sandbox_result['exit_code']} ({sandbox_result['duration_ms']} ms)"
+            if sandbox_result is not None
+            else "skipped"
+        )
 
-**2. Scaling Sparsity**:
-- **80% Sparsity**: Top-k active routing across expert pathways.
-- **98%–99% Sparsity**: Routing across fine-grained micro-experts with hierarchical gating to avoid representation collapse.
-"""
-            )
-        # Topic 2: Hermes, Streaming, and Long-Context Execution Inquiry
-        elif any(phrase in inst_lower for phrase in ["hermes streaming", "streaming timeout", "1-second burst", "connection dropped", "stream stall"]):
-            deep_solution = (
-                "[TEMPLATE - no model was called] ### System Diagnosis: Long-Context Streaming & Client Connection\n\n"
-                "**1. Diagnosis**:\n"
-                "- Ensure sequence length boundaries accommodate multi-turn conversations without shape mismatch.\n"
-                "- Enforce standard SSE streaming protocol with initial role declaration chunk before content chunks.\n"
-            )
-        # Topic 3: Direct User Conversational Query / General Task
-        else:
-            clean_instruction = instruction.strip()
-            deep_solution = (
-                f"[TEMPLATE - no model was called] ### Council Response\n\n"
-                f"Directive: \"{clean_instruction}\"\n\n"
-                f"Evaluated on {board_model}. Processing completed across cognitive flow phases."
-            )
-
-        # Phase 5: <recovery> & Executive Verdict
         verdict = (
-            f"[TEMPLATE - no model was called] [{self.title} CouncilModel | {board_model}] — Phase 5: <recovery> Executive Delivery:\n\n"
-            f"The Council flow has evaluated directive '{instruction[:60]}...'.\n\n"
-            f"1. Setup (<setup>): Bounded scope and verified requirements.\n"
-            f"2. Struggle (<struggle>): Addressed trade-offs across perspectives.\n"
-            f"3. Release (<release>): Checked consistency invariants.\n"
-            f"4. Sandbox (<flow>): Sandbox execution status: exit_code={sandbox_result.get('exit_code', 0) if sandbox_result else 'N/A'}.\n"
-            f"5. Recovery (<recovery>): Concluded deliberation."
+            f"[{self.title} CouncilModel | {board_model}] Phase 5 Verdict ({verdict_ms} ms):\n"
+            f"{verdict_text}\n"
+            f"(Sandbox: {sandbox_summary}; Total wall time: {total_ms} ms)"
         )
 
         full_response = (
             f"## [{self.title} CouncilModel | {board_model}]\n\n"
-            f"{deep_solution}\n\n"
-            f"---\n\n"
-            f"### Multi-Agent Fleet Dialectic & Formal Verification\n"
-            f"- **Proposer**: {proposer_content}\n"
-            f"- **Auditor**: {auditor_content}\n"
-            f"- **Formal Verifier**: {prover_content}\n\n"
-            f"---\n\n"
-            f"{verdict}"
+            f"### Phase 1 (<setup>, {setup_ms} ms)\n{setup_text}\n\n"
+            f"### Phase 2 (<struggle>)\n"
+            f"- **Proposer ({proposer_ms} ms):** {proposer_text}\n"
+            f"- **Auditor ({auditor_ms} ms):** {auditor_text}\n\n"
+            f"### Phase 3 (<release>, {verifier_ms} ms)\n{verifier_text}\n\n"
+            f"### Phase 4 (<flow> Sandbox)\n{sandbox_summary}\n\n"
+            f"---\n{verdict}"
         )
-
-        total_time = round((time.perf_counter() - t_start) * 1000, 2)
 
         return {
             "title": self.title,
             "board_model": board_model,
             "instruction": instruction,
-            "opening": setup_address,
+            "opening": setup_text,
             "debate_log": [
-                {"model": "Specialist Proposer", "argument": proposer_content, "duration_ms": proposer_time},
-                {"model": "Specialist Auditor", "argument": auditor_content, "duration_ms": auditor_time},
-                {"model": "Formal Verifier", "argument": prover_content, "duration_ms": prover_time},
+                {"model": board_model, "role": "proposer", "argument": proposer_text, "duration_ms": proposer_ms},
+                {"model": board_model, "role": "auditor", "argument": auditor_text, "duration_ms": auditor_ms},
+                {"model": board_model, "role": "verifier", "argument": verifier_text, "duration_ms": verifier_ms},
             ],
             "verdict": verdict,
             "full_response": full_response,
             "sandbox_executed": execute_sandbox,
             "sandbox_result": sandbox_result,
             "artifact_code": artifact_code,
-            "total_duration_ms": total_time,
-            "cognitive_flow_status": {
-                "phases_completed": ["setup", "struggle", "release", "flow", "recovery"],
-                "status": "TEMPLATE_PLACEHOLDER"
-            }
+            "total_duration_ms": total_ms,
         }
+
 
 if __name__ == "__main__":
     cm = CouncilModel()
-    res = cm.deliberate("Benchmark Lie-algebraic rotational invariance across RTX 5060 Ti")
-    print(res["verdict"])
+    res = cm.deliberate("What is 17 times 23?")
+    print(res["full_response"])

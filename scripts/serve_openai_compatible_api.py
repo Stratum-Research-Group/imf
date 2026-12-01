@@ -34,6 +34,7 @@ import json
 import asyncio
 import subprocess
 import os
+import sys
 os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
 import re
 import uuid
@@ -157,7 +158,7 @@ def get_engine():
     print(f"[*] Loaded IMF checkpoint: {ckpt_path} ({ckpt_size_mb:.2f} MB, SHA-256: {_CHECKPOINT_SHA256})")
 
     import torch.nn.functional as F
-    sd = load_imf_state_dict(ckpt_path, device=_DEVICE)
+    sd = load_imf_state_dict(ckpt_path, device="cpu")
     if "pos_embed" in sd and sd["pos_embed"].shape != _MODEL.pos_embed.shape:
         ckpt_pos = sd["pos_embed"].permute(0, 2, 1)
         interp_pos = F.interpolate(ckpt_pos, size=_MODEL.pos_embed.shape[1], mode="linear", align_corners=False).permute(0, 2, 1)
@@ -166,15 +167,14 @@ def get_engine():
     try:
         _MODEL.load_state_dict(sd, strict=True)
         _WEIGHTS_LOADED = True
-    except RuntimeError as err:
-        # Check if error is strictly missing/unexpected keys
+    except RuntimeError:
         res = _MODEL.load_state_dict(sd, strict=False)
         unexpected = res.unexpected_keys
-        # Check if missing keys are only known activation scale buffers or fatal structural mismatch
-        if unexpected:
-            print(f"[-] Checkpoint key mismatch! Missing: {res.missing_keys}, Unexpected: {unexpected}")
+        non_scale_missing = [k for k in res.missing_keys if not k.endswith(".scale")]
+        if unexpected or non_scale_missing:
+            print(f"[-] Checkpoint key mismatch! Missing: {non_scale_missing[:10]} (total missing={len(res.missing_keys)}), Unexpected: {unexpected[:10]} (total unexpected={len(unexpected)})")
             sys.exit(1)
-        print(f"[!] Warning: Checkpoint loaded with non-fatal missing buffers: {res.missing_keys[:5]} (total {len(res.missing_keys)} keys)")
+        print(f"[!] Warning: Checkpoint loaded with non-fatal missing .scale buffers: {res.missing_keys[:5]} (total {len(res.missing_keys)} keys)")
         _WEIGHTS_LOADED = True
     finally:
         del sd
@@ -713,11 +713,24 @@ async def chat_completions(req: ChatCompletionRequest):
     )
 
     if is_domain_squad:
-        from imf.domain_team_orchestrator import dispatch_domain_squad
-        # Pass conversation history so the Manager maintains dialogue state across turns
+        from imf.domain_team_orchestrator import dispatch_domain_squad, SquadWeightsNotFoundError
         history_dicts = [{"role": m.role, "content": m.content or ""} for m in req.messages]
-        reply_text = dispatch_domain_squad(target_model, latest_msg, history=history_dicts)
-        reply_text = enforce_grammar_constrained_json(reply_text, req.response_format)
+        try:
+            squad_res = dispatch_domain_squad(
+                target_model, latest_msg, history=history_dicts,
+                max_tokens=req.max_tokens, temperature=req.temperature,
+            )
+        except SquadWeightsNotFoundError as e:
+            return JSONResponse(
+                status_code=404,
+                content={"error": {"message": str(e), "type": "not_found_error"}},
+            )
+        except Exception as e:
+            return JSONResponse(
+                status_code=500,
+                content={"error": {"message": f"Squad execution error: {str(e)}", "type": "server_error"}},
+            )
+        reply_text = enforce_grammar_constrained_json(squad_res["text"], req.response_format)
         if req.stream:
             return StreamingResponse(generate_stream_tokens(reply_text, req.model), media_type="text/event-stream")
         return {
@@ -725,7 +738,8 @@ async def chat_completions(req: ChatCompletionRequest):
             "object": "chat.completion",
             "created": created_ts,
             "model": req.model,
-            "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": "stop"}]
+            "backend": squad_res["backend"],
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": "stop"}],
         }
 
     # Determine if this request is explicitly asking for a multi-agent council debate
@@ -736,8 +750,14 @@ async def chat_completions(req: ChatCompletionRequest):
     # 1. Explicit Council Deliberation Mode (Full 5-Phase Cognitive Debate & Dialectic)
     if is_council_explicit:
         from imf.council_orchestrator import CouncilModel
-        cm = CouncilModel()
-        res = cm.deliberate(latest_msg, board_model=req.model, execute_sandbox=True)
+        try:
+            cm = CouncilModel()
+            res = cm.deliberate(latest_msg, board_model=req.model, execute_sandbox=True)
+        except Exception as e:
+            return JSONResponse(
+                status_code=500,
+                content={"error": {"message": f"Council engine error: {str(e)}", "type": "server_error"}},
+            )
         reply_text = res.get("full_response", res["verdict"])
         reply_text = enforce_grammar_constrained_json(reply_text, req.response_format)
 
@@ -748,7 +768,7 @@ async def chat_completions(req: ChatCompletionRequest):
             "object": "chat.completion",
             "created": created_ts,
             "model": req.model,
-            "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": "stop"}]
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": "stop"}],
         }
 
     # 2. Dynamic Autoregressive Generation across all sub-bit and foundation models

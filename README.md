@@ -9,7 +9,7 @@
 [![Organization: Stratum Research Group](https://img.shields.io/badge/Organization-Stratum%20Research%20Group-black.svg)](#10-ownership--governance)
 [![Hardware: AMD Ryzen 5 7600X | NVIDIA RTX 5060 Ti](https://img.shields.io/badge/Hardware-Ryzen%207600X%20%7C%20RTX%205060%20Ti-76B900.svg)](https://developer.nvidia.com/cuda-zone)
 [![CUDA 12.8 / Triton 3.9](https://img.shields.io/badge/Runtime-CUDA%2012.8%20%7C%20Triton%203.9-green.svg)](https://triton-lang.org/)
-[![Formal Verification: Lean 4 Core](https://img.shields.io/badge/Formal%20Verification-Lean%204%20(11M%20measured%3B%205.60B%20author--reported)-purple.svg)](https://leanprover.github.io/)
+[![Formal Verification: Lean 4 Core](https://img.shields.io/badge/Formal%20Verification-Lean%204%20(2210%20decls%3B%2011M%20measured%20%2F%205.60B%20logged)-purple.svg)](https://leanprover.github.io/)
 [![Mathlib Proofed: 100% Pilot / 79 Core Modules](https://img.shields.io/badge/Mathlib%20Proofed-100%25%20Pilot%20%7C%2079%20Core%20Modules-brightgreen.svg)](docs/MEGAGYM_AND_PARQUET_EXPLAINER.md#5-the-mathlib-constructive-proof-pipeline-upgrade)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
@@ -86,7 +86,7 @@ Embedded directly within this repository under `tools/metis-vscode` is **`Intera
                                            v
                       +--------------------+---------------------+
                       |  Autonomous Lean 4 MegaGym Engine        |
-                      | • 55,000,000 Certified Deductive Steps   |
+                      | • 55,000,000 Logged Epoch VI Steps       |
                       | • 55 Blocks Sealed (standard Mathlib CIC axioms per AXIOMS.md)   |
                       +------------------------------------------+
 ```
