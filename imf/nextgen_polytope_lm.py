@@ -111,16 +111,24 @@ class NextGenPolytopeBlock(nn.Module):
             frac = F.one_hot(topk_idx[:, 0], self.num_experts).float().mean(dim=0)
             aux_loss = 0.05 * self.num_experts * (frac * probs.mean(dim=0)).sum()
 
-        # Dispatch tokens to top-k experts
+        # Grouped token permutation dispatch (single bincount D2H sync vs per-expert .any() stalls)
         h_flat = h_moe.reshape(-1, D)
         out_flat = torch.zeros_like(h_flat)
-        for e_id, expert in enumerate(self.experts):
-            mask = (topk_idx == e_id)
-            if not mask.any():
+        flat_idx = topk_idx.reshape(-1)
+        flat_w = topk_weights.reshape(-1).to(h_flat.dtype)
+        order = torch.argsort(flat_idx)
+        tok_ids = torch.div(order, self.top_k, rounding_mode="floor")
+        counts = torch.bincount(flat_idx, minlength=self.num_experts).tolist()
+        offset = 0
+        for e_id, cnt in enumerate(counts):
+            if cnt == 0:
                 continue
-            tok_pos, k_pos = torch.where(mask)
-            w = topk_weights[tok_pos, k_pos].unsqueeze(-1).to(h_flat.dtype)
-            out_flat.index_add_(0, tok_pos, w * expert(h_flat[tok_pos]))
+            sel = order[offset : offset + cnt]
+            t_idx = tok_ids[offset : offset + cnt]
+            w_sel = flat_w.index_select(0, sel).unsqueeze(-1)
+            y_exp = self.experts[e_id](h_flat.index_select(0, t_idx)) * w_sel
+            out_flat.index_add_(0, t_idx, y_exp)
+            offset += cnt
 
         out = x_mid + out_flat.view(B, T, D)
         return out, {"aux_loss": aux_loss, "topk_idx": topk_idx}
@@ -197,6 +205,10 @@ class IMFNextGenPolytopeLM(nn.Module):
         for blk in self.layers:
             if getattr(blk, "router", None) is not None:
                 blk.router.update_expert_biases(gamma=gamma)
+
+    def update_jepa_ema(self, tau: float = 0.99):
+        if self.jepa_loss_fn is not None:
+            self.jepa_loss_fn.update_ema(tau=tau)
 
     def make_optimizer(self, lr_muon: float = 0.008, lr_adamw: float = 4e-4) -> torch.optim.Optimizer:
         if not self.use_nextgen_geometry:

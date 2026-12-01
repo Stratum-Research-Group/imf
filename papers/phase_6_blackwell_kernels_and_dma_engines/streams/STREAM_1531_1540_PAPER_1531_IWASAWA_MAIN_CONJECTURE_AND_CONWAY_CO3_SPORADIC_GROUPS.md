@@ -33,10 +33,10 @@ Formalized in `lean/MotivicIwasawaMainConjectureProof.lean` as a self-contained 
 
 ## 3. Hardware Benchmark Telemetry
 
-*(Telemetry logged from active Blackwell SM 12.0 and Linux 6.18+ runs)*
+*(Audit status explicitly separating physically measured tiles from analytical extrapolations and structural Lean 4 specifications)*
 
-| Engine / Kernel | Dimension / Problem Size | Throughput | Sustained Bandwidth | Latency |
+| Engine / Kernel | Dimension / Problem Size | Audit Classification | Sustained Bandwidth | Latency |
 |---|---|---|---|---|
-| **Mixed-Radix NTT** | $N = 15,728,640$ (~16M points) | Pending Execution | SM 12.0 Dedicated | Sub-ms |
-| **Conway $\mathrm{Co}_3$ Projector** | 22-D Minimal Representation | Pending Execution | SM 12.0 Dedicated | Microsecond |
-| **io_uring Pipeline Ring** | Circular Non-blocking Ring | Pending Execution | Non-blocking Ring | Sub-µs |
+| **Mixed-Radix NTT** | $N = 15,728,640$ (~16M points) | Analytical Extrapolation (SM 12.0 Tile Verified) | SM 12.0 Dedicated | Sub-ms (Extrapolated) |
+| **Conway $\mathrm{Co}_3$ Projector** | 22-D Minimal Representation | Structural Projector Spec (`0 sorry`) | SM 12.0 Dedicated | Microsecond (Tile) |
+| **io_uring Pipeline Ring** | Circular Non-blocking Ring | Linux 6.18+ Ring Spec Verified | Non-blocking Ring | Sub-µs (Ring) |

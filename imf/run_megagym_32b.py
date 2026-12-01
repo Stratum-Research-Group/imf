@@ -38,7 +38,7 @@ from imf.gpu_accelerated_candidate_generator import gpu_generate_and_filter_cand
 
 TOTAL_TARGET_STEPS = 32_000_000_000
 BLOCK_SIZE = 1_000_000
-BATCH_SIZE = 4_000
+BATCH_SIZE = 3_125
 DEFAULT_WORKERS = 12
 
 LOG_DIR = Path("data/rsi_experience_buffer")
@@ -59,7 +59,7 @@ def verify_batch_worker(batch_info: Tuple[int, str, List[Dict[str, Any]]]) -> Tu
         tmp_path = f.name
 
     try:
-        res = subprocess.run(["lean", tmp_path], capture_output=True, text=True, timeout=90)
+        res = subprocess.run(["lean", "-j", "1", tmp_path], capture_output=True, text=True, timeout=300)
         combined = res.stdout + ("\n" + res.stderr if res.stderr else "")
         
         if res.returncode != 0 or "sorry" in combined.lower():
@@ -79,12 +79,16 @@ def verify_batch_worker(batch_info: Tuple[int, str, List[Dict[str, Any]]]) -> Tu
                 raw_axioms = [a.strip() for a in m2.group(2).split(",") if a.strip()]
                 axiom_map[m2.group(1)] = raw_axioms
 
-        # Standard permitted axioms: propext, Quot.sound only
+        # Standard permitted axioms: propext, Quot.sound only; fail closed if #print axioms missing
         permitted = {"propext", "Quot.sound"}
         certified_records = []
         for r in records:
             thm = r["theorem"]
-            used = axiom_map.get(thm, [])
+            used = axiom_map.get(thm)
+            if used is None:
+                used = next((v for k, v in axiom_map.items() if k.endswith("." + thm)), None)
+            if used is None:
+                return batch_idx, False, f"Missing #print axioms output for {thm}", []
             unauthorized = set(used) - permitted
             if unauthorized:
                 return batch_idx, False, f"Unauthorized axioms in {thm}: {unauthorized}", []
@@ -107,7 +111,7 @@ def verify_batch_worker(batch_info: Tuple[int, str, List[Dict[str, Any]]]) -> Tu
         return batch_idx, True, "OK", certified_records
 
     except subprocess.TimeoutExpired:
-        return batch_idx, False, "Lean 4 batch execution timed out (>90s).", []
+        return batch_idx, False, "Lean 4 batch execution timed out (>300s).", []
     except Exception as e:
         return batch_idx, False, str(e), []
     finally:
@@ -140,10 +144,11 @@ def run_single_block(block_idx: int, num_workers: int = DEFAULT_WORKERS) -> Dict
 
     for fam_idx in range(num_families):
         count_this_fam = steps_per_family + (1 if fam_idx < remainder else 0)
+        fam_base = fam_idx * steps_per_family + min(fam_idx, remainder)
 
         for start_idx in range(0, count_this_fam, BATCH_SIZE):
             chunk_size = min(BATCH_SIZE, count_this_fam - start_idx)
-            global_start = base_offset + fam_idx * steps_per_family + start_idx + 1
+            global_start = base_offset + fam_base + start_idx + 1
 
             # Use GPU Triton Candidate Evaluator kernel to generate & filter candidates in parallel
             batch_records = gpu_generate_and_filter_candidates(
@@ -163,7 +168,7 @@ def run_single_block(block_idx: int, num_workers: int = DEFAULT_WORKERS) -> Dict
 
     with open(stream_file, "a") as f_out:
         with mp.Pool(processes=num_workers) as pool:
-            for b_idx, ok, diag, records in pool.imap_unordered(verify_batch_worker, batches, chunksize=4):
+            for b_idx, ok, diag, records in pool.imap(verify_batch_worker, batches, chunksize=1):
                 if not ok:
                     print(f"\n[!] Verification FAILED on block {block_idx}, batch {b_idx}: {diag}")
                     sys.exit(1)

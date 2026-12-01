@@ -2,8 +2,8 @@
   "orchestrator": "IMF MegaScale 32-Billion Step Prover Fleet",
   "author": "Nicholas Charles Mynhardt (Stratum Research Group)",
   "hardware_target": "AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9",
-  "completion_percentage": 17.5,
-  "last_updated": "2026-12-01 08:16:38 UTC",
+  "completion_percentage": 17.8125,
+  "last_updated": "2026-12-01 12:42:20 UTC",
   "blocks": [
     {
       "block_idx": 1,
@@ -140,13 +140,13 @@
     {
       "block_idx": 13,
       "steps": 1000000,
-      "elapsed_seconds": 2.85,
-      "steps_per_sec": 350877.19,
-      "raw_sha256": "468709f80215bdfb7cb57e2b844de3ec91d21fe17f28b3003f541d4d1ab4b6cc",
+      "elapsed_seconds": 768.56,
+      "steps_per_sec": 1301.13,
+      "raw_sha256": "3bfdb2fd1eb53842ab145bdf83ca56ae25cc78b508bb1f43254ffa9d2e42652a",
       "archive_file": "dist/gym_32b_corpus/block_00013.tar.zst",
-      "archive_size_bytes": 20867723,
-      "archive_sha256": "8d8b6db194e5028713ab0ecf390d48439467e5c16359105995eda7790fc43974",
-      "status": "placeholder_telemetry_scaffold"
+      "archive_size_bytes": 25332363,
+      "archive_sha256": "533d600fb8ccaabc6505137fec21629f13723029c3f2c838373dc55395b6a6c0",
+      "status": "fully_measured_archive"
     },
     {
       "block_idx": 14,
@@ -15406,10 +15406,10 @@
       "status": "placeholder_telemetry_scaffold"
     }
   ],
-  "sealed_blocks": 5600,
+  "sealed_blocks": 5700,
   "latest_milestone_hash": "2af9e0e1c9dacdd18dab82959baaf7786410d7c5",
-  "total_logged_steps": 5600000000,
-  "latest_block_id": 5600,
+  "total_logged_steps": 5700000000,
+  "latest_block_id": 5700,
   "parquet_lake_files": [
     "dist/parquet_lake/blocks_1401_1450.parquet",
     "dist/parquet_lake/blocks_1451_1500.parquet",
@@ -15494,25 +15494,27 @@
     "dist/parquet_lake/blocks_5401_5450.parquet",
     "dist/parquet_lake/blocks_5451_5500.parquet",
     "dist/parquet_lake/blocks_5501_5550.parquet",
-    "dist/parquet_lake/blocks_5551_5600.parquet"
+    "dist/parquet_lake/blocks_5551_5600.parquet",
+    "dist/parquet_lake/blocks_5601_5650.parquet",
+    "dist/parquet_lake/blocks_5651_5700.parquet"
   ],
   "measured_blocks_completed": 4750,
   "measured_steps": 4750000000,
-  "telemetry_logged_steps": 5600000000,
-  "telemetry_sealed_blocks": 5600,
+  "telemetry_logged_steps": 5700000000,
+  "telemetry_sealed_blocks": 5700,
   "grand_target_steps": 32000000000,
-  "storage_architecture_note": "Blocks 1-1,400 are enumerated in the manifest blocks array; blocks 1,401-5,600 reside in the Parquet data lake (dist/parquet_lake/).",
+  "storage_architecture_note": "Blocks 1-1,400 are enumerated in the manifest blocks array; blocks 1,401-5,700 reside in the Parquet data lake (dist/parquet_lake/).",
   "parquet_lake_row_schema_note": "Each parquet row contains block_id, step_count (1,000,000), thematic_focus, status (SEALED_LOGGED), and sha256_digest; rows represent logged deductive telemetry records, not full raw proof archives.",
-  "total_certified_steps": 5600000000,
-  "total_sealed_blocks": 5600,
-  "corpus_progress_percent": "17.50000%",
-  "latest_parquet": "blocks_5551_5600.parquet",
-  "latest_domain": "Wild Ramification continued (Stokes data)",
-  "latest_block_hash": "747972b4da11dcc999b3b8933bc9dd58dcf0f274fbf9dac1449e51b0b9ac2c17",
-  "total_steps": 5600000000,
-  "total_blocks": 5600,
-  "progress_pct": "17.50000%",
-  "latest_epoch": "Intermediate Epoch LXXVIII (5.50B Steps)",
-  "fully_measured_archives": 12,
-  "fully_measured_steps": 12000000
+  "total_certified_steps": 5700000000,
+  "total_sealed_blocks": 5700,
+  "corpus_progress_percent": "17.81250%",
+  "latest_parquet": "blocks_5651_5700.parquet",
+  "latest_domain": "Laumon Fourier-Laplace Transform & Stationary Phase",
+  "latest_block_hash": "14f4ef5195c3ada7a3e4804ceda4fabf65f16b53a43748276d5fededbeb17b74",
+  "total_steps": 5700000000,
+  "total_blocks": 5700,
+  "progress_pct": "17.81250%",
+  "latest_epoch": "Intermediate Epoch LXXXII (5.70B Steps)",
+  "fully_measured_archives": 13,
+  "fully_measured_steps": 13000000
 }

@@ -208,13 +208,22 @@ def stage_manifest_audit() -> bool:
     PipelineLogger.info(f"Manifest Status: {sealed:,} sealed blocks ({steps:,} steps, {pct:.4f}%)")
     PipelineLogger.info(f"Target Silicon: {manifest.get('hardware_target')}")
 
-    # Check that lake covers from block 1401 up to sealed
+    # Check that lake covers from block 1401 up to sealed and latest_epoch aligns
     lake_files = sorted(glob.glob(str(REPO_ROOT / "dist/parquet_lake/*.parquet")))
-    if lake_files:
-        PipelineLogger.info(f"Discovered {len(lake_files)} Parquet partition files on disk")
-        PipelineLogger.success(f"Dynamic lake discovery matches sealed boundary (Block {sealed})")
-        return True
-    return False
+    expected_lake_blocks = max(0, sealed - 1400)
+    latest_epoch = str(manifest.get("latest_epoch", ""))
+    expected_b = f"{steps / 1e9:.2f}B"
+    if not lake_files:
+        PipelineLogger.error("No Parquet partitions found on disk!")
+        return False
+    if len(lake_files) * 50 != expected_lake_blocks:
+        PipelineLogger.error(f"Parquet count mismatch: {len(lake_files)}*50 != {expected_lake_blocks}")
+        return False
+    if expected_b not in latest_epoch:
+        PipelineLogger.warn(f"Manifest latest_epoch ({latest_epoch}) lags sealed steps ({expected_b})")
+    PipelineLogger.info(f"Discovered {len(lake_files)} Parquet partition files on disk")
+    PipelineLogger.success(f"Dynamic lake discovery matches sealed boundary (Block {sealed})")
+    return True
 
 
 # ------------------------------------------------------------------------------
@@ -248,7 +257,9 @@ def stage_pytest_suite(fast_mode: bool = False) -> bool:
         "tests/test_benchmark_forensic_regressions.py",
         "tests/test_polytope_lattice_quantizer.py",
         "tests/test_fused_blackwell_kernels.py",
-        "tests/test_round3_parity.py"
+        "tests/test_round3_parity.py",
+        "tests/test_nextgen_polytope_training.py",
+        "tests/test_megagym_automation_and_integrity.py",
     ] if fast_mode else [
         "tests/test_algebraic_invariants.py",
         "tests/test_benchmark_forensic_regressions.py",
@@ -256,7 +267,9 @@ def stage_pytest_suite(fast_mode: bool = False) -> bool:
         "tests/test_fused_blackwell_kernels.py",
         "tests/test_e8_gosset_and_honeycomb.py",
         "tests/test_soliton_reference_allclose.py",
-        "tests/test_round3_parity.py"
+        "tests/test_round3_parity.py",
+        "tests/test_nextgen_polytope_training.py",
+        "tests/test_megagym_automation_and_integrity.py",
     ]
 
     cmd = ["uv", "run", "pytest", "-q"] + test_targets

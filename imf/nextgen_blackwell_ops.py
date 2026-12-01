@@ -25,11 +25,57 @@ import torch.nn.functional as F
 
 _LIB_CACHE: Dict[str, Optional[ctypes.CDLL]] = {}
 
+_SO_SIGNATURES = {
+    "csrc/fused_blackwell_rotary_embedding.so": (
+        "launch_rotary_embedding",
+        [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int],
+        ctypes.c_int,
+    ),
+    "csrc/fused_blackwell_flash_swiglu.so": (
+        "launch_flash_swiglu",
+        [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t],
+        ctypes.c_int,
+    ),
+    "csrc/fused_blackwell_dual_vortex_norm.so": (
+        "launch_dual_vortex_norm",
+        [ctypes.c_void_p] * 4 + [ctypes.c_int, ctypes.c_int, ctypes.c_float],
+        ctypes.c_int,
+    ),
+    "csrc/fused_blackwell_fused_cross_entropy.so": (
+        "launch_fused_cross_entropy",
+        [ctypes.c_void_p] * 3 + [ctypes.c_int, ctypes.c_int],
+        ctypes.c_int,
+    ),
+    "csrc/fused_blackwell_cayley_orthogonal.so": (
+        "launch_cayley_orthogonal",
+        [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int],
+        ctypes.c_int,
+    ),
+    "csrc/fused_blackwell_e8_lattice_quant.so": (
+        "launch_e8_lattice_quant",
+        [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int],
+        ctypes.c_int,
+    ),
+    "csrc/fused_blackwell_debias_topk.so": (
+        "launch_debias_topk",
+        [ctypes.c_void_p] * 4 + [ctypes.c_int] * 3,
+        ctypes.c_int,
+    ),
+}
+
 
 def _load_so(rel_path: str) -> Optional[ctypes.CDLL]:
     if rel_path not in _LIB_CACHE:
         if os.path.exists(rel_path):
-            _LIB_CACHE[rel_path] = ctypes.CDLL(rel_path)
+            lib = ctypes.CDLL(rel_path)
+            sig = _SO_SIGNATURES.get(rel_path)
+            if sig is not None:
+                fn_name, argtypes, restype = sig
+                fn = getattr(lib, fn_name, None)
+                if fn is not None:
+                    fn.argtypes = argtypes
+                    fn.restype = restype
+            _LIB_CACHE[rel_path] = lib
         else:
             _LIB_CACHE[rel_path] = None
     return _LIB_CACHE[rel_path]
@@ -53,8 +99,6 @@ class _BlackwellRoPEFn(torch.autograd.Function):
         if lib is not None and x.is_cuda and D % 2 == 0:
             xf = x.float().contiguous()
             out = torch.empty_like(xf)
-            lib.launch_rotary_embedding.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int]
-            lib.launch_rotary_embedding.restype = ctypes.c_int
             rc = lib.launch_rotary_embedding(xf.data_ptr(), out.data_ptr(), rows, S, D)
             if rc == 0:
                 return out.to(x.dtype)
@@ -101,8 +145,6 @@ class _BlackwellSwiGLUFn(torch.autograd.Function):
             af = a.float().contiguous()
             bf = b.float().contiguous()
             out = torch.empty_like(af)
-            lib.launch_flash_swiglu.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t]
-            lib.launch_flash_swiglu.restype = ctypes.c_int
             if lib.launch_flash_swiglu(af.data_ptr(), bf.data_ptr(), out.data_ptr(), af.numel()) == 0:
                 return out.to(a.dtype)
         return (F.silu(a.float()) * b.float()).to(a.dtype)
@@ -143,8 +185,6 @@ class _BlackwellDualVortexNormFn(torch.autograd.Function):
         out = None
         if lib is not None and x_pos.is_cuda and rows > 0:
             out_buf = torch.empty_like(xp_f)
-            lib.launch_dual_vortex_norm.argtypes = [ctypes.c_void_p] * 4 + [ctypes.c_int, ctypes.c_int, ctypes.c_float]
-            lib.launch_dual_vortex_norm.restype = ctypes.c_int
             if lib.launch_dual_vortex_norm(xp_f.data_ptr(), xn_f.data_ptr(), g_f.data_ptr(), out_buf.data_ptr(), rows, D, eps) == 0:
                 out = out_buf
 
@@ -201,8 +241,6 @@ class _BlackwellCrossEntropyFn(torch.autograd.Function):
         lib = _load_so("csrc/fused_blackwell_fused_cross_entropy.so")
         if lib is not None and logits.is_cuda and N > 0:
             losses = torch.empty(N, device=logits.device, dtype=torch.float32)
-            lib.launch_fused_cross_entropy.argtypes = [ctypes.c_void_p] * 3 + [ctypes.c_int, ctypes.c_int]
-            lib.launch_fused_cross_entropy.restype = ctypes.c_int
             if lib.launch_fused_cross_entropy(lf.data_ptr(), t_i32.data_ptr(), losses.data_ptr(), N, V) == 0:
                 return losses.mean()
         return F.cross_entropy(lf, targets.long())
@@ -245,8 +283,6 @@ class CayleyStiefelOrthogonal8x8(nn.Module):
         if (not torch.is_grad_enabled()) and lib is not None and omega.is_cuda:
             of = omega.float().contiguous()
             R = torch.empty_like(of)
-            lib.launch_cayley_orthogonal.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]
-            lib.launch_cayley_orthogonal.restype = ctypes.c_int
             if lib.launch_cayley_orthogonal(of.data_ptr(), R.data_ptr(), self.num_blocks) == 0:
                 return R.to(omega.dtype)
 
@@ -265,37 +301,81 @@ class CayleyStiefelOrthogonal8x8(nn.Module):
 # ------------------------------------------------------------------------------
 # 6. Product-of-E8 Spherical Voronoi Router with Aux-Loss-Free Dual Debiasing
 # ------------------------------------------------------------------------------
-def _e8_ste_quantize(x: torch.Tensor) -> torch.Tensor:
-    """Projects [N, 8] vectors to nearest E8 lattice point via CUDA kernel with STE backward."""
+def _e8_hard_quantize(x: torch.Tensor) -> torch.Tensor:
+    """Projects [N, 8] vectors to nearest E8 lattice point via SM120 CUDA kernel or exact Conway-Sloane D8 union."""
     n = x.size(0)
+    if n == 0:
+        return x.clone()
     lib = _load_so("csrc/fused_blackwell_e8_lattice_quant.so")
-    if lib is not None and x.is_cuda and n > 0:
+    if lib is not None and x.is_cuda:
         xf = x.float().contiguous()
         q = torch.empty_like(xf)
-        lib.launch_e8_lattice_quant.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]
-        lib.launch_e8_lattice_quant.restype = ctypes.c_int
         if lib.launch_e8_lattice_quant(xf.data_ptr(), q.data_ptr(), n) == 0:
-            q = q.to(x.dtype)
-            return x + (q - x).detach()
-    return x
+            return q.to(x.dtype)
+
+    # Exact Conway-Sloane E8 = D8 U (D8 + 1/2) nearest-point decoding
+    xf = x.float()
+    def _d8_round(v: torch.Tensor) -> torch.Tensor:
+        r = torch.round(v)
+        odd = (r.sum(dim=-1).to(torch.int64) & 1) != 0
+        if odd.any():
+            err = (v - r).abs()
+            idx = err.argmax(dim=-1)
+            step = torch.where(v >= r, 1.0, -1.0)
+            row_idx = torch.arange(v.size(0), device=v.device)
+            r = r.clone()
+            r[odd, idx[odd]] += step[odd, idx[odd]]
+        return r
+
+    f0 = _d8_round(xf)
+    f1 = _d8_round(xf - 0.5) + 0.5
+    d0 = (xf - f0).pow(2).sum(dim=-1, keepdim=True)
+    d1 = (xf - f1).pow(2).sum(dim=-1, keepdim=True)
+    return torch.where(d0 <= d1, f0, f1).to(x.dtype)
+
+
+def matryoshka_e8_ste_quantize(
+    x: torch.Tensor, shells: int = 2, residual_scale: float = 0.25
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """
+    Two-shell Matryoshka E8 residual lattice quantizer with straight-through gradient.
+    Returns (q_ste, q_hard) so callers reuse q_hard for commitment loss in one pass.
+    """
+    q1_hard = _e8_hard_quantize(x).detach()
+    if shells >= 2:
+        residual = x.detach() - q1_hard
+        q2_hard = (_e8_hard_quantize(residual / residual_scale) * residual_scale).detach()
+        q_total_hard = q1_hard + q2_hard
+    else:
+        q_total_hard = q1_hard
+    q_ste = x + (q_total_hard - x).detach()
+    return q_ste, q_total_hard
 
 
 class DebiasedE8ProductVoronoiRouter(nn.Module):
     """
     High-Dimensional Polytope Mixture-of-Experts Router:
-    - Projects D -> num_subspaces x 8 and applies unit-sphere normalization + straight-through E8 snapping
+    - Projects D -> num_subspaces x 8 and applies unit-sphere normalization + Matryoshka multi-shell E8 snapping
       (avoiding radial magnitude domination & Voronoi collapse in high dimensions).
     - Scales logits by sqrt(dim_r) so softmax sharpness remains invariant as D grows.
     - Auxiliary-loss-free load balancing via detached dual bias buffer `expert_bias` (via
       csrc/fused_blackwell_debias_topk.so on CUDA when top_k <= 8), keeping task gradients pure.
     """
 
-    def __init__(self, d_model: int, num_experts: int, top_k: int = 2, num_subspaces: int = 4):
+    def __init__(
+        self,
+        d_model: int,
+        num_experts: int,
+        top_k: int = 2,
+        num_subspaces: int = 4,
+        matryoshka_shells: int = 2,
+    ):
         super().__init__()
         self.d_model = d_model
         self.num_experts = num_experts
         self.top_k = min(top_k, num_experts)
         self.num_subspaces = num_subspaces
+        self.matryoshka_shells = matryoshka_shells
         self.r_dim = num_subspaces * 8
 
         self.proj = nn.Linear(d_model, self.r_dim, bias=False)
@@ -310,8 +390,9 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
         N = x.size(0) * x.size(1)
         z = self.proj(x.reshape(N, self.d_model))  # [N, num_subspaces * 8]
         z_blocks = F.normalize(z.view(N * self.num_subspaces, 8), dim=-1, eps=1e-6)
-        # Straight-through E8 quantization anchor mixed 0.5/0.5 to preserve smooth spherical direction + lattice snap
-        z_q = 0.5 * z_blocks + 0.5 * _e8_ste_quantize(z_blocks * 1.4142135)
+        # Single-pass Matryoshka E8 quantization reusing q_hard for commitment loss
+        q_ste, q_hard = matryoshka_e8_ste_quantize(z_blocks * 1.4142135, shells=self.matryoshka_shells)
+        z_q = 0.5 * z_blocks + 0.5 * (q_ste / 1.4142135)
         z_lat = F.normalize(z_q.view(N, self.r_dim), dim=-1, eps=1e-6)
 
         c_norm = F.normalize(self.centroids, dim=-1, eps=1e-6)
@@ -324,8 +405,6 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
             neg_bias = (-self.expert_bias).float().contiguous()
             oi = torch.empty(N, self.top_k, device=raw_logits.device, dtype=torch.int32)
             ov = torch.empty(N, self.top_k, device=raw_logits.device, dtype=torch.float32)
-            lib.launch_debias_topk.argtypes = [ctypes.c_void_p] * 4 + [ctypes.c_int] * 3
-            lib.launch_debias_topk.restype = ctypes.c_int
             rc = lib.launch_debias_topk(rf.data_ptr(), neg_bias.data_ptr(), oi.data_ptr(), ov.data_ptr(), N, self.num_experts, self.top_k)
             if rc == 0:
                 topk_idx = oi.long()
@@ -342,8 +421,8 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
             counts = torch.bincount(topk_idx.reshape(-1), minlength=self.num_experts).float()
             self.last_expert_counts.add_(counts)
 
-        # Compute quantization commitment loss on latent blocks
-        e8_targets = _e8_ste_quantize(z_blocks.detach() * 1.4142135).detach() / 1.4142135
+        # Reuse q_hard without launching a second E8 kernel
+        e8_targets = q_hard / 1.4142135
         commit_loss = F.mse_loss(z_blocks, F.normalize(e8_targets, dim=-1, eps=1e-6))
         return topk_idx, topk_weights, commit_loss
 
@@ -362,7 +441,7 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
 # 7. Riemannian Muon-Cayley + AdamW Hybrid Optimizer
 # ------------------------------------------------------------------------------
 def _newton_schulz_orthogonalize(G: torch.Tensor, steps: int = 5) -> torch.Tensor:
-    """5-step Muon Newton-Schulz orthogonalization of 2D gradient momentum."""
+    """5-step Muon Newton-Schulz orthogonalization of 2D gradient momentum (BF16 Tensor Cores on CUDA)."""
     a, b, c = (3.4445, -4.7750, 2.0315)
     X = G.float()
     transposed = False
@@ -370,6 +449,8 @@ def _newton_schulz_orthogonalize(G: torch.Tensor, steps: int = 5) -> torch.Tenso
         X = X.T
         transposed = True
     X = X / (X.norm() + 1e-7)
+    if G.is_cuda:
+        X = X.to(torch.bfloat16)
     for _ in range(steps):
         A = X @ X.T
         B = b * A + c * (A @ A)
@@ -481,19 +562,44 @@ class RiemannianMuonCayleyOptimizer(torch.optim.Optimizer):
 # 8. Geodesic Latent JEPA Multi-Horizon Loss
 # ------------------------------------------------------------------------------
 class GeodesicLatentJEPALoss(nn.Module):
-    """Predicts normalized target manifold state at t+delta from latent z_t on S^(D-1)."""
+    """Predicts momentum-EMA target manifold state at multi-step horizons on S^(D-1)."""
 
-    def __init__(self, d_model: int):
+    def __init__(self, d_model: int, horizons: Tuple[int, ...] = (1, 2, 4)):
         super().__init__()
+        self.horizons = tuple(h for h in horizons if h >= 1)
+        self.online_proj = nn.Linear(d_model, d_model, bias=False)
+        self.target_proj = nn.Linear(d_model, d_model, bias=False)
+        self.target_proj.load_state_dict(self.online_proj.state_dict())
+        for p in self.target_proj.parameters():
+            p.requires_grad_(False)
         self.predictor = nn.Sequential(
             nn.Linear(d_model, d_model, bias=False),
             nn.SiLU(),
             nn.Linear(d_model, d_model, bias=False),
         )
 
-    def forward(self, online_latents: torch.Tensor, target_latents: torch.Tensor) -> torch.Tensor:
-        if online_latents.size(1) < 2:
+    @torch.no_grad()
+    def update_ema(self, tau: float = 0.99):
+        for p_t, p_o in zip(self.target_proj.parameters(), self.online_proj.parameters()):
+            p_t.mul_(tau).add_(p_o.detach(), alpha=1.0 - tau)
+
+    def forward(self, online_latents: torch.Tensor, target_latents: Optional[torch.Tensor] = None) -> torch.Tensor:
+        T = online_latents.size(1)
+        if not self.horizons or T <= min(self.horizons):
             return online_latents.new_zeros(())
-        pred = F.normalize(self.predictor(online_latents[:, :-1, :]), dim=-1, eps=1e-6)
-        tgt = F.normalize(target_latents[:, 1:, :].detach(), dim=-1, eps=1e-6)
-        return (1.0 - (pred * tgt).sum(dim=-1)).mean()
+        src_tgt = target_latents if target_latents is not None else online_latents
+        z_on = self.predictor(self.online_proj(online_latents))
+        with torch.no_grad():
+            z_tgt = F.normalize(self.target_proj(src_tgt.detach()), dim=-1, eps=1e-6)
+
+        total_loss = online_latents.new_zeros(())
+        total_w = 0.0
+        for h in self.horizons:
+            if T <= h:
+                continue
+            pred_h = F.normalize(z_on[:, :-h, :], dim=-1, eps=1e-6)
+            tgt_h = z_tgt[:, h:, :]
+            w = 1.0 / h
+            total_loss = total_loss + w * (1.0 - (pred_h * tgt_h).sum(dim=-1)).mean()
+            total_w += w
+        return total_loss / max(total_w, 1e-6)

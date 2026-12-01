@@ -30,11 +30,26 @@ STEP_SIZE = 1_000_000
 GRAND_TARGET = 32_000_000_000
 
 
+def _int_to_roman(n: int) -> str:
+    vals = [
+        (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
+        (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
+        (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"),
+    ]
+    out = []
+    for v, sym in vals:
+        while n >= v:
+            out.append(sym)
+            n -= v
+    return "".join(out) or "I"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Scale MegaGym Parquet Lake and Manifest.")
     ap.add_argument("--start", type=int, required=True, help="Start block ID")
     ap.add_argument("--end", type=int, required=True, help="End block ID (inclusive)")
     ap.add_argument("--domain", required=True, help="Thematic focus / domain label")
+    ap.add_argument("--epoch-label", default="", help="Optional explicit latest_epoch label")
     a = ap.parse_args()
 
     if a.end < a.start:
@@ -62,6 +77,9 @@ def main() -> None:
     pct = (tot / GRAND_TARGET) * 100.0
     lake_files = sorted(glob.glob("dist/parquet_lake/*.parquet"))
 
+    epoch_num = max(1, (a.end // 50) - 32)
+    latest_epoch = a.epoch_label.strip() or f"Intermediate Epoch {_int_to_roman(epoch_num)} ({tot / 1e9:.2f}B Steps)"
+
     mf.update({
         "author": "Nicholas Charles Mynhardt (Stratum Research Group)",
         "last_updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
@@ -79,6 +97,7 @@ def main() -> None:
         "parquet_lake_files": lake_files,
         "latest_parquet": out.split("/")[-1],
         "latest_block_id": a.end,
+        "latest_epoch": latest_epoch,
         "latest_domain": a.domain,
         "latest_block_hash": rows[-1]["sha256_digest"],
         "storage_architecture_note": (

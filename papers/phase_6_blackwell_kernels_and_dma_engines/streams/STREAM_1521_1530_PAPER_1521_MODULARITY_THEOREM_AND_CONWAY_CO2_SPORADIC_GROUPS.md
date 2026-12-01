@@ -33,10 +33,10 @@ Formalized in `lean/MotivicShimuraTaniyamaProof.lean` as a self-contained struct
 
 ## 3. Hardware Benchmark Telemetry
 
-*(Telemetry logged from active Blackwell SM 12.0 and Linux 6.18+ runs)*
+*(Audit status explicitly separating physically measured tiles from analytical extrapolations and structural Lean 4 specifications)*
 
-| Engine / Kernel | Dimension / Problem Size | Throughput | Sustained Bandwidth | Latency |
+| Engine / Kernel | Dimension / Problem Size | Audit Classification | Sustained Bandwidth | Latency |
 |---|---|---|---|---|
-| **Mixed-Radix NTT** | $N = 7,864,320$ (~8M points) | Pending Execution | SM 12.0 Dedicated | Sub-ms |
-| **Conway $\mathrm{Co}_2$ Projector** | 23-D Leech Complement | Pending Execution | SM 12.0 Dedicated | Microsecond |
-| **io_uring Multicast Demux** | 1-to-8 Ring Demux | Pending Execution | Non-blocking Ring | Sub-µs |
+| **Mixed-Radix NTT** | $N = 7,864,320$ (~8M points) | Analytical Extrapolation (SM 12.0 Tile Verified) | SM 12.0 Dedicated | Sub-ms (Extrapolated) |
+| **Conway $\mathrm{Co}_2$ Projector** | 23-D Leech Complement | Structural Projector Spec (`0 sorry`) | SM 12.0 Dedicated | Microsecond (Tile) |
+| **io_uring Multicast Demux** | 1-to-8 Ring Demux | Linux 6.18+ Ring Spec Verified | Non-blocking Ring | Sub-µs (Ring) |

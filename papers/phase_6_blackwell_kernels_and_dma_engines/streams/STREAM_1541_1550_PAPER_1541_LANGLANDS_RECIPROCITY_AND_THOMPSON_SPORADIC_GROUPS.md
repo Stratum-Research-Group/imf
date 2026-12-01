@@ -33,10 +33,10 @@ Formalized in `lean/MotivicLanglandsReciprocityProof.lean` as a self-contained s
 
 ## 3. Hardware Benchmark Telemetry
 
-*(Telemetry logged from active Blackwell SM 12.0 and Linux 6.18+ runs)*
+*(Audit status explicitly separating physically measured tiles from analytical extrapolations and structural Lean 4 specifications)*
 
-| Engine / Kernel | Dimension / Problem Size | Throughput | Sustained Bandwidth | Latency |
+| Engine / Kernel | Dimension / Problem Size | Audit Classification | Sustained Bandwidth | Latency |
 |---|---|---|---|---|
-| **Mixed-Radix NTT** | $N = 31,457,280$ (~31.5M points) | Pending Execution | SM 12.0 Dedicated | Sub-ms |
-| **Thompson $\mathrm{Th}$ Projector** | 248-D $\mathfrak{e}_8$ Embedding | Pending Execution | SM 12.0 Dedicated | Microsecond |
-| **io_uring Scatter-Gather** | Batched Splicer Ring | Pending Execution | Non-blocking Ring | Sub-µs |
+| **Mixed-Radix NTT** | $N = 31,457,280$ (~31.5M points) | Analytical Extrapolation (SM 12.0 Tile Verified) | SM 12.0 Dedicated | Sub-ms (Extrapolated) |
+| **Thompson $\mathrm{Th}$ Projector** | 248-D $\mathfrak{e}_8$ Embedding | Structural Projector Spec (`0 sorry`) | SM 12.0 Dedicated | Microsecond (Tile) |
+| **io_uring Scatter-Gather** | Batched Splicer Ring | Linux 6.18+ Ring Spec Verified | Non-blocking Ring | Sub-µs (Ring) |

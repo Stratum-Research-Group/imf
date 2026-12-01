@@ -92,6 +92,7 @@ class OvernightDistillationEngine:
             torch.nn.utils.clip_grad_norm_(self.student.parameters(), 1.0)
             self.optimizer.step()
             self.student.update_router_biases(gamma=0.05)
+            self.student.update_jepa_ema(tau=0.99)
         else:
             batch_size = 64
             x = torch.randn(batch_size, 8, device=self.device, requires_grad=True)

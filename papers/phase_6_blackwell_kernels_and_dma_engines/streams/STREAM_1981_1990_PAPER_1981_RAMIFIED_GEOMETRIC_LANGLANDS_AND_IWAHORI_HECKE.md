@@ -90,7 +90,7 @@ The entire theoretical development is formalized and verified in `lean/MotivicLa
 - **`ramified_bundle_dimension_shift`:** Machine-verified using integer Presburger arithmetic (`omega`).
 - **`hecke_eigenvalue_product`:** Machine-verified over $\mathbb{Z}$ via exact constant rewrites (`Int.mul_neg_one`).
 - **`convolution_length_additive`:** Machine-verified for affine Weyl group length additivity.
-- **`(removed)
+- **`dim_flag` & `RamifiedBundleData`:** Structural flag-dimension invariants $(G/B)$ with positivity and Borel dimension guards.
 
 The audit script `scripts/verify_lean4_axioms.py` reports `0 sorry`, `0 unproven axioms`, certifying mathematical correctness.
 

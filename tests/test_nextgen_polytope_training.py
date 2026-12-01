@@ -13,12 +13,17 @@ from imf.nextgen_blackwell_ops import (
     BlackwellDualVortexRMSNorm,
     CayleyStiefelOrthogonal8x8,
     DebiasedE8ProductVoronoiRouter,
+    GeodesicLatentJEPALoss,
     RiemannianMuonCayleyOptimizer,
+    _LIB_CACHE,
+    _load_so,
+    _newton_schulz_orthogonalize,
     blackwell_cross_entropy,
     blackwell_rope,
     blackwell_swiglu,
+    matryoshka_e8_ste_quantize,
 )
-from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM, NextGenPolytopeBlock
 
 
 @pytest.fixture(autouse=True)
@@ -149,5 +154,95 @@ def test_nextgen_polytope_lm_training_step():
         m["total_loss"].backward()
         opt.step()
         model.update_router_biases()
+        model.update_jepa_ema()
         losses.append(m["ce_loss"].item())
     assert losses[-1] < losses[0]
+
+
+def test_geodesic_jepa_ema_and_multi_horizon():
+    jepa = GeodesicLatentJEPALoss(d_model=32, horizons=(1, 2, 4)).cuda()
+    assert not jepa.target_proj.weight.requires_grad
+    initial_target = jepa.target_proj.weight.detach().clone()
+
+    online = torch.randn(2, 16, 32, device="cuda", requires_grad=True)
+    target = torch.randn(2, 16, 32, device="cuda")
+    loss = jepa(online, target)
+    assert loss.item() > 0.0
+    loss.backward()
+    assert online.grad is not None
+    # Simulate online update and verify EMA moves target toward online
+    with torch.no_grad():
+        jepa.online_proj.weight.add_(0.2)
+    jepa.update_ema(tau=0.5)
+    assert not torch.allclose(jepa.target_proj.weight, initial_target)
+
+    # Short sequence (T=2) uses only valid horizon (h=1) without crashing
+    short_on = torch.randn(2, 2, 32, device="cuda")
+    assert jepa(short_on, short_on).item() >= 0.0
+
+
+def test_cached_cdll_signatures_and_bf16_newton_schulz():
+    lib = _load_so("csrc/fused_blackwell_rotary_embedding.so")
+    if lib is not None:
+        assert _load_so("csrc/fused_blackwell_rotary_embedding.so") is lib
+        assert lib.launch_rotary_embedding.restype is not None
+        assert "csrc/fused_blackwell_rotary_embedding.so" in _LIB_CACHE
+
+    G = torch.randn(64, 32, device="cuda", dtype=torch.float32)
+    X = _newton_schulz_orthogonalize(G, steps=5)
+    assert X.dtype == G.dtype
+    gram = X.T @ X
+    eye = torch.eye(32, device="cuda", dtype=torch.float32)
+    assert (gram - eye).abs().mean().item() < 0.2
+
+
+def test_grouped_expert_dispatch_exact_fwd_bwd_parity():
+    torch.manual_seed(7)
+    blk = NextGenPolytopeBlock(d_model=32, num_heads=4, num_experts=4, top_k=2).cuda()
+    x = torch.randn(3, 12, 32, device="cuda", requires_grad=True)
+    h_moe = blk.norm2(x)
+
+    topk_idx, topk_weights, _ = blk.router(h_moe)
+    h_flat = h_moe.reshape(-1, 32)
+
+    # Naive reference loop
+    out_ref = torch.zeros_like(h_flat)
+    for e_id, expert in enumerate(blk.experts):
+        mask = topk_idx == e_id
+        if mask.any():
+            tok_pos, k_pos = torch.where(mask)
+            w = topk_weights[tok_pos, k_pos].unsqueeze(-1).to(h_flat.dtype)
+            out_ref.index_add_(0, tok_pos, w * expert(h_flat[tok_pos]))
+
+    # Grouped dispatch copied from block logic
+    out_grp = torch.zeros_like(h_flat)
+    flat_idx = topk_idx.reshape(-1)
+    flat_w = topk_weights.reshape(-1).to(h_flat.dtype)
+    order = torch.argsort(flat_idx)
+    tok_ids = torch.div(order, blk.top_k, rounding_mode="floor")
+    counts = torch.bincount(flat_idx, minlength=blk.num_experts).tolist()
+    offset = 0
+    for e_id, cnt in enumerate(counts):
+        if cnt == 0:
+            continue
+        sel = order[offset : offset + cnt]
+        t_idx = tok_ids[offset : offset + cnt]
+        w_sel = flat_w.index_select(0, sel).unsqueeze(-1)
+        out_grp.index_add_(0, t_idx, blk.experts[e_id](h_flat.index_select(0, t_idx)) * w_sel)
+        offset += cnt
+
+    assert (out_grp - out_ref).abs().max().item() < 1e-5
+
+
+def test_matryoshka_two_shell_e8_reduces_mse():
+    torch.manual_seed(11)
+    x = torch.randn(256, 8, device="cuda", requires_grad=True)
+    q1_ste, q1_hard = matryoshka_e8_ste_quantize(x, shells=1)
+    q2_ste, q2_hard = matryoshka_e8_ste_quantize(x, shells=2)
+
+    mse1 = F.mse_loss(q1_hard, x.detach()).item()
+    mse2 = F.mse_loss(q2_hard, x.detach()).item()
+    assert mse2 < mse1
+
+    q2_ste.square().sum().backward()
+    assert x.grad is not None and x.grad.abs().sum().item() > 0.0

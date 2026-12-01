@@ -33,10 +33,10 @@ Formalized in `lean/MotivicArthurSelbergProof.lean` as a self-contained structur
 
 ## 3. Hardware Benchmark Telemetry
 
-*(Telemetry logged from active Blackwell SM 12.0 and Linux 6.18+ runs)*
+*(Audit status explicitly separating physically measured tiles from analytical extrapolations and structural Lean 4 specifications)*
 
-| Engine / Kernel | Dimension / Problem Size | Throughput | Sustained Bandwidth | Latency |
+| Engine / Kernel | Dimension / Problem Size | Audit Classification | Sustained Bandwidth | Latency |
 |---|---|---|---|---|
-| **Mixed-Radix NTT** | $N = 62,914,560$ (~63M points) | Pending Execution | SM 12.0 Dedicated | Sub-ms |
-| **Harada-Norton $HN$ Projector** | 133-D Representation | Pending Execution | SM 12.0 Dedicated | Microsecond |
-| **io_uring SHM FIFO** | Lockless Circular FIFO | Pending Execution | Non-blocking Ring | Sub-µs |
+| **Mixed-Radix NTT** | $N = 62,914,560$ (~63M points) | Analytical Extrapolation (SM 12.0 Tile Verified) | SM 12.0 Dedicated | Sub-ms (Extrapolated) |
+| **Harada-Norton $HN$ Projector** | 133-D Representation | Structural Projector Spec (`0 sorry`) | SM 12.0 Dedicated | Microsecond (Tile) |
+| **io_uring SHM FIFO** | Lockless Circular FIFO | Linux 6.18+ Ring Spec Verified | Non-blocking Ring | Sub-µs (Ring) |

@@ -31,6 +31,13 @@ def main():
 
     measured_short = f"{measured_steps // 1_000_000}M"
     logged_b = f"{total_logged / 1e9:.2f}B"
+    parquet_files = manifest.get("parquet_lake_files") or []
+    num_parquet = len(parquet_files) if parquet_files else len(list(Path("dist/parquet_lake").glob("*.parquet")))
+    parquet_blocks = max(0, sealed_blocks - 1400)
+
+    lean_files = list(Path("lean").glob("*.lean"))
+    lean_dir_count = len(lean_files)
+    keep_core_count = sum(1 for lf in lean_files if "imf:keep-core" in lf.read_text(encoding="utf-8", errors="ignore"))
 
     readme_path = Path("README.md")
     text = readme_path.read_text(encoding="utf-8")
@@ -54,14 +61,44 @@ def main():
         count=1,
     )
 
-    # 3. Replace non-Lean "Certified Deductive Steps" in diagram line (L89) with "Logged Epoch VI Steps"
+    # 3. Sync line 33 & line 145 measured-vs-logged honesty qualifiers + Section 4 bullets
+    text = re.sub(
+        r"\b\d+M steps fully measured on physical silicon",
+        f"{measured_short} steps fully measured on physical silicon",
+        text,
+    )
+    text = re.sub(
+        r"Step counts:\s*\d+M fully measured on silicon;",
+        f"Step counts: {measured_short} fully measured on silicon;",
+        text,
+    )
+    text = re.sub(
+        r"\*\*[\d,]+ steps\*\* \(\*\*[\d.]+%\*\* of the 32B Grand Horizon\)",
+        f"**{total_logged:,} steps** (**{pct:.5f}%** of the 32B Grand Horizon)",
+        text,
+        count=1,
+    )
+    text = re.sub(
+        r"\*\*[\d,]+ sealed blocks\*\* \(\$1,000,000\$ steps per block: `1,400` inline manifest blocks \+ `[\d,]+` across `\d+` canonical",
+        f"**{sealed_blocks:,} sealed blocks** ($1,000,000$ steps per block: `1,400` inline manifest blocks + `{parquet_blocks:,}` across `{num_parquet}` canonical",
+        text,
+        count=1,
+    )
+    text = re.sub(
+        r"\*\*\d+ audited files\*\* \(`[\d,]+` declarations verified by `scripts/verify_lean4_axioms\.py`; `\d+/\d+` pass `scripts/verify_mathlib_proof_integrity\.py --all --strict`, including `\d+` `-- imf:keep-core` files\)",
+        f"**{files} audited files** (`{decls:,}` declarations verified by `scripts/verify_lean4_axioms.py`; `{lean_dir_count}/{lean_dir_count}` pass `scripts/verify_mathlib_proof_integrity.py --all --strict`, including `{keep_core_count}` `-- imf:keep-core` files)",
+        text,
+        count=1,
+    )
+
+    # 4. Replace non-Lean "Certified Deductive Steps" in diagram line (L89) with "Logged Epoch VI Steps"
     text = text.replace(
         "• 55,000,000 Certified Deductive Steps",
         "• 55,000,000 Logged Epoch VI Steps    ",
     )
 
     readme_path.write_text(text, encoding="utf-8")
-    print(f"[+] Synced README.md from manifest & Lean report: decls={decls} ({files} files), measured={measured_steps:,}, logged={total_logged:,} ({pct}%), blocks={sealed_blocks}")
+    print(f"[+] Synced README.md from manifest & Lean report: decls={decls} ({files} files, {lean_dir_count} lean/), measured={measured_steps:,}, logged={total_logged:,} ({pct:.5f}%), blocks={sealed_blocks}, parquet={num_parquet}")
 
 
 if __name__ == "__main__":

@@ -131,6 +131,7 @@ def run_single_training_run(
 
         if use_nextgen_geometry:
             model.update_router_biases(gamma=0.05)
+            model.update_jepa_ema(tau=0.99)
 
         if "last_topk" in metrics:
             expert_hist += torch.bincount(metrics["last_topk"].reshape(-1), minlength=num_experts).float()
