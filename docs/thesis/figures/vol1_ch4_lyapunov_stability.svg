@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="250" viewBox="0 0 460 250" font-family="sans-serif" font-size="11">
+  <rect width="460" height="250" fill="#ffffff"/>
+  <text x="230" y="22" text-anchor="middle" font-weight="bold" font-size="13">Lyapunov Energy Conservation vs. Dissipation (EX 4.2)</text>
+  <line x1="60" y1="210" x2="420" y2="210" stroke="#333" stroke-width="1.2"/>
+  <line x1="60" y1="50" x2="60" y2="210" stroke="#333" stroke-width="1.2"/>
+  <polyline fill="none" stroke="#1f77b4" stroke-width="2.5" points="60.0,64.5 78.0,64.5 96.0,64.5 114.0,64.5 132.0,64.5 150.0,64.5 168.0,64.5 186.0,64.5 204.0,64.5 222.0,64.5 240.0,64.5 258.0,64.5 276.0,64.5 294.0,64.5 312.0,64.5 330.0,64.5 348.0,64.5 366.0,64.5 384.0,64.5 402.0,64.5 420.0,64.5"/>
+  <polyline fill="none" stroke="#d62728" stroke-width="2.5" points="60.0,64.5 78.0,122.9 96.0,157.9 114.0,178.8 132.0,191.3 150.0,198.8 168.0,203.3 186.0,206.0 204.0,207.6 222.0,208.6 240.0,209.1 258.0,209.5 276.0,209.7 294.0,209.8 312.0,209.9 330.0,209.9 348.0,210.0 366.0,210.0 384.0,210.0 402.0,210.0 420.0,210.0"/>
+  <text x="240" y="238" text-anchor="middle">Step t</text>
+  <text x="20" y="130" text-anchor="middle" transform="rotate(-90 20 130)">Normalized Energy ||h_t||^2</text>
+  <rect x="250" y="55" width="160" height="44" fill="#f9f9f9" stroke="#ccc"/>
+  <line x1="260" y1="70" x2="280" y2="70" stroke="#1f77b4" stroke-width="2.5"/>
+  <text x="286" y="74">Undamped (eta=0)</text>
+  <line x1="260" y1="88" x2="280" y2="88" stroke="#d62728" stroke-width="2.5"/>
+  <text x="286" y="92">Damped (eta=0.05)</text>
+</svg>

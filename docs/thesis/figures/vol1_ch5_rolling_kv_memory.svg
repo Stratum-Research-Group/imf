@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="250" viewBox="0 0 460 250" font-family="sans-serif" font-size="11">
+  <rect width="460" height="250" fill="#ffffff"/>
+  <text x="230" y="22" text-anchor="middle" font-weight="bold" font-size="13">KV-Cache Memory: Lie Rolling O(1) vs. Standard O(T)</text>
+  <line x1="60" y1="210" x2="420" y2="210" stroke="#333" stroke-width="1.2"/>
+  <line x1="60" y1="50" x2="60" y2="210" stroke="#333" stroke-width="1.2"/>
+  <polyline fill="none" stroke="#d62728" stroke-width="2.5" points="80,175 145,150 210,125 275,100 340,75 405,52"/>
+  <polyline fill="none" stroke="#1f77b4" stroke-width="2.5" points="80,202 145,202 210,202 275,202 340,202 405,202"/>
+  <text x="240" y="238" text-anchor="middle">Context Length T (1K to 1M tokens, log scale)</text>
+  <text x="20" y="130" text-anchor="middle" transform="rotate(-90 20 130)">Memory (log scale)</text>
+  <rect x="75" y="55" width="185" height="44" fill="#f9f9f9" stroke="#ccc"/>
+  <line x1="85" y1="70" x2="105" y2="70" stroke="#d62728" stroke-width="2.5"/>
+  <text x="111" y="74">Standard KV-Cache O(T)</text>
+  <line x1="85" y1="88" x2="105" y2="88" stroke="#1f77b4" stroke-width="2.5"/>
+  <text x="111" y="92">Lie Rolling Cache O(1) (8 KB)</text>
+</svg>
