@@ -40,21 +40,22 @@ class LeanTacticSearchEngine:
         self.model.load_state_dict(torch.load(model_path, map_location=self.device, weights_only=True))
         self.model.eval()
 
-        # Fallback candidate tactics when top-1 tactic candidate produces an error
+        # Fallback candidate tactics when top-1 tactic candidate produces an error (valid Lean 4 core)
         self.fallback_tactics = [
             "  omega\n",
-            "  exact Nat.mul_add a b c\n",
-            "  exact Nat.le_trans h1 h2\n",
-            "  cases em with\n  | inl hp => exact hp\n  | inr hnp => contradiction\n",
-            "  induction xs with\n  | nil => rfl\n  | cons x rest ih =>\n    simp [ih]\n    omega\n",
+            "  decide\n",
+            "  simp\n",
             "  rfl\n",
         ]
 
-    def solve_theorem(self, theorem_decl: str, max_attempts: int = 5) -> Tuple[bool, str, int]:
+    def solve_theorem(self, theorem_decl: str, max_attempts: int = 5, max_new_tokens: int = 24) -> Tuple[bool, str, int]:
         """
         Attempts to generate and self-correct a closing proof for the theorem.
         Returns: (success, verified_code, attempts)
         """
+        if max_attempts < 1:
+            return False, theorem_decl, 0
+
         prompt = theorem_decl.strip()
         if not prompt.endswith(":= by"):
             prompt += " := by\n"
@@ -62,25 +63,32 @@ class LeanTacticSearchEngine:
             prompt += "\n"
 
         tokens = self.tokenizer.encode(prompt)
-        x = torch.tensor([tokens], dtype=torch.long, device=self.device)
+        max_ctx = getattr(self.model, "max_seq_len", 256)
+        ctx = torch.tensor([tokens[-max_ctx:]], dtype=torch.long, device=self.device)
 
+        # 1. First Attempt: Autoregressive greedy rollout from final context position
+        generated: List[int] = []
         with torch.no_grad():
-            pred_l, _, _ = self.model(x)
-            top1_toks = pred_l.squeeze(0).argmax(dim=-1).tolist()
+            for _ in range(max_new_tokens):
+                pred_l, _, _ = self.model(ctx[:, -max_ctx:])
+                next_tok = int(pred_l[0, -1, :].argmax(dim=-1).item())
+                if next_tok == self.tokenizer.eos_id:
+                    break
+                generated.append(next_tok)
+                ctx = torch.cat([ctx, torch.tensor([[next_tok]], dtype=torch.long, device=self.device)], dim=1)
 
-        # 1. First Attempt: Model Top-1 greedy rollout
-        attempt_code = prompt + self.tokenizer.decode(top1_toks)
-        ok, msg = self.verifier.verify_lean4(attempt_code)
+        attempt_code = prompt + self.tokenizer.decode(generated)
+        ok, _ = self.verifier.verify_lean4(attempt_code)
         if ok:
             return True, attempt_code, 1
 
-        # 2. Self-Correction Loop via Bidirectional Cut Search
+        # 2. Self-Correction Loop via valid core tactics
         for attempt, tactic in enumerate(self.fallback_tactics, start=2):
+            if attempt > max_attempts:
+                break
             candidate_code = prompt + tactic
-            ok, msg = self.verifier.verify_lean4(candidate_code)
+            ok, _ = self.verifier.verify_lean4(candidate_code)
             if ok:
                 return True, candidate_code, attempt
-            if attempt >= max_attempts:
-                break
 
         return False, attempt_code, max_attempts

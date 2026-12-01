@@ -44,17 +44,27 @@ def seal_completed_block(block_idx: int, stream_file: Path) -> Optional[Dict[str
 
     raw_hash = compute_sha256(stream_file)
 
-    # Compress via tar + zstd
-    cmd = f"tar -cf - -C {stream_file.parent} {stream_file.name} | zstd -19 -T0 -o {archive_file}"
-    res = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-    if res.returncode != 0:
-        raise RuntimeError(f"Compression failed: {res.stderr}")
+    # Compress via tar -> zstd pipeline (zero shell interpolation)
+    p_tar = subprocess.Popen(
+        ["tar", "-cf", "-", "-C", str(stream_file.parent), stream_file.name],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    p_zstd = subprocess.Popen(
+        ["zstd", "-19", "-T0", "-f", "-o", str(archive_file)],
+        stdin=p_tar.stdout,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if p_tar.stdout is not None:
+        p_tar.stdout.close()
+    _, zstd_err = p_zstd.communicate()
+    _, tar_err = p_tar.communicate()
+    if p_tar.returncode != 0 or p_zstd.returncode != 0:
+        raise RuntimeError(f"Compression failed: tar={tar_err.decode(errors='ignore')} zstd={zstd_err.decode(errors='ignore')}")
 
     archive_hash = compute_sha256(archive_file)
     archive_size = archive_file.stat().st_size
-
-    # Clean up raw stream
-    stream_file.unlink()
 
     block_record = {
         "block_idx": block_idx,
@@ -63,30 +73,43 @@ def seal_completed_block(block_idx: int, stream_file: Path) -> Optional[Dict[str
         "archive_file": str(archive_file),
         "archive_size_bytes": archive_size,
         "archive_sha256": archive_hash,
-        "sealed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ")
+        "status": "fully_measured_archive",
+        "sealed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 
-    # Update manifest
+    # Update manifest atomically BEFORE deleting raw stream
     if MANIFEST_FILE.exists():
-        with open(MANIFEST_FILE, "r") as f:
+        with open(MANIFEST_FILE, "r", encoding="utf-8") as f:
             manifest = json.load(f)
     else:
         manifest = {
             "orchestrator": "IMF MegaScale 32-Billion Step Prover Fleet",
-            "grand_target_theorems": 32_000_000_000,
-            "blocks": []
+            "grand_target_steps": 32_000_000_000,
+            "blocks": [],
         }
 
-    # Add or update
-    existing_idxs = {b["block_idx"] for b in manifest.get("blocks", [])}
-    if block_idx not in existing_idxs:
-        manifest.setdefault("blocks", []).append(block_record)
-        manifest["blocks_completed"] = len(manifest["blocks"])
-        manifest["total_certified_theorems"] = sum(b["steps"] for b in manifest["blocks"])
-        manifest["completion_percentage"] = round(manifest["total_certified_theorems"] / manifest["grand_target_theorems"] * 100, 4)
-        manifest["last_updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ")
+    blocks = manifest.setdefault("blocks", [])
+    replaced = False
+    for i, b in enumerate(blocks):
+        if b.get("block_idx") == block_idx:
+            blocks[i] = block_record
+            replaced = True
+            break
+    if not replaced:
+        blocks.append(block_record)
+        blocks.sort(key=lambda b: b.get("block_idx", 0))
 
-        with open(MANIFEST_FILE, "w") as f:
-            json.dump(manifest, f, indent=2)
+    measured_count = sum(1 for b in blocks if b.get("status") == "fully_measured_archive")
+    manifest["fully_measured_archives"] = measured_count
+    manifest["fully_measured_steps"] = measured_count * 1_000_000
+    manifest["last_updated"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+
+    tmp_manifest = MANIFEST_FILE.with_suffix(".json.tmp")
+    with open(tmp_manifest, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2)
+    os.replace(tmp_manifest, MANIFEST_FILE)
+
+    # Clean up raw stream only after manifest is safely committed
+    stream_file.unlink()
 
     return block_record

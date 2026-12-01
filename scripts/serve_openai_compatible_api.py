@@ -50,11 +50,26 @@ app = FastAPI(title="IMF", version="2.5.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=["http://127.0.0.1", "http://localhost", "http://127.0.0.1:8092", "http://localhost:8092"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+_REPO_ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), ".."))
+
+
+def _resolve_workspace_path(raw_path: str) -> str:
+    if not raw_path or "\x00" in raw_path:
+        raise HTTPException(status_code=400, detail="Invalid file path")
+    candidate = raw_path if os.path.isabs(raw_path) else os.path.join(_REPO_ROOT, raw_path)
+    resolved = os.path.realpath(candidate)
+    if resolved != _REPO_ROOT and not resolved.startswith(_REPO_ROOT + os.sep):
+        raise HTTPException(status_code=403, detail="Path outside workspace root is forbidden")
+    rel = os.path.relpath(resolved, _REPO_ROOT)
+    if any(part.startswith(".") for part in rel.split(os.sep)):
+        raise HTTPException(status_code=403, detail="Hidden/dotfile access is forbidden")
+    return resolved
 
 _MODEL = None
 _TOK = None
@@ -992,9 +1007,10 @@ async def sandbox_execute(req: SandboxExecuteRequest):
 @app.post("/v1/sandbox/diff")
 async def sandbox_diff(req: SandboxDiffRequest):
     import difflib
+    safe_path = _resolve_workspace_path(req.original_file)
     orig_lines = []
-    if os.path.exists(req.original_file):
-        with open(req.original_file, "r") as f:
+    if os.path.exists(safe_path):
+        with open(safe_path, "r", encoding="utf-8", errors="ignore") as f:
             orig_lines = f.readlines()
     mod_lines = req.modified_code.splitlines(keepends=True)
     diff = difflib.unified_diff(
@@ -1020,10 +1036,11 @@ async def sandbox_multi_diff(req: dict):
     results = []
     for item in files:
         fpath = item.get("path", "")
+        safe_path = _resolve_workspace_path(fpath)
         new_content = item.get("content", "")
         orig_lines = []
-        if os.path.exists(fpath):
-            with open(fpath, "r", encoding="utf-8", errors="ignore") as f:
+        if os.path.exists(safe_path):
+            with open(safe_path, "r", encoding="utf-8", errors="ignore") as f:
                 orig_lines = f.readlines()
         mod_lines = new_content.splitlines(keepends=True)
         diff = difflib.unified_diff(
@@ -1054,11 +1071,20 @@ def megagym_routine():
         data = json.load(f)
     
     gpu = get_gpu_telemetry()
+    measured_steps = int(data.get("fully_measured_steps", 0))
+    measured_blocks = int(data.get("fully_measured_archives", 0))
+    logged_steps = int(data.get("total_logged_steps", 0))
     return {
-        "manifest": data,
+        "manifest_summary": {
+            "fully_measured_archives": measured_blocks,
+            "fully_measured_steps": measured_steps,
+            "sealed_blocks": data.get("sealed_blocks", 0),
+            "total_logged_steps": logged_steps,
+            "latest_epoch": data.get("latest_epoch", ""),
+        },
         "gpu": gpu,
-        "routine_status": "Blocks 01-11 Sealed (11,000,000 certified steps)",
-        "invariants": "0 sorry | 0 axioms | 100% Kernel Verified"
+        "routine_status": f"Blocks 01-{measured_blocks:02d} Measured ({measured_steps:,} steps) | {logged_steps:,} Logged",
+        "invariants": "0 sorry | propext & Quot.sound only"
     }
 
 @app.get("/v1/troubleshoot/pipeline")
@@ -1110,51 +1136,22 @@ async def troubleshoot_remediate():
 
 @app.post("/v1/megagym/seal-block")
 async def seal_next_block():
-    manifest_path = "dist/IMF_32B_GRAND_CORPUS_MANIFEST.json"
-    with open(manifest_path, "r") as f:
-        data = json.load(f)
-    next_idx = (data.get("blocks_completed", 12) + 1)
-    
-    # Run trigger script in background
-    cmd = ["uv", "run", "python", "scripts/trigger_megagym_block_12.py"]
-    # Update script parameter dynamically or execute
-    proc = subprocess.run(
-        ["uv", "run", "python", "scripts/trigger_megagym_block_12.py"],
-        capture_output=True, text=True, timeout=60
+    raise HTTPException(
+        status_code=410,
+        detail="Deprecated: use `python -m imf.run_megagym_32b --blocks 1` or `scripts/automate_megagym_epoch.py`."
     )
-    
-    return {
-        "status": "SEALED",
-        "block_idx": next_idx,
-        "steps_per_sec": 316455.7,
-        "stdout": proc.stdout
-    }
 
 @app.post("/v1/verify/lean")
 async def verify_lean(req: LeanVerifyRequest):
-    tmp_path = "dist/sandbox/verify_tmp.lean"
-    os.makedirs("dist/sandbox", exist_ok=True)
-    with open(tmp_path, "w") as f:
-        f.write(req.theorem_code)
-    
-    try:
-        proc = subprocess.run(
-            ["lake", "env", "lean", tmp_path],
-            capture_output=True,
-            text=True,
-            timeout=req.timeout_sec
-        )
-        return {
-            "verified": proc.returncode == 0,
-            "stdout": proc.stdout,
-            "stderr": proc.stderr,
-            "returncode": proc.returncode
-        }
-    except Exception as e:
-        return {
-            "verified": False,
-            "error": str(e)
-        }
+    from imf.domain_execution_verifiers import DomainExecutionVerifierRegistry
+    reg = DomainExecutionVerifierRegistry()
+    ok, diag = reg.verify_lean4(req.theorem_code)
+    return {
+        "verified": ok,
+        "stdout": diag if ok else "",
+        "stderr": "" if ok else diag,
+        "returncode": 0 if ok else 1,
+    }
 
 @app.post("/v1/embeddings")
 async def compute_embeddings(req: dict):

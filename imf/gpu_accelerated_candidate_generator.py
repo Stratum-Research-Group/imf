@@ -57,11 +57,12 @@ def gpu_generate_and_filter_candidates(
 
     if c1_list and torch.cuda.is_available():
         stream_h2d, stream_compute = get_cuda_streams()
+        stream_h2d.wait_stream(torch.cuda.current_stream())
         with torch.cuda.stream(stream_h2d):
-            c1_t = torch.tensor(c1_list, dtype=torch.int32, device="cuda")
-            c2_t = torch.tensor(c2_list, dtype=torch.int32, device="cuda")
-            m_t = torch.tensor(m_list, dtype=torch.int32, device="cuda")
-            k_t = torch.tensor(k_list, dtype=torch.int32, device="cuda")
+            c1_t = torch.tensor(c1_list, dtype=torch.int64, device="cuda")
+            c2_t = torch.tensor(c2_list, dtype=torch.int64, device="cuda")
+            m_t = torch.tensor(m_list, dtype=torch.int64, device="cuda")
+            k_t = torch.tensor(k_list, dtype=torch.int64, device="cuda")
 
         stream_compute.wait_stream(stream_h2d)
         with torch.cuda.stream(stream_compute):

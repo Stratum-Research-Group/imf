@@ -75,7 +75,10 @@ ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 axiom_failures = []
 axiom_checked = 0
 lakefile = open("lakefile.lean", encoding="utf-8").read() if os.path.exists("lakefile.lean") else ""
-roots = re.findall(r"roots := #\[`([A-Za-z0-9_.]+)\]", lakefile)
+roots = []
+for block in re.findall(r"roots\s*:=\s*#\[(.*?)\]", lakefile, flags=re.DOTALL):
+    roots.extend(re.findall(r"`([A-Za-z0-9_.]+)", block))
+roots = list(dict.fromkeys(roots))
 for root in roots:
     src = os.path.join("lean", root.replace(".", "/") + ".lean")
     if not os.path.exists(src):
@@ -89,7 +92,7 @@ for root in roots:
         mm = re.match(r"\s*end\s+([A-Za-z0-9_.]+)\s*$", ln)
         if mm and ns_stack and ns_stack[-1] == mm.group(1):
             ns_stack.pop(); continue
-        mm = re.match(r"theorem\s+([A-Za-z0-9_.']+)", ln)
+        mm = re.match(r"^\s*(?:theorem|lemma)\s+([A-Za-z0-9_.']+)", ln)
         if mm:
             names.append(".".join(ns_stack + [mm.group(1)]))
     if not names:
@@ -141,7 +144,12 @@ for lf in lean_files:
     total_theorems += len(thms)
     
     clean_code = remove_comments_nested(text)
-    has_sorry = bool(re.search(r'\bsorry\b', clean_code) or re.search(r'\badmit\b', clean_code))
+    has_sorry = bool(
+        re.search(r"\bsorry\b", clean_code)
+        or re.search(r"\badmit\b", clean_code)
+        or re.search(r"\bsorryAx\b", clean_code)
+        or re.search(r"^\s*axiom\s+", clean_code, flags=re.M)
+    )
     if has_sorry:
         sorry_detected += 1
 

@@ -147,18 +147,22 @@ class PolytopeMixtureOfExperts(nn.Module):
         topk_weights, topk_indices = torch.topk(routing_probs, self.top_k, dim=-1) # [B*T, top_k]
         topk_weights = topk_weights / torch.clamp(topk_weights.sum(dim=-1, keepdim=True), min=1e-6)
 
-        # 4. Sparse Routing Computation
+        # 4. Sparse Routing Computation (grouped permutation dispatch, single bincount sync)
         out_flat = torch.zeros_like(x_flat)
-        for k_idx in range(self.top_k):
-            expert_idx = topk_indices[:, k_idx] # [B*T]
-            weight = topk_weights[:, k_idx].unsqueeze(-1) # [B*T, 1]
-
-            for e_idx, expert in enumerate(self.experts):
-                mask = (expert_idx == e_idx)
-                if mask.any():
-                    tokens_for_expert = x_flat[mask]
-                    expert_output = expert(tokens_for_expert)
-                    out_flat[mask] += weight[mask] * expert_output
+        flat_idx = topk_indices.reshape(-1)
+        flat_w = topk_weights.reshape(-1).to(x_flat.dtype)
+        order = torch.argsort(flat_idx)
+        tok_ids = torch.div(order, self.top_k, rounding_mode="floor")
+        counts = torch.bincount(flat_idx, minlength=self.num_experts).tolist()
+        offset = 0
+        for e_idx, cnt in enumerate(counts):
+            if cnt == 0:
+                continue
+            sel = order[offset : offset + cnt]
+            t_idx = tok_ids[offset : offset + cnt]
+            y_exp = self.experts[e_idx](x_flat.index_select(0, t_idx)) * flat_w.index_select(0, sel).unsqueeze(-1)
+            out_flat.index_add_(0, t_idx, y_exp)
+            offset += cnt
 
         out = out_flat.reshape(B, T, D)
 
@@ -271,14 +275,17 @@ class FineGrainedPolytopeMoPE(nn.Module):
         # Dual-stream concurrent execution setup on CUDA:
         # Default stream executes shared trunk, secondary stream executes micro-experts
         if is_cuda:
+            cur_stream = torch.cuda.current_stream(x.device)
             expert_stream = self._get_cuda_stream(x.device)
+            expert_stream.wait_stream(cur_stream)
+            x_flat.record_stream(expert_stream)
             # Default stream: compute shared dense trunk
             shared_out = self.shared_expert(x_flat)
             # Secondary stream: concurrent micro-expert dispatch
             with torch.cuda.stream(expert_stream):
                 sparse_out, aux_dispatch = self._dispatch_micro_experts(x_flat, B, T)
             # Synchronize streams
-            torch.cuda.current_stream().wait_stream(expert_stream)
+            cur_stream.wait_stream(expert_stream)
         else:
             shared_out = self.shared_expert(x_flat)
             sparse_out, aux_dispatch = self._dispatch_micro_experts(x_flat, B, T)
@@ -339,33 +346,29 @@ class FineGrainedPolytopeMoPE(nn.Module):
         topk_weights, topk_indices = torch.topk(routing_probs, self.top_k, dim=-1)
         topk_weights = topk_weights / torch.clamp(topk_weights.sum(dim=-1, keepdim=True), min=1e-6)
 
-        # 4. Capacity-Bounded Dynamic Dispatch
+        # 4. Capacity-Bounded Dynamic Dispatch (grouped permutation, single bincount sync)
         max_capacity = max(1, int(math.ceil((num_tokens / self.num_micro_experts) * self.capacity_factor)))
         sparse_out = torch.zeros_like(x_flat)
         total_overflows = 0
 
-        for k_idx in range(self.top_k):
-            indices_k = topk_indices[:, k_idx]
-            weights_k = topk_weights[:, k_idx].unsqueeze(-1)
-
-            for e_idx in range(self.num_micro_experts):
-                mask = (indices_k == e_idx)
-                selected_count = mask.sum().item()
-                if selected_count > 0:
-                    if selected_count > max_capacity:
-                        # Capacity bound: select first max_capacity tokens, overflow remainder
-                        true_indices = torch.nonzero(mask, as_tuple=True)[0]
-                        active_indices = true_indices[:max_capacity]
-                        overflow_indices = true_indices[max_capacity:]
-                        total_overflows += len(overflow_indices)
-                        
-                        tokens = x_flat[active_indices]
-                        e_out = self.micro_experts[e_idx](tokens)
-                        sparse_out[active_indices] += weights_k[active_indices] * e_out
-                    else:
-                        tokens = x_flat[mask]
-                        e_out = self.micro_experts[e_idx](tokens)
-                        sparse_out[mask] += weights_k[mask] * e_out
+        flat_idx = topk_indices.reshape(-1)
+        flat_w = topk_weights.reshape(-1).to(x_flat.dtype)
+        order = torch.argsort(flat_idx)
+        tok_ids = torch.div(order, self.top_k, rounding_mode="floor")
+        counts = torch.bincount(flat_idx, minlength=self.num_micro_experts).tolist()
+        offset = 0
+        for e_idx, cnt in enumerate(counts):
+            if cnt == 0:
+                continue
+            sel = order[offset : offset + cnt]
+            t_idx = tok_ids[offset : offset + cnt]
+            if cnt > max_capacity:
+                total_overflows += cnt - max_capacity
+                sel = sel[:max_capacity]
+                t_idx = t_idx[:max_capacity]
+            y_exp = self.micro_experts[e_idx](x_flat.index_select(0, t_idx)) * flat_w.index_select(0, sel).unsqueeze(-1)
+            sparse_out.index_add_(0, t_idx, y_exp)
+            offset += cnt
 
         # 5. Load balancing loss
         f_dispatch = routing_probs.mean(dim=0)

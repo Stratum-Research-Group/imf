@@ -21,15 +21,36 @@ except ImportError:
 
 PARQUET_LAKE_DIR = Path("dist/parquet_lake")
 duckdb_con = duckdb.connect()
+_LAKE_INITIALIZED = False
+
+
+def _ensure_readonly_lake_view():
+    global _LAKE_INITIALIZED
+    if _LAKE_INITIALIZED:
+        return
+    parquet_glob = str(PARQUET_LAKE_DIR / "*.parquet")
+    if list(PARQUET_LAKE_DIR.glob("*.parquet")):
+        duckdb_con.execute(f"CREATE OR REPLACE VIEW lake AS SELECT * FROM read_parquet('{parquet_glob}')")
+    else:
+        duckdb_con.execute(
+            "CREATE OR REPLACE VIEW lake AS SELECT 0::BIGINT AS block_id, 0::BIGINT AS step_count, "
+            "''::VARCHAR AS thematic_focus, ''::VARCHAR AS status, ''::VARCHAR AS sha256_digest WHERE FALSE"
+        )
+    duckdb_con.execute("SET enable_external_access = false")
+    _LAKE_INITIALIZED = True
 
 
 def execute_lake_query(sql_query: str) -> dict:
     t0 = time.perf_counter()
-    parquet_glob = str(PARQUET_LAKE_DIR / "*.parquet")
-    # Replace table placeholder if provided
-    sanitized_sql = sql_query.replace("lake", f"'{parquet_glob}'").replace("LAKE", f"'{parquet_glob}'")
+    _ensure_readonly_lake_view()
+    cleaned = sql_query.strip().rstrip(";")
+    if not cleaned or ";" in cleaned:
+        return {"status": "error", "error": "Only single-statement SELECT queries are permitted", "latency_ms": 0.0}
+    upper = cleaned.upper()
+    if not (upper.startswith("SELECT ") or upper.startswith("WITH ")):
+        return {"status": "error", "error": "Only read-only SELECT/WITH queries are permitted", "latency_ms": 0.0}
     try:
-        res = duckdb_con.execute(sanitized_sql).fetchall()
+        res = duckdb_con.execute(cleaned).fetchall()
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         return {
             "status": "success",
@@ -70,13 +91,13 @@ async def telemetry_handler(websocket):
         while True:
             step += 1
             # Read latest grand corpus step count from manifest if available
-            corpus_steps = 47_000_000
+            corpus_steps = 13_000_000
             try:
                 manifest_p = Path("dist/IMF_32B_GRAND_CORPUS_MANIFEST.json")
                 if manifest_p.exists():
                     with open(manifest_p) as f:
                         data = json.load(f)
-                        corpus_steps = data.get("total_certified_theorems", 47_000_000)
+                        corpus_steps = data.get("fully_measured_steps", data.get("total_logged_steps", 13_000_000))
             except Exception:
                 pass
 

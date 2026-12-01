@@ -74,25 +74,26 @@ class CodeBPETokenizer:
         return new_split_words
 
     def _pre_tokenize(self, text: str) -> List[str]:
-        """Preserves newlines, spaces, indentation, and symbols exactly."""
-        # Non-destructive regex: splits into sequences of alphanumeric or whitespace or symbols
-        tokens = re.findall(r"\n+|\s+|[a-zA-Z0-9_]+|[^\s\w]", text)
+        """Preserves newlines, spaces, indentation, and Unicode/math symbols without merging across newlines."""
+        tokens = re.findall(r"\n+|[ \t\r]+|\w+|[^\s\w]", text)
         return tokens
 
     def train(self, text: str, target_vocab_size: int = 1024, min_freq: int = 2):
         self.vocab = {tok: idx for idx, tok in enumerate(self.special_tokens)}
         self.merges = []
 
-        # 1. Guarantee complete printable ASCII byte alphabet is present in base vocabulary
-        # to ensure zero <unk> tokens for code punctuation and standard text
+        # 1. Seed printable ASCII + control whitespace + lossless UTF-8 byte fallback tokens <0x00>..<0xFF>
         for byte_val in range(32, 127):
             char_ascii = chr(byte_val)
             if char_ascii not in self.vocab:
                 self.vocab[char_ascii] = len(self.vocab)
-        # Include standard control whitespace characters
         for ws in ["\n", "\t", "\r"]:
             if ws not in self.vocab:
                 self.vocab[ws] = len(self.vocab)
+        for b in range(256):
+            btok = f"<0x{b:02X}>"
+            if btok not in self.vocab:
+                self.vocab[btok] = len(self.vocab)
 
         segments = self._pre_tokenize(text)
         seg_counts = Counter(segments)
@@ -156,7 +157,15 @@ class CodeBPETokenizer:
                             i += 1
                     seg_tuple = tuple(new_seg)
 
-            tokens.extend([self.vocab.get(sym, self.unk_id) for sym in seg_tuple])
+            for sym in seg_tuple:
+                if sym in self.vocab:
+                    tokens.append(self.vocab[sym])
+                else:
+                    raw_bytes = sym.encode("utf-8", errors="replace")
+                    if all(f"<0x{b:02X}>" in self.vocab for b in raw_bytes):
+                        tokens.extend(self.vocab[f"<0x{b:02X}>"] for b in raw_bytes)
+                    else:
+                        tokens.append(self.unk_id)
 
         if add_special_tokens:
             tokens.append(self.eos_id)
@@ -164,9 +173,24 @@ class CodeBPETokenizer:
 
     def decode(self, indices: List[int]) -> str:
         tokens = [self.inverse_vocab.get(idx, "") for idx in indices]
-        filtered = [tok for tok in tokens if tok not in self.special_tokens]
-        # Invert exactly without stripping spaces or newlines
-        return "".join(filtered)
+        out_parts: List[str] = []
+        byte_buf = bytearray()
+        for tok in tokens:
+            if tok in self.special_tokens:
+                continue
+            if len(tok) == 6 and tok.startswith("<0x") and tok.endswith(">"):
+                try:
+                    byte_buf.append(int(tok[3:5], 16))
+                    continue
+                except ValueError:
+                    pass
+            if byte_buf:
+                out_parts.append(byte_buf.decode("utf-8", errors="replace"))
+                byte_buf.clear()
+            out_parts.append(tok)
+        if byte_buf:
+            out_parts.append(byte_buf.decode("utf-8", errors="replace"))
+        return "".join(out_parts)
 
     def save(self, filepath: Union[str, Path]):
         path = Path(filepath)

@@ -194,9 +194,24 @@ def run_single_block(block_idx: int, num_workers: int = DEFAULT_WORKERS) -> Dict
             h_sha256.update(chunk)
     raw_sha256 = h_sha256.hexdigest()
 
-    # Seal compressed archive
-    cmd = f"tar -cf - -C {LOG_DIR} {stream_file.name} | zstd -19 -T0 -o {archive_file}"
-    subprocess.run(cmd, shell=True, check=True)
+    # Seal compressed archive (zero shell interpolation)
+    p_tar = subprocess.Popen(
+        ["tar", "-cf", "-", "-C", str(LOG_DIR), stream_file.name],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    p_zstd = subprocess.Popen(
+        ["zstd", "-19", "-T0", "-f", "-o", str(archive_file)],
+        stdin=p_tar.stdout,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if p_tar.stdout is not None:
+        p_tar.stdout.close()
+    _, zstd_err = p_zstd.communicate()
+    _, tar_err = p_tar.communicate()
+    if p_tar.returncode != 0 or p_zstd.returncode != 0:
+        raise RuntimeError(f"Archive compression failed: tar={tar_err.decode(errors='ignore')} zstd={zstd_err.decode(errors='ignore')}")
 
     # Compute archive checksum
     h_arc256 = hashlib.sha256()

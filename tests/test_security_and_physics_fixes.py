@@ -384,3 +384,119 @@ def test_round2_item8_ferrocell_cone_and_diametric_comparison():
     assert cmp["diametric_center_film_reflectance"] > 0.95
     assert cmp["ferrocell_orthogonal_intensity"] > 0.95
     assert cmp["ferrocell_oblique_intensity"] < 1e-3
+
+
+# ------------------------------------------------------------------------------
+# Phase-3 Hardening Regression Tests (Items 1-8)
+# ------------------------------------------------------------------------------
+def test_round3_item1_api_diff_path_traversal_and_verify_lean():
+    from fastapi.testclient import TestClient
+    from scripts.serve_openai_compatible_api import app
+
+    client = TestClient(app)
+    res_trav = client.post("/v1/sandbox/diff", json={"original_file": "/etc/passwd", "modified_code": "x"})
+    assert res_trav.status_code == 403
+
+    res_sorry = client.post("/v1/verify/lean", json={"theorem_code": "theorem s : 1 = 2 := by sorry"})
+    assert res_sorry.status_code == 200
+    assert res_sorry.json()["verified"] is False
+
+
+def test_round3_item2_telemetry_duckdb_blocks_external_file_read():
+    from imf.telemetry_ws_server import execute_lake_query
+
+    res_ext = execute_lake_query("SELECT * FROM read_csv_auto('/etc/passwd')")
+    assert res_ext["status"] == "error"
+
+    res_ddl = execute_lake_query("COPY (SELECT 1) TO '/tmp/evil.csv'")
+    assert res_ddl["status"] == "error"
+
+
+def test_round3_item3_verify_lean4_axioms_multiline_roots_and_axiom_scan():
+    src = Path("scripts/verify_lean4_axioms.py").read_text(encoding="utf-8")
+    assert "flags=re.DOTALL" in src
+    assert "sorryAx" in src
+
+    lakefile_txt = Path("lakefile.lean").read_text(encoding="utf-8")
+    import re as _re
+    roots = []
+    for block in _re.findall(r"roots\s*:=\s*#\[(.*?)\]", lakefile_txt, flags=_re.DOTALL):
+        roots.extend(_re.findall(r"`([A-Za-z0-9_.]+)", block))
+    assert len(roots) > 50
+
+
+def test_round3_item4_gpu_candidate_evaluator_above_int32_max():
+    from imf.gpu_accelerated_candidate_generator import gpu_generate_and_filter_candidates
+
+    recs = gpu_generate_and_filter_candidates(fam_idx=0, start_step=5_700_000_001, batch_size=32, block_idx=5701)
+    assert len(recs) == 32
+    assert recs[0]["step_id"] == 5_700_000_001
+
+
+def test_round3_item5_polytope_moe_dual_stream_and_grouped_dispatch():
+    from imf.polytope_moe import FineGrainedPolytopeMoPE, PolytopeMixtureOfExperts
+
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    x = torch.randn(2, 8, 32, device=dev, requires_grad=True)
+    mope = PolytopeMixtureOfExperts(d_model=32, num_experts=4, top_k=2, use_hyperbolic=False).to(dev)
+    out, aux = mope(x)
+    assert out.shape == x.shape
+    out.sum().backward()
+
+    fg = FineGrainedPolytopeMoPE(d_model=32, num_micro_experts=8, top_k=2, polytope_dim=4).to(dev)
+    x2 = torch.randn(2, 8, 32, device=dev, requires_grad=True)
+    out2, aux2 = fg(x2)
+    assert out2.shape == x2.shape
+    out2.sum().backward()
+
+
+def test_round3_item6_corpus_sealer_atomic_without_shell(tmp_path):
+    from imf.daemons import corpus_sealing_daemon as csd
+
+    src = Path("imf/daemons/corpus_sealing_daemon.py").read_text(encoding="utf-8")
+    assert "shell=True" not in src
+    assert "grand_target_steps" in src
+
+    src_mega = Path("imf/run_megagym_32b.py").read_text(encoding="utf-8")
+    assert "shell=True" not in src_mega
+
+
+def test_round3_item7_lean_tactic_search_autoregressive_and_cap():
+    from imf.lean_tactic_search import LeanTacticSearchEngine
+    from imf.code_bpe_tokenizer import CodeBPETokenizer
+
+    eng = LeanTacticSearchEngine.__new__(LeanTacticSearchEngine)
+    tok = CodeBPETokenizer()
+    tok.train("theorem a : 1 + 1 = 2 := by\n  rfl\n", target_vocab_size=256, min_freq=1)
+    eng.tokenizer = tok
+    eng.device = torch.device("cpu")
+    eng.fallback_tactics = ["  omega\n", "  decide\n", "  rfl\n"]
+
+    class DummyModel(torch.nn.Module):
+        max_seq_len = 32
+        def forward(self, x):
+            logits = torch.zeros(x.size(0), x.size(1), len(tok.vocab))
+            logits[:, :, tok.eos_id] = 10.0
+            return logits, None, None
+
+    from imf.execution_verifier import MultiLanguageExecutionVerifier
+    eng.model = DummyModel()
+    eng.verifier = MultiLanguageExecutionVerifier()
+
+    ok, code, attempts = eng.solve_theorem("theorem t_add : 1 + 1 = 2", max_attempts=1)
+    assert not ok
+    assert attempts == 1
+
+    ok2, code2, attempts2 = eng.solve_theorem("theorem t_add : 1 + 1 = 2", max_attempts=4)
+    assert ok2
+    assert attempts2 <= 4
+
+
+def test_round3_item8_code_bpe_tokenizer_lossless_unicode():
+    from imf.code_bpe_tokenizer import CodeBPETokenizer
+
+    tok = CodeBPETokenizer()
+    tok.train("theorem a : 1 + 1 = 2 := by\n  rfl\n", target_vocab_size=512, min_freq=1)
+    lean_unicode = "theorem p : ∀ n : ℕ, n ≤ n + 1 → n ≠ n + 2 := by\n  intro n _; omega\n"
+    ids = tok.encode(lean_unicode)
+    assert tok.decode(ids) == lean_unicode

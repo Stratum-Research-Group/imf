@@ -43,7 +43,7 @@ def _evaluate_gym_candidates_kernel(
     # Validity check: modulus non-zero and result within bounds
     is_valid = (mod_val > 0) & (res >= 0) & (res < mod_val)
 
-    tl.store(out_residue_ptr + idx, res.to(tl.int32), mask=mask)
+    tl.store(out_residue_ptr + idx, res.to(tl.int64), mask=mask)
     tl.store(out_valid_ptr + idx, is_valid.to(tl.uint8), mask=mask)
 
 
@@ -53,7 +53,7 @@ def gpu_evaluate_candidates_triton(
     m: torch.Tensor,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     N = c1.numel()
-    out_res = torch.empty(N, device=c1.device, dtype=torch.int32)
+    out_res = torch.empty(N, device=c1.device, dtype=torch.int64)
     out_valid = torch.empty(N, device=c1.device, dtype=torch.uint8)
 
     BLOCK_SIZE = 256
