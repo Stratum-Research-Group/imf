@@ -34,7 +34,7 @@ def run_benchmark_evaluations():
         max_seq_len=128,
         alpha_recon=0.2,
     ).to(device)
-    model.load_state_dict(torch.load("checkpoints/imf_fluency_lm_4k.pt", map_location=device))
+    model.load_state_dict(torch.load("checkpoints/imf_fluency_lm_4k.pt", map_location=device, weights_only=True))
     model.eval()
 
     test_domains = {

@@ -42,7 +42,7 @@ def train_235m_with_lie_riemannian(
 
     # 1. Load active tokens
     print(f"[*] Preparing high-density tokens...")
-    base_tokens = torch.load(base_tokens_path, map_location="cpu").long()
+    base_tokens = torch.load(base_tokens_path, map_location="cpu", weights_only=True).long()
     
     with open(code_alpaca_path, "r", encoding="utf-8") as f:
         code_data = json.load(f)
@@ -70,7 +70,7 @@ def train_235m_with_lie_riemannian(
     
     if os.path.exists(init_checkpoint):
         print(f"[*] Resuming from checkpoint: {init_checkpoint}")
-        model.load_state_dict(torch.load(init_checkpoint, map_location="cpu"))
+        model.load_state_dict(torch.load(init_checkpoint, map_location="cpu", weights_only=True))
 
     # Enable activation checkpointing on all OmniBlocks!
     for layer in model.layers:

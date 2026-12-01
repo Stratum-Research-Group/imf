@@ -17,13 +17,19 @@ DB_PATH = os.path.join(DB_DIR, "cognitive_loop.db")
 
 
 class CognitiveStateStore:
-    def __init__(self, db_path: str = DB_PATH):
+    def __init__(self, db_path: str = DB_PATH, max_rows: int = 10000):
         self.db_path = db_path
+        self.max_rows = max_rows
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         self._init_db()
 
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path, timeout=5.0)
+        conn.execute("PRAGMA busy_timeout=5000;")
+        return conn
+
     def _init_db(self):
-        with sqlite3.connect(self.db_path) as conn:
+        with self._connect() as conn:
             conn.execute("PRAGMA journal_mode=WAL;")
             conn.execute("PRAGMA synchronous=NORMAL;")
             conn.execute("""
@@ -60,7 +66,7 @@ class CognitiveStateStore:
         stage4 = cycle_data.get("stage_4_global_broadcast", {})
         stage5 = cycle_data.get("stage_5_metacognitive_interrogation", {})
 
-        with sqlite3.connect(self.db_path) as conn:
+        with self._connect() as conn:
             cur = conn.cursor()
             cur.execute("""
                 INSERT INTO cognitive_cycles (
@@ -86,8 +92,14 @@ class CognitiveStateStore:
                 cycle_data.get("final_verdict", ""),
                 cycle_data.get("execution_duration_ms", 0.0)
             ))
+            rowid = cur.lastrowid
+            if self.max_rows > 0:
+                conn.execute(
+                    "DELETE FROM cognitive_cycles WHERE id NOT IN (SELECT id FROM cognitive_cycles ORDER BY id DESC LIMIT ?)",
+                    (self.max_rows,),
+                )
             conn.commit()
-            return cur.lastrowid
+            return rowid
 
     def get_history(self, limit: int = 50) -> List[Dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:

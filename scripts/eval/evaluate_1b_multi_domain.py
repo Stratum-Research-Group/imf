@@ -38,7 +38,7 @@ def evaluate_1b():
         max_seq_len=128,
         alpha_recon=0.2,
     )
-    state_dict = torch.load(ckpt_path, map_location="cpu")
+    state_dict = torch.load(ckpt_path, map_location="cpu", weights_only=True)
     model.load_state_dict(state_dict, strict=False)
     del state_dict
     torch.cuda.empty_cache()

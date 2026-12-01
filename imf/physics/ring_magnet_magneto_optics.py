@@ -185,6 +185,44 @@ def compare_axial_vs_diametric_ring_film(
     }
 
 
+def render_face_film_grid(
+    grid_n: int = 33,
+    span_mm: float = 16.0,
+    r_in: float = 0.006,
+    r_out: float = 0.0125,
+    half_len: float = 0.003,
+    b_rem: float = 1.45,
+) -> Dict[str, torch.Tensor]:
+    """Computes 2D (x, y) viewing-film reflectance and |B| grids at z = half_len + 0.5 mm."""
+    coords = torch.linspace(-span_mm * 1e-3, span_mm * 1e-3, grid_n, dtype=torch.float64)
+    gx, gy = torch.meshgrid(coords, coords, indexing="ij")
+    r_q = torch.sqrt(gx * gx + gy * gy)
+    z_q = torch.full_like(r_q, half_len + 0.0005)
+    br, bz = ring_magnet_field_rz(r_q, z_q, r_in=r_in, r_out=r_out, half_len=half_len, b_rem=b_rem, n_phi=64, n_z=32)
+    refl = viewing_film_reflectance(br, bz)
+    b_mag = torch.sqrt(br * br + bz * bz)
+    return {"reflectance": refl, "b_mag_tesla": b_mag, "r_m": r_q}
+
+
+def halbach_bore_flux_amplification(
+    r_in: float = 0.006,
+    r_out: float = 0.0125,
+    half_len: float = 0.003,
+    b_rem: float = 1.45,
+) -> Dict[str, float]:
+    """
+    Compares standard axial ring bore center |B_z(0,0)| against an ideal
+    k=1 dipolar Halbach ring cylinder B_bore = B_rem * ln(R_out / R_in).
+    """
+    bz_axial = float(abs(axial_on_axis_bz(torch.tensor([0.0], dtype=torch.float64), r_in, r_out, half_len, b_rem).item()))
+    b_halbach = float(b_rem * math.log(r_out / r_in))
+    return {
+        "axial_bore_tesla": bz_axial,
+        "halbach_bore_tesla": b_halbach,
+        "halbach_gain_ratio": b_halbach / max(bz_axial, 1e-12),
+    }
+
+
 def analyze_n52_ring_magnet(
     r_in: float = 0.006,
     r_out: float = 0.0125,

@@ -39,7 +39,7 @@ def train_imf_1b_flagship(
 
     tok = CodeBPETokenizer.load(tokenizer_path)
     vocab_size = len(tok.vocab)
-    tokens = torch.load(tokens_path, map_location="cpu").long()
+    tokens = torch.load(tokens_path, map_location="cpu", weights_only=True).long()
     n_tokens = len(tokens)
     print(f"Loaded {n_tokens:,} training tokens.")
 

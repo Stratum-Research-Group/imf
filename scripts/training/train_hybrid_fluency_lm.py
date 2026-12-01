@@ -30,7 +30,7 @@ def train_fluency_lm(
     print(f"Device: {device} | Sequence Length: {seq_len} | Batch Size: {batch_size}")
 
     # Load pre-tokenized dataset
-    tokens = torch.load(tokens_path, map_location="cpu").long()
+    tokens = torch.load(tokens_path, map_location="cpu", weights_only=True).long()
     n_tokens = len(tokens)
     print(f"Loaded {n_tokens:,} training tokens from {tokens_path}")
 

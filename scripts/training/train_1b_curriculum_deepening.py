@@ -47,7 +47,7 @@ def train_curriculum_deepening(
 
     # 1. Load Tokens
     print(f"[*] Loading clean frontier technical stream from {sft_tokens_path}...")
-    tokens = torch.load(sft_tokens_path, map_location="cpu").long()
+    tokens = torch.load(sft_tokens_path, map_location="cpu", weights_only=True).long()
     n_tokens = len(tokens)
     split = int(0.98 * n_tokens)
     train_tokens = tokens[:split]
@@ -56,7 +56,7 @@ def train_curriculum_deepening(
 
     # 2. Instantiate and Load 1.14B Weights
     print(f"[*] Loading weights from {base_checkpoint_pt}...")
-    state_dict = torch.load(base_checkpoint_pt, map_location="cpu")
+    state_dict = torch.load(base_checkpoint_pt, map_location="cpu", weights_only=True)
 
     model = IMFJointReconPredictorLM(
         vocab_size=vocab_size,

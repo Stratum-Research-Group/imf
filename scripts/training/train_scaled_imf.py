@@ -70,7 +70,7 @@ def load_dataset(corpus_path: Path, bpe_vocab_path: Path):
     tokenizer = BPETokenizer.load(bpe_vocab_path)
     if cached_tokens_path.exists():
         print(f"[*] Loading pre-encoded tokens from cache: {cached_tokens_path}...")
-        encoded = torch.load(cached_tokens_path)
+        encoded = torch.load(cached_tokens_path, weights_only=True)
     else:
         print(f"[*] Encoding {corpus_path} with BPE...")
         text = corpus_path.read_text(encoding="utf-8")

@@ -41,7 +41,7 @@ def train_distillation():
         alpha_recon=0.3,
     ).to(device)
     teacher_path = "checkpoints/imf_scaled_125m_omni118.pt"
-    teacher.load_state_dict(torch.load(teacher_path, map_location=device))
+    teacher.load_state_dict(torch.load(teacher_path, map_location=device, weights_only=True))
     teacher.eval()
     for p in teacher.parameters():
         p.requires_grad = False

@@ -500,3 +500,72 @@ def test_round3_item8_code_bpe_tokenizer_lossless_unicode():
     lean_unicode = "theorem p : ∀ n : ℕ, n ≤ n + 1 → n ≠ n + 2 := by\n  intro n _; omega\n"
     ids = tok.encode(lean_unicode)
     assert tok.decode(ids) == lean_unicode
+
+
+# ------------------------------------------------------------------------------
+# Phase-4 Regression Tests (Items 1-8)
+# ------------------------------------------------------------------------------
+def test_round4_item1_isolated_sandbox_rlimit_and_fallback():
+    from imf.isolated_sandbox import IsolatedSandbox
+
+    sb = IsolatedSandbox(timeout_sec=5, max_memory_mb=256)
+    res = sb.execute_code("print(2 + 2)")
+    assert res["success"] is True
+    assert res["stdout"].strip() == "4"
+
+
+def test_round4_item2_bf16_autocast_in_trainer():
+    src = Path("train_nextgen_polytope_lm.py").read_text(encoding="utf-8")
+    assert "torch.amp.autocast" in src
+    assert "torch.bfloat16" in src
+
+
+def test_round4_item3_nextgen_lm_rolling_kv_generation():
+    from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+
+    model = IMFNextGenPolytopeLM(vocab_size=64, d_model=32, num_layers=2, num_heads=4, num_experts=4, top_k=2, max_seq_len=32)
+    prompt = torch.randint(0, 64, (2, 4))
+    out = model.generate_rolling(prompt, max_new_tokens=5)
+    assert out.shape == (2, 9)
+
+
+def test_round4_item4_scripts_eval_training_weights_only():
+    import re as _re
+    for folder in ("scripts/eval", "scripts/training"):
+        for p in Path(folder).glob("*.py"):
+            txt = p.read_text(encoding="utf-8")
+            for m in _re.finditer(r"torch\.load\(([^()]+?)\)", txt):
+                assert "weights_only=" in m.group(1), f"Missing weights_only in {p}: {m.group(0)}"
+
+
+def test_round4_item5_lean_tactic_search_error_feedback():
+    src = Path("imf/lean_tactic_search.py").read_text(encoding="utf-8")
+    assert "last_err" in src
+    assert "-- err:" in src
+
+
+def test_round4_item6_megagym_certify_range_cli():
+    src = Path("imf/run_megagym_32b.py").read_text(encoding="utf-8")
+    assert "--certify-range" in src
+
+
+def test_round4_item7_2d_face_grid_and_halbach_amplification():
+    from imf.physics.ring_magnet_magneto_optics import halbach_bore_flux_amplification, render_face_film_grid
+
+    grid = render_face_film_grid(grid_n=17, span_mm=12.0)
+    assert grid["reflectance"].shape == (17, 17)
+    assert float(grid["reflectance"][8, 8].item()) < 1e-6  # Center dark spot
+
+    hal = halbach_bore_flux_amplification()
+    assert hal["halbach_gain_ratio"] > 3.0
+
+
+def test_round4_item8_cognitive_state_store_pruning(tmp_path):
+    from imf.cognitive_state_store import CognitiveStateStore
+
+    db_file = str(tmp_path / "cog.db")
+    store = CognitiveStateStore(db_path=db_file, max_rows=3)
+    for i in range(5):
+        store.record_cycle({"cycle": i + 1, "final_verdict": f"v{i}"})
+    hist = store.get_history(limit=10)
+    assert len(hist) == 3

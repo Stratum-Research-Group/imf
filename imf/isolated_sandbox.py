@@ -14,8 +14,10 @@ Features:
 """
 
 import os
+import resource
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import uuid
@@ -61,14 +63,22 @@ class IsolatedSandbox:
                     python_bin, "/sandbox/artifact.py"
                 ]
             else:
-                # Fallback to local subprocess if bwrap is missing
-                cmd = ["uv", "run", "python", code_file]
+                # Isolated fallback when bwrap is unavailable
+                cmd = [sys.executable, "-I", code_file]
+
+            mem_bytes = int(self.max_memory_mb) * 1024 * 1024
+
+            def _apply_limits():
+                if mem_bytes > 0:
+                    resource.setrlimit(resource.RLIMIT_AS, (mem_bytes, mem_bytes))
 
             proc = subprocess.run(
                 cmd,
+                cwd=scratch_dir,
                 capture_output=True,
                 text=True,
-                timeout=timeout
+                timeout=timeout,
+                preexec_fn=_apply_limits,
             )
             elapsed = round((time.perf_counter() - start_t) * 1000, 2)
             return {

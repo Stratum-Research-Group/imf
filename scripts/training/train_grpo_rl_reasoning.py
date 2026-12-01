@@ -144,7 +144,7 @@ def train_grpo():
         alpha_recon=0.3,
     ).to(device)
     policy_path = "checkpoints/imf_scaled_125m_omni118.pt"
-    policy.load_state_dict(torch.load(policy_path, map_location=device))
+    policy.load_state_dict(torch.load(policy_path, map_location=device, weights_only=True))
     print(f"[✓] Policy Model loaded ({sum(p.numel() for p in policy.parameters()):,} params)", flush=True)
 
     # 2. Load Frozen Reference Model for KL Penalty
@@ -159,7 +159,7 @@ def train_grpo():
         max_seq_len=128,
         alpha_recon=0.3,
     ).to(device)
-    ref_model.load_state_dict(torch.load(policy_path, map_location=device))
+    ref_model.load_state_dict(torch.load(policy_path, map_location=device, weights_only=True))
     ref_model.eval()
     for p in ref_model.parameters():
         p.requires_grad = False

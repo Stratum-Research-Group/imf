@@ -97,7 +97,7 @@ def run_sft_training(
     ).to(device)
 
     print(f"[*] Loading pretrained fluency weights from {init_checkpoint}...")
-    model.load_state_dict(torch.load(init_checkpoint, map_location=device))
+    model.load_state_dict(torch.load(init_checkpoint, map_location=device, weights_only=True))
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, betas=(0.9, 0.95), weight_decay=0.01)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max_steps, eta_min=lr * 0.1)

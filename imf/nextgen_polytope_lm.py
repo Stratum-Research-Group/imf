@@ -210,6 +210,38 @@ class IMFNextGenPolytopeLM(nn.Module):
         if self.jepa_loss_fn is not None:
             self.jepa_loss_fn.update_ema(tau=tau)
 
+    @torch.no_grad()
+    def generate_rolling(self, prompt_ids: torch.Tensor, max_new_tokens: int = 32) -> torch.Tensor:
+        """O(1)-memory autoregressive generation backed by LieAlgebraicRollingKVCache per layer."""
+        from imf.omni_block import LieAlgebraicRollingKVCache
+
+        B, T = prompt_ids.shape
+        device = prompt_ids.device
+        num_heads = self.layers[0].num_heads
+        head_dim = self.layers[0].head_dim
+        caches = [
+            LieAlgebraicRollingKVCache(B, num_heads, head_dim, device=device, dtype=torch.float32)
+            for _ in self.layers
+        ]
+        eye_U = torch.eye(head_dim, device=device, dtype=torch.float32).unsqueeze(0).expand(num_heads, head_dim, head_dim)
+
+        out_ids = prompt_ids.clone()
+        # Prime caches across prompt tokens, then decode max_new_tokens
+        for step_idx in range(T + max_new_tokens):
+            tok = out_ids[:, step_idx : step_idx + 1]
+            x = self.tok_embed(tok)
+            for l_idx, blk in enumerate(self.layers):
+                h = blk.norm1(x)
+                qkv = blk.qkv(h).view(B, 1, 3, num_heads, head_dim)
+                q, k, v = qkv[:, :, 0].transpose(1, 2), qkv[:, :, 1].transpose(1, 2), qkv[:, :, 2].transpose(1, 2)
+                attn_y = caches[l_idx].step(q, k, v, eye_U, detach_state=True).transpose(1, 2).reshape(B, 1, self.d_model)
+                x = x + blk.o_proj(attn_y)
+            if step_idx >= T - 1 and step_idx < T + max_new_tokens - 1:
+                logits = self.lm_head(self.norm_f(x))
+                next_tok = logits[:, -1, :].argmax(dim=-1, keepdim=True)
+                out_ids = torch.cat([out_ids, next_tok], dim=1)
+        return out_ids
+
     def make_optimizer(self, lr_muon: float = 0.008, lr_adamw: float = 4e-4) -> torch.optim.Optimizer:
         if not self.use_nextgen_geometry:
             return torch.optim.AdamW(self.parameters(), lr=lr_adamw, betas=(0.9, 0.95), weight_decay=0.01)

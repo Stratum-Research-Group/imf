@@ -25,7 +25,7 @@ def run_science_deep_thinking_eval():
     # Use the Flagship Model configuration matching checkpoint
     model = build_scaled_imf_model("default", vocab_size=len(tok.vocab), num_experts=32).to(device)
     model.pos_embed = torch.nn.Parameter(torch.zeros(1, 256, 128, device=device))
-    ckpt = torch.load("checkpoints/imf_omnilm_100_k4_flagship.pt", map_location=device)
+    ckpt = torch.load("checkpoints/imf_omnilm_100_k4_flagship.pt", map_location=device, weights_only=True)
     model.load_state_dict(ckpt)
     model.eval()
 

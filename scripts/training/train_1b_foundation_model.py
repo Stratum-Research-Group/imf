@@ -39,7 +39,7 @@ def train_1b_foundation_model(
 
     # 1. Load active clean 26.1M frontier tokens directly
     print("[*] Loading clean 26.1M frontier technical tokens...")
-    combined_tokens = torch.load(base_tokens_path, map_location="cpu").long()
+    combined_tokens = torch.load(base_tokens_path, map_location="cpu", weights_only=True).long()
     n_tokens = len(combined_tokens)
     print(f"[✓] Active Frontier Technical Stream: {n_tokens:,} tokens ({n_tokens / 1e6:.2f}M tokens)")
 

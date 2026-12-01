@@ -39,13 +39,13 @@ def train_sft_1b():
 
     # 1. Load Tokens
     print(f"[*] Loading SFT clean frontier technical reasoning tokens from {sft_tokens_path}...")
-    tokens = torch.load(sft_tokens_path, map_location="cpu").long()
+    tokens = torch.load(sft_tokens_path, map_location="cpu", weights_only=True).long()
     n_tokens = len(tokens)
     print(f"[✓] Loaded {n_tokens:,} tokens ({n_tokens / 1e6:.2f}M tokens).")
 
     # 2. Load Existing 1.14B Weights
     print(f"[*] Loading pretrained weights from {base_checkpoint_pt}...")
-    state_dict = torch.load(base_checkpoint_pt, map_location="cpu")
+    state_dict = torch.load(base_checkpoint_pt, map_location="cpu", weights_only=True)
 
     model = IMFJointReconPredictorLM(
         vocab_size=vocab_size,

@@ -124,7 +124,9 @@ def run_single_training_run(
 
         x, y = _get_batch(train_tokens, batch_size, seq_len, device)
         opt.zero_grad(set_to_none=True)
-        _, metrics = model(x, targets=y)
+        use_amp = device == "cuda" and torch.cuda.is_bf16_supported()
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
+            _, metrics = model(x, targets=y)
         metrics["total_loss"].backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()

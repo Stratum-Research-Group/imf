@@ -62,7 +62,7 @@ def assemble_and_train_high_density_code(
     print(f"[*] Encoded {len(code_tokens):,} code tokens.")
 
     # 3. Interleave with base hybrid tokens (Stories + Lean 4 + Repo Code)
-    base_tokens = torch.load(base_tokens_path, map_location="cpu").long()
+    base_tokens = torch.load(base_tokens_path, map_location="cpu", weights_only=True).long()
     combined_tokens = torch.cat([base_tokens, code_tokens])
     n_tokens = len(combined_tokens)
     print(f"[✓] Total active pretraining tokens: {n_tokens:,} ({n_tokens/1e6:.2f}M tokens)")
@@ -82,7 +82,7 @@ def assemble_and_train_high_density_code(
 
     if os.path.exists(init_checkpoint):
         print(f"[*] Resuming from {init_checkpoint}...")
-        model.load_state_dict(torch.load(init_checkpoint, map_location=device))
+        model.load_state_dict(torch.load(init_checkpoint, map_location=device, weights_only=True))
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, betas=(0.9, 0.95), weight_decay=0.01)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max_steps, eta_min=lr * 0.1)

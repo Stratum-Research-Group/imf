@@ -245,6 +245,7 @@ def main():
     parser.add_argument("--blocks", type=int, default=1, help="Number of 1M-step blocks to execute in this run")
     parser.add_argument("--workers", type=int, default=DEFAULT_WORKERS, help="Number of parallel Lean 4 workers")
     parser.add_argument("--block-id", type=int, default=None, help="Explicit 1-indexed block ID to certify")
+    parser.add_argument("--certify-range", type=str, default=None, help="Inclusive block range START-END (e.g. 14-15)")
     args = parser.parse_args()
 
     DIST_DIR.mkdir(parents=True, exist_ok=True)
@@ -262,7 +263,11 @@ def main():
             completed_blocks = []
 
     by_id = {b["block_idx"]: b for b in completed_blocks if "block_idx" in b}
-    if args.block_id is not None:
+    if args.certify_range:
+        s_str, e_str = args.certify_range.split("-", 1)
+        next_block = int(s_str)
+        args.blocks = max(1, int(e_str) - next_block + 1)
+    elif args.block_id is not None:
         next_block = args.block_id
     else:
         next_block = 1
