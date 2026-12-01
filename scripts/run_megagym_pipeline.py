@@ -243,7 +243,21 @@ def stage_worked_examples() -> bool:
         ["uv", "run", "python", "scripts/verify_vol2_worked_examples.py"],
         "Volume II Worked Examples (E8 Roots, Leech Lattice, PLQ Regimes, Annealing)"
     )
-    return v2_ok
+    if not v2_ok:
+        return False
+
+    v3_ok, _, _ = run_subcommand(
+        ["uv", "run", "python", "scripts/verify_vol3_worked_examples.py"],
+        "Volume III Worked Examples (Hilbert Truncation, Chromatic Tower, NTT Scaling)"
+    )
+    if not v3_ok:
+        return False
+
+    links_ok, _, _ = run_subcommand(
+        ["uv", "run", "python", "scripts/verify_monograph_links.py"],
+        "Monograph Lean 4 Cross-Reference Integrity"
+    )
+    return links_ok
 
 
 # ------------------------------------------------------------------------------
