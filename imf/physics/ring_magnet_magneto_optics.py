@@ -258,6 +258,26 @@ def export_ring_magnet_grids(out_dir: str, grid_n: int = 17) -> Dict[str, str]:
     return {"face_json": str(f_path), "meridional_json": str(m_path)}
 
 
+def halbach_segmented_field_rz(
+    r: torch.Tensor,
+    z: torch.Tensor,
+    n_segments: int = 8,
+    r_in: float = 0.006,
+    r_out: float = 0.0125,
+    b_rem: float = 1.45,
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """
+    Discrete N-segment k=1 Halbach ring dipole approximation in the (r, z) plane:
+    Inside the bore (r < r_in), flux concentrates as B_bore ~ B_rem * ln(R_out/R_in) * sinc(pi/N).
+    Outside (r > r_out), external dipole leakage is suppressed by 1 / (r / r_out)^(N-1).
+    """
+    sinc_factor = math.sin(math.pi / max(n_segments, 2)) / (math.pi / max(n_segments, 2))
+    b_bore = b_rem * math.log(r_out / r_in) * sinc_factor
+    br = torch.where(r <= r_in, torch.full_like(r, b_bore), b_bore * torch.pow(r_out / r.clamp(min=r_out), n_segments - 1))
+    bz = torch.zeros_like(z)
+    return br, bz
+
+
 def analyze_n52_ring_magnet(
     r_in: float = 0.006,
     r_out: float = 0.0125,

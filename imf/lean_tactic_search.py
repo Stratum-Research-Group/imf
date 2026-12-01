@@ -19,7 +19,7 @@ class LeanTacticSearchEngine:
     def __init__(
         self,
         model_path: str = "checkpoints/imf_omnilm_mope_flagship.pt",
-        tok_path: str = "checkpoints/code_bpe_tokenizer.json",
+        tok_path: str = "checkpoints/code_bpe_tokenizer_v2.json",
         device: Optional[torch.device] = None,
     ):
         self.device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")

@@ -678,3 +678,49 @@ def test_round6_item8_telemetry_ws_async_query():
     out = asyncio.run(_run())
     assert out["status"] == "success"
     assert len(out["rows"]) == 3
+
+
+# ------------------------------------------------------------------------------
+# Phase-7 Regression Tests (Items 1-8)
+# ------------------------------------------------------------------------------
+def test_round7_item1_wsp_row_and_centroid_detection(tmp_path):
+    from imf.imf_container import ENCODING_FLOAT16_SCALES, IMFWriter
+    from scripts.inspect_imf_weights import inspect_imf_weights
+
+    imf_p = str(tmp_path / "outlier.imf")
+    w = IMFWriter(imf_p, model_config={"arch": "test"}, version=2)
+    mat = torch.ones(8, 8)
+    mat[0] *= 20.0  # Row-scale outlier > 8x median
+    w.add_tensor("mlp.weight", mat, encoding=ENCODING_FLOAT16_SCALES)
+    cents = torch.ones(4, 8)  # Collapsed identical centroids (cos sim = 1.0)
+    w.add_tensor("router.centroids", cents, encoding=ENCODING_FLOAT16_SCALES)
+    w.write()
+
+    rep = inspect_imf_weights(imf_p)
+    assert rep["anomaly_count"] == 2
+    assert any(a["row_outlier"] for a in rep["anomalies"])
+    assert any(a["dead_centroid"] for a in rep["anomalies"])
+
+
+def test_round7_item5_400step_ablation_ppl():
+    data = json.loads(Path("benchmark_results/nextgen_polytope_training_ablation.json").read_text(encoding="utf-8"))
+    assert data["nextgen"]["steps"] == 400
+    assert data["nextgen"]["final_val_ppl"] < data["baseline"]["final_val_ppl"]
+
+
+def test_round7_item7_tokenizer_v2_wired():
+    src_b = Path("imf/coprocessor_bridge.py").read_text(encoding="utf-8")
+    src_t = Path("imf/lean_tactic_search.py").read_text(encoding="utf-8")
+    assert "code_bpe_tokenizer_v2.json" in src_b
+    assert "code_bpe_tokenizer_v2.json" in src_t
+
+
+def test_round7_item8_halbach_segmented_field_rz():
+    from imf.physics.ring_magnet_magneto_optics import halbach_segmented_field_rz
+
+    r = torch.tensor([0.002, 0.025], dtype=torch.float64)
+    z = torch.zeros_like(r)
+    br, bz = halbach_segmented_field_rz(r, z, n_segments=8)
+    assert float(br[0].item()) > 0.9
+    assert float(br[1].item()) < 0.05
+    assert float(bz.abs().max().item()) == 0.0

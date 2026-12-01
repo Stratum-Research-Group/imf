@@ -6,29 +6,29 @@
     "label": "Baseline_Euclidean_AdamW_AuxLoss",
     "use_nextgen_geometry": false,
     "param_count": 14690560,
-    "steps": 200,
+    "steps": 400,
     "init_val_ce": 234.5932,
     "init_val_ppl": 485165195.41,
-    "final_val_ce": 6.1451,
-    "final_val_ppl": 466.43,
-    "tokens_per_sec": 30237.5,
-    "elapsed_s": 6.77,
+    "final_val_ce": 3.592,
+    "final_val_ppl": 36.31,
+    "tokens_per_sec": 8394.1,
+    "elapsed_s": 48.8,
     "peak_vram_mb": 319.25,
-    "expert_load_cv": 0.9043
+    "expert_load_cv": 0.2797
   },
   "nextgen": {
     "label": "NextGen_Blackwell_MuonCayley_DebiasedE8_JEPA",
     "use_nextgen_geometry": true,
     "param_count": 14986500,
-    "steps": 200,
+    "steps": 400,
     "init_val_ce": 235.0062,
     "init_val_ppl": 485165195.41,
-    "final_val_ce": 5.0454,
-    "final_val_ppl": 155.3,
-    "tokens_per_sec": 16542.7,
-    "elapsed_s": 12.38,
+    "final_val_ce": 2.969,
+    "final_val_ppl": 19.47,
+    "tokens_per_sec": 3862.7,
+    "elapsed_s": 106.04,
     "peak_vram_mb": 292.55,
-    "expert_load_cv": 0.096
+    "expert_load_cv": 0.0479
   },
-  "val_ppl_reduction": 311.13
+  "val_ppl_reduction": 16.84
 }

@@ -31,10 +31,12 @@ class IMFCoprocessorBridge:
         self.device = device
         self.verifier = MultiLanguageExecutionVerifier()
 
-        # Load 4K Tokenizer
-        tok_path = "checkpoints/hybrid_bpe_tokenizer_4k.json"
+        # Load 4K Tokenizer (prefer lossless UTF-8 byte-fallback v2 when it matches 4K checkpoint)
+        tok_path = "checkpoints/code_bpe_tokenizer_v2.json" if os.path.exists("checkpoints/code_bpe_tokenizer_v2.json") else "checkpoints/hybrid_bpe_tokenizer_4k.json"
         if os.path.exists(tok_path):
             self.tok = CodeBPETokenizer.load(tok_path)
+            if len(self.tok.vocab) != 4096 and os.path.exists("checkpoints/hybrid_bpe_tokenizer_4k.json"):
+                self.tok = CodeBPETokenizer.load("checkpoints/hybrid_bpe_tokenizer_4k.json")
             self.vocab_size = len(self.tok.vocab)
         else:
             self.tok = None

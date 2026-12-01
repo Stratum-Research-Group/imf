@@ -31,14 +31,29 @@ def inspect_imf_weights(imf_path: str, repair_out: str = "") -> Dict[str, Any]:
                 has_nan = bool(torch.isnan(tf).any().item())
                 has_inf = bool(torch.isinf(tf).any().item())
                 skew_err = 0.0
+                row_outlier = False
+                dead_centroid = False
                 if "raw_omega" in name and tf.ndim == 3 and tf.size(-1) == tf.size(-2):
                     skew_err = float((tf + tf.transpose(-1, -2)).abs().max().item())
-                if has_nan or has_inf or skew_err > 1e-4:
+                if tf.ndim == 2 and tf.size(0) >= 4 and "centroids" not in name:
+                    row_norms = torch.linalg.vector_norm(tf, dim=-1)
+                    med = float(row_norms.median().item())
+                    if med > 1e-8 and float(row_norms.max().item()) > 8.0 * med:
+                        row_outlier = True
+                if "centroids" in name and tf.ndim == 2 and tf.size(0) >= 2:
+                    cn = torch.nn.functional.normalize(tf, dim=-1, eps=1e-6)
+                    sim = cn @ cn.T
+                    sim.fill_diagonal_(0.0)
+                    if float(sim.max().item()) > 0.995:
+                        dead_centroid = True
+                if has_nan or has_inf or skew_err > 1e-4 or row_outlier or dead_centroid:
                     anomalies.append({
                         "tensor": name,
                         "nan": has_nan,
                         "inf": has_inf,
                         "skew_err": skew_err,
+                        "row_outlier": row_outlier,
+                        "dead_centroid": dead_centroid,
                     })
                 if repair_out:
                     clean = torch.nan_to_num(tf, nan=0.0, posinf=1.0, neginf=-1.0)
