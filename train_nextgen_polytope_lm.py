@@ -57,8 +57,8 @@ def run_single_training_run(
     steps: int = 200,
     batch_size: int = 8,
     seq_len: int = 128,
-    d_model: int = 256,
-    num_layers: int = 4,
+    d_model: int = 768,
+    num_layers: int = 12,
     num_heads: int = 8,
     num_experts: int = 8,
     save_prefix: str = "",
@@ -186,14 +186,31 @@ def main():
     ap.add_argument("--tokens", default="data/expanded_corpus/sft_1b_tokens.pt")
     ap.add_argument("--tokenizer", default="checkpoints/code_bpe_tokenizer_v2.json" if os.path.exists("checkpoints/code_bpe_tokenizer_v2.json") else "checkpoints/hybrid_bpe_tokenizer_4k.json")
     ap.add_argument("--steps", type=int, default=200)
+    ap.add_argument("--d-model", type=int, default=768)
+    ap.add_argument("--num-layers", type=int, default=12)
     ap.add_argument("--ablate", action="store_true")
     ap.add_argument("--stream-mix", action="store_true", help="Blend multi-domain prose, instructions, Lean 4, and Python into a packed token stream")
+    ap.add_argument("--hf-stream", action="store_true", help="Optional HuggingFace streaming (FineWeb-Edu/OpenHermes) with local fallback")
     ap.add_argument("--save-prefix", default="")
     args = ap.parse_args()
 
     tok = CodeBPETokenizer.load(args.tokenizer)
     vocab_size = len(tok.vocab)
-    if args.stream_mix:
+    if args.hf_stream:
+        chunks = []
+        try:
+            from datasets import load_dataset
+            ds = load_dataset("HuggingFaceFW/fineweb-edu", name="sample-10BT", split="train", streaming=True)
+            for row in ds:
+                chunks.extend(tok.encode(row["text"][:2000]))
+                if len(chunks) >= 500_000:
+                    break
+        except Exception as exc:
+            print(f"[!] HF stream unavailable ({exc}); falling back to local --stream-mix")
+            args.stream_mix = True
+        if chunks:
+            tokens = torch.tensor(chunks[:500_000], dtype=torch.long)
+    if args.stream_mix and not (args.hf_stream and "tokens" in locals()):
         import glob
         from pathlib import Path
         chunks = []
@@ -234,7 +251,8 @@ def main():
         print("[+] Saved ablation report to benchmark_results/nextgen_polytope_training_ablation.json")
     else:
         run_single_training_run(
-            "NextGen_Polytope_LM", True, train_tokens, val_tokens, vocab_size, steps=args.steps,
+            "NextGen_Polytope_LM", True, train_tokens, val_tokens, vocab_size,
+            steps=args.steps, d_model=args.d_model, num_layers=args.num_layers,
             save_prefix=args.save_prefix or "checkpoints/imf_nextgen_polytope_lm"
         )
 

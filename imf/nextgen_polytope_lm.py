@@ -211,7 +211,14 @@ class IMFNextGenPolytopeLM(nn.Module):
             self.jepa_loss_fn.update_ema(tau=tau)
 
     @torch.no_grad()
-    def generate_rolling(self, prompt_ids: torch.Tensor, max_new_tokens: int = 32) -> torch.Tensor:
+    def generate_rolling(
+        self,
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 32,
+        repetition_penalty: float = 1.15,
+        temperature: float = 0.7,
+        top_p: float = 0.9,
+    ) -> torch.Tensor:
         """O(1)-memory autoregressive generation backed by LieAlgebraicRollingKVCache per layer."""
         from imf.omni_block import LieAlgebraicRollingKVCache
 
@@ -237,8 +244,22 @@ class IMFNextGenPolytopeLM(nn.Module):
                 attn_y = caches[l_idx].step(q, k, v, eye_U, detach_state=True).transpose(1, 2).reshape(B, 1, self.d_model)
                 x = x + blk.o_proj(attn_y)
             if step_idx >= T - 1 and step_idx < T + max_new_tokens - 1:
-                logits = self.lm_head(self.norm_f(x))
-                next_tok = logits[:, -1, :].argmax(dim=-1, keepdim=True)
+                logits = self.lm_head(self.norm_f(x))[:, -1, :].float()
+                if repetition_penalty > 1.0:
+                    for b in range(B):
+                        seen = out_ids[b].unique()
+                        scores = logits[b, seen]
+                        logits[b, seen] = torch.where(scores < 0, scores * repetition_penalty, scores / repetition_penalty)
+                if temperature > 0.0 and top_p < 1.0:
+                    probs = torch.softmax(logits / temperature, dim=-1)
+                    sorted_probs, sorted_idx = torch.sort(probs, descending=True, dim=-1)
+                    cum_probs = torch.cumsum(sorted_probs, dim=-1)
+                    mask = cum_probs - sorted_probs > top_p
+                    sorted_probs = sorted_probs.masked_fill(mask, 0.0)
+                    sorted_probs = sorted_probs / sorted_probs.sum(dim=-1, keepdim=True).clamp(min=1e-8)
+                    next_tok = sorted_idx.gather(-1, torch.multinomial(sorted_probs, num_samples=1))
+                else:
+                    next_tok = logits.argmax(dim=-1, keepdim=True)
                 out_ids = torch.cat([out_ids, next_tok], dim=1)
         return out_ids
 

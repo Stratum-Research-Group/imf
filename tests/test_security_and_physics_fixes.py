@@ -776,3 +776,23 @@ def test_round9_item8_halbach_off_midplane_decay():
     z = torch.tensor([0.0, 0.02], dtype=torch.float64)
     br, _ = halbach_segmented_field_rz(r, z, n_segments=8)
     assert float(br[0].item()) > float(br[1].item())
+
+
+def test_round10_item1_continuous_loop_cli():
+    src = Path("scripts/run_continuous_loop.py").read_text(encoding="utf-8")
+    assert "--max-cycles" in src and "--train-steps" in src
+
+
+def test_round10_item2_prompt_quality_eval():
+    src = Path("scripts/eval_prompt_quality.py").read_text(encoding="utf-8")
+    assert "IMFNextGenPolytopeLM" in src and "PROMPTS" in src
+
+
+def test_round10_item4_hf_stream_flag():
+    src = Path("train_nextgen_polytope_lm.py").read_text(encoding="utf-8")
+    assert "--hf-stream" in src
+
+
+def test_round10_item7_verify_lean4_axioms_tempdir():
+    src = Path("scripts/verify_lean4_axioms.py").read_text(encoding="utf-8")
+    assert "tempfile.gettempdir()" in src
