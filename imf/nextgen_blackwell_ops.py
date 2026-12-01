@@ -177,19 +177,20 @@ class _BlackwellDualVortexNormFn(torch.autograd.Function):
         g_f = gamma.float().contiguous()
         rows = xp_f.size(0)
 
+        safe_eps = max(float(eps), 1e-12)
         ctx.orig_shape = x_pos.shape
         ctx.in_dtype = x_pos.dtype
-        ctx.eps = eps
+        ctx.eps = safe_eps
 
         lib = _load_so("csrc/fused_blackwell_dual_vortex_norm.so")
         out = None
         if lib is not None and x_pos.is_cuda and rows > 0:
             out_buf = torch.empty_like(xp_f)
-            if lib.launch_dual_vortex_norm(xp_f.data_ptr(), xn_f.data_ptr(), g_f.data_ptr(), out_buf.data_ptr(), rows, D, eps) == 0:
+            if lib.launch_dual_vortex_norm(xp_f.data_ptr(), xn_f.data_ptr(), g_f.data_ptr(), out_buf.data_ptr(), rows, D, safe_eps) == 0:
                 out = out_buf
 
         diff = xp_f - xn_f
-        inv_rms = torch.rsqrt(diff.pow(2).mean(dim=-1, keepdim=True) + eps)
+        inv_rms = torch.rsqrt(diff.pow(2).mean(dim=-1, keepdim=True) + safe_eps)
         if out is None:
             out = diff * inv_rms * g_f.unsqueeze(0)
 

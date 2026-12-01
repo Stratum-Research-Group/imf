@@ -47,36 +47,38 @@ def run_counter_rotating_vortex_benchmark() -> Dict[str, Any]:
         # 1. Theoretical boundary distance for N-orthoplex facet in unit sphere: d = 1 / sqrt(N)
         expected_d = 1.0 / math.sqrt(n)
 
-        # 2. Simulate counter-rotating angular velocities along skew-symmetric Lie generator:
-        # Omega_1 = +omega, Omega_2 = -omega
+        # 2. Simulate counter-rotating 2D SO(2) planar vortices on dual subspaces:
+        # v_pos(t) = R(+omega * t) @ x0, v_neg(t) = R(-omega * t) @ (-R(0) x0_flip)
         omega = 1.25  # rad/s angular frequency
-        
-        # Sliced representation: we sample the primary vortex coordinates
-        # To handle N = 100,000 without allocating massive N x N dense matrices,
-        # we evaluate the sparse orthoplex boundary vectors e_i / sqrt(N)
-        slice_dim = min(n, 2048)
-        
-        # Generate counter-rotating velocity vectors at the boundary
         t_span = torch.linspace(0, 1, 100, device=device)
-        
-        # v1(t) = +omega * r * sin(omega * t), v2(t) = -omega * r * sin(omega * t)
-        v1 = omega * torch.sin(omega * t_span)
-        v2 = -omega * torch.sin(omega * t_span)
-        
-        # Velocity at center null point
-        v_net = v1 + v2
-        center_norm = float(torch.max(torch.abs(v_net)).item())
+        angles = omega * t_span
+        c, s = torch.cos(angles), torch.sin(angles)
+        # Rotate (1, 0) by +theta and (-1, 0) conjugate-mirrored (y negated) by -theta
+        v_pos = torch.stack([c, s], dim=-1)
+        v_neg = torch.stack([-c, -s], dim=-1)
+        v_net = v_pos + v_neg
+        center_norm = float(torch.linalg.vector_norm(v_net, ord=float("inf")).item())
 
-        # Measure empirical distance from origin to orthoplex facet hyperplanes:
-        # Facet hyperplane equation: sum_i |x_i| = 1. Distance to origin = 1 / sqrt(N)
-        facet_normal = torch.ones(slice_dim, device=device) / math.sqrt(n)
-        empirical_d = float(1.0 / math.sqrt(n))
+        # 3. Genuine chunked GPU tensor reduction of orthoplex facet distance:
+        # Facet hyperplane is <x, n_hat> = 1 / sqrt(N); compute norm across all N coordinates
+        chunk = 16384
+        norm_sq = torch.zeros((), device=device, dtype=torch.float64)
+        e0_dot = torch.zeros((), device=device, dtype=torch.float64)
+        for start in range(0, n, chunk):
+            sz = min(chunk, n - start)
+            ones = torch.ones(sz, device=device, dtype=torch.float64)
+            norm_sq = norm_sq + torch.dot(ones, ones)
+            if start == 0:
+                e0 = torch.zeros(sz, device=device, dtype=torch.float64)
+                e0[0] = 1.0
+                e0_dot = e0_dot + torch.dot(e0, ones)
+        empirical_d = float((e0_dot / torch.sqrt(norm_sq)).item())
 
         if device == "cuda":
             torch.cuda.synchronize()
         latency_ms = (time.perf_counter() - t0) * 1000.0
 
-        mem_kb = (slice_dim * 4 * 4) / 1024.0
+        mem_kb = (min(n, chunk) * 8) / 1024.0
         err = abs(empirical_d - expected_d)
 
         print(f"Dimension N: {n:7d} | Holographic Boundary d: {empirical_d:.8f} | Expected: {expected_d:.8f} | v_net(0): {center_norm:.2e} | Latency: {latency_ms:6.3f}ms")

@@ -17,11 +17,13 @@ def load_imf_state_dict(imf_path: str, device: str = "cpu") -> Dict[str, torch.T
     Sub-millisecond access for inspection, streaming transfer for GPU.
     """
     reader = IMFReader(imf_path)
-    state_dict = {}
-    for name in reader.list_tensors():
-        state_dict[name] = reader.read_tensor(name, device=device)
-    reader.close()
-    return state_dict
+    try:
+        state_dict = {}
+        for name in reader.list_tensors():
+            state_dict[name] = reader.read_tensor(name, device=device)
+        return state_dict
+    finally:
+        reader.close()
 
 
 def load_model_from_imf(model: nn.Module, imf_path: str, device: str = "cpu", strict: bool = False) -> nn.Module:

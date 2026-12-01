@@ -260,6 +260,7 @@ def stage_pytest_suite(fast_mode: bool = False) -> bool:
         "tests/test_round3_parity.py",
         "tests/test_nextgen_polytope_training.py",
         "tests/test_megagym_automation_and_integrity.py",
+        "tests/test_security_and_physics_fixes.py",
     ] if fast_mode else [
         "tests/test_algebraic_invariants.py",
         "tests/test_benchmark_forensic_regressions.py",
@@ -270,6 +271,7 @@ def stage_pytest_suite(fast_mode: bool = False) -> bool:
         "tests/test_round3_parity.py",
         "tests/test_nextgen_polytope_training.py",
         "tests/test_megagym_automation_and_integrity.py",
+        "tests/test_security_and_physics_fixes.py",
     ]
 
     cmd = ["uv", "run", "pytest", "-q"] + test_targets

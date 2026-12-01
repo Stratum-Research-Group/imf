@@ -26,7 +26,8 @@ def load_checkpoint(
     ckpt_path: str,
     model: torch.nn.Module,
     device: str = "cpu",
-    strict: bool = True
+    strict: bool = True,
+    allow_unsafe_pickle: bool = False,
 ) -> Tuple[torch.nn.Module, Dict[str, Any]]:
     """
     Loads a PyTorch or .imf checkpoint into a model with strict invariant checks.
@@ -55,7 +56,7 @@ def load_checkpoint(
         from imf.imf_model_loader import load_imf_state_dict
         state_dict = load_imf_state_dict(ckpt_path, device=device)
     else:
-        state_dict = torch.load(ckpt_path, map_location=device, weights_only=False)
+        state_dict = torch.load(ckpt_path, map_location=device, weights_only=not allow_unsafe_pickle)
         if isinstance(state_dict, dict) and "model_state" in state_dict:
             state_dict = state_dict["model_state"]
         elif isinstance(state_dict, dict) and "model" in state_dict and isinstance(state_dict["model"], dict):
@@ -72,16 +73,14 @@ def load_checkpoint(
             state_dict["pos_embed"] = interp_pos
 
     try:
-        model.load_state_dict(state_dict, strict=strict)
+        res = model.load_state_dict(state_dict, strict=strict)
     except RuntimeError as err:
-        if not strict:
-            res = model.load_state_dict(state_dict, strict=False)
-            if res.unexpected_keys:
-                print(f"[-] Key mismatch! Unexpected keys: {res.unexpected_keys}")
-                sys.exit(1)
-            print(f"[!] Warning: Loaded with non-fatal missing keys: {res.missing_keys}")
-        else:
-            raise RuntimeError(f"Strict load_state_dict failed for {ckpt_path}: {err}") from err
+        raise RuntimeError(f"Strict load_state_dict failed for {ckpt_path}: {err}") from err
+
+    if not strict and hasattr(res, "unexpected_keys") and res.unexpected_keys:
+        raise RuntimeError(f"Key mismatch! Unexpected keys: {res.unexpected_keys}")
+    if not strict and hasattr(res, "missing_keys") and res.missing_keys:
+        print(f"[!] Warning: Loaded with non-fatal missing keys: {res.missing_keys}")
 
     model.eval()
     meta = {

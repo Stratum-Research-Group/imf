@@ -28,6 +28,38 @@ import tempfile
 from typing import Dict, Any, Tuple, Optional, List
 
 
+def _strip_lean_comments(code: str) -> str:
+    """Remove `--` line comments and nested `/- ... -/` block comments from Lean 4 source."""
+    out: List[str] = []
+    i = 0
+    n = len(code)
+    while i < n:
+        if code[i : i + 2] == "--":
+            nl = code.find("\n", i)
+            if nl == -1:
+                break
+            out.append("\n")
+            i = nl + 1
+        elif code[i : i + 2] == "/-":
+            depth = 1
+            i += 2
+            while i < n and depth > 0:
+                if code[i : i + 2] == "/-":
+                    depth += 1
+                    i += 2
+                elif code[i : i + 2] == "-/":
+                    depth -= 1
+                    i += 2
+                else:
+                    if code[i] == "\n":
+                        out.append("\n")
+                    i += 1
+        else:
+            out.append(code[i])
+            i += 1
+    return "".join(out)
+
+
 class DomainExecutionVerifierRegistry:
     def __init__(self):
         self.has_rustc = self._check_command(["rustc", "--version"])
@@ -350,31 +382,53 @@ class DomainExecutionVerifierRegistry:
     # -------------------------------------------------------------
     def verify_lean4(self, code: str, theorem_name: Optional[str] = None) -> Tuple[bool, str]:
         """Validates Lean 4 code with zero-axiom core reflection gating. Rejects sorry, admit, sorryAx, unsafe, and custom project axioms."""
-        for escape in ["sorry", "sorryAx", "admit", "unsafe"]:
-            if escape in code:
-                return False, f"Verification Rejected: '{escape}' escape-hatch detected."
+        clean = _strip_lean_comments(code)
+        for escape in ("sorry", "sorryAx", "admit", "unsafe", "axiom", "opaque", "extern", "implemented_by"):
+            if re.search(rf"\b{re.escape(escape)}\b", clean):
+                return False, f"Verification Rejected: '{escape}' forbidden keyword/escape-hatch detected."
 
-        if theorem_name and f"#print axioms {theorem_name}" not in code:
-            code += f"\n\n#print axioms {theorem_name}\n"
+        declared = re.findall(r"\b(?:theorem|lemma)\s+([A-Za-z0-9_']+)", clean)
+        if theorem_name and theorem_name not in declared:
+            declared.append(theorem_name)
 
-        with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
-            f.write(code)
+        run_code = code
+        for thm in declared:
+            if not re.search(rf"#print\s+axioms\s+{re.escape(thm)}\b", clean):
+                run_code += f"\n\n#print axioms {thm}\n"
+
+        with tempfile.NamedTemporaryFile("w", suffix=".lean", encoding="utf-8", delete=False) as f:
+            f.write(run_code)
             tmp_path = f.name
 
         try:
-            res = subprocess.run(["lean", tmp_path], capture_output=True, text=True, timeout=60)
+            res = subprocess.run(["lean", "-j", "1", tmp_path], capture_output=True, text=True, timeout=60)
             combined = res.stdout + ("\n" + res.stderr if res.stderr else "")
-            if res.returncode == 0 and "sorry" not in combined.lower():
-                # Strict Zero External Axiom audit: strictly propext and Quot.sound only
-                # Rejects Classical.choice and any custom project/external axioms
+            if res.returncode == 0 and not re.search(r"\bsorry(Ax)?\b", combined, flags=re.IGNORECASE):
+                axiom_map: Dict[str, List[str]] = {}
+                for line in res.stdout.splitlines():
+                    m1 = re.match(r"'([^']+)' does not depend on any axioms", line)
+                    if m1:
+                        axiom_map[m1.group(1)] = []
+                        continue
+                    m2 = re.match(r"'([^']+)' depends on axioms: \[(.*)\]", line)
+                    if m2:
+                        axiom_map[m2.group(1)] = [a.strip() for a in m2.group(2).split(",") if a.strip()]
+
+                # Strictly propext and Quot.sound only; fail closed on missing `#print axioms` output
                 standard_axioms = {"propext", "Quot.sound"}
-                for line in combined.splitlines():
-                    if "depends on axioms:" in line:
-                        axioms_part = line.split("depends on axioms:")[-1].strip().strip("[]").replace(",", " ")
-                        used_axioms = set(axioms_part.split())
-                        unauthorized = used_axioms - standard_axioms
-                        if unauthorized:
-                            return False, f"Verification Rejected: Unauthorized non-standard axioms detected (strictly propext, Quot.sound only): {unauthorized}"
+                for thm in declared:
+                    used = axiom_map.get(thm)
+                    if used is None:
+                        used = next((v for k, v in axiom_map.items() if k.endswith("." + thm)), None)
+                    if used is None:
+                        return False, f"Verification Rejected: Missing #print axioms output for '{thm}'."
+                    unauthorized = set(used) - standard_axioms
+                    if unauthorized:
+                        return False, f"Verification Rejected: Unauthorized non-standard axioms detected (strictly propext, Quot.sound only): {unauthorized}"
+                for used_list in axiom_map.values():
+                    unauthorized = set(used_list) - standard_axioms
+                    if unauthorized:
+                        return False, f"Verification Rejected: Unauthorized non-standard axioms detected (strictly propext, Quot.sound only): {unauthorized}"
                 return True, "Lean 4 machine-checked formal proof certified with 0 non-standard axioms (propext, Quot.sound only)."
             else:
                 err_lines = [l for l in combined.splitlines() if "error:" in l or "declaration uses" in l]

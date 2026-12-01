@@ -9,7 +9,7 @@
 [![Organization: Stratum Research Group](https://img.shields.io/badge/Organization-Stratum%20Research%20Group-black.svg)](#10-ownership--governance)
 [![Hardware: AMD Ryzen 5 7600X | NVIDIA RTX 5060 Ti](https://img.shields.io/badge/Hardware-Ryzen%207600X%20%7C%20RTX%205060%20Ti-76B900.svg)](https://developer.nvidia.com/cuda-zone)
 [![CUDA 12.8 / Triton 3.9](https://img.shields.io/badge/Runtime-CUDA%2012.8%20%7C%20Triton%203.9-green.svg)](https://triton-lang.org/)
-[![Formal Verification: Lean 4 Core](https://img.shields.io/badge/Formal%20Verification-Lean%204%20(2216%20decls%3B%2013M%20measured%20%2F%205.70B%20logged)-purple.svg)](https://leanprover.github.io/)
+[![Formal Verification: Lean 4 Core](https://img.shields.io/badge/Formal%20Verification-Lean%204%20(2220%20decls%3B%2013M%20measured%20%2F%205.70B%20logged)-purple.svg)](https://leanprover.github.io/)
 [![Mathlib Proofed: 100% Pilot / 79 Core Modules](https://img.shields.io/badge/Mathlib%20Proofed-100%25%20Pilot%20%7C%2079%20Core%20Modules-brightgreen.svg)](docs/MEGAGYM_AND_PARQUET_EXPLAINER.md#5-the-mathlib-constructive-proof-pipeline-upgrade)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
@@ -134,8 +134,8 @@ Physical measurements are verified on **AMD Ryzen 5 7600X (6C/12T, Linux `7.2.15
 | **SM 12.0 GEMM & STREAM Roofline** | `cuBLAS` / PyTorch (`forensic_master_benchmark.json`) | **391.86 GB/s** `STREAM` DRAM; **44.72–73.09 TFLOPS** FP16/BF16 TC; **152.76 TFLOPS** FP8 E4M3 TC | Measured physical ceiling (`386.39 GB/s` D2D `cudaMemcpy`) |
 | **Triton 3.9 Fused Kernels** | `196` files (`195` `@triton.jit`, `forensic_triton_and_engines.json`) | **382.20 GB/s** `triton_poincare_swiglu` (**10.50×**); **380.19 GB/s** `rmsnorm` (**7.69×**); **1,213.8×** `poincare_ssm` | Measured + numerical parity checked vs PyTorch |
 | **Custom `.so` C++/CUDA Kernels** | `16` benchmarked of `156` `.so` (`160` `csrc/*.cu`) | **14.53×** `bit_polar_svd`; **5.30×** `bit_rope`; **2.37×** `bit_rmsnorm`; **2.07×** `swiglu_mlp` | `sm_120=83, sm_89=18, sm_75=55`; `Tensor Core SASS=0` |
-| **Leech MoPE & Lie Rolling KV** | `csrc/fused_blackwell_leech_mope.cu`, `csrc/fused_blackwell_lie_rolling_kv.cu` | **17.83 µs** (`B=1`) / **4.62 ns/tok** (`B=4096`) MoPE; **44.55 µs** / **4.58 µs** SO(4) Lie KV | `0` MoPE mismatches; `0.000011%` 1k-step Lie drift (**Open Bug F-02:** `0.49989` chunked gap) |
-| **PLQ GEMM / FP4 / Transpose** | `csrc/fused_blackwell_plq_gemm.cu`, `csrc/fused_blackwell_fp4_plq.cu`, `csrc/fused_blackwell_transpose_plq.cu` | **1,177 GFLOPS** SIMT PLQ (`62.1×` slower than `cublasHgemm`); **34.70 GFLOPS** FP4; **72.54 GB/s** transpose | **Open Bug F-01:** `transpose_plq_kernel` `93.75%` byte mismatch |
+| **Leech MoPE & Lie Rolling KV** | `csrc/fused_blackwell_leech_mope.cu`, `csrc/fused_blackwell_lie_rolling_kv.cu` | **17.83 µs** (`B=1`) / **4.62 ns/tok** (`B=4096`) MoPE; **44.55 µs** / **4.58 µs** SO(4) Lie KV | `0` MoPE mismatches; `0.000011%` 1k-step Lie drift (**F-02 Resolved:** `<1e-6` chunked/stepwise parity) |
+| **PLQ GEMM / FP4 / Transpose** | `csrc/fused_blackwell_plq_gemm.cu`, `csrc/fused_blackwell_fp4_plq.cu`, `csrc/fused_blackwell_transpose_plq.cu` | **1,177 GFLOPS** SIMT PLQ (`62.1×` slower than `cublasHgemm`); **34.70 GFLOPS** FP4; **72.54 GB/s** transpose | **F-01 Resolved:** `0.0%` `transpose_plq_kernel` mismatch (16×17 padded tile) |
 | **NVMe `io_uring`, PCIe DMA & `libcufile`** | `benchmarks/forensic_dma_storage_suite.cu`, `csrc/dma_nvme_direct_p2p.cu` (`btrfs` `FS_NOCOW_FL`) | **14.20–14.35 GB/s** PCIe pinned (`96/112 MiB`); **3.683 GB/s** `O_DIRECT io_uring` (`QD=8`); **1.999 GB/s** `libcufile` compat | `202,406 IOPS` NVMe `O_DIRECT` / `3.825M IOPS` `tmpfs` (`QD=128`); `369.43 GB/s` fixed `dma_nvme_direct_p2p` stream |
 
 ---
@@ -148,7 +148,7 @@ The autonomous MegaGym prover engine continuously logs deductive proof-step bloc
 
 - **Logged & Compacted Corpus Steps**: **5,700,000,000 steps** (**17.81250%** of the 32B Grand Horizon)
 - **Blocks Sealed & Partitioned**: **5,700 sealed blocks** ($1,000,000$ steps per block: `1,400` inline manifest blocks + `4,300` across `86` canonical 5-column `zstd` Parquet archives in `dist/parquet_lake/`, `0` corrupt)
-- **Lean 4 Invariants**: **0 `sorry` / 0 Unproven Custom Axioms** across **446 audited files** (`2,216` declarations verified by `scripts/verify_lean4_axioms.py`; `186/186` pass `scripts/verify_mathlib_proof_integrity.py --all --strict`, including `4` `-- imf:keep-core` files)
+- **Lean 4 Invariants**: **0 `sorry` / 0 Unproven Custom Axioms** across **447 audited files** (`2,220` declarations verified by `scripts/verify_lean4_axioms.py`; `187/187` pass `scripts/verify_mathlib_proof_integrity.py --all --strict`, including `5` `-- imf:keep-core` files)
 - **Virtual NTT vs Physical Hardware Scaling**: Sample throughput on single GPU tiles is physically measured, whereas `67` scripts in `benchmarks/*.py` computing $10^{20}$–$10^{21}$-point NTT times are **analytical linear extrapolations** (`≈10^6` days), not executed NTT runs (see [`docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`](docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md)).
 - **Cryptographic Manifest**: Fully hashed in [`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`](dist/IMF_32B_GRAND_CORPUS_MANIFEST.json).
 - **Consolidated Audit Ledger**: Chronologically indexed in [`docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md`](docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md).

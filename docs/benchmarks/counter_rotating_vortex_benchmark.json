@@ -9,8 +9,8 @@
       "theoretical_distance": 0.1,
       "distance_error": 0.0,
       "v_net_center_norm": 0.0,
-      "simulation_latency_ms": 211.78192301886156,
-      "memory_footprint_kb": 1.5625,
+      "simulation_latency_ms": 3.9887070015538484,
+      "memory_footprint_kb": 0.78125,
       "status": "NULL_POINT_PRESERVED"
     },
     {
@@ -19,8 +19,8 @@
       "theoretical_distance": 0.03162277660168379,
       "distance_error": 0.0,
       "v_net_center_norm": 0.0,
-      "simulation_latency_ms": 0.2228399971500039,
-      "memory_footprint_kb": 15.625,
+      "simulation_latency_ms": 0.1890639978228137,
+      "memory_footprint_kb": 7.8125,
       "status": "NULL_POINT_PRESERVED"
     },
     {
@@ -29,8 +29,8 @@
       "theoretical_distance": 0.01,
       "distance_error": 0.0,
       "v_net_center_norm": 0.0,
-      "simulation_latency_ms": 0.07910898420959711,
-      "memory_footprint_kb": 32.0,
+      "simulation_latency_ms": 0.16606099961791188,
+      "memory_footprint_kb": 78.125,
       "status": "NULL_POINT_PRESERVED"
     },
     {
@@ -39,8 +39,8 @@
       "theoretical_distance": 0.003162277660168379,
       "distance_error": 0.0,
       "v_net_center_norm": 0.0,
-      "simulation_latency_ms": 0.07537199417129159,
-      "memory_footprint_kb": 32.0,
+      "simulation_latency_ms": 0.2648070076247677,
+      "memory_footprint_kb": 128.0,
       "status": "NULL_POINT_PRESERVED"
     }
   ]

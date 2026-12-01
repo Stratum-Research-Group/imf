@@ -13,7 +13,9 @@ os.environ["MKL_NUM_THREADS"] = "1"
 import sys
 import time
 import json
+import re
 import subprocess
+import tempfile
 from typing import Dict, Any, List, Optional
 import torch
 
@@ -21,6 +23,7 @@ from imf.code_bpe_tokenizer import CodeBPETokenizer
 from imf.joint_recon_predictor import IMFJointReconPredictorLM
 from imf.speculative_polytope_decoder import SpeculativePolytopeDecoder
 from imf.execution_verifier import MultiLanguageExecutionVerifier
+from imf.domain_execution_verifiers import _strip_lean_comments
 
 
 class IMFCoprocessorBridge:
@@ -53,7 +56,7 @@ class IMFCoprocessorBridge:
                 max_seq_len=128,
                 alpha_recon=0.2,
             ).to(self.device)
-            self.target.load_state_dict(torch.load(target_path, map_location=self.device), strict=False)
+            self.target.load_state_dict(torch.load(target_path, map_location=self.device, weights_only=True), strict=False)
             self.target.eval()
 
             self.drafter = IMFJointReconPredictorLM(
@@ -67,7 +70,7 @@ class IMFCoprocessorBridge:
                 max_seq_len=128,
                 alpha_recon=0.1,
             ).to(self.device)
-            self.drafter.load_state_dict(torch.load(drafter_path, map_location=self.device), strict=False)
+            self.drafter.load_state_dict(torch.load(drafter_path, map_location=self.device, weights_only=True), strict=False)
             self.drafter.eval()
 
             self.decoder = SpeculativePolytopeDecoder(
@@ -82,26 +85,66 @@ class IMFCoprocessorBridge:
             self.decoder = None
 
     def verify_lean4_code(self, lean_code: str) -> Dict[str, Any]:
-        """Formally verifies Lean 4 code with zero sorry and zero mathlib dependency."""
+        """Formally verifies Lean 4 code with zero sorry, zero custom axioms, and zero mathlib dependency."""
         t0 = time.perf_counter()
-        clean_code = "import Init\n\n" + lean_code if "import Init" not in lean_code else lean_code
-        tmp_path = f"/tmp/imf_verify_{os.getpid()}_{int(time.time()*1000)}.lean"
-        try:
-            with open(tmp_path, "w", encoding="utf-8") as f:
-                f.write(clean_code)
+        raw_code = "import Init\n\n" + lean_code if "import Init" not in lean_code else lean_code
+        clean = _strip_lean_comments(raw_code)
+        for kw in ("sorry", "sorryAx", "admit", "unsafe", "axiom", "opaque", "extern", "implemented_by"):
+            if re.search(rf"\b{re.escape(kw)}\b", clean):
+                return {
+                    "verified": False,
+                    "exit_code": -1,
+                    "error": f"Forbidden keyword/escape-hatch '{kw}' detected.",
+                    "duration_ms": round((time.perf_counter() - t0) * 1000, 2),
+                }
 
+        declared = re.findall(r"\b(?:theorem|lemma)\s+([A-Za-z0-9_']+)", clean)
+        run_code = raw_code
+        for thm in declared:
+            if not re.search(rf"#print\s+axioms\s+{re.escape(thm)}\b", clean):
+                run_code += f"\n\n#print axioms {thm}\n"
+
+        with tempfile.NamedTemporaryFile("w", suffix=".lean", encoding="utf-8", delete=False) as f:
+            f.write(run_code)
+            tmp_path = f.name
+
+        try:
             res = subprocess.run(
-                ["lean", tmp_path],
+                ["lean", "-j", "1", tmp_path],
                 capture_output=True,
                 text=True,
                 timeout=10,
             )
             dt = time.perf_counter() - t0
             output_lower = (res.stdout + " " + res.stderr).lower()
-            # Rigorous proof trust gate: reject if compilation failed, had error, used sorry, or depended on sorryAx
-            has_sorry = ("sorry" in output_lower) or ("sorryax" in output_lower)
-            has_error = ("error" in res.stderr.lower()) or (res.returncode != 0)
-            passed = (not has_error) and (not has_sorry)
+            has_sorry = bool(re.search(r"\bsorry(ax)?\b", output_lower))
+            has_error = ("error:" in res.stderr.lower()) or (res.returncode != 0)
+            axiom_map: Dict[str, List[str]] = {}
+            for line in res.stdout.splitlines():
+                m1 = re.match(r"'([^']+)' does not depend on any axioms", line)
+                if m1:
+                    axiom_map[m1.group(1)] = []
+                    continue
+                m2 = re.match(r"'([^']+)' depends on axioms: \[(.*)\]", line)
+                if m2:
+                    axiom_map[m2.group(1)] = [a.strip() for a in m2.group(2).split(",") if a.strip()]
+
+            permitted = {"propext", "Quot.sound"}
+            axiom_ok = True
+            for thm in declared:
+                used = axiom_map.get(thm)
+                if used is None:
+                    used = next((v for k, v in axiom_map.items() if k.endswith("." + thm)), None)
+                if used is None or (set(used) - permitted):
+                    axiom_ok = False
+                    break
+            if axiom_ok:
+                for used_list in axiom_map.values():
+                    if set(used_list) - permitted:
+                        axiom_ok = False
+                        break
+
+            passed = (not has_error) and (not has_sorry) and axiom_ok
             return {
                 "verified": passed,
                 "exit_code": res.returncode,

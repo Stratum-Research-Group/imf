@@ -74,6 +74,7 @@ class LieAlgebraicRollingKVCache(nn.Module):
         k: torch.Tensor,
         v: torch.Tensor,
         U: torch.Tensor,
+        detach_state: bool = True,
     ) -> torch.Tensor:
         """
         Single-step constant memory autoregressive update.
@@ -82,6 +83,7 @@ class LieAlgebraicRollingKVCache(nn.Module):
             k: [B, H, 1, d_h]
             v: [B, H, 1, d_h]
             U: [H, d_h, d_h] orthogonal rotator matrix
+            detach_state: When True (inference/rollout), updates registered buffer in-place in O(1) memory.
         Returns:
             y: [B, H, 1, d_h]
         """
@@ -97,10 +99,13 @@ class LieAlgebraicRollingKVCache(nn.Module):
         U_exp = U.unsqueeze(0).float()
         U_T_exp = U.transpose(-1, -2).unsqueeze(0).float()
         
-        self.state = torch.matmul(torch.matmul(U_exp, self.state), U_T_exp) + W_t
+        next_state = torch.matmul(torch.matmul(U_exp, self.state.float()), U_T_exp) + W_t
+        y_t = torch.matmul(next_state, q_t).squeeze(-1) # [B, H, d_h]
+        if detach_state:
+            self.state.copy_(next_state.detach().to(self.dtype))
+        else:
+            self.state = next_state.to(self.dtype)
         self.step_count += 1
-        
-        y_t = torch.matmul(self.state, q_t).squeeze(-1) # [B, H, d_h]
         return y_t.unsqueeze(2).to(q.dtype)
 
     def get_memory_bytes(self) -> int:
