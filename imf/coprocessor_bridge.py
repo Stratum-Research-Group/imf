@@ -166,10 +166,11 @@ class IMFCoprocessorBridge:
         if not valid_ast:
             return {"verified": False, "error": ast_msg, "duration_ms": round((time.perf_counter() - t0) * 1000, 2)}
 
-        # 2. Execute safely in isolated subprocess
+        # 2. Execute safely in isolated subprocess (`-I` ignores cwd & user site)
         try:
             res = subprocess.run(
-                [sys.executable, "-c", code],
+                [sys.executable, "-I", "-c", code],
+                cwd=tempfile.gettempdir(),
                 capture_output=True,
                 text=True,
                 timeout=3.0,

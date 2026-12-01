@@ -72,14 +72,14 @@ if HAS_TRITON:
                         TargetLogits_ptr + pos * VOCAB + v_idx,
                         mask=v_mask,
                         other=-1e30
-                    )
+                    ).to(tl.float32)
                     local_max = tl.max(logits, axis=0)
                     if local_max > max_val:
                         # Find exact index of maximum in this block
                         # Simple reduction within block
                         is_max = logits == local_max
                         # First match
-                        indices = tl.where(is_max & v_mask, v_idx, 999999)
+                        indices = tl.where(is_max & v_mask, v_idx, 2147483647)
                         best_idx = tl.min(indices, axis=0)
                         max_val = local_max
                         max_idx = best_idx
@@ -105,11 +105,11 @@ if HAS_TRITON:
                     TargetLogits_ptr + pos * VOCAB + v_idx,
                     mask=v_mask,
                     other=-1e30
-                )
+                ).to(tl.float32)
                 local_max = tl.max(logits, axis=0)
                 if local_max > max_val:
                     is_max = logits == local_max
-                    indices = tl.where(is_max & v_mask, v_idx, 999999)
+                    indices = tl.where(is_max & v_mask, v_idx, 2147483647)
                     best_idx = tl.min(indices, axis=0)
                     max_val = local_max
                     max_idx = best_idx

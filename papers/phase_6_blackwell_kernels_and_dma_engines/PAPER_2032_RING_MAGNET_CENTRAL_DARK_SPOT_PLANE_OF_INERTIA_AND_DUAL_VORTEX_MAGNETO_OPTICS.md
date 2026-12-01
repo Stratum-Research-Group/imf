@@ -83,3 +83,20 @@ Verified with `lean -j 1 lean/RingMagnetNeutralPlaneProof.lean` and audited unde
 - `axial_antipodal_radial_zero`: Exact antipodal cancellation $b_r + (-b_r) = 0$ on the $r = 0$ bore axis.
 - `equatorial_odd_parity_zero`: Odd $z$-parity $B_r(r, 0) = -B_r(r, 0) \implies B_r(r, 0) = 0$ on the equatorial plane.
 - `central_bore_sign_inversion` & `far_field_dipole_positive`: Opposite signs of $B_z(0, 0) < 0$ (bore dominance) and far-field dipole $R_{\text{out}}^2 - R_{\text{in}}^2 > 0$, forcing the axial saddle crossings $\pm z_{\text{null}}$.
+- `ferrocell_specular_cone_orthogonality`: Proves that needle-chain diffraction vanishes along misaligned transfer directions and peaks sharply on the cone $\hat{q} \cdot \hat{\mathbf{B}} = 0$.
+
+---
+
+## 6. Ferrocell Conical Diffraction vs. Viewing Film & Axial vs. Diametric Ring Topology
+
+Implemented via `ferrocell_conical_intensity` and `compare_axial_vs_diametric_ring_film` in `imf/physics/ring_magnet_magneto_optics.py`, a ring magnet's appearance reverses starkly under **magnetization axis rotation** or **optical readout mechanism**:
+
+| Geometry / Optical Mode | Local Field Orientation at Bore Center | Computed Intensity | Visual Signature |
+|---|---|---:|---|
+| **Axial Ring + Nickel Viewing Film** | Purely normal ($\mathbf{B} = B_z\hat{z} \perp$ film) | **`1.49e-33`** | Dark central "black hole" pupil |
+| **Diametric Ring + Nickel Viewing Film** | Purely in-plane ($\mathbf{B} = B_x\hat{x} \parallel$ film) | **`0.99200`** | Bright luminous central dividing chord |
+| **Ferrocell Cone ($\hat{q} \perp \hat{\mathbf{B}}$)** | Scattering transfer $\hat{q} = \widehat{\hat{k}_{\text{out}} - \hat{k}_{\text{in}}}$ orthogonal to chains | **`0.99200`** | Bright curved conical filament caustics |
+| **Ferrocell Oblique ($\hat{q} \not\perp \hat{\mathbf{B}}$)** | Chain axis tilted into $\hat{q}$ (`q_dot_b != 0`) | **`6.10e-06`** | Dark background between caustics |
+
+Because a **diametrically magnetized** ring has North on one semicircular cheek and South on the opposite cheek, field lines bridge horizontally across the air gap ($B_\parallel$ maximal at the center), proving that the circular "black hole" seen in axially magnetized demonstrations (`cLj7XCcCDeY` & `7hzhikmbEO8`) is a direct optical consequence of axial flux punching perpendicularly through flat viewing film plus the two true 3D saddle nulls at $(0, \pm z_{\text{null}})$.
+

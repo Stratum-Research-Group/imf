@@ -88,6 +88,17 @@ class LieAlgebraicRollingKVCache(nn.Module):
             y: [B, H, 1, d_h]
         """
         B, H, _, d_h = q.shape
+        if B > self.state.size(0):
+            pad = torch.zeros(
+                B - self.state.size(0),
+                H,
+                d_h,
+                d_h,
+                device=self.state.device,
+                dtype=self.dtype,
+            )
+            self.state = torch.cat([self.state, pad], dim=0)
+
         q_t = q.squeeze(2).unsqueeze(-1).float()  # [B, H, d_h, 1]
         k_t = k.squeeze(2).unsqueeze(-1).float()
         v_t = v.squeeze(2).unsqueeze(-1).float()
@@ -95,16 +106,21 @@ class LieAlgebraicRollingKVCache(nn.Module):
         # Commutator in Lie algebra so(d_h)
         W_t = torch.matmul(v_t, k_t.transpose(-1, -2)) - torch.matmul(k_t, v_t.transpose(-1, -2))
         
-        # Unitary rotation
+        # Unitary rotation + exact skew-symmetric projection onto so(d_h)
         U_exp = U.unsqueeze(0).float()
         U_T_exp = U.transpose(-1, -2).unsqueeze(0).float()
         
-        next_state = torch.matmul(torch.matmul(U_exp, self.state.float()), U_T_exp) + W_t
+        cur_state = self.state[:B].float()
+        next_state = torch.matmul(torch.matmul(U_exp, cur_state), U_T_exp) + W_t
+        next_state = 0.5 * (next_state - next_state.transpose(-1, -2))
         y_t = torch.matmul(next_state, q_t).squeeze(-1) # [B, H, d_h]
         if detach_state:
-            self.state.copy_(next_state.detach().to(self.dtype))
+            self.state[:B].copy_(next_state.detach().to(self.dtype))
         else:
-            self.state = next_state.to(self.dtype)
+            if B == self.state.size(0):
+                self.state = next_state.to(self.dtype)
+            else:
+                self.state = torch.cat([next_state.to(self.dtype), self.state[B:]], dim=0)
         self.step_count += 1
         return y_t.unsqueeze(2).to(q.dtype)
 

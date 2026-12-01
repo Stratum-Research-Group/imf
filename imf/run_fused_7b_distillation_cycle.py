@@ -17,7 +17,6 @@ from pathlib import Path
 
 FUSED_CHECKPOINT = Path("models/distilled_frontier_fused_7b.pt")
 EXPERIENCE_LOG = Path("data/rsi_experience_buffer/fused_distillation_cycles.jsonl")
-EXPERIENCE_LOG.parent.mkdir(parents=True, exist_ok=True)
 
 
 class FusedStudentModel(nn.Module):
@@ -34,18 +33,22 @@ class FusedStudentModel(nn.Module):
         return logits, e8_proj
 
 
-def run_distillation(steps: int = 50):
+def run_distillation(
+    steps: int = 50,
+    checkpoint_path: Path = FUSED_CHECKPOINT,
+    log_path: Path = EXPERIENCE_LOG,
+):
     print("=" * 80)
     print("  IMF FUSED FRONTIER KNOWLEDGE DISTILLATION CYCLE (TRACK 4)")
-    print(f"  Fused Checkpoint: {FUSED_CHECKPOINT}")
+    print(f"  Fused Checkpoint: {checkpoint_path}")
     print("=" * 80)
 
-    if not FUSED_CHECKPOINT.exists():
-        raise FileNotFoundError(f"Missing {FUSED_CHECKPOINT}")
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(f"Missing {checkpoint_path}")
 
-    data = torch.load(FUSED_CHECKPOINT, weights_only=False)
-    fused_e8 = data["fused_e8_manifold"] # [240, 8]
-    ortho_basis = data["orthonormal_e8_basis"] # [8, 8]
+    data = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+    fused_e8 = data["fused_e8_manifold"]  # [240, 8]
+    ortho_basis = data["orthonormal_e8_basis"]  # [8, 8]
 
     model = FusedStudentModel(d_model=256, vocab_size=1024)
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)
@@ -61,9 +64,13 @@ def run_distillation(steps: int = 50):
         logits, e8_proj = model(x)
         ce_loss = F.cross_entropy(logits.view(-1, 1024), targets.view(-1))
 
-        # Manifold alignment loss: minimize distance to E8 roots
-        target_e8_sample = fused_e8[torch.randint(0, 240, (4, 32))]
-        manifold_loss = F.mse_loss(e8_proj, target_e8_sample)
+        # Manifold alignment loss: rotate by orthonormal E8 basis and align to nearest E8 Voronoi root
+        e8_rot = e8_proj @ ortho_basis.to(e8_proj.dtype)
+        with torch.no_grad():
+            dists = torch.cdist(e8_rot.reshape(-1, 8), fused_e8.to(e8_rot.dtype))
+            nearest_idx = dists.argmin(dim=-1)
+            target_e8_sample = fused_e8.to(e8_rot.dtype)[nearest_idx].view_as(e8_rot)
+        manifold_loss = F.mse_loss(e8_rot, target_e8_sample)
 
         total_loss = ce_loss + 0.5 * manifold_loss
 
@@ -87,7 +94,8 @@ def run_distillation(steps: int = 50):
     print("=" * 80)
 
     # Log record
-    with open(EXPERIENCE_LOG, "a") as f:
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(log_path, "a") as f:
         f.write(json.dumps({
             "steps": steps,
             "initial_loss": initial_loss,

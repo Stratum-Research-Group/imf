@@ -16,7 +16,7 @@ import json
 import torch
 from pathlib import Path
 from dataclasses import dataclass, asdict
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 
 @dataclass
@@ -31,7 +31,9 @@ class VortexSimulationResult:
     status: str
 
 
-def run_counter_rotating_vortex_benchmark() -> Dict[str, Any]:
+def run_counter_rotating_vortex_benchmark(
+    save_output: bool = True, output_path: Optional[str] = None
+) -> Dict[str, Any]:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print("=" * 80)
     print("  IMF Continuous Lie Manifold Dynamics & Counter-Rotating Orthoplex Vortex")
@@ -101,12 +103,12 @@ def run_counter_rotating_vortex_benchmark() -> Dict[str, Any]:
         "results": [asdict(r) for r in results]
     }
 
-    out_file = Path("docs/benchmarks/counter_rotating_vortex_benchmark.json")
-    out_file.parent.mkdir(parents=True, exist_ok=True)
-    with open(out_file, "w") as f:
-        json.dump(summary, f, indent=2)
-
-    print(f"\n[✓] Vortex dynamics results saved to {out_file}")
+    if save_output:
+        out_file = Path(output_path or "docs/benchmarks/counter_rotating_vortex_benchmark.json")
+        out_file.parent.mkdir(parents=True, exist_ok=True)
+        with open(out_file, "w") as f:
+            json.dump(summary, f, indent=2)
+        print(f"\n[✓] Vortex dynamics results saved to {out_file}")
     return summary
 
 

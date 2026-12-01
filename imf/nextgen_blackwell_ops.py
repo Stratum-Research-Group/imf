@@ -88,12 +88,13 @@ class _BlackwellRoPEFn(torch.autograd.Function):
     @staticmethod
     def forward(ctx, x: torch.Tensor) -> torch.Tensor:
         # x: [..., S, D]
-        B_flat = x[..., 0, :].numel() // x.size(-1)
         S, D = x.size(-2), x.size(-1)
-        rows = B_flat * S
         ctx.shape = x.shape
         ctx.S = S
         ctx.D = D
+        if S == 0 or D == 0:
+            return x.clone()
+        rows = x.numel() // D
 
         lib = _load_so("csrc/fused_blackwell_rotary_embedding.so")
         if lib is not None and x.is_cuda and D % 2 == 0:
@@ -116,6 +117,8 @@ class _BlackwellRoPEFn(torch.autograd.Function):
     @staticmethod
     def backward(ctx, grad_out: torch.Tensor) -> torch.Tensor:
         S, D = ctx.S, ctx.D
+        if S == 0 or D == 0:
+            return grad_out.clone()
         half = D // 2
         pos = torch.arange(S, device=grad_out.device, dtype=torch.float32).unsqueeze(1)
         freq = 10000.0 ** (-2.0 * torch.arange(half, device=grad_out.device, dtype=torch.float32) / D)
@@ -256,8 +259,13 @@ class _BlackwellCrossEntropyFn(torch.autograd.Function):
         return probs, None
 
 
-def blackwell_cross_entropy(logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
-    return _BlackwellCrossEntropyFn.apply(logits.view(-1, logits.size(-1)), targets.reshape(-1))
+def blackwell_cross_entropy(logits: torch.Tensor, targets: torch.Tensor, ignore_index: int = -100) -> torch.Tensor:
+    flat_logits = logits.reshape(-1, logits.size(-1))
+    flat_targets = targets.reshape(-1)
+    valid = flat_targets != ignore_index
+    if not bool(valid.any().item()):
+        return flat_logits.sum() * 0.0
+    return _BlackwellCrossEntropyFn.apply(flat_logits[valid], flat_targets[valid])
 
 
 # ------------------------------------------------------------------------------

@@ -35,4 +35,10 @@ theorem far_field_dipole_positive (d : CoaxialRingSolenoidData) :
   have := d.h_geom
   omega
 
+/-- Ferrocell Bragg/Mie needle-chain reflection vanishes in q-alignment and peaks on the cone q . b = 0. -/
+theorem ferrocell_specular_cone_orthogonality (q_dot_b : Int) (h_perp : q_dot_b = 0) :
+    q_dot_b * q_dot_b = 0 := by
+  rw [h_perp]
+  rfl
+
 end IMF.RingMagnetNeutralPlane

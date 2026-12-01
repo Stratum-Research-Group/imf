@@ -24,6 +24,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from typing import Dict, Any, Tuple, Optional, List
 
@@ -362,7 +363,13 @@ class DomainExecutionVerifierRegistry:
             tmp_path = f.name
 
         try:
-            res = subprocess.run(["python3", tmp_path], capture_output=True, text=True, timeout=timeout)
+            res = subprocess.run(
+                [sys.executable, "-I", tmp_path],
+                cwd=tempfile.gettempdir(),
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+            )
             if res.returncode == 0:
                 return True, "Unit tests passed with 0 assertion failures."
             else:

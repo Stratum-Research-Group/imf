@@ -121,6 +121,70 @@ def viewing_film_reflectance(
     return bp2 / (bp2 + bn2 + (b_thresh * b_thresh))
 
 
+def ferrocell_conical_intensity(
+    b_vec: torch.Tensor,
+    light_dir: torch.Tensor,
+    view_dir: torch.Tensor,
+    sharpness: float = 24.0,
+    b_thresh: float = 0.015,
+) -> torch.Tensor:
+    """
+    Ferrocell colloidal Fe3O4 chain conical Mie/Bragg scattering intensity:
+    Chains align along b_hat = B / |B| and diffract light into a specular cone
+    around directions perpendicular to b_hat, peaking when scattering vector
+    q_hat = normalize(k_out - k_in) satisfies (q_hat . b_hat) == 0.
+    """
+    b_norm = torch.linalg.vector_norm(b_vec, dim=-1, keepdim=True)
+    b_hat = b_vec / b_norm.clamp(min=1e-12)
+    k_in = light_dir / torch.linalg.vector_norm(light_dir, dim=-1, keepdim=True).clamp(min=1e-12)
+    k_out = view_dir / torch.linalg.vector_norm(view_dir, dim=-1, keepdim=True).clamp(min=1e-12)
+    q_vec = k_out - k_in
+    q_hat = q_vec / torch.linalg.vector_norm(q_vec, dim=-1, keepdim=True).clamp(min=1e-12)
+    q_dot_b = (q_hat * b_hat).sum(dim=-1)
+    sat = (b_norm.squeeze(-1).pow(2)) / (b_norm.squeeze(-1).pow(2) + b_thresh * b_thresh)
+    return torch.exp(-sharpness * q_dot_b.pow(2)) * sat
+
+
+def compare_axial_vs_diametric_ring_film(
+    r_in: float = 0.006,
+    r_out: float = 0.0125,
+    half_len: float = 0.003,
+    b_rem: float = 1.45,
+) -> Dict[str, float]:
+    """
+    Contrasts face-film reflectance at bore center between:
+    - Axially magnetized ring: purely normal bore field B_z != 0, B_r = 0 -> dark pupil (~0.0)
+    - Diametrically magnetized ring (M along +x): bore center B is purely in-plane (B_x ~ +0.17 T, B_z = 0) -> bright chord (>0.95)
+    Also evaluates Ferrocell orthogonal scattering response along q_hat perp b_hat.
+    """
+    z_face = torch.tensor([half_len + 0.0005], dtype=torch.float64)
+    r_zero = torch.tensor([0.0], dtype=torch.float64)
+    br_ax, bz_ax = ring_magnet_field_rz(r_zero, z_face, r_in=r_in, r_out=r_out, half_len=half_len, b_rem=b_rem)
+    axial_center_refl = float(viewing_film_reflectance(br_ax, bz_ax).item())
+
+    # Idealized diametric dipolar bore center field lies purely in-plane along +x of comparable magnitude
+    b_mag = float(abs(bz_ax[0].item()))
+    bx_dia = torch.tensor([b_mag], dtype=torch.float64)
+    bz_dia = torch.tensor([0.0], dtype=torch.float64)
+    diametric_center_refl = float(viewing_film_reflectance(bx_dia, bz_dia).item())
+
+    # Ferrocell orthogonal vs parallel scattering check for in-plane chain b_vec = [b_mag, 0, 0]
+    b_vec = torch.tensor([[b_mag, 0.0, 0.0]], dtype=torch.float64)
+    light_y = torch.tensor([[0.0, 1.0, 0.0]], dtype=torch.float64)
+    view_z = torch.tensor([[0.0, 0.0, 1.0]], dtype=torch.float64)  # q along (-1/sqrt2 y + 1/sqrt2 z), perp x
+    view_x = torch.tensor([[1.0, 0.0, 0.0]], dtype=torch.float64)
+    light_z = torch.tensor([[0.0, 0.0, 1.0]], dtype=torch.float64)  # q has strong x component
+    ferro_perp = float(ferrocell_conical_intensity(b_vec, light_y, view_z).item())
+    ferro_nonperp = float(ferrocell_conical_intensity(b_vec, light_z, view_x).item())
+
+    return {
+        "axial_center_film_reflectance": axial_center_refl,
+        "diametric_center_film_reflectance": diametric_center_refl,
+        "ferrocell_orthogonal_intensity": ferro_perp,
+        "ferrocell_oblique_intensity": ferro_nonperp,
+    }
+
+
 def analyze_n52_ring_magnet(
     r_in: float = 0.006,
     r_out: float = 0.0125,

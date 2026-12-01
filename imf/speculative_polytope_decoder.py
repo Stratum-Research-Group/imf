@@ -84,6 +84,18 @@ class SpeculativePolytopeDecoder:
         self.target.eval()
         self.drafter.eval()
 
+    @staticmethod
+    def _crop_ctx(ids: torch.Tensor, model: nn.Module, min_len: int = 1) -> torch.Tensor:
+        max_len = getattr(model, "max_seq_len", None)
+        if not isinstance(max_len, int) or max_len <= 0:
+            pos_emb = getattr(model, "pos_embed", None)
+            if isinstance(pos_emb, torch.Tensor) and pos_emb.ndim >= 2:
+                max_len = int(pos_emb.size(1))
+        if isinstance(max_len, int) and max_len > 0 and ids.size(1) > max_len:
+            keep = max(max_len, min_len)
+            return ids[:, -keep:]
+        return ids
+
     @torch.no_grad()
     def generate_speculative(
         self,
@@ -114,7 +126,7 @@ class SpeculativePolytopeDecoder:
                 # Step 1: Autoregressively draft step_gamma tokens greedily with Anti-Greed Barrier
                 draft_ids = curr_ids.clone()
                 for _ in range(step_gamma):
-                    logits, _, _ = self.drafter(draft_ids)
+                    logits, _, _ = self.drafter(self._crop_ctx(draft_ids, self.drafter))
                     next_logits = logits[0, -1, :].clone()
                     # Apply anti-greed guard against attractor cycles
                     next_logits = guard_against_greedy_collapse(next_logits, draft_ids[0].tolist())
@@ -125,8 +137,8 @@ class SpeculativePolytopeDecoder:
                 total_speculated += step_gamma
 
                 # Step 2: Target verifies in parallel
-                target_logits, _, _ = self.target(draft_ids)
-                eval_target_logits = target_logits[0, curr_ids.shape[1]-1:, :].clone()  # [step_gamma + 1, vocab]
+                target_logits, _, _ = self.target(self._crop_ctx(draft_ids, self.target, min_len=step_gamma + 1))
+                eval_target_logits = target_logits[0, -(step_gamma + 1):, :].clone()  # [step_gamma + 1, vocab]
                 for pos in range(eval_target_logits.shape[0]):
                     hist = curr_ids[0].tolist() + draft_ids[0, curr_ids.shape[1]:curr_ids.shape[1] + pos].tolist()
                     eval_target_logits[pos] = guard_against_greedy_collapse(eval_target_logits[pos], hist)
@@ -159,7 +171,7 @@ class SpeculativePolytopeDecoder:
             draft_dist_list = []
 
             for _ in range(step_gamma):
-                logits, _, _ = self.drafter(draft_ids)
+                logits, _, _ = self.drafter(self._crop_ctx(draft_ids, self.drafter))
                 next_token_logits = logits[:, -1, :] / self.temperature
                 p_draft = F.softmax(next_token_logits, dim=-1) # [1, V]
                 next_token = torch.multinomial(p_draft, 1)
@@ -171,8 +183,8 @@ class SpeculativePolytopeDecoder:
             total_speculated += step_gamma
 
             # Step 2: Target model verifies draft tokens in a single parallel forward pass
-            target_logits, _, _ = self.target(draft_ids)
-            eval_target_logits = target_logits[:, curr_ids.shape[1]-1:-1, :] / self.temperature
+            target_logits, _, _ = self.target(self._crop_ctx(draft_ids, self.target, min_len=step_gamma + 1))
+            eval_target_logits = target_logits[:, -(step_gamma + 1):-1, :] / self.temperature
             p_target = F.softmax(eval_target_logits, dim=-1)
 
             # Step 3: Speculative verification & rejection sampling (distribution-preserving)

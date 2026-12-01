@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.resolve()))
 
 from imf.imf_container import IMFWriter, IMFReader
 
-def convert_checkpoint(input_path: str, output_path: str = None, verify: bool = True):
+def convert_checkpoint(input_path: str, output_path: str = None, verify: bool = True, allow_unsafe_pickle: bool = False):
     input_file = Path(input_path)
     if not input_file.exists():
         raise FileNotFoundError(f"Input file not found: {input_path}")
@@ -28,7 +28,7 @@ def convert_checkpoint(input_path: str, output_path: str = None, verify: bool = 
         
     print(f"[*] Loading PyTorch checkpoint: {input_file} ({input_file.stat().st_size / (1024*1024):.2f} MB)...")
     t0 = time.time()
-    checkpoint = torch.load(input_file, map_location="cpu", weights_only=False)
+    checkpoint = torch.load(input_file, map_location="cpu", weights_only=not allow_unsafe_pickle)
     load_time = time.time() - t0
     print(f"[+] Loaded in {load_time:.2f}s")
     
@@ -41,16 +41,11 @@ def convert_checkpoint(input_path: str, output_path: str = None, verify: bool = 
     }
     
     if isinstance(checkpoint, dict):
-        if "model_state_dict" in checkpoint:
-            state_dict = checkpoint["model_state_dict"]
-            # Copy other non-tensor fields to metadata
+        dict_key = next((k for k in ("model_state_dict", "state_dict", "model_state", "model") if k in checkpoint and isinstance(checkpoint[k], dict)), None)
+        if dict_key is not None:
+            state_dict = checkpoint[dict_key]
             for k, v in checkpoint.items():
-                if k != "model_state_dict" and isinstance(v, (int, float, str, bool, list, dict)):
-                    metadata[k] = v
-        elif "state_dict" in checkpoint:
-            state_dict = checkpoint["state_dict"]
-            for k, v in checkpoint.items():
-                if k != "state_dict" and isinstance(v, (int, float, str, bool, list, dict)):
+                if k != dict_key and isinstance(v, (int, float, str, bool, list, dict)):
                     metadata[k] = v
         else:
             # Assume dict of tensors
@@ -77,16 +72,20 @@ def convert_checkpoint(input_path: str, output_path: str = None, verify: bool = 
         print("[*] Verifying container integrity via zero-copy IMFReader...")
         t2 = time.time()
         reader = IMFReader(str(output_file))
-        tensor_names = reader.list_tensors()
-        assert len(tensor_names) == len(state_dict), "Tensor count mismatch!"
-        for name, original_tensor in state_dict.items():
-            loaded_tensor = reader.read_tensor(name)
-            assert loaded_tensor.shape == original_tensor.shape, f"Shape mismatch in {name}"
-            # Test equality or close tolerance
-            if original_tensor.dtype in (torch.float32, torch.float64, torch.int64, torch.int32, torch.int8, torch.uint8):
-                diff = (loaded_tensor - original_tensor).abs().max().item()
-                assert diff == 0, f"Value mismatch in {name}: max diff {diff}"
-        reader.close()
+        try:
+            tensor_names = reader.list_tensors()
+            assert len(tensor_names) == len(state_dict), "Tensor count mismatch!"
+            for name, original_tensor in state_dict.items():
+                loaded_tensor = reader.read_tensor(name)
+                assert loaded_tensor.shape == original_tensor.shape, f"Shape mismatch in {name}"
+                if original_tensor.dtype in (
+                    torch.float32, torch.float64, torch.float16, torch.bfloat16,
+                    torch.int64, torch.int32, torch.int16, torch.int8, torch.uint8,
+                ):
+                    diff = (loaded_tensor.float() - original_tensor.float()).abs().max().item()
+                    assert diff == 0, f"Value mismatch in {name}: max diff {diff}"
+        finally:
+            reader.close()
         verify_time = time.time() - t2
         print(f"[+] Verification passed! Verified {len(state_dict)} tensors in {verify_time:.4f}s.")
 
@@ -95,9 +94,10 @@ def main():
     parser.add_argument("input", help="Path to input PyTorch checkpoint (.pt)")
     parser.add_argument("-o", "--output", help="Path to output .imf file (defaults to same name with .imf extension)")
     parser.add_argument("--no-verify", action="store_true", help="Skip post-conversion tensor verification")
+    parser.add_argument("--allow-unsafe-pickle", action="store_true", help="Opt into unsafe pickle decoding when loading legacy .pt files")
     args = parser.parse_args()
     
-    convert_checkpoint(args.input, args.output, verify=not args.no_verify)
+    convert_checkpoint(args.input, args.output, verify=not args.no_verify, allow_unsafe_pickle=args.allow_unsafe_pickle)
 
 if __name__ == "__main__":
     main()

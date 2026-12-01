@@ -9,7 +9,7 @@
 [![Organization: Stratum Research Group](https://img.shields.io/badge/Organization-Stratum%20Research%20Group-black.svg)](#10-ownership--governance)
 [![Hardware: AMD Ryzen 5 7600X | NVIDIA RTX 5060 Ti](https://img.shields.io/badge/Hardware-Ryzen%207600X%20%7C%20RTX%205060%20Ti-76B900.svg)](https://developer.nvidia.com/cuda-zone)
 [![CUDA 12.8 / Triton 3.9](https://img.shields.io/badge/Runtime-CUDA%2012.8%20%7C%20Triton%203.9-green.svg)](https://triton-lang.org/)
-[![Formal Verification: Lean 4 Core](https://img.shields.io/badge/Formal%20Verification-Lean%204%20(2220%20decls%3B%2013M%20measured%20%2F%205.70B%20logged)-purple.svg)](https://leanprover.github.io/)
+[![Formal Verification: Lean 4 Core](https://img.shields.io/badge/Formal%20Verification-Lean%204%20(2221%20decls%3B%2013M%20measured%20%2F%205.70B%20logged)-purple.svg)](https://leanprover.github.io/)
 [![Mathlib Proofed: 100% Pilot / 79 Core Modules](https://img.shields.io/badge/Mathlib%20Proofed-100%25%20Pilot%20%7C%2079%20Core%20Modules-brightgreen.svg)](docs/MEGAGYM_AND_PARQUET_EXPLAINER.md#5-the-mathlib-constructive-proof-pipeline-upgrade)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
@@ -148,7 +148,7 @@ The autonomous MegaGym prover engine continuously logs deductive proof-step bloc
 
 - **Logged & Compacted Corpus Steps**: **5,700,000,000 steps** (**17.81250%** of the 32B Grand Horizon)
 - **Blocks Sealed & Partitioned**: **5,700 sealed blocks** ($1,000,000$ steps per block: `1,400` inline manifest blocks + `4,300` across `86` canonical 5-column `zstd` Parquet archives in `dist/parquet_lake/`, `0` corrupt)
-- **Lean 4 Invariants**: **0 `sorry` / 0 Unproven Custom Axioms** across **447 audited files** (`2,220` declarations verified by `scripts/verify_lean4_axioms.py`; `187/187` pass `scripts/verify_mathlib_proof_integrity.py --all --strict`, including `5` `-- imf:keep-core` files)
+- **Lean 4 Invariants**: **0 `sorry` / 0 Unproven Custom Axioms** across **447 audited files** (`2,221` declarations verified by `scripts/verify_lean4_axioms.py`; `187/187` pass `scripts/verify_mathlib_proof_integrity.py --all --strict`, including `5` `-- imf:keep-core` files)
 - **Virtual NTT vs Physical Hardware Scaling**: Sample throughput on single GPU tiles is physically measured, whereas `67` scripts in `benchmarks/*.py` computing $10^{20}$–$10^{21}$-point NTT times are **analytical linear extrapolations** (`≈10^6` days), not executed NTT runs (see [`docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`](docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md)).
 - **Cryptographic Manifest**: Fully hashed in [`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`](dist/IMF_32B_GRAND_CORPUS_MANIFEST.json).
 - **Consolidated Audit Ledger**: Chronologically indexed in [`docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md`](docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md).
