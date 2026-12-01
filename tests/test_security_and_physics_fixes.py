@@ -724,3 +724,32 @@ def test_round7_item8_halbach_segmented_field_rz():
     assert float(br[0].item()) > 0.9
     assert float(br[1].item()) < 0.05
     assert float(bz.abs().max().item()) == 0.0
+
+
+def test_round8_item1_tokenizer_v2_4096_vocab():
+    from imf.code_bpe_tokenizer import CodeBPETokenizer
+
+    tok = CodeBPETokenizer.load("checkpoints/code_bpe_tokenizer_v2.json")
+    assert len(tok.vocab) == 4096
+
+
+def test_round8_item5_websocket_coprocessor_roundtrip():
+    from fastapi.testclient import TestClient
+    from imf.serving_daemon import app
+
+    client = TestClient(app)
+    with client.websocket_connect("/ws/telemetry") as ws:
+        ws.send_text("ping")
+        msg = ws.receive_text()
+        assert isinstance(msg, str) and len(msg) > 0
+
+
+def test_round8_item8_halbach_segmentation_convergence():
+    from imf.physics.ring_magnet_magneto_optics import halbach_segmented_field_rz
+
+    r = torch.tensor([0.002], dtype=torch.float64)
+    z = torch.zeros_like(r)
+    br8, _ = halbach_segmented_field_rz(r, z, n_segments=8)
+    br16, _ = halbach_segmented_field_rz(r, z, n_segments=16)
+    br32, _ = halbach_segmented_field_rz(r, z, n_segments=32)
+    assert float(br8.item()) < float(br16.item()) < float(br32.item())

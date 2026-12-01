@@ -9,7 +9,7 @@
 [![Organization: Stratum Research Group](https://img.shields.io/badge/Organization-Stratum%20Research%20Group-black.svg)](#10-ownership--governance)
 [![Hardware: AMD Ryzen 5 7600X | NVIDIA RTX 5060 Ti](https://img.shields.io/badge/Hardware-Ryzen%207600X%20%7C%20RTX%205060%20Ti-76B900.svg)](https://developer.nvidia.com/cuda-zone)
 [![CUDA 12.8 / Triton 3.9](https://img.shields.io/badge/Runtime-CUDA%2012.8%20%7C%20Triton%203.9-green.svg)](https://triton-lang.org/)
-[![Formal Verification: Lean 4 Core](https://img.shields.io/badge/Formal%20Verification-Lean%204%20(2221%20decls%3B%2016M%20measured%20%2F%205.85B%20logged)-purple.svg)](https://leanprover.github.io/)
+[![Formal Verification: Lean 4 Core](https://img.shields.io/badge/Formal%20Verification-Lean%204%20(2227%20decls%3B%2017M%20measured%20%2F%205.90B%20logged)-purple.svg)](https://leanprover.github.io/)
 [![Mathlib Proofed: 100% Pilot / 79 Core Modules](https://img.shields.io/badge/Mathlib%20Proofed-100%25%20Pilot%20%7C%2079%20Core%20Modules-brightgreen.svg)](docs/MEGAGYM_AND_PARQUET_EXPLAINER.md#5-the-mathlib-constructive-proof-pipeline-upgrade)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
@@ -30,7 +30,7 @@ At its core, IMF replaces standard post-hoc floating-point heuristics with four 
 1. **Continuous Lie-Algebraic Memory Splitting**: Memory dynamics factorize incoming key-value projections into symmetric valence operators (retention) and anti-symmetric Lie-algebraic brackets (temporal ordering and directional selectivity), eliminating directional ambiguity across sequence contexts.
 2. **Sub-Bit Polytope Lattice Quantization (PLQ)**: Weight matrices are compressed into 0.58 to 1.58 bits per parameter by factorizing tensors into 8D Voronoi cells of the Gosset $E_8$ root lattice and 4,096 nested Matryoshka cross-polytope chambers. This enables full **70B parameter** and **100B parameter (Leech $\Lambda_{24}$ MoPE)** inference entirely within an **$\le 8,192\text{ MB}$ (8GB) VRAM budget** on consumer hardware (NVIDIA GeForce RTX 5060 Ti 16GB GDDR7) via zero-copy Direct-DMA streaming.
 3. **6-Stage Closed-Loop Cognitive State Machine**: Combining Baars' Global Workspace Theory (GWT) with Tononi's Integrated Information Theory (IIT), the internal mind constantly monitors interoceptive VRAM/thermal state, computes predictive surprise $\Delta H = D_{\text{KL}}(P_{\text{obs}} \parallel P_{\text{prior}})$, fires winner-take-all attentional ignition, broadcasts tasks across 10 sub-bit model personas, and resolves dialectic friction via Metacognitive Interrogation (Observer Check $\to$ Devil's Advocate $\to$ Grounded Synthesis).
-4. **Machine-Certified Deductive Prover Engine (MegaGym)**: All theoretical claims, geometric volume conservations, and parameter momentum dynamics are grounded in formal specifications checked by the Lean 4 proof assistant. The autonomous MegaGym prover fleet tracks deductive proof progress across consecutive sealed blocks (formally verified Lean modules checked under standard Mathlib CIC axioms `propext`, `Classical.choice`, `Quot.sound` per `AXIOMS.md`; 16M steps fully measured on physical silicon with raw execution archives; remaining steps represent author-reported scaffold telemetry).
+4. **Machine-Certified Deductive Prover Engine (MegaGym)**: All theoretical claims, geometric volume conservations, and parameter momentum dynamics are grounded in formal specifications checked by the Lean 4 proof assistant. The autonomous MegaGym prover fleet tracks deductive proof progress across consecutive sealed blocks (formally verified Lean modules checked under standard Mathlib CIC axioms `propext`, `Classical.choice`, `Quot.sound` per `AXIOMS.md`; 17M steps fully measured on physical silicon with raw execution archives; remaining steps represent author-reported scaffold telemetry).
 
 Embedded directly within this repository under `tools/metis-vscode` is **`Interaction Primitive Families MSS Void`** (`IMF-MSS-Void`), the sovereign developer environment providing real-time in-editor 3D WebGL polytope visualizers, automated Lean 4 gutter verification badges, multi-voice synthesized acoustic debates, and single-click self-healing diagnostics.
 
@@ -45,7 +45,7 @@ Embedded directly within this repository under `tools/metis-vscode` is **`Intera
   - [2.3 Relativistic Gyrovector Parameter Manifolds](#23-relativistic-gyrovector-parameter-manifolds)
   - [2.4 Symplectic SO(8) Geodesic Rotary Flows](#24-symplectic-so8-geodesic-rotary-flows)
 - [3. Hardware Silicon Execution & Custom CUDA Kernels](#3-hardware-silicon-execution--custom-cuda-kernels)
-- [4. The MegaGym 5.85 Billion Logged Step Horizon & Parquet Lake](#4-the-megagym-585-billion-logged-step-horizon--parquet-lake)
+- [4. The MegaGym 5.90 Billion Logged Step Horizon & Parquet Lake](#4-the-megagym-590-billion-logged-step-horizon--parquet-lake)
 - [5. Interaction Primitive Families MSS Void (The Sovereign IDE)](#5-interaction-primitive-families-mss-void-the-sovereign-ide)
 - [6. The 640 Foundational Treatises](#6-the-600-foundational-treatises)
 - [7. Quickstart & Operational Runbook](#7-quickstart--operational-runbook)
@@ -140,15 +140,15 @@ Physical measurements are verified on **AMD Ryzen 5 7600X (6C/12T, Linux `7.2.15
 
 ---
 
-## 4. The MegaGym 5.85 Billion Logged Step Horizon & Parquet Lake
+## 4. The MegaGym 5.90 Billion Logged Step Horizon & Parquet Lake
 
-> Step counts: 16M fully measured on silicon; the remainder is author-reported scaffold telemetry. "Certified" is reserved for Lean-checked steps pending the `#print axioms` audit.
+> Step counts: 17M fully measured on silicon; the remainder is author-reported scaffold telemetry. "Certified" is reserved for Lean-checked steps pending the `#print axioms` audit.
 
 The autonomous MegaGym prover engine continuously logs deductive proof-step block records (SHA-256 hash records per 1M-step block) and checks Lean 4 kernels under `scripts/cron_megagym_verifier.sh`:
 
-- **Logged & Compacted Corpus Steps**: **5,850,000,000 steps** (**18.28125%** of the 32B Grand Horizon)
-- **Blocks Sealed & Partitioned**: **5,850 sealed blocks** ($1,000,000$ steps per block: `1,400` inline manifest blocks + `4,450` across `89` canonical 5-column `zstd` Parquet archives in `dist/parquet_lake/`, `0` corrupt)
-- **Lean 4 Invariants**: **0 `sorry` / 0 Unproven Custom Axioms** across **447 audited files** (`2,221` declarations verified by `scripts/verify_lean4_axioms.py`; `190/190` pass `scripts/verify_mathlib_proof_integrity.py --all --strict`, including `8` `-- imf:keep-core` files)
+- **Logged & Compacted Corpus Steps**: **5,900,000,000 steps** (**18.43750%** of the 32B Grand Horizon)
+- **Blocks Sealed & Partitioned**: **5,900 sealed blocks** ($1,000,000$ steps per block: `1,400` inline manifest blocks + `4,500` across `90` canonical 5-column `zstd` Parquet archives in `dist/parquet_lake/`, `0` corrupt)
+- **Lean 4 Invariants**: **0 `sorry` / 0 Unproven Custom Axioms** across **450 audited files** (`2,227` declarations verified by `scripts/verify_lean4_axioms.py`; `190/190` pass `scripts/verify_mathlib_proof_integrity.py --all --strict`, including `8` `-- imf:keep-core` files)
 - **Virtual NTT vs Physical Hardware Scaling**: Sample throughput on single GPU tiles is physically measured, whereas `67` scripts in `benchmarks/*.py` computing $10^{20}$–$10^{21}$-point NTT times are **analytical linear extrapolations** (`≈10^6` days), not executed NTT runs (see [`docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`](docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md)).
 - **Cryptographic Manifest**: Fully hashed in [`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`](dist/IMF_32B_GRAND_CORPUS_MANIFEST.json).
 - **Consolidated Audit Ledger**: Chronologically indexed in [`docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md`](docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md).

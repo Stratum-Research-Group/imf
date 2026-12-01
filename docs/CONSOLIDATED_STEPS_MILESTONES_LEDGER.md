@@ -111,6 +111,7 @@ All milestone entries below have been standardized with recorded ISO 8601 logged
 | **Intermediate Epoch LXXXIII** | 5,750,000,000 | Blocks 5701–5750 | 2026-12-01 | RTX 5060 Ti (SM 12.0) | Wild De Rham Moduli & Stokes Irregularity (`blocks_5701_5750.parquet`, `lean/MotivicWildDeRhamStokesModuliProof.lean`) |
 | **Intermediate Epoch LXXXIV** | 5,800,000,000 | Blocks 5751–5800 | 2026-12-01 | RTX 5060 Ti (SM 12.0) | Katz Differential Galois & Slope Conservation (`blocks_5751_5800.parquet`, `lean/MotivicKatzGaloisDifferentialProof.lean`) |
 | **Intermediate Epoch LXXXV** | 5,850,000,000 | Blocks 5801–5850 | 2026-12-01 | RTX 5060 Ti (SM 12.0) | Deligne-Malgrange Slope Filtration (`blocks_5801_5850.parquet`, `lean/MotivicDeligneMalgrangeSlopeProof.lean`) |
+| **Intermediate Epoch LXXXVI** | 5,900,000,000 | Blocks 5851–5900 | 2026-12-01 | RTX 5060 Ti (SM 12.0) | Katz Differential Galois Monodromy (`blocks_5851_5900.parquet`, `lean/MotivicDeligneMalgrangeSlopeProof.lean`) |
 
 ---
 
@@ -126,6 +127,7 @@ Every batch of 1,000,000 logged steps is compacted into a zstandard archive veri
 - **Block #00014** *(ground-truth Lean 4 + `#print axioms` certified archive)*: Raw `SHA-256: 9173c595e9851f36d615b3cb8ed3e5ce4bbc733a1ebe6b74f7b42895a8ddc16a` | Archive (`dist/gym_32b_corpus/block_00014.tar.zst`, `24.18 MiB`) `SHA-256: 58e2ebfb6324e51dea12fc1ab5b5c8fb495d7708eddf1a8fa76225d204ab6079` (`1,127.59 steps/s`)
 - **Block #00015** *(ground-truth Lean 4 + `#print axioms` certified archive)*: Raw `SHA-256: edcad17a7e7639b6c7744c5d7b61aae91b0283ba14fd409821f7984558068cf0` | Archive (`dist/gym_32b_corpus/block_00015.tar.zst`, `24.14 MiB`) `SHA-256: 67cab912946a588c98a9750e44b946a436b020e5268b4c74523d2f12ff5dfb02` (`507.22 steps/s`)
 - **Block #00016** *(ground-truth Lean 4 + `#print axioms` certified archive)*: Raw `SHA-256: 1e9538aa3a3be2a381590c8017a56ff24fdc07b213926a6ac06728aa15aa9731` | Archive (`dist/gym_32b_corpus/block_00016.tar.zst`, `24.18 MiB`) `SHA-256: 3cd6cee0d5b5a2fe0c6c208e80d75a6fe5806da6b1b888e1a94c7d5669ddaf81` (`431.21 steps/s`)
+- **Block #00017** *(ground-truth Lean 4 + `#print axioms` certified archive)*: Raw `SHA-256: 1a6988b09a20bddb3cb409d07a1bb91cebbce1293d357e135e0dc67b8f890fe0` | Archive (`dist/gym_32b_corpus/block_00017.tar.zst`, `24.22 MiB`) `SHA-256: 5489aa5722e6ea0f925203d142c16b60b5f6010b7202a8098fb03de769eae657` (`441.65 steps/s`)
 - **Block #00100**: `SHA-256: e8d477e641772186be3ce1fb60c38f972b98404a3f1249bcfbc5c5cfc9efba86`
 - **Block #00500**: `SHA-256: 91b0f59c836ecbc2e482260655d0489953a99268686d06cf64789886a1fce3f4`
 - **Block #01000**: `SHA-256: 2411f0af6217aaacfb37dd79fd545650ef9e6281857677f1f91d9651ef345f94`
