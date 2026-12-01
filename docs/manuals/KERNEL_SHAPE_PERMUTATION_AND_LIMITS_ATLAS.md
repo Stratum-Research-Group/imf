@@ -31,28 +31,28 @@ Summary of swept kernels and their performance across decoded and prefilled shap
 
 | Kernel Name | Compiled Status | Verified Permutations | Min Latency (ms) | Peak Throughput (GB/s) |
 | :--- | :---: | :---: | :---: | :---: |
-| `fused_blackwell_transpose_plq` | BENCHMARKED | 13/14 | 0.0010 | 61948.73 |
-| `fused_blackwell_lie_rolling_kv` | BENCHMARKED | 13/14 | 0.0010 | 63201.62 |
-| `fused_geodesic_flow` | BENCHMARKED | 13/14 | 0.0010 | 64512.83 |
-| `fused_blackwell_plq_gemm` | BENCHMARKED | 13/14 | 0.0010 | 63587.32 |
-| `fused_blackwell_fp4_plq` | BENCHMARKED | 13/14 | 0.0010 | 61704.16 |
-| `fused_quantum_superposition` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_manifold_attention` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_blackwell_dense_mope` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_leech_lattice_decode` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_plq_quantize` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_blackwell_tc_gemm` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_blackwell_speculative_verify` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_blackwell_debias_topk` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_blackwell_gddr7_paged_alloc` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_blackwell_flash_swiglu` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_blackwell_dual_vortex_norm` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_blackwell_cayley_orthogonal` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_blackwell_subbit_gather` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_blackwell_e8_lattice_quant` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_blackwell_voronoi_chamber_routing` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_blackwell_fused_cross_entropy` | NOT_COMPILED | 0/0 | N/A | N/A |
-| `fused_blackwell_rotary_embedding` | NOT_COMPILED | 0/0 | N/A | N/A |
+| `fused_blackwell_transpose_plq` | BENCHMARKED | 14/15 | 0.0026 | 276.66 |
+| `fused_blackwell_lie_rolling_kv` | BENCHMARKED | 1/15 | 0.0557 | 9.32 |
+| `fused_geodesic_flow` | BENCHMARKED | 14/15 | 0.0267 | 40.55 |
+| `fused_blackwell_plq_gemm` | BENCHMARKED | 13/15 | 0.0040 | 190.89 |
+| `fused_blackwell_fp4_plq` | BENCHMARKED | 13/15 | 0.0038 | 133.62 |
+| `fused_quantum_superposition` | SKIPPED_AMBIGUOUS_SPEC | 0/0 | N/A | N/A |
+| `fused_manifold_attention` | BENCHMARKED | 11/15 | 0.0218 | 10.58 |
+| `fused_blackwell_dense_mope` | BENCHMARKED | 14/15 | 0.0028 | 835.25 |
+| `fused_leech_lattice_decode` | BENCHMARKED | 14/15 | 0.0029 | 149.55 |
+| `fused_plq_quantize` | BENCHMARKED | 14/15 | 0.0027 | 135.47 |
+| `fused_blackwell_tc_gemm` | BENCHMARKED | 11/15 | 0.0027 | 432.34 |
+| `fused_blackwell_speculative_verify` | BENCHMARKED | 14/15 | 0.0028 | 2376.93 |
+| `fused_blackwell_debias_topk` | BENCHMARKED | 14/15 | 0.0090 | 131.28 |
+| `fused_blackwell_gddr7_paged_alloc` | SKIPPED_AMBIGUOUS_SPEC | 0/0 | N/A | N/A |
+| `fused_blackwell_flash_swiglu` | BENCHMARKED | 14/15 | 0.0026 | 1197.94 |
+| `fused_blackwell_dual_vortex_norm` | BENCHMARKED | 14/15 | 0.0028 | 334.62 |
+| `fused_blackwell_cayley_orthogonal` | BENCHMARKED | 14/15 | 0.0295 | 43.98 |
+| `fused_blackwell_subbit_gather` | BENCHMARKED | 13/15 | 0.0022 | 430.63 |
+| `fused_blackwell_e8_lattice_quant` | BENCHMARKED | 14/15 | 0.0024 | 473.83 |
+| `fused_blackwell_voronoi_chamber_routing` | BENCHMARKED | 14/15 | 0.0193 | 22.21 |
+| `fused_blackwell_fused_cross_entropy` | BENCHMARKED | 14/15 | 0.0027 | 76.43 |
+| `fused_blackwell_rotary_embedding` | BENCHMARKED | 13/15 | 0.0026 | 473.88 |
 
 ---
 
