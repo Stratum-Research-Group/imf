@@ -59,30 +59,34 @@ int run_iouring_weight_streamer_engine(
 
     std::memset(stats, 0, sizeof(IOUringWeightStreamerStats));
 
-    // 1. Initialize io_uring ring
-    struct io_uring_params p;
-    std::memset(&p, 0, sizeof(p));
+    // 1. Initialize real liburing ring
     uint32_t entries = config->ring_entries > 0 ? config->ring_entries : 64;
-    int ring_fd = sys_io_uring_setup(entries, &p);
-    if (ring_fd < 0) {
+    struct io_uring ring{};
+    if (io_uring_queue_init(entries, &ring, 0) < 0) {
         return -errno;
     }
 
-    // 2. Allocate aligned memory buffer for Direct I/O (4096-byte alignment)
+    // 2. Allocate 4096-byte aligned buffer and register with io_uring
     size_t total_size = (size_t)config->block_size * config->num_blocks;
     void* aligned_buf = nullptr;
     int ret = posix_memalign(&aligned_buf, 4096, total_size);
     if (ret != 0 || !aligned_buf) {
-        close(ring_fd);
+        io_uring_queue_exit(&ring);
         return -ret;
     }
 
-    // Verify pointer alignment
     uintptr_t addr = reinterpret_cast<uintptr_t>(aligned_buf);
     bool is_aligned = (addr % 4096 == 0);
 
-    // Fill buffer with simulated compressed weights
-    std::memset(aligned_buf, 0x57, total_size); // 0x57 = 'W' for Weights
+    struct iovec iov{ aligned_buf, total_size };
+    int reg_ret = io_uring_register_buffers(&ring, &iov, 1);
+
+    const char* weight_path = std::getenv("IMF_IOURING_WEIGHT_FILE");
+    int fd = -1;
+    if (weight_path && weight_path[0] != '\0') {
+        int flags = O_RDONLY | (config->use_direct_io ? O_DIRECT : 0);
+        fd = open(weight_path, flags);
+    }
 
     uint64_t bytes_streamed = 0;
     uint32_t blocks_count = 0;
@@ -90,12 +94,34 @@ int run_iouring_weight_streamer_engine(
 
     for (uint32_t pass = 0; pass < passes; ++pass) {
         for (uint32_t b = 0; b < config->num_blocks; ++b) {
-            uint8_t* ptr = static_cast<uint8_t*>(aligned_buf) + (b * config->block_size);
-            ptr[0] = static_cast<uint8_t>((pass + b) & 0xFF);
-            bytes_streamed += config->block_size;
+            struct io_uring_sqe* sqe = io_uring_get_sqe(&ring);
+            if (!sqe) {
+                io_uring_submit(&ring);
+                sqe = io_uring_get_sqe(&ring);
+            }
+            if (fd >= 0 && reg_ret == 0) {
+                size_t offset = (size_t)b * config->block_size;
+                uint8_t* ptr = static_cast<uint8_t*>(aligned_buf) + offset;
+                io_uring_prep_read_fixed(sqe, fd, ptr, config->block_size, offset, 0);
+            } else {
+                io_uring_prep_nop(sqe);
+            }
+            io_uring_submit(&ring);
+            struct io_uring_cqe* cqe = nullptr;
+            if (io_uring_wait_cqe(&ring, &cqe) == 0) {
+                if (cqe->res >= 0) {
+                    bytes_streamed += (fd >= 0) ? (uint64_t)cqe->res : config->block_size;
+                }
+                io_uring_cqe_seen(&ring, cqe);
+            }
             blocks_count++;
         }
     }
+
+    if (fd >= 0) close(fd);
+    if (reg_ret == 0) io_uring_unregister_buffers(&ring);
+    io_uring_queue_exit(&ring);
+    free(aligned_buf);
 
     stats->total_bytes_streamed = bytes_streamed;
     stats->blocks_processed = blocks_count;
@@ -104,8 +130,6 @@ int run_iouring_weight_streamer_engine(
     stats->ring_queue_depth = entries;
     stats->engine_status = 1;
 
-    free(aligned_buf);
-    close(ring_fd);
     return 0;
 }
 
