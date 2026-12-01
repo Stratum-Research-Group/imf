@@ -1,0 +1,24 @@
+{
+ "random_matrices": 500,
+ "matches_true_transpose": 0,
+ "popcount_preserved": 0,
+ "mean_bits_lost_(input popcount - output popcount)": 479.898,
+ "mean_input_popcount": 512.0,
+ "mean_differing_bits_vs_true_transpose_of_1024": 512.07,
+ "identity_matrix_maps_to_identity": false,
+ "single_bit_(row5,col9)_output_nonzero_words": [],
+ "single_bit_expected_(row9,col5)": [
+  9
+ ],
+ "all_ones_maps_to_all_ones": false,
+ "reference_butterfly_with_corrected_stage_matches_true_transpose": true,
+ "maxpool_matches_per_bit_boolean_max": true,
+ "p381_GBps_if_16MB_16000000_is_input_window_2": 300.0,
+ "p381_GBps_if_16MB_16777216_is_input_window_2": 314.5728,
+ "p381_GBps_if_16MB_16000000_is_input_window_4": 249.99999999999997,
+ "p381_GBps_if_16MB_16777216_is_input_window_4": 262.14399999999995,
+ "p381_bytes_needed_for_438.4GBps_at_0.08ms": 35072000.0,
+ "p381_fraction_of_448": 0.9785714285714285,
+ "p381_claimed_pct_implies_peak": 448.2617586912065,
+ "p381_16MB_in_plus_16MB_out_max_GBps_at_0.08ms": 419.43039999999996
+}

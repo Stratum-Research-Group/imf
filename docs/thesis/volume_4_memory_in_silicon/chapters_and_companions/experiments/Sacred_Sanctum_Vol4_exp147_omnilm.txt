@@ -1,0 +1,28 @@
+"""exp147: scripts/training/train_omni_lm.py at d35ba31, its own train_omni_lm() executed on CPU in a scratch directory (/tmp/run167) on SYNTHETIC inputs (a generated word stream tokenised by the repository's BPETokenizer, vocab 91; no information about real text). A) one run with 120,000 tokens, steps 20, batch 16, seq 128, d128, 4 heads, 2 layers (smaller than the script default so it fits the tool time limit): printed progress rows and the ETA arithmetic versus total wall time. B) parameter counts of the default model on the meta device at vocab 1024/4096/8192. C) a corpus of 300 tokens (n_val rule). Triton modules stubbed with None for this experiment only. Captured run output, not committed."""
+import sys,types,io,contextlib,json,os,random,time,torch
+sys.path.insert(0,"/downloads/imf");sys.path.insert(0,"/downloads/imf/scripts/training")
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+from pathlib import Path
+import train_omni_lm as T
+from imf.bpe_tokenizer import BPETokenizer
+os.makedirs("data",exist_ok=True);random.seed(0)
+text=" ".join(random.choice([f"w{i}" for i in range(60)]) for _ in range(40000))
+tk=BPETokenizer();tk.train(text,target_vocab_size=300,min_freq=2);tk.save("data/v.json");ids=tk.encode(text*5)
+R={"vocab":tk.vocab_size}
+def run(n,steps):
+    torch.save(torch.tensor(ids[:n],dtype=torch.long),"data/c.pt")
+    buf=io.StringIO();err=None;t=time.time()
+    try:
+        with contextlib.redirect_stdout(buf): T.train_omni_lm(Path("data/c.pt"),Path("data/v.json"),Path("ck/o.pt"),steps=steps,d_model=128,num_heads=4,n_layers=2,device_str="cpu")
+    except Exception as e: err=repr(e)[:200]
+    return {"ntok":n,"steps":steps,"error":err,"wall_s":round(time.time()-t,1),"stdout":[l[:130] for l in buf.getvalue().splitlines() if l.strip()][-12:]}
+R["A"]=run(120000,20)
+R["C"]=run(300,20)
+def cnt(V):
+    with torch.device("meta"): m=T.IMFOmniLM(V)
+    return sum(p.numel() for p in m.parameters())
+R["B"]={f"V{V}":cnt(V) for V in (1024,4096,8192)}
+if os.path.exists("ck/o.pt"):
+    c=torch.load("ck/o.pt",weights_only=False);R["ckpt_keys"]=sorted(c.keys())
+json.dump(R,open("/tmp/mat/exp147_omnilm.result.json","w"),indent=1);print(json.dumps(R,indent=1))

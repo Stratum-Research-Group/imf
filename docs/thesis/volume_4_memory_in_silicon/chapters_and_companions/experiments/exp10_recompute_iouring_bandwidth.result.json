@@ -1,0 +1,61 @@
+{
+ "source": "/downloads/imf/docs/benchmarks/reproducible_iouring_hardware_benchmark.json",
+ "rows": [
+  {
+   "row": "gather_scatter/16_vecs_4KB",
+   "reported_MiB_s": 273.42,
+   "recomputed_MiB_s_from_total_bytes": 273.43,
+   "bytes_requested_per_iter": 65536
+  },
+  {
+   "row": "gather_scatter/64_vecs_4KB",
+   "reported_MiB_s": 612.29,
+   "recomputed_MiB_s_from_total_bytes": 612.29,
+   "bytes_requested_per_iter": 262144
+  },
+  {
+   "row": "gather_scatter/256_vecs_4KB",
+   "reported_MiB_s": 669.84,
+   "recomputed_MiB_s_from_total_bytes": 669.84,
+   "bytes_requested_per_iter": 1048576
+  },
+  {
+   "row": "gather_scatter/1024_vecs_4KB",
+   "reported_MiB_s": 1179.11,
+   "recomputed_MiB_s_from_total_bytes": 1179.11,
+   "bytes_requested_per_iter": 4194304
+  },
+  {
+   "row": "checkpoint_rollback/1MB",
+   "reported_MiB_s": 39228.45,
+   "recomputed_MiB_s_from_size_mb": 39231.07,
+   "bytes_requested_per_iter": 1048576,
+   "MiB_s_if_requested_bytes_were_transferred": 39231.07,
+   "reported_over_requested_ratio": 1.0
+  },
+  {
+   "row": "checkpoint_rollback/4MB",
+   "reported_MiB_s": 34498.67,
+   "recomputed_MiB_s_from_size_mb": 34497.63,
+   "bytes_requested_per_iter": 4194304,
+   "MiB_s_if_requested_bytes_were_transferred": 34497.63,
+   "reported_over_requested_ratio": 1.0
+  },
+  {
+   "row": "checkpoint_rollback/16MB",
+   "reported_MiB_s": 13530.2,
+   "recomputed_MiB_s_from_size_mb": 13530.2,
+   "bytes_requested_per_iter": 16777216,
+   "MiB_s_if_requested_bytes_were_transferred": 13530.2,
+   "reported_over_requested_ratio": 1.0
+  },
+  {
+   "row": "checkpoint_rollback/64MB",
+   "reported_MiB_s": 43159.37,
+   "recomputed_MiB_s_from_size_mb": 43159.26,
+   "bytes_requested_per_iter": 16777216,
+   "MiB_s_if_requested_bytes_were_transferred": 10789.81,
+   "reported_over_requested_ratio": 4.0
+  }
+ ]
+}

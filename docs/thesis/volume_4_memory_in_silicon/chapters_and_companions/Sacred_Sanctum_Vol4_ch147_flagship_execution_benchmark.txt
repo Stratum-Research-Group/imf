@@ -1,0 +1,38 @@
+Vol IV - Chapter 147: Pass@1 Without Generation
+
+"A model that is shown the answer at every step and passes has shown that the answer was easy to copy."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_flagship_execution.py (100 lines), the verifier it calls (imf/execution_verifier.py and imf/domain_execution_verifiers.py, lines 314-326) and the synthetic sample generator it draws its test sets from (imf/synthetic_reasoning_corpus.py), at repository commit d35ba31. None of these files changed at 03e899c0 (an empty diff). The script needs a tokenizer file and a trained checkpoint that are not in the clone, so it was not run, and no perplexity or pass rate for the repository's model is reproduced or claimed. It also imports its model class by bare name (line 14: a file that lives in scripts/training), so it cannot start from the repository root without a path change; I did not test that further. Experiment 126 (IVX-126) is captured run output, not committed. It uses no model: it measures the generator's variety, what the verifier accepts, and what the script's own reconstruction rule passes when fed trivial predictors, using the clone's 4,096-token tokenizer in place of the missing one (token boundaries therefore differ from the script's). Rust and Lean rows could not be checked because neither compiler is installed here. The pinned clone was not changed.
+
+CLAIMS UNDER TEST
+The docstring (lines 1-8) says the script "evaluates real code compilation and tactic verification" across Python AST compilation, Rust compilation with rustc, Lean 4 verification, and "arithmetic CoT thought-trace correctness", under the title "Execution Pass@1 Benchmark". The related paper (papers/phase_1_core_architecture/09_cut_factorized_bidirectional_reasoning_and_polytope_moe.md, lines 112-120) reports validation perplexities of 1.02, 1.02, 1.06 and 3.04 for Python, Rust, Lean and math "evaluated zero-shot/held-out"; I did not find the script that produced that table, so it is cited only as context.
+
+K-460. The score is next-token accuracy dressed as generation. For each sample the script feeds the entire gold text to the model once and takes the model's argmax at every position (line 82). The "generated" text is the first three gold tokens followed by those per-position predictions (line 83). Each predicted token is conditioned on the gold tokens before it, so the reconstruction is a position-by-position correction of the gold text, not an autonomous completion. The comment at line 80 calls this prompt-conditioned generation. A pass then means that a text which is the gold text with the model's disagreements substituted still compiles. In experiment 126 an oracle that predicts the gold next token passed 25 of 25 Python samples (as expected), and a predictor that merely repeats the previous gold token, a shifted copy with one duplicated token, also passed 25 of 25. A predictor of random tokens at every position passed 0 of 25, and the gold text with 20% of tokens randomised passed 0 of 25. So the Python score separates copies from noise and says little between those poles. This uses a substitute tokenizer; the boundary effects on the copy result were not tested with the script's own.
+
+K-461. The Python and arithmetic checks are weaker than their labels. The Python verifier called here runs a syntax parse and a bytecode compile and returns success when no test assertions are supplied (domain verifier lines 314-326); the script supplies none, so no code is executed. The arithmetic domain's check (verifier lines 110-113) passes any text that contains an opening and closing thought tag and the word "Answer:" or "####". In experiment 126 the text "<thought></thought>Answer: banana" passed, and a sample with its final answer replaced by -1 and the structure unchanged passed. The docstring's "arithmetic CoT thought-trace correctness" is therefore a format check. Rust and Lean rows call external compilers, and I could not run them.
+
+K-462. The test sets contain very few distinct programs. The script draws 25 samples per domain from a generator with seed 777 (lines 48-53). The Python generator has three fixed templates: in 2,000 draws with another seed I found exactly three distinct texts, and the 25 test samples contained three; the Rust set contained two distinct texts of 25 and the Lean set three. Only the arithmetic set varies (25 of 25 distinct, through the numbers in the question). A pass rate over 25 samples of three programs is a pass rate over three programs, and a model that has seen those templates in training would see them again at test. The training script for this model uses a different generator class and a different seed (scripts/training/train_flagship_omnilm_mope.py, lines 23 and 33-35); whether that generator's templates coincide with these was not checked, so overlap of the test texts with the training texts is not established here. The paper's description of the evaluation as "zero-shot/held-out" cannot be assessed from the inspected sources.
+
+K-463. Reported rate is over all samples, but short samples are skipped. Samples under 8 tokens are skipped (line 67) while the pass rate divides by all 25 (line 93); with the generator's samples at hundreds of characters this did not matter in the sets I generated, and it would if the generator changed. Text beyond 256 tokens is cut (line 69) so longer samples are reconstructed only up to the cut and are then verified as a truncated program, which can fail for that reason alone. I did not measure how many generator samples exceed 256 tokens.
+
+SUPERSEDED NOTE
+This chapter does not change earlier findings. It extends Chapter 139 (a lenient scorer) and Chapter 145 (a benchmark whose data overlap the training text) to a third benchmark in the same folder, and it does not claim overlap here.
+
+WHAT IS RIGHT
+The domains chosen can be verified by external tools, the design of using a real parser and compiler as an oracle is the right idea, and the script computes perplexity next to the pass rate.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from numbered listings. Experiment 126 uses generator seeds 777 and 1, Python random seed 0, and the clone's 4,096-token tokenizer, on CPU, in about 1 second. Not run: the script, any model, rustc, lean, the training generator, the true tokenizer.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-460: the "generated" text is teacher-forced per-position predictions; a one-token-shifted copy of the gold text passes 25 of 25 Python samples.
+2. K-461: Python is checked by parse and compile only; math by tags and the word Answer; a wrong or nonsense answer passes.
+3. K-462: test sets contain three, two, three and 25 distinct texts; overlap with training text is not established.
+4. K-463: skips and truncation interact with the denominator and the verifier.
+5. Limits: no model, no checkpoint, substitute tokenizer, Rust and Lean unchecked.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_flagship_execution.py lines 1-8, 14, 48-53, 65-93; imf/domain_execution_verifiers.py lines 314-326; imf/execution_verifier.py lines 79-115; imf/synthetic_reasoning_corpus.py (generators); scripts/training/train_flagship_omnilm_mope.py lines 23, 33-35; papers/phase_1_core_architecture/09_cut_factorized_bidirectional_reasoning_and_polytope_moe.md lines 112-120 (commit d35ba31, identical at 03e899c0). Experiment 126 files.
+
+Next: Chapter 148 reads the tree speculative benchmark.

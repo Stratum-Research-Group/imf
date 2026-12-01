@@ -1,0 +1,23 @@
+{
+ "tokens": 40,
+ "vocab": 1024,
+ "mean_abs_err_kernel_vs_correct_uninit_zero": 17.947263188389076,
+ "mean_abs_err_kernel_vs_correct_uninit_random": 17.7150051923266,
+ "correct_loss_mean": 48.98402852501411,
+ "kernel_loss_mean_zero": 34.64588950749036,
+ "fraction_targets_whose_logit_is_held_by_a_warp0_thread": 0.3,
+ "theory_fraction_32_of_128": 0.25,
+ "thread0_dot_vs_correct_dot_corr": 0.05892530897243161,
+ "paper_logit_bytes_fp32_B_x_V": 134217728,
+ "paper_claim_GB": 12.8,
+ "paper_claim_over_fp32_logits_B_x_V": 95.367431640625,
+ "tokens_needed_for_12.8GB_at_fp32_V32768": 97656.25,
+ "paper_flops_at_d4096": 274877906944,
+ "implied_TFLOPS_at_0.48ms": 572.6623061333333,
+ "peak_time_ms_at_23.7TFLOPS": 11.598223921687763,
+ "flops_at_kernel_HEAD_DIM128": 8589934592,
+ "peak_time_ms_d128": 0.3624444975527426,
+ "coordinate_ops_d128": 4294967296,
+ "min_time_ms_if_3_instr_per_coordinate_at_4608_lanes_2.572GHz": 1.08717055469155,
+ "min_time_ms_if_4_instr_per_coordinate_at_4608_lanes_2.572GHz": 1.4495607395887333
+}

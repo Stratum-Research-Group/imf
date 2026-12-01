@@ -1,0 +1,16 @@
+{
+ "N7_kernel_eq_scalar_dot": true,
+ "N100_kernel_eq_scalar_dot": true,
+ "N1000_kernel_eq_scalar_dot": true,
+ "max_per_word": 288,
+ "int32_overflow_words": 7456540,
+ "int32_overflow_elements": 238609280,
+ "stream_words_per_s_at_448": 28000000000.0,
+ "input_bits_per_s_at_448": 3584000000000.0,
+ "and_ops_per_s_at_448_4_per_bitposition": 3584000000000.0,
+ "claim_bitops_per_s": 5940000000000.0,
+ "claim_over_input_bit_bound": 1.6573660714285714,
+ "claim_over_and_bound": 1.6573660714285714,
+ "min_thread_instr_per_word_model": 20,
+ "sub_clock_ns_at_2.572GHz": 0.38880248833592534
+}

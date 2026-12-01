@@ -1,0 +1,55 @@
+"""exp153: fine_tune_gsm_symbolic.py at d35ba31. A) the dataset function (benchmarks/legacy_benchmarks/benchmark_symbolic_reasoning.py generate_gsm_symbolic_dataset, extracted by syntax tree) called as the script calls it: 1000 training and 200 validation items, seeds 0-19 (the script sets no seed): count validation stories identical to a training story, the share of the most common answer string and of the most common first character of the answer (majority baselines on the evaluated quantity). B) the script's own fine_tune_gsm() executed from a scratch copy on CPU with SYNTHETIC setup: a BPE vocabulary trained here on 600 generated stories (target 300), a small randomly initialised IMFOmniLM (d_model 64, 4 heads, 2 layers) saved under the checkpoint name and keys the script reads, and ONLY ONE edit to the copy, steps 400 -> 80 (the import of the dataset module fails from the committed locations; the experiment then adds its folder to the path) so it fits the tool limit. Not the pretrained model the script assumes. Triton stubbed. Captured run output, not committed."""
+import sys,types,json,os,ast,random,io,contextlib,collections,torch
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf");sys.path.insert(0,"/downloads/imf/scripts/training")
+src=open("/downloads/imf/benchmarks/legacy_benchmarks/benchmark_symbolic_reasoning.py").read()
+node=[n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name=="generate_gsm_symbolic_dataset"][0]
+ns={"random":random};exec(ast.get_source_segment(src,node),ns);gen=ns["generate_gsm_symbolic_dataset"]
+out={};ov=[];maj=[];majc=[];distinct=[]
+for sd in range(20):
+    random.seed(sd);ts,ta=gen(num_samples=1000,max_steps=4);vs,va=gen(num_samples=200,max_steps=4)
+    st=set(ts);ov.append(sum(v in st for v in vs))
+    maj.append(collections.Counter(va).most_common(1)[0][1]/200*100)
+    majc.append(collections.Counter(a[0] for a in va).most_common(1)[0][1]/200*100)
+    distinct.append(len(set(ta)))
+out["A_val_stories_identical_to_a_train_story"]={"min":min(ov),"max":max(ov),"mean":sum(ov)/20}
+out["A_majority_answer_pct_of_val"]={"min":round(min(maj),1),"max":round(max(maj),1),"mean":round(sum(maj)/20,1)}
+out["A_majority_first_char_pct_of_val"]={"min":round(min(majc),1),"max":round(max(majc),1),"mean":round(sum(majc)/20,1)}
+out["A_distinct_train_answers_mean"]=sum(distinct)/20
+# B
+os.chdir("/tmp/run174")
+from imf.bpe_tokenizer import BPETokenizer
+random.seed(1);text=" ".join(gen(num_samples=600,max_steps=4)[0])
+tk=BPETokenizer();tk.train(text,target_vocab_size=300,min_freq=2);tk.save("data/tinystories_bpe.json")
+from train_omni_lm import IMFOmniLM
+torch.manual_seed(0)
+m=IMFOmniLM(vocab_size=tk.vocab_size,d_model=64,num_heads=4,n_layers=2,polytope_dim=10,conv_rank=32,conv_window=6,use_triton_ssm=False)
+torch.save({"step":0,"model_state_dict":m.state_dict(),"d_model":64,"num_heads":4,"n_layers":2,"vocab_size":tk.vocab_size},"checkpoints/imf_omni_lm.pt")
+s=open("/downloads/imf/fine_tune_gsm_symbolic.py").read();assert "steps = 400" in s
+open("/tmp/run174/ft_copy.py","w").write(s.replace("steps = 400","steps = 80"))
+sys.path.insert(0,"/tmp/run174")
+try:
+    import ft_copy
+    out["B_import_without_legacy_path"]="ok"
+except ModuleNotFoundError as e:
+    out["B_import_without_legacy_path"]=f"ModuleNotFoundError: {e}"
+    sys.path.insert(0,"/downloads/imf/benchmarks/legacy_benchmarks")
+    import ft_copy
+random.seed(5);torch.manual_seed(5)
+buf=io.StringIO();err=None
+try:
+    with contextlib.redirect_stdout(buf): ft_copy.fine_tune_gsm()
+except Exception as e: err=f"{type(e).__name__}: {str(e)[:200]}"
+out["B_stdout"]=buf.getvalue().splitlines();out["B_error"]=err;out["B_vocab_size"]=tk.vocab_size
+# C) prior-only baselines on the evaluated quantity (first answer token), same tokenizer, seeds 0-19: predict the most common (top-1) or 5 most common (top-5) first token of the training answers, ignoring the story
+b1=[];b5=[]
+for sd in range(20):
+    random.seed(sd);ts,ta=gen(num_samples=1000,max_steps=4);vs,va=gen(num_samples=200,max_steps=4)
+    def ft(a):
+        ids=tk.encode(" "+a) or tk.encode(a);return ids[0]
+    c=collections.Counter(ft(a) for a in ta);top=[t for t,_ in c.most_common(5)]
+    f=[ft(a) for a in va];b1.append(sum(x==top[0] for x in f)/2);b5.append(sum(x in top for x in f)/2)
+out["C_prior_only_top1_pct_mean_min_max"]=[round(sum(b1)/20,1),min(b1),max(b1)];out["C_prior_only_top5_pct_mean_min_max"]=[round(sum(b5)/20,1),min(b5),max(b5)]
+json.dump(out,open("/tmp/mat/exp153_gsm_finetune.result.json","w"),indent=1)
+print({k:v for k,v in out.items() if k!="B_stdout"});print("\n".join(out["B_stdout"][-9:]))

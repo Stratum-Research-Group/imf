@@ -1,0 +1,50 @@
+{
+ "lean_top_level_*.lean (what --all audits)": {
+  "mathlib": 182,
+  "keep_core": 2
+ },
+ "lean_subdirs (not audited by default)": {
+  "fail": 21
+ },
+ "lean_pilot/Pilot recursive": {
+  "mathlib": 156
+ },
+ "tests": {
+  "import_Mathlib_then_True_trivial": [
+   true,
+   "mathlib"
+  ],
+  "import_MathlibNonsense_prefix": [
+   true,
+   "mathlib"
+  ],
+  "sorry_plain": [
+   false,
+   "fail"
+  ],
+  "sorry_after_line_comment_with_block_opener": [
+   true,
+   "mathlib"
+  ],
+  "sorry_inside_nested_block_comment_tail": [
+   false,
+   "fail"
+  ],
+  "axiom_decl": [
+   false,
+   "fail"
+  ],
+  "opaque_decl_no_flag": [
+   true,
+   "mathlib"
+  ],
+  "native_decide_use": [
+   true,
+   "mathlib"
+  ],
+  "indicator_wrapper_nat": [
+   true,
+   "mathlib"
+  ]
+ }
+}

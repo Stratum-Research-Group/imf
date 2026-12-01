@@ -1,0 +1,144 @@
+{
+ "A": {
+  "script_rotator_tensors": 12,
+  "script_general_tensors": 545,
+  "optimizer_rule_matches_tensors": 6,
+  "script_rotators_not_matched_by_optimizer_rule": [
+   [
+    "layers.0.ssm.raw_generator",
+    [
+     6,
+     64,
+     64
+    ]
+   ],
+   [
+    "layers.1.ssm.raw_generator",
+    [
+     6,
+     64,
+     64
+    ]
+   ],
+   [
+    "layers.2.ssm.raw_generator",
+    [
+     6,
+     64,
+     64
+    ]
+   ],
+   [
+    "layers.3.ssm.raw_generator",
+    [
+     6,
+     64,
+     64
+    ]
+   ],
+   [
+    "layers.4.ssm.raw_generator",
+    [
+     6,
+     64,
+     64
+    ]
+   ],
+   [
+    "layers.5.ssm.raw_generator",
+    [
+     6,
+     64,
+     64
+    ]
+   ]
+  ],
+  "n_script_rotators_not_matched": 6,
+  "optimizer_matches_not_in_script_rotators": [],
+  "script_rotator_shapes": [
+   [
+    6,
+    64,
+    64
+   ],
+   [
+    9,
+    9
+   ]
+  ],
+  "optimizer_match_names_sample": [
+   [
+    "layers.0.polytope_connector.grid_weight",
+    [
+     9,
+     9
+    ]
+   ],
+   [
+    "layers.1.polytope_connector.grid_weight",
+    [
+     9,
+     9
+    ]
+   ],
+   [
+    "layers.2.polytope_connector.grid_weight",
+    [
+     9,
+     9
+    ]
+   ],
+   [
+    "layers.3.polytope_connector.grid_weight",
+    [
+     9,
+     9
+    ]
+   ],
+   [
+    "layers.4.polytope_connector.grid_weight",
+    [
+     9,
+     9
+    ]
+   ],
+   [
+    "layers.5.polytope_connector.grid_weight",
+    [
+     9,
+     9
+    ]
+   ]
+  ]
+ },
+ "B": {
+  "n_square_le64_tensors_in_small_model": 20,
+  "max_abs_sv_change_over_3_steps": [
+   1.685493734859822e-08,
+   1.1847070036097307e-06,
+   1.0292773207076777e-06
+  ],
+  "shapes": [
+   [
+    9,
+    9
+   ],
+   [
+    64,
+    64
+   ],
+   [
+    64,
+    64
+   ]
+  ],
+  "tensors_with_int8_state": 77,
+  "tensors_with_int8_and_float_fallback_state": 77,
+  "params_in_those_tensors": 565040,
+  "int8_state_bytes_per_param": 2.063,
+  "float_fallback_state_bytes_per_param": 8.0
+ },
+ "C": {
+  "is_rotator_mentions_in_optimizer_file": 0
+ }
+}

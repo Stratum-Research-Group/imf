@@ -1,0 +1,480 @@
+Vol IV - Contents and Errata
+
+Sacred Sanctum Vol IV, status as of this listing. Commission: 300 to 600 pages per volume. Words-per-page assumption: 250. This file covers Vol IV only. Whether Vol IV is finished is not declared here; see the page count in section 1 against the range, and the note there on what the pages contain.
+
+1. Word counts (manuscript and companions kept separate)
+-----------------------------------------------------
+Original manuscript files (front matter, Chapters 1-9, Appendix A): 11 files, 35,664 words
+Expansion chapters 10-156: 147 files, 142,624 words
+Manuscript total: 178,288 words, about 713 pages at 250 words per page.
+Rendered PDF pages (counted with pdfinfo on the final files, US Letter): manuscript 350 pages, companions 217 pages. The words-per-page figure above is an estimate from word counts and is not a rendered page count. Page count depends on typography: the builds of Chapters 1 to 151 (263 pages) were produced with a browser shrink-to-fit scale of about 86 percent caused by one unbreakable line, which was found at Chapter 152; the same text at the nominal 10.5 point type renders at 339 pages, and this build renders at the figure above. These are renders of the same material, not new material, and the 300 to 600 commission was set in pages that this volume has no fixed typography for. It is therefore reported as a rendered count at nominal type (not a claim that the commission is met); whether the commission is met is for the commissioner to decide, and the word total is the more stable measure of what has been written.
+What the pages are: Chapters 10 onward are audit chapters on one kernel or one claim each, with findings K-01 to K-516 and run records IVX-1 to IVX-136. The word-equivalent page figure counts words, not rendered pages or material covered; it is reported as is, and no chapter was lengthened to reach it.
+Companion script and result files (not manuscript, not counted above): 272 files, 36,699 words.
+Counts are wc -w on the files as they sit on disk when this list was built. The Vol IV chapter numbers are the volume's own; chapter numbering above 9 is the expansion.
+
+2. Contents: chapter, latest file, manuscript words, companions
+---------------------------------------------------------------
+Original files (sent as listed in section 4):
+  VOLUME IV: MEMORY IN SILICON | Sacred_Sanctum_Vol4_appendixA_index.txt | 1,679 words | sends: 2
+  # Chapter 1: The Memory Wall | Sacred_Sanctum_Vol4_ch01_memory_wall.txt | 5,151 words | sends: 2
+  # Chapter 2: The Triton Path | Sacred_Sanctum_Vol4_ch02_triton_path.txt | 4,553 words | sends: 2
+  # Chapter 3: The CUDA Path | Sacred_Sanctum_Vol4_ch03_cuda_path.txt | 4,044 words | sends: 2
+  # Chapter 4: The Host SIMD Path | Sacred_Sanctum_Vol4_ch04_host_simd_path.txt | 2,914 words | sends: 2
+  # Chapter 5: The KV Cache as a Rolling Geometry | Sacred_Sanctum_Vol4_ch05_kv_rolling_geometry.txt | 3,013 words | sends: 2
+  # Chapter 6: Disk as the Third Memory | Sacred_Sanctum_Vol4_ch06_disk_third_memory.txt | 3,166 words | sends: 2
+  VOLUME IV: MEMORY IN SILICON | Sacred_Sanctum_Vol4_ch07_benchmark_battery.txt | 4,273 words | sends: 3
+  VOLUME IV: MEMORY IN SILICON | Sacred_Sanctum_Vol4_ch08_shape_atlas.txt | 3,241 words | sends: 2
+  VOLUME IV: MEMORY IN SILICON | Sacred_Sanctum_Vol4_ch09_closing_the_silicon_ledger.txt | 2,298 words | sends: 3
+  # THE SACRED SANCTUM: FOUNDATIONS OF SOVEREIGN INTELLIGENCE | Sacred_Sanctum_Vol4_frontmatter_prologue.txt | 1,332 words | sends: 2
+
+Expansion chapters:
+  Vol IV - Chapter 10: The Kernel Census
+    file: Sacred_Sanctum_Vol4_ch10_the_kernel_census.txt | 1,271 words | sends: 2
+    companions: Sacred_Sanctum_Vol4_exp1_attention_reproduction.txt; Sacred_Sanctum_Vol4_exp1_attention_reproduction_result.txt
+  Vol IV - Chapter 11: The Working Set, Kernel by Kernel
+    file: Sacred_Sanctum_Vol4_ch11_the_working_set.txt | 1,190 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp2_swiglu_sigmoid_truncation.txt; Sacred_Sanctum_Vol4_exp2_swiglu_sigmoid_truncation_result.txt
+  Vol IV - Chapter 12: The Mathematics Fleet
+    file: Sacred_Sanctum_Vol4_ch12_the_mathematics_fleet.txt | 920 words | sends: 1
+  Vol IV - Chapter 13: The Host Benchmarks, Compiled and Run
+    file: Sacred_Sanctum_Vol4_ch13_the_host_benchmarks.txt | 901 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp3_host_benchmarks_ivx3.txt
+  Vol IV - Chapter 14: The Evidence Ledger
+    file: Sacred_Sanctum_Vol4_ch14_the_evidence_ledger.txt | 809 words | sends: 1
+  Vol IV - Chapter 15: Decoding and Grouped Attention
+    file: Sacred_Sanctum_Vol4_ch15_decoding_and_grouped_attention.txt | 1,097 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp4_atomicmax_float_bits.txt; Sacred_Sanctum_Vol4_exp4_atomicmax_float_bits_result.txt
+  Vol IV - Chapter 16: Sliding Attention and the State-Space Kernel
+    file: Sacred_Sanctum_Vol4_ch16_sliding_attention_and_the_state_space_kernel.txt | 1,030 words | sends: 1
+  Vol IV - Chapter 17: The Kernels That Keep Their Promises
+    file: Sacred_Sanctum_Vol4_ch17_the_kernels_that_keep_their_promises.txt | 947 words | sends: 1
+  Vol IV - Chapter 18: The io_uring Fleet, a First Census
+    file: Sacred_Sanctum_Vol4_ch18_the_io_uring_fleet_a_first_census.txt | 986 words | sends: 1
+  Vol IV - Chapter 19: The Files That Say They Simulate
+    file: Sacred_Sanctum_Vol4_ch19_the_simulating_files.txt | 887 words | sends: 1
+  Vol IV - Chapter 20: Telemetry Without Transfer
+    file: Sacred_Sanctum_Vol4_ch20_telemetry_without_transfer.txt | 954 words | sends: 2
+  Vol IV - Chapter 21: Counters That Count Requests
+    file: Sacred_Sanctum_Vol4_ch21_counters_that_count_requests.txt | 841 words | sends: 1
+  Vol IV - Chapter 22: The Last Two Files, and the Census Closed
+    file: Sacred_Sanctum_Vol4_ch22_the_last_two_and_the_census_closed.txt | 934 words | sends: 1
+  Vol IV - Chapter 23: When "Verified" Is a Constant
+    file: Sacred_Sanctum_Vol4_ch23_verified_is_a_constant.txt | 915 words | sends: 1
+  Vol IV - Chapter 24: The Census as a Script, and One Honest Flag
+    file: Sacred_Sanctum_Vol4_ch24_the_census_as_a_script.txt | 677 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp5_iouring_census.txt; Sacred_Sanctum_Vol4_exp5_iouring_census_result.txt
+  Vol IV - Chapter 25: Unused Parameters, by Script
+    file: Sacred_Sanctum_Vol4_ch25_unused_parameters_by_script.txt | 1,094 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp6_unused_params.txt; Sacred_Sanctum_Vol4_exp6_unused_params_result.txt; Sacred_Sanctum_Vol4_exp7_bit_rotation_positional.txt; Sacred_Sanctum_Vol4_exp7_bit_rotation_positional_result.txt
+  Vol IV - Chapter 26: Three More Kernels, One Sign Convention
+    file: Sacred_Sanctum_Vol4_ch26_three_more_kernels.txt | 1,106 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp8_adjoint_and_rope_quant.txt; Sacred_Sanctum_Vol4_exp8_adjoint_and_rope_quant_result.txt
+  Vol IV - Chapter 27: Banner Versus Code, by Script
+    file: Sacred_Sanctum_Vol4_ch27_banner_versus_code_by_script.txt | 882 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp9_banner_vs_code_tokens.txt; Sacred_Sanctum_Vol4_exp9_banner_vs_code_tokens_result.txt
+  Vol IV - Chapter 28: A Bandwidth Denominator
+    file: Sacred_Sanctum_Vol4_ch28_a_bandwidth_denominator.txt | 1,077 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp10_recompute_iouring_bandwidth.txt; Sacred_Sanctum_Vol4_exp10_recompute_iouring_bandwidth_result.txt
+  Vol IV - Chapter 29: A Timing-Hygiene Census
+    file: Sacred_Sanctum_Vol4_ch29_timing_hygiene_census.txt | 844 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp11_timing_hygiene_census.txt; Sacred_Sanctum_Vol4_exp11_timing_hygiene_census_result.txt
+  Vol IV - Chapter 30: A Sixth-Order Integrator, and What "Zero Drift" Means
+    file: Sacred_Sanctum_Vol4_ch30_a_sixth_order_integrator.txt | 952 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp12_yoshida6_port.txt; Sacred_Sanctum_Vol4_exp12_yoshida6_port_result.txt
+  Vol IV - Chapter 31: The Lanczos Kernel on a Port
+    file: Sacred_Sanctum_Vol4_ch31_the_lanczos_kernel_on_a_port.txt | 671 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp13_lanczos_port.txt; Sacred_Sanctum_Vol4_exp13_lanczos_port_result.txt
+  Vol IV - Chapter 32: A Restart That Never Restarts
+    file: Sacred_Sanctum_Vol4_ch32_a_restart_that_never_restarts.txt | 649 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp14_krylov_schur_port.txt; Sacred_Sanctum_Vol4_exp14_krylov_schur_port_result.txt
+  Vol IV - Chapter 33: An RK4 Kernel That Mostly Checks Out
+    file: Sacred_Sanctum_Vol4_ch33_an_rk4_kernel_that_checks_out.txt | 633 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp15_ssm_rk4_port.txt; Sacred_Sanctum_Vol4_exp15_ssm_rk4_port_result.txt
+  Vol IV - Chapter 34: One Draw, Many Steps
+    file: Sacred_Sanctum_Vol4_ch34_one_draw_many_steps.txt | 605 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp16_caputo_noise_port.txt; Sacred_Sanctum_Vol4_exp16_caputo_noise_port_result.txt
+  Vol IV - Chapter 35: Five Sweeps Is a Budget, Not a Guarantee
+    file: Sacred_Sanctum_Vol4_ch35_five_sweeps_is_a_budget.txt | 608 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp17_polar_svd_port.txt; Sacred_Sanctum_Vol4_exp17_polar_svd_port_result.txt
+  Vol IV - Chapter 36: A Complex FFT in Clifford Clothing
+    file: Sacred_Sanctum_Vol4_ch36_a_complex_fft_in_clifford_clothing.txt | 576 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp18_clifford_fft_port.txt; Sacred_Sanctum_Vol4_exp18_clifford_fft_port_result.txt
+  Vol IV - Chapter 37: Two Small Kernels, Two Right Formulas, Two Loose Banners
+    file: Sacred_Sanctum_Vol4_ch37_two_small_kernels_two_honest_formulas.txt | 716 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp19_berry_mobius_port.txt; Sacred_Sanctum_Vol4_exp19_berry_mobius_port_result.txt
+  Vol IV - Chapter 38: Submitting Without Reaping
+    file: Sacred_Sanctum_Vol4_ch38_submitting_without_reaping.txt | 722 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp20_iouring_reaping_census.txt; Sacred_Sanctum_Vol4_exp20_iouring_reaping_census_result.txt
+  Vol IV - Chapter 39: The Drift That Was a Constant
+    file: Sacred_Sanctum_Vol4_ch39_the_drift_that_was_a_constant.txt | 776 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp21_timing_refinement.txt; Sacred_Sanctum_Vol4_exp21_timing_refinement_result.txt
+  Vol IV - Chapter 40: "PASSED" Is a String
+    file: Sacred_Sanctum_Vol4_ch40_passed_is_a_string.txt | 829 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp22_printed_literal_claims.txt; Sacred_Sanctum_Vol4_exp22_printed_literal_claims_result.txt; Sacred_Sanctum_Vol4_exp23_passed_without_assert.txt; Sacred_Sanctum_Vol4_exp23_passed_without_assert_result.txt; Sacred_Sanctum_Vol4_exp24_pipe_benchmark_accounting.txt; Sacred_Sanctum_Vol4_exp24_pipe_benchmark_accounting_result.txt
+  Vol IV - Chapter 41: A Denominator Corrected
+    file: Sacred_Sanctum_Vol4_ch41_a_denominator_corrected.txt | 555 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp25_all_result.txt; Sacred_Sanctum_Vol4_exp25_bit_result.txt; Sacred_Sanctum_Vol4_exp25_unused_params_comments_stripped.txt
+  Vol IV - Chapter 42: A Gate Without Attention
+    file: Sacred_Sanctum_Vol4_ch42_a_gate_without_attention.txt | 679 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp26_cross_attention_gate_port.txt; Sacred_Sanctum_Vol4_exp26_cross_attention_gate_port_result.txt
+  Vol IV - Chapter 43: A Cross-Attention Kernel That Is Attention
+    file: Sacred_Sanctum_Vol4_ch43_a_cross_attention_that_is_attention.txt | 762 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp27_bit_cross_attention_port.txt; Sacred_Sanctum_Vol4_exp27_bit_cross_attention_port_result.txt
+  Vol IV - Chapter 44: A Cholesky Kernel and a Lockstep Assumption
+    file: Sacred_Sanctum_Vol4_ch44_a_cholesky_kernel_and_a_lockstep_assumption.txt | 801 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp28_cholesky_inv_port.txt; Sacred_Sanctum_Vol4_exp28_cholesky_inv_port_result.txt
+  Vol IV - Chapter 45: An Absolute Threshold in a QR
+    file: Sacred_Sanctum_Vol4_ch45_an_absolute_threshold_in_a_qr.txt | 703 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp29_givens_qr_port.txt; Sacred_Sanctum_Vol4_exp29_givens_qr_port_result.txt
+  Vol IV - Chapter 46: A Schur Form That Is Not One
+    file: Sacred_Sanctum_Vol4_ch46_a_schur_form_that_is_not_one.txt | 977 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp30_hessenberg_shifted_qr_port.txt; Sacred_Sanctum_Vol4_exp30_hessenberg_shifted_qr_port_result.txt
+  Vol IV - Chapter 47: Five Sweeps and a Fixed Threshold
+    file: Sacred_Sanctum_Vol4_ch47_five_sweeps_and_a_fixed_threshold.txt | 873 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp31_jacobi_svd_port.txt; Sacred_Sanctum_Vol4_exp31_jacobi_svd_port_result.txt
+  Vol IV - Chapter 48: A Scan That Outruns Its Memory
+    file: Sacred_Sanctum_Vol4_ch48_a_scan_that_outruns_its_memory.txt | 1,049 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp32_associative_scan_port.txt; Sacred_Sanctum_Vol4_exp32_associative_scan_port_result.txt
+  Vol IV - Chapter 49: Sixty-Four Times the Arithmetic
+    file: Sacred_Sanctum_Vol4_ch49_sixty_four_times_the_arithmetic.txt | 1,320 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp33_causal_sdpa_port.txt; Sacred_Sanctum_Vol4_exp33_causal_sdpa_port_result.txt
+  Vol IV - Chapter 50: The Error That Belongs to Another Row
+    file: Sacred_Sanctum_Vol4_ch50_the_error_that_belongs_to_another_row.txt | 1,022 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp34_gated_delta_net_port.txt; Sacred_Sanctum_Vol4_exp34_gated_delta_net_port_result.txt
+  Vol IV - Chapter 51: A Latency the Arithmetic Will Not Allow
+    file: Sacred_Sanctum_Vol4_ch51_a_latency_the_arithmetic_will_not_allow.txt | 1,419 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp35_mqa_port_and_counts.txt; Sacred_Sanctum_Vol4_exp35_mqa_port_and_counts_result.txt
+  Vol IV - Chapter 52: Half the Peak on a Twelve-Operation Loop
+    file: Sacred_Sanctum_Vol4_ch52_half_the_peak_on_a_twelve_op_loop.txt | 1,185 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp36_sliding_window_port_and_bounds.txt; Sacred_Sanctum_Vol4_exp36_sliding_window_port_and_bounds_result.txt
+  Vol IV - Chapter 53: A Reduction That Fits One Head Size
+    file: Sacred_Sanctum_Vol4_ch53_a_reduction_that_fits_one_head_size.txt | 1,437 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp37_gqa_logsumexp_port_and_bounds.txt; Sacred_Sanctum_Vol4_exp37_gqa_logsumexp_port_and_bounds_result.txt
+  Vol IV - Chapter 54: A Loop That Cannot Reach Its End
+    file: Sacred_Sanctum_Vol4_ch54_a_loop_that_cannot_reach_its_end.txt | 1,568 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp38_neural_jump_ode_port.txt; Sacred_Sanctum_Vol4_exp38_neural_jump_ode_port_result.txt
+  Vol IV - Chapter 55: Two Levels of Four
+    file: Sacred_Sanctum_Vol4_ch55_two_levels_of_four.txt | 1,434 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp39_glru_port.txt; Sacred_Sanctum_Vol4_exp39_glru_port_result.txt
+  Vol IV - Chapter 56: A Loss Computed by One Warp
+    file: Sacred_Sanctum_Vol4_ch56_a_loss_computed_by_one_warp.txt | 1,223 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp40_cross_entropy_port.txt; Sacred_Sanctum_Vol4_exp40_cross_entropy_port_result.txt
+  Vol IV - Chapter 57: The Cosine That Was Not One
+    file: Sacred_Sanctum_Vol4_ch57_the_cosine_that_was_not_one.txt | 1,131 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp41_hyperspherical_vq_port.txt; Sacred_Sanctum_Vol4_exp41_hyperspherical_vq_port_result.txt
+  Vol IV - Chapter 58: Sixteen Times Without a Scale
+    file: Sacred_Sanctum_Vol4_ch58_sixteen_times_without_a_scale.txt | 1,191 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp42_kv_cache_port.txt; Sacred_Sanctum_Vol4_exp42_kv_cache_port_result.txt
+  Vol IV - Chapter 59: A Kernel That Is Right and a Test That Is Loose
+    file: Sacred_Sanctum_Vol4_ch59_a_kernel_that_is_right_and_a_test_that_is_loose.txt | 1,395 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp43_rmsnorm_port.txt; Sacred_Sanctum_Vol4_exp43_rmsnorm_port_result.txt
+  Vol IV - Chapter 60: One Warp of Eight
+    file: Sacred_Sanctum_Vol4_ch60_one_warp_of_eight.txt | 1,142 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp44_gated_rmsnorm_port.txt; Sacred_Sanctum_Vol4_exp44_gated_rmsnorm_port_result.txt
+  Vol IV - Chapter 61: Normalizing for Nothing
+    file: Sacred_Sanctum_Vol4_ch61_normalizing_for_nothing.txt | 955 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp45_rmsnorm_quant_port.txt; Sacred_Sanctum_Vol4_exp45_rmsnorm_quant_port_result.txt
+  Vol IV - Chapter 62: The Variance That Was a Second Moment
+    file: Sacred_Sanctum_Vol4_ch62_the_variance_that_was_a_second_moment.txt | 1,247 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp46_softmax_layernorm_port.txt; Sacred_Sanctum_Vol4_exp46_softmax_layernorm_port_result.txt
+  Vol IV - Chapter 63: The Speedup That Was a Slowdown
+    file: Sacred_Sanctum_Vol4_ch63_the_speedup_that_was_a_slowdown.txt | 1,026 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp47_linear_residual_port.txt; Sacred_Sanctum_Vol4_exp47_linear_residual_port_result.txt
+  Vol IV - Chapter 64: A Transpose That Does Not Transpose
+    file: Sacred_Sanctum_Vol4_ch64_a_transpose_that_does_not_transpose.txt | 1,143 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp48_maxpool_transpose_port.txt; Sacred_Sanctum_Vol4_exp48_maxpool_transpose_port_result.txt
+  Vol IV - Chapter 65: A Router That Works on a Quarter of a Warp
+    file: Sacred_Sanctum_Vol4_ch65_a_router_that_works_on_a_quarter_of_a_warp.txt | 873 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp49_mope_topk_port.txt; Sacred_Sanctum_Vol4_exp49_mope_topk_port_result.txt
+  Vol IV - Chapter 66: Retention That Rescans Its Past
+    file: Sacred_Sanctum_Vol4_ch66_retention_that_rescans_its_past.txt | 762 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp50_retention_port.txt; Sacred_Sanctum_Vol4_exp50_retention_port_result.txt
+  Vol IV - Chapter 67: A GELU That Is Wrong Between the Clamps
+    file: Sacred_Sanctum_Vol4_ch67_a_gelu_that_is_wrong_between_the_clamps.txt | 902 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp51_polynomial_gelu_port.txt; Sacred_Sanctum_Vol4_exp51_polynomial_gelu_port_result.txt
+  Vol IV - Chapter 68: A Slerp That Is Correct and a Benchmark That Is Flat
+    file: Sacred_Sanctum_Vol4_ch68_a_slerp_that_is_correct_and_a_benchmark_that_is_flat.txt | 1,034 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp52_rotor_slerp_port.txt; Sacred_Sanctum_Vol4_exp52_rotor_slerp_port_result.txt
+  Vol IV - Chapter 69: Verification by Mask and a Constant
+    file: Sacred_Sanctum_Vol4_ch69_verification_by_mask_and_a_constant.txt | 862 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp53_spec_verify_port.txt; Sacred_Sanctum_Vol4_exp53_spec_verify_port_result.txt
+  Vol IV - Chapter 70: A Contract That Emits the Rejected Token
+    file: Sacred_Sanctum_Vol4_ch70_a_contract_that_emits_the_rejected_token.txt | 997 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp54_contract_verify_port.txt; Sacred_Sanctum_Vol4_exp54_contract_verify_port_result.txt
+  Vol IV - Chapter 71: A Feed-Forward Block That Reads Thirty-Two Inputs
+    file: Sacred_Sanctum_Vol4_ch71_a_feed_forward_block_that_reads_thirty_two_inputs.txt | 1,011 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp55_swiglu_ffn_port.txt; Sacred_Sanctum_Vol4_exp55_swiglu_ffn_port_result.txt
+  Vol IV - Chapter 72: A Correct GEMV at One Seventh of the Bandwidth
+    file: Sacred_Sanctum_Vol4_ch72_a_correct_gemv_at_one_seventh_of_the_bandwidth.txt | 892 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp56_dequant_gemv_port.txt; Sacred_Sanctum_Vol4_exp56_dequant_gemv_port_result.txt
+  Vol IV - Chapter 73: A Latency That Is a Throughput
+    file: Sacred_Sanctum_Vol4_ch73_a_latency_that_is_a_throughput.txt | 893 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp57_syrk_port.txt; Sacred_Sanctum_Vol4_exp57_syrk_port_result.txt
+  Vol IV - Chapter 74: A Matrix Multiply That Returns One Number
+    file: Sacred_Sanctum_Vol4_ch74_a_matrix_multiply_that_returns_one_number.txt | 798 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp58_serial_mma_port.txt; Sacred_Sanctum_Vol4_exp58_serial_mma_port_result.txt
+  Vol IV - Chapter 75: A GELU That Is a Threshold
+    file: Sacred_Sanctum_Vol4_ch75_a_gelu_that_is_a_threshold.txt | 820 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp59_activations_port.txt; Sacred_Sanctum_Vol4_exp59_activations_port_result.txt
+  Vol IV - Chapter 76: A Throughput That Does Not Divide
+    file: Sacred_Sanctum_Vol4_ch76_a_throughput_that_does_not_divide.txt | 780 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp60_bit_conv_port.txt; Sacred_Sanctum_Vol4_exp60_bit_conv_port_result.txt
+  Vol IV - Chapter 77: A Launcher That Covers Half the Paper's Configuration
+    file: Sacred_Sanctum_Vol4_ch77_a_launcher_that_covers_half_the_paper_config.txt | 858 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp61_cross_layer_mixer_port.txt; Sacred_Sanctum_Vol4_exp61_cross_layer_mixer_port_result.txt
+  Vol IV - Chapter 78: Sixteen Blocks and a Serial Down Projection
+    file: Sacred_Sanctum_Vol4_ch78_sixteen_blocks_and_a_serial_down_projection.txt | 920 words | sends: 1
+    companions: Sacred_Sanctum_Vol4_exp62_bit_ffn_port.txt; Sacred_Sanctum_Vol4_exp62_bit_ffn_port_result.txt
+  Vol IV - Chapter 79: The Fix and the Stale Defect
+    file: Sacred_Sanctum_Vol4_ch79_the_fix_and_the_stale_defect.txt | 762 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp63_transpose_plq_port.txt; Sacred_Sanctum_Vol4_exp63_transpose_plq_port_result.txt
+  Vol IV - Chapter 80: The Rollback That Read Sixteen Megabytes
+    file: Sacred_Sanctum_Vol4_ch80_the_rollback_that_read_sixteen_megabytes.txt | 842 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp64_iouring_bench_arith.txt; Sacred_Sanctum_Vol4_exp64_iouring_bench_arith_result.txt
+  Vol IV - Chapter 81: One readv and a Careful Benchmark
+    file: Sacred_Sanctum_Vol4_ch81_one_readv_and_a_careful_benchmark.txt | 1,053 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp65_iouring_direct_arith.txt; Sacred_Sanctum_Vol4_exp65_iouring_direct_arith_result.txt
+  Vol IV - Chapter 82: The Ring That Was a pread, and What the Repository Already Knew
+    file: Sacred_Sanctum_Vol4_ch82_the_ring_that_was_a_pread_and_what_the_repository_already_knew.txt | 952 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp66_iouring_sim_stress_arith.txt; Sacred_Sanctum_Vol4_exp66_iouring_sim_stress_arith_result.txt
+  Vol IV - Chapter 83: Zero Syscalls, and a Test That Never Asked
+    file: Sacred_Sanctum_Vol4_ch83_zero_syscalls_and_a_test_that_never_asked.txt | 630 words | sends: 0
+  Vol IV - Chapter 84: The Fixed Buffer That Was a bytearray
+    file: Sacred_Sanctum_Vol4_ch84_the_fixed_buffer_that_was_a_bytearray.txt | 819 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp67_fixed_buffer_paper_arith.txt; Sacred_Sanctum_Vol4_exp67_fixed_buffer_paper_arith_result.txt; Sacred_Sanctum_Vol4_exp68_fixed_buffer_bench_bytes.txt; Sacred_Sanctum_Vol4_exp68_fixed_buffer_bench_bytes_result.txt
+  Vol IV - Chapter 85: Polling a Completion That Cannot Be That Fast
+    file: Sacred_Sanctum_Vol4_ch85_polling_a_completion_that_cannot_be_that_fast.txt | 687 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp69_cq_polling_paper_arith.txt; Sacred_Sanctum_Vol4_exp69_cq_polling_paper_arith_result.txt
+  Vol IV - Chapter 86: A Timer That Includes the Loading
+    file: Sacred_Sanctum_Vol4_ch86_a_timer_that_includes_the_loading.txt | 644 words | sends: 0
+  Vol IV - Chapter 87: A Drift That Is a Default Value
+    file: Sacred_Sanctum_Vol4_ch87_a_drift_that_is_a_default_value.txt | 729 words | sends: 0
+  Vol IV - Chapter 88: A Fidelity Report With No Model in It
+    file: Sacred_Sanctum_Vol4_ch88_a_fidelity_report_with_no_model_in_it.txt | 773 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp70_subbit_fidelity_arith.txt; Sacred_Sanctum_Vol4_exp70_subbit_fidelity_arith_result.txt
+  Vol IV - Chapter 89: The Ablation That Reports No Effect
+    file: Sacred_Sanctum_Vol4_ch89_the_ablation_that_reports_no_effect.txt | 743 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp71_soliton_ablation_stats.txt; Sacred_Sanctum_Vol4_exp71_soliton_ablation_stats_result.txt
+  Vol IV - Chapter 90: A Taxonomy Defined and Not Applied
+    file: Sacred_Sanctum_Vol4_ch90_a_taxonomy_defined_and_not_applied.txt | 800 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp72_master_benchmark_classes.txt; Sacred_Sanctum_Vol4_exp72_master_benchmark_classes_result.txt
+  Vol IV - Chapter 91: The Associative Recall Ablation the Repository Ran Against Itself
+    file: Sacred_Sanctum_Vol4_ch91_the_associative_recall_ablation_the_repository_ran_against_itself.txt | 848 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp73_mqar_baselines_cpu.txt; Sacred_Sanctum_Vol4_exp73_mqar_baselines_cpu_result.txt
+  Vol IV - Chapter 92: Distillation That Did Not Help, and Said So
+    file: Sacred_Sanctum_Vol4_ch92_distillation_that_did_not_help_and_said_so.txt | 875 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp74_distill_seed_rerun.txt; Sacred_Sanctum_Vol4_exp74_distill_seed_rerun_result.txt
+  Vol IV - Chapter 93: A State Machine Advanced After the Text Was Written
+    file: Sacred_Sanctum_Vol4_ch93_a_state_machine_advanced_after_the_text_was_written.txt | 942 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp75_cognitive_engine_diag.txt; Sacred_Sanctum_Vol4_exp75_cognitive_engine_diag_result.txt
+  Vol IV - Chapter 94: The 7B Serializer That Writes One Layer 32 Times
+    file: Sacred_Sanctum_Vol4_ch94_serialize_7b_step1000.txt | 872 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp76_serialize_7b_standin.txt; Sacred_Sanctum_Vol4_exp76_serialize_7b_standin_result.txt
+  Vol IV - Chapter 95: Two 60-Step Fine-Tunes and What Their Banners Cannot Say
+    file: Sacred_Sanctum_Vol4_ch95_sft_scripts.txt | 817 words | sends: 0
+  Vol IV - Chapter 96: A Distillation CLI With No Teacher
+    file: Sacred_Sanctum_Vol4_ch96_cli_distill.txt | 720 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp77_cli_distill_standin.txt; Sacred_Sanctum_Vol4_exp77_cli_distill_standin_result.txt
+  Vol IV - Chapter 97: The Autonomous Distillers and the Million-Dimensional Slice of 331,776
+    file: Sacred_Sanctum_Vol4_ch97_autonomous_distillers.txt | 916 words | sends: 0
+  Vol IV - Chapter 98: A Pipeline That Repairs What It Then Verifies
+    file: Sacred_Sanctum_Vol4_ch98_megagym_pipeline.txt | 1,152 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp78_megagym_lake_audit.txt; Sacred_Sanctum_Vol4_exp78_megagym_lake_audit_result.txt
+  Vol IV - Chapter 99: A Council of Eleven That Is One Dictionary
+    file: Sacred_Sanctum_Vol4_ch99_council_export.txt | 863 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp79_council_export_copy.txt; Sacred_Sanctum_Vol4_exp79_council_export_copy_result.txt
+  Vol IV - Chapter 100: Eighty-Two Files Named for a Ring
+    file: Sacred_Sanctum_Vol4_ch100_iouring_name_sweep.txt | 866 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp80_iouring_bench_sweep.txt; Sacred_Sanctum_Vol4_exp80_iouring_bench_sweep_result.txt
+  Vol IV - Chapter 101: Thirteen Readers of a 360 KB Lake
+    file: Sacred_Sanctum_Vol4_ch101_lake_readers.txt | 808 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp81_lake_readers_run.txt; Sacred_Sanctum_Vol4_exp81_lake_readers_run_result.txt
+  Vol IV - Chapter 102: Three Files That Do Touch the Kernel
+    file: Sacred_Sanctum_Vol4_ch102_ring_token_files.txt | 788 words | sends: 0
+  Vol IV - Chapter 103: A Cold-Start Ratio From One Sample, and a P95 That Is a Maximum
+    file: Sacred_Sanctum_Vol4_ch103_ttft_and_concurrency.txt | 842 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp82_latency_scripts_arith.txt; Sacred_Sanctum_Vol4_exp82_latency_scripts_arith_result.txt
+  Vol IV - Chapter 104: Multimodal Streaming Without a Modality
+    file: Sacred_Sanctum_Vol4_ch104_streaming_multimodal.txt | 839 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp83_streaming_json_arith.txt; Sacred_Sanctum_Vol4_exp83_streaming_json_arith_result.txt
+  Vol IV - Chapter 105: A Swapper That Swaps One Buffer
+    file: Sacred_Sanctum_Vol4_ch105_vram_swapper.txt | 959 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp84_swapper_json_arith.txt; Sacred_Sanctum_Vol4_exp84_swapper_json_arith_result.txt
+  Vol IV - Chapter 106: An Acceptance Rate With No Model Behind It
+    file: Sacred_Sanctum_Vol4_ch106_speculative_acceptance.txt | 1,103 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp85_random_head_alpha.txt; Sacred_Sanctum_Vol4_exp85_random_head_alpha_result.txt
+  Vol IV - Chapter 107: Five Agents, Five Strings
+    file: Sacred_Sanctum_Vol4_ch107_autonomous_swarm.txt | 877 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp86_swarm_any_objective.txt; Sacred_Sanctum_Vol4_exp86_swarm_any_objective_result.txt
+  Vol IV - Chapter 108: A Quantizer That Reports Its Own Damage
+    file: Sacred_Sanctum_Vol4_ch108_real_model_quantization.txt | 1,143 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp87_e8_gaussian_baseline.txt; Sacred_Sanctum_Vol4_exp87_e8_gaussian_baseline_result.txt
+  Vol IV - Chapter 109: A Reporter That Reports What It Was Given
+    file: Sacred_Sanctum_Vol4_ch109_blackwell_suite_reporter.txt | 862 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp88_blackwell_suite_rederive.txt; Sacred_Sanctum_Vol4_exp88_blackwell_suite_rederive_result.txt
+  Vol IV - Chapter 110: Self-Improvement on Four Fixed Strings
+    file: Sacred_Sanctum_Vol4_ch110_autonomous_rsi_engine.txt | 1,095 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp89_rsi_oracles.txt; Sacred_Sanctum_Vol4_exp89_rsi_oracles_result.txt
+  Vol IV - Chapter 111: Four Regimes on Synthetic Blocks
+    file: Sacred_Sanctum_Vol4_ch111_matryoshka_scaling.txt | 1,036 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp90_matryoshka_controls.txt; Sacred_Sanctum_Vol4_exp90_matryoshka_controls_result.txt
+  Vol IV - Chapter 112: A Release Suite That Points Where the Files Were
+    file: Sacred_Sanctum_Vol4_ch112_release_verification_suite.txt | 1,031 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp91_run_all_gates_paths.txt; Sacred_Sanctum_Vol4_exp91_run_all_gates_paths_result.txt
+  Vol IV - Chapter 113: A Verifier Named for Axioms That Counts Sorries
+    file: Sacred_Sanctum_Vol4_ch113_lean_axiom_verifier.txt | 1,092 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp92_lean_scan.txt; Sacred_Sanctum_Vol4_exp92_lean_scan_result.txt
+  Vol IV - Chapter 114: A Linter That Checks Imports
+    file: Sacred_Sanctum_Vol4_ch114_mathlib_integrity_linter.txt | 1,119 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp93_mathlib_integrity.txt; Sacred_Sanctum_Vol4_exp93_mathlib_integrity_result.txt
+  Vol IV - Chapter 115: Verifiable Rewards for a Fixed Answer Key
+    file: Sacred_Sanctum_Vol4_ch115_rlvr_curriculum_step.txt | 1,063 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp94_rlvr_oracles.txt; Sacred_Sanctum_Vol4_exp94_rlvr_oracles_result.txt
+  Vol IV - Chapter 116: Certificates Written Into the Converter
+    file: Sacred_Sanctum_Vol4_ch116_checkpoint_certificates.txt | 1,028 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp95_cert_check.txt; Sacred_Sanctum_Vol4_exp95_cert_check_result.txt
+  Vol IV - Chapter 117: One Template, One Hundred Theorems
+    file: Sacred_Sanctum_Vol4_ch117_mathlib_upgrade_engine.txt | 1,128 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp96_template_lean.txt; Sacred_Sanctum_Vol4_exp96_template_lean_result.txt
+  Vol IV - Chapter 118: A Portal That Counts Typed Numbers
+    file: Sacred_Sanctum_Vol4_ch118_lean_docs_portal.txt | 641 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp97_docs_counts.txt; Sacred_Sanctum_Vol4_exp97_docs_counts_result.txt
+  Vol IV - Chapter 119: A Dependency Graph Without Dependencies
+    file: Sacred_Sanctum_Vol4_ch119_proof_dag_visualizer.txt | 769 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp98_dag.txt; Sacred_Sanctum_Vol4_exp98_dag_result.txt
+  Vol IV - Chapter 120: Headers With Defaults
+    file: Sacred_Sanctum_Vol4_ch120_paper_corpus_consolidator.txt | 820 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp99_paper_defaults.txt; Sacred_Sanctum_Vol4_exp99_paper_defaults_result.txt
+  Vol IV - Chapter 121: Three Small Certifiers
+    file: Sacred_Sanctum_Vol4_ch121_three_small_certifiers.txt | 856 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp100_xvol_control.txt; Sacred_Sanctum_Vol4_exp100_xvol_control_result.txt
+  Vol IV - Chapter 122: Twenty Million Tokens, Checked
+    file: Sacred_Sanctum_Vol4_ch122_frontier_corpus_builder.txt | 1,035 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp101_frontier_inputs.txt; Sacred_Sanctum_Vol4_exp101_frontier_inputs_result.txt; Sacred_Sanctum_Vol4_exp102_corpus_tokens.txt; Sacred_Sanctum_Vol4_exp102_corpus_tokens_result.txt
+  Vol IV - Chapter 123: A Loop That Cannot Tell Its Direction
+    file: Sacred_Sanctum_Vol4_ch123_wilson_loop_benchmark.txt | 840 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp103_wilson.txt; Sacred_Sanctum_Vol4_exp103_wilson_result.txt
+  Vol IV - Chapter 124: A Conclusion Printed Before the Data
+    file: Sacred_Sanctum_Vol4_ch124_quantization_resilience_benchmark.txt | 886 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp104_qres_control.txt; Sacred_Sanctum_Vol4_exp104_qres_control_result.txt
+  Vol IV - Chapter 125: Sixteen Facts, Zero Names
+    file: Sacred_Sanctum_Vol4_ch125_reversal_curse_benchmark.txt | 890 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp105_reversal.txt; Sacred_Sanctum_Vol4_exp105_reversal_result.txt
+  Vol IV - Chapter 126: Three Bugs and Two Rewrite Rules
+    file: Sacred_Sanctum_Vol4_ch126_swe_agent_benchmark.txt | 873 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp106_swe_agent.txt; Sacred_Sanctum_Vol4_exp106_swe_agent_result.txt
+  Vol IV - Chapter 127: A Conclusion Without a Baseline
+    file: Sacred_Sanctum_Vol4_ch127_symbolic_reasoning_benchmark.txt | 942 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp107_symbolic_baselines.txt; Sacred_Sanctum_Vol4_exp107_symbolic_baselines_result.txt
+  Vol IV - Chapter 128: Memorising Sixty-Four Chains
+    file: Sacred_Sanctum_Vol4_ch128_spo_multihop_benchmark.txt | 1,011 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp108_spo_multihop.txt; Sacred_Sanctum_Vol4_exp108_spo_multihop_result.txt
+  Vol IV - Chapter 129: The Only Cell That Passed
+    file: Sacred_Sanctum_Vol4_ch129_niah_matrix.txt | 1,125 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp109_niah.txt; Sacred_Sanctum_Vol4_exp109_niah_result.txt
+  Vol IV - Chapter 130: The Missing Sixty Steps
+    file: Sacred_Sanctum_Vol4_ch130_spo_stress_three_hop.txt | 957 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp110_stress_spo.txt; Sacred_Sanctum_Vol4_exp110_stress_spo_result.txt
+  Vol IV - Chapter 131: A Question Answered by Looking
+    file: Sacred_Sanctum_Vol4_ch131_logic_chain_shortcut.txt | 838 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp111_logic_chains.txt; Sacred_Sanctum_Vol4_exp111_logic_chains_result.txt
+  Vol IV - Chapter 132: Decay at 0.4875 and a Probe That Is Not the Needle
+    file: Sacred_Sanctum_Vol4_ch132_lra_retrieval_readout.txt | 1,094 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp112_lra_retrieval.txt; Sacred_Sanctum_Vol4_exp112_lra_retrieval_result.txt
+  Vol IV - Chapter 133: The Product of One Hundred Numbers
+    file: Sacred_Sanctum_Vol4_ch133_arity_scaling_collapse.txt | 1,084 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp113_arity_scaling.txt; Sacred_Sanctum_Vol4_exp113_arity_scaling_result.txt
+  Vol IV - Chapter 134: A Frontier With No Quality Axis
+    file: Sacred_Sanctum_Vol4_ch134_dimension_scaling_random_labels.txt | 1,066 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp114_dimension_scaling.txt; Sacred_Sanctum_Vol4_exp114_dimension_scaling_result.txt
+  Vol IV - Chapter 135: The Printed Thirty Percent
+    file: Sacred_Sanctum_Vol4_ch135_hyperbolic_tree_depth.txt | 945 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp115_hyperbolic_tree.txt; Sacred_Sanctum_Vol4_exp115_hyperbolic_tree_result.txt
+  Vol IV - Chapter 136: An Ablation That Cannot Start
+    file: Sacred_Sanctum_Vol4_ch136_topk_ablation_static.txt | 937 words | sends: 0
+  Vol IV - Chapter 137: Fifteen Small Kernels at a New Commit
+    file: Sacred_Sanctum_Vol4_ch137_fifteen_new_kernels.txt | 1,549 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp116_new_kernels_port.txt; Sacred_Sanctum_Vol4_exp116_new_kernels_port_result.txt
+  Vol IV - Chapter 138: The Strict Loader That Is Strict Only When Asked
+    file: Sacred_Sanctum_Vol4_ch138_strict_checkpoint_loader.txt | 948 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp117_ckpt_loader.txt; Sacred_Sanctum_Vol4_exp117_ckpt_loader_result.txt
+  Vol IV - Chapter 139: The Honest Generative Evaluation, Read Closely
+    file: Sacred_Sanctum_Vol4_ch139_honest_generative_eval.txt | 1,014 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp118_honest_eval_scorer.txt; Sacred_Sanctum_Vol4_exp118_honest_eval_scorer_result.txt
+  Vol IV - Chapter 140: Seven Polytopes, One Training Batch
+    file: Sacred_Sanctum_Vol4_ch140_polytope_connector_benchmark.txt | 1,137 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp119_polytopes_small.txt; Sacred_Sanctum_Vol4_exp119_polytopes_small_result.txt
+  Vol IV - Chapter 141: Keep It or Toss It, Decided by a Coin and a Threshold
+    file: Sacred_Sanctum_Vol4_ch141_joint_reconstruction_ablation.txt | 1,132 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp120_joint_recon.txt; Sacred_Sanctum_Vol4_exp120_joint_recon_result.txt
+  Vol IV - Chapter 142: One Hundred Percent of a Norm That Nothing Wrote To
+    file: Sacred_Sanctum_Vol4_ch142_long_context_ssm_stress.txt | 1,100 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp121_ssm_stress.txt; Sacred_Sanctum_Vol4_exp121_ssm_stress_result.txt
+  Vol IV - Chapter 143: The Parity Check Compares Two Different Targets
+    file: Sacred_Sanctum_Vol4_ch143_speculative_parity_check.txt | 1,182 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp122_speculative_parity.txt; Sacred_Sanctum_Vol4_exp122_speculative_parity_result.txt
+  Vol IV - Chapter 144: Resilience Measured Against Itself
+    file: Sacred_Sanctum_Vol4_ch144_quantization_resilience.txt | 1,123 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp123_quant_resilience.txt; Sacred_Sanctum_Vol4_exp123_quant_resilience_result.txt
+  Vol IV - Chapter 145: Scoring the Questions the Model Was Given
+    file: Sacred_Sanctum_Vol4_ch145_mbpp_gsm8k_overlap.txt | 1,074 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp124_mbpp_gsm_overlap.txt; Sacred_Sanctum_Vol4_exp124_mbpp_gsm_overlap_result.txt
+  Vol IV - Chapter 146: The Cut Layer That Was Never Consulted
+    file: Sacred_Sanctum_Vol4_ch146_eth_cut_deduction.txt | 1,145 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp125_eth_cut.txt; Sacred_Sanctum_Vol4_exp125_eth_cut_result.txt
+  Vol IV - Chapter 147: Pass@1 Without Generation
+    file: Sacred_Sanctum_Vol4_ch147_flagship_execution_benchmark.txt | 1,136 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp126_flagship_exec.txt; Sacred_Sanctum_Vol4_exp126_flagship_exec_result.txt
+  Vol IV - Chapter 148: Two Decoders, Two Targets, One Throughput Table
+    file: Sacred_Sanctum_Vol4_ch148_tree_speculative_throughput.txt | 1,149 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp127_tree_spec.txt; Sacred_Sanctum_Vol4_exp127_tree_spec_result.txt
+  Vol IV - Chapter 149: Twelve Strings and Four Domains
+    file: Sacred_Sanctum_Vol4_ch149_multidomain_eval_twelve_strings.txt | 1,129 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp128_multidomain_eval.txt; Sacred_Sanctum_Vol4_exp128_multidomain_eval_result.txt
+  Vol IV - Chapter 150: A Verification Rate Needs a Verifier
+    file: Sacred_Sanctum_Vol4_ch150_rsi_lean_benchmark.txt | 1,295 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp129_rsi_lean.txt; Sacred_Sanctum_Vol4_exp129_rsi_lean_result.txt
+  Vol IV - Chapter 151: What the Scale Script Counts, and What It Does Not Measure Here
+    file: Sacred_Sanctum_Vol4_ch151_scale_verification_script.txt | 1,238 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp130_scale_params.txt; Sacred_Sanctum_Vol4_exp130_scale_params_result.txt
+  Vol IV - Chapter 152: The Next-Generation Polytope Ablation, and the Clutch Equations as Written
+    file: Sacred_Sanctum_Vol4_ch152_nextgen_polytope_ablation.txt | 2,225 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp133_nextgen.txt; Sacred_Sanctum_Vol4_exp133_nextgen_result.txt; Sacred_Sanctum_Vol4_exp134_clutch.txt; Sacred_Sanctum_Vol4_exp134_clutch_result.txt
+  Vol IV - Chapter 153: One Million Tokens for a 1.14 Billion Parameter Model
+    file: Sacred_Sanctum_Vol4_ch153_training_stage_budgets.txt | 1,189 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp131_split_tail.txt; Sacred_Sanctum_Vol4_exp131_split_tail_result.txt
+  Vol IV - Chapter 154: A 565M Model Under a 1.1B Docstring, and an 8-Bit Optimizer That Fails Its Own Test in a CPU Port
+    file: Sacred_Sanctum_Vol4_ch154_flagship_script_and_8bit_optimizer.txt | 1,165 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp135_flagship.txt; Sacred_Sanctum_Vol4_exp135_flagship_result.txt
+  Vol IV - Chapter 155: A Verifiable-Reward Loop in Which Failing Code Scores Positive
+    file: Sacred_Sanctum_Vol4_ch155_verifiable_grpo_script.txt | 1,230 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp136_grpo.txt; Sacred_Sanctum_Vol4_exp136_grpo_result.txt
+  Vol IV - Chapter 156: Execution-Grounded "RL" That Contains No Rollout and No Reward
+    file: Sacred_Sanctum_Vol4_ch156_execution_grounded_rl_script.txt | 999 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp137_execrl.txt; Sacred_Sanctum_Vol4_exp137_execrl_result.txt
+
+3. Errata and replaced claims
+-----------------------------
+E1. Chapter 25 reports 164 __global__ kernels parsed (9 flagged with an unused parameter; 8 of 64 in bit_*). Chapter 41 replaces the denominator: 165 kernels, 9 flagged, 8 of 64 in the bit group. The flagged set is the same. Cause: a comment-unaware parser skipped one kernel (fused_blackwell_lie_rolling_kv_kernel). Run record IVX-25 replaces IVX-6 for the denominator. Chapter 25 text was not edited; read 164 as 165 there. (Chapter 25 already notes the raw count of 165 against the parsed 164; Chapter 41 explains the gap.)
+E2. Chapter 20: a corrected copy was sent after the first copy (file sent twice). The file listed in section 2 is the corrected copy; discard the earlier one.
+E3. Chapter 10: sent twice (a corrected round after review). The file listed is the later one. Chapters 7 and 9 were also sent more than once (3 sends each per the sent record); the file on disk is canonical. I did not diff the earlier sends against disk when building this list, so what changed between them is not stated here.
+E4. Chapter 29 counts 54 files that time, mention CUDA and have no synchronization token, and a hand-filtered 46. Chapter 39 narrows the 54: 33 show GPU-executing tokens and 21 only mention CUDA; two of four files read by hand time loops that contain .item(), so are not defects. Read the Chapter 29 figures as candidates, not defects.
+E5. Chapter 38 counts 28 ring files with no operation token and Chapter 24 counts 27 ring files with no enter, submit or OP token. Different search patterns (Chapter 38 explains); both are triage counts.
+E6. Forward references at chapter ends were rechecked: Chapters 42 to 156 each name the chapter that follows and it is the one named. Still stale: Chapter 29 says Chapter 30 reads further files from the 46 candidates (Chapter 30 is the Yoshida kernel; Chapter 39 revisits timing); Chapter 37 says Chapter 38 returns to the timing candidates (Chapter 38 is the io_uring census); Chapter 40 says Chapter 41 continues the benchmark-style scripts (Chapter 41 is the denominator correction). Chapter 62 pointed to a Chapter 63, which now exists (the linear-residual kernel). Chapter 116 ends by pointing to a Chapter 117 that is not yet written; Chapters 95 to 97 and 99 also end with pointers that were fulfilled in sequence except where a chapter was added in between (Chapter 99's pointer was corrected before the volume was assembled to name the io_uring sweep as Chapter 100) (Chapter 78 pointed to Chapter 79, which now exists). Chapter 54 ends by pointing to a Chapter 55 on the remaining small kernels; Chapter 55 is the G-LRU kernel, the first of them, and Chapters 55 to 62 take the remaining small kernels in turn, so the pointer is fulfilled in sequence. These sentences were not edited.
+E7. Chapters 30 and 34 each report the shared-memory W staging (128 threads, 256 entries) as an unnumbered static note. Chapter 54 finds the same pattern in a third kernel and records the three together as K-80, with a port showing the effect for that kernel only; the Chapter 30 and 34 notes remain static readings with no port of their own.
+E8. Finding numbers K-01 to K-516 and run records IVX-1 to IVX-136 appear in the chapters above (K-01 to K-516; run records IVX-1 to IVX-136; Chapters 83, 86, 87, 95, 97, 102 and 136 are static reads with no run record). Chapter 41 carries no K number; it is a correction. Chapter 51 supplies the card specification (448 GB/s memory bandwidth) that Chapter 48 said was not looked up; the two agree.
+E9. Chapters 48 to 101 compare paper figures with arithmetic on the source and on the card (Chapters 51 to 54 use the RTX 5060 Ti 16 GB figures from one specification page). Those comparisons are bounds and consistency checks, not reproductions: no benchmark script for the kernels in Chapters 48, 50, 51, 52, 53, 54, 64, 65, 66, 67, 69, 70, 71, 73, 74, 75, 76, 77 or 78 was found in the inspected sources, and no GPU run was made. Chapter 49 uses the repository result file for its kernel (repository-reported). Chapters 63, 68 and 72 use the repository's forensic or documented benchmark results for their kernels (repository-reported, not reproduced). Chapter 59 uses the repository's forensic benchmark result for the float rmsnorm (repository-reported) and finds no defect in that kernel.
+
+E10. Word counts quoted in the send-status lines of Chapters 63 and 66 were wrong: Chapter 63 was stated as about 1,300 words (about 1,026 on disk) and Chapter 66 as about 830 (about 762 on disk). The counts in section 2 of this file are from wc -w and replace them. Chapters 74, 75 and 76 concern papers whose own status line says they report no benchmark, yet print benchmark-style figures; the chapters treat those figures as unsupported by their own papers, not as measurements. Chapters 64 and 65 numbered their findings K-115, K-116 and K-117 to K-119; the Chapter 64 paper-381 figures are inside K-116. Chapters 59 (float rmsnorm), 61, 63, 65, 66, 68, 72, 73, 74, 76 (K_words up to 32) and 78 (arithmetic in each case) carry negative results: the kernel arithmetic agrees with the reference in the port.
+E11. K-158 (Chapter 80) is also recorded in the repository's own io_uring deep-dive manual, section 11; Chapter 80's status line called it new, which was wrong. Chapter 82 states the correction. K-163's cause is supported by deep-dive section 9 (memlock limit at 32 MiB, a different harness).
+E12. Word counts: the status line for Chapter 84 said about 890 words; on disk it is about 820. Chapter 83 was stated as 630. Chapter 94 was stated as about 800 and is about 870 on disk. Chapter 97 is about 900. Section 2 counts from wc -w replace all stated counts.
+E13. Negative or null results published as they stand: Chapter 79 (the stated defect text is stale against the current kernel), Chapter 81 (the careful benchmark), Chapter 86 (a parameter-count attempt failed on an import; reported as failed), Chapter 89 (the soliton ablation shows no effect), Chapter 91 (the repository's own ablation has the IMF block below the transformer; four non-IMF arms reproduced on CPU), Chapter 92 (the control student beat the distilled one in 3 of 3 seeds). Chapter 92's wrapper script was not executed as written; a note says so. Chapters 94 and 96 ran at a 512 x 512 stand-in size because the 4096 size was killed for memory; Chapter 97's one attempted run produced no output and is not claimed.
+E14. Chapters 79 to 97 compare repository text with source and, where stated, small CPU runs outside the repository. CPU port agreement is not CUDA correctness. Source-level counts are not measured traffic. Absences are scoped to the inspected sources.
+E15. Chapters 98 to 156: Chapter 98 reads the committed parquet lake and the manifest read-only (IVX-78); Chapters 99 and 100 ran a modified copy and scratch-directory runs (IVX-79, IVX-95). In Chapter 98 the 1,950-of-3,750 digest match is consistent with a rewrite, not proof of one. Chapter 98 is about 1,150 words and Chapter 99 about 870 (its status line said about 860).
+E16. Chapters 105 to 156 read scripts in a set of later audits: Chapters 105 to 109 (benchmarks), 110 and 115 (the two engines that train on four fixed strings), 111 (an exact reproduction of a committed JSON), 112 to 114 (release and Lean verifiers) 116 (certificates in the checkpoint converter) and 117 to 156 (the Mathlib upgrade engine, the Lean documentation portal, the proof graph visualizer, the paper header consolidator, three small certifier scripts, the frontier corpus builder, the Wilson loop benchmark and the quantization resilience benchmark (Chapter 124, with a stand-in control that is not a model measurement) the reversal curse benchmark (Chapter 125, run for ten seeds) the SWE agent benchmark (Chapter 126, with four controls written for the chapter) the symbolic reasoning benchmark (Chapter 127, read plus model-free baselines on its generator), the SPO multi-hop benchmark (Chapter 128, run unchanged plus eight seeds, with a null held-out result) and the needle-in-a-haystack grid (Chapter 129, ten cells run on CPU and the committed figure, which contradicts the paper table next to it) and the three-hop stress script (Chapter 130, which also corrects Chapter 128 on the 60-step claim) and the multi-hop logic-chain benchmark (Chapter 131, where a model-free membership rule scores 100% on its data) and the long-range associative retrieval benchmark (Chapter 132, a decay constant that is 0.4875 rather than the commented 0.95, and different readout queries for the two models) and the interaction-arity scaling benchmark (Chapter 133, whose parameter counts and product collapse reproduce on CPU while its log-space remedy is a different function) and the polytope dimension scaling benchmark (Chapter 134, whose labels are random, so its validation loss measures memorisation) and the hyperbolic tree embedding benchmark (Chapter 135, whose printed 30% advantage holds at one of three depths) and the active-expert ablation script (Chapter 136, a static read: the script cannot start from this clone) and fifteen new kernels at a later commit (Chapter 137, read with CPU ports only, no GPU, none of the repository tests run); their findings are reads of code plus read-only counts and small CPU runs, and the scripts under review were not run as written; the one exact reproduction is the token count of Chapter 122). Chapters 107, 110, 115 and 116 mention that results and certificates sit inside repository text; they are treated as claims. Chapter 109 originally cited Chapter 33 as treating the DMA results; this was corrected to Chapters 6 and 7 before the volume was assembled. The recorded commit 9ae6195, which appears in several committed result files, is not an object in the pinned clone (Chapters 103 and 104).
+E17. Source updates after the pinned commit. Every chapter reads the repository at the commit it names (d35ba31 for the IMF chapters). At the time of writing the remote main branch had moved to 03e899c0, nine commits and 76 changed paths later (checked by listing and diffing, without changing the pinned clone). The change is partial: 15 new CUDA source files, a strict checkpoint loader, honesty labels in the model card and council code, a Lean axiom-audit phase, regenerated thesis files and sweep data, and no change to the benchmark scripts read in Chapters 123 to 136. Statements overtaken by it, still correct for the pinned commit: Chapter 113 (K-287 and the fixed build string, because the updated verifier adds a print-axioms phase and exit-code text; not run here, since no Lean toolchain is installed), Chapter 14 (its note on the OpenAI-compatible server refers to lines that were rewritten to refuse silent random-weight startup), Chapter 79 (the sweep data file was regenerated and now carries a measurement-class field), the file counts of Chapter 10 (277 files in the source folder at the pinned commit; 15 files were added since, which I did not recount), and any chapter quoting the model-card claims, which are now tagged unverified. The 15 added kernel files are read in Chapter 137, which is labelled with the later commit (03e899c0), by source reading and CPU ports only, with no GPU run. Chapters were not rewritten; the pinned-commit statements stand as scoped.
+4. Reconciliation against what was sent
+----------------------------------------
+Built from the sent-attachment record of this task, matched to filenames on disk. Manuscript files and companions on disk: 430. Not found in the sent record: 0. Chapters 79 onward and companions exp63 onward are excluded from this check: Chapters 79 to 81 were sent as attachments but the sent record file was not extended, and from Chapter 82 on files were kept in a folder and not sent individually.
+Companion files exp1 to exp3 and exp5 to exp11 were sent with earlier chapters; the sent record shows each of them. The exp6 and exp25 result files include an all-kernels and a bit-kernels result. The Vol IX and other-volume files sent in this task are not part of this list.
+Scope limits: a send is shown by the tool output of the send, not by confirmation that the parent forwarded it. Contents of earlier sends of Chapters 7, 9, 10 and 20 were not re-read.

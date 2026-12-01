@@ -1,0 +1,1 @@
+{"chars": 41850571, "tokens": 26107974, "chars_per_token": 1.603, "seconds": 41.0}

@@ -1,0 +1,27 @@
+{
+ "environment": "CPU-only, Python",
+ "A_adjoint_scalar": {
+  "lam": 0.8,
+  "T": 1.0,
+  "steps": 1000,
+  "aT": 1.0,
+  "exact_a0": 2.225540928492468,
+  "dt_positive": {
+   "dt": 0.001,
+   "ported_a0": 0.44932900248297447,
+   "abs_err_vs_exact": 1.7762119260094935
+  },
+  "dt_negative": {
+   "dt": -0.001,
+   "ported_a0": 2.225540738693563,
+   "abs_err_vs_exact": 1.8979890503700858e-07
+  }
+ },
+ "B_rope_requant": {
+  "trials": 100000,
+  "seed": 8,
+  "angle": "uniform [0, 2pi)",
+  "pair_code_unchanged_fraction": 0.14151,
+  "max_abs_err_vs_exact_rotation": 0.6213203435058512
+ }
+}

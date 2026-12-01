@@ -1,0 +1,32 @@
+Vol IV - Chapter 102: Three Files That Do Touch the Kernel
+
+"The syscall is real. The ring is not."
+
+SCOPE
+Chapter 100 found 7 of 82 io_uring-named benchmark files with any ring-like token. This chapter reads three of them in full at repository commit d35ba31 and uses the single-run outputs of the Chapter 100 sweep from a scratch directory outside the repository (output is captured run output, not committed; the repository stayed clean): benchmark_iouring_eventfd_reactor.py (69 lines), benchmark_iouring_fixed_buffer_poll_ring.py (60 lines) and benchmark_iouring_wild_ramification_ring.py (16 lines). The other four are the Hecke file of Chapter 100 (an unused ctypes import) and three lake readers of Chapter 101. The runs of these three came from the sweep recorded as experiment 80.
+
+K-231. The eventfd "reactor" is two system calls on one thread. Lines 31-47 create an eventfd through libc and then loop 250,000 times over os.write(efd, one) followed by os.read(efd, 8). There is no ring, no waiting thread, no completion queue and no wake-up: the read never blocks because the write just happened. The docstring (lines 4-6) says it tests "ultra-low latency notification wakes and lock-free completions between kernel ring buffers and workers". In my run it printed 1,379,173 events per second and "Mean kernel notification latency: 0.725 microseconds". That number is the mean cost of a write plus a read on a non-blocking eventfd called from Python, a syscall pair, and says nothing about the latency of waking a different thread. The last line, "Zero-overhead async kernel event reactor verified", is printed with no condition.
+
+K-232. The "fixed-buffer polling ring" is a Unix socket ping-pong. Lines 14-35 make a socketpair, set both ends non-blocking and loop send then recv of a 4,096-byte payload 250,000 times. The docstring names IORING_SETUP_SQPOLL and pre-registered fixed buffers; neither appears in the code, and the file imports os, time and socket only. My run printed 976.56 MB in 0.474 s: 2,062 MB/s, 527,981 messages per second and "Roundtrip IPC Latency 1.894 us". The loop is send-then-recv on one thread, so the figure is the cost of two socket syscalls and a 4 KiB copy, not a round trip between processes. The closing line, "Fixed-Buffer Direct Ring Engine verified successfully", does not depend on anything measured.
+
+K-233. The third file is honest about its backend, with one latent flaw. benchmark_iouring_wild_ramification_ring.py tries import io_uring; if that fails it sets backend to "pread-syscall (io_uring module NOT installed; not an io_uring measurement)" and prints it with the result. In my run the module was absent (ModuleNotFoundError when I imported it separately), the output read as above, and the loop of 200,000 os.pread calls ran at 2.48 million operations per second. The flaw: if the import succeeds, backend is set to "io_uring" but the loop below is still os.pread (lines 12-15 of the file), so the label would then be wrong. I did not test a machine where the module exists; this is a reading of the code. The file's first docstring line also says "Real kernel async I/O ring test", which the fallback text itself contradicts.
+
+K-234. What the three have in common is a pattern. In each, the syscall part is real and timed with perf_counter; each reports a rate and a per-operation latency computed as elapsed divided by count; each carries an io_uring name or docstring; and in two of the three the closing "verified" line is a print with no check. A reader who wants an io_uring number from this repository has the C binary the manual names (not found in the clone, Chapter 100), the repository's committed direct-read result (Chapter 81 and 82), and nothing among these 82 Python files, as far as the inspected text shows.
+
+WHAT IS RIGHT
+The wild_ramification file shows the right way: report which backend ran, in the same line as the number. The eventfd and socket loops are small, correct uses of the syscalls they call, and the figures are reproducible on any Linux machine within normal variation (single run each here).
+
+VERIFICATION AND REPRODUCIBILITY
+The three files were read in full with line numbers; each was run once in a scratch directory. The io_uring import was tried separately. Not tested: a machine with the io_uring module installed; repeated trials.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-231: the eventfd reactor is write-then-read on one thread; 0.725 us is a syscall pair.
+2. K-232: the fixed-buffer ring is a socketpair send-then-recv; no SQPOLL or registration in the code.
+3. K-233: the third file labels its backend honestly, but would mislabel if the module were present.
+4. K-234: the pattern across the three files.
+5. Limits: single runs; one machine without the io_uring module.
+
+REFERENCES
+benchmarks/benchmark_iouring_eventfd_reactor.py, _fixed_buffer_poll_ring.py, _wild_ramification_ring.py (commit d35ba31).
+
+Next: Chapter 103 reads two latency benchmarks of the serving path.

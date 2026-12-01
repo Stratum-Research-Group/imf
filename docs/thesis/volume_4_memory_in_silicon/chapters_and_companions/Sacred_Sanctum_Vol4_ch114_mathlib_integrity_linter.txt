@@ -1,0 +1,41 @@
+Vol IV - Chapter 114: A Linter That Checks Imports
+
+"Genuine is a property of a statement. An import line is a property of a file."
+
+SCOPE
+This chapter reads scripts/verify_mathlib_proof_integrity.py (159 lines) at repository commit d35ba31, runs it as shipped, and applies its classification function to the repository's Lean files with the external Lean call replaced by a stub (experiment 93). No Lean toolchain is installed here, so no proof was compiled, and the two files that depend on the Lean binary are counted only as upper-bound passes. The repository was not written (git status clean). Outputs are captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-10) calls the script a linter that enforces "genuine Mathlib constructive proofs" by four rules: (1) reject any module that does not import Mathlib sub-libraries; (2) reject any file containing sorry outside comments; (3) "verify that theorems use genuine mathematical objects rather than trivial Nat indicator wrappers"; (4) with no arguments or --all, audit all files in lean/.
+
+K-292. Rule 3 has no code. The function classify_lean_file (lines 43-106) has four steps: sorry or admit outside comments, a custom axiom declaration, a Mathlib import line, and, as an alternative, a keep-core marker with a theorem and a successful run of the lean binary. Nothing inspects what a theorem is about. In experiment 93, a file with an import Mathlib line and a theorem that True holds, and a file that defines a function returning the constant 1 and proves it equals 1 by rfl (a "Nat indicator wrapper" in the docstring's words), both classify as "mathlib", the passing class. Judgment: the word "genuine" is carried by the import line.
+
+K-293. The import test is a prefix match. A file counts as importing Mathlib if any line starts with "import" followed by one of 14 names, the first of which is Mathlib itself (lines 19-34, 62-66), so any line beginning "import Mathlib" matches, including a made-up module name that begins that way (experiment 93: import MathlibNonsense passed). The list of sub-libraries adds nothing, because the first entry already matches all the others. Whether the imported module is used by any theorem is not checked.
+
+K-294. The default audit does not reach subdirectories. audit_directory takes the files directly in the directory (line 113, a non-recursive glob), so "--all" audits the 184 files in lean/ itself and skips the 21 files in lean/IMF/. Experiment 93 applied the classifier to those 21: all 21 fail (no Mathlib import and no keep-core marker), which is the script's term "remaining scaffolds". Chapter 113's scan, which does walk subdirectories, gave all 444 files, including these 21, the status FORMAL_SPEC_OK. The two tools disagree on the same 21 files because they test different things (absence of the word sorry; presence of an import or marker). The lean_pilot tree is not in the default scope; recursively, its 156 files all pass the import test.
+
+K-295. The default run crashed on this machine. Running the script as shipped from the repository root on the lean/ directory stopped with a PermissionError raised by the call to the lean binary on the first file that carries the keep-core marker (lines 79-84). The code catches FileNotFoundError and a timeout but not other operating-system errors, so a lean entry that exists but cannot be executed ends the audit with a traceback instead of a failure line. I did not determine why the name lean was not executable here (a directory called lean sits in the working directory; that is my guess, unverified). With the call stubbed, the top-level files classify as 182 mathlib and 2 keep-core: the 2 are upper-bound passes that need a real Lean run, which I did not make.
+
+K-296. The comment stripper can hide code. strip_comments removes block comments with a non-greedy regex and then line comments (lines 36-41). Block comments are not nested, and a line comment that mentions the block opener is read as a block comment first: in experiment 93, the text "-- note: see /- below" followed on the next line by a theorem ending in sorry and a later "-/" caused the sorry to be deleted before the check, and the file passed. A nested block comment containing a sorry was caught only because the closing delimiter happened to follow it. Chapter 113's scanner, which counts nesting, does not have this gap. In the 444 files the two methods agree that none contains sorry, so this is a constructed case, not a defect found in the repository (not found in inspected sources).
+
+K-297. Other soft constructs pass. In experiment 93 an opaque declaration and a proof by native_decide both passed; the axiom check is a regex on the word axiom followed by a name (line 55), so those two are outside it. Neither construct appears in the repository files by the Chapter 113 regex. The script's summary line labels files that fail as "Remaining Scaffolds" and those passing as "Certified Mathlib" (lines 141-145); "certified" means the import line and the absence of two words were found, not that a kernel accepted the file: the script never builds the file with Mathlib.
+
+WHAT IS RIGHT
+The linter is short, its failure messages say what they found, the axiom rule and the keep-core rule (a core-only file must contain a theorem and compile) are reasonable gates, and the default report line counts failures openly (Remaining Scaffolds). It does not claim more than a grep and an optional compile can show; the docstring does.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 93 imports the classifier from the repository file and applies it to every Lean file in the three trees, with subprocess.run stubbed to return success. The constructed inputs are in the script and the results are in the saved JSON. Line numbers come from a numbered listing. Not done: any Lean run, a build against Mathlib, a reading of the 21 files in lean/IMF/ beyond the classifier verdict.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-292: rule 3 (no trivial indicator wrappers) has no code; a True theorem and a constant-1 wrapper both pass.
+2. K-293: the import test is a prefix match; MathlibNonsense passes.
+3. K-294: --all skips lean/IMF/ (21 files, all fail the classifier but pass Chapter 113's scan); lean_pilot is out of default scope.
+4. K-295: the default run crashed with a PermissionError here; 2 keep-core files are unverified upper-bound passes.
+5. K-296: a line comment containing the block opener hides a following sorry (constructed case only).
+6. K-297: opaque and native_decide pass; "Certified Mathlib" means an import line and no stubs.
+7. Limits: no Lean run.
+
+REFERENCES
+scripts/verify_mathlib_proof_integrity.py lines 19-66, 79-84, 113, 141-145; Chapter 113. Experiment 93 files.
+
+Next: Chapter 115 reads the RLVR curriculum step.

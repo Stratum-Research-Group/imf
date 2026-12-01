@@ -1,0 +1,90 @@
+Vol IV - Chapter 32: A Restart That Never Restarts
+
+A loop is not an iteration until something changes between passes.
+
+
+32.1  Scope
+-----------
+csrc/fused_blackwell_bit_krylov_schur.cu at IMF @ d35ba310 (154 lines,
+read in full) and run record IVX-14, a CPU-only float64 numpy port of
+the kernel body (lines 25-133). The kernel was not compiled or run.
+
+32.2  Claims
+------------
+Lines 2-4: "Production In-Register Thick-Restarted Krylov-Schur
+Eigenvalue Deflation Kernel ... Extracts and deflates invariant
+subspaces of dimension N = 16 entirely within Warp Registers." The
+outputs are named eigvals_out and schur_vecs_out (lines 20-21). The
+comment at lines 123-124 says "Thick-restart truncation: preserve top
+KRYLOV_RESTART_P Ritz components (For dimension 4, copy leading
+vectors with normalized energy)."
+
+32.3  What the code does (static reading)
+-----------------------------------------
+(a) The outer loop (line 59) runs max_iterations passes. Each pass
+rebuilds an 8-step Lanczos basis (lines 61-121) starting from V[0].
+V[0] is set once, before the loop (lines 43-56), and nothing inside
+the loop writes V[0] again (inspected: the only writes to V in the
+loop are V[j + 1] at lines 113 and 118, with j from 0 to 7). So every
+pass starts from the same vector with the same matrix and computes
+the same basis. Nothing carries between passes except the arrays
+being overwritten with identical values.
+(b) The "truncation" (lines 125-132) copies alpha[0..3] and V[0..3]
+to the output. There is no eigen-decomposition of the tridiagonal
+matrix, no Ritz value or Ritz vector, no Schur form, no ordering, no
+deflation. V[0] is the normalized start vector itself.
+(c) The output named eigvals_out is therefore the first four
+diagonal entries of the Lanczos tridiagonal matrix, and
+schur_vecs_out holds the first four Lanczos vectors.
+
+32.4  Check on the port (IVX-14)
+--------------------------------
+200 random symmetric 16 x 16 matrices (float64, seed 14).
+1. Output after 1 pass versus after 5 passes: maximum difference
+   0.0 over all outputs. This follows from 32.3(a); the run confirms
+   the port agrees with the reading, and is not independent proof.
+2. Gap between the four alpha values (sorted) and the four largest true
+   eigenvalues: median of the per-matrix maximum, 4.43.
+3. Residual |A x - (x^T A x) x| for output vector 0: median 2.66, minimum
+   1.40. Vector 0 is the normalized start vector, so a large
+   residual is expected; it is not an invariant direction.
+Finding K-37 (static reading, confirmed on port): the "thick
+restart", "Ritz" and "deflation" are not implemented; max_iterations
+only repeats identical work, and the outputs are Lanczos diagonal
+entries and basis vectors, not eigenvalue estimates or invariant
+subspaces. Random symmetric input only; the kernel's callers and any
+host-side post-processing were not inspected.
+
+32.5  Notes
+-----------
+(a) The same constants and layout as the Lanczos kernel (Chapter 31) are
+used; the same symmetry and register-residency caveats apply
+(256 + 144 + 16 + 16 array elements, unmeasured spill).
+(b) The comment "For dimension 4" refers to a size not used in the
+file; it reads as a leftover. A judgment, not a measurement.
+(c) A cost consequence, projected: with max_iterations = n the work
+scales with n and yields no change. Not timed.
+
+32.6  Verification and Reproducibility
+--------------------------------------
+exp14_krylov_schur_port.py (numpy, seed 14). Captured run output
+delivered as .txt, not committed to any repository. Line numbers from
+cat -n at the pinned commit.
+
+32.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-37: V[0] is never updated, so every outer pass is identical
+     (port: 0.0 difference between 1 and 5 passes).
+2. No Ritz values, Schur vectors or deflation exist in the file;
+     outputs are alpha[0..3] and V[0..3].
+3. alpha versus true top-4 eigenvalues: median gap 4.43 on random
+     input; output vector 0 is the start vector.
+4. Proposed: rename or document the output, or implement the
+     restart; add a test that max_iterations changes the result.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_krylov_schur.cu. Run record
+IVX-14. This volume, Ch. 31.
+
+Chapter 33 continues with the ODE and SDE solver kernels.

@@ -1,0 +1,25 @@
+{
+ "code_counts": {
+  "0": 1000001,
+  "1": 0,
+  "2": 66844,
+  "3": 933156
+ },
+ "code_sign0_mag1_reachable": 0,
+ "bit1_equals_x_gt_0_mismatches": 0,
+ "mag_threshold_x_star": 0.6684499979019165,
+ "bit0_equals_x_gt_xstar_mismatches": 0,
+ "gelu_min": -0.17004074156284332,
+ "gelu_min_abs_lt_half": true,
+ "tail_words": 3,
+ "claim_in_GBps": 856.0,
+ "claim_in_out_GBps": 909.5,
+ "ratio_in_to_448": 1.9107142857142858,
+ "ratio_in_out_to_448": 2.0301339285714284,
+ "max_activations_per_s_at_448": 105411764705.88235,
+ "claim_tiles_per_s": 6687500000.0,
+ "implied_ns_per_tile_throughput": 0.14953271028037382,
+ "claim_latency_ns": 2.8,
+ "concurrent_tiles_implied": 18.724999999999998,
+ "compression": 16.0
+}

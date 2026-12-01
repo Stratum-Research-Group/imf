@@ -1,0 +1,28 @@
+"""exp143: scripts/training/train_scaled_125m_omni118.py at d35ba31 (the script that produces the teacher checkpoint used by the distillation and GRPO scripts). A) the script's own corpus calls (Omni118MasterSynthesizer seed 42, 6400 then 640 samples): unique texts, train/validation exact overlap, rows actually consumed by the 100-step loop (first 1600 rows, batch 16, index (step-1) mod num_batches), unique texts among those rows, whitespace-word stand-in for the 128-token filter. B) the same synthesizer at seed 1337 (the distillation script's seed, 3200+320 samples): overlap of its text set with the seed-42 set. C) parameter count of the script's model configuration at vocab 4096 on the meta device. D) distinct domain labels returned in 6400 samples against the 118-entry domain list. Captured run output, not committed. Tokenizer, checkpoint and GPU absent; nothing was trained."""
+import sys,types,json,torch
+sys.path.insert(0,"/downloads/imf");sys.path.insert(0,"/downloads/imf/scripts/training")
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+from imf.omni_118_master_synthesizer import Omni118MasterSynthesizer as S
+def corp(seed,a,b):
+    s=S(seed=seed);return [x[0] for x in s.generate_corpus(num_samples=a)],[x[0] for x in s.generate_corpus(num_samples=b)]
+tr,va=corp(42,6400,640);st=set(tr)
+R={"A":{"n_train":len(tr),"n_val":len(va),"unique_train":len(st),"unique_val":len(set(va)),"val_in_train":sum(1 for x in va if x in st)}}
+ge=lambda x:len(x.split())>=128
+R["A"]["train_ge128_words"]=sum(1 for x in tr if ge(x));R["A"]["val_ge128_words"]=sum(1 for x in va if ge(x))
+first=tr[:1600];R["A"]["first_1600_rows_unique"]=len(set(first));R["A"]["unique_texts_never_in_first_1600"]=len(st-set(first))
+# rows consumed if all rows survive (upper bound): steps 1..100, batch 16
+R["A"]["rows_consumed_upper_bound"]=100*16
+tr2,va2=corp(1337,3200,320);s2=set(tr2)|set(va2)
+R["B"]={"seed1337_unique_all":len(s2),"seed42_unique_all":len(st|set(va)),"intersection":len(s2&(st|set(va))),"seed1337_texts_not_in_seed42":len(s2-(st|set(va)))}
+from train_flagship_omnilm_mope import IMFOmniLMMoPE
+with torch.device("meta"):
+    m=IMFOmniLMMoPE(vocab_size=4096,d_model=256,num_layers=4,num_heads=8,polytope_dim=5,num_experts=32,top_k=4,max_seq_len=128,alpha_recon=0.3)
+R["C_params_V4096"]=sum(p.numel() for p in m.parameters())
+json.dump(R,open("/tmp/mat/exp143_125m.result.json","w"),indent=1);print(json.dumps(R,indent=1))
+# D labels
+import collections
+s=S(seed=42);c=s.generate_corpus(num_samples=6400)
+lab=collections.Counter(x[1] for x in c)
+R["D"]={"distinct_labels_in_6400_samples":len(lab),"distinct_label_text_pairs":len({(x[0],x[1]) for x in c}),"domain_list_length_in_source":118,"top_labels":lab.most_common(6)}
+json.dump(R,open("/tmp/mat/exp143_125m.result.json","w"),indent=1);print(json.dumps(R["D"],indent=1))

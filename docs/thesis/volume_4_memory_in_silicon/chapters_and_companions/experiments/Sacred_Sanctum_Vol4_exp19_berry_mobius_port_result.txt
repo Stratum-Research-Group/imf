@@ -1,0 +1,45 @@
+{
+ "theta=0.6,nodes=8": {
+  "kernel_formula_phase": -0.5063167701234835,
+  "expected_magnitude_pi(1-cos)": 0.5487243490435332
+ },
+ "theta=0.6,nodes=64": {
+  "kernel_formula_phase": -0.548060396705395,
+  "expected_magnitude_pi(1-cos)": 0.5487243490435332
+ },
+ "theta=0.6,nodes=512": {
+  "kernel_formula_phase": -0.5487139745722693,
+  "expected_magnitude_pi(1-cos)": 0.5487243490435332
+ },
+ "theta=1.2,nodes=8": {
+  "kernel_formula_phase": -1.9497415710792003,
+  "expected_magnitude_pi(1-cos)": 2.0032121941545813
+ },
+ "theta=1.2,nodes=64": {
+  "kernel_formula_phase": -2.002417297852987,
+  "expected_magnitude_pi(1-cos)": 2.0032121941545813
+ },
+ "theta=1.2,nodes=512": {
+  "kernel_formula_phase": -2.0031997833623856,
+  "expected_magnitude_pi(1-cos)": 2.0032121941545813
+ },
+ "theta=2.0,nodes=8": {
+  "kernel_formula_phase": 1.7760227318426178,
+  "expected_magnitude_pi(1-cos)": 4.4489564981009275
+ },
+ "theta=2.0,nodes=64": {
+  "kernel_formula_phase": 1.833359974957395,
+  "expected_magnitude_pi(1-cos)": 4.4489564981009275
+ },
+ "theta=2.0,nodes=512": {
+  "kernel_formula_phase": 1.8342152430789116,
+  "expected_magnitude_pi(1-cos)": 4.4489564981009275
+ },
+ "gauge_invariance_abs_diff": 4.440892098500626e-16,
+ "scale_invariance_abs_diff": 8.881784197001252e-16,
+ "mobius_max_output_norm_inputs_<0.95": 0.9965233850236711,
+ "mobius_max_noncommutativity": 0.9975131172524222,
+ "mobius_max_|(-u)+u|": 3.581838864443363e-17,
+ "float32_inputs_norm_0.99999_outputs_with_norm>=1": "1239/2000",
+ "inputs_norm_1.5_output_norm": 0.8298392181788263
+}

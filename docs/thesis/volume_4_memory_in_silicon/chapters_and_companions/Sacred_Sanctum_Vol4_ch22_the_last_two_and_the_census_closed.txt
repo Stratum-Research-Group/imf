@@ -1,0 +1,124 @@
+Vol IV - Chapter 22: The Last Two Files, and the Census Closed
+
+The last two files in the list are the most honest about being data structures. The headers are not.
+
+
+22.1  Scope
+-----------
+Two files in csrc at IMF @ d35ba310 closed the no-token list from
+Ch. 18: fused_iouring_bpf_memtrace_ring.cpp (105 lines, read in
+full) and fused_iouring_zc_rx_ring.cpp (186 lines; lines 1-8 and
+95-186 read, covering the produce, consume, stats and destroy
+functions; lines 9-94, the struct and initializer bodies, were
+not read). Static; nothing compiled or run.
+
+22.2  bpf_memtrace_ring
+-----------------------
+Header: "Production Linux 6.18 io_uring Memory Tracing & Zero-Copy BPF
+Ring Engine. Simulates low-overhead lock-free ring-buffer memory
+tracing for io_uring DMA pipelines, recording per-transaction memory
+addresses, byte lengths, and nanosecond latency profiles." The body
+is an array of event records with a head index. The log function
+writes the caller's op_type, addr, len and latency_ns into the
+slot at head and advances head modulo capacity (lines 56-78). The
+summary function returns totals and an average latency (lines 80-94).
+Observations, each from a search or the read. (a) No clock call: a
+grep for clock_gettime and time( in the file finds nothing, although
+time.h is included, so the "nanosecond latency" values are whatever
+the caller passes in. (b) No BPF header, no io_uring header and no
+tracing hook appear in the file. (c) tail is declared (line 27) and
+set to 0 (line 48) and never used again, so the ring overwrites
+its oldest entries silently once head wraps, and nothing records
+how many were overwritten. (d) The counters are plain integers with
+no atomics, so the header's "lock-free" is not exercised in a
+concurrent way by anything in the text; with a single caller the
+question does not arise.
+Judgment: as a fixed-size event log it is orderly, and its
+header opens with "Simulates", which is accurate. The
+header also says "Production" and "BPF", and the body contains no
+BPF.
+
+22.3  zc_rx_ring
+-----------------
+Header: "Production Linux 6.18 io_uring Zero-Copy Network RX Ring.
+Implements lock-free zero-copy network packet reception with
+header-data decoupling, user-space ring descriptors, and DMA page
+pool recycling." The produce function validates lengths, claims a
+descriptor slot at tail, marks it in use, hands back the slot's
+preallocated payload pointer and adds payload_len to
+zero_copy_bytes (lines 101-127). The consume function reads the
+slot at head, clears the flag and advances head (lines 129-148). The
+stats function computes available slots as capacity - 1 - used
+(lines 150-173), consistent with the one-slot-empty ring
+convention used in produce (the full test at line 112).
+A grep for recv(, socket and atomic/volatile finds no match.
+Observations. (a) Nothing in the file receives a packet; produce is
+called by a caller that, by the name, would then fill the payload.
+(b) zero_copy_bytes is incremented by the requested payload length at
+produce time, so it counts reserved bytes (the same pattern as
+K-23, extended to a fifth file). (c) is_registered_zc is a flag set
+to 1 at initialization (line 95) and is not read by a registration call
+in the file. (d) Head and tail are plain integers with no atomics or
+volatile; the "lock-free" claim in the header would depend on a
+single-producer single-consumer caller discipline the file does not
+state. The ring arithmetic read here is standard, and the full and
+empty tests agree with the stats formula. No test was executed.
+
+22.4  Census, closed for the no-token set
+-----------------------------------------
+Ch. 18 listed 12 files with none of the three ring tokens. Reads
+so far, by chapter: bar_ipc and dmabuf_vram (Ch. 18, full);
+direct_nvme_streaming, eventfd_notifier, hugepage_ring (Ch. 20,
+bodies); fixed_files, zero_copy_ring, vectored_socket_splice_fifo,
+socket_multiplexer, workstealing_multiring (Ch. 21, ranges); and
+the two here. By the pattern of these reads, the 12 files fall
+into three groups, a judgment on what the bodies do:
+  - real use of an OS API other than io_uring: eventfd_notifier,
+    hugepage_ring, fixed_files (an mmap read);
+  - host memory copy standing in for a device path: bar_ipc,
+    dmabuf_vram;
+  - in-memory bookkeeping or data structure with no I/O:
+    direct_nvme_streaming, vectored_socket_splice_fifo,
+    socket_multiplexer, workstealing_multiring, zero_copy_ring,
+    bpf_memtrace_ring, zc_rx_ring.
+None of the 12 includes liburing.h or linux/io_uring.h (grep, Ch. 20
+and Ch. 18 reads). Six of the 12 carry "Production" in their first 12
+lines (grep): bpf_memtrace_ring, direct_nvme_streaming,
+socket_multiplexer, vectored_socket_splice_fifo,
+workstealing_multiring and zc_rx_ring; all six are in the
+bookkeeping group.
+
+22.5  A caution on the whole io_uring census
+--------------------------------------------
+The 68 files that do call queue_init or setup (Ch. 18) are mostly
+unread. Chapter 18's single read among them, fixed_buffers, was a
+real use of the library. Nothing in this series says what fraction
+of the 68 behave like it. The proposed next step, labelled a
+proposal, is to read the 68 in the same three-group scheme, starting
+with the ones whose banners carry "Production", and to report the
+split without extrapolating from the 12.
+
+22.6  Verification and Reproducibility
+--------------------------------------
+grep -n "clock_gettime\|time(" and grep -n "tail" on the memtrace
+file; grep -n "volatile\|atomic\|recv(\|socket" on zc_rx_ring; line
+numbers from sed -n. No run record exists for this chapter.
+
+22.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. bpf_memtrace_ring is an event log: latencies are caller-
+     supplied, no BPF or io_uring code is present, and wrapped
+     events are overwritten uncounted (static).
+2. zc_rx_ring is a descriptor ring with standard index
+     arithmetic; it receives nothing, and its zero_copy_bytes
+     counts reserved lengths (static).
+3. Across the 12 no-token files, a three-group reading: 3 use
+     another OS API, 2 are host copies, 7 are bookkeeping.
+4. Next proposed step: the 68 files that call queue_init.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_iouring_bpf_memtrace_ring.cpp;
+csrc/fused_iouring_zc_rx_ring.cpp. This volume, Ch. 18-21.
+
+Chapter 23 begins the read of the 68.

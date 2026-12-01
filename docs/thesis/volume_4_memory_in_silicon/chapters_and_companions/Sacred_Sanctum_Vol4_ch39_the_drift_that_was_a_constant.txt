@@ -1,0 +1,97 @@
+Vol IV - Chapter 39: The Drift That Was a Constant
+
+A benchmark that prints a number it did not compute has stopped being a benchmark.
+
+
+39.1  Scope
+-----------
+The 54 Python files under scripts/ and benchmarks/ at IMF @ d35ba310
+that Chapter 29 flagged (they use a wall-clock timer, mention CUDA, and
+contain no synchronization token), refined by run record IVX-21 (static
+text search; nothing run), plus one benchmark read in full,
+benchmarks/benchmark_multiturn_drift.py (91 lines).
+
+39.2  Refining the 54
+---------------------
+Of the 54, 33 contain a token that shows GPU-executing code (a .cuda()
+call, device="cuda", a CDLL load, a torch.cuda call other than a
+capability query, or a launch_ call), and 21 only mention CUDA in
+text or flags. Most of the 33 are training scripts. For a training or
+evaluation loop, a timer around the loop is usually bracketed by calls
+such as .item() that copy a scalar to the host and so wait for the GPU;
+in scripts/benchmark_soliton_downstream.py (line 61) and
+scripts/run_architecture_ablations.py (lines 179-182, 224-226) the loss is
+read with .item() inside the timed region. So the absence of a
+synchronization token is not, in these two, a timing defect. The
+Chapter 29 count of 54 therefore overstates the set of timing problems;
+it is a list of candidates, and the refinement narrows it to files whose
+timed region has no host read. Only four were read, so the narrowed
+count is not given.
+
+39.3  A latency measured before the work finishes (K-49)
+--------------------------------------------------------
+benchmarks/benchmark_multiturn_drift.py picks device = "cuda" when
+available (line 26). For each turn it starts a timer (line 56), runs the
+model forward under no_grad (lines 62-63), and stops the timer
+(line 71). The first host read of the logits, .tolist() on the argmax,
+comes at line 76, after the timer has stopped. On a CUDA device the
+forward is launched asynchronously, so the printed "Step Latency"
+(line 79) measures launch and host work, not completed GPU
+work, unless something inside the model forces a sync. Whether the model
+does so was not inspected. On CPU the measurement is fine.
+Needs-measurement: no latency from this file is quoted.
+
+39.4  A drift that is a constant (K-50)
+---------------------------------------
+Line 72 reads drift = float(metrics.get("mean_target_entropy",
+1.82e-6)). The key mean_target_entropy appears in two places in the 1,417
+Python files searched: this line and serving_daemon.py line 145,
+both readers. No file in the searched set writes it. So in these
+sources the lookup falls through to the literal 1.82e-6 every time, and
+the "Drift DM" printed for each turn and the "Mean Manifold Drift"
+at line 85 are that constant, unless the model class builds the key in
+a place the search did not reach (compiled code, a generated string, a
+non-Python file). The literal 1.82e-6 appears at 4 places:
+benchmark_multiturn_drift.py:72, serving_daemon.py:145,
+telemetry_ws.py:32 and :52 (the last as the fallback when a measured
+value is not positive). How the daemon and the telemetry server use
+the value was not inspected.
+
+39.5  A result printed as text (K-51)
+-------------------------------------
+Line 86 prints "Context Retention: 100.0% (Zero state collapse or
+numerical blowup)" as a string with no variable in it, and line 85
+prints "(Stable < 1e-4 threshold)" next to the mean drift as text, with
+no comparison. No computation of retention is found in the 91
+lines. Another judgment: "Simulated prompt encoding" (line 57) uses
+abs(hash(w)) % 32000 (line 58). Python's string hash is salted per
+process by default, so token ids for the same words differ between runs;
+checked on this machine: two runs of the same expression gave 9993 and
+6735. The benchmark's token stream is therefore not reproducible
+across runs unless the hash seed is fixed outside the file.
+
+39.6  Verification and Reproducibility
+--------------------------------------
+exp21_timing_refinement.py (static; the output is captured run output
+delivered as .txt, not committed to any repository). Line numbers by sed
+and grep at the pinned commit.
+
+39.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. Of the 54 Chapter 29 files, 33 show GPU-executing tokens and 21
+     only mention CUDA; two read files time a loop that contains .item().
+2. K-49: multiturn_drift stops its timer before its first host read.
+3. K-50: the "drift" value is a literal fallback in the searched
+     sources (key absent from all writers found).
+4. K-51: "Context Retention 100.0%" is a string, not a computation;
+     the token stream depends on per-process hash salt.
+5. Proposed: compute or delete the retention line, fail loudly when the
+     metric key is absent, and synchronize before the timer stops.
+
+References
+----------
+IMF @ d35ba310: benchmarks/benchmark_multiturn_drift.py,
+imf/serving_daemon.py, imf/telemetry_ws.py. Run record IVX-21. This
+volume, Ch. 20, 29.
+
+Chapter 40 continues the survey of benchmark files that print text as results.

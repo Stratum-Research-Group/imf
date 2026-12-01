@@ -1,0 +1,112 @@
+Vol IV - Chapter 30: A Sixth-Order Integrator, and What "Zero Drift" Means
+
+Some of this kernel's claims check out on a port. One does not, and the reason is arithmetic.
+
+
+30.1  Scope
+-----------
+csrc/fused_blackwell_bit_yoshida6.cu at IMF @ d35ba310 (134 lines,
+lines 1-130 read), and run record IVX-12: a CPU-only numpy port of
+its coefficients, sub-steps and force function (lines 15-103).
+The port tests arithmetic. No CUDA code was compiled or run, so
+nothing here says how the kernel behaves on a device.
+
+30.2  What the file claims
+--------------------------
+Header (lines 2-4): "Production Fused Blackwell SM 12.0 Symplectic
+6th-Order Yoshida Integrator ... Time-Reversible, Phase-Volume
+Preserving Hamiltonian Flows ... Achieves Exact Symplectic Geometry
+with Zero Energy Drift entirely within Warp Registers." The code holds
+seven coefficients (lines 18-26), runs seven drift-kick-drift
+sub-steps per step (lines 78-103), and computes the force
+F(q) = -W tanh(q) - 0.01 q (lines 29-43), described in a comment
+(line 28) as -grad V(q).
+
+30.3  Check 1: the coefficients and the order (passes)
+------------------------------------------------------
+The coefficients follow the standard sixth-order composition: w1 =
+-1.17767998417887, w2 = 0.235573213359357, w3 = 0.784513610477560, w0 =
+1 - 2(w1 + w2 + w3), arranged symmetrically. The port gives w0 =
+1.3151863206839063 and a coefficient sum of 1.0. IVX-12 part A
+integrates a scalar case (W = 2.0, q0 = 1, p0 = 0, T = 2) in float64
+against a reference at dt/64 and measures the error at 10, 20, 40
+and 80 steps: 1.20e-6, 1.93e-8, 3.03e-10, 4.76e-12. The observed
+order between successive halvings is 5.96, 5.99 and 5.99. On this
+arithmetic the sub-step structure and the coefficients deliver sixth
+order. This is a result for the port in float64.
+
+30.3a Check 2: "zero energy drift" (does not hold as stated)
+------------------------------------------------------------
+For a symplectic integrator the energy error is bounded and
+oscillates; it is not zero. IVX-12 part B uses a diagonal W (so that
+F is a gradient and an energy exists: H = p.p/2 + sum w_i log
+cosh q_i + 0.005 q.q), dimension 16, seed 12, dt = 0.05, 20,000 steps.
+The maximum relative energy error over the run was 7.3e-11 in float64
+and 1.07e-5 in float32 (the kernel's precision). Both are small and
+neither is zero. Finding K-34 (arithmetic executed on the port):
+"zero energy drift" and "exact symplectic geometry" are not what
+the arithmetic shows; it shows bounded, small error, which is the
+correct property of the method. In float32 the error is of the order
+of 1e-5 in this test, over this horizon. Longer horizons and other
+parameters were not tested.
+
+30.3b Check 3: is the force a gradient? (does not hold for general W)
+---------------------------------------------------------------------
+A force is -grad V only if its Jacobian is symmetric.
+J_ij = dF_i/dq_j = -W_ij sech^2(q_j) - 0.01 delta_ij. IVX-12 part C
+evaluates the largest |J_ij - J_ji| at a random point (dim 16, seed
+12): 3.49 for a random W, 0.565 for a symmetric W, and 0.0 for a
+diagonal W. Finding K-35 (arithmetic executed): the comment
+"F = -grad V" holds when W is diagonal. For a general or symmetric W
+the force field is not a gradient, there is no potential V, and no
+energy exists to conserve, so the banner's "Hamiltonian flow" and
+"phase-volume preserving" claims would need a different argument
+than this form supplies (the kick-drift structure preserves phase
+volume for any force that depends on q alone, so the volume claim is
+separate from the gradient claim and is not contradicted here). The
+kernel takes W from its caller; which W callers pass was not
+inspected.
+
+30.4  Smaller notes
+-------------------
+(a) Line 58 declares a shared copy of W, loaded by the first 256
+threads (line 59). The block has 128 threads (launcher, line 127), so
+only the first 128 of 256 entries of W are loaded, by this reading, and the
+other half of s_W is never written before use. If the 16 x 16 matrix
+is meant in full, the kernel reads uninitialized shared values for
+rows 8 to 15. Static, high confidence on the indices; the effect
+on outputs depends on those shared values and was not run.
+(b) The early return at line 56 comes before __syncthreads at line
+62, so a block with fewer than 128 active threads has threads that
+return before the barrier; this is undefined behavior in CUDA when
+some threads of a block skip a barrier others reach, and it applies to
+the last block when batch_size is not a multiple of 128. Static.
+(c) The banner says "entirely within Warp Registers"; the state is
+held in per-thread arrays and W in shared memory, so the claim
+is loose (one thread per batch element, no cross-lane use).
+
+30.5  Verification and Reproducibility
+--------------------------------------
+exp12_yoshida6_port.py reproduces parts A to C (numpy 2.2.6, seeds
+as stated). Captured run output delivered as .txt, not committed to
+any repository. Line numbers from cat -n at the pinned commit.
+
+30.6  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The coefficients and sub-steps give sixth order on a float64
+     port (order 5.96 to 5.99 measured).
+2. K-34: energy error is small but not zero (7.3e-11 float64,
+     1.07e-5 float32); "zero drift" is not what the arithmetic shows.
+3. K-35: the force is a gradient only for diagonal W; the banner's
+     Hamiltonian framing holds only in that case.
+4. Static: only 128 of 256 W entries are loaded by a 128-thread
+     block, and a barrier is placed after an early return.
+5. Proposed: state the W restriction, replace "zero drift" with
+     "bounded energy error", and load W with a strided loop.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_yoshida6.cu. Run record
+IVX-12. This volume, Ch. 25-27.
+
+Chapter 31 continues with the remaining integrator and solver kernels.

@@ -1,0 +1,14 @@
+"""exp150: benchmarks/forensic_triton_and_engines.py at d35ba31. Runs ONLY the script's own section_d_repo_inventory() (file counting and text matching, no GPU) from the repository root on CPU, with torch.cuda and triton imports stubbed so the module imports; compares with the committed benchmark_results/forensic_triton_and_engines.json section_d. Also recounts '@triton.jit' by two other rules. Sections A, B and C need CUDA and a GPU and were NOT run. Captured run output, not committed."""
+import sys,types,json,os,glob,re
+t=types.ModuleType("triton");t.__version__="stub";sys.modules["triton"]=t
+sys.path.insert(0,"/downloads/imf/benchmarks");os.chdir("/downloads/imf")
+import forensic_triton_and_engines as F
+inv=F.section_d_repo_inventory()
+ref=json.load(open("benchmark_results/forensic_triton_and_engines.json"))["section_d_repo_inventory"]
+out={"rerun":inv,"committed":ref,"differences":{k:[ref.get(k),inv.get(k)] for k in inv if inv[k]!=ref.get(k)}}
+tf=sorted(glob.glob("imf/kernels/*.py"))+["triton_savg_kernel.py"]
+out["recount_files_with_triton_jit_decorator_line"]=sum(1 for f in tf if re.search(r"^\s*@triton\.jit",open(f,errors="ignore").read(),re.M))
+out["recount_decorator_occurrences"]=sum(len(re.findall(r"^\s*@triton\.jit",open(f,errors="ignore").read(),re.M)) for f in tf)
+out["docstring_says_195_modules_script_inventory_says"]=inv["triton_jit_modules"]
+json.dump(out,open("/tmp/mat/exp150_forensic_inventory.result.json","w"),indent=1)
+print(json.dumps(out["differences"]),out["recount_files_with_triton_jit_decorator_line"],out["recount_decorator_occurrences"])

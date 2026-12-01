@@ -1,0 +1,34 @@
+Vol IV - Chapter 82: The Ring That Was a pread, and What the Repository Already Knew
+
+"Before you publish a finding, check whether the repository has already published it."
+
+82.1 Scope
+
+Three committed artefacts and one manual, all at commit d35ba31: benchmarks/benchmark_iouring_dma.py with its result benchmark_results/iouring_dma_benchmark.json; scripts/stress_test_iouring_dma.py with docs/benchmarks/iouring_stress_test_report.json; and docs/manuals/IO_URING_DEEP_DIVE.md. The arithmetic is exp 66 (captured run output, not committed). No disk was read.
+
+82.2 Finding K-164: the "io_uring" arm of the comparison is a pread
+
+In benchmarks/benchmark_iouring_dma.py the second arm (lines 38-52) is commented "Simulated Linux io_uring kernel-bypass submission ring". Its code calls os.pread on a 64-chunk (4 MiB) range, 8 times. There is no ring, no liburing and no ctypes in the file. The committed JSON nonetheless stores that arm under the key "iouring" and writes a "speedup_factor". The values are: POSIX arm 4.747 ms (512 calls of 64 KiB, 9.27 us per call, 6,740 MiB/s), "iouring" arm 6.849 ms (8 calls of 4 MiB, 856 us per call), speedup 0.693. The code comment calls the arm a simulation, so the script is honest in its source; the result file is not self-describing, and a reader of the JSON sees io_uring losing to pread by 31 percent. That reading is wrong in both directions: no ring ran, and a single timing of 32 MiB read from a temp file with no cache control (it was written with no fsync in the default temp directory, whose filesystem is not recorded) measures memory copies. The 8-call arm being slower per byte than 512 calls is unexplained; I did not investigate it (hypothesis only: allocation of 4 MiB bytes objects). One run, wall-clock time, no repetition.
+
+82.3 Finding K-165: the stress-test report is a page-cache latency of one 64 KiB file
+
+scripts/stress_test_iouring_dma.py writes 64 KiB of the letter M, opens it through the checkpoint engine of Chapter 80 (buffered, no O_DIRECT), and reads that same 64 KiB at offset 0 two thousand times, one request in flight. The print line says "Direct-DMA stress test completed cleanly". The committed percentiles are p50 8.04 us, p95 8.50, p99 10.34, max 56.77. A 64 KiB read in 8.04 us is 8.15 GB/s, 1.03 times the 7.88 GB/s PCIe 4.0 x4 ceiling by my arithmetic; the p99 is 6.34 GB/s. A drive and a link cannot be both the bottleneck and faster than the link. The figures fit a memory copy from cache, and the file is one 64 KiB block, so there was never anything to evict. The test also does not check the bytes it read. It is a latency probe of the cached path, and the word "stress" and the label "Direct-DMA" overstate it. (judgment on the labels; the 8.15 GB/s is arithmetic)
+
+82.4 What the repository already knew
+
+docs/manuals/IO_URING_DEEP_DIVE.md contains, in its own section 11, the note that scripts/benchmark_iouring_hardware.py caps 64 MiB reads at 16 MiB while dividing by 64 MiB, a 4 times bandwidth inflation. That is the finding I numbered K-158 in Chapter 80. Correction (E11): K-158 was derived independently from the source, but is not new to the repository; the manual records it. The manual also says the script writes to /tmp (tmpfs); in the script as committed the temporary file is created in the current directory (dir="."), so the manual and the script disagree on the file location, and I do not know which was used for the committed numbers. The same section censuses the repository: 112 csrc/*.cpp files, 39 real liburing I/O, and 83 benchmark_iouring files of which 78 are pure Python memory loops. My own greps, with different patterns and as triage not defect counts: 82 files match benchmarks/benchmark_iouring_*, 79 of the .py files contain none of ctypes, liburing, io_uring_enter or CDLL, one calls CDLL, and 40 csrc/*.cpp files contain io_uring_submit, io_uring_enter or io_uring_prep_. The differences (82 against 83, 40 against 39) come from patterns I do not have; they are not a disagreement about the finding.
+
+The manual also resolves the question Chapter 81 left open as a hypothesis (K-163). Its section 9 states that in the forensic suite IORING_REGISTER_BUFFERS hit RLIMIT_MEMLOCK at 32 MiB, so the qd 32 row ran without registered buffers. That is a different harness (a CUDA suite on a 256 MiB file), so it supports, but does not prove, the same cause for row 6 of iouring_direct_read.json. Section 9 also lists a tmpfs warm-cache tier at 13.9 GB/s, a cold O_DIRECT tier at 2.3 to 3.7 GB/s, and a statement that tmpfs figures measure RAM and not disk. The manual is, on this evidence, the repository's most self-critical document on I/O: it says that earlier "9.2M-12.7M events/s io_uring engines" did no io_uring I/O, and that Direct-DMA claims elsewhere are aspirational unless backed by a C benchmark. The papers read in Chapters 80 and 81 do not carry that correction. (judgment)
+
+82.5 Verification and Reproducibility
+
+exp66 recomputes the speedup (0.6932), calls per arm, and stress-test rates from the two committed JSON files. Not done: no run, no read of the .so, no strace. Counts above come from grep over the pinned checkout.
+
+Chapter Summary and Formal Manifest
+1. K-164: the "iouring" arm of the DMA comparison is os.pread; the JSON does not say so; its 0.693 speedup is not a ring result.
+2. K-165: the stress report is 2,000 cached reads of one 64 KiB file; p50 implies 1.03 times the link ceiling.
+3. E11: K-158 is also recorded in the repository's own manual; the manual says the file is in /tmp while the script uses the current directory; the manual supplies a probable cause for K-163 from another harness.
+
+References: benchmarks/benchmark_iouring_dma.py; benchmark_results/iouring_dma_benchmark.json; scripts/stress_test_iouring_dma.py; docs/benchmarks/iouring_stress_test_report.json; docs/manuals/IO_URING_DEEP_DIVE.md (sections 4, 5, 9, 10, 11).
+
+Chapter 83 reads the sqpoll and fixed-buffer engines.

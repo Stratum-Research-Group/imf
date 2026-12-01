@@ -1,0 +1,1 @@
+{"import": "ok", "shortcut": {"3": 100.0, "pos_rate_k3": 52.0, "5": 100.0, "pos_rate_k5": 50.1, "8": 100.0, "pos_rate_k8": 47.9, "12": 100.0, "pos_rate_k12": 48.7}, "models": {"standard_k3": [55.8, 57.6], "standard_k12": [53.4, 50.6]}}

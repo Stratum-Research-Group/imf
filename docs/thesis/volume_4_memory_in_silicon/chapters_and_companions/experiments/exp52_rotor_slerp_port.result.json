@@ -1,0 +1,43 @@
+{
+ "random_unit_max_abs_err": 1.7449391531698666e-07,
+ "random_unit_max_norm_dev": 1.9038151721773033e-07,
+ "test_case_out": [
+  0.7071067690849304,
+  0.7071067690849304,
+  0.0,
+  0.0
+ ],
+ "test_case_err0": 1.2101617152815436e-08,
+ "fallback_max_abs_err_at_threshold": 0.00012474711497600932,
+ "fallback_max_norm_dev": 0.0001247626647575828,
+ "fallback_max_angle_rad": 5.079525872784702e-07,
+ "theta_threshold_rad": 0.03162409436562762,
+ "theta_threshold_deg": 1.811927138073909,
+ "antipodal_out": [
+  1.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "scaled2_orth_out": [
+  1.4142135381698608,
+  1.4142135381698608,
+  0.0,
+  0.0
+ ],
+ "scaled2_out_norm": 1.9999998807907104,
+ "nonunit_dot4_out": [
+  2.0,
+  0.05000000074505806,
+  0.0,
+  0.0
+ ],
+ "half_scale_orth_out_norm": 0.4999999701976776,
+ "near_threshold_f32_max_err": 1.6325772156378093e-07,
+ "bench_bytes": 3145728,
+ "bench_us": 2.39,
+ "implied_GBps": 1316.2041841004184,
+ "dram_ratio": 2.937955768081291,
+ "flat_time_ratio_65536_over_1024": 0.9836065573770492,
+ "work_ratio": 64.0
+}

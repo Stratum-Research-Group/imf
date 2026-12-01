@@ -1,0 +1,22 @@
+{
+ "A_params_inspector_cfg": 3585162,
+ "A_params_training_cfg": 14603050,
+ "A_load": "RuntimeError",
+ "A_size_mismatch_lines": 8,
+ "A_first": "\tUnexpected key(s) in state_dict: \"moe_layers.0.experts.4.w_gate.weight\", \"moe_layers.0.experts.4.w_up.weight\", \"moe_layers.0.experts.4.w_down.weight\", \"moe_layers.0.experts.5.w_gate.weight\", \"moe_lay",
+ "B_aux_keys": [
+  "expert_dispatch_fraction",
+  "expert_domains",
+  "load_balance_loss",
+  "routing_probs",
+  "topk_indices",
+  "topk_weights"
+ ],
+ "B_has_routing_probs": true,
+ "B_has_expert_domains": true,
+ "C_max_abs_routing_prob_diff_by_layer": {
+  "0": 0.0,
+  "1": 0.0011556446552276611
+ },
+ "D_root_import": "ModuleNotFoundError: No module named 'train_flagship_omnilm_mope'"
+}

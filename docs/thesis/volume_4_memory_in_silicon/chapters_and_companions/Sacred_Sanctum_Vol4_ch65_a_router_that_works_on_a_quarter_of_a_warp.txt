@@ -1,0 +1,103 @@
+Vol IV - Chapter 65: A Router That Works on a Quarter of a Warp
+
+A correct kernel is a finding. So is a description that its code does not match.
+
+
+65.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_mope_topk_routing.cu (117 lines,
+read in full) and papers/phase_5_certified_scaling_lie_geometry_io/
+paper_519_fused_blackwell_bit_mope_topk_routing.md (read in full). Run
+record IVX-49: a Python port of the kernel, including a lane-by-lane mirror
+of the shuffle reduction, compared with a direct numpy computation. The CUDA
+kernel was not run. In the inspected sources no Python test or benchmark
+calls this kernel; the only Python file naming it is
+scripts/generate_spec.py (a spec generator). The paper reports a benchmark
+(paper section 3) with no result file found for it.
+
+65.2  Claims
+------------
+Paper 519: dot products against 64 experts and top-4 selection fused in one
+warp pass, packed 2-bit shift-add arithmetic; "computes dot products across
+all E = 64 experts in parallel"; routing latency 0.18 us per token at batch
+1,024 (4.6x over torch.topk); "5.2x reduction in intermediate score
+allocations". The file header (lines 6-8) says "bitonic top-k selection ...
+using __shfl_xor_sync".
+
+65.3  Check 1: the routing computation is correct in the port
+--------------------------------------------------------------
+Lines 27-57: with 128 dimensions packed 16 per word there are 8 words, and
+lanes 0-7 each hold one word; lanes 8-31 contribute zero. The shfl_down
+loop (lines 53-55) then sums lanes 0-7 into lane 0 (checked lane by lane in
+the port, including the out-of-range case), and lane 0's sum is broadcast.
+Decoded levels are (code - 1.5), i.e. -1.5, -0.5, 0.5, 1.5.
+Port, 300 random tokens against 64 random experts:
+- maximum absolute difference of all 64 scores to the direct dot product:
+  0 (small integers plus halves are exact in float32);
+- the four selected experts have the four largest score values in 300 of
+  300 cases (compared by value, because ties occur: 75 of the 300 draws
+  have a tie among the top five scores);
+- the four weights sum to 1 in 300 of 300 cases.
+Tie order is the strict ">" insertion at lines 72-73: an equal score does
+not displace an earlier one, so ties resolve to the lower expert index
+(from the source; it is not stated in the paper). No correctness defect
+found in the port. A CUDA build was not run, and no test in the inspected
+sources would check it.
+
+65.4  Check 2: description against code
+----------------------------------------
+- "Bitonic top-k ... __shfl_xor_sync": grep finds 1 occurrence of shfl_xor,
+  in the header comment (line 8). Selection is done by thread 0 alone
+  (line 60): a greedy insertion into a 4-slot list, serial over the 64
+  scores. No bitonic network and no xor-shuffle is in the file.
+- "Across all 64 experts in parallel": the loop over experts (lines 40-57)
+  is serial per block; the parallelism is across the 8 words of the
+  dimension and across blocks (one token per block, launcher line 110).
+- Lane use: the launcher uses 32 threads (line 111); 8 are active in the
+  dot product (25%) and 1 during selection. Not a defect; it bounds what
+  "fully in-register warp pass" can mean.
+- Router weights are read from global memory per expert per block (line
+  44, 2 KB per token); they are not held in registers across tokens. The
+  64-entry score array is indexed with a loop variable in the thread-0
+  section (line 71), which the compiler may place in local memory; this is
+  a reading of the source, not a compiled-code check (needs-measurement).
+
+65.5  Check 3: the figures
+--------------------------
+0.18 us x 1,024 = 184 us for the batch. A model of issue work (labelled
+model, not SASS): about 5 instructions per decoded element and 8 per expert
+gives 5,632 warp instructions per block, 5.77 million for 1,024 blocks. At
+the 144 scheduler slots obtained by dividing the card's 4,608 cores by 128
+and by 4 (my own division, not a sourced SM count) and 2.572 GHz, issue
+alone would take about 16 us. The claimed 184 us is therefore not excluded
+by this bound. It is also not supported: no result file for it was found,
+"4.6x over torch.topk" has no stated PyTorch call or shape, and "5.2x
+reduction in intermediate score allocations" has no stated baseline
+size; the kernel's own score array is a per-thread local array. Both ratios
+are author-reported.
+
+65.6  Verification and Reproducibility
+--------------------------------------
+Script exp49_mope_topk_port (delivered as .txt with result; captured run
+output, not committed). Limits: port, not CUDA; random 2-bit inputs; the
+instruction model is an assumption; no benchmark in the inspected sources.
+
+65.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-117: the routing arithmetic, shuffle reduction, top-4 insertion and
+   softmax agree with the direct computation in the port (300 of 300).
+   Negative result.
+2. K-118: the header's "bitonic / xor-shuffle" and the paper's "in parallel
+   across experts" do not describe the file: selection is serial in one
+   thread, experts are serial, 8 of 32 lanes do dot-product work.
+3. K-119: 0.18 us per token, 4.6x and 5.2x are author-reported; the
+   instruction-issue model does not exclude the time, and nothing found
+   supports it. Local-memory placement of the score array is
+   needs-measurement.
+
+65.8  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_mope_topk_routing.cu; paper_519.
+Run record IVX-49.
+
+Chapter 66 continues with the multi-head retention kernel.

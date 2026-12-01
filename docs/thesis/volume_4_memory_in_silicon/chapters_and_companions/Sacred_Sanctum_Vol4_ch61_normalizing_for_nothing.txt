@@ -1,0 +1,112 @@
+Vol IV - Chapter 61: Normalizing for Nothing
+
+A step that cannot change the output you keep is either a different output, or a cost.
+
+
+61.1  Scope
+-----------
+csrc/fused_blackwell_bit_residual_rmsnorm_quant.cu at IMF @ d35ba310 (103
+lines, read in full); papers/phase_5_certified_scaling_lie_geometry_io/
+paper_460_fused_blackwell_residual_rmsnorm_quant.md (read through its
+references); and run record IVX-45, a numpy port with fp16 data and
+arithmetic on the paper's table. The kernel was not run. Grep of tests and
+benchmarks for the kernel name found nothing; the integrity report lists
+the kernel with the exported symbol launch_fused_blackwell_bit_residual_
+rmsnorm_quant (line 1332 onward). No run behind the paper's table was found
+in the inspected sources. Card figures as in Chapter 51.
+
+61.2  Claims
+------------
+Source lines 20-22: fp16 input and residual, an RMS-normalized fp16
+output, and packed sign bits for the next layer. Paper 460
+(author-reported, not reproduced): one fused pass; "eliminates 100% of
+intermediate layer activation memory traffic" and a 6.84x speedup
+(abstract); for D = 4,096 and 64 tokens (table, section 3): unfused
+PyTorch 0.218 ms, 3.14 MB, 1.04 MB spilled; fused add + RMSNorm 0.084 ms,
+1.57 MB, 0.52 MB spilled; fused quantizing kernel 0.032 ms, 0.52 MB, 0.0 MB
+spilled.
+
+61.3  Check 1: the reduction is correct
+---------------------------------------
+Lines 45-64 reduce within each warp by xor-shuffle (lines 12-18), write
+one value per warp to shared memory, synchronize, and every thread sums the
+warps (blockDim 128, 4 warps, shared memory sized for 4 floats, lines
+95-96). That is a correct block reduction, unlike Chapters 59 and 60's
+cases. Port (fp16 data, float32 arithmetic, the same reduction shape):
+the fp16 output differs from a float64 reference by up to 3.8e-3 in
+absolute terms and 4.9e-4 relative, which is the fp16 rounding step. No
+defect found in the reduction. Caller conditions (static): hidden_words is
+an argument (line 31); if hidden_dim is not a multiple of 32 and
+hidden_words is rounded up, lines 72-73 read past the row; if rounded down,
+the tail coordinates are skipped. The launcher does not check either.
+
+61.4  Check 2: the normalization cannot change the sign bits (K-106)
+--------------------------------------------------------------------
+Line 75 tests normed >= 0, where normed = (z x rms) x gamma and rms is
+the positive reciprocal RMS (line 63; epsilon positive). The sign of
+normed is the sign of z x gamma, whatever rms is. So the packed bits
+depend on neither the RMS nor epsilon. Port: the packed bits equal the
+sign of z x gamma in 100% of 262,144 positions, equal the sign of the
+float64 normalized reference in 100%, and are unchanged in 100% when
+epsilon is set to 1e6 (an absurd value that changes the fp16 output).
+The normalization matters only for the fp16 output_tokens (line 74). The
+paper's claim that quantization happens "after" normalization is true of
+the order of operations and does not describe a dependency (judgment on
+the framing); if only the bits were needed the kernel would not need the
+sum of squares. A consequence for the paper's section 2 diagram: the
+sum-of-squares phase serves the fp16 output only.
+
+61.5  Check 3: the table's byte counts (K-107)
+----------------------------------------------
+One fp16 array of 64 x 4,096 values is 524,288 bytes. In those units the
+table's rows are 0.99, 2.99 and 5.99 arrays (0.52, 1.57, 3.14 MB). The
+kernel as written reads two fp16 arrays (lines 46, 72), writes one fp16
+array (line 74) and the packed bits (line 79, 32 KB): at least 1.61 MB,
+three arrays. That equals the unquantized row, not the 0.52 MB printed
+for the fused quantizing kernel. A 0.52 MB figure fits a single array. The
+paper does not say what it counted; the abstract's "100%" elimination of
+intermediate traffic and the "0.0 MB spilled" do not fit a kernel that
+writes an fp16 output tensor in addition to the bits.
+The speedup recomputes to 0.218 / 0.032 = 6.81, against 6.84 printed in
+the abstract (0.4%, rounding or another run).
+
+61.6  Check 4: the latency (K-108)
+----------------------------------
+At 448 GB/s, 1.61 MB needs 3.6 microseconds; the printed 32 microseconds
+is 9 times that, equal to 50 GB/s, so it is not contradicted by the memory
+bound; a grid of 64 blocks on a card of 36 SMs (36 is my division of 4,608
+cores by 128) would be latency-bound, not bandwidth-bound, but I did not
+measure that. Across papers: paper 498 (Chapter 60) reports 1.92
+microseconds for a similar shape (64 x 4,096) with a 2-bit kernel, 16.7
+times faster than this paper's 32 microseconds. The data sizes differ (2-bit
+against fp16); the repository's own 4,096 x 4,096 float rmsnorm run takes
+736.55 microseconds (Chapter 59). I cannot tell from the papers whether the
+two small-shape numbers were measured the same way, which is the question
+to ask of either.
+
+61.7  Verification and Reproducibility
+--------------------------------------
+Script exp45_rmsnorm_quant_port (delivered as .txt with its result;
+captured run output, not committed). Line numbers checked against the
+checkout. Limits: CPU port, fp16 data; no GPU run; no benchmark script
+found; the paper's byte definition is not stated.
+
+61.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The block reduction is correct (a negative result); fp16 output error
+   in the port is the fp16 rounding step.
+2. K-106: the sign bits are independent of the RMS and epsilon (100% in
+   the port); normalization serves only the fp16 output.
+3. K-107: the table's 0.52 MB equals one fp16 array; the kernel moves at
+   least three (1.61 MB), which is the unquantized row's figure.
+4. K-108: 32 microseconds is not contradicted by the memory bound (3.6
+   microseconds) but is 16.7 times paper 498's figure for a similar shape.
+
+61.9  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_residual_rmsnorm_quant.cu;
+papers/phase_5_certified_scaling_lie_geometry_io/paper_460;
+benchmark_results/cuda_kernel_integrity_report.json. Run record IVX-45.
+Chapters 51, 59 and 60.
+
+Chapter 62 continues with the softmax and layernorm kernels.

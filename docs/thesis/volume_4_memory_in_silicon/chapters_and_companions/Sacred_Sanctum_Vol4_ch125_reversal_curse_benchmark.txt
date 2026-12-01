@@ -1,0 +1,38 @@
+Vol IV - Chapter 125: Sixteen Facts, Zero Names
+
+"Real facts, in the docstring; random vectors, in the code."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_reversal_curse.py (157 lines) at repository commit d35ba31 and runs it unchanged on CPU for ten seeds (experiment 105: seeds 0 to 9, loaded by file path, output parsed). Output is captured run output, not committed. No committed result file for this benchmark was found in benchmark_results (not found in inspected sources). The repository stayed unmodified.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-7) calls it a "standalone real-world factual reversal curse benchmark" comparing "standard attention vs IMF Lie SAVG + Phase Margin on real relational facts", with a forward association ("X was born in Y") and a reverse probe that "should NOT falsely predict X as forward target without context". The run prints the heading "REAL-WORLD FACTUAL REVERSAL CURSE BENCHMARK" (line 86).
+
+K-349. The facts are never used. The list FACTS (lines 13-30) holds sixteen person, city and field triples. The benchmark reads only its length (line 90). Every person and every city is replaced by a random Gaussian vector normalised to unit length (lines 93-94). The names, the cities and the fields appear in no computation, so nothing about relational facts or language enters the test. What is tested is whether a small model can map one random vector to another random vector after eighty training steps on those same sixteen pairs. "Real-world" is a label on the list.
+
+K-350. Training and testing are the same sixteen items. The forward accuracy (lines 139-141) is measured on the inputs used for training (lines 129-136). It measures memorisation of sixteen pairs, with no held-out pair. Both architectures reach 100.0% forward accuracy on all ten seeds (experiment 105). The forward column therefore does not separate them.
+
+K-351. The reverse probe is a different question from the one in its name. The reversal curse, as usually stated, is that a model trained on "A is B" does not generalise to "B is A". Here the reverse input is a sequence that already contains both vectors, the person at position 0, the city at position 1 and the city again at position 2 (lines 113-116). The model is asked whether its output matches the person. Because the person is in the context, a model that can read from context could return it. The benchmark labels a correct match "false recall" and prints it as the number to minimise (line 146), so a lower number is better by the script's own description; that depends on the reading that returning the person from context is an error, which the docstring states and the setup does not obviously require (judgment on the design).
+
+K-352. The two architectures are not distinguished by the numbers. Over ten seeds the mean forward cosine is 0.772 for standard attention and 0.762 for the IMF model (ranges 0.760 to 0.788 and 0.745 to 0.791); the mean reverse "false recall" is 13.74% for both (ranges 0.0 to 31.2% each), but the paired per-seed values differ (for example 31.2 against 12.5 on seed 0, 6.2 against 31.2 on seed 3); the mean separation (forward cosine minus reverse cosine) is 0.731 against 0.709, with overlapping ranges (0.687 to 0.784 against 0.645 to 0.801). With sixteen items per run, one item is 6.25 percentage points, so the spread across seeds is a handful of items. Nothing here favours either model. The script sets no seed, so a single run prints one point from these ranges and a reader of one printout would see a difference that the repeated runs do not support.
+
+K-353. The IMF model has a gate that starts closed. The phase-margin term is multiplied by tanh of a parameter initialised at zero (lines 59 and 80), so the output starts as the symmetric readout alone and the antisymmetric part joins only as training moves that gate. Whether it moved was not measured here (needs-measurement); the near-identical numbers of K-352 are consistent with it staying small, but that is a hypothesis.
+
+WHAT IS RIGHT
+The script is short, runs in seconds without a GPU, and prints its table without a conclusion block, so it claims nothing beyond what it prints; the over-claim is in the docstring and heading. The benchmark does not invent a win for the IMF model.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 105 calls the script's own function ten times with torch.manual_seed 0 to 9, redirects its printing, parses the two table rows, and reports minimum, mean and maximum of each column and the paired per-seed false-recall values. Line numbers come from a numbered listing. Chapter 112 lists this file among the scripts its release suite names.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-349: the sixteen named facts are never used; the vectors are random.
+2. K-350: training and test items are the same; both models reach 100% on all seeds.
+3. K-351: the reverse probe puts the answer in the context and is not the standard reversal test.
+4. K-352: over ten seeds the two models overlap on every column; no seed is set in the script.
+5. K-353: the IMF gate starts at zero; its effect was not measured.
+6. Limits: CPU, ten seeds, untrained claims about the gate.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_reversal_curse.py lines 2-7, 13-30, 59-80, 86-149; Chapter 112. Experiment 105 files.
+
+Next: Chapter 126 reads the SWE agent benchmark.

@@ -1,0 +1,35 @@
+Vol IV - Chapter 118: A Portal That Counts Typed Numbers
+
+"A dashboard is a claim with a stylesheet."
+
+SCOPE
+This chapter reads scripts/generate_lean_docs.py (243 lines) at repository commit d35ba31 and recomputes the figures it displays (experiment 97, read-only, run in the repository root; the script itself was not run). Experiment 97's output is captured run output, not committed. The repository stayed unmodified.
+
+CLAIMS UNDER TEST
+The docstring (lines 3-6) says the script generates a documentation portal "for the 84 Lean 4 modules, 497 verified theorems, and 68 definitions in lean_pilot/Pilot". The page it emits has a statistics bar reading 84 Formal Modules, 497 Verified Theorems, 68 Definitions and 0 "Unproven Axioms / Sorry".
+
+K-315. The four figures are typed text. They appear as literals in the HTML template at lines 171-174 (stat-val 84, 497, 68, 0). Nothing in the script computes them: the module list is built from a glob (line 15) and the theorem and definition lists from two regexes (lines 24-25), but the statistics bar does not read their lengths. The committed docs/lean4_docs/index.html shows the same four numbers (checked by grepping the file).
+
+K-316. The typed numbers do not match the tree. Experiment 97 applied the script's own glob to the pinned clone: 156 module files, not 84. The script's own theorem-or-lemma regex matches 704 times, not 497; its def regex matches 78 times, not 68. Counting only line-start declarations gives 680 theorems and lemmas and 73 definitions. The figures were presumably correct when typed, at an earlier state of the directory (judgment; I did not examine history), and the directory has since grown by about 86%. The text calls them "verified" while the script verifies nothing.
+
+K-317. The zero is supported in this clone, as a separate fact. Outside comments, none of the 156 files contains the word sorry and none contains a declaration beginning with axiom (experiment 97; the comment stripper handles block and line comments, not strings). Forty files contain the word sorry somewhere, all inside comments or notes, so a plain grep gives a misleading count in the other direction. The "0" is therefore a true statement about the tree, whatever its origin, within the scope of that stripper. It is not evidence that the files compile; no Lean was run.
+
+K-318. The regexes also over- and under-count. The pattern for a declaration name accepts any text after the keyword, including the word "def" or "theorem" in mid-line prose, and the first regex has no line anchor: 704 matches against 680 line-start declarations means 24 matches are not declarations at the start of a line (they may be comments or indented lemma uses; I did not classify them). Declarations with modifiers such as private are not matched at line start. The pattern also mixes theorem and lemma, which Mathlib treats alike.
+
+WHAT IS RIGHT
+The portal is a presentation tool and does not claim to prove anything on its own. The zero-sorry statement holds in the clone. The structure (module list, declaration cards, search) is straightforward.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 97 runs the script's glob and its two regexes over lean_pilot/Pilot, adds line-start counts, and strips comments for the sorry and axiom checks. The literals were found by grep with line numbers. Nothing was compiled.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-315: the portal's four statistics are literals, matching the committed page.
+2. K-316: the tree has 156 modules, 704 regex matches for theorems, 78 for definitions; the literals say 84, 497, 68.
+3. K-317: zero sorry and zero axiom declarations outside comments reproduces; 40 files mention sorry in comments.
+4. K-318: the regexes are loose; 24 matches are not line-start declarations.
+5. Limits: script not run; Lean not run; no history examined.
+
+REFERENCES
+scripts/generate_lean_docs.py lines 3-6, 15, 24-25, 171-174; docs/lean4_docs/index.html; Chapter 113. Experiment 97 files.
+
+Next: Chapter 119 reads the proof graph visualizer.

@@ -1,0 +1,38 @@
+Vol IV - Chapter 105: A Swapper That Swaps One Buffer
+
+"A ceiling is only tested by a load that can reach it."
+
+SCOPE
+This chapter reads scripts/benchmark_vram_swapper_latency.py (141 lines) and the committed docs/VRAM_SWAPPER_LATENCY_REPORT.json at repository commit d35ba31. The script was not run (it needs the GPU the report names). Experiment 84 is arithmetic on the committed JSON; its output is captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 3-10) says the script measures "paged tensor swapping latency" in three modes for a 70B PLQ workload and a 100B Leech MoPE workload, and "strictly verifies that peak working set memory stays below 512 MB". The report records for each workload a pinned-copy mean (7.069 ms and 8.25 ms), a dynamic-allocation mean, a file-to-device mean and peak VRAM of 96.0 and 112.0 MB, with within_512mb_ceiling true.
+
+K-246. Nothing is swapped. The workload table (lines 28-29) lists 80 layers with an active window of 4, and 96 layers with a window of 4. The loop never uses either number: layers is copied into the report as total_layers (line 121) and active_window is never read again. Each mode copies one tensor of one layer's size, repeatedly. There is no layer index, no eviction, no window, no schedule and no model weights; the buffer is torch.empty, so its contents are whatever the allocator returns (lines 49-50). The measurement is the cost of a single 96 or 112 MB host-to-device copy. Judgment: "paged swapping" is the intended use, not what runs.
+
+K-247. The 512 MB ceiling check cannot fail as written. Peak VRAM is torch.cuda.max_memory_allocated after resetting the counter (line 54), and only one layer-sized tensor is ever on the device, so the peak equals one layer: 96.0 and 112.0 MB in the report, equal to the layer size (experiment 84). The window the benchmark names would hold 4 x 96 = 384 MB and 4 x 112 = 448 MB; those are under 512 too, but they are never allocated, so the true working set of the stated design is not measured (needs-measurement). The check also counts device allocations only, not pinned host memory, and the ceiling value 512.0 is typed (line 39).
+
+K-248. The file mode moves 16 MB, not a layer. Lines 87-97 write and read at most 16 MiB (min(raw_bytes, 16 x 1024 x 1024)) regardless of the 96 or 112 MB layer. Its mean is then reported next to the full-layer figures with the same key style. The payload is 0.167 and 0.143 of the layer. The consequence shows in the report: for the 112 MB workload the file mode is faster than the pinned copy (5.215 ms against 8.25 ms, ratio 0.63), which would read as a file beating RAM-to-VRAM, but the file mode moved about one seventh of the bytes. Per byte, the 16 MB figures are about 1.51 and 3.00 GiB/s (experiment 84), against 13.26 for the pinned copy. The two workloads' file figures also differ by 2x for the same 16 MB payload (10.36 against 5.215 ms), which with five samples and no warm-up is a spread, not a difference between models. The file is a temporary file just written, so the read is most likely served from the page cache; the script does not drop caches, so this is not a cold NVMe read although the docstring says "Cold NVMe /tmpfs".
+
+K-249. The bandwidth unit is GiB/s and the ceiling is unstated. The script divides megabytes by 1024 and calls the result GB/s (lines 112, 115, 125). 96 MB in 7.069 ms is 13.26 GiB/s (experiment 84), about 14.2 decimal GB/s. The docstring calls mode 1 "PCIe Gen5 raw streaming" but the report records no link generation or width, so whether 13.26 is near the link ceiling is not established by the repository (needs-measurement; I did not look it up in this chapter). Both workloads report 13.26, as expected for one copy size class.
+
+K-250. The dynamic-allocation mode mostly measures a cached allocation. Mode 2 allocates a pinned tensor inside the loop (line 74) and copies it. The report's dynamic means (7.145 and 8.264 ms) differ from the preallocated means by 0.076 and 0.014 ms. The likely reading, labelled a judgment, is that PyTorch's pinned-memory allocator reuses freed blocks after the first iteration, so the repeated allocation cost the mode claims to show is hidden. No iteration is discarded, and 15 samples are averaged without a spread, so the first, uncached iteration is inside each mean. The report has no commit or timestamp field, unlike the benchmark results of other chapters, so it cannot be tied to a script version except by its git history (it is in d35ba31).
+
+WHAT IS RIGHT
+The script synchronises before the stop timer, resets the peak counter per workload, frees tensors between modes and writes a structured report with hardware and library versions. The pinned and dynamic modes are fair to each other (same size, same count).
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 84 recomputes the rates and ratios from the committed JSON. Line numbers come from a numbered listing. Not reproduced: no copy was timed.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-246: one buffer is copied; layers and the active window are recorded only.
+2. K-247: the 512 MB check measures one layer and cannot fail; the 4-layer window is not allocated.
+3. K-248: the file mode moves 16 MB, so its 0.63 ratio against pinned is not a like-for-like result; likely page cache.
+4. K-249: the unit is GiB/s; the link ceiling is not recorded.
+5. K-250: the dynamic mode likely reuses cached pinned blocks; no warm-up.
+6. Limits: static read plus JSON arithmetic.
+
+REFERENCES
+scripts/benchmark_vram_swapper_latency.py lines 27-54, 74, 87-97, 112-130; docs/VRAM_SWAPPER_LATENCY_REPORT.json (commit d35ba31). Experiment 84 files.
+
+Next: Chapter 106 reads the speculative acceptance benchmark.

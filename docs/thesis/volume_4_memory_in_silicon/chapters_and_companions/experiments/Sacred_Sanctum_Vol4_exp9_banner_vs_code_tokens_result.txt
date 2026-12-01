@@ -1,0 +1,177 @@
+{
+ "pattern": "*.cu",
+ "files": 160,
+ "files_with_a_claim_not_found": 24,
+ "by_claim": {
+  "shared memory": {
+   "files_claiming": 11,
+   "claimed_not_found_in_code": 5
+  },
+  "warp-level": {
+   "files_claiming": 35,
+   "claimed_not_found_in_code": 18
+  },
+  "popcount": {
+   "files_claiming": 3,
+   "claimed_not_found_in_code": 1
+  },
+  "tensor core / MMA": {
+   "files_claiming": 0,
+   "claimed_not_found_in_code": 0
+  },
+  "async copy / TMA": {
+   "files_claiming": 0,
+   "claimed_not_found_in_code": 0
+  },
+  "atomics": {
+   "files_claiming": 0,
+   "claimed_not_found_in_code": 0
+  }
+ },
+ "rows": [
+  {
+   "file": "fused_blackwell_arakelov_intersection.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_attention.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_berry_phase.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_caputo_sde.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_chunked_sliding_attn.cu",
+   "claimed_but_not_found": [
+    "shared memory"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_clifford_fft.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_flash_sigmoid_attn.cu",
+   "claimed_but_not_found": [
+    "shared memory"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_glru.cu",
+   "claimed_but_not_found": [
+    "shared memory"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_krylov_schur.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_lanczos.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_linear_residual.cu",
+   "claimed_but_not_found": [
+    "shared memory"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_lorentz_add.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_polar_svd.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_rmsnorm.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_ssm_ode_solver.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_yoshida6.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_chunked_ssm.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_fp4_permute.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_grr_todd_chern.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_lie_rolling_kv.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_mixed_ternary_fp4.cu",
+   "claimed_but_not_found": [
+    "popcount"
+   ]
+  },
+  {
+   "file": "fused_blackwell_serre_duality_trace.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_weil_reciprocity_divisor.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_plq_gemv.cu",
+   "claimed_but_not_found": [
+    "shared memory"
+   ]
+  }
+ ]
+}

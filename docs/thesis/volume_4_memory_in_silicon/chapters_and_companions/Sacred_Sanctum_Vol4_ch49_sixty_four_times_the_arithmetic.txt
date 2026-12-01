@@ -1,0 +1,152 @@
+Vol IV - Chapter 49: Sixty-Four Times the Arithmetic
+
+When a kernel loses to the library by two orders of magnitude, the paper that calls it accelerated owes the reader a shape and a clock.
+
+
+49.1  Scope
+-----------
+csrc/fused_blackwell_bit_causal_sdpa.cu at IMF @ d35ba310 (112 lines, read
+in full); papers/phase_6_blackwell_kernels_and_dma_engines/paper_642_
+fused_blackwell_bit_causal_sdpa_silicon_validation.md; benchmarks/
+forensic_csrc_so_suite.py with its result file benchmark_results/
+forensic_csrc_so_kernels.json; docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_
+AUDIT.md; benchmark_results/cuda_kernel_integrity_report.json;
+tests/test_fused_blackwell_kernels.py; and run record IVX-33, a CPU numpy
+port with operation counts. The kernel was not compiled or run, and the
+GPU timings below are repository-reported, not reproduced.
+
+49.2  Claims
+------------
+Source lines 2-3: "Production ... Causal Scaled Dot-Product Attention
+(Bit-SDPA) Kernel. Fuses QK^T dot-product, online softmax LogSumExp
+normalization, and causal masking into register state."
+Paper 642 (line 14): "register-level online LogSumExp softmax tracking
+and causal triangular attention masking matching PyTorch analytical
+baselines with sub-microsecond latency." Line 22: "Intermediate scores
+never touch HBM or shared memory, achieving line-rate arithmetic
+throughput." Line 25: agreement with PyTorch SDPA within 1e-4 at four
+batch sizes (the batch values are garbled in the file), "zero memory
+allocation". The paper gives no sequence length, head count or head
+dimension, and no timing method.
+
+49.3  Check 1: the arithmetic (passes in the port)
+--------------------------------------------------
+One thread per (batch, head, query, dimension d) (lines 24-27). Each
+thread finds the maximum score over keys 0..q (lines 45-55), then
+accumulates exp(score - max) times V[j, d] and the sum (lines 61-73), and
+divides (line 75). That is a stable softmax with a causal range. Port vs a
+masked-softmax reference at the test's shape (2, 4, 16, 32), float64: max
+difference 6.7e-16.
+
+49.4  Check 2: the work (K-68, static counts)
+---------------------------------------------
+Every one of the D threads of a query recomputes the whole score row: the
+dot product over k on lines 48-50 and again on lines 64-66 does not depend
+on d. Per thread that is 2 (q + 1) D multiply-adds; summed over d and q it
+is S (S + 1) D^2 multiply-adds per head. A causal attention that computes
+the scores once and contracts with V needs S (S + 1) D. The ratio is D:
+32 at the test shape and 64 at the benchmark shape (B 4, H 8, S 256, D
+64), where the kernel's source-level count is 8.6e9 multiply-adds for the
+call against 1.3e8 for the ideal.
+This is a count of the source, not measured traffic or executed
+instructions; the compiler cannot remove it without proving that the score
+row is the same across the threads of a block, and whether it does was not
+inspected (the binary scan in the integrity report lists 144 floating
+point instructions and 720 in total for the file, which is not enough to
+decide).
+The word "online" is not apt: the code makes two passes over the keys
+(a max pass, then a sum pass), not a single running update (static
+reading). "Warp registers": the integrity report records no warp shuffle,
+no synchronization and no tensor core operations for this file, and the
+source has none. Q and K are read from global memory by every thread; what
+is true is that scores are never stored.
+
+49.5  Check 3: paper 642 against the repository's own timing (K-69)
+-------------------------------------------------------------------
+The result file records, for B 4, H 8, S 256, D 64, float32: kernel
+11,916.72 microseconds (std 42.79), PyTorch SDPA 85.4 microseconds,
+speedup 0.007, max absolute difference 2e-06, 45.05 GFLOPS. That is 139.5
+times slower than the library on that shape, and about 12 milliseconds per
+call. Paper 642's "sub-microsecond latency" has no shape and no method.
+It cannot be matched to a configuration in the result file, and no run in
+the inspected sources supports a sub-microsecond figure for this kernel;
+at the benchmark shape the repository's own number is more than four orders of
+magnitude above it. The paper's "fuses ... into warp registers" and
+"line-rate arithmetic throughput" are not supported by the same table.
+The suite's GFLOPS figure divides a nominal 4 B H S^2 D flop count
+(5.4e8, which also does not exclude the masked half) by the time. Using the
+source-level count of 49.4 instead, 8.6e9 multiply-adds is 1.7e10 flops in
+11.9 ms, about 1.4 teraflops. That is a derived figure for the executed
+arithmetic of the source as written, not a measurement.
+
+49.6  Check 4: what the correctness test can catch
+--------------------------------------------------
+The test (tests/test_fused_blackwell_kernels.py, lines 231-254) uses shape
+(2, 4, 16, 32), random normal inputs, and asserts norm(out - ref) divided
+by the element count (4096) is below 1e-4 (line 253). That is an L2 norm
+below 0.41, or an rms per-element error of 0.0064, where the reference
+output rms is 0.54 in the port. Port perturbations at that shape:
+  one future key leaked into the mask      metric 5.1e-3   (fails)
+  newest key dropped from the range        metric 3.1e-3   (fails)
+  scale 1/D instead of 1/sqrt(D)           metric 4.0e-3   (fails)
+  scale wrong by 5 percent                 metric 2.3e-4   (fails)
+  scale wrong by 1 percent                 metric 4.5e-5   (passes)
+  per-element noise, std 0.006             metric 9.2e-5   (passes)
+So the test does catch the gross defects tried, by a factor of 30 to 50,
+and does not catch errors near 1 percent. This is a negative result for
+doubt: the check is looser than 1e-4 suggests but not vacuous. It runs one
+small shape with S 16, so long-sequence behavior is not covered by it. The
+suite's max absolute difference of 2e-06 at S 256 is stronger evidence for
+that shape.
+
+49.7  Check 5: the audit document against its own result file (K-70)
+--------------------------------------------------------------------
+The audit table (line 180 of the audit document) lists this kernel at
+12,100.94 +/- 99.35 microseconds, 85.36 for SDPA and 44.37 GFLOPS. The
+result file it cites says 11,916.72 +/- 42.79, 85.4 and 45.05. The two
+differ by 1.5 percent, so they look like two runs; which one the document
+meant is not stated. The document (line 166) describes the method as "20
+warmup + 5 x 50 iters"; the suite calls this kernel with iters=20 (line
+106, so 5 x 20) and others with 25, with 50 only as the function default.
+Neither difference changes the 0.007 ratio.
+
+49.8  Launch limits (static)
+----------------------------
+The grid puts seq_len on the y axis and batch times heads on the z axis
+(lines 99-104). CUDA caps those dimensions at 65,535 for y and z in the
+usual compute capabilities; the launcher returns the error code of the
+failed launch (line 111) but does not check for them in advance. The
+caller's scale is computed inside the launcher (line 97), so there is no
+scale parameter to pass. Neither limit was exercised.
+
+49.9  Verification and Reproducibility
+--------------------------------------
+Script exp33_causal_sdpa_port, delivered as a .txt with its result file
+(captured run output, not committed). Line numbers and the figures from the
+result file and the audit document were read back from the checkout. Limits:
+CPU port in float64; counts are from source; GPU timings, registers and
+instruction mix are repository-reported; the 1.4 teraflop figure is
+derived; no GPU run; a compiler that hoists the score row was not ruled out.
+
+49.10  Chapter Summary and Formal Manifest
+------------------------------------------
+1. The softmax attention arithmetic is correct in the port.
+2. K-68: the source repeats the score row in each of D threads, D times the
+   multiply-adds of the ideal (64 at the benchmark shape); static count.
+3. K-69: the repository's result is 139.5 times slower than PyTorch SDPA
+   (11,916.72 vs 85.4 microseconds); paper 642's sub-microsecond latency
+   has no shape or method and is not supported by it.
+4. The correctness test catches gross errors (30-50 times margin) and
+   misses about 1 percent errors.
+5. K-70: the audit table differs from its result file by 1.5 percent and
+   states an iteration count the suite does not use for this kernel.
+
+49.11  References
+-----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_causal_sdpa.cu; paper_642;
+benchmarks/forensic_csrc_so_suite.py; benchmark_results/
+forensic_csrc_so_kernels.json; docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_
+AUDIT.md; benchmark_results/cuda_kernel_integrity_report.json; tests/
+test_fused_blackwell_kernels.py. Run record IVX-33.
+
+Chapter 50 continues with the gated delta net kernel.

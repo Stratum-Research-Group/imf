@@ -1,0 +1,31 @@
+{
+ "lattice_distinct_directions_in_10000": 9915,
+ "lattice_log2_distinct": 13.28,
+ "pruned64_all_type1_two_nonzero": true,
+ "pruned64_min_coordinate_of_each_pair_values": [
+  0,
+  1,
+  2
+ ],
+ "pruned64_pairs_count": 16,
+ "cos_first64": 0.7454,
+ "cos_random64_subsets_mean_min_max": [
+  0.7487,
+  0.7447,
+  0.751
+ ],
+ "cos_all240": 0.8503,
+ "cos_random_unit_240_mean_over_5": 0.8285,
+ "cos_random_unit_64_mean_over_5": 0.7417,
+ "cos_random_unit_16_mean_over_5": 0.5969,
+ "bits_per_weight_with_4bit_radial": {
+  "1.00": 1.5,
+  "0.75": 1.25,
+  "0.58": 1.0
+ },
+ "bits_per_weight_direction_only": {
+  "1.00": 1.0,
+  "0.75": 0.75,
+  "0.58": 0.5
+ }
+}

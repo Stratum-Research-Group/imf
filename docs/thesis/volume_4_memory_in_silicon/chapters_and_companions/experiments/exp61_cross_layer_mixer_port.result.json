@@ -1,0 +1,54 @@
+{
+ "alpha_max": 1.0321296453475952,
+ "alpha_argmax": 4.05019998550415,
+ "alpha_min": -0.032129645347595215,
+ "alpha_argmin": -4.052000045776367,
+ "z_range_alpha_gt1": [
+  3.209199905395508,
+  4.8394999504089355
+ ],
+ "z_range_alpha_lt0": [
+  -4.8394999504089355,
+  -3.209199905395508
+ ],
+ "alpha_at_pm6": [
+  0.8179998993873596,
+  0.18200010061264038
+ ],
+ "alpha_at_pm20": [
+  0.8179998993873596,
+  0.18200010061264038
+ ],
+ "mixed_outside_range_cases": 1956,
+ "cases": 25616,
+ "quantised_code_differs_from_clamped_alpha_cases": 0,
+ "hidden1024": {
+  "words": 64,
+  "block": 64,
+  "fraction_words_written": 1.0
+ },
+ "hidden2048": {
+  "words": 128,
+  "block": 128,
+  "fraction_words_written": 1.0
+ },
+ "hidden4096": {
+  "words": 256,
+  "block": 128,
+  "fraction_words_written": 0.5
+ },
+ "hidden8192": {
+  "words": 512,
+  "block": 128,
+  "fraction_words_written": 0.25
+ },
+ "paper_bytes_in_out_packed": 196608,
+ "paper_gate_bytes_per_block": 32768,
+ "paper_bytes_total_with_gate_per_block": 2293760,
+ "GBps_packed_only_at_1.42us": 138.456338028169,
+ "GBps_with_gate": 1615.323943661972,
+ "repo_log_slerp_us_range": [
+  2.38,
+  2.58
+ ]
+}

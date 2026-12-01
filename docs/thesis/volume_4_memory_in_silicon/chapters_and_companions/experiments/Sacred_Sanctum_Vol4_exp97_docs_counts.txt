@@ -1,0 +1,17 @@
+# Vol IV exp97: recompute the counts the docs generator claims (84 modules, 497 theorems, 68 defs) using its own regexes. Read-only, cwd=repo root.
+import glob,re,json
+fs=sorted(glob.glob('lean_pilot/Pilot/**/*.lean',recursive=True))
+th=df=0;th_col0=0;df_col0=0;cm=0
+for f in fs:
+    c=open(f).read()
+    th+=len(re.findall(r'(theorem|lemma)\s+([A-Za-z0-9_\.]+)\s*([^:=]*)',c))
+    df+=len(re.findall(r'(def)\s+([A-Za-z0-9_\.]+)\s*([^:=]*)',c))
+    th_col0+=len(re.findall(r'^(?:theorem|lemma)\s',c,re.M)); df_col0+=len(re.findall(r'^def\s',c,re.M))
+    cm+=len(re.findall(r'\bdef\b',re.sub(r'/-.*?-/','',c,flags=re.S)))
+print(json.dumps({"modules":len(fs),"theorem_lemma_regex":th,"def_regex":df,"theorem_lemma_line_start":th_col0,"def_line_start":df_col0,"def_word_outside_blockcomments":cm}))
+# sorry outside comments
+def strip(c):
+    c=re.sub(r'/-.*?-/','',c,flags=re.S); return re.sub(r'--.*','',c)
+s=[f for f in fs if re.search(r'\bsorry\b',strip(open(f).read()))]
+ax=[f for f in fs if re.search(r'^\s*axiom\b',strip(open(f).read()),re.M)]
+print(json.dumps({"files_with_sorry_outside_comments":len(s),"files_with_axiom_decl":len(ax),"sorry_files":s[:5]}))

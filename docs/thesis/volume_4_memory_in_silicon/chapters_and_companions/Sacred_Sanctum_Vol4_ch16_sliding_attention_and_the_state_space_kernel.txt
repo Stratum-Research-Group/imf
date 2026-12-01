@@ -1,0 +1,133 @@
+Vol IV - Chapter 16: Sliding Attention and the State-Space Kernel
+
+A parameter list is a promise. Count how many the body keeps.
+
+
+16.1  Scope
+-----------
+This chapter applies the parameter-use table proposed in Chapter 15
+to two further kernels at IMF @ d35ba310, both read in full:
+csrc/fused_blackwell_bit_chunked_sliding_attn.cu (115 lines) and
+csrc/fused_blackwell_chunked_ssm.cu (77 lines). All findings are
+static readings of source text. Nothing was compiled or run. Claims
+about device behavior are conditional on this source being what is
+built. gated_mha and the two cross-attention files in the same
+family are not covered here (not read in this pass).
+
+16.2  Sliding-window attention: parameter table
+-----------------------------------------------
+Kernel parameters, and whether the body (lines 25-90) reads them:
+
+  q_packed, k_packed, v_packed   read
+  out_packed                     written
+  base_theta                     not referenced in the body
+  scale_factor                   not referenced in the body
+  seq_len, head_dim, window_len  read
+  num_heads                      not referenced in the body
+
+The banner (lines 6-8) says the kernel "combines NTK-aware dynamic
+RoPE rotary position encoding with chunked sliding-window
+attention" and "keeps active sliding-window key/value bitplanes in
+shared memory and registers". The only per-element operations on q
+and k in the body are the 2-bit decode (value minus 1.5) and a
+multiply-accumulate. The body contains no sine, cosine, pow or
+rotation, and base_theta and scale_factor are not read. A search
+for "__shared__" in the file finds no match, and the constant
+WINDOW_SIZE (line 11) is defined and not referenced.
+Finding K-12 (static): the rotary-position step named in the banner
+is not present in the body, and the shared-memory window is not
+present either. The window itself is implemented by a serial loop
+over global-memory reads of k and v.
+
+16.3  The word-slice indexing
+-----------------------------
+Each thread handles one query token t_curr = chunk*128 + tid (line
+31). Its loads and its store index the word (tid % words_per_head)
+(lines 36, 51, 52, 90). So the thread decodes one 32-bit word, that
+is 16 two-bit elements, of the token's head vector. Its dot product
+therefore spans 16 elements, while the scale applied is
+1/sqrt(head_dim) (line 62). Its output store writes only that one
+word of the token's output row. For head_dim = 16 (words_per_head =
+1) every thread covers its whole head, and the indexing is
+consistent. For head_dim > 16, as written, a token's score uses
+one word's slice of q and k, and the other words of that token's
+output row are not written by this thread; whether another thread
+fills them depends on the tid-to-token mapping, and the line-31
+mapping gives each thread a distinct token, so by this reading
+they are not. Finding K-13 (static, conditional on head_dim > 16
+being a supported configuration): attention would be computed on a
+16-element slice per token, with the remaining output words left
+as the caller initialized them. Whether head_dim > 16 is used by
+any caller was not checked.
+
+16.4  Smaller observations on the same kernel
+---------------------------------------------
+(a) The loop (line 50) runs t = win_start .. t_curr inclusive,
+where win_start = max(0, t_curr - window_len), so the window holds
+window_len + 1 keys, not window_len. Whether that is intended is
+a judgment for the author. (b) The online softmax update is the
+standard max-and-rescale recurrence and its initial -1e20 is safe
+here, because the exponent of the first difference underflows to
+zero rather than overflowing. (c) The output is renormalized and
+re-quantized to 2 bits (line 86); the output grid has four levels
+(-1.5 to 1.5 in steps of 1). That is a design choice stated in the
+code and is a quality question this chapter does not measure.
+
+16.5  The state-space kernel
+----------------------------
+Banner (lines 2-5): "Production Fused Blackwell SM 12.0 Chunked
+State-Space (SSM) & Linear Retention Kernel ... Recurrence: h_t =
+Abar * h_{t-1} + Bbar * x_t, y_t = C * h_t + D * x_t. Evaluated
+with warp-level register caching and chunked associative scan."
+
+Parameter table: X, A_diag, B_vec, C_vec, Y_out, batch_size,
+seq_len, dim, delta are all read or written. There is no D
+parameter. The body (lines 24-48) is one thread per (batch,
+channel) running a plain serial loop over t: h = a_bar*h +
+b_bar*x_t; Y = c_val*h. The search of the file for "__shfl",
+"__shared__" and "scan" finds the word "scan" only in the banner
+comment; no warp primitive and no shared memory appear.
+Finding K-14 (static): (i) the skip term D*x_t named in the
+banner's recurrence is absent from the code and from the
+interface; (ii) the "chunked associative scan" and "warp-level
+register caching" in the banner are not implemented; the loop is
+sequential in t with parallelism only across batch and channels.
+The recurrence the code does implement (diagonal, per-channel,
+first-order, with the discretization exp(delta*a) and delta*b)
+is correct as a first-order linear recurrence. What the table
+cannot say is how fast it runs; no timing was taken and none is
+claimed. The word "Production" in the banner is the repository's
+self-description and was not tested.
+
+16.6  Verification and Reproducibility
+--------------------------------------
+Both files were read in full with line numbers at IMF @ d35ba310.
+Reproduce: open each file, list the parameters, and for each one
+search the body for its name. Name searches for base_theta,
+scale_factor, WINDOW_SIZE and __shared__ in the sliding-attention
+file, and for D, __shfl, __shared__ and scan in the SSM file,
+support the not-referenced entries above. No run record was
+created for this chapter: there is no executed result, and none is
+claimed.
+
+16.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The sliding-attention kernel does not contain the rotary
+     encoding or the shared-memory window its banner describes;
+     two of its parameters are unread (K-12, static).
+2. For head_dim above 16, its indexing covers one 16-element word
+     per token (K-13, static, conditional on that configuration).
+3. The state-space kernel omits the D*x_t term and implements a
+     serial per-channel loop instead of the banner's chunked scan
+     (K-14, static).
+4. The parameter-use table found divergences in 2 of 2 files read
+     here, and in 4 of 4 attention-family kernels across Ch. 15-16.
+     That is a count over a small non-random sample and carries no
+     claim about the other files.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_chunked_sliding_attn.cu;
+csrc/fused_blackwell_chunked_ssm.cu. This volume, Ch. 10-15.
+
+Chapter 17 covers the remaining attention-family files.

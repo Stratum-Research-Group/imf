@@ -1,0 +1,47 @@
+Vol IV - Chapter 155: A Verifiable-Reward Loop in Which Failing Code Scores Positive
+
+"A reward you can compute is not yet a reward you should trust."
+
+SCOPE
+This chapter reads scripts/training/train_grpo_rl_reasoning.py (267 lines) at repository commit d35ba31; it is unchanged at 03e899c0 and at 22fd4f2f (empty diff). The script needs a checkpoint (checkpoints/imf_scaled_125m_omni118.pt) and a tokenizer file (checkpoints/code_bpe_tokenizer.json) that are not in the clone, and Lean for its formal tasks, so the loop was not run and no policy was sampled. Experiment 136 is captured run output, not committed. It extracts the script's own evaluate_completion_reward function by syntax tree and runs it unmodified on scripted completions, with a stand-in verifier that always fails for the Lean branch (no Lean binary here). It also counts parameters of the policy configuration on the meta device and computes the task schedule. Nothing here says what the trained policy does.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-5) calls this "Verifiable GRPO" on a "IMF-107.7M Flagship" with group-relative advantage, and the reward function's docstring (lines 82-90) lists: +3.0 for a Lean oracle pass, +2.0 for a unit test pass, +1.0 for a valid parse, +0.5 for a matching prefix, -0.5 for a syntax or runtime error, -1.0 for a proof containing "sorry" or "admit".
+
+K-504. The reward the code pays is not the table in its docstring. By the code (lines 105-124): a valid parse pays +0.5 (docstring: +1.0), a prefix match +0.5, a passing test +1.5 (docstring: +2.0), a failing test -0.2, a syntax error returns -0.5 immediately. The most a Python task can pay is 2.5; the docstring's own table would allow 3.5 (experiment 136, maximum measured over 27 scripted completions: 2.5). Only the Lean branch pays 3.0.
+
+K-505. A completion that parses and fails the tests scores +0.3, above a syntax error at -0.5. Measured by running the unmodified function: for def add, "a - b", "5" and the empty completion all score 0.3 (0.5 for parsing, minus 0.2 for the failed test), and so do wrong constants for the other tasks (square "16", double "14", negate "False", is_even "True"). The correct completions score 2.5 and an equivalent form (for example "b + a") scores 2.0 because the prefix check is a literal string match. So the signal separates correct from wrong by 2.2 or 1.7 points, but a failing program is paid a positive reward. That is shaping, not a bug; it is not what the docstring says (-0.5 for a runtime error). A weak test is also passed by a constant: for identity the only test is identity(42) == 42, and the completion "42" scores 2.0 (test passed, prefix not matched).
+
+K-506. A completion text can end the training process. The test run is exec(code + test) inside try/except Exception (lines 116-122). SystemExit is not an Exception. In experiment 136 a completion consisting of exit() makes the reward function raise SystemExit out of the function (child process, which printed "escaped: SystemExit"), which in the training loop would stop the script. The same block executes sampled text in the training process with no sandbox, no timeout and no resource limit, on the first line of each completion only (line 102). This is judgment about robustness, not a measured attack on a trained policy.
+
+K-507. 24 of the 40 steps use Lean tasks, and without Lean they carry no policy gradient. The task list is 8 Python tasks plus the 18-theorem suite (lines 29-78), cycled by step (line 177): steps 1-8 Python, 9-26 Lean, 27-34 Python, 35-40 Lean, so 16 Python steps (each of the 8 tasks twice) and 24 Lean steps (every Lean task at least once, six twice). On a Lean step the verifier is called with the prompt and a 12-token completion (line 172). With the verifier failing, all four rewards are -0.5, the standard deviation is zero and the advantages are exactly zero (experiment 136, part D), so those steps contribute only the KL term and the reconstruction term. If Lean is installed some short completions could verify; no log of that is committed and I did not measure it. The training prompts are also the evaluation prompts: eight Python tasks, repeated, and no held-out task exists in the script.
+
+K-508. The "PPO" ratio is policy against the reference model, not against the policy that sampled. The "old" log-probabilities come from ref_model (lines 213-218, 230). The clip and the KL term are therefore both anchored to the frozen reference for the whole run, not refreshed per rollout. With one gradient step per rollout the ratio is 1 at the start of each update only to the extent the policy still equals the reference; as the policy moves, clipping at 1 plus or minus 0.2 limits per-token probability change relative to the reference for the rest of training. That is a design choice with a reading of "trust region around the reference"; it is not the PPO used in the name, and I did not measure its effect. Credit where it is due: the KL estimator at line 239 is the standard non-negative estimator, and the advantage handles a zero standard deviation.
+
+K-509. Three sizes for one model. The docstring says 107.7M (line 2); the policy path says 125m (line 146); the configuration (d_model 256, 4 layers, 32 experts, top-4) measures 109,296,740 parameters at a 4,096-token vocabulary and 111,393,892 at 8,192, rising by 512 per extra vocabulary entry (experiment 136, meta device; the script's own tokenizer file is absent, so its vocabulary is unknown). No vocabulary of 4,096 or more gives 107.7M. The checkpoint's training details are not in the file.
+
+K-510. The budget is a smoke test. 40 steps of 4 completions of 12 tokens is 160 completions and 1,920 sampled tokens, at learning rate 2e-5 (lines 168-173). With 60% of steps on Lean tasks (K-507) and a reference-anchored clip (K-508), the script cannot show learning on its own scale; nothing in the file claims a result, but the docstring names the outcome "Reasoning Checkpoint" (line 263).
+
+SUPERSEDED NOTE
+None. No earlier chapter read this script.
+
+WHAT IS RIGHT
+The reward function is deterministic and cheap, the group-relative advantage with a zero-variance guard is correct, the reference model is frozen, the KL estimator is the standard one, and checking correctness by running tests is the right kind of reward for code.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from numbered listings. Experiment 136 is deterministic and ran in a few seconds on CPU. Not run: the loop, any sampled policy, the tokenizer, a real Lean call.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-504: code pays at most 2.5 on Python tasks; docstring table implies 3.5.
+2. K-505: parseable failing code scores +0.3; a constant passes the identity test (2.0).
+3. K-506: exit() in a completion raises SystemExit out of the reward function; exec is unsandboxed.
+4. K-507: 24 of 40 steps are Lean steps with zero advantage when Lean is absent; prompts equal eval tasks.
+5. K-508: ratio and KL are anchored to the reference, not the sampling policy.
+6. K-509: 107.7M, 125m and a measured 109.3M at vocabulary 4,096.
+7. K-510: 160 completions and 1,920 tokens in total.
+8. Limits: no policy, no tokenizer, stand-in verifier.
+
+REFERENCES
+scripts/training/train_grpo_rl_reasoning.py lines 2-5, 29-78, 81-124, 146, 168-173, 177, 213-218, 230, 239, 263 (commit d35ba31, identical at 03e899c0 and 22fd4f2f). Experiment 136 files.
+
+Next: Chapter 156 reads the execution-grounded reinforcement script.

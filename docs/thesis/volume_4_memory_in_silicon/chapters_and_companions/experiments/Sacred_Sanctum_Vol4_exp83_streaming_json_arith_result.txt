@@ -1,0 +1,10 @@
+{
+ "tps_over_fps": 64.003,
+ "total_tokens_check": true,
+ "ms_per_frame_from_fps": 11.42,
+ "mean_latency_ms": 11.4,
+ "gap_ms_wall_minus_timed": 0.02,
+ "p95_index_of_150": 142,
+ "fps_over_30_target": 2.92,
+ "realtime_flag": true
+}

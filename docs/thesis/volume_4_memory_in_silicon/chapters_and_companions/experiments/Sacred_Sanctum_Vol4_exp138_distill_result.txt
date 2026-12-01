@@ -1,0 +1,27 @@
+{
+ "teacher_V4096": 109296740,
+ "student_V4096": 5143338,
+ "teacher_V8192": 111393892,
+ "student_V8192": 6191914,
+ "B_kl_scale": {
+  "512": {
+   "script_batchmean": 126.48192596435547,
+   "per_token_mean": 0.9959206768846888,
+   "ratio": 127.0
+  },
+  "4096": {
+   "script_batchmean": 127.00322723388672,
+   "per_token_mean": 1.0000254112904465,
+   "ratio": 127.00000000000001
+  }
+ },
+ "C": {
+  "n_train": 3200,
+  "n_val": 320,
+  "unique_train_texts": 38,
+  "val_texts_also_in_train": 320,
+  "train_with_ge128_words": 51,
+  "val_with_ge128_words": 9,
+  "median_words_train": 54
+ }
+}

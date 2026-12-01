@@ -1,0 +1,134 @@
+Vol IV - Chapter 57: The Cosine That Was Not One
+
+A formula with two normalizations in the paper and one in the code agrees with itself only when the other is already true.
+
+
+57.1  Scope
+-----------
+csrc/fused_blackwell_bit_hyperspherical_vq.cu at IMF @ d35ba310 (112
+lines, read in full); papers/phase_6_blackwell_kernels_and_dma_engines/
+paper_533_fused_blackwell_bit_hyperspherical_vq.md (47 lines, read in
+full) and its line in paper_535 (line 30); and run record IVX-41, a
+float32 numpy port of the normalization and the codeword search, with
+arithmetic on the paper's throughput. The kernel was not run. Grep of
+tests and benchmarks for the kernel name found nothing, so no run behind
+the paper's figures was found in the inspected sources.
+benchmark_results/cuda_kernel_integrity_report.json (line 897) lists a
+built sm_120 binary for it with 264 SASS instructions, 89 FP and 83
+integer operations and no tensor-core operations (repository-reported;
+I did not disassemble it). The card (4,608 cores, 2.572 GHz boost) is as
+in Chapter 51. I take 36 SMs from 4,608 / 128; that division is mine.
+
+57.2  Claims
+------------
+Source lines 4-7 and paper line 14: "exact geodesic nearest neighbor" by
+argmax over k of (x . c_k) / (|x| |c_k|). Paper 533 (author-reported, not
+reproduced): codewords are normalized, c_k / |c_k| (lines 17-18), and the
+index is the argmax of the inner product of the normalized vectors (line
+20); the code excerpt is lines 30-35; throughput "1.52 x 10^7 tokens/s"
+in the abstract, "15.38 x 10^6" in the body (line 42) and "1.54 x 10^7" in
+paper 535; latency 0.065 microseconds per embedding; 26 registers per
+thread with no spills (line 43).
+
+57.3  Check 1: the codewords are not normalized (K-93)
+------------------------------------------------------
+The kernel normalizes x (lines 52-59). The loop at lines 65-83 computes
+the dot of normalized x with the raw codeword (line 72) and keeps the
+largest. No code divides by |c_k|, and the paper's own implementation
+description (line 27) writes the product as <x_hat, c_k> with no hat on c.
+The argmax of x_hat . c_k equals the argmax of the cosine only if every
+codeword has the same norm. Nothing in the kernel or the launcher checks
+or enforces that, and the header says cosine.
+Port (4,000 Gaussian inputs, 256 codewords, d = 128, float32):
+  codebook                                     agreement with cosine
+  unit-norm                                    100.0%
+  unit-norm x lognormal scale, sigma 0.05      80.9%
+  sigma 0.1                                    67.2%
+  sigma 0.3                                    30.4%
+  sigma 0.5                                    16.6%
+  raw Gaussian (norms 9.3 to 13.1)             76.7%
+  mean of 2 random unit vectors (mean norm 0.70)   81.0%
+  mean of 4 (0.50)                             74.5%
+  mean of 8 (0.36)                             70.7%
+Unit-norm agreement being exactly 100% is the check that the port is
+sound. How the codebooks used with this kernel are made was not
+inspected; if they are unit-normalized in training, the kernel is exact
+for them, and the figures above describe codebooks the kernel would
+mis-handle without notice. The inputs are random and the codebooks are
+synthetic, so the percentages are about the mechanism, not about any
+trained model.
+
+57.4  Check 2: degenerate inputs (K-94)
+---------------------------------------
+Zero input: the norm term is 1e-8, the scale is large and x stays zero,
+all dots are 0, and the strict comparison at line 79 keeps index 0
+(port: index 0; every index is equally near, so the answer is arbitrary but
+not wrong). Large input: a vector of scale 1e20 has a float32 sum of
+squares of infinity (port: true), the scale becomes 0, every dot is 0 and
+the result is index 0, where the cosine gives index 40 in the port. The
+range is far outside normal activations; I record it as a limit, not a
+defect. NaN in the input makes every comparison false and the result
+index 0 without any signal (static).
+
+57.5  Check 3: the figures (K-95, not a contradiction)
+------------------------------------------------------
+Per vector the loop does 256 x 128 = 32,768 multiply-adds, and per
+codeword 5 shuffle-downs plus 1 broadcast shuffle (lines 74-77), 1,542
+shuffles per vector with the norm. If the card does one warp shuffle per
+clock per SM (my assumption, not looked up for this architecture), the
+bound is 6.0e7 vectors per second; the paper's 1.54e7 is 26% of it. The
+codebook is re-read by every warp: 256 x 128 x 4 = 131 KB per vector, so
+1.54e7 vectors per second would be 2.0 TB/s of codebook reads. These are
+served from cache, not from the 448 GB/s of memory; against an assumed
+128 bytes per clock per SM of L1 bandwidth (36 SMs, 11.9 TB/s) it is 17%.
+Neither bound is violated, so this chapter does not find the printed
+throughput impossible. It does not confirm it either: no run was found,
+and the assumptions are mine.
+Internal consistency: 0.065 microseconds implies 1.538e7 per second, which
+matches the body; the abstract (1.52e7) and paper 535 (1.54e7) differ from
+it by up to 1.3% (rounding or different runs; not stated). The register
+count of 26 was not checkable; the integrity report carries no register
+figure.
+
+57.6  Header and paper wording
+------------------------------
+(a) Line 7 of the source names __frsqrt_rn; the code uses rsqrtf (line
+53), as the paper does (line 26). The header comment is stale.
+(b) "Evaluated entirely within warp registers" (source line 7): the input
+and the 128 KB codebook are read from global memory (lines 41-44, 67-70).
+The running maximum, the normalized vector and the dot partials are in
+registers; the codebook is not (static).
+(c) "Bitplane" appears in the name; the kernel works on float32 values,
+with no packed bits (static).
+(d) The output is the raw codeword (lines 91-94), not the normalized
+one; with non-unit codewords the output norm is that of the codeword.
+(e) Early return at line 32 is per whole warp (warp_id), so the full-mask
+shuffles are never reached by a partial warp (static).
+
+57.7  Verification and Reproducibility
+--------------------------------------
+Script exp41_hyperspherical_vq_port (delivered as .txt with its result;
+captured run output, not committed). Line numbers checked against the
+checkout. Limits: synthetic data; float32 CPU arithmetic, not the GPU's
+rsqrt rounding; the shuffle and L1 bounds use assumed rates; no GPU run;
+no disassembly.
+
+57.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-93: the kernel computes argmax of x_hat . c_k, which equals the
+   cosine only for equal-norm codewords; synthetic codebooks of unequal
+   norm agree with cosine in 17% to 81% of cases.
+2. K-94: zero input returns index 0; a 1e20-scale input overflows the
+   norm to infinity and returns index 0 where the cosine gives 40.
+3. K-95: the printed throughput passes a shuffle bound (26%) and an
+   L1-traffic bound (17%) under assumed rates; it is not contradicted and
+   not confirmed; the three printed throughput values differ by up to 1.3%.
+
+57.9  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_hyperspherical_vq.cu; papers/
+phase_6_blackwell_kernels_and_dma_engines/paper_533 and paper_535;
+benchmark_results/cuda_kernel_integrity_report.json (line 897). Run record
+IVX-41. Chapter 51.
+
+Chapter 58 continues with the key-value cache kernel.

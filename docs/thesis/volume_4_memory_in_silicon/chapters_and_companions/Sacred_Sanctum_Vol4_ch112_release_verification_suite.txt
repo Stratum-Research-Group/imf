@@ -1,0 +1,38 @@
+Vol IV - Chapter 112: A Release Suite That Points Where the Files Were
+
+"A green report is a record of a past tree."
+
+SCOPE
+This chapter reads scripts/run_all_benchmarks.py (149 lines) and the committed docs/reports/IMF_VERIFICATION_REPORT.md at repository commit d35ba31. The suite was not run (its gates include a 450-second benchmark and a Lean build). Experiment 91 only checks, without executing anything from the repository, whether each gate's script path exists in the pinned clone and what exit code Python gives for a missing script. Its output is captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-14) calls the script a "consolidated end-to-end release test suite" that "executes and aggregates all core empirical and formal verification gates" and lists seven. The committed report, dated 2026-11-20 15:13:55, states "Verdict: VERIFIED - ALL GATES PASSED (PRODUCTION READY)", "Passing Gates: 8/8" and a total duration of 651.52 seconds.
+
+K-281. In the pinned clone, none of the suite's script gates can run as written (experiment 91). The gate list (lines 48-58) names nine commands: pytest on tests/ and eight Python files, each given as a bare file name resolved against the repository root (the working directory is ROOT, line 31). All eight files are absent at the repository root in the clone: test_savg_directionality.py, benchmark_reversal_curse.py, benchmark_chiral_discrimination.py, benchmark_infinite_arity_scaling.py, benchmark_long_context_mqar.py, benchmark_needle_in_haystack.py, benchmark_polytope_ablation.py and visualize_polytope_sparsity.py. Copies exist under tests/legacy_root_tests/, benchmarks/legacy_benchmarks/ and tools/visualizers/, and git history shows the legacy-folder copies were added in commit 157cc73, which is also the latest commit touching this script. A missing script makes Python exit with code 2 (experiment 91), and the suite treats any non-zero code as FAIL. So a run from this tree would, by this reading, report at least eight failed gates; I did not run it, and an author's working tree may still have had the files at the root when the report was made (the report's paths are on the author's machine).
+
+K-282. The docstring, the code and the report describe three different suites. The docstring lists seven gates and says "NIAH 16k Full Grid Retrieval" (line 8); the code lists nine Python gates plus the Lean build, labelling the needle gate "8k" (line 55) and adding the chiral and multilinear-arity benchmarks the docstring does not mention; the committed report has eight rows, with neither of those two. Eight rows of a nine-plus-one gate list means the report was written by an earlier version of the script (the report's table lacks the two added gates), so the report does not describe the script it sits beside. The needle benchmark's size is 16k in one place and 8k in another; I did not run it to see which is true.
+
+K-283. Exit code zero is the whole definition of a pass. Each gate passes when its process returns 0 (lines 33, 85, 119). Whether a benchmark script asserts a threshold or merely prints is not checked here (I did not read those eight files in this chapter), so "PASS" for a benchmark means that the program ran to the end. The verdict text "VERIFIED - ALL GATES PASSED (PRODUCTION READY)" is chosen by comparing a pass count with a gate count (line 100) and is the same string whatever the gates test. "Production ready" is a typed label; nothing in the script measures readiness.
+
+K-284. Two gates are not what their durations suggest. In the committed report the unit-test gate took 3.18 s and reported "collected 20 items" from a single test file, tests/test_imf_components.py, while the clone tracks 90 paths under tests/ (all tracked paths, not only test files); I did not count how many are collected tests, so the gap between 20 collected and the tree is a question, not a finding. The Lean gate (lake build) passed in 3.01 s, a time that fits a build cache with nothing to rebuild; a successful lake build says the files that the build covers compile, and which files that includes is set by the project configuration, which I did not read in this chapter.
+
+K-285. The harness is brittle in ways that hide causes. A missing interpreter at ROOT/.venv/bin/python (line 44) raises an exception inside subprocess.run that the script does not catch, which stops the whole suite with no report; the report keeps only the last 2,500 characters of each gate's output (line 136), so a long failure can lose its first cause; the Lean call adds the elan directory to the path but a missing lake raises the same uncaught exception. The report is regenerated in docs/reports/ each run (line 141), overwriting the committed one: a later run in a changed tree would replace a green report with a red one, which is the right behaviour, but it also means the committed report is a snapshot of one author-side run on the date it states.
+
+WHAT IS RIGHT
+The suite aims at a single report with durations, per-gate output and a non-zero exit when any gate fails (lines 144-145). The committed report includes real output text and timings, and its date is stated. The sole defect is that the report and the gate list have moved apart.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 91 extracts the gate list from the script by syntax tree, tests path existence in the pinned clone and runs Python on a missing script name in a scratch directory. Line numbers and the committed report's fields come from direct reads. Not done: running any gate, reading the eight benchmark files, reading the Lean project file.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-281: all eight Python gate targets are absent at the root of the pinned clone; a run would fail them by exit code 2.
+2. K-282: docstring (7 gates), code (9 plus Lean) and report (8 rows) differ; the needle size is 16k and 8k.
+3. K-283: pass means exit code zero; "PRODUCTION READY" is a typed string.
+4. K-284: 20 tests collected and a 3-second Lean build are noted as open questions.
+5. K-285: uncaught missing-interpreter error, truncated output, overwrite on rerun.
+6. Limits: no gate was run.
+
+REFERENCES
+scripts/run_all_benchmarks.py lines 28-58, 85, 98-100, 136-145; docs/reports/IMF_VERIFICATION_REPORT.md (commit d35ba31); tests/legacy_root_tests/, benchmarks/legacy_benchmarks/, tools/visualizers/ (commit 157cc73). Experiment 91 files.
+
+Next: Chapter 113 reads the Lean axiom verifier.

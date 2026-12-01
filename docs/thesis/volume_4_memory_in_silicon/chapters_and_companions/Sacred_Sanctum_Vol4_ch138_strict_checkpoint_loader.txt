@@ -1,0 +1,41 @@
+Vol IV - Chapter 138: The Strict Loader That Is Strict Only When Asked
+
+"A fail-fast branch that cannot be reached is a comment, not a guard."
+
+SCOPE
+This chapter reads imf/ckpt.py (93 lines) at repository commit 03e899c0, the later commit introduced in Chapter 137 (older chapters keep their pinned commit d35ba31). The file was added in that range by the commit "implement strict checkpoint loader and manifest". It is the shared loader that four entry scripts import. Experiment 117 (IVX-117) is captured run output, not committed: it loads the module by file path under CPU PyTorch 2.14.1 and feeds it small synthetic checkpoints for a toy model of one linear layer and one position-embedding parameter. No real IMF checkpoint, no .imf container and no GPU was used, and the .imf branch (which calls a different loader) was not exercised. The pinned clone was not changed.
+
+CLAIMS UNDER TEST
+The module docstring (lines 2-6) promises "strict, fail-fast model loading with cryptographic hashing, size verification, and exact parameter reporting". The function docstring says it "loads ... with strict invariant checks" and "fails fast" when the path is missing.
+
+K-417. Missing path: fail-fast holds. A nonexistent path raised FileNotFoundError before any read (experiment 117). Supported as claimed.
+
+K-418. The hash is computed and printed, never checked. The SHA-256 digest (line 44) is printed and returned in the metadata dictionary, and the function takes no expected digest. In experiment 117 a second checkpoint with identical shapes but every weight shifted by one loaded without complaint, and the model's weights then differed from the first by more than 0.5. So the code reports a fingerprint; it does not verify integrity or identity. The docstring wording "cryptographic hashing" is true of the computation and misleading as a safeguard. The size is likewise printed, not compared with anything. A judgment: the print is useful for a reader who compares by eye, and the repository does not claim more in the code body than it does.
+
+K-419. The strict=False key-mismatch exit cannot be reached by a key mismatch. Lines 75-81 call load_state_dict with the caller's strict flag inside a try, and only on RuntimeError, with strict false, do they re-load and exit if unexpected keys exist. But PyTorch with strict false does not raise for missing or unexpected keys, so the except branch is not entered for them. In experiment 117 a checkpoint with an extra unexpected key loaded with strict=False returned success and no message, and one with a missing key did the same. A shape mismatch (the only thing that does raise) with strict=False raised RuntimeError out of the retry, not the intended message. So the "Key mismatch" exit on line 80-81 was not triggered by any of the cases I constructed. With strict=True the behaviour is correct: an unexpected key raised RuntimeError. Scope: this is tested on PyTorch 2.14.1 CPU with the toy model; I did not check the minimum PyTorch the repository supports. The seven call sites found in the four importing scripts (generate.py, imf_cli.py, repl_imf.py, web_demo.py) pass strict=True in every call, so the gap is latent rather than active in those inspected scripts.
+
+K-420. Unpickling runs with weights_only=False. Line 58 loads non-.imf files with weights_only=False, which allows arbitrary objects in the file. In experiment 117 a file holding a harmless object whose unpickling creates a temporary file did create it during load_checkpoint. The marker was benign and inside a temporary directory. This is the standard pickle property, not a bug in the code's logic, and it matters because the function is described as strict and checksummed while a printed digest cannot stop a malicious file. Judgment: for checkpoints from a trusted local training run this is a common choice; for any file obtained elsewhere it should be weights_only=True or the .imf route. The repository does not say which it assumes.
+
+K-421. Position embeddings are silently resized. Lines 64-73 linearly interpolate pos_embed when the checkpoint length differs from the model's. In experiment 117 a length-16 checkpoint loaded into a length-8 model under strict=True without a message. This is a convenience that makes strict loading succeed where a strict reading would fail, and it changes the weights without a warning in the printed output. Whether the resized embedding preserves model quality was not measured.
+
+SUPERSEDED NOTE
+This chapter adds to, and does not change, earlier findings. Chapters written at d35ba31 describe entry scripts that loaded checkpoints without this module; Errata E17 records the update.
+
+WHAT IS RIGHT
+The loader prints parameter count, size and digest at startup, fails on a missing file, and with strict=True (the setting every inspected caller uses) rejects unexpected keys and shape mismatches. The central entry-point change is a real improvement over loading with ad hoc code in each script.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from a numbered listing of imf/ckpt.py at 03e899c0. Experiment 117 uses fixed torch seed 0 and temporary files. Not run: the .imf loader, any real checkpoint, any entry script, any GPU path, other PyTorch versions.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-417: missing path fails fast (run).
+2. K-418: digest and size are printed and returned, never verified; changed weights load silently.
+3. K-419: with strict=False the key-mismatch exit is unreachable for missing or unexpected keys; latent, since inspected callers use strict=True.
+4. K-420: weights_only=False runs unpickling code; demonstrated with a benign marker.
+5. K-421: position embeddings are resized silently, including under strict=True.
+6. Limits: toy model, one PyTorch version, one seed, .imf branch not run.
+
+REFERENCES
+imf/ckpt.py lines 2-6, 44, 58, 64-81 (commit 03e899c0); callers: generate.py line 38, imf_cli.py lines 37, 57, 71, repl_imf.py line 41, web_demo.py lines 44, 56. Experiment 117 files.
+
+Next: Chapter 139 reads the honest generative evaluation.

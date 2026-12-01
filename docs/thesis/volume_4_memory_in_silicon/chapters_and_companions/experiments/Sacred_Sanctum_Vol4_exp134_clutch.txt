@@ -1,0 +1,54 @@
+"""exp134: generic float64 numerics of the equations Paper 741 Sec 5.1 and Paper 76 Sec 2.2 write down (origin/main 22fd4f2f). Not repo code. Not a model of any audio or WEFT run."""
+import numpy as np, json
+rng=np.random.default_rng(0);R={}
+D=8
+def skew(): A=rng.standard_normal((D,D));return (A-A.T)/2
+# 1) Paper 76 s2.2: T = x x^T. antisymmetric part
+x=rng.standard_normal(D);T=np.outer(x,x);A=0.5*(T-T.T)
+R["p76_antisym_part_of_outer_product_max_abs"]=float(abs(A).max())
+# also for T=x y^T (two different vectors) it is nonzero
+y=rng.standard_normal(D);R["antisym_part_of_x_y_outer_max_abs"]=float(abs(0.5*(np.outer(x,y)-np.outer(y,x))).max())
+# 2) Paper 741 s5.1 coupled ODE, RK4. energy and difference mode
+Om=skew()
+def run(kfix,Gam=1.0,T_end=10.0,dt=1e-3,adaptive=False,Omega2=None):
+    O1=Om;O2=-Om if Omega2 is None else Omega2
+    h1=rng.standard_normal(D);h2=rng.standard_normal(D);h1/=np.linalg.norm(h1);h2/=np.linalg.norm(h2)
+    h10,h20=h1.copy(),h2.copy()
+    def f(h1,h2):
+        k=kfix if kfix is not None else 1/(1+np.exp(-(h1@h2-0.0)/0.5))
+        d=h1-h2
+        return O1@h1-k*Gam*d, O2@h2+k*Gam*d
+    n=int(T_end/dt)
+    for _ in range(n):
+        a1,a2=f(h1,h2);b1,b2=f(h1+dt/2*a1,h2+dt/2*a2);c1,c2=f(h1+dt/2*b1,h2+dt/2*b2);d1,d2=f(h1+dt*c1,h2+dt*c2)
+        h1=h1+dt/6*(a1+2*b1+2*c1+d1);h2=h2+dt/6*(a2+2*b2+2*c2+d2)
+    return {"k":kfix,"norm1_final":float(np.linalg.norm(h1)),"norm2_final":float(np.linalg.norm(h2)),"total_energy_ratio":float((h1@h1+h2@h2)/(h10@h10+h20@h20)),"diff_norm_start":float(np.linalg.norm(h10-h20)),"diff_norm_end":float(np.linalg.norm(h1-h2))}
+R["coupled_ode_T10_Gamma1"]=[run(k) for k in (0.0,0.1,0.5,1.0)]+[run(None)]
+# 3) injectivity: do two different initial pairs stay distinguishable? contraction of the pair separation under locked clutch
+def sep(kfix):
+    # linear system -> state transition matrix; singular values of map (h1,h2)_0 -> (h1,h2)_T
+    import scipy.linalg as sl
+    O1=Om;O2=-Om;k=kfix;G=1.0
+    M=np.block([[O1-k*G*np.eye(D),k*G*np.eye(D)],[k*G*np.eye(D),O2-k*G*np.eye(D)]])
+    P=sl.expm(M*10.0);s=np.linalg.svd(P,compute_uv=False);return {"k":k,"sv_max":float(s[0]),"sv_min":float(s[-1]),"cond":float(s[0]/s[-1]),"n_sv_below_1e-3":int((s<1e-3).sum()),"n_sv_total":len(s)}
+try:
+    R["linear_state_map_T10"]=[sep(k) for k in (0.0,0.1,0.5,1.0)]
+except Exception as e: R["linear_state_map_T10"]=str(e)
+# 4) RTL crossbar line 34: bitwise XOR of two float32 words
+a=np.float32(rng.standard_normal(4));b=np.float32(rng.standard_normal(4))
+xo=(a.view(np.uint32)^b.view(np.uint32)).view(np.float32)
+R["rtl_xor_demo"]={"a":a.tolist(),"b":b.tolist(),"xor_as_float":[float(v) if np.isfinite(v) else str(v) for v in xo],"sym_part_(a+b)/2":((a+b)/2).tolist(),"a_recovered_with_b":((a.view(np.uint32)^b.view(np.uint32))^b.view(np.uint32)).view(np.float32).tolist(),"xor_equal_with_a_and_b_swapped":bool(((a.view(np.uint32)^b.view(np.uint32))==(b.view(np.uint32)^a.view(np.uint32))).all())}
+# 5) benchmark file: v1+v2 identically zero by construction
+t=np.linspace(0,1,100);om=1.25;R["bench_v_net_max_abs"]=float(abs(om*np.sin(om*t)+(-om*np.sin(om*t))).max())
+json.dump(R,open("/tmp/mat/exp134_clutch.result.json","w"),indent=1);print(json.dumps(R,indent=1))
+
+
+# ---- part b (exp134b): finite-time linear state map, counter vs co-rotating ----
+# import numpy as np,scipy.linalg as sl,json
+# rng=np.random.default_rng(0);D=8;A=rng.standard_normal((D,D));Om=(A-A.T)/2;G=1.0;out=[]
+# for name,O2 in (("counter(-Om)",-Om),("co-rotating(+Om, paper's 'locked' regime)",Om)):
+#   for k in (0.1,0.5,1.0):
+#     M=np.block([[Om-k*G*np.eye(D),k*G*np.eye(D)],[k*G*np.eye(D),O2-k*G*np.eye(D)]])
+#     s=np.linalg.svd(sl.expm(M*10.0),compute_uv=False)
+#     out.append({"case":name,"k":k,"sv_max":float(s[0]),"sv_min":float(s[-1]),"n_sv_below_1e-3":int((s<1e-3).sum()),"of":16})
+# print(json.dumps(out,indent=1));json.dump(out,open("/tmp/mat/exp134b.result.json","w"),indent=1)

@@ -1,0 +1,44 @@
+Vol IV - Chapter 160: The "High-Density" Code Pretraining Script, Read Statically
+
+"Count what was verified, not what the docstring calls verified."
+
+SCOPE
+This chapter is a static read of scripts/training/train_high_density_code.py (143 lines) at repository commit d35ba31. It is unchanged at 03e899c0 and 22fd4f2f (empty diff). It has no run record: the script needs three files absent from the clone (data/expanded_corpus/code_alpaca_20k.json, data/expanded_corpus/finetune_tokens_4k.pt, checkpoints/hybrid_bpe_tokenizer_4k.json), and a stand-in would test nothing the reading does not already show. Every claim below is from reading the script and the model file it imports (imf/joint_recon_predictor.py, lines 144-177), with line numbers from numbered listings. Nothing here is a measurement.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-5) says the script trains on "20,000 verified programming problems from CodeAlpaca combined with the 11.6M token hybrid corpus to drastically elevate natural language instruction following and programmatic code generation".
+
+K-535. Nothing is verified. The loop over the data file (lines 45-55) keeps every row that has a non-empty output and formats it as text. No program is executed, no test run, no output checked. "Verified" in the docstring is not carried out by the code. The count "20,000" is the data file's name (code_alpaca_20k); the script prints the real count (line 58), and no log of that print is committed in inspected sources.
+
+K-536. The validation split is the tail of the concatenated stream, so it is probably all code text. The combined tokens are base tokens first and code tokens last (line 66); the split holds the first 95 percent for training and the last 5 percent for validation (lines 90-91). If code tokens make up at least 5 percent of the total, the validation set contains only Code Alpaca text, and the "Val PPL" printed (lines 119-122) says nothing about the hybrid stories, Lean 4 and repository code in the base. The code share depends on the token count of the data file under the absent tokenizer, so whether that holds is needs-measurement. The docstring's 11.6M tokens for the base appears also in finetune_expanded_fluency.py (lines 2 and 30, repository-reported); the base file itself is absent.
+
+K-537. The printed train and validation losses are not the same quantity. Training uses total_loss (line 109), which the model defines as prediction loss plus 0.2 times the reconstruction loss plus the load-balance loss (joint_recon_predictor.py line 156). Validation prints loss_pred (line 121), the prediction loss alone. The two numbers are printed side by side (lines 130-131), so the train figure sits above the validation figure by construction even without overfitting. Reading train against validation from this log needs that gap in mind; its size is not measured.
+
+K-538. The same file is the input and the output, and a missing checkpoint trains from scratch without a stop. Lines 24-25 give the same path. If the file exists it is loaded strictly (lines 83-85); if it is absent the model starts from random initialisation and the script prints no message about that case. The same path is read and written by other scripts (Chapter 156, K-515; Chapter 158, where it is the starting point for instruction tuning), so what the file holds depends on run order, which the repository does not record in these scripts.
+
+K-539. Possible overlap with the instruction-tuning validation rows. This script trains on all rows of code_alpaca_20k as plain text (lines 45-57). Chapter 158's script reads the first 5,000 rows of the same file and holds out the last 500 of them for validation. If this script ran before that one, as the shared checkpoint name suggests but the repository does not state, those 500 validation rows were seen in pretraining. That is a conditional about run order; I did not establish the order.
+
+K-540. Training windows span document boundaries. get_batch (lines 93-98) takes random 128-token windows from a single stream in which blocks are joined by blank lines (line 57), so some windows hold the end of one problem and the start of another. This is common practice and the script is consistent about it; it is noted because the docstring talks about "instruction following", for which this format (a comment line, then code) differs from the "### Instruction" template used by the later script. Whether the first stage helps the second is not measured.
+
+SUPERSEDED NOTE
+None.
+
+WHAT IS RIGHT
+The window sampler stays in range (the upper bound leaves room for the shifted target), the gradient is clipped, a cosine schedule with a floor is used, the target shift is correct, and losses are computed inside the model with a matching target tensor.
+
+VERIFICATION AND REPRODUCIBILITY
+Static read only. Line references can be re-checked with sed against the file at d35ba31. Not run: everything.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-535: no verification step; docstring "verified" is not implemented.
+2. K-536: validation is the stream tail, probably all code (needs-measurement).
+3. K-537: train prints total loss, validation prints prediction loss.
+4. K-538: same input and output path; absent checkpoint means scratch training, silently.
+5. K-539: possible overlap with Chapter 158's validation rows, conditional on run order.
+6. K-540: windows cross document boundaries; format differs from the later template.
+7. Limits: static read; three inputs absent.
+
+REFERENCES
+scripts/training/train_high_density_code.py lines 2-5, 24-25, 45-58, 65-68, 83-98, 104-122, 138 (commit d35ba31, identical at 03e899c0 and 22fd4f2f); imf/joint_recon_predictor.py lines 144-177; finetune_expanded_fluency.py lines 2 and 30.
+
+Next: Chapter 161 reads the scaled TinyStories script.

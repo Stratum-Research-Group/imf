@@ -1,0 +1,41 @@
+Vol IV - Chapter 149: Twelve Strings and Four Domains
+
+"A table with four rows is not a benchmark of four domains. It depends on what is in the rows."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_1b_multidomain_eval.py (122 lines) at repository commit d35ba31 (unchanged at 03e899c0, as are imf/joint_recon_predictor.py and imf/code_bpe_tokenizer.py; empty diff). The script loads a 1.14B checkpoint that is not in the clone, so it was not run and no perplexity or accuracy for the repository's model is reproduced. Its tokenizer file (checkpoints/hybrid_bpe_tokenizer_4k.json) is in the clone, so the text-side measurements below use the real tokenizer. Experiment 128 (IVX-128) is captured run output, not committed. It measures token counts, unknown-token counts and the script's strings against the repository's frontier corpus text file, and it computes the script's perplexity formula once on a small random-weight CPU model as a scale control. That control is a toy substitute with an untrained network and says nothing about the 1.14B model. A string found in a repository data file is not shown to be in the model's training data; the training corpus of the 1.14B is not identified by the inspected sources.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-8) calls the script a "rigorous multi-domain benchmark" across Python reasoning and AST synthesis, mathematical reasoning (GSM8K style), formal logic and bipartite directional separation, and general knowledge and fluency. The summary line (118) prints "Overall PPL" and "Overall Accuracy".
+
+K-468. The benchmark is twelve hand-written strings. Each of the four domains has three prompt and continuation pairs (lines 58-79), concatenated with a space (line 90) and scored in one pass. With the repository's tokenizer the scored targets total 391 tokens: Python 91, math 81, formal 114, science 105 (experiment 128). The statistical resolution of a per-domain accuracy from 81 to 114 tokens, all from three sentences, is coarse, and one sentence changes the domain's figure. Neither domain label implies the covered skill: "AST syntax synthesis" and "GSM8K style" are not exercised (nothing is parsed, nothing is a word problem), and "bipartite directional separation" has no test in the script.
+
+K-469. The score covers the prompt as much as the answer. Loss and top-1 accuracy are computed over every target token of prompt plus continuation (lines 94-106). By the tokenizer's split, the continuation (the part a reader would call the answer) is about 63% of scored tokens for Python, 24% for math, 16% for the formal domain and 35% for science. The "Mathematical Logic" row is mostly the model predicting the words of the question; the answer tokens "225", "10", "2^2 * 3 * 5" are a minority. The label "Next-Token Acc" (line 112) is accurate, but a reader taking it as arithmetic ability would be wrong, and the script never samples an answer or checks one. The split is an estimate from separate encoding of the prompt; BPE merges across the prompt and answer boundary can shift the count by a token.
+
+K-470. Overlap with repository text. All three Python prompts occur as substrings of data/frontier_corpus/frontier_technical_corpus.txt in the clone; two of the three Python continuations occur there as well. None of the math, formal or science prompts occurs in that file. Elsewhere in the repository the strings "def binary_search", "add_comm" and "class LRUCache" appear in other scripts and in the synthesizers, and the science and logic sentences appear nowhere except this script (grep of py, json, txt, md and jsonl files). I did not determine whether the 1.14B was trained on any of these files. If it was, the Python row measures memorisation, and if it was not, the corpus text still shows these are among the most common textbook snippets; either reading leaves the "held-out" status of the row undecided. The paper's perplexity table (papers/phase_1_core_architecture/09_cut_factorized_bidirectional_reasoning_and_polytope_moe.md, lines 112-120) is not attributed to this script in the inspected sources.
+
+K-471. Averaging choices. The overall figure is the arithmetic mean of four per-domain perplexities (line 115) and of four per-domain accuracies (line 116), each weighted equally regardless of token count. A mean of perplexities is dominated by the worst domain: for two domain losses of 0.1 and 3.0 the script's formula gives 10.6, while the perplexity of the mean loss is 4.71 (experiment 128, arithmetic only). Neither is wrong, but the figure is not the perplexity of the pooled text and should not be compared with a pooled perplexity. Loss is capped at 20 before exponentiation (line 109), which cannot bind on a trained model.
+
+K-472. The load is lenient and nothing marks an untrained run. The state is applied with strict set to false (line 55), so missing or renamed keys leave random weights without an error (this is the mechanism measured in Chapter 143); the script prints a tensor count (line 42) but never compares it with the number of model parameters. A random-weight small model scored through the same formula returns perplexities of about 4,070 to 4,200 on these strings (vocabulary 4,096, experiment 128), so a failed load would be visible as a perplexity near the vocabulary size, but only to a reader who knows that scale. The vocabulary size is taken from the tokenizer (line 45) and the sequence length is fixed at 128 (line 52); the longest string here is under that.
+
+SUPERSEDED NOTE
+This chapter does not alter earlier chapters on the repository's evaluation scripts. It adds one more with the same limits: no checkpoint, a lenient weight load and a scorer that cannot tell competence from copying on its own.
+
+WHAT IS RIGHT
+The script reports loss and perplexity next to accuracy and avoids generation tricks, so its numbers are plain teacher-forced statistics with a simple formula. The tokenizer and the host model class are the repository's own. The domains were chosen to cover different kinds of text.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from a numbered listing. Experiment 128 is deterministic (model seed 0, no sampling), CPU, about two seconds. Substring tests use the corpus file as stored. Not run: the script, the 1.14B model, any measurement of its loss or accuracy.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-468: twelve strings, 391 scored tokens in total; several named skills have no test.
+2. K-469: the score is over prompt and answer; answers are 16% to 63% of scored tokens depending on domain.
+3. K-470: the three Python prompts are in a repository data file; training use is not established.
+4. K-471: unweighted mean of perplexities is not a pooled perplexity.
+5. K-472: non-strict load; a random-weight run gives perplexity near vocabulary size.
+6. Limits: no checkpoint, toy control model, repository-file overlap not training overlap.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_1b_multidomain_eval.py lines 2-8, 42, 45, 52, 55, 58-79, 90, 94-116; imf/joint_recon_predictor.py lines 96-176; data/frontier_corpus/frontier_technical_corpus.txt; papers/phase_1_core_architecture/09_cut_factorized_bidirectional_reasoning_and_polytope_moe.md lines 112-120 (commit d35ba31, identical at 03e899c0). Experiment 128 files.
+
+Next: Chapter 150 reads the ETH-Lean recursive improver benchmark.

@@ -1,0 +1,26 @@
+{
+ "mean_accepted_all_valid_K4": 3.52402,
+ "closed_form_K4": 3.52438125,
+ "mean_accepted_all_valid_K5": 4.299065,
+ "closed_form_K5": 4.298162187499999,
+ "kernel_accept_rate_any_pq_if_mask_set": 0.94931,
+ "standard_accept_rate_pq_0.3": 0.3,
+ "standard_accept_rate_pq_1.0": 1.0,
+ "all_accept_out": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  null
+ ],
+ "unwritten_recovery_slot_is_None": true,
+ "ms_per_token_unfused": 11.560693641618498,
+ "ms_per_token_fused": 7.309941520467835,
+ "ms_per_token_saved": 4.250752121150662,
+ "verif_plus_sync_saved_ms": 0.0864,
+ "ratio_saved_throughput_to_saved_verify_min": 49.19851992072525,
+ "verify_share_of_fused_token_time": 0.0024624,
+ "latency_ratio_pytorch_over_fused": 13.555555555555557,
+ "velocity_ratio": 2.8381742738589213
+}

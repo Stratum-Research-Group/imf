@@ -1,0 +1,20 @@
+{
+ "imf-70b-plq": {
+  "gib_per_s_prealloc": 13.26,
+  "file_payload_mb": 16.0,
+  "file_gib_per_s_if_16mb": 1.51,
+  "file_ms_vs_prealloc_ms": 1.47,
+  "payload_ratio_file_to_layer": 0.167,
+  "active_window_mb_if_4_layers": 384.0,
+  "peak_equals_one_layer": true
+ },
+ "imf-100b-leech-mope": {
+  "gib_per_s_prealloc": 13.26,
+  "file_payload_mb": 16.0,
+  "file_gib_per_s_if_16mb": 3.0,
+  "file_ms_vs_prealloc_ms": 0.63,
+  "payload_ratio_file_to_layer": 0.143,
+  "active_window_mb_if_4_layers": 448.0,
+  "peak_equals_one_layer": true
+ }
+}

@@ -1,0 +1,80 @@
+Vol IV - Chapter 36: A Complex FFT in Clifford Clothing
+
+When the arithmetic is correct, the finding is about the name.
+
+
+36.1  Scope
+-----------
+csrc/fused_blackwell_bit_clifford_fft.cu at IMF @ d35ba310 (94 lines,
+read in full) and run record IVX-18, a CPU numpy port in float64 and
+float32 of the kernel's data flow (lines 36-78). The kernel was not
+compiled or run.
+
+36.2  Claims
+------------
+Lines 2-3: a "Complex-Valued Geometric Clifford Rotor FFT Kernel" that
+"Evaluates Multivector Clifford Fourier Transforms on 8D/16D Bivector
+Spinors entirely in Shared Memory / Warp Registers." The data type
+CliffordSpinor holds two floats, a scalar and a bivector (lines 15-18),
+and rotor_mul (lines 20-26) multiplies them with B^2 = -1.
+
+36.3  Check 1: is it a correct FFT? (passes on the port)
+---------------------------------------------------------
+The kernel does a 4-bit bit-reversal load (line 42) and four radix-2
+butterfly stages with twiddles exp(-2 pi i k / len) (lines 49-72), one block per
+batch element and 16 threads per block (line 89). In the port, treating
+(scalar, bivector) as (real, imaginary):
+  - maximum absolute difference from numpy's FFT over 200 random
+    16-point inputs: 4.0e-15 (float64) and 2.5e-6 (float32);
+  - the bit-reversal table matches the comment at line 41;
+  - Parseval's identity holds with relative error 1.2e-16 (one input,
+    float64).
+So the file computes a correct 16-point complex FFT in the port.
+
+36.4  The naming finding (K-43, a judgment from static reading)
+---------------------------------------------------------------
+rotor_mul with B^2 = -1 is complex multiplication: the pair
+(scalar, bivector) is a complex number a + b i. The kernel has no other
+grades, no bivector planes, and no multivector product, so it is not a
+Clifford Fourier transform of a multivector in any sense beyond the
+isomorphism of one bivector with i. "8D/16D Bivector Spinors" in the
+banner is not found in the file's types: the only sizes are N = 16 spinors of
+two floats. Whether a Clifford framing is useful to the authors'
+purposes is outside this check; the claim is that the code is the complex
+FFT, and the numerics above show it is a correct one.
+
+36.5  Other notes
+-----------------
+(a) The barrier at line 73 is reached by all 16 threads of the block,
+and the early return at line 34 is per block, not per thread; no
+divergent-barrier hazard of the kind in Chapters 30 and 34 is found.
+(b) The twiddle factors are recomputed with cosf and sinf at every
+stage (lines 51, 61); line 51 computes wlen and does not use it.
+Performance not measured.
+(c) "Shared Memory / Warp Registers" in the banner: the state is in shared
+memory (line 36); the registers claim is loose and is not counted.
+(d) The launch is one 16-thread block per batch element. Whether
+that is an efficient shape (half a warp per block) is
+needs-measurement.
+
+36.6  Verification and Reproducibility
+--------------------------------------
+exp18_clifford_fft_port.py (numpy, seed 18). Captured run output
+delivered as .txt, not committed to any repository.
+
+36.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. A correct 16-point complex FFT on the port (error 4.0e-15 /
+     2.5e-6).
+2. K-43: the code is complex arithmetic; the Clifford multivector
+     framing in the banner is not found in its types.
+3. No barrier hazard found; unused wlen at line 51.
+4. Proposed: describe it as a complex FFT with a note on the
+     bivector identification.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_clifford_fft.cu. Run record
+IVX-18. This volume, Ch. 35.
+
+Chapter 37 turns to the Berry phase and Lorentz kernels.

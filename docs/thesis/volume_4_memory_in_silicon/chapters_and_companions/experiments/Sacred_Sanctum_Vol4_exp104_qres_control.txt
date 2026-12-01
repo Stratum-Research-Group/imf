@@ -1,0 +1,13 @@
+# Vol IV exp104: stand-in control for benchmarks/legacy_benchmarks/benchmark_quantization_resilience.py section 1 (the checkpoint, tokenizer and data it loads are not in the clone).
+# Uses its own quantize_int8/int4 and its metric (norm of U^T U - I divided by H), on random orthogonal stand-ins (H=4 heads, D in {16,32,64}), NOT on the model's rotators.
+import torch,json
+def q8(t): s=t.abs().max()/127.0; return torch.clamp(torch.round(t/s),-128,127)*s
+def q4(t): s=t.abs().max()/7.0; return torch.clamp(torch.round(t/s),-8,7)*s
+def err(U): H,D,_=U.shape; I=torch.eye(D).unsqueeze(0).expand(H,D,D); return (torch.norm(U.transpose(-1,-2)@U-I)/H).item()
+out={}
+for D in (16,32,64):
+    torch.manual_seed(0)
+    Rn=torch.stack([torch.linalg.qr(torch.randn(D,D))[0] for _ in range(4)])           # Haar-like random orthogonal
+    A=torch.randn(4,D,D)*0.05; Ex=torch.linalg.matrix_exp(A-A.transpose(-1,-2))      # near identity, like a small-angle rotation
+    out[D]={"random_fp32":err(Rn),"random_int8":err(q8(Rn)),"random_int4":err(q4(Rn)),"nearid_fp32":err(Ex),"nearid_int8":err(q8(Ex)),"nearid_int4":err(q4(Ex))}
+print(json.dumps({k:{a:float(f"{b:.3g}") for a,b in v.items()} for k,v in out.items()}))

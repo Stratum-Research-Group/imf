@@ -1,0 +1,35 @@
+Vol IV - Chapter 100: Eighty-Two Files Named for a Ring
+
+"A name is a promise made before the code is written."
+
+SCOPE
+This chapter sweeps every file matching benchmarks/benchmark_iouring_* at repository commit d35ba31: a regex token census over file text and one run of each script from a scratch directory outside the repository (experiment 80). Run output is captured run output, not committed. The repository was clean afterwards (git status empty). Chapters 24, 38, 82 and 84 to 85 read individual files and the census there; this chapter does not repeat them.
+
+K-221. The glob matches 82 files, all Python. The repository manual (IO_URING_DEEP_DIVE.md, line 95) counts 83 files with one C liburing binary named benchmark_iouring_real.c. A search of the clone for that name found nothing, so the C binary is not found in the inspected sources; the 82 are what can be read. I do not know whether the manual counts a file that was never committed or one that was removed.
+
+K-222. The token census agrees with the manual's direction. In the 82 files, 7 contain any ring-like token (liburing, io_uring_setup, IORING, syscall(, ctypes, io_uring_enter), and 75 contain none. This is a loose test: a ctypes import is counted, and the word "ring" in a name such as residue_ring is not. So 7 is an upper bound on files that could call a kernel ring, and the manual's own split (one C binary, one ctypes caller, three pread scripts, 78 pure Python loops) is consistent with it. Separately, 58 files contain a for-range loop and 30 contain a read call (these overlap). Scope: static text patterns, not a call-graph.
+
+K-223. Names and docstrings describe kernel behaviour the code cannot reach. Example: benchmark_iouring_residue_ring.py has a docstring about "SQPOLL ring submission" and "kernel SQE/CQE ring buffers". The file imports time and collections only (lines 10-11) and so cannot call the kernel at all. One of the 82 files carries that disclaimer sentence, and a second (benchmark_iouring_wild_ramification_ring.py, Chapter 102) labels its backend honestly in its output by a different wording; a search for those phrases and "NOT installed" finds those two files only. benchmark_iouring_ramified_hecke_ring.py begins "NOTE: DESPITE THE NAME THIS DOES NOT CALL io_uring; it is a pure-Python memory-write loop". The other 80 were searched for these phrases and do not contain them. The disclaimers are correct and are the model the rest would need.
+
+K-224. The printed figures are interpreter speed. I ran the three examples. The Hecke file's loop writes one byte into a bytearray per iteration (lines 32-33); it printed 18.97 million events per second and "Ring Latency: 52.73 ns/event". The residue file printed 5.88 million events per second, and the Whittaker file 8.26 million and 0.121 microseconds. These are the cost of a Python loop body on this machine, which is a CPU-bound measurement of the interpreter. A reader who took the label "ring latency" at face value would be comparing a nanosecond-scale interpreter loop with storage latencies, which the manual elsewhere reports in microseconds or milliseconds; I did not tie this to a single manual figure here. Across all runs I parsed million-events-per-second figures from 16 scripts (range 2.38 to 14.26) with a regex that misses other print formats, so the count is a lower bound.
+
+K-225. Thirteen scripts did not run for a reason that is my setup, not theirs. They open dist/parquet_lake relative to the working directory, which in my scratch directory does not exist, and they exit 1 with a missing-directory message. They would read the committed lake examined in Chapter 98 if run from the repository root. I did not run them there, so nothing is claimed about what they print. Of the 82 scripts, 69 exited 0 in scratch, and 61 of those print the string io_uring somewhere in their output (regex on captured text).
+
+WHAT IS RIGHT
+Most of the scripts are short (16 to 83 lines, median 63 lines), finish in under a second, and do not touch the disk or the network, so running the whole set is cheap and safe. Two carry an accurate disclaimer or backend label. The honest repository count in the manual is the reason this chapter's numbers can be checked against something.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 80 records the shell commands and the census script; its result file is hand-assembled from captured output. Not run from the repository root: the 13 lake readers. Not claimed: any result for the C binary.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-221: 82 Python files match; the C binary the manual counts is not in the clone.
+2. K-222: 7 files have any ring-like token (upper bound); 75 have none.
+3. K-223: docstrings describe SQPOLL and SQE/CQE rings in a file that imports only time and collections; 2 of 82 carry a disclaimer or honest backend label.
+4. K-224: printed "ring latency" is a Python loop cost (52.73 ns/event for a bytearray write).
+5. K-225: 13 lake readers not tested from the right directory; 69 of 82 ran.
+6. Limits: scratch-directory run; regex census; no C binary.
+
+REFERENCES
+benchmarks/benchmark_iouring_* (82 files); docs/manuals/IO_URING_DEEP_DIVE.md line 95 (commit d35ba31). Experiment 80 files.
+
+Next: Chapter 101 runs the thirteen lake readers that this chapter could not.

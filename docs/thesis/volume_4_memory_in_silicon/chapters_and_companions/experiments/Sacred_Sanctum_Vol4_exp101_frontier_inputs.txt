@@ -1,0 +1,21 @@
+# Vol IV exp101: size the inputs scripts/build_frontier_science_corpus.py would read in THIS clone (read-only; script not run, torch not needed).
+# Reproduces its globs: ROOT/**/*.lean (line 93), ROOT/papers/*.md and ROOT/csrc/* (126-127); the /home/akarta paths and data/expanded_corpus files are checked for existence.
+import glob,os,json,re
+R="/downloads/imf"
+def chars(fs):
+    n=0
+    for f in fs:
+        try: n+=len(open(f,encoding="utf-8",errors="ignore").read().strip())
+        except Exception: pass
+    return n
+lean=glob.glob(R+"/**/*.lean",recursive=True)
+lean_sel=[f for f in lean if any(k in open(f,errors="ignore").read() for k in ("theorem","def","axiom","structure"))]
+papers=glob.glob(R+"/papers/*.md"); csrc=[f for f in glob.glob(R+"/csrc/*") if os.path.isfile(f)]
+ex=["code_alpaca_20k.json","mbpp.json","HumanEval.json","gsm8k.json"]
+out={"lean_files_glob":len(lean),"lean_files_selected":len(lean_sel),"lean_chars":chars(lean_sel),
+ "papers_top_level_md":len(papers),"papers_chars":chars(papers),"csrc_entries":len(csrc),"csrc_chars":chars(csrc),
+ "expanded_corpus_present":{e:os.path.exists(f"{R}/data/expanded_corpus/{e}") for e in ex},
+ "home_akarta_exists":os.path.exists("/home/akarta"),"tokenizer_present":os.path.exists(R+"/checkpoints/hybrid_bpe_tokenizer_4k.json")}
+tot=out["lean_chars"]+out["papers_chars"]+out["csrc_chars"]
+out["clone_total_chars"]=tot;out["tokens_if_4_chars_per_token_projected"]=tot//4
+print(json.dumps(out))

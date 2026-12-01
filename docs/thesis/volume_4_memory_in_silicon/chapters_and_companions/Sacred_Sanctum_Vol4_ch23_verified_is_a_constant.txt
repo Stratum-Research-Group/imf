@@ -1,0 +1,119 @@
+Vol IV - Chapter 23: When "Verified" Is a Constant
+
+A status field named "verified" should be assigned by something that verified.
+
+
+23.1  Scope
+-----------
+Of the 68 io_uring-named files in csrc (IMF @ d35ba310) that call
+queue_init or setup (Ch. 18), this chapter reads two in full:
+fused_iouring_motivic_tmf_splice_stream.cpp (95 lines) and
+fused_iouring_sq_thread_cpu_pinning_stream.cpp (102 lines), and runs
+a token census over all 68 and over the 25 files that assign a
+"verified" field. The other 66 are not read; claims about them are
+grep counts only. Static; nothing compiled or run.
+
+Method note. Ch. 19 counted prep/submit/register calls with
+liburing-style names. Many of the 68 call the kernel through raw
+syscall wrappers (a local sys_io_uring_setup function), so that
+pattern undercounts them. This chapter uses the broader pattern
+io_uring_enter, io_uring_submit or IORING_OP_. Ch. 19's P column
+applies to the liburing-style names only.
+
+23.2  Census
+------------
+- 68 files call queue_init or setup.
+- Of those, 27 contain none of io_uring_enter, io_uring_submit or
+  IORING_OP_ anywhere in the text (grep). A ring set up and never
+  entered, by name search, cannot have submitted an operation
+  through any of these names.
+- 25 files in the 91 assign a field with the text "verified = 1";
+  22 of those 25 contain none of the three tokens above.
+- In those 25, a search for a line combining "if" and "verified" (or
+  "verified ==", "verified &&") finds no match in 23 files and
+  one match each in 2. So in most of them the verified flag is
+  assigned and not tested in the same file.
+- 17 files contain cohomology or motivic terms in their text; 10 have
+  "motivic" in the filename. The names are those of areas in
+  algebraic topology, attached to a stream engine.
+These counts are over text and overlap. The grep for "verified = 1"
+catches that spelling only.
+
+23.3  Case A, read: the tmf stream engine
+-----------------------------------------
+Header (lines 15-24): streaming "modular forms Fourier expansions,
+Weierstrass curve coordinates, and tmf spectrum orientation
+packets directly to GPU VRAM with sub-microsecond latency", using
+"zero-copy kernel-bypass registered shared-memory pools". The
+body (lines 48-93): it calls io_uring_setup through a raw syscall
+(line 59), maps an anonymous shared region (line 65), fills it with
+the byte 0x54 (line 70), then for each pass and packet writes one byte
+at the start of the packet (line 78) and adds packet_size_bytes
+to bytes_streamed (line 79). It then sets
+stats->motivic_tmf_verified = 1 (line 87) and engine_status = 1,
+unmaps and closes. No io_uring_enter, no IORING_OP_ and no register call
+appear in the file; no modular-form, curve or GPU code appears. The
+"verified" value does not depend on any computed quantity: it is
+assigned after the loops, unconditionally. Finding K-24 (static,
+high confidence on this file): the stats report bytes
+"streamed" that equal packets times packet size times passes
+(requests, by K-23's pattern), and a verification flag that is a
+constant. The ring is created and closed with no operation
+submitted. The header's destination, GPU VRAM, and its latency
+figure, appear only in the comment; both are author-reported and
+untested.
+
+23.4  Case B, read: SQPOLL affinity
+-----------------------------------
+sq_thread_cpu_pinning_stream.cpp requests SQPOLL with a CPU affinity
+flag (lines 56-62), and on failure retries without affinity, then
+without SQPOLL (lines 64-82); this fallback ladder is a reasonable
+pattern. Then (lines 88-91) a loop increments a local counter
+batch_size times, and the result is stored as
+total_submissions_polled. No submission is made and no ring memory is
+mapped (the file has no mmap and no io_uring_enter). pinned_cpu_verified
+is set from which setup call succeeded (line 94): 1 if the
+affinity request was accepted, 2 if only SQPOLL was, else 0. The
+file does not read back the thread's actual CPU. Finding K-25
+(static): "polled" equals the configured batch size by construction,
+and "verified" reports that a setup call returned, which is a
+weaker statement than the field name.
+
+23.5  What this supports
+------------------------
+Two files read and 66 counted. The two read files each create a
+real ring through the kernel and do nothing with it. The census
+says 27 of 68 never mention a submit or enter token, and 22 of the
+25 "verified = 1" files never mention one. The honest scope is that
+a name search is a coarse instrument: a file could submit through a
+differently named helper in an included header. The
+read of two is consistent with the census and does not confirm it
+for the other 25 in the 27. Needs-measurement: read the 27.
+
+23.6  Verification and Reproducibility
+--------------------------------------
+In csrc: grep -l for each token set; grep -L for the "none" sets;
+for the verified census, grep -l "verified = 1" and, per file,
+grep -c "if.*verified\|verified ==\|verified &&". Line numbers
+from grep -n at the pinned commit. No run record exists for this
+chapter.
+
+23.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. 27 of 68 ring-creating files contain no enter, submit or
+     IORING_OP token (grep, static).
+2. 25 files assign "verified = 1"; 22 of them have no such token
+     and 23 never test the flag by the pattern used.
+3. K-24: the tmf engine's verified flag is an unconditional
+     constant and its byte total counts requests.
+4. K-25: the SQPOLL file's polled count equals batch size by
+     construction, and its verified flag reports a setup result.
+5. Proposed: read the other 25 files of the 27.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_iouring_motivic_tmf_splice_stream.cpp;
+csrc/fused_iouring_sq_thread_cpu_pinning_stream.cpp. This volume,
+Ch. 18-22.
+
+Chapter 24 reads a sample of the 25, chosen by name family.

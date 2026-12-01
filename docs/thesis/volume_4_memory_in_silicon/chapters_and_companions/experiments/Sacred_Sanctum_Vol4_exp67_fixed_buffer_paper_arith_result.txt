@@ -1,0 +1,26 @@
+{
+ "64KiB": {
+  "red_recomputed": 39.44,
+  "red_paper": 39.4,
+  "gb_s_from_fixed_latency": 7.62,
+  "gb_s_from_unreg_latency": 4.62,
+  "paper_bw": 6.92,
+  "fixed_over_pcie4x4": 0.97
+ },
+ "256KiB": {
+  "red_recomputed": 30.71,
+  "red_paper": 30.7,
+  "gb_s_from_fixed_latency": 9.93,
+  "gb_s_from_unreg_latency": 6.88,
+  "paper_bw": 7.18,
+  "fixed_over_pcie4x4": 1.26
+ },
+ "1024KiB": {
+  "red_recomputed": 24.44,
+  "red_paper": 24.4,
+  "gb_s_from_fixed_latency": 9.35,
+  "gb_s_from_unreg_latency": 7.06,
+  "paper_bw": 7.24,
+  "fixed_over_pcie4x4": 1.19
+ }
+}

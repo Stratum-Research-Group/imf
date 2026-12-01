@@ -1,0 +1,138 @@
+Vol IV - Chapter 58: Sixteen Times Without a Scale
+
+A compression ratio is exact when the thing that makes it lossy is left out of the count.
+
+
+58.1  Scope
+-----------
+csrc/fused_blackwell_bit_kv_cache.cu at IMF @ d35ba310 (94 lines, read in
+full); papers/phase_5_certified_scaling_lie_geometry_io/
+paper_456_fused_blackwell_subbit_kv_cache_quantization.md (read in full)
+and its line in paper_458 (line 59); and run record IVX-42, a numpy port of
+the 1-bit sign quantizer and dequantizer, with reconstruction and
+attention-fidelity checks on synthetic data and arithmetic on the paper's
+table. The kernel was not run. Grep of tests and benchmarks for the kernel
+name found nothing, so no run behind the paper's table was found in the
+inspected sources. The card's memory bandwidth (448 GB/s) is from the
+sources used in Chapter 51.
+
+58.2  Claims
+------------
+Source lines 9-11: in-place quantization to sign bits, "reducing KV cache
+footprint by 16x". Paper 456 (author-reported, not reproduced): the
+quantizer uses "warp-level sign-bit extraction and outlier thresholding"
+(abstract); the dequantizer reconstructs bipolar values "scaled by the
+mean absolute vector norm" s = ||x||_1 / D (line 24); "Atomic In-Place
+Storage" into a "circular KV cache buffer" (line 47); dequantization is
+"in-register ... without temporary memory allocation" (line 48); a table
+for N = 131,072, D = 128, 32 layers (lines 56-61): FP16 16.38 GB, FP8
+8.19 GB, INT4 4.10 GB, 1-bit 1.02 GB, with dequantization bandwidths of
+840, 1,240 and 2,410 GB/s.
+
+58.3  Check 1: what the kernel does, against the paper (K-96)
+-------------------------------------------------------------
+Grep counts in the source (case-insensitive): atomic 0, shfl 0, outlier
+0, threshold 0, circular 0, mean 0. So, in the inspected source:
+- No atomics, no warp-level operations and no thresholding for outliers.
+  Each thread reads 32 consecutive halves, tests val >= 0 (line 31) and
+  sets a bit. The sign is taken by a floating-point comparison after a
+  half-to-float conversion, not by a bit shift on the half (paper line 46).
+- The scale is a single float argument, scale_factor, passed to the
+  dequantizer (lines 47, 60, 85). Nothing computes or stores the mean
+  absolute value of a vector, and no scale is stored beside the bitplane.
+  The paper's per-vector s (line 24) has no counterpart in the kernel.
+- The dequantizer writes fp16 values to a global buffer (line 61); it does
+  not reconstruct "in-register" for a consumer kernel (paper line 48).
+- The quantizer and dequantizer have separate input and output buffers
+  (lines 13-14, 42-43); "in-place" in the header and the title is a
+  naming choice (judgment).
+Not found in the inspected source: any circular-buffer logic or any
+caller that stores the packed words (the file has two kernels and two
+launchers only).
+Edge cases (port): -0.0 sets the bit (positive); NaN does not (negative).
+
+58.3.1  The ratio (K-97, first part)
+------------------------------------
+Packed words are 16 bytes per 128-dimensional vector against 256 bytes in
+fp16, exactly 16x, only if no scale is stored. With the paper's own
+per-vector scale kept as one fp16 value (2 bytes), the cost is 18 bytes
+and the ratio 14.2x (arithmetic). "Exactly 16x" holds for the kernel as
+written, because the kernel keeps no scale.
+
+58.4  Check 2: reconstruction (K-97 continues)
+----------------------------------------------
+Port, 20,000 Gaussian vectors, D = 128. With the paper's per-vector scale
+(mean absolute value) the sign code reconstructs with relative squared
+error 0.361 (theory 1 - 2/pi = 0.363) and cosine 0.800 (theory
+sqrt(2/pi) = 0.798); with a global scale of 1.0 on unit-variance data,
+0.404; at 0.5, 0.452; at 2.0, 1.81. For Student-t with 3 degrees of
+freedom, per-vector scale: 0.598. These are properties of 1-bit sign
+codes on these distributions; the kernel's single global scale makes the
+error depend on how well one number matches every vector.
+Attention check (synthetic, N = 1,024 keys, 256 queries, D = 128, random
+Gaussian q, k, v, per-vector scale): relative error of the attention
+output 0.55 with keys quantized, 0.61 with values quantized, 0.76 with
+both; the highest-weight key is the same in 24% of rows. Random Gaussian
+inputs give a nearly flat attention, so this is a weak test and says
+nothing about trained models. The paper reports no quality number (no
+perplexity or accuracy; not found in the paper).
+
+58.5  Check 3: the table (K-98)
+-------------------------------
+Footprint: per KV head, per layer, 2 (K and V) x 131,072 x 128 x 2 bytes
+= 67.1 MB; times 32 layers: 2.147 GB per head. The paper's 16.38 GB is
+7.63 heads, not an integer; 8 heads would be 17.18 GB. The paper does not
+state the head count. The ratios in the table are consistent (8.19 / 16.38
+= 0.5; 4.10 / 16.38 = 0.25; 1.02 / 16.38 = 1/16.06).
+Bandwidth: 840, 1,240 and 2,410 GB/s are 1.9, 2.8 and 5.4 times the card's
+448 GB/s. If the 2,410 counts packed bytes read, each packed byte becomes
+16 bytes of fp16 written (line 61), which would be 38.6 TB/s of writes;
+if it counts the output bytes, it is still 5.4 times the memory
+bandwidth. The L2 size was not looked up here, so whether a 1.02 GB cache could be
+served from on-chip cache is not settled by this chapter. The paper
+does not say what the figure counts or whether data is cache-resident.
+The kernel in the repository is the 1-bit one only; no FP8 or INT4 kernel
+was found, so the two other rows have no source here.
+
+58.6  Smaller notes (static)
+----------------------------
+(a) hidden_words = head_dim / 32 is passed by the caller (line 17); a
+head_dim that is not a multiple of 32 silently drops the remainder
+coordinates.
+(b) For head_dim 128 the block has 4 threads (line 73), an eighth of a
+warp; each thread reads 64 bytes with 2-byte loads in a loop (line 29).
+Whether the compiler widens those loads was not inspected.
+(c) token_idx * head_dim (lines 25, 56) is int; it overflows at
+16,777,216 tokens for head_dim 128, where tokens means batch x heads x
+sequence.
+(d) The launchers use one block per token (lines 74, 89); that count is
+within the grid limit for the sizes discussed.
+
+58.7  Verification and Reproducibility
+--------------------------------------
+Script exp42_kv_cache_port (delivered as .txt with its result; captured
+run output, not committed). The grep counts and line numbers were checked
+against the checkout. Limits: synthetic Gaussian and Student-t data; no
+trained model; CPU port; no GPU run; the paper's table is not
+reproduced.
+
+58.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-96: the kernel has no per-vector scale, no outlier thresholding, no
+   atomics, no warp operations and no circular buffer; the paper
+   describes all five. The dequantizer writes to global memory.
+2. K-97: 16x holds because no scale is stored; with the paper's
+   per-vector scale it is 14.2x. 1-bit reconstruction error on Gaussian
+   data matches theory (0.36 relative squared error, cosine 0.80);
+   attention output error on synthetic data is 0.55 to 0.76.
+3. K-98: the 16.38 GB baseline is 7.63 KV heads (not an integer); the
+   printed dequantization bandwidths are 1.9, 2.8 and 5.4 times the card's
+   memory bandwidth.
+
+58.9  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_kv_cache.cu; papers/
+phase_5_certified_scaling_lie_geometry_io/paper_456 and paper_458. Run
+record IVX-42. Chapter 51.
+
+Chapter 59 continues with the remaining normalization kernels.

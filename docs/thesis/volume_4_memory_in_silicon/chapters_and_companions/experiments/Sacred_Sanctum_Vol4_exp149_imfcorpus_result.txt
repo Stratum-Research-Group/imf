@@ -1,0 +1,50 @@
+{
+ "A_load_dataset_in_repo_location": "FileNotFoundError: Missing /downloads/imf/scripts/training/data/tinyshakespeare.txt",
+ "A_script_dir_has_data": false,
+ "A_root_has_tinyshakespeare": false,
+ "A_root_import_chat_imf_style": "ModuleNotFoundError: No module named 'train_imf_corpus'",
+ "B_params_V65": {
+  "baseline": 865536,
+  "imf": 656432
+ },
+ "B_params_V30": {
+  "baseline": 861056,
+  "imf": 651952
+ },
+ "C_stdout": [
+  "=====================================================================================",
+  "PRETRAINING COMPARISON: Standard Transformer vs IMF Multi-Head SAVG (Character) on cpu",
+  "=====================================================================================",
+  "[*] Dataset: TinyShakespeare (Train: 209,931 tokens, Val: 23,326 tokens)",
+  "[*] Vocabulary: 14 unique tokens",
+  "",
+  "[*] Training Standard Causal Transformer (SDPA) (859,008 parameters)...",
+  "  Step   1/20 | Train Loss: 120.0956",
+  "  [+] Val Loss: 1.1610 | Val Perplexity: 3.19 | Time: 1997.8 ms (99.89 ms/step)",
+  "",
+  "[*] Training IMF Multi-Head SAVG (Polytope 10D) (649,904 parameters)...",
+  "  Step   1/20 | Train Loss: 28.7893",
+  "  [+] Val Loss: 1.3376 | Val Perplexity: 3.81 | Time: 10020.5 ms (501.03 ms/step)",
+  "  [+] Saved trained checkpoint to /tmp/run169/ck/imf.pt",
+  "",
+  "===============================================================================================",
+  "PRETRAINING BENCHMARK SUMMARY (150 steps on 1.1M token corpus)",
+  "===============================================================================================",
+  "Model Architecture                       | Params     | Train Loss | Val Loss   | Val PPL    | Step Time ",
+  "-----------------------------------------------------------------------------------------------",
+  "Standard Causal Transformer (SDPA)       |    859,008 |     1.1576 |     1.1610 |       3.19 |   99.89 ms",
+  "IMF Multi-Head SAVG (Polytope 10D)       |    649,904 |     1.4079 |     1.3376 |       3.81 |  501.03 ms",
+  "==============================================================================================="
+ ],
+ "C_ckpt_keys": [
+  "d_model",
+  "model_state",
+  "n_layers",
+  "num_heads",
+  "preset",
+  "tokenizer_meta",
+  "vocab_size"
+ ],
+ "C_tokenizer_meta": "{'vocab': None, 'merges': None}",
+ "C_summary_header_hardcoded_150_steps": true
+}

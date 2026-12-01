@@ -1,0 +1,140 @@
+Vol IV - Chapter 62: The Variance That Was a Second Moment
+
+A paper that says "no benchmark reported" in its first paragraph and prints a benchmark in its second has given the reader two documents to check.
+
+
+62.1  Scope
+-----------
+Two kernels at IMF @ d35ba310, both read in full:
+csrc/fused_blackwell_bit_softmax.cu (61 lines) and
+csrc/fused_blackwell_bit_layernorm.cu (57 lines);
+papers/phase_5_certified_scaling_lie_geometry_io/
+paper_395_fused_blackwell_bit_level_softmax.md and
+paper_388_fused_blackwell_bit_level_layernorm.md (both read); and run
+record IVX-46, numpy ports of both kernels with arithmetic on the papers'
+figures. No kernel was run. Grep of tests and benchmarks for either kernel
+name found nothing. The integrity report lists both kernels with empty
+exported_symbols; neither file contains a launcher (grep for extern "C"
+finds only the kernel in each). No run behind the papers' figures was
+found in the inspected sources. Card figures (448 GB/s) as in Chapter 51.
+
+62.2  Claims
+------------
+Paper 395 (author-reported, not reproduced): a softmax over popcount
+logits, E_i = (popc(w_i) - 16) / tau, with 32 lanes per row (section 1); a
+code excerpt (section 2); a table at N = 32,768: 142.6 against 12.1
+microseconds (11.8x), 4.2 against 0.38 GB/s (11.1x), 38 against 16
+registers, error below 1.1e-7. Paper 388: a layer normalization over
+two bitplanes (magnitude and sign), "mu" and "sigma^2 = (1/N) sum
+popcount(P_mag) - mu^2" (section 1); 0.22 ms for 2,048 x 4,096 and 7.82e11
+normalized elements per second; a "16x" cut in memory traffic. Paper 388
+opens with a notice (line 14) that it "contains no machine-checked proof
+and no reported benchmark or kernel source" and that its claims are
+theoretical derivations or design proposals.
+
+62.3  Check 1: the softmax handles at most 32 words per row (K-109)
+-------------------------------------------------------------------
+One warp per row (line 40); lane l takes word l if l < words_per_row (line
+43) and nothing loops over further words. For words_per_row above 32 the
+kernel writes 32 outputs and normalizes over those 32 only. Port: with 64
+words the kernel's 32 outputs sum to 1.0, while the true softmax mass of
+those 32 words is 0.459; with 1,024 words, 0.018. So the printed values
+are a different distribution from the paper's formula (which sums over j =
+0 to 31 only in its own text, a statement of the same limit). At 16 and 32
+words the port agrees with the reference to 0. With temperature 0 the
+result is NaN (port); there is no check (static). The popcount maps a word
+to one of 33 logit levels (-16 to 16 at tau = 1), the information a word
+contributes (arithmetic).
+The paper's code excerpt (section 2) differs from the file: it has no
+warp_id guard (line 40), no lane guard on the load (line 43), the
+-1e20 padding (line 49), or the zero-sum check (line 56). The excerpt would
+read and write the next row's words for words_per_row below 32. The file
+has those guards; the excerpt in the paper is not the file (static).
+
+62.4  Check 2: the softmax table (K-110)
+----------------------------------------
+Recomputed ratios: 142.6 / 12.1 = 11.79, 4.2 / 0.38 = 11.05, 38 / 16 =
+2.375; all match their printed values. If N = 32,768 counts rows of 32
+words, the kernel reads and writes 32,768 x 32 x 4 x 2 = 8.4 MB, which in
+12.1 microseconds is 693 GB/s, above the card's 448 GB/s; that would need
+the data to be cache-resident (the L2 size was not looked up here). If N
+counts bits in one row, it is 1,024 words, which the kernel cannot
+process (62.3). The 0.38 GB/s over 12.1 microseconds is 4,598 bytes,
+about the size of one row of 32,768 bits (4,096 bytes); that fit is my
+inference from two numbers, not something the paper states, and it points
+to the second reading. Either way the table's configuration needs the
+paper to say what N counts.
+
+62.5  Check 3: "layer norm" without the mean-square correction (K-111)
+-----------------------------------------------------------------
+Lines 41-42 of the layernorm file: mean = (positive - negative) / N, and
+"variance" = 1 / sqrt(active / N + 1e-5), where active is the number of
+nonzero elements (counted at lines 28-31). For values in {-1, 0, 1}, active / N is
+the second moment E[x^2], not the variance E[x^2] - mean^2 that paper
+388's own formula states. The kernel's output, (x - mean) x scale (line
+54), has unit standard deviation only when the mean is zero. Port, 4,096
+elements, 50 rows per setting, output standard deviation (1.0 would be
+standard) and the largest difference to a true layer normalization:
+  P(active)  P(positive|active)   output std   max difference
+  0.5        0.5                  1.000        0.0001
+  0.5        0.7                  0.961        0.069
+  0.5        0.9                  0.824        0.423
+  0.9        0.9                  0.652        0.970
+  0.9        0.5                  1.000        0.0002
+When the signs are balanced the kernel is the layer norm to rounding; the
+more the row's mean departs from zero, the more it under-scales. The
+output mean is zero in all cases (the mean is subtracted). The variable is
+named "variance" but holds a reciprocal standard deviation. The paper's
+formula and the file disagree (static plus port).
+
+62.6  Check 4: paper 388's figures (K-112)
+------------------------------------------
+Throughput: 2,048 x 4,096 = 8.39 million elements in 0.22 ms is
+3.81e10 elements per second; the printed 7.82e11 is 20.5 times that, and
+would mean 10.7 microseconds. The kernel writes a float32 output (line
+54): 33.6 MB, whose write alone needs 75 microseconds at 448 GB/s, so the
+printed rate would be 3.1 TB/s of writes, 7 times the card's memory
+bandwidth. The 0.22 ms figure itself is not contradicted by that bound.
+The "16x" traffic claim: the 2 bits per element of input are N/4 bytes
+(2.1 MB), but the kernel also writes 4 bytes per element, so total traffic
+is about 4.25 N bytes, not N/4 (arithmetic from the file). The paper
+carries a notice that it reports no benchmark, and then a section called
+"Empirical Performance Metrics"; no script or result for either was found.
+I do not decide which of the two statements the paper means to stand
+(judgment: the notice and the metrics cannot both describe the same
+evidence).
+A block-size note: the kernel takes lane = threadIdx.x (line 17) and uses
+full-mask shuffles; it assumes a 32-thread block. With no launcher in the
+file, that assumption is not enforced anywhere in the inspected sources.
+
+62.7  Verification and Reproducibility
+--------------------------------------
+Script exp46_softmax_layernorm_port (delivered as .txt with its result;
+captured run output, not committed). Line numbers checked against the
+checkout (softmax 40, 43, 49, 56; layernorm 17, 41, 42, 54). Limits: CPU
+ports, random inputs, float64; no GPU run; no benchmark script found; L2
+size not looked up.
+
+62.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-109: softmax normalizes over the first 32 words of a row; more words
+   are dropped, not looped; the paper's excerpt is not the file.
+2. K-110: paper 395's table ratios recompute; the configuration is
+   ambiguous: 693 GB/s as rows, 4.6 KB as one 1,024-word row the kernel
+   cannot process.
+3. K-111: the layernorm uses the second moment, not the variance; output
+   std 0.96, 0.82 and 0.65 at increasing mean offset in the port; exact for
+   zero-mean rows.
+4. K-112: paper 388's 7.82e11 elements per second is 20.5 times its own
+   time and shape and implies 3.1 TB/s of writes; the paper says it reports
+   no benchmark.
+
+62.9  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_softmax.cu;
+csrc/fused_blackwell_bit_layernorm.cu; papers 395 and 388;
+benchmark_results/cuda_kernel_integrity_report.json. Run record IVX-46.
+Chapters 51, 59, 60 and 61.
+
+Chapter 63 continues with the linear residual, max-pool and transpose
+kernels.

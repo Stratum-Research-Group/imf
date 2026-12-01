@@ -1,0 +1,128 @@
+Vol IV - Chapter 48: A Scan That Outruns Its Memory
+
+A throughput figure is a claim about two numbers at once: work done, and the bytes that had to move for it.
+
+
+48.1  Scope
+-----------
+csrc/fused_blackwell_bit_associative_scan.cu at IMF @ d35ba310 (136 lines,
+read in full), the paper that describes it (papers/phase_6_blackwell_
+kernels_and_dma_engines/paper_523_fused_blackwell_bit_associative_scan.md,
+55 lines) and the summary table row in paper_528 (same directory), and run
+record IVX-32, a CPU numpy port. The kernel was not compiled or run. No
+benchmark script for this kernel was found in the inspected sources (a grep
+of py, cu, cpp and md files for the kernel name returned only two spec
+files, a papers index and these papers).
+
+48.2  Claims
+------------
+Source header (lines 4-7): an "in-register parallel prefix scan over 2-bit
+quantized diagonal recurrent transitions, h_t = a_t * h_{t-1} + b_t".
+Paper 523 (author-reported, not reproduced here): 1.14e12 transitions/s,
+0.09 microseconds per 32-step chunk, 28 registers per thread with no
+spills, 418.4 GB/s sustained, 93.4 percent of peak. Paper 528 repeats the
+throughput and latency.
+
+48.3  Check 1: the scan (passes in the port)
+--------------------------------------------
+The kernel runs a five-step shuffle scan over 32 lanes (lines 34-48) with
+the operator on lines 26-31, pads the tail lanes with the identity (a = 1,
+b = 0, line 80-81), then folds in the carry from the previous chunk (lines
+96-97) and broadcasts the last lane's state (lines 105-106). Port against a
+sequential recurrence, 20 random 1024-step inputs per case (symbol
+table -1.5, -0.5, 0.5, 1.5), max relative error:
+  lambda   float64     float32
+  0.5      1.6e-16     7.8e-8
+  0.9      5.0e-16     2.8e-7
+  0.99     9.8e-16     1.3e-6
+  0.999    4.3e-15     7.7e-6
+Lengths 1, 31, 32, 33 and 100 agree to 1.3e-15 (float64). The float32
+error grows as lambda approaches 1, as accumulated rounding would. A
+Kogge-Stone shuffle scan, not the Blelloch tree that paper 523 names, is
+what the code implements (static reading).
+
+48.4  Check 2: the listing in the paper is not the source (K-65)
+----------------------------------------------------------------
+Paper 523, lines 36-39, prints the scan step as
+  val.a = val.a * other_a;
+  val.b = val.a * other_b + val.b;
+The second line uses the already updated val.a. The source (lines 40-45)
+calls associative_combine, which uses the old a. The port of the paper's
+listing (lambda 0.9, 256 steps, float64) has max relative error 0.33
+against the recurrence; the source port, same input, 2.8e-16. So the
+listed code, if compiled as printed, would give wrong results; the source
+does not have this problem. The paper presents the listing as the
+implementation, and the two differ.
+
+48.5  Check 3: the throughput against the bytes (K-66)
+------------------------------------------------------
+This is arithmetic on the paper's own figures plus one line of the
+source. The kernel writes one float per time step (line 101, four bytes).
+At 1.14e12 transitions per second that is 4.56e12 bytes per second of
+output alone, 10.9 times the paper's 418.4 GB/s sustained figure. At 418.4
+GB/s the output stores alone cap the kernel at 1.05e11 transitions per
+second. The peak implied by the paper's percentages (418.4 / 0.934) is
+448 GB/s; the card's specification was not looked up here. The input read
+(2 bits per step in the best case) does not change this. The
+reported throughput is therefore not consistent with the reported
+bandwidth for the kernel as written, unless the benchmark did not store
+the state; what the benchmark measured cannot be checked because none was
+found. The latency row is also not consistent: 32 steps for 64 channels in
+0.09 microseconds is 2.3e10 transitions per second, about 50 times below
+the throughput row. Which figure is right is not determined here; the two
+rows cannot both describe the same run, and neither was reproduced.
+Registers per thread (28) and the 93.4 percent need a compile and a
+profile: needs-measurement.
+
+48.6  Check 4: indexing when seq_len is not a multiple of 4 (K-67)
+-------------------------------------------------------------------
+Line 85 indexes the packed input as [batch, seq_len / 4, hidden] with
+integer division. For seq_len = 30, steps t = 28 and 29 have t / 4 = 7,
+equal to seq_len / 4, which is the first packed row of the next batch (or
+one row past the end for the last batch). The port's index arithmetic, 2
+batches, seq_len 30, hidden 4, shows a maximum read index of 59 against a
+56-byte buffer of that shape; for seq_len 32 the maximum is 63 of 64. If a
+caller allocates ceil(seq_len / 4) rows the stride would still disagree
+with line 85. Callers were not found in the inspected sources, so whether
+a non-multiple of 4 is ever passed is not known.
+
+48.7  Header and comments
+-------------------------
+(a) "diagonal recurrent transitions ... 2-bit quantized": only b is
+quantized, through the four-entry table on line 89. The decay a is a
+per-channel float, the same at every step (lines 70 and 80), so the
+header's a_t is time-invariant in the code (static).
+(b) Memory access: within a warp, lanes read bytes from eight different
+packed rows, hidden bytes apart, and write floats hidden floats apart.
+For hidden of 32 or more that is separate memory sectors per lane
+(static judgment; traffic not measured). This is the kind of pattern that
+makes the bandwidth claim worth a profile.
+(c) "In-register" is fair for the scan state; the inputs and outputs go
+through global memory.
+
+48.8  Verification and Reproducibility
+--------------------------------------
+Script exp32_associative_scan_port delivered as .txt with its result (run
+output captured, not committed). Line numbers checked against the
+checkout. Limits: CPU port, float32 emulated with numpy scalars, one seed,
+a symbol table I chose, no CUDA run, paper figures not reproduced.
+
+48.9  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The scan and chunk carry are correct in the port, all tested lengths.
+2. K-65: the paper's listing differs from the source and is wrong as
+   printed (0.33 error in the port).
+3. K-66: 1.14e12 transitions/s at four bytes each is 10.9 times the
+   paper's bandwidth figure; the latency row is 50 times lower than the
+   throughput row. Not reproduced; needs-measurement.
+4. K-67: the packed-input index misreads when seq_len is not a multiple of
+   4.
+5. Header: only b is quantized; a is constant.
+
+48.10  References
+-----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_associative_scan.cu; papers/
+phase_6_blackwell_kernels_and_dma_engines/paper_523 and paper_528. Run
+record IVX-32.
+
+Chapter 49 continues with the causal attention kernel.

@@ -1,0 +1,86 @@
+{
+ "rerun": {
+  "benchmarks_py_total": 258,
+  "benchmarks_py_categories": {
+   "other_pytorch_or_forensic": 15,
+   "cuda_ctypes_so": 4,
+   "pytorch_sm120_microbench": 33,
+   "iouring_python_memory_loop_sim": 78,
+   "iouring_posix_pread_or_fallback": 3,
+   "iouring_ctypes_so": 1,
+   "virtual_ntt_1tile_extrapolated": 67,
+   "triton_jit": 57
+  },
+  "csrc_cu_total": 160,
+  "csrc_cpp_total": 112,
+  "csrc_cpp_categories": {
+   "cuda_cpp_engine": 8,
+   "posix_pread_mmap_splice": 10,
+   "in_memory_struct_sim": 26,
+   "setup_fd_only_mem_loop": 29,
+   "real_liburing_io": 39
+  },
+  "triton_kernel_files_total": 197,
+  "triton_jit_modules": 196,
+  "rtl_verilog_files": [
+   "cayley_inverter.v",
+   "dual_vortex_crossbar.v",
+   "flash_cayley_attention_core.v",
+   "orthoplex_pe.v",
+   "tb_orthoplex_systolic.v",
+   "tb_user_project_wrapper.v",
+   "tt_um_imf_orthoplex_tile.v",
+   "user_project_wrapper.v"
+  ],
+  "rtl_python_scripts_count": 16,
+  "rtl_eda_tools_installed": {
+   "iverilog": false,
+   "verilator": false,
+   "yosys": false
+  }
+ },
+ "committed": {
+  "benchmarks_py_total": 258,
+  "benchmarks_py_categories": {
+   "other_pytorch_or_forensic": 15,
+   "cuda_ctypes_so": 4,
+   "pytorch_sm120_microbench": 33,
+   "iouring_python_memory_loop_sim": 78,
+   "iouring_posix_pread_or_fallback": 3,
+   "iouring_ctypes_so": 1,
+   "virtual_ntt_1tile_extrapolated": 67,
+   "triton_jit": 57
+  },
+  "csrc_cu_total": 160,
+  "csrc_cpp_total": 112,
+  "csrc_cpp_categories": {
+   "cuda_cpp_engine": 8,
+   "posix_pread_mmap_splice": 10,
+   "in_memory_struct_sim": 26,
+   "setup_fd_only_mem_loop": 29,
+   "real_liburing_io": 39
+  },
+  "triton_kernel_files_total": 197,
+  "triton_jit_modules": 196,
+  "rtl_verilog_files": [
+   "cayley_inverter.v",
+   "dual_vortex_crossbar.v",
+   "flash_cayley_attention_core.v",
+   "orthoplex_pe.v",
+   "tb_orthoplex_systolic.v",
+   "tb_user_project_wrapper.v",
+   "tt_um_imf_orthoplex_tile.v",
+   "user_project_wrapper.v"
+  ],
+  "rtl_python_scripts_count": 16,
+  "rtl_eda_tools_installed": {
+   "iverilog": false,
+   "verilator": false,
+   "yosys": false
+  }
+ },
+ "differences": {},
+ "recount_files_with_triton_jit_decorator_line": 196,
+ "recount_decorator_occurrences": 205,
+ "docstring_says_195_modules_script_inventory_says": 196
+}

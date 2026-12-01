@@ -1,0 +1,20 @@
+{
+ "ppl_base": 8.542,
+ "ppl_plq": 8.6555,
+ "ppl_leech": 8.6055,
+ "delta_plq": 0.1135,
+ "delta_leech": 0.0634,
+ "docstring_threshold": 0.05,
+ "coded_threshold": 0.2,
+ "plq_pass_at_0.05": false,
+ "leech_pass_at_0.05": false,
+ "plq_pass_at_0.20": true,
+ "fp16_weights_mb_for_1.14B": 2280.0,
+ "fp16_weights_mib_for_1.14B": 2174.3774,
+ "vram_claimed_mb_base": 1450.0,
+ "bits_per_weight_70B_at_3480MB": 0.3977,
+ "bits_per_weight_100B_at_3520MB": 0.2816,
+ "gb_for_70B_at_1.25_bits": 10.9375,
+ "repo_inventory_70b_plq_file_elements": 2580000000.0,
+ "bits_per_element_3480MB_over_2.58B": 10.7907
+}

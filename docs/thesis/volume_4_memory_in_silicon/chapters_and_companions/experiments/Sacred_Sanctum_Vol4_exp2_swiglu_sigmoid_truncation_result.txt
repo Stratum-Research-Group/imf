@@ -1,0 +1,24 @@
+{
+ "environment": "CPU-only test environment, torch 2.14.1+cpu",
+ "source": "csrc/fused_blackwell_bit_swiglu_ffn.cu @ d35ba310",
+ "sigmoid_polynomial": {
+  "kernel_coefficients": {
+   "linear": 0.197,
+   "cubic": -0.004
+  },
+  "max_abs_error_kernel_poly": 0.1795273768433654,
+  "at_z": 6.0,
+  "least_squares_best_fit": {
+   "linear": 0.18061,
+   "cubic": -0.003092,
+   "max_abs_error": 0.08177242657952877
+  },
+  "note": "kernel poly max error vs best achievable by same cubic form"
+ },
+ "truncation_demo": {
+  "hidden_words": 8,
+  "output_change_when_word5_mutated": 0.0,
+  "output_change_when_word1_mutated": 0.6845167337500002,
+  "conclusion": "words beyond the first four are dead inputs to the kernel"
+ }
+}

@@ -1,0 +1,44 @@
+Vol IV - Chapter 171: The Forensic Engines Section: A Constant That Looks Like a Measurement
+
+"When a fallback and a result print the same number, ask which one you read."
+
+SCOPE
+This chapter reads Section C of benchmarks/forensic_triton_and_engines.py (lines 426-559), its committed output in benchmark_results/forensic_triton_and_engines.json, and the Rust library file imf_rs/src/lib.rs, at repository commit d35ba31. All three are unchanged at 03e899c0 and 22fd4f2f (empty diff for the Rust file; the script and result file as in Chapter 170). This chapter is a static read with no run record: the section needs prebuilt binaries, a CUDA device, the .imf checkpoints and a live server on port 8092, and the repository checkout holds no .imf checkpoint (its checkpoints folder holds a tokenizer file and one release folder). Every figure below is repository-reported from the committed result file unless it is a count read from the Rust source by grep.
+
+CLAIMS UNDER TEST
+The docstring (lines 5-6) says Section C audits "Native C++, LibTorch, Rust engines, .imf checkpoints (metadata audit), and Live HTTP Server".
+
+K-592. The Rust "telemetry" values are the library's built-in fallback constants. imf_get_telemetry (imf_rs/src/lib.rs lines 15-24) opens a shared-memory ring at /dev/shm/imf_shm_ring and returns the fixed triple drift 1.85e-6, speedup 4.72, success false when the file cannot be opened or its four-byte magic does not match (two return sites, lines 18 and 23). The committed result records exactly that triple, drift 1.85e-6, speedup 4.72, success false, under the key "telemetry_fallback". So the 4.72 "speedup" in this file is a constant in the source, and the same record says success was false. It carries no measurement.
+
+K-593. The Rust "Cayley step" timed here is a dense vector-matrix update. The scalar function (lib.rs lines 47-71) computes y[j] = x[j] + the sum over i of x[i] times A[i][j]; the vectorised variant states the same formula in its own comment ("y = x + x @ A", line 75). The benchmark feeds a random normal matrix (script line 479), while the vectorised variant's comment calls the step skew-symmetric, so that precondition is not met in the timing. The recorded gigaflop figures use 2 times dim squared operations (script line 489), which matches the loop. Recorded: 0.399 microseconds at dimension 8, 0.709 at 32, 8.786 at 128, 349.0 at 512 (1.50 GFLOPS). Timing is from Python through ctypes, so each figure includes the call overhead; at dimension 8 that overhead is most of the number (judgment). Whether the step is meant to approximate a Cayley transform is not stated in the source.
+
+K-594. One engine result is a measured slowdown and the file says so. The Leech 24-dimensional sub-bit kernel is recorded at 6,922.1 microseconds against 773.02 for the dense half-precision baseline, 9.6 times smaller in memory (13.2294 against 127.002 MB) and 0.1117 times the speed, as the binary's own output states. The arithmetic checks: 127.002 divided by 13.2294 is 9.60, and 773.02 divided by 6,922.1 is 0.1117. This is a negative result published as it stands, and a trade of nine times less memory for nine times more time at that shape.
+
+K-595. The LibTorch engine's "inference" is tensor streaming plus one matrix timing. The committed output for the engine on the 17 MB drafter shows tensors loaded with their norms and "Successfully streamed 117 tensors", then "Average 576x576 projection latency: 31.4604 microseconds per step" (committed file; the source's matching print is at csrc/imf_inference_engine.cpp line 118). No tokens are generated. The success line ("Operational") means the container read and the matrix multiply ran, on both the CPU and the CUDA device (return code 0 for each).
+
+K-596. Container names and stored sizes differ widely. The script sums the shapes of every tensor (lines 505-510), so stored_elements is a count of logical elements. The committed file lists: imf_70b_plq_architecture.imf 2,582,843,904 elements (4,518.5 MB), imf_foundation_1b.imf 1,141,346,448 (matches the 1.14B of Chapters 130 and 153), imf_foundation_7b_gosset.imf 150,994,944, imf_foundation_100b_leech_mope.imf 225,312 (0.43 MB, 3 tensors), imf_drafter_distilled_15m.imf 4,487,466, llama_3.3_70b_reasoning_core_full.imf 21,444,256. A name carrying "70b", "7b", "100b" or "15m" therefore does not describe the stored element count of that file: the 100b-named file holds about 0.0002 percent of 100 billion, and the 15m-named drafter holds 4.5 million. Judgment: the names are labels for the model each file is derived from or targets, not sizes; a reader should use the stored count. The checkpoints themselves are absent from the checkout, so none of these counts is reproduced here.
+
+K-597. The live-server probe does not measure model speed. The committed file records three chat requests of at most 24 tokens to three different models (the drafter, the 1.14B and the "70b" name) with wall times 5,017, 5,046 and 4,953 milliseconds, 7, 7 and 8 completion tokens and 1.40, 1.39 and 1.62 tokens per second. Models with stored element counts a factor of 250 apart answering in the same five seconds within 2 percent points to a time that does not depend on the model (the cause is not known; a fixed wait is one possibility, not tested). The script falls back to counting words when the server gives no token count (line 547), so the token figure can be a word count. The file also reports 69 models listed by the server and the GPU at 13,625 of 16,311 MB used with 3 percent utilisation.
+
+SUPERSEDED NOTE
+Chapter 170 left Section C for this chapter. Its statement that the GPU figures are repository-reported applies here as well.
+
+WHAT IS RIGHT
+The suite records return codes and standard output tails next to every extracted number; it publishes the Leech kernel slowdown; it labels the Rust telemetry key "fallback"; it opens checkpoints read-only without loading weights; and it probes the live server with a non-mutating request set.
+
+VERIFICATION AND REPRODUCIBILITY
+Static read only. Counts of fallback return sites, formula lines and print lines were read from the Rust source and the script by line number. Not run: any binary, the Rust library, the checkpoint audit, the server probe, GPU. All timings are repository-reported.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-592: the Rust telemetry triple is a source-code constant with success false.
+2. K-593: the "Cayley step" timed is y = x + xA with a random matrix; ctypes overhead included.
+3. K-594: the Leech kernel is 9.6 times smaller and 0.1117 times the speed (published as it stands).
+4. K-595: the engine streams tensors and times one matrix multiply; no tokens.
+5. K-596: container names do not match stored element counts.
+6. K-597: the server probe shows about 5 seconds for three very different models.
+7. Limits: static read; no run; checkpoints absent.
+
+REFERENCES
+benchmarks/forensic_triton_and_engines.py lines 5-6, 426-559; benchmark_results/forensic_triton_and_engines.json section C; imf_rs/src/lib.rs lines 4, 15-24, 45-75; csrc/imf_inference_engine.cpp line 118 (commit d35ba31, unchanged at 03e899c0 and 22fd4f2f). Chapters 130, 153, 170.
+
+Next: Chapter 172 reads the pretraining demo script.

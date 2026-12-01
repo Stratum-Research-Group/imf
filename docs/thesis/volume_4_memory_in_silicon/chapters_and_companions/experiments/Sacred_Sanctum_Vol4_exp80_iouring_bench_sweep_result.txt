@@ -1,0 +1,30 @@
+{
+ "files_matching_glob": 82,
+ "py_files": 82,
+ "static_token_census": {
+  "ring_like_tokens(incl ctypes)": 7,
+  "no_ring_token": 75,
+  "read_call_present": 30,
+  "for_range_loop": 58,
+  "files_with_disclaimer_NOT_CALL_io_uring": 1
+ },
+ "scratch_cwd_run": {
+  "exit0": 69,
+  "exit1": 13,
+  "exit1_cause": "13 scripts open dist/parquet_lake relative to cwd; not found because cwd was a scratch directory; not tested",
+  "exit0_that_print_the_string_io_uring": 61,
+  "figures_parsed_by_regex_events_per_s_M": {
+   "count": 16,
+   "min": 2.38,
+   "max": 14.26
+  },
+  "ns_per_event_figures_parsed": 1
+ },
+ "examples_printed_by_pure_memory_loops": {
+  "ramified_hecke_ring": "18.97 M events/s, 52.73 ns/event (bytearray write loop)",
+  "residue_ring": "5.88 M events/s",
+  "whittaker_functor_ring": "8.26 M events/s, 0.121 us/event"
+ },
+ "repository_manual_count": "83 files; 1 C liburing, 1 ctypes .so caller, 3 pread/fallback, 78 pure Python (deep dive line 95)",
+ "note": "hand-assembled from captured run output; regex-parsed figure counts are lower bounds; git status of the repository clean afterwards"
+}

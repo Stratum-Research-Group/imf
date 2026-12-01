@@ -1,0 +1,37 @@
+"""exp130: benchmark_1b_scale.py with no GPU. Parts: (A) parameter count of the script's config built on the meta device (no weights allocated), with its 'comment' layer count 15 and the code's 16; breakdown by name group. (B) fp32 vs bf16 static weight bytes by arithmetic from the count. (C) what the script's first CUDA call does on a CPU-only torch. (D) Kronecker optimizer state bytes for this model, by applying the optimizer's own allocation rule (step lines 61-79) to the meta shapes, with betas=(0.0,0.999) as in the script. (E) the script's hard-coded margin constant. No GPU run; no memory or speed is measured."""
+import sys,types,json,collections,torch
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf")
+from imf.joint_recon_predictor import IMFJointReconPredictorLM as LM
+R={}
+def build(L):
+    with torch.device("meta"):
+        return LM(vocab_size=4096,d_model=576,num_layers=L,num_heads=8,polytope_dim=8,num_experts=16,top_k=2,max_seq_len=128,alpha_recon=0.2)
+for L in (16,15):
+    m=build(L);n=sum(p.numel() for p in m.parameters())
+    grp=collections.Counter()
+    for k,p in m.named_parameters():
+        g=k.split(".")[0] if not k.startswith("layers.") else "layers."+".".join(k.split(".")[2:3])
+        grp[g]+=p.numel()
+    R[f"A_layers_{L}"]={"params":n,"billions":round(n/1e9,4),"top_groups":dict(grp.most_common(6)),"n_param_tensors":len(list(m.parameters()))}
+    if L==16:
+        M16=m
+        n=R["A_layers_16"]["params"]
+        R["B_static_bytes"]={"fp32_GiB":round(n*4/2**30,3),"bf16_GiB":round(n*2/2**30,3),"model_param_dtypes":sorted({str(p.dtype) for p in m.parameters()})}
+        # D
+        st=0;fact=0;unf=0
+        for p in m.parameters():
+            if p.ndim>=2:
+                d1=p.size(0);d2=p.numel()//d1;st+=(d1+d2)*4;fact+=1
+            else:
+                st+=p.numel()*4;unf+=1
+        R["D_kronecker_state"]={"bytes":st,"MiB":round(st/2**20,2),"factorized_tensors":fact,"unfactorized_tensors":unf,"fraction_of_fp32_param_bytes":round(st/(n*4),5),"beta1_zero_no_momentum_buffer":True}
+try:
+    torch.cuda.reset_peak_memory_stats();R["C_cuda_call_on_cpu_only_torch"]="no error"
+except Exception as e:
+    R["C_cuda_call_on_cpu_only_torch"]=type(e).__name__+": "+str(e)[:120]
+R["E_hardcoded_margin_constant_MB"]=16311
+R["E_script_counts_peak_before_optimizer_step"]=True
+R["torch"]=torch.__version__
+json.dump(R,open("/tmp/mat/exp130_scale_params.result.json","w"),indent=1);print(json.dumps(R,indent=1))

@@ -1,0 +1,144 @@
+Vol IV - Chapter 52: Half the Peak on a Twelve-Operation Loop
+
+A table whose speedups are all recomputed correctly can still rest on one latency column that cannot be checked.
+
+
+52.1  Scope
+-----------
+csrc/fused_blackwell_bit_sliding_window_attention.cu at IMF @ d35ba310 (135
+lines, read in full); papers/phase_5_certified_scaling_lie_geometry_io/
+paper_446_fused_blackwell_bitplane_sliding_window_attention.md and its
+summary line in paper_451 (line 58); tests/test_fused_blackwell_kernels.py
+and benchmarks/forensic_csrc_so_suite.py (searched for this kernel); and run
+record IVX-36, a CPU numpy port with arithmetic on the paper's table. The
+kernel was not compiled or run. The card figures are those of Chapter 51
+(NVIDIA RTX 5060 family page and the TechPowerUp RTX 5060 Ti 16 GB page
+given there): 4,608 CUDA cores, 2.572 GHz boost.
+
+52.2  Claims
+------------
+Source lines 10-11: "enforces causal boundary |i - j| <= window_size
+entirely within warp registers using single-cycle __popc contractions."
+Paper 446 (author-reported, not reproduced): an 11.4x speedup over FP16
+sliding-window attention, linear scaling, zero auxiliary VRAM, and a
+table for window 512, head dimension 128:
+  N          standard    bitplane    speedup
+  16,384     1.82 ms     0.18 ms     10.11
+  65,536     7.44 ms     0.69 ms     10.78
+  262,144    30.12 ms    2.74 ms     10.99
+  1,048,576  124.60 ms   10.92 ms    11.41
+The paper does not state batch size, head count or the baseline's
+implementation. Paper 451 repeats the claim of sustaining 1,048,576-token
+sequences.
+
+52.3  Check 1: the arithmetic (passes in the port)
+--------------------------------------------------
+Window lines 31-33: keys j from max(0, i - W) to i, so an interior query
+attends W + 1 keys (513 for W = 512), consistent with the header's
+inclusive boundary. Port against a plus-minus-one dot-product reference
+(2 head-batches, 40 positions, 128 dimensions, windows 3, 10, 100): max
+absolute difference 9.6e-4, 7.2e-4, 7.2e-4, which is fp16 output rounding.
+
+52.4  Check 2: the table's internal arithmetic (passes)
+-------------------------------------------------------
+The speedup column equals the ratio of the two latency columns in every
+row (10.11, 10.78, 10.99, 11.41 recomputed). The bitplane latency grows by
+3.83, 3.97 and 3.99 times per 4x in N, which is linear, as the code's
+O(N W) loop predicts. The standard column grows by 4.1 times per step.
+
+52.5  Check 3: the latency against the card (K-75)
+--------------------------------------------------
+The third pass of the kernel (lines 95-109) repeats the score computation
+for every output dimension d, as in Chapters 49 and 51: each thread loops
+over every key in the window, recomputing the xor and popcount over the
+words, the expf and the division for each d (lines 97-106). For one head
+and batch 1 the pass has N x 513 x 128 (query, key, dimension) items: 1.08e9
+at N = 16,384 and 6.89e10 at N = 1,048,576. The strict bound counts one
+multiply-add per item (line 106) and nothing else, at 4,608 x 2.572e9 =
+1.185e13 per second:
+  N          strict bound    paper       paper / bound   implied fraction of peak
+  16,384     0.091 ms        0.18 ms     1.98            50 percent
+  65,536     0.363 ms        0.69 ms     1.90            53 percent
+  262,144    1.452 ms        2.74 ms     1.89            53 percent
+  1,048,576  5.810 ms        10.92 ms    1.88            53 percent
+So the paper's latencies are not below the strict bound; they imply that
+the kernel runs at about half the card's peak multiply-add rate with one
+head and batch 1. That is not impossible by arithmetic, but each item in
+the source also carries, for W = 4 words, four loads, four xors, four
+popcounts, an expf, a division, a half-to-float conversion and a load of V,
+at least 12 instructions beside the multiply-add. Reaching half the peak
+multiply-add rate with a loop where 11 of 12 instructions are not
+multiply-adds, while using the special function unit for expf, is a
+judgment I find implausible; I do not claim it as a bound, because
+instruction issue rates by pipe were not looked up. With more than one head
+or batch element the strict bound scales in proportion: two
+head-batches at N = 16,384 give 0.182 ms, already above the paper's
+0.18 ms, and four give 0.363 ms. The table does not say which.
+No run for this kernel was found. The unit test and the forensic benchmark
+in the repository exercise a different file, csrc/fused_blackwell_sliding_
+window_attn.so (test at line 298, benchmark section 3), not
+fused_blackwell_bit_sliding_window_attention.cu. The benchmark records that
+other kernel at 0.005 times PyTorch speed at B 4, H 8, S 256, W 32 (19,073.78
+microseconds against 97.98, repository-reported); it is a different kernel
+and says nothing about this one, but no comparable run of this one is
+present.
+
+52.6  Check 4: 32-bit offsets at the paper's largest sequence (K-76)
+---------------------------------------------------------------------
+Lines 35-38 form offsets as int: bh * seq_len * head_dim for V, and
+(bh * seq_len + pos_i) * head_dim for the output. Input and output of
+shape [bh, N, 128] overflow a 32-bit int when bh x N x 128 reaches 2^31:
+  N = 16,384:  bh >= 1,024
+  N = 65,536:  bh >= 256
+  N = 262,144: bh >= 64
+  N = 1,048,576: bh >= 16
+The key offsets (4 words per position) overflow at bh >= 512 for N =
+1,048,576. So at the paper's headline length, any run with 16 or more
+head-batches would index with a wrapped offset. The paper's shape has no
+head count; with a single head the indices fit, which agrees with the
+bound in 52.5 only if the benchmark was one head. This is static reading;
+it was not exercised. The paper's "million-token sequences with zero memory
+crashes" has no run behind it in the inspected sources.
+
+52.7  Header and comments
+-------------------------
+(a) "In-Register Online Softmax": three passes over the window (max, sum,
+contraction), as in Chapter 51, not an online update.
+(b) "entirely within warp registers": the reductions use shared memory and
+__syncthreads (lines 59-69, 87-92) besides shuffles.
+(c) "single-cycle __popc": not a property checked here.
+(d) The grid puts the batch times heads on z, which CUDA caps at 65,535
+(line 126); the launcher does not check it.
+
+52.8  Verification and Reproducibility
+--------------------------------------
+Script exp36_sliding_window_port_and_bounds (delivered as .txt with its
+result; captured run output, not committed). Line numbers checked against
+the checkout. Limits: CPU port; the bound counts one multiply-add per
+item and is conservative, but assumes batch 1 and one head; no GPU run; no
+run of this kernel found; the instruction count of 52.5 is read from the
+source, not from the binary.
+
+52.9  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The attention arithmetic is correct in the port; the window holds W + 1
+   keys.
+2. The paper's table is internally consistent (speedups recompute,
+   latency linear in N).
+3. K-75: the paper's latencies are about 1.9 times the strict bound for one
+   head, implying about half the peak multiply-add rate on a loop with at
+   least 12 instructions per multiply-add; any additional head or batch
+   element raises the bound above the paper. Judgment, not a bound.
+4. K-76: 32-bit offsets overflow at 16 or more head-batches at N =
+   1,048,576.
+5. No test or benchmark exercises this file; the repository's sliding-
+   window test and benchmark target a different kernel.
+
+52.10  References
+-----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_sliding_window_attention.cu;
+papers/phase_5_certified_scaling_lie_geometry_io/paper_446 and paper_451;
+tests/test_fused_blackwell_kernels.py; benchmarks/forensic_csrc_so_suite.py.
+Run record IVX-36. Chapters 49 and 51.
+
+Chapter 53 continues with the grouped-query log-sum-exp kernel.

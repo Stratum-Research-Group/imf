@@ -1,0 +1,27 @@
+{
+ "port_fp16_output_max_abs_diff_vs_float64": 0.003827251397652276,
+ "port_fp16_output_max_rel_diff_(|ref|>0.1)": 0.00048706165073114974,
+ "bits_equal_to_sign_of_z_times_gamma_fraction": 1.0,
+ "bits_equal_to_sign_of_float64_reference_fraction": 1.0,
+ "bits_unchanged_when_eps_1e6_fraction": 1.0,
+ "fp16_output_changed_when_eps_1e6": true,
+ "elements": 262144,
+ "bytes_per_fp16_array": 524288,
+ "kernel_minimum_bytes_(2 fp16 reads + 1 fp16 write + packed bits)": 1605632,
+ "paper_fused_row_bytes": 520000.0,
+ "paper_unquantised_row_bytes": 1570000.0,
+ "paper_disjoint_row_bytes": 3140000.0,
+ "paper_rows_in_units_of_one_fp16_array": [
+  0.9918212890625,
+  2.994537353515625,
+  5.98907470703125
+ ],
+ "min_time_us_at_448GBps_for_kernel_bytes": 3.584,
+ "fused_latency_us": 32,
+ "GBps_implied_by_kernel_minimum_bytes": 50.176,
+ "speedup_recomputed_0.218_over_0.032": 6.8125,
+ "speedup_in_abstract": 6.84,
+ "paper_498_latency_us_same_shape_64x4096": 1.92,
+ "ratio_paper460_fused_over_paper498": 16.666666666666668,
+ "token_offset_overflow_tokens_D4096": 524288
+}

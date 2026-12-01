@@ -1,0 +1,100 @@
+Vol IV - Chapter 78: Sixteen Blocks and a Serial Down Projection
+
+One block runs on one SM. A grid of sixteen blocks is sixteen SMs of work, however large each block is.
+
+
+78.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_ffn.cu (101 lines, read in full) and
+papers/phase_5_certified_scaling_lie_geometry_io/
+paper_432_fused_blackwell_bitplane_ffn_swiglu.md (read in full; status line
+"Evidence Included - Not Independently Reviewed"). A search of tests and
+benchmarks for "bit_ffn" found no match. Run record IVX-62: a port at small
+sizes against a numpy reference, and issue and byte arithmetic at the
+paper's configuration. CUDA not run. This is a different kernel from the
+packed 2-bit SwiGLU of Chapter 71 (it uses 1-bit planes and XOR-popcount).
+The issue model below (4 schedulers per SM, one warp instruction per
+scheduler per cycle, 2.572 GHz) is an assumption I did not look up. The
+claim is compared with a floor, not with a prediction.
+
+78.2  Claims
+------------
+Paper 432: batch 16, hidden 4,096, FFN 11,008; fused kernel 0.161 ms against
+1.428 ms for PyTorch FP16 SwiGLU (8.9x); "Auxiliary VRAM 0.0 MB"; "Memory
+bandwidth utilization 7.1% of GDDR7" (88.2% for the PyTorch row); the
+diagram shows a "Down Contraction (popc)" and input bitplanes "in registers".
+
+78.3  Check 1: the arithmetic is correct (negative result)
+-----------------------------------------------------------
+Port at hidden 128 bits, FFN 64, output 32 against a numpy reference of the
+paper's formulas (bipolar popcount, SiLU, sign-weighted down sum, scale
+0.015625): maximum absolute error 3.4e-7, with the half-precision
+rounding of the shared activations included. No arithmetic defect found.
+Limits: the scale 0.015625 (line 76) is 1/64, equal to 1/sqrt(4096) only
+at hidden 4,096 (at hidden 2,048 the paper's formula gives 0.0221); the
+dynamic shared memory is ffn_dim x 2 bytes (line 93), 22,016 bytes at 11,008,
+which stops fitting the default 48 KB at ffn_dim above 24,576.
+
+78.4  Check 2: the description against the code (K-153)
+-------------------------------------------------------
+The down projection (lines 66-77) is a floating-point accumulation over
+all FFN activations: for each output d the thread loops f = 0 to ffn_dim - 1,
+extracts one weight bit by division and modulo, picks +1 or -1, and
+adds the half-precision activation. There is no popcount in this phase (the
+diagram's "Down Contraction (popc)" does not describe it), and the input
+vector is read from global memory inside the phase-1 loop (line 46) rather than
+held in registers. One block handles one token (grid = batch, line 95).
+
+78.5  Check 3: the 0.161 ms against a floor (K-154)
+---------------------------------------------------
+At the paper's configuration each block does:
+- phase 1: 11,008 rows x 128 words x 2 matrices = 2.82 million XOR-popcount
+  iterations;
+- phase 2: 4,096 outputs x 11,008 activations = 45.1 million sign-accumulate
+  iterations.
+With batch 16 there are 16 blocks, each on one SM, so the per-block time is a
+lower bound on the call (16 is fewer than the SM count implied by the
+card's 4,608 cores, my division by 128 giving 36). Taking a floor of 4
+thread instructions per phase-1 iteration and 4 per phase-2 iteration
+(one shared load, one convert, one bit test and select, one add; this is
+below the operations the source writes out, which also do a division,
+modulo and a global load of the weight word), a block needs (2.82M x 4 + 45.1M x 4) / 32 = 5.99 million warp
+instructions, spread over 4 schedulers: 1.50 million cycles, 0.58 ms at
+2.572 GHz (the script prints 0.582 ms). That is 3.6 times the claimed 0.161 ms. With 6 or 10 instructions per
+phase-2 iteration the model gives 0.86 and 1.40 ms. The claimed time lies
+below every point of this model. The model is not a profile, and an assumption
+about issue width could be wrong; but the gap is a factor of 3.6 even at the
+floor, and the claim is not reconciled with the grid size anywhere in the
+paper. (needs-measurement)
+Bytes: the three weight matrices are 16.9 MB (11,008 x 128 x 4 x 2 plus 4,096 x
+344 x 4). Read once in 0.161 ms that is 105 GB/s, 23.4% of 448 GB/s.
+The table's 7.1% corresponds to 5.1 MB moved in that time, less than the
+weights, unless the weights stay in cache between calls (the L2 size is
+not sourced here). The PyTorch row: 88.2% of 448 GB/s in 1.428 ms is 564 MB,
+2.09 times the 270.5 MB of FP16 weights, with a lower bound of 0.60 ms at
+448 GB/s; that row is plausible. The 8.9x is the ratio of the two times.
+No benchmark script or result file for the table was found.
+
+78.6  Verification and Reproducibility
+--------------------------------------
+Script exp62_bit_ffn_port (delivered as .txt with result; captured run
+output, not committed). Limits: port at small sizes; the paper-size numbers
+are arithmetic plus a labelled issue model; no GPU run.
+
+78.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The Bit-FFN arithmetic is correct in the port (3.4e-7). Negative result.
+2. K-153: the down projection is a float sign-accumulate, not a popcount;
+   the scale 1/64 is fixed; dynamic shared memory limits ffn_dim to 24,576
+   on the default 48 KB.
+3. K-154: with 16 blocks on 16 SMs, the issue floor for one block is 0.58
+   ms at 4 instructions per iteration, 3.6 times the claimed 0.161 ms; the
+   7.1% bandwidth figure is below the weight bytes unless cached; no
+   benchmark record found.
+
+78.8  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_ffn.cu; paper_432. Run record
+IVX-62. Chapters 51 and 71.
+
+Chapter 79 continues with the remaining unread small kernels and the io_uring files.

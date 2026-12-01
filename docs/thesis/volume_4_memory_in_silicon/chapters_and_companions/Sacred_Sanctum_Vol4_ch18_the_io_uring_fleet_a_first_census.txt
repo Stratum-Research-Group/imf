@@ -1,0 +1,132 @@
+Vol IV - Chapter 18: The io_uring Fleet, a First Census
+
+Some files in this directory use the ring. Some are named after it.
+
+
+18.1  Scope
+-----------
+The csrc directory of IMF @ d35ba310 holds 91 files matching
+fused_iouring_*.cpp, 10,549 lines in total by line count (wc -l).
+This chapter reports a token-level census over all 91 files (grep
+counts, below) and a full read of three: fused_iouring_fixed_buffers.cpp,
+fused_iouring_dmabuf_vram.cpp and fused_iouring_bar_ipc.cpp. Only
+those three are described beyond their grep counts. Nothing was
+compiled or run, so nothing here says whether any file works on a
+Linux kernel, and no throughput or latency number is given or
+implied. Absences are scoped: "not found in the inspected text".
+
+18.2  Census (grep over 91 files, static)
+-----------------------------------------
+- 68 files contain a call to io_uring_queue_init or io_uring_setup.
+- 38 files include liburing.h or mention liburing.
+- 12 files contain none of the three tokens io_uring_queue_init,
+  io_uring_setup or IORING anywhere in their text: bar_ipc,
+  bpf_memtrace_ring, direct_nvme_streaming, dmabuf_vram,
+  eventfd_notifier, fixed_files, hugepage_ring, socket_multiplexer,
+  vectored_socket_splice_fifo, workstealing_multiring, zc_rx_ring
+  and zero_copy_ring.
+- 15 files contain the word "simulat" (case-insensitive):
+  bar_ipc, bpf_memtrace_ring, dmabuf_ring, dmabuf_vram,
+  fixed_dma_buf_direct_nvme, fixed_files, futex_waitv_ring,
+  hugepage_compactor, kernel_page_migrator, page_pool_allocator,
+  send_zc_notify_ring, socket_buf_recycler, socket_multiplexer,
+  vectored_socket_splice_fifo and weight_streamer. A match shows
+  the word, not what is simulated. Each context needs a read; only
+  two were read (18.4).
+- 2 files contain memfd_create, DMA_BUF, /dev/nvme or ioctl.
+The counts overlap and are not a partition. They are search
+results on text, and a file with the tokens could still use them
+in a comment only.
+
+18.3  A file that does what its name says
+-----------------------------------------
+fused_iouring_fixed_buffers.cpp (144 lines) initializes a ring
+(line 29), opens the file with O_DIRECT and a non-O_DIRECT
+fallback (lines 35-44), allocates a 4096-byte-aligned buffer
+(line 47), registers it with io_uring_register_buffers (line
+60), and issues write_fixed or read_fixed depending on whether
+registration succeeded (lines 79-84, 104-109). The close function
+unregisters, closes, frees and exits the ring in order (lines
+127-142). Judgment from the read: this is a coherent minimal use
+of the fixed-buffer API. Three bounded observations. (a) Under
+O_DIRECT the kernel requires aligned sizes and offsets; the
+functions check size against the buffer and do not check
+alignment, so an unaligned call would return an error from the
+kernel, not a result from this code. (b) A registration failure
+is recorded and silently falls back to unregistered I/O (lines
+61-65); the caller gets no indication which path it is on. (c)
+After io_uring_submit_and_wait(…, 1) the code calls
+io_uring_wait_cqe again (lines 86-90); this is redundant but
+harmless on this reading. None of this was run.
+
+18.4  Two files that describe hardware the code does not touch
+--------------------------------------------------------------
+fused_iouring_dmabuf_vram.cpp (52 lines). Banner: "Kernel-Bypass
+io_uring Direct Zero-Copy VRAM Pinning via dmabuf. Maps NVMe memory
+rings directly into hardware device memory spaces." The body
+creates one anonymous private mmap region (lines 26-27), and the
+transfer function is a __builtin_memcpy into it (line 38). The
+file's own comment at line 25 says "Fast aligned memory mapping
+simulating dmabuf hardware mapping". dmabuf_fd is set to -1 and
+never assigned another value. The file includes no io_uring,
+dma-buf or GPU header and calls no such function.
+
+fused_iouring_bar_ipc.cpp (58 lines). Banner: "Direct Polled NVMe
+BAR-To-BAR IPC Channel. Transfers parameter tensors directly across
+PCIe BAR apertures without host CPU interaction." The body maps
+two anonymous regions (lines 30-31) with the comment "Simulate PCIe
+BAR memory mapping" and the transfer is a host __builtin_memcpy from
+one region to the other (lines 45-46), commented "High-speed direct
+BAR-to-BAR memory copy". A memcpy executed by the host CPU is host
+CPU interaction by definition.
+
+Finding K-18 (static; high confidence on these two files): the
+banners describe device-memory or PCIe peer transfers; the bodies
+are host memory copies between anonymous mappings, and each file
+says "simulat" in a comment. Whether the file is a stand-in kept
+for an interface, with a real implementation elsewhere, is not
+established by the inspected text; the question for the author is
+which. The risk to a reader is the banner, which states the
+mechanism without the caveat that its own comment carries.
+
+18.5  What this does and does not say about the fleet
+-----------------------------------------------------
+Established by the reads: one file of three is a real use of the
+liburing API as read, and two are named for hardware paths and
+implement a memcpy. Established by grep alone: 12 of 91 files have
+no io_uring token, and 15 contain "simulat". Not established: how
+many of the 91 are stand-ins, how many of the 68 that call
+queue_init use the ring for what their name says, or whether any
+runs. A sample of three read files is neither random nor large
+enough for a fraction. The proposed next step, labelled a proposal,
+is to read each of the 12 no-token files and the 15 "simulat"
+files, recording for each the banner, the mechanism in the body
+and the comment, as in Ch. 10's kernel census.
+
+18.6  Verification and Reproducibility
+--------------------------------------
+Reproduce counts: in csrc, ls fused_iouring_*.cpp | wc -l gives 91;
+grep -l with the stated patterns gives the file lists; grep -L
+with the three tokens gives the 12. Line numbers for the three
+read files are from cat -n at the pinned commit. No run record
+exists for this chapter and none is claimed.
+
+18.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. 91 io_uring-named files, 10,549 lines; 68 call queue_init or
+     setup, 12 contain no io_uring token (grep, static).
+2. fixed_buffers is a coherent use of the fixed-buffer API on a
+     read, with three bounded notes and no run.
+3. K-18: dmabuf_vram and bar_ipc describe device and PCIe paths,
+     implement host memcpy on anonymous mappings, and say
+     "simulat" in their own comments.
+4. 15 files contain "simulat"; their contexts are unread beyond
+     the two above and are proposed for the next pass.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_iouring_fixed_buffers.cpp;
+csrc/fused_iouring_dmabuf_vram.cpp; csrc/fused_iouring_bar_ipc.cpp.
+This volume, Ch. 10-17.
+
+Chapter 19 reads the simulat files one by one.

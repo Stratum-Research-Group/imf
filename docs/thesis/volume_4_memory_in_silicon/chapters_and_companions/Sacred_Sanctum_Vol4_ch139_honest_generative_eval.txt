@@ -1,0 +1,38 @@
+Vol IV - Chapter 139: The Honest Generative Evaluation, Read Closely
+
+"A zero from a lenient scorer is a harder zero than it looks, and a one would have meant nothing."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_honest_generative_eval.py (224 lines) and the paper section that reports it (papers/phase_1_core_architecture/14_empirical_distillation_grpo_and_polytope_reasoning.md, section 4.2). The script is byte-identical at repository commits d35ba31 and 03e899c0 (an empty diff between them), so both pins give the same reading. Experiment 118 (IVX-118) is captured run output, not committed. It imports the repository's own evaluate_model_on_suite function with stub packages for the two imports that need the model code, a scripted stand-in for the tokenizer and a stand-in model that returns zeros; the scripted text is what the scorer sees. No IMF model was loaded and no model was evaluated: the checkpoints the script names are not in the inspected clone, so the paper's table was not reproduced. The pinned clone was not changed.
+
+CLAIMS UNDER TEST
+The script's docstring promises "HumanEval-style Python functional execution" and "GSM8K-style arithmetic and chain-of-thought verification (integer calculation against ground truth)". The paper says it "evaluated zero-shot functional execution on standard benchmarks (Pass@1 on HumanEval and GSM8K)" and reports 0.0% (0/5) on both for all three checkpoints (paper lines 129-139).
+
+K-422. The suite is ten hand-written items, not the named benchmarks. Lines 26-99 hold five code items and five arithmetic items. Each code prompt already contains almost the whole function and stops at the final return expression (for example "def multiply(a, b):\n    return "), so the model completes one short expression. The docstring's "-style" wording is accurate; the paper's "standard benchmarks (Pass@1 on HumanEval and GSM8K)" is not: the standard sets have 164 and 1,319 problems. With five items per column, a rate moves in steps of 20 points. Judgment on naming; the counts are readable in the file.
+
+K-423. The code scorer passes an item whose code fails its own test. Lines 133-139 execute the candidate plus the assertions. If that raises, the code then passes the item anyway when the expected text appears anywhere in the generated first line (the comment in the source calls this a heuristic exact token match, but the test is substring). In experiment 118 a scripted output equal to the expected tail plus " + 999" (wrong code that fails the assertions) was scored 5 of 5, and an output of the expected tail followed by " and None" was also scored 5 of 5. An empty output and the word "hello" scored 0 of 5. So the scorer separates empty or unrelated text from the right text, and cannot separate wrong code from right code whenever the right text is a substring. Every code item's expected string is short (the longest, "fib(n-1) + fib(n-2)", and one-character strings such as "b" and "s"), which makes accidental substring hits easy.
+
+K-424. The arithmetic scorer accepts the expected digits anywhere. Lines 147-151 pass the item if the expected number as text appears in the first generated line, as a whole word or as a substring. In experiment 118 an output of the expected number with a zero appended ("600" for 60, "1800" for 180) was scored 5 of 5, and copying the first number found in each question scored 1 of 5 (the apples question: the expected 5 is a substring of the question's 15). The test field in each arithmetic item (for example "assert total == 60") is never executed by this scorer (lines 144-154 do not read it). So "integer calculation against ground truth" is a digit-substring test on one line. Generation is capped at 16 tokens (line 118).
+
+K-425. The reported 0/5 is consistent with the script and says little about capability, and the lenient scorer makes it a stronger zero. The paper's explanation, a 107.7M model with 100 synthetic steps of training, is reasonable and is a judgment I did not test. Because K-423 and K-424 can only inflate a score, a result of 0 of 5 under this scorer means the models did not produce even a loose substring match on any of the ten items. Limits on what that shows: ten easy items, 16 tokens, greedy decoding, and a CUDA-only autocast context (line 117) that means the script as written was run on a GPU. The results file the paper links (checkpoints/honest_evaluation_results.json) was not found in the inspected sources, and the paper's link is an absolute path on the author's machine, so the table is repository-reported only. Credit: the paper reports a null result openly, labels it a limit, and the script's weakness is in the lenient direction.
+
+SUPERSEDED NOTE
+This chapter does not change earlier findings. It is the first chapter on this script; the consolidated harness benchmark_comprehensive_rigorous_evaluation.py calls it as its gate 6 (lines 177-185) and was not read here.
+
+WHAT IS RIGHT
+A generative check with real execution of assertions is a better idea than perplexity alone, the paper publishes zeros, and nothing in this script or paper claims a positive capability result.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from a numbered listing of the script. Experiment 118 calls the repository's scoring function unmodified with scripted outputs, on CPU PyTorch 2.14.1 where the CUDA autocast context is disabled with a warning. Not run: any model, any checkpoint, the full suite on a GPU, the consolidated harness.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-422: ten hand-written items with near-complete prompts, described in the paper as standard HumanEval and GSM8K.
+2. K-423: code that fails its assertions still passes if the expected text is a substring; measured 5 of 5 for wrong code.
+3. K-424: arithmetic is a digit-substring test; the test field is never used; measured 5 of 5 for padded wrong numbers.
+4. K-425: the reported 0/5 is repository-reported, not reproduced; under this scorer it is a strong zero, with ten easy items.
+5. Limits: scripted outputs only, no model run, checkpoints and results file not found.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_honest_generative_eval.py lines 26-99, 117-118, 127-154 (commits d35ba31 and 03e899c0, identical); papers/phase_1_core_architecture/14_empirical_distillation_grpo_and_polytope_reasoning.md lines 22, 129-139; benchmark_comprehensive_rigorous_evaluation.py lines 177-185. Experiment 118 files.
+
+Next: Chapter 140 reads the polytope connector benchmark.

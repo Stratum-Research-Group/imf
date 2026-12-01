@@ -1,0 +1,36 @@
+"""exp126: benchmark_flagship_execution.py pieces without the checkpoint: (A) uniqueness of its 25-sample test sets (seed 777); (B) what its verifier accepts: Python (parse+compile only), math (structure only); (C) trivial no-model predictors fed through the script's own reconstruction rule (first 3 gold tokens + per-position predictions), using the clone's hybrid 4k tokenizer (the script's code_bpe_tokenizer.json is absent; substitute, so token boundaries differ). Rust/Lean rows not run: no rustc or lean here."""
+import sys,types,json,random,torch
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf")
+from imf.synthetic_reasoning_corpus import MultiDomainCorpusSynthesizer
+from imf.execution_verifier import MultiLanguageExecutionVerifier
+from imf.code_bpe_tokenizer import CodeBPETokenizer
+ver=MultiLanguageExecutionVerifier();R={}
+S=MultiDomainCorpusSynthesizer(seed=777)
+sets={"python":[S.generate_python_sample() for _ in range(25)],"rust":[S.generate_rust_sample() for _ in range(25)],"lean4":[S.generate_lean4_sample() for _ in range(25)],"math":[S.generate_math_cot_sample() for _ in range(25)]}
+R["unique_texts_in_25"]={k:len(set(v)) for k,v in sets.items()}
+# python templates count: sample many
+S2=MultiDomainCorpusSynthesizer(seed=1);R["unique_python_templates_in_2000"]=len({S2.generate_python_sample() for _ in range(2000)})
+R["gold_python_pass"]=sum(ver.verify_sample(x,"python")[0] for x in sets["python"])
+R["math_gold_pass"]=sum(ver.verify_sample(x,"math")[0] for x in sets["math"])
+R["math_trivial_string_passes"]=ver.verify_sample("<thought></thought>Answer: banana","math")[0]
+R["math_wrong_answer_same_structure_passes"]=ver.verify_sample(sets["math"][0].rsplit("Answer:",1)[0]+"Answer: -1","math")[0]
+tok=CodeBPETokenizer.load("/downloads/imf/checkpoints/hybrid_bpe_tokenizer_4k.json")
+def recon(code,predfn):
+    t=tok.encode(code)[:256]
+    if len(t)<8: return None
+    preds=predfn(t[:-1],t[1:]);return tok.decode(t[:3]+preds[2:])
+random.seed(0)
+P={"oracle_gold_next_token":lambda x,y:list(y),
+   "copy_previous_token":lambda x,y:list(x),
+   "random_token_each_position":lambda x,y:[random.randrange(4000) for _ in y],
+   "gold_with_20pct_tokens_randomised":lambda x,y:[random.randrange(4000) if random.random()<0.2 else v for v in y]}
+R["python_pass_of_trivial_predictors_out_of_25"]={}
+for n,f in P.items():
+    ok=0
+    for c in sets["python"]:
+        r=recon(c,f);ok+= bool(r is not None and ver.verify_sample(r,"python")[0])
+    R["python_pass_of_trivial_predictors_out_of_25"][n]=ok
+R["bench_imports_trainer_by_bare_name"]="from train_flagship_omnilm_mope import ... (file lives in scripts/training/)"
+json.dump(R,open("/tmp/mat/exp126_flagship_exec.result.json","w"),indent=1);print(json.dumps(R,indent=1))

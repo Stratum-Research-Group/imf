@@ -1,0 +1,46 @@
+Vol IV - Chapter 135: The Printed Thirty Percent
+
+"A conclusion printed before the numbers arrive will agree with them only by luck."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_hyperbolic_tree_embeddings.py (158 lines) at repository commit d35ba31 and re-runs its own training function on CPU for tree depths 3, 4 and 5 over five seeds. Experiment 115 (IVX-115) is captured run output, not committed. One substitution applies: the script computes graph distances with a pure-Python Floyd-Warshall loop (lines 61-65), which at depth 5 (364 nodes, about 48 million steps of tensor indexing) is impractical on this machine; experiment 115 uses a breadth-first distance matrix instead and checks that it equals the script's own matrix at depth 3 (it does, exactly). The package's initialiser needs a GPU kernel library, so an empty package object stands in for it; the two modules actually used (hyperbolic_polytope_tiling.py and the script's own functions) import only torch and math. Not found in inspected sources: a committed result file or paper table for this script (a search of the repository's markdown, JSON and text files for its name returned nothing). The repository stayed unmodified.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-13) promises three metrics: average metric distortion, mean average precision for ancestor retrieval, and representation capacity in tree levels. The printed conclusion (lines 150-154) says: "Hyperbolic Poincare embeddings achieve strict exponential volume scaling, reducing tree embedding distortion by > 30% compared to Euclidean embeddings."
+
+K-400. Only one of the three promised metrics is computed. The code returns only mean relative distortion (lines 119-121). The docstring's mAP (line 11) appears nowhere else in the file (a search for it found only the docstring), and no function counts embedded levels (line 12). The comparison is therefore a single number per depth.
+
+K-401. The printed conclusion is unconditional. Lines 150-154 print the same text whatever the table above it shows, including the 30% figure. The loop prints a per-depth "Error Reduction" column (line 148), which is where a reader should look instead.
+
+K-402. The reduction depends strongly on depth, and the claim fails at two of the three depths the script tests. Experiment 115 (five seeds each, 300 steps as in the script, embedding width 32):
+
+| Depth | Nodes | Euclidean distortion (mean, range) | Poincare distortion (mean, range) | Reduction (mean, range) |
+|---|---|---|---|---|
+| 3 | 40 | 0.103 (0.096 to 0.108) | 0.024 (0.024 to 0.024) | 76.5% (75.1% to 77.5%) |
+| 4 | 121 | 0.216 (0.201 to 0.223) | 0.163 (0.154 to 0.181) | 24.4% (16.5% to 31.3%) |
+| 5 | 364 | 0.235 (0.233 to 0.239) | 0.263 (0.260 to 0.268) | -11.8% (-14.1% to -9.1%) |
+
+At depth 3 the hyperbolic embedding is far better, well above 30%. At depth 4 the mean reduction (24.4%) is below 30%, and the best of five seeds reaches 31.3%. At depth 5 the Poincare embedding has higher distortion than the Euclidean one in all five seeds. A depth-5 result like this is the regime where the "exponential volume" argument matters most, and the script's own default of 300 steps at a learning rate of 0.01 shows the opposite sign.
+
+K-403. A possible cause is stated as a hypothesis and not tested. The projection clamps every point to a norm of at most 0.99 (hyperbolic_polytope_tiling.py lines 25-29), which limits distances to about 10.6 between antipodal points, and training for 300 steps from a small random start may simply not have converged at 364 nodes. I did not run longer training, other learning rates, or other widths, so I cannot say whether the depth-5 deficit is an optimisation effect or a property of this parametrisation. The only claim made is about the script as shipped.
+
+K-404. The evaluation is in-sample. The loss (lines 99-102) is mean squared error over all node pairs and the distortion (line 119) is computed on the same pairs, so the figure measures how well each model fits a known distance matrix of a tree, not how well it generalises to unseen nodes. That is a fair test of capacity to represent the tree, which is the stated aim; it is not a test of hierarchy retrieval.
+
+WHAT IS RIGHT
+The depth-3 result is a clear and reproducible advantage for the Poincare embedding under the script's own settings. The script prints the per-depth numbers, so a careful reader sees the trend. The Floyd-Warshall distance matrix is correct (it equals a breadth-first computation).
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 115 loads the script by file path, checks that the breadth-first matrix equals the script's matrix at depth 3, then calls the script's training function for both embedding types for seeds 0 to 4 at each depth with the same seed for both types, and prints the distortion and reduction. Line numbers come from a numbered listing. CPU, one hyperparameter setting, five seeds. The substitution of the distance routine is stated above.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-400: only distortion is computed; mAP and capacity are named but not implemented.
+2. K-401: the conclusion printed at lines 150-154 is unconditional.
+3. K-402: reduction is 76.5% at depth 3, 24.4% at depth 4 and -11.8% at depth 5 (five seeds); the "> 30%" claim holds at one depth of three.
+4. K-403: convergence or the norm clamp as the cause of the depth-5 result is a hypothesis, not tested.
+5. K-404: the evaluation is in-sample over all pairs.
+6. Limits: CPU, five seeds, 300 steps only, a breadth-first distance routine substituted for the script's own, no committed result found.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_hyperbolic_tree_embeddings.py lines 2-13, 61-65, 99-102, 119-121, 148, 150-154; imf/hyperbolic_polytope_tiling.py lines 25-29. Experiment 115 files.
+
+Next: Chapter 136 reads the active-expert ablation script statically.

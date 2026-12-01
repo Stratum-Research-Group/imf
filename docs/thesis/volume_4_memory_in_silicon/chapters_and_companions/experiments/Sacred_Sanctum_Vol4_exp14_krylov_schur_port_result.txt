@@ -1,0 +1,6 @@
+{
+ "max_diff_iter1_vs_iter5": 0.0,
+ "median_max_abs_gap_alpha_vs_top4_eig": 4.427610577306689,
+ "median_residual_of_output_vec0": 2.6559730918099005,
+ "min_residual_of_output_vec0": 1.39826170636603
+}

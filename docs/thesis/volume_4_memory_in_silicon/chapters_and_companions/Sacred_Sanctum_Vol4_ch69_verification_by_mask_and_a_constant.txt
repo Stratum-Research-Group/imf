@@ -1,0 +1,102 @@
+Vol IV - Chapter 69: Verification by Mask and a Constant
+
+Rejection sampling works because the acceptance probability is the ratio. Replace the ratio and you have a different sampler.
+
+
+69.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_speculative_verify.cu (68 lines,
+read in full) and papers/phase_5_certified_scaling_lie_geometry_io/
+paper_449_fused_blackwell_speculative_decoding_verify.md (read in full;
+status line "Evidence Included - Not Independently Reviewed"). A search of
+tests and benchmarks for "specul" found no match in
+tests/test_fused_blackwell_kernels.py or benchmarks/forensic_csrc_so_suite.py.
+Run record IVX-53: a Python port of the kernel's loop and arithmetic on the
+paper's table. The CUDA kernel was not run.
+
+69.2  Claims
+------------
+Paper 449, section 1: standard speculative sampling accepts token x_i with
+probability min(1, p/q), on rejection samples a recovery token from
+max(0, p - q) normalised, and commits accepted tokens plus one recovery
+token. Section 2: the kernel's "rejection sampling criterion u_k < alpha_k"
+and an "atomic rollback update ... KV-cache sequence pointers updated
+in-place". Section 3: draft length K = 5, GSM8k prompts; verification
+0.018 ms against 0.082 ms (unfused) and 0.244 ms (PyTorch), host
+synchronisation 0.0 us, generation 136.8 tokens/s against 86.5 and 48.2.
+
+69.3  Check 1: what the kernel accepts (K-128)
+----------------------------------------------
+Lines 33-38: a token is accepted when (a) bit token of a precomputed
+target mask is 1 and (b) the uniform sample u is below 0.95, a constant
+written into the code. No p, no q and no ratio enters the test. Consequences
+from the source, and the port:
+- With the mask bit set, the kernel accepts with probability 0.95 whatever
+  the draft and target probabilities are (port: 94.9% over 100,000
+  trials). Standard sampling accepts a token with p/q = 0.3 with
+  probability 0.3 and one with p/q >= 1 with probability 1. This is a
+  different decision rule: it does not preserve the target distribution,
+  and the paper's section 1 is a description of the textbook rule, not of
+  the file.
+- Where the mask bit comes from is not in the file: target_logit_bits is an
+  input named for logits, and the interface comment [batch, num_draft,
+  vocab_words] gives one bit per vocabulary entry per position. How a
+  probability would be reduced to one bit is not stated in the inspected
+  sources.
+- With every mask bit set, the expected accepted prefix is 3.52 tokens at
+  K = 4 and 4.30 at K = 5 (closed form 0.95 + 0.95^2 + ...; port 3.524 and
+  4.299 over 200,000 draws).
+
+69.4  Check 2: what the kernel writes (K-129)
+---------------------------------------------
+verified_tokens has num_draft + 1 slots (comment, line 16). The kernel
+writes only accepted tokens (line 39); after a rejection or after full
+acceptance, no recovery or bonus token is written (port: with five accepted
+tokens slot 5 stays unwritten). The adjusted distribution of section 1 does
+not appear in the file. The paper's "atomic rollback ... KV-cache sequence
+pointers" has no counterpart: grep for kv, atomic and rollback in the file
+(case-insensitive) finds 0 matches. The kernel signature has no cache
+pointer. Verification runs in one thread: 31 of the 32 launched threads
+return at line 25.
+
+69.5  Check 3: the table against itself (K-130)
+-----------------------------------------------
+The step saving implied by the throughput columns is far larger than the
+verification saving. Generation velocity 86.5 to 136.8 tokens/s is 11.56 to
+7.31 ms per token, a difference of 4.25 ms per token. A step commits at
+least one token, so a step is shortened by at least 4.25 ms. The
+verification columns give (0.082 - 0.018) ms plus (22.4 - 0.0) us =
+0.086 ms saved. The throughput gain is at least 49 times what the
+verification change accounts for in the table's own numbers; the verification
+time is 0.25% of the fused per-token time. The paper does not say what else
+differs between the rows, nor the target and draft models, nor the number of
+tokens committed per step. A latency ratio of 13.6 (0.244/0.018) becomes a
+velocity ratio of 2.84. Host synchronisation of "0.0 us" is a design
+statement (no host call in the kernel), not a measurement; the kernel
+launch itself has host cost. No result file for this table was found.
+
+69.6  Verification and Reproducibility
+--------------------------------------
+Script exp53_spec_verify_port (delivered as .txt with result; captured run
+output, not committed). Limits: port of the loop; the mask is synthetic;
+no GPU run; the table's configuration is not given, so Check 3 is
+arithmetic on printed numbers only.
+
+69.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-128: acceptance is mask AND u < 0.95, independent of p and q; it is
+   not the min(1, p/q) rule the paper states.
+2. K-129: no recovery or bonus token is written; no KV rollback exists in
+   the file; verification runs on one thread.
+3. K-130: the table's throughput gain is at least 49 times what its own
+   verification and sync columns can explain; "0.0 us" sync is not a
+   measurement; no source for the table found.
+
+69.8  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_speculative_verify.cu; paper_449.
+Leviathan, Kalman and Matias (2023); Chen et al. (2023), arXiv:2302.01318,
+for the standard rule (as cited by the sibling paper 495). Run record IVX-53.
+
+Chapter 70 continues with the contract-verification kernel that takes the
+other route to the same decision.

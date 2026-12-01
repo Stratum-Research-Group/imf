@@ -1,0 +1,19 @@
+# Vol IV exp103: run the computation of benchmarks/legacy_benchmarks/benchmark_wilson_loop_invariance.py (CPU) for 20 random seeds
+# and report the cyclic differences and the orientation-flip difference. Module loaded by file path (package import needs triton). Read-only.
+import importlib.util,json,torch
+sp=importlib.util.spec_from_file_location("g","/downloads/imf/imf/gauge_polytope_complex.py");g=importlib.util.module_from_spec(sp);sp.loader.exec_module(g)
+i,j,k=1,4,8;rows=[]
+def re(U,a,b,c): return g.quaternion_mul(g.quaternion_mul(U[a,b],U[b,c]),U[c,a])[0].item()
+for seed in range(20):
+    torch.manual_seed(seed)
+    m=g.SU2GaugeSimplicialComplex(num_vertices=11,d_model=64).eval()
+    U=m.get_su2_connections()
+    base=re(U,i,j,k)
+    w=g.quaternion_mul(g.quaternion_mul(U[i,k],U[k,j]),U[j,i])
+    rows.append({"seed":seed,"base":round(base,6),"cyc1":abs(re(U,j,k,i)-base),"cyc2":abs(re(U,k,i,j)-base),"flip_abs_diff":abs(w[0].item()-base),
+                 "flip_imag_norm_vs_orig":None})
+torch.manual_seed(0);m=g.SU2GaugeSimplicialComplex(11,64).eval();U=m.get_su2_connections()
+o=g.quaternion_mul(g.quaternion_mul(U[i,j],U[j,k]),U[k,i]);f=g.quaternion_mul(g.quaternion_mul(U[i,k],U[k,j]),U[j,i])
+print(json.dumps({"seeds":20,"max_cyclic_diff":max(max(r["cyc1"],r["cyc2"]) for r in rows),"max_flip_real_diff":max(r["flip_abs_diff"] for r in rows),
+ "seed0_original_quaternion":[round(x,6) for x in o.tolist()],"seed0_flipped_quaternion":[round(x,6) for x in f.tolist()],
+ "bases_first5":[r["base"] for r in rows[:5]],"torch":torch.__version__}))

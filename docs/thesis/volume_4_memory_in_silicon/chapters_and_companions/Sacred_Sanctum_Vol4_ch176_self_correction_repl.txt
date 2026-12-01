@@ -1,0 +1,41 @@
+Vol IV - Chapter 176: The Self-Correction REPL: A Repair That Appends a Template
+
+"If the repair ignores the error, it is not a repair of that error."
+
+SCOPE
+This chapter reads and runs repl_self_correction_imf.py (137 lines) at repository commit d35ba31, with the search engine it calls (imf/frontier_mcts_cut_engine.py, candidate generator at lines 193 onward). The script is unchanged at 03e899c0 and 22fd4f2f (empty diff). Experiment 155 runs the script's own main() on CPU with scripted input lines, using harmless inputs only: Python mode and DNA mode. The Rust, C, eBPF and Lean modes need external compilers and were not run. Captured run output, not committed. Triton stubbed.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-12) says the REPL "bridges IMF autoregressive candidate generation with real system compilers" with modes :py, :rs, :lean, :ps and :sh, and that on an error "the Agentic Self-Correction Loop absorbs the compiler diagnostic in <turn:tool_response> and autonomously repairs the candidate".
+
+K-616. Every verdict prints twice. Lines 95-98 print a pass or fail message and lines 100-103 print another with different wording, and both run for every input. In experiment 155, three passing inputs gave 6 "PASS" lines and two failing inputs gave 4 "FAIL" lines (for example "Verification Succeeded" followed by "Compiler Verification Succeeded" for the same line). The second message also names a compiler for modes such as DNA that have none.
+
+K-617. The documented modes and the handled modes differ. The docstring lists :py, :rs, :lean, :ps and :sh (extracted from the docstring); the code handles :py, :rs, :c, :bpf, :lean, :dna, :crispr, :orf, :smi, :quant and quit commands (extracted from the branches at lines 41-63). The banner (lines 26-27) lists the code's set. No :ps or :sh branch exists, so by the code at line 65 such an input is sent to the current mode's verifier as source text rather than switching modes. The reference to <turn:tool_response> does not occur in the file.
+
+K-618. Python mode checks syntax, not behaviour. The line print(undefined_name) was accepted with "Valid Python syntax & AST compilation" (experiment 155); it would raise a NameError when run. The diagnostic text states what was checked, but the label "Compiler Verification Succeeded" reads as more than a parse (judgment on the label). The unclosed-bracket line "x = (1+" failed correctly with the interpreter's own message.
+
+K-619. The "repair" appends fixed text that does not depend on the input or the diagnostic. The repair step (lines 104-116) calls the search engine with the user's line as the premise, an empty goal and the language name; the compiler diagnostic is not passed in (call at lines 110-115). The engine's candidate steps for a language are a fixed list (for Python: "total = 0", a loop over a name items, "return total", and an early return), and in experiment 155 the list was identical for two different inputs in each of five languages. For the incomplete line "def f(values):" the engine returned that line followed by the canned body (total = 0 three times and return total) and the script printed "Autonomous Self-Correction Succeeded", because the check that follows is syntax-only (K-618), although the body refers to a different name from the parameter. For "x = (1+" no repair was accepted (0 of 1). So the label describes template completion for an incomplete block, which the parser accepts; it is not a model-based repair of the reported error (judgment from the code and these runs). Whether a language-model candidate generator is intended to replace the templates is not stated in the file.
+
+K-620. Science modes run the repair step and then say they cannot. When a DNA line failed (invalid nucleotide), the script printed "Triggering Test-Time Agentic Self-Correction Engine...", ran the search, and ended with "[!] Requires further AST synthesis: Unknown domain for self-correction" (experiment 155); the repair branch at lines 118-129 has no case for the science modes, and a DNA string has no AST. The engine built at line 22 is never used: it is replaced at line 108 before its first use.
+
+SUPERSEDED NOTE
+No earlier chapter names this script or the cut-search engine class (a name search over the chapters found none), so nothing here supersedes an earlier finding.
+
+WHAT IS RIGHT
+Syntax errors in Python mode are reported with the interpreter's own message, the DNA verifier names the invalid characters and reports length and GC fraction for a valid line, and the mode switch commands work as printed.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 155 ran in about one second on CPU with scripted input. Not run: Rust, C, eBPF and Lean modes, the CRISPR, ORF, SMILES and quantum modes, any model-based generation. Multi-line code cannot be entered, since input() reads one line at a time (line 33).
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-616: every verdict prints twice (6 PASS lines for 3 passes; 4 FAIL for 2 fails).
+2. K-617: documented :ps and :sh modes are not handled; the banner lists another set.
+3. K-618: Python mode is syntax-only; print(undefined_name) passes.
+4. K-619: the repair appends canned templates independent of input and diagnostic.
+5. K-620: science failures trigger the search and then "Unknown domain".
+6. Limits: Python and DNA modes only; scripted input.
+
+REFERENCES
+repl_self_correction_imf.py lines 2-12, 22, 26-27, 33, 41-63, 65, 95-135; imf/frontier_mcts_cut_engine.py lines 80-120, 193-215 (commit d35ba31, unchanged at 03e899c0 and 22fd4f2f). Experiment 155 files.
+
+Next: Chapter 177 reads the SAVG adjoint in the Triton kernel file.

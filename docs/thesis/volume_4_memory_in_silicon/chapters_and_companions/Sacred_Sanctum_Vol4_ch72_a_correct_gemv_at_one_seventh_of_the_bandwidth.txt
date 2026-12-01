@@ -1,0 +1,109 @@
+Vol IV - Chapter 72: A Correct GEMV at One Seventh of the Bandwidth
+
+A speedup over a baseline that reads eight times more bytes is not a bandwidth result.
+
+
+72.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_dequant_gemv.cu (69 lines, read in
+full); papers/phase_5_certified_scaling_lie_geometry_io/
+paper_622_fused_blackwell_bit_dequant_gemv_silicon_validation.md (read in
+full); tests/test_fused_blackwell_kernels.py lines 135-177;
+benchmarks/forensic_csrc_so_suite.py lines 188-197;
+benchmark_results/forensic_csrc_so_kernels.json (the dequant_gemv entry).
+Run record IVX-56: a port of the kernel, two mutants of it, and arithmetic
+on the repository's reported times. CUDA not run. The kernel's times are
+repository-reported, not reproduced. Card figure: 448 GB/s (Chapter 51).
+
+72.2  Claims
+------------
+Paper 622 (header: "Empirically Measured Hardware Benchmark - Verified on
+Silicon", "Measured GPU Telemetry"): the abstract states "direct in-register
+4-bit nibble dequantization and inner product accumulation matching PyTorch
+analytical baselines with sub-microsecond latency". Repository entry at M = K
+= 4,096: kernel 128.64 us, reference 167.43 us, speedup 1.302, 65.46 GB/s
+for the kernel and 50.3 GB/s for the reference.
+
+72.3  Check 1: the arithmetic is correct (negative result)
+-----------------------------------------------------------
+Port against a float64 reference (M = 64, K = 128, the test's shape):
+maximum absolute error 2.3e-6 with the test's uniform scale 0.1 and bias 0;
+1.8e-6 with random per-row scales and biases. Nibble order (low nibble
+first), the -8 offset and the per-weight affine (q x scale + bias) all agree
+with the reference. No arithmetic defect was found in the inspected source.
+
+72.4  Check 2: what the test would catch (K-139)
+------------------------------------------------
+The test (lines 142-176) sets every scale to 0.1 and every bias to 0, and
+passes if norm(Y - ref) / M < 1e-4. Two mutants of the port, each using
+element 0 instead of the row's own value (scales[0], or biases[0]):
+- under the test's inputs: both mutants have error 2.3e-6, identical to
+  the unmutated port. They pass.
+- with random per-row scales and biases: errors 10.9 (scale mutant) and
+  6.8 (bias mutant) against a mean output magnitude of 4.6.
+So a row-indexing error in scales or biases would not be detected by the
+test as written. The kernel as it stands indexes by row (lines 24-25); the
+point is the test's coverage, which is limited to uniform scale and zero
+bias. No test of K not divisible by 2 or of M not a multiple of 128 was
+found (line 22 guards the tail rows; odd K is not handled: half_K = K / 2).
+
+72.5  Check 3: the bandwidth (K-140)
+------------------------------------
+Bytes per call: M x K / 2 = 8,388,608 weight bytes plus 16,384 for X and
+16,384 for Y: 8.42 MB. In 128.64 us that is 65.5 GB/s (the repository's
+figure), 14.6% of 448 GB/s. At 448 GB/s the same bytes take 18.8 us, 6.8
+times less. The reference torch.mv reads a float32 matrix of 67.1 MB: 401
+GB/s in 167.43 us, 89.5% of 448. Per byte the kernel is 6.1 times slower
+than the reference; it looks fast only because it reads 8.0 times fewer bytes
+(1.30 x faster in time).
+The repository's reference figure, 50.3 GB/s, is the 4-bit byte count (8.42
+MB) divided by the reference's time. The reference moved 67.1 MB: that
+quotient understates its rate by the factor 8.
+Source-level reading, not a profile: one thread handles one row and loads one
+byte per iteration, and adjacent threads are 2,048 bytes apart (K/2), so
+a warp's 32 loads touch 32 different cache lines at each step. That is
+consistent with the low rate. It does not prove it; no profiler output was
+found.
+
+72.6  Check 4: the paper (K-141)
+--------------------------------
+Paper 622 has a body of boilerplate: sections 1 to 4 describe the "310
+million certified proof steps", Lean 4 proofs and io_uring in general terms.
+Searching the paper for nibble, gemv, latency or microsecond finds the
+words only in the title line and the abstract (2 lines). The paper's body
+reports no measurement and no kernel detail. The abstract's
+"sub-microsecond latency" is below the repository's own log (128.64 us at 4,096 x 4,096) by more than a
+factor of 128, and is not explained: the paper states no shape.
+Matching "PyTorch analytical baselines" is supported by the test at small
+size only (Check 1 of this chapter shows the arithmetic agrees).
+The "Verified on Silicon" status line is therefore not backed by any
+number in this paper.
+
+72.7  Verification and Reproducibility
+--------------------------------------
+Script exp56_dequant_gemv_port (delivered as .txt with result; captured run
+output, not committed). Limits: port; mutants are my construction, not
+defects found in the file; times and bandwidths are repository-reported,
+bytes are counted from the benchmark's shapes; no GPU run.
+
+72.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The dequantised GEMV arithmetic is correct in the port (2.3e-6).
+   Negative result.
+2. K-139: the test's uniform scale and zero bias cannot detect a per-row
+   scale or bias indexing error (mutants pass; 10.9 and 6.8 errors on
+   varied inputs).
+3. K-140: 65.5 GB/s is 14.6% of 448 GB/s, 6.8 times above the ideal time;
+   the 1.30x speedup over torch.mv comes from reading 8.0 times fewer
+   bytes; the repository's 50.3 GB/s figure for the reference uses the
+   wrong byte count.
+4. K-141: paper 622 contains no measurement, and its abstract's
+   "sub-microsecond" is not consistent with the repository's log.
+
+72.9  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_dequant_gemv.cu; paper_622;
+tests/test_fused_blackwell_kernels.py; benchmarks/forensic_csrc_so_suite.py;
+benchmark_results/forensic_csrc_so_kernels.json. Run record IVX-56.
+
+Chapter 73 continues with the remaining syrk, serial_mma and activations kernels.

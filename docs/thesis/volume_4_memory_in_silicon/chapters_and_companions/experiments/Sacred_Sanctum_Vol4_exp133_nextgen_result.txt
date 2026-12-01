@@ -1,0 +1,115 @@
+{
+ "A": {
+  "nextgen=False_seed42": {
+   "init_ce_random_targets": 249.69,
+   "logit_std": 16.49,
+   "logit_absmax": 288.9,
+   "ln_vocab": 8.318,
+   "embed_std": 1.0
+  },
+  "nextgen=False_seed0": {
+   "init_ce_random_targets": 250.14,
+   "logit_std": 16.46,
+   "logit_absmax": 292.4,
+   "ln_vocab": 8.318,
+   "embed_std": 1.0
+  },
+  "nextgen=False_seed1": {
+   "init_ce_random_targets": 250.92,
+   "logit_std": 16.48,
+   "logit_absmax": 296.9,
+   "ln_vocab": 8.318,
+   "embed_std": 1.0
+  },
+  "nextgen=True_seed42": {
+   "init_ce_random_targets": 249.95,
+   "logit_std": 16.48,
+   "logit_absmax": 288.9,
+   "ln_vocab": 8.318,
+   "embed_std": 1.0
+  },
+  "nextgen=True_seed0": {
+   "init_ce_random_targets": 250.35,
+   "logit_std": 16.46,
+   "logit_absmax": 291.8,
+   "ln_vocab": 8.318,
+   "embed_std": 1.0
+  },
+  "nextgen=True_seed1": {
+   "init_ce_random_targets": 250.96,
+   "logit_std": 16.48,
+   "logit_absmax": 297.3,
+   "ln_vocab": 8.318,
+   "embed_std": 1.0
+  },
+  "B_rel_pos_dev_rope_only": 5.703779493160255e-07,
+  "B_rel_pos_dev_cayley_init_std_0.0": 5.703779493160255e-07,
+  "B_rel_pos_dev_cayley_init_std_0.05": 0.29493534564971924,
+  "B_rel_pos_dev_cayley_init_std_0.3": 1.1401227712631226,
+  "B_rel_pos_dev_cayley_init_std_1.0": 1.2197012901306152
+ },
+ "C_ng0_e0.02": {
+  "nextgen": false,
+  "embed_init_std": 0.02,
+  "steps": 100,
+  "val_ce_curve": {
+   "0": 8.302,
+   "20": 6.206,
+   "40": 5.168,
+   "60": 5.018,
+   "80": 4.981,
+   "100": 4.948
+  },
+  "elapsed_s": 25.8,
+  "corpus_tokens": 379727,
+  "val_tokens": 37973
+ },
+ "C_ng0_e1.0": {
+  "nextgen": false,
+  "embed_init_std": 1.0,
+  "steps": 100,
+  "val_ce_curve": {
+   "0": 238.119,
+   "20": 34.095,
+   "40": 18.426,
+   "60": 14.418,
+   "80": 12.384,
+   "100": 11.672
+  },
+  "elapsed_s": 30.9,
+  "corpus_tokens": 379727,
+  "val_tokens": 37973
+ },
+ "C_ng1_e0.02": {
+  "nextgen": true,
+  "embed_init_std": 0.02,
+  "steps": 100,
+  "val_ce_curve": {
+   "0": 8.308,
+   "20": 6.345,
+   "40": 5.139,
+   "60": 4.891,
+   "80": 4.732,
+   "100": 4.642
+  },
+  "elapsed_s": 67.9,
+  "corpus_tokens": 379727,
+  "val_tokens": 37973
+ },
+ "C_ng1_e1.0": {
+  "nextgen": true,
+  "embed_init_std": 1.0,
+  "steps": 100,
+  "val_ce_curve": {
+   "0": 238.384,
+   "20": 164.355,
+   "40": 48.179,
+   "60": 24.05,
+   "80": 16.274,
+   "100": 14.127
+  },
+  "elapsed_s": 79.3,
+  "corpus_tokens": 379727,
+  "val_tokens": 37973
+ }
+}

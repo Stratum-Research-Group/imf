@@ -1,0 +1,148 @@
+Vol IV - Chapter 15: Decoding and Grouped Attention
+
+Two attention variants. Each banner promises what its body does not deliver.
+
+
+15.1  Scope
+-----------
+This chapter reads two more transformer-family kernels at IMF @
+d35ba310: csrc/fused_blackwell_bit_flash_decoding.cu (150 lines)
+and csrc/fused_blackwell_bit_gqa.cu (138 lines). Both were read
+in full. Both are static findings plus one arithmetic check (run
+record IVX-4). No CUDA code was compiled or run; every statement
+about kernel behavior below is a statement about the source text,
+and conclusions about device behavior are conditional on the
+source being what is compiled.
+
+15.2  Flash decoding: a kernel that never touches V
+---------------------------------------------------
+The banner: "Fused Blackwell Bitplane Flash-Decoding Kernel with
+Paged KV Quantization ... Partitions the sequence dimension
+across CUDA threadblocks. Accumulates partial reductions in
+shared memory tiles before final warp reduction." The signature
+carries paged_v_packed (the value cache), partial_out (the
+per-chunk output accumulator), num_heads, and a shared-memory
+array smem_scores. A search of the file for each of those four
+names (grep, line numbers in 15.6) finds them in the parameter
+list, the launcher, and one shared-memory declaration - and
+nowhere in the kernel body's statements. The body computes, per
+chunk, a maximum score and a sum of exponentials over the chunk's
+keys and writes partial_max and partial_sum. It does not read the
+value cache and does not write partial_out.
+
+Finding K-09 (static; high for the "attention" label): as
+written, the kernel computes softmax statistics (chunk max and
+chunk denominator) for a single query against paged keys; it
+performs no value contraction, so no attention output is produced
+by it. Whether a separate kernel completes the combine is not
+established by the inspected sources; the finding is about this
+file's body against its banner. Two companion observations from
+the same reading. (a) Indexing: q_packed is read at q_packed[w]
+with no batch or head offset, block_table at block_table[page_idx]
+with no batch offset, and the keys at a page-and-offset position
+with no head offset, although the declared layouts carry batch
+and head dimensions; as written the kernel is single-sequence,
+single-head in what it addresses. (b) The shared-memory
+"tiles" the banner mentions are a declared array that is never
+used; TILES_PER_BLOCK is defined and never referenced.
+
+15.3  Flash decoding's max reduction compares floats as integers
+----------------------------------------------------------------
+The chunk maximum is combined across warps with:
+
+    atomicMax((int*)&smem_max, __float_as_int(local_max));
+
+with smem_max initialized to -1e20f. Comparing float bit patterns
+as signed integers orders non-negative floats correctly but
+reverses the order among negative floats (the sign-magnitude
+encoding makes a larger-magnitude negative number a larger
+signed integer). Run record IVX-4 checks this arithmetic with
+Python's struct module on the same bit patterns. Result: with
+scores {0.5, 1.0, 2.0} the integer ordering picks 2.0 (correct);
+with a mixed set {-1.0, 0.5, -2.0} it picks 0.5 (correct); with
+an all-negative set {-1.0, -2.0, -0.5} it picks the initial
+-1e20, not -0.5, because the initial value's bit pattern, as a
+signed integer (-525,502,228), exceeds those of all three
+negative scores. Finding K-10 (arithmetic executed on bit
+patterns; kernel conditional): for any chunk whose scores are all
+negative, the reduction as written would return the initial
+sentinel, and the next loop's exp(dot - chunk_max) would then
+exponentiate a very large positive argument (overflow to
+infinity in float32). Scope: IVX-4 tests the integer-ordering
+arithmetic, not the compiled kernel; whether chunk scores can be
+all negative depends on the decoded values (the 2-bit decode here
+spans -1.5 to 1.5 per element, so negative dot products are
+possible in the source's own value range) and on the unreviewed
+caller.
+
+15.4  Grouped-query attention: a banner about reuse
+---------------------------------------------------
+csrc/fused_blackwell_bit_gqa.cu banners: "Warp registers hold the
+shared key bitplanes across the group, eliminating redundant DRAM
+reads." The body launches one block per (query position, query
+head, batch) and each block independently walks the keys of its
+head's kv group through k_base, three times: once for the score
+maximum, once for the denominator, and once more inside the value
+loop, where the entire score (XOR, popcount, expf) is recomputed
+for every output dimension d a thread owns. Nothing in the body
+shares keys across the query heads of a group; blocks for
+different query heads in one group re-read the same key rows
+through separate loads, and no register or shared-memory staging
+of keys is present. Finding K-11 (static): the stated reuse
+mechanism is absent from the code; the structure the code does
+have recomputes each score three or more times. What the code
+does right: popcount over XOR is a valid bipolar dot-product
+encoding, the causal bound j <= pos_i is applied in all three
+loops, and the softmax is max-stabilized with a denominator guard.
+Whether the hardware caches turn the repeated reads into
+fewer DRAM transactions is not measured or modeled here.
+
+15.5  What the pair says
+------------------------
+Chapter 11's pattern repeats: the arithmetic inside a kernel is
+often reasonable; the banner and the call surface are where
+claims outrun the file. The new element is K-09/K-10, where the
+file's own declared interface (a value cache and an output
+accumulator) is unused. That is a finding a banner-only review
+would miss and a signature-versus-body review catches. The
+proposed practice for the remaining unread files, as a proposal
+and not a mandate: for each kernel, list each parameter and mark
+whether the body reads or writes it.
+
+15.6  Verification and Reproducibility
+--------------------------------------
+Files fully read: csrc/fused_blackwell_bit_flash_decoding.cu and
+csrc/fused_blackwell_bit_gqa.cu at IMF @ d35ba310. Name search
+for K-09: grep -n "partial_out\|paged_v_packed\|smem_scores\|
+num_heads\|TILES_PER_BLOCK" on the flash-decoding file; matches
+are at lines 12, 17, 19, 23, 38 (parameter list, define, shared
+declaration) and 130, 132, 136, 146, 147, 148 (launcher) only. Run record
+IVX-4: expansion/experiments/exp4_atomicmax_float_bits.py
+(delivered as .txt) with captured run output (delivered as .txt;
+not committed to any repository), CPU-only, Python struct. No
+kernel was compiled or run.
+
+15.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The flash-decoding kernel as written produces softmax
+     statistics only: the value cache and output accumulator are
+     parameters the body never uses, and its addressing carries no
+     batch or head offset (K-09, static).
+2. Its max reduction orders floats as signed integers; on the
+     bit-pattern arithmetic checked in IVX-4, an all-negative
+     chunk would return the -1e20 sentinel (K-10; arithmetic
+     executed, kernel conditional).
+3. The GQA kernel's banner describes key reuse across a group;
+     the body contains none, and recomputes each score three or
+     more times (K-11, static).
+4. Proposed review step for remaining kernels: tabulate each
+     parameter as read, written, or unused.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_flash_decoding.cu;
+csrc/fused_blackwell_bit_gqa.cu. Run record IVX-4 with script and
+captured output. This volume, Ch. 10-14.
+
+Chapter 16 applies the parameter table to the rest of the
+attention family.

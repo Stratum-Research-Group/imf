@@ -1,0 +1,126 @@
+Vol IV - Chapter 64: A Transpose That Does Not Transpose
+
+A permutation network keeps every bit it is given. Count the bits.
+
+
+64.1  Scope
+-----------
+Two kernels at IMF @ d35ba310, both read in full:
+csrc/fused_blackwell_bit_transpose.cu (63 lines) and
+csrc/fused_blackwell_bit_maxpool.cu (29 lines);
+papers/phase_5_certified_scaling_lie_geometry_io/
+paper_345_butterfly_bit_matrix_transposition.md and the paper_381 file
+paper_381_fused_blackwell_bit_parallel_maxpool.md (both read in full); and
+run record IVX-48, Python ports of both kernels, a reference 32 x 32 bit
+transpose and arithmetic on the papers' figures. No kernel was run. Grep
+of tests and benchmarks for either kernel name found nothing; the
+integrity report lists both with empty exported_symbols, and neither file
+contains a launcher. Both papers open with a notice that they contain "no
+reported benchmark or kernel source" and are theoretical drafts (line 14
+of each), and both print performance figures in their section 2. No run
+behind any of the figures was found in the inspected sources. Card figure
+(448 GB/s) as in Chapter 51.
+
+64.2  Claims
+------------
+Paper 345: the kernel transposes a 32 x 32 bit matrix, row i held by lane
+i, in five stages of xor-shuffles (delta 1, 2, 4, 8, 16), "full 32 x 32 bit
+transposition", 3.2 ns per tile, 18.4 Tbit/s, "approximately 10 clock
+cycles". Paper 381: bitwise OR over K words as boolean max pooling,
+"bitwise OR tree reductions across warp lanes", 0.08 ms for 16 MB, 438.4
+GB/s (97.8% of the memory bandwidth).
+
+64.3  Check 1: the transpose network loses bits (K-115)
+-------------------------------------------------------
+Each stage (transpose file lines 22-27, 30-35, 38-43, 46-51, 54-59) reads a
+partner's word by xor-shuffle and builds the new word from two masked
+parts. In stage 1, an even lane forms ((partner & 0x55555555) << 1) |
+(v & 0xaaaaaaaa); an odd lane forms (v & 0x55555555) | ((partner &
+0xaaaaaaaa) >> 1). In the even lane both terms land on the odd bit
+positions, so the two OR into the same bits and the even positions are
+zero; in the odd lane both land on the even positions. The same holds at
+every stage. A butterfly transpose keeps its own half and puts the
+partner's half into the vacated positions; here the kept half and the
+received half are placed on the same positions.
+Port, 500 random 32 x 32 matrices (about 512 set bits each):
+- matches the true transpose: 0 of 500;
+- popcount preserved: 0 of 500; on average 480 of 512 set bits are lost,
+  so the output has about 32 set bits;
+- identity matrix maps to a different matrix; all-ones maps to a
+  different matrix; a single set bit at (row 5, column 9) maps to the zero
+  matrix (expected: one bit at row 9, column 5);
+- a version with the stage corrected (keep own half, take the partner's
+  half shifted into the vacated half, stages in the order 16, 8, 4, 2, 1)
+  matches the true transpose on a random matrix, so the port's reference
+  and test are sound.
+Since a permutation preserves popcount and this kernel does not, no
+reading of its output as any bit permutation is possible. The kernel's
+output, as the port computes it, is not the transpose the paper and header
+describe. Established by the port from the source; the CUDA build was not
+run and I did not inspect the integrity report's build entry for this
+file beyond its empty symbol list.
+There is no test or launcher for it in the inspected sources.
+
+64.4  Check 2: the max-pool is correct as a bitwise OR (negative result)
+------------------------------------------------------------------------
+Lines 15-28 of the max-pool file: each thread ORs window_size consecutive
+words (offset b x out_words x window_size + out_idx x window_size) into
+one output word. For binary flags, OR of words is the boolean maximum per
+bit position (paper 381 section 1). Port: matches a per-bit boolean max
+over 4 x 64 x 4 random words, exactly. No correctness defect found in the
+inspected sources.
+Wording: the header (line 7) and the paper's abstract describe "OR tree
+reductions across warp lanes" with __shfl_down_sync. The only
+occurrence of "shfl" in the file is that header line (grep: 1 match); each
+thread ORs its own window in a loop, with no cross-lane step.
+Pooling here is across words at the same bit position, so a spatial pool
+over bits within a word is not what it computes (static).
+
+64.5  Check 3: the papers' figures (K-116)
+------------------------------------------
+Paper 381: 16 MB in 0.08 ms. With window 2 or 4 (the file's example, line
+12) the traffic is the 16 MB input plus an output of 8 MB or 4 MB: 300 or
+250 GB/s (314.6 or 262.1 with 16 MiB). The printed 438.4 GB/s needs 35.1
+MB in 0.08 ms, more than 16 MB in plus 16 MB out (33.6 MB, at most 419
+GB/s, which is a window of 1: no reduction). 438.4 / 0.978 = 448.3, so the
+percentage matches the card's 448 GB/s; the bandwidth and the time do not
+match the stated 16 MB. The paper's header notice and its metrics section
+cannot both describe measured evidence.
+Paper 345: 3.2 ns per tile is 8.2 cycles at 2.572 GHz, for five dependent
+shuffles and ten mask-and-shift operations; whether a dependent warp
+shuffle can issue at that rate was not looked up here, so the 8.2-cycle and
+"approximately 10 cycles" claims are needs-measurement. 18.4 Tbit/s is 2.3
+TB/s of matrix bits, 5.1 times 448 GB/s if read from memory; it could stand
+only for data held in cache or registers, which the paper does not say.
+Neither paper states the number of tiles or the launch shape.
+More basic, the measured object in paper 345 is the kernel of Check 1; its
+speed would describe a computation that does not produce the transpose.
+
+64.6  Verification and Reproducibility
+--------------------------------------
+Script exp48_maxpool_transpose_port (delivered as .txt with its result;
+captured run output, not committed). Line numbers and the grep count
+checked against the checkout. Limits: Python ports; 32 x 32 matrices of
+random bits; no GPU run; no benchmark script found; shuffle latency not
+looked up.
+
+64.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-115: the 5-stage "transpose" matches the true transpose in 0 of 500
+   random matrices and loses about 94% of the set bits; the stage
+   construction places both halves on the same positions.
+2. The max-pool OR is correct in the port; its warp-shuffle description
+   has no counterpart in the file.
+3. K-116: paper 381's 438.4 GB/s does not follow from its own 16 MB and
+   0.08 ms (250 to 314 GB/s for windows 2 and 4); paper 345's 18.4 Tbit/s
+   is 5.1 times the memory bandwidth and its 3.2 ns is needs-measurement.
+
+64.8  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_transpose.cu;
+csrc/fused_blackwell_bit_maxpool.cu; papers/phase_5_certified_scaling_
+lie_geometry_io/paper_345 and paper_381; benchmark_results/
+cuda_kernel_integrity_report.json. Run record IVX-48. Chapter 51.
+
+Chapter 65 continues with the multi-head retention and mixture-of-position
+routing kernels.

@@ -1,0 +1,61 @@
+{
+ "A": {
+  "correct": true,
+  "wrong": false,
+  "hardcoded_case": true,
+  "sys_exit_0_at_import": true,
+  "no_function_defined_check_never_runs_exit0": true,
+  "infinite_loop_timeout_0.5": false
+ },
+ "B": [
+  {
+   "prompt_tokens": 30,
+   "solution_tokens": 40,
+   "kept_prompt": 30,
+   "supervised_solution_tokens": 40,
+   "solution_cut": 0,
+   "kept": true
+  },
+  {
+   "prompt_tokens": 150,
+   "solution_tokens": 40,
+   "kept_prompt": 64,
+   "supervised_solution_tokens": 40,
+   "solution_cut": 0,
+   "kept": true
+  },
+  {
+   "prompt_tokens": 150,
+   "solution_tokens": 100,
+   "kept_prompt": 64,
+   "supervised_solution_tokens": 64,
+   "solution_cut": 36,
+   "kept": true
+  },
+  {
+   "prompt_tokens": 300,
+   "solution_tokens": 30,
+   "kept_prompt": 64,
+   "supervised_solution_tokens": 30,
+   "solution_cut": 0,
+   "kept": true
+  },
+  {
+   "prompt_tokens": 64,
+   "solution_tokens": 64,
+   "kept_prompt": 64,
+   "supervised_solution_tokens": 64,
+   "solution_cut": 0,
+   "kept": true
+  },
+  {
+   "prompt_tokens": 64,
+   "solution_tokens": 70,
+   "kept_prompt": 64,
+   "supervised_solution_tokens": 64,
+   "solution_cut": 6,
+   "kept": true
+  }
+ ],
+ "C_params_vocab4096": 129772972
+}

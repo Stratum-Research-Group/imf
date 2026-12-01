@@ -1,0 +1,18 @@
+{
+ "files": 91,
+ "total_lines": 10549,
+ "queue_init_or_setup": 68,
+ "mention_liburing": 38,
+ "no_ring_token": 12,
+ "simulat": 15,
+ "simulat_and_no_ring_token": 6,
+ "simulat_without_queue_init": 13,
+ "simulat_with_Production_header": 10,
+ "Production_header_all": 30,
+ "ring_files_without_enter_submit_op": 27,
+ "verified_eq_1_files": 25,
+ "verified_eq_1_without_enter_submit_op": 22,
+ "verified_eq_1_never_tested": 23,
+ "motivic_in_filename": 10,
+ "cohomology_or_motivic_in_text": 17
+}

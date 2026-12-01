@@ -1,0 +1,24 @@
+"""exp156: triton_savg_kernel.py at d35ba31, CPU only (no CUDA, so the Triton kernels are not exercised). A) the file's analytic_savg_backward compared with PyTorch autograd through the file's own pytorch_reference_savg_scan, float64, B=2 T=12 D=5, random inputs and a RANDOM (not all-ones) grid_mod and random output gradient, 20 seeds: max abs difference per gradient (U, V, Q, grid_mod). B) the same at the harness size (B=4,T=64,D=32, float32). C) storage held by the 'low memory' adjoint, counted from the lists it builds, versus the docstring claim. D) the file's own run_timing_and_verification() on CPU: what it asserts. Triton absent (HAS_TRITON False). Captured run output, not committed."""
+import sys,json,io,contextlib,torch
+sys.path.insert(0,"/downloads/imf")
+import triton_savg_kernel as K
+out={"HAS_TRITON":K.HAS_TRITON}
+def cmp(B,T,D,dt,seeds):
+    worst=[0,0,0,0];sc=[0,0,0,0]
+    for sd in range(seeds):
+        g=torch.Generator().manual_seed(sd)
+        U,V,Q=[torch.randn(B,T,D,generator=g,dtype=dt,requires_grad=True) for _ in range(3)]
+        gm=(torch.rand(B,T,generator=g,dtype=dt)+0.5).requires_grad_(True);go=torch.randn(B,T,D,generator=g,dtype=dt)
+        o=K.pytorch_reference_savg_scan(U,V,Q,gm);o.backward(go)
+        a=K.analytic_savg_backward(U.detach(),V.detach(),Q.detach(),gm.detach(),go)
+        for i,(x,y) in enumerate(zip(a,(U.grad,V.grad,Q.grad,gm.grad))):
+            worst[i]=max(worst[i],(x-y).abs().max().item());sc[i]=max(sc[i],y.abs().max().item())
+    return {"max_abs_diff_U_V_Q_gridmod":worst,"max_grad_scale":sc}
+out["A_float64_small_random_gridmod"]=cmp(2,12,5,torch.float64,20)
+out["B_float32_harness_size_random_gridmod"]=cmp(4,64,32,torch.float32,5)
+B,T,D=4,64,32
+out["C_states_stored_by_adjoint"]={"count_tensors":2*T,"each_shape":[B,D,D],"bytes_float32":2*T*B*D*D*4,"state_bytes_if_only_two_BDD_were_kept":2*B*D*D*4}
+buf=io.StringIO()
+with contextlib.redirect_stdout(buf): K.run_timing_and_verification()
+out["D_stdout"]=buf.getvalue().splitlines()
+json.dump(out,open("/tmp/mat/exp156_savg_adjoint.result.json","w"),indent=1);print(json.dumps({k:v for k,v in out.items() if k!="D_stdout"}));print("\n".join(out["D_stdout"]))

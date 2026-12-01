@@ -1,0 +1,41 @@
+Vol IV - Chapter 113: A Verifier Named for Axioms That Counts Sorries
+
+"The name of a check is a promise about its reach."
+
+SCOPE
+This chapter reads scripts/verify_lean4_axioms.py (155 lines) and the committed docs/thesis/proofs/LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.md at repository commit d35ba31, and re-runs the script's file-scan phase (lines 38-106) on the pinned clone. The Lean build phase was not run: no Lean toolchain is installed on this machine, so the build result, and anything the Lean kernel would say about the proofs, is unverified here. Experiment 92 is a read-only re-run of the scan with extra counts; the repository was not written (git status clean). Its output is captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-9) calls the script an "automated Lean 4 Lake build and axiomatic syntax verifier" auditing all formal proof modules in lean/, lean_pilot/Pilot/ and docs/thesis/volume_*/proofs/. The committed report states: lake build PASS, 444 audited files, 2,210 "Total Declarations", "Total Theorems Formalized: 2210" and "Active Formal Stubs (sorry): 0". The script's code comment (line 38) says the scan covers "100% of proof files".
+
+K-286. The scan reproduces (experiment 92). Running the script's own glob list and comment-stripping function over the pinned clone gave 444 files, 2,210 declarations and no file containing sorry or admit outside comments, matching the committed report on all three figures. The comment stripper handles nested block comments and line comments by a hand-written scanner (lines 49-80); it does not treat string literals specially, so a sorry inside a string would be counted, and the scan found none anyway. This is a confirmed result for the file scan, scoped to the pinned clone.
+
+K-287. The script checks no axioms. Its name and the report's title refer to a kernel axiom verification, but the code looks for two words, sorry and admit (line 95), and counts three declaration keywords (line 91). It has no search for the axiom keyword, no call to Lean's axiom-printing command and no inspection of the build output beyond the exit code; the build's text is replaced by a fixed string, "Root lake build & lean_pilot Pilot build both passed successfully" (line 35), which is printed whenever both exit codes are zero. I added what the script does not do, as a regex pass in experiment 92: no axiom declarations outside comments in the 444 files, and no native_decide, opaque, unsafe, implemented_by or extern constructs, so this scan found nothing that would add an axiom through source text (not found in inspected sources, by regex). That is a statement about source text; the dependency of each theorem on the standard axioms (propext, Classical.choice, Quot.sound) is a kernel-level fact reported in AXIOMS.md, which this script does not generate (which program writes that file was not determined in this chapter).
+
+K-288. "Theorems Formalized: 2210" counts definitions. The regex (line 91) matches theorem, def and lemma at the start of a line; experiment 92 split the 2,210 into 1,984 theorems, 226 definitions and 0 lemmas. The summary box prints all 2,210 under "Total Theorems Formalized" (line 123), while the table column and the header say "declarations". Definitions are 10.2% of the total, so the headline overstates the theorem count by that much (judgment on labelling; the counts are exact for the regex). The regex also misses indented declarations and any with a modifier such as private or noncomputable: experiment 92 counted 92 further lines starting with instance, structure, inductive, abbrev or example or with such a modifier, so 2,210 is neither all declarations nor all theorems.
+
+K-289. The status label asserts more than the check. Every file without sorry or admit gets the status FORMAL_SPEC_OK (line 105) and every other file PENDING_AUDIT. The status is assigned from the absence of two words; it is not the result of a proof check, and it is the same for a file with a trivial theorem and one with a deep one. A theorem whose statement is vacuous or trivially true would also be FORMAL_SPEC_OK; the script does not read statements.
+
+K-290. The coverage claim is close but not 100%. Tracked Lean files in the clone number 447; the script scans 444 (all tracked, none untracked). The three not scanned are lakefile.lean, lean_pilot/Pilot.lean and proofs/lean/IMF/KTheoryDBrane.lean (experiment 92 and git ls-files). The first two are build configuration or an index; the third sits in a proofs/ directory and is a proof-like file outside the glob list. Whether lake build compiles it depends on the project configuration, which I did not read. "100% of proof files" is true of the glob list and not of the repository.
+
+K-291. The report overwrites itself selectively. The script rewrites the committed report only when its text differs after removing lines that begin with Timestamp, Date or Generated (lines 136-149); the committed audit timestamp is 2026-11-29T21:15:59 UTC, so it records the last time the content changed, not the last time the audit ran. A reader who sees that timestamp cannot tell when the build last passed (the report's phrase "Lake Build Output" is the fixed string above).
+
+WHAT IS RIGHT
+The scan is deterministic and reproducible, comments are stripped before the sorry search (so the lines that merely mention the word do not trigger it (a plain search of lean/ finds 121 lines containing it, many of them comments claiming "0 sorry")), file hashes are recorded for every module, and the script exits non-zero on any stub.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 92 executes the script's glob list and its comment-stripping function from the repository file and applies the script's regex and sorry test to each file, in the repository root as the working directory with no writes. The extra counts are mine and are labelled. Not verified: the Lean build, the kernel axiom dependencies, the content of any proof.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-286: 444 files, 2,210 declarations and no sorry reproduce.
+2. K-287: the script checks for sorry and admit only; the build text is a fixed string; a regex pass found no axiom declarations or similar constructs in the source.
+3. K-288: the headline "theorems" includes 226 definitions; the regex also misses 92 other declaration lines.
+4. K-289: FORMAL_SPEC_OK means no sorry or admit word, not a checked statement.
+5. K-290: 444 of 447 tracked Lean files are scanned; three are not.
+6. K-291: the report timestamp is the last content change.
+7. Limits: no Lean toolchain here; the build and the kernel facts are unverified.
+
+REFERENCES
+scripts/verify_lean4_axioms.py lines 35-45, 49-80, 91-106, 123, 136-155; docs/thesis/proofs/LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.md; AXIOMS.md (commit d35ba31). Experiment 92 files.
+
+Next: Chapter 114 reads the Mathlib integrity linter.

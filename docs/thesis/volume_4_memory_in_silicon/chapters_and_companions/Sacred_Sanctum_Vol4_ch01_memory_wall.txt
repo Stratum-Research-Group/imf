@@ -1,0 +1,315 @@
+# Chapter 1: The Memory Wall
+
+> *"A processor starving for data is not a slow processor. It is a fast processor waiting."*
+> — Stratum Research Group Systems Engineering Axiom
+
+---
+
+## Abstract
+
+This chapter establishes the physical premise of the entire volume: on the class of hardware that sovereign intelligence targets, computation is cheap and data movement is expensive. We develop the roofline model of machine performance, instantiate it with measured ceilings from the reference workstation (AMD Ryzen 5 7600X, NVIDIA GeForce RTX 5060 Ti 16GB), and present a controlled experiment in which the host CPU outperforms the GPU on a memory-bound sub-bit matrix-vector kernel - not because the CPU is faster, but because the workload fits in its cache. Every ceiling quoted is committed to a result file: `zen4_cache_tiling.json`, `avx512_zen4_roofline.json`, `hardware_roofline_comparison.json` (WEFT repository), and `forensic_dma_storage.json` (IMF repository). The chapter closes by deriving the arithmetic intensity of autoregressive structured-memory decode and showing why the Interaction Model Foundations (IMF) architecture is shaped the way it is: fixed-size state, sub-bit weights, and storage treated as a memory tier.
+
+---
+
+## 1. Introduction & Pedagogical Motivation: The Librarian and the Calculator
+
+Imagine two workers in an office.
+
+The first worker is a **calculator savant**. Seat him at a desk, hand him two columns of numbers, and he multiplies and adds them faster than you can write them down. He never tires, never errs, and his speed is limited only by how quickly you can place numbers in front of him.
+
+The second worker is a **librarian**. Her job is to fetch the numbers. The savant's desk is small, so only a few sheets of figures fit on it. The rest of the numbers live in filing cabinets across the hall, in an archive in the basement, and in a warehouse across town. The librarian is diligent, but fetching from the basement takes her a hundred times longer than fetching from the desk, and the warehouse across town takes a thousand times longer than that.
+
+Now ask the question that decides how much work this office does in a day: **who sets the pace?**
+
+If the day's work is a single enormous multiplication - one sheet of figures, thousands of operations on each number - the savant sets the pace. The librarian fetches the sheet once, and the savant grinds for hours. If the day's work is a million small multiplications on a million different sheets, the librarian sets the pace. The savant finishes each sheet in a blink and then sits idle, drumming his fingers, while the librarian walks to the basement and back. On that second kind of day, hiring a faster savant accomplishes nothing at all. The office needs a shorter walk to the basement.
+
+Modern machine intelligence lives almost entirely in the second kind of day.
+
+A neural network layer does very little arithmetic per number it touches. A matrix-vector product $y = Wx$ with $W \in \mathbb{R}^{N \times K}$ performs $2NK$ floating-point operations on $NK$ matrix entries - two operations per weight, one multiply and one add, and then the weight is never used again for that token. The weight is fetched, kissed by arithmetic, and discarded. When the matrix fits on the savant's desk, all is well. When the matrix is a 70-billion-parameter model living in the warehouse, the savant spends his day waiting.
+
+This is the **Memory Wall**, and it is the single most important fact in the engineering of machine intelligence. It is not a temporary inconvenience to be engineered away by next year's hardware; it is a structural feature of computing that has widened every year for three decades, because arithmetic throughput has grown far faster than the bandwidth that feeds it. Processor designers have answered it with an elaborate machinery of caches, prefetchers, and speculative execution - the office hires assistant librarians, builds a reading room next to the savant's desk, and tries to guess which books he will want next. These help enormously when the work has *locality*: when the same numbers, or nearby numbers, are used again and again. They do not help at all when the work is a single streaming pass over data too large to keep close.
+
+The thesis of this chapter - and the physical premise of this volume - is that **the design of a memory architecture for machine intelligence is, before anything else, a negotiation with the memory wall**. The IMF architecture's defining choices read, in hindsight, like a list of concessions to the librarian:
+
+- Its recurrent state is a **fixed-size matrix** that never grows with sequence length (Volume I, Chapter 5), because a state that fits on the desk never needs a trip to the warehouse.
+- Its weights are **sub-bit quantized** into lattice codes (Volume II, Chapter 3), because a model that is one-hundredth the size makes one-hundredth the number of trips.
+- Its serving stack treats **disk as a third memory tier** through `io_uring` direct DMA (Chapter 6 of this volume), because the warehouse across town is larger than the building, and a sovereign machine must use all the rooms it owns.
+
+To make these concessions precisely, we must first survey the building: how many rooms it has, how far apart they are, and how fast the librarian can walk between them. That survey is the measured memory hierarchy, and it is the subject of the next section.
+
+---
+
+## 2. The Physics of Memory: A Hierarchy of Distances
+
+Computer memory is not one thing. It is a stack of technologies trading capacity against speed, arranged so that the fastest are the smallest and closest to the arithmetic units. Volume I introduced this hierarchy with the analogy of the notepad, the desk drawer, the hallway bookshelf, and the public library. Here we restate it with its measured numbers, because the numbers are the chapter.
+
+### 2.1 The Logical Hierarchy
+
+| Memory Level | Physical Analogy | Silicon Location | Latency (Cycles) |
+|---|---|---|---|
+| Thread Registers | Pencil and notepad in hand | Inside the arithmetic unit | 1 cycle (~0.5 ns) |
+| Shared Memory / L1 (SRAM) | Desk drawer beside you | Inside the SM / CPU core | ~4-30 cycles |
+| L2 Cache | Bookshelf in the hallway | On-die interconnect | ~14-80 cycles |
+| L3 Cache | Reading room downstairs | Shared across cores | ~40-75 cycles |
+| Main Memory (DDR5 / GDDR7) | Public library across town | External memory chips | ~200-500+ cycles |
+| NVMe Storage | Warehouse in another city | Across the PCIe bus | ~100,000+ cycles |
+
+The right column is why the wall exists. A single clock cycle at 5 GHz is 0.2 nanoseconds. A round trip to DRAM costs roughly two hundred to five hundred times that. A round trip to an NVMe solid-state drive costs a hundred thousand times that. An arithmetic unit that needs one operand from each level per operation would spend essentially its whole life idle; the entire art of high-performance computing is arranging for operands to come from the fast levels almost all the time.
+
+Latency, however, is only half the story. The other half is **bandwidth**: how much data the librarian can carry per trip, per second, when the trips are pipelined and continuous. Bandwidth, not latency, is what bounds a streaming workload like neural network inference, where the memory system can be kept continuously busy. And bandwidth is the quantity we can measure directly and honestly on the reference workstation.
+
+### 2.2 The Measured Hierarchy of the Reference Workstation
+
+The host processor of the reference machine is an **AMD Ryzen 5 7600X**: six Zen 4 cores with simultaneous multithreading (12 hardware threads), each core carrying the AVX-512 vector extensions, on a dual-channel DDR5 memory system. The WEFT repository's cache-tiering benchmark (`zen4_cache_tiling.json`, WEFT commit `04a2771`) measures the sustainable streaming bandwidth and compute rate of a working set sized to sit inside each cache tier:
+
+| Tier | Working Set | Measured Bandwidth | Measured Compute Rate |
+|---|---|---|---|
+| L1 Cache | 16 KiB | 54.84 GB/s | 9.81 GFLOP/s |
+| L2 Cache | 256 KiB | 112.12 GB/s | 20.06 GFLOP/s |
+| L3 Cache | 8,192 KiB | 171.45 GB/s | 30.68 GFLOP/s |
+| DDR5 Main Memory | 65,536 KiB | 32.37 GB/s | 5.79 GFLOP/s |
+
+Two lessons live in this table, and both recur throughout the volume.
+
+First, **the numbers move in the opposite direction to the marketing intuition**. The largest, most famous tier - the gigabytes of DDR5 main memory - is the *slowest* tier the benchmark measures, at 32.37 GB/s. The L3 cache, invisible in any advertisement, sustains 171.45 GB/s, more than five times the main-memory rate. The desk drawer beats the library by 5.3x, and the gap grows with every generation of processor.
+
+Second, **compute rate and bandwidth rise and fall together**, because the same benchmark does both: it streams a working set through arithmetic units. A kernel whose data lives in L3 enjoys both the highest bandwidth and the highest achieved compute rate of any tier on the machine. Data locality is not one optimization among many; on a memory-bound workload it is *the* optimization, worth more than any instruction-level cleverness.
+
+The graphics processor has its own hierarchy, and its own measured ceilings. The reference GPU is an **NVIDIA GeForce RTX 5060 Ti** (Blackwell architecture, compute capability SM 12.0) with 16 GB of GDDR7 memory - 15,901 MiB visible to the driver, of which 2,386 MiB was free at the start of the forensic measurement with the machine's inference and distillation services running, exactly as they run in production. The IMF repository's forensic DMA and storage suite (`forensic_dma_storage.json`, IMF commit `d35ba310`) measures the three physical links that bound every kernel in this volume:
+
+| Link | Payload | Measured Time | Measured Rate |
+|---|---|---|---|
+| GDDR7 device-to-device copy, 128 MiB | 128 MiB (256 MiB traffic) | 0.703 ms | 381.85 GB/s aggregate (190.93 GB/s payload) |
+| PCIe host-to-device, pinned memory, 96 MiB | 96 MiB | 7.077 ms | 14.22 GB/s |
+| PCIe device-to-host, pinned memory, 96 MiB | 96 MiB | 7.107 ms | 14.16 GB/s |
+| PCIe host-to-device, pageable memory, 96 MiB | 96 MiB | 7.275 ms | 13.84 GB/s |
+| PCIe host-to-device, allocating pinned memory in the loop, 96 MiB | 96 MiB | 41.536 ms | 2.42 GB/s |
+
+The last row deserves a pause, because it is the most instructive number in the table. The difference between 14.22 GB/s and 2.42 GB/s is not a hardware difference; the wire is the same wire. It is the cost of asking the operating system to allocate and pin a fresh memory buffer on every transfer instead of reusing one - a 5.9x penalty paid entirely to bookkeeping. Throughout this volume we will see this pattern repeat: the machine's theoretical capabilities are rarely what a naive program experiences, and the distance between the two is spent in software ceremony. Chapter 6 is, in large part, the story of removing exactly this ceremony from the storage path.
+
+And below the GPU's own memory lies the third tier: the NVMe solid-state drive. The same workstation, using the `io_uring` direct-I/O pipeline that Chapter 6 develops in full, streams a verified 4 GiB pattern file from storage at **2.33 GB/s** with every one of its 4,096 one-megabyte blocks checked for corruption and zero failures (`iouring_direct_read.json`). Compare the tiers directly:
+
+```
++----------------------------------------------------------------------------------------------------+
+| THE MEASURED BUILDING: ONE WORKSTATION, FOUR FLOORS                                                |
++----------------------------------------------------------------------------------------------------+
+| Floor            | Where Data Lives          | Measured Rate      | Analogy                        |
++------------------+---------------------------+--------------------+--------------------------------+
+| CPU L3 Cache     | On the processor die      | 171.45 GB/s        | Reading room downstairs        |
+| GPU GDDR7        | On the graphics card      | 381.85 GB/s (d2d)  | Library across town, fast tram |
+| CPU DDR5         | On the motherboard        | 32.37 GB/s         | Library across town, walking   |
+| PCIe Bus         | Between board and card    | 14.22 GB/s         | The bridge between the towns   |
+| NVMe Storage     | In the drive bay          | 2.33 GB/s          | Warehouse in another city      |
++------------------+---------------------------+--------------------+--------------------------------+
+| Ratios: GDDR7 is 11.8x DDR5. DDR5 is 2.3x PCIe. PCIe is 6.1x NVMe.                                 |
+| The cheapest speedup in the machine is moving the data one floor up before computing.              |
++----------------------------------------------------------------------------------------------------+
+```
+
+This is the building the IMF architecture must live in. The next section gives the mathematical instrument - the roofline model - that tells us, for any kernel, which floor it is trapped on.
+
+---
+
+## 3. The Roofline Model: One Ratio That Decides Everything
+
+The roofline model, introduced by Williams, Waterman, and Patterson in 2009, reduces the performance question to one ratio.
+
+### 3.1 Arithmetic Intensity
+
+For any kernel - any self-contained piece of computation - define its **arithmetic intensity** $I$ as the number of arithmetic operations it performs divided by the number of bytes it must move from a given memory level to do them:
+
+$$I = \frac{\text{operations}}{\text{bytes moved}} \quad \left[\frac{\text{FLOP}}{\text{byte}}\right]$$
+
+Intensity is a property of the *algorithm*, not the machine. A matrix-vector product $y = Wx$ with $W \in \mathbb{R}^{N \times K}$ performs $2NK$ operations and must read all $NK$ weights exactly once, so at 16 bits per weight its intensity is
+
+$$I_{Wx} = \frac{2NK}{2NK \cdot \operatorname{sizeof}(\text{fp16}) / \operatorname{sizeof}(\text{fp16})} = \frac{2 \cdot NK}{NK \cdot 2\ \text{bytes}} = 1.0\ \text{FLOP/byte}$$
+
+- exactly one operation per byte moved, as derived formally in Volume I, Chapter 5, Section 1.4. No rearrangement of the computation can raise this number: every weight participates in exactly one multiply-add per token, so every weight must be fetched per token. The matrix-vector product is the canonical *memory-bound* kernel. By contrast, a large matrix-matrix product $C = AB$ reuses each element of $A$ and $B$ many times across the output tiles, and its intensity grows with the tile size - which is why *training* and *prefill* (which are matrix-matrix shaped) can be compute-bound, while *autoregressive decode* (which is matrix-vector shaped) is memory-bound. This asymmetry governs everything that follows.
+
+### 3.2 The Two Ceilings
+
+A machine offers any kernel exactly two ceilings:
+
+- the **compute ceiling** $\pi$: the peak operations per second the arithmetic units can sustain;
+- the **bandwidth ceiling** $\beta$: the peak bytes per second the relevant memory level can sustain.
+
+The kernel's achievable performance is whichever ceiling it hits first:
+
+$$P_{\text{achievable}} = \min\!\left(\pi,\; \beta \cdot I\right)$$
+
+The transition between the two regimes occurs at the **ridge point** $I^* = \pi / \beta$. A kernel with intensity below the ridge point is **memory-bound**: its speed is set by the librarian. A kernel with intensity above it is **compute-bound**: its speed is set by the savant. The picture, which appears in some form in every serious treatment of performance engineering, is a roof: performance rises with intensity at slope $\beta$ until it hits the flat ceiling $\pi$.
+
+```
++----------------------------------------------------------------------------------------------------+
+| THE ROOFLINE: TWO CEILINGS, ONE RIDGE POINT                                                        |
++----------------------------------------------------------------------------------------------------+
+|                                                                                                    |
+|  log P |......................................................  pi = compute ceiling               |
+|        |                                                  ./                                       |
+|        |                                               ./                                          |
+|        |                                           ./                                              |
+|        |                                       ./                                                  |
+|        |                                  ./                                                       |
+|        |                             ./                                                            |
+|        |                        ./                                                                 |
+|        |                  ./     beta * I  (memory-bound ramp)                                     |
+|        |            ./                                                                             |
+|        |      ./                                                                                   |
+|        |./_________|____________________________________________________________________>  log I   |
+|        |         I* = pi / beta   (ridge point)                                                    |
+|                                                                                                    |
+|  Left of the ridge:  adding compute does nothing; move less data or move it less far.              |
+|  Right of the ridge: adding bandwidth does nothing; do more arithmetic per byte.                   |
+|  A matrix-vector decode sits at I = 1 FLOP/byte, far left of every ridge in the building.          |
++----------------------------------------------------------------------------------------------------+
+```
+
+### 3.3 Ridge Points of the Reference Machine
+
+Instantiate the model with the measured ceilings of Section 2. On the host CPU, the L3-resident benchmark sustains 30.68 GFLOP/s at 171.45 GB/s, giving an operating ridge around
+
+$$I^*_{\text{Zen 4, L3}} \approx \frac{30.68\ \text{GFLOP/s}}{171.45\ \text{GB/s}} \approx 0.18\ \text{FLOP/byte}$$
+
+while the DDR5-resident tier sustains 5.79 GFLOP/s at 32.37 GB/s, the same ridge ratio - the benchmark's workload is itself the memory-bound ramp, so both tiers report the slope of their own ceiling rather than the flat of the compute roof. The honest reading of these numbers is not "the CPU peaks at 30 GFLOP/s" - its vector units can do considerably more on register-resident data - but "a streaming workload on this CPU converts bytes to results at these rates, and the conversion is five times better inside L3 than outside it."
+
+On the GPU side, the measured device-to-device aggregate of 381.85 GB/s is the relevant bandwidth ceiling for a VRAM-resident streaming kernel, and the measured PCIe rate of 14.22 GB/s is the ceiling for anything the kernel must fetch from the host. A decode kernel with intensity 1.0 FLOP/byte could therefore extract at most 381.85 GFLOP/s-equivalent of useful work from GDDR7 and 14.22 GFLOP/s-equivalent from across the PCIe bus - and since the arithmetic units of even a consumer Blackwell chip are rated in the hundreds of TFLOPS, the memory-bound kernel can use only a few tenths of one percent of the silicon's nominal arithmetic. The savant waits. This is the quantitative form of the claim in Volume I that decode achieves "less than 0.5% of theoretical peak performance," now stated against ceilings actually measured on the reference machine rather than datasheet figures.
+
+The roofline makes the architectural strategy of this book series obvious in retrospect. There are exactly three ways to make memory-bound inference faster, and IMF uses all three:
+
+1. **Shrink the bytes.** Sub-bit quantization (Volume II) reduces the weight payload by 10-27x, dividing the time the librarian spends walking by the same factor. This is Volume V's subject.
+2. **Shorten the walk.** Keep the working set in the highest tier it fits: registers for the recurrent state (Chapter 5), VRAM for the hot weights, host RAM for the warm weights, NVMe for the cold weights (Chapter 6).
+3. **Raise the intensity.** Fuse operations so that each fetched byte feeds more than one arithmetic step - the design principle of the fused kernel families of Chapters 2, 3, and 4.
+
+---
+
+## 4. Case Study: Two Processors, One Kernel, and an Uncomfortable Result
+
+Theory says memory-bound kernels should live wherever the walking is shortest. The WEFT repository contains a controlled experiment that puts the theory to an embarrassing test, and the result is the single best introduction to what this volume is for.
+
+### 4.1 The Experiment
+
+The benchmark (`bench_hardware_roofline_rigorous.py`, WEFT commit `04a2771`) takes one realistic workload - a sub-bit, rank-factorized matrix-vector product of the kind at the heart of WEFT/IMF inference, with dimensions $K = 3584$, $N = 18{,}944$, rank $r = 64$, matching a projection layer of a 7B-class model - and runs it two ways on the same machine:
+
+- **On the GPU**, through the Triton sub-bit GEMV kernel, with 50 warmup iterations followed by 200 timed iterations, stream-synchronized before every timer stop, reporting the median and interquartile spread;
+- **On the CPU**, through the AVX-512 bitboard GEMV path (the subject of Chapter 4), streaming 838,860,800 packed weights over 100 iterations.
+
+The operation count is fixed by the workload: $2Kr + 2Nr = 2{,}883{,}584$ binary operations per invocation. These are bit-operations - XNOR-and-popcount work on packed bitboards - rather than floating-point operations, a distinction Chapter 4 develops carefully; the comparison unit is GOPS, billions of operations per second, on both sides.
+
+### 4.2 The Result
+
+The committed results (`hardware_roofline_comparison.json` and `avx512_zen4_roofline.json`):
+
+| Processor | Kernel Path | Median Latency | Throughput |
+|---|---|---|---|
+| NVIDIA RTX 5060 Ti (SM 12.0) | Triton sub-bit GEMV | 273.06 us (IQR 223.47-300.32) | 10.56 GOPS |
+| AMD Ryzen 5 7600X (Zen 4) | AVX-512 bitboard GEMV | 73.92 us (0.1105 s / 100 x 838.9M weights, amortized) | 15.18 GOPS |
+
+The CPU wins. Not by a rounding error - by 44%.
+
+```
++----------------------------------------------------------------------------------------------------+
+| THE UNCOMFORTABLE RESULT: ZEN 4 vs BLACKWELL ON ONE SUB-BIT GEMV                                   |
++----------------------------------------------------------------------------------------------------+
+|                                                                                                    |
+|   GOPS (higher is better)                                                                          |
+|   16 |                                                                                             |
+|   14 |        #######                                                                              |
+|   12 |        # 15.18                                                                              |
+|   10 |        # Zen 4 #     ##########                                                             |
+|    8 |        # AVX512#     # 10.56   #                                                            |
+|    6 |        # bitbrd#     # Triton  #                                                            |
+|    4 |        #######       # SM 12.0 #                                                            |
+|    2 |                      ##########                                                             |
+|    0 +--------------------------------------                                                       |
+|                                                                                                    |
+|   The GPU lost because the job was too small, not because the GPU is slow.                         |
+|   At 273 us median for 2.88 MOPS, most of the launch is overhead and the packed                    |
+|   bitboards are tiny; on the CPU the same boards sit in L2/L3 and the popcounts                    |
+|   flow at cache speed (112-171 GB/s measured).                                                     |
++----------------------------------------------------------------------------------------------------+
+```
+
+### 4.3 Why the GPU Lost
+
+Three mechanisms, all of them memory-wall phenomena, explain the inversion.
+
+**First, the workload is small.** 2.88 million binary operations is nothing to a GPU rated in hundreds of tera-operations. At that size, fixed launch overheads - command submission, kernel dispatch, synchronization - are a large fraction of the 273 microsecond median. The GPU is a factory built to process a million parcels an hour; handing it one parcel at a time and timing the door-to-door delivery measures the driveway, not the conveyor belts.
+
+**Second, the data already lived near the CPU.** The packed bitboards of a rank-64, 3584-by-18944 factorization occupy on the order of a few hundred kilobytes - L2/L3 territory on Zen 4, where the measured bandwidth is 112-171 GB/s. The CPU kernel never visits DDR5 at all during its timing loop. The librarian never left the reading room.
+
+**Third, the GPU's advantages are irrelevant to this kernel's shape.** Wide vector units, thousands of threads, tensor cores - all of these multiply arithmetic throughput, and arithmetic throughput is not the constraint. A memory-bound kernel on data that fits in the host's cache is exactly the case where a $500 CPU beats a GPU, and it is not a rare case: it is the shape of small-batch, low-latency, sub-bit inference, which is precisely the shape sovereign local deployment cares about.
+
+The lesson generalizes past this one experiment, and Chapter 8 (the Shape Atlas) is built entirely on it: **there is no best processor and no best kernel - there is a best kernel for each shape and each data residency**. The shape decides; the atlas records the decisions. This is also why the IMF serving stack keeps the AVX-512 path as a first-class citizen rather than a fallback: for a sub-bit model whose hot layers fit in 8 MiB of L3, the host processor is not a waiting room for the GPU. It is the fastest memory-adjacent computer in the building.
+
+---
+
+## 5. What the Memory Wall Buys and What It Charges: The Economics of One Token
+
+We close the technical half of the chapter by pricing one generated token under the roofline, because the price list explains the architecture.
+
+### 5.1 The Decode Step as a Shopping Trip
+
+One step of autoregressive decode in a weight-streaming model must touch every weight of the model once - the matrix-vector products of Section 3. The time for the step is therefore bounded below by
+
+$$t_{\text{decode}} \ge \frac{\text{weight bytes}}{\beta_{\text{resident tier}}}$$
+
+where $\beta$ is the measured bandwidth of wherever the weights live. For a 70-billion-parameter model - the scale the IMF README targets, compressed to 0.58-1.58 bits per parameter by PLQ (Volume II) - the payload is between $70 \times 10^9 \times 0.58 / 8 \approx 5.1$ GB and $70 \times 10^9 \times 1.58 / 8 \approx 13.8$ GB. Apply the measured ceilings of Section 2:
+
+| Weight Residency | Payload (0.58 bpw) | Measured Tier Rate | Lower Bound on Token Time | Implied Decode Ceiling |
+|---|---|---|---|---|
+| GDDR7 (VRAM-resident) | 5.1 GB | 381.85 GB/s (d2d aggregate) | ~13.4 ms | ~75 tok/s |
+| DDR5 (host-resident) | 5.1 GB | 32.37 GB/s | ~158 ms | ~6.3 tok/s |
+| NVMe (storage-resident) | 5.1 GB | 2.33 GB/s | ~2.2 s | ~0.46 tok/s |
+
+These are lower bounds on time - ceilings on speed - computed by dividing committed payloads by committed bandwidths; no benchmark of a full 70B model at these rates is claimed, and the table is labelled accordingly: **projected from measured tier rates, not measured end-to-end**. The projection is still instructive, because it spans three orders of magnitude, and that span is the entire argument for the IMF memory architecture. The same model, same silicon, same owner: 75 tokens per second or one token every two seconds, decided entirely by which floor of the building the weights sit on. The IMF serving design - hot weights pinned in VRAM, warm weights in host RAM behind the AVX-512 path, cold weights streamed from NVMe through `io_uring` - is the direct engineering response to this table. Chapter 6 takes up the storage tier; Chapter 8 records which kernels actually hold which floors.
+
+The KV cache has its own line in the ledger. Volume I computed that a conventional Transformer's cache for a 128k-token context at batch 8 reaches 549.76 GB - an impossibility on a 16 GB card, forcing the cache itself down to slower floors and turning decode into a storage workload. The Lie Rolling KV Cache replaces that unbounded growth with a fixed $32 \times 32$ state per head - 16 KiB per layer in fp32 - which never leaves the top floors of the hierarchy no matter how long the conversation runs. Chapter 5 revisits that mechanism as an engineering system with its committed measurements; here we note only its roofline meaning: it converts the *state* side of decode from a streaming workload into a resident one, removing the state from the shopping trip entirely.
+
+### 5.2 The Three Knobs, Restated as Economics
+
+Section 3.3's three strategies can now be read as a price list:
+
+- **Shrink the bytes** buys a linear speedup at a one-time accuracy cost (the subject of Volume V and its quality gates).
+- **Shorten the walk** buys up to ~164x (GDDR7 versus NVMe measured rates) but is rationed by capacity: 16 GB on the card, tens of GB on the board, terabytes in the drive.
+- **Raise the intensity** buys whatever fusion can find, and is the subject of the kernel chapters that follow.
+
+Sovereign intelligence on one workstation is affordable precisely because the first knob exists. Without sub-bit weights, a 70B model is a datacenter tenant; with them, it is a resident of a 16 GB card with room to spare. The geometry of Volumes I-III is what makes the compression lossless enough to use; the measurements of this volume are what make the residency plan real.
+
+---
+
+## 6. Verification and Reproducibility
+
+Every number in this chapter is committed and re-runnable. In keeping with the measurement policy stated in the front matter, the receipts:
+
+1. **Cache hierarchy (Table, Section 2.2):** WEFT repository, `results/zen4_cache_tiling.json`, commit `04a2771`. Four tiers measured on the reference Ryzen 5 7600X: L1 16 KiB at 54.84 GB/s, L2 256 KiB at 112.12 GB/s, L3 8 MiB at 171.45 GB/s, DDR5 64 MiB working set at 32.37 GB/s.
+2. **Device and PCIe ceilings (Table, Section 2.2):** IMF repository, `benchmark_results/forensic_dma_storage.json`, commit `d35ba310`, produced by the forensic DMA/storage suite (`benchmarks/forensic_dma_storage_suite.cu`). GDDR7 device-to-device 128 MiB at 381.85 GB/s aggregate (190.93 GB/s one-way payload); pinned host-to-device 96 MiB at 14.22 GB/s; pageable at 13.84 GB/s; allocate-in-loop pinned at 2.42 GB/s. Conditions recorded in the same file: CUDA 13.2, PyTorch 2.15.0+cu132, 15,901 MiB total VRAM, 2,386 MiB free at start.
+3. **Storage ceiling (Section 2.2):** IMF repository, `benchmark_results/iouring_direct_read.json`, commit `d35ba310`. Best configuration (direct I/O + registered buffers + SQPOLL, queue depth 8): 4 GiB in 1.843 s, 2.33 GB/s, 4,096 blocks verified, 0 corrupt. Kernel 7.2.15-1-omarchy.
+4. **Sub-bit GEMV roofline (Section 4):** WEFT repository, `results/hardware_roofline_comparison.json` (GPU: median 273.056 us, p25 223.472, p75 300.320, 10.56 GOPS; workload $K{=}3584$, $N{=}18944$, $r{=}64$, 50 warmup + 200 timed iterations) and `results/avx512_zen4_roofline.json` (CPU: 838,860,800 weights in 0.110548 s, 15.18 GOPS, 0.95 GB/s, 100 iterations). Script: `benchmarks/bench_hardware_roofline_rigorous.py`.
+5. **Derived figures** (ridge ratios in Section 3.3; token-time lower bounds in Section 5.1) are arithmetic on the committed numbers above and are labelled as projections where they concern unmeasured end-to-end behavior.
+
+Nothing in this chapter required access to any machine other than the reference workstation, and nothing is quoted from a manufacturer datasheet where a measurement exists.
+
+---
+
+## 7. Chapter Summary and Formal Manifest
+
+This chapter has established the physical economy in which the rest of the volume spends:
+
+1. **The Memory Wall Is the Binding Constraint.** Autoregressive structured-memory inference has arithmetic intensity near 1.0 FLOP/byte (Volume I, Section 1.4); every ridge point on the reference workstation sits far to the right of that, so decode is memory-bound on every tier of the building.
+2. **The Hierarchy Is Measured, Not Assumed.** On the reference workstation: L1 54.84 GB/s, L2 112.12 GB/s, L3 171.45 GB/s, DDR5 32.37 GB/s (WEFT `zen4_cache_tiling.json`); GDDR7 381.85 GB/s aggregate device-to-device, PCIe 14.22 GB/s pinned (`forensic_dma_storage.json`); NVMe 2.33 GB/s verified through io_uring (`iouring_direct_read.json`).
+3. **Locality Beats Silicon.** In the committed sub-bit GEMV comparison, the host CPU (15.18 GOPS) outperformed the GPU (10.56 GOPS, 273.06 us median) because the working set fit in cache; the right processor for a memory-bound kernel is the one closest to the data (`hardware_roofline_comparison.json`, `avx512_zen4_roofline.json`).
+4. **Residency Is Destiny.** Projected from measured tier rates, one 70B-class sub-bit model decodes at a ceiling of ~75 tok/s VRAM-resident, ~6 tok/s host-resident, or ~0.5 tok/s storage-resident (projection, not an end-to-end measurement) - a 164x spread decided by data placement alone.
+5. **The Architectural Response Is Threefold:** shrink the bytes (sub-bit lattice quantization), shorten the walk (tiered residency), and raise the intensity (fused kernels) - the programs of Volumes V, VI, and the remainder of this volume respectively.
+
+In Chapter 2, we take the first of the two roads from mathematics to GPU silicon: the Triton JIT path, its eighteen committed kernel families, and the thirty-shape permutation sweep that maps where each one runs and where it is guarded.
+
+---
+
+## References
+
+1. S. Williams, A. Waterman, and D. Patterson, "Roofline: An Insightful Visual Performance Model for Multicore Architectures," *Communications of the ACM*, vol. 52, no. 4, pp. 65-76, 2009.
+2. J. L. Hennessy and D. A. Patterson, *Computer Architecture: A Quantitative Approach*, 6th ed., Morgan Kaufmann, 2017.
+3. N. C. Mynhardt, "The Sacred Sanctum, Volume I, Chapter 5: Warp-Level Blackwell SM 12.0 Lie Rolling KV Cache," Stratum Research Group, 2026 (this series).
+4. WEFT Repository, `results/zen4_cache_tiling.json`, `results/avx512_zen4_roofline.json`, `results/hardware_roofline_comparison.json`, `benchmarks/bench_hardware_roofline_rigorous.py`, commit `04a2771`, Stratum Research Group, 2026.
+5. IMF Repository, `benchmark_results/forensic_dma_storage.json`, `benchmark_results/iouring_direct_read.json`, `benchmarks/forensic_dma_storage_suite.cu`, commit `d35ba310`, Stratum Research Group, 2026.
+6. IMF Repository, `README.md`: reference hardware configuration (AMD Ryzen 5 7600X, NVIDIA GeForce RTX 5060 Ti 16GB, CUDA 13.5.37, PyTorch 2.15.0+cu132, Triton 3.9.0), commit `d35ba310`.

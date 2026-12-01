@@ -1,0 +1,16 @@
+{
+ "N": 300,
+ "topk_value_agree": 300,
+ "weights_sum1": 300,
+ "score_maxabs_err": 0,
+ "runs_with_ties_in_top5": 75,
+ "active_lanes": 8,
+ "lane_util": 0.25,
+ "fma_per_active_lane": 1024,
+ "shuffles_per_block": 384,
+ "claim_us_per_token": 0.18,
+ "claim_total_us": 184.32,
+ "issue_lb_us": null,
+ "warp_instr_per_block_model": 5632,
+ "model_note": "5 inst per element (shift,and,cvt,sub,fma) plus 8 per expert; MODEL, not SASS"
+}

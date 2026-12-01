@@ -1,0 +1,31 @@
+{
+ "student_seed_42": {
+  "teacher": 2.4,
+  "ce": 2.432,
+  "kd": 2.487,
+  "kd_vs_ce_pct": -2.28
+ },
+ "student_seed_1337": {
+  "teacher": 2.4,
+  "ce": 2.444,
+  "kd": 2.489,
+  "kd_vs_ce_pct": -1.85
+ },
+ "student_seed_2026": {
+  "teacher": 2.4,
+  "ce": 2.432,
+  "kd": 2.482,
+  "kd_vs_ce_pct": -2.02
+ },
+ "committed_seed_42": {
+  "teacher": 2.399,
+  "ce": 2.4336,
+  "kd": 2.4798,
+  "kd_vs_ce_pct": -1.9
+ },
+ "teacher_vs_ce_student_gap_nats": 0.0346,
+ "teacher_params": 273760,
+ "student_params": 43792,
+ "student_kd_always_worse": true,
+ "note": "captured run output; rerun used CPU; printed values rounded to 3 decimals"
+}

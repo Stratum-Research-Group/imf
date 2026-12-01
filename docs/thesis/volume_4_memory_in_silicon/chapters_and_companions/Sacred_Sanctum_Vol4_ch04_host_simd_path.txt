@@ -1,0 +1,179 @@
+# Chapter 4: The Host SIMD Path
+
+> *"Every workstation owns two computers. The one with the fan gets all the attention; the one holding the data does most of the waiting - and, on the right workload, most of the winning."*
+> — Stratum Research Group Systems Engineering Axiom
+
+---
+
+## Abstract
+
+Chapter 1 measured an inversion: on a memory-bound sub-bit kernel whose working set fits in cache, the host CPU beat the GPU by 44%. This chapter explains the machine that made that possible. The Zen 4 processor's AVX-512 unit is a bit-manipulation engine hiding inside a general-purpose CPU, and the WEFT kernel family is built to exploit it: weights quantized below one bit per parameter are packed into *bitboards*, and the dot products of inference become XNOR gates followed by population counts - operations the CPU executes 512 bits at a time. We dissect the committed kernel generations (`bitalg_subbit_gemv.h`, `vnni_gemv.h`, `bf16_gemv.h`, and the 1,968-line `subbit_avx512_gemv.cpp` attention family), present the cycle-accurate microkernel measurements (median 47 cycles for a 4096-bit sub-bit dot product, pinned core, 1,000 runs), and keep the counter-evidence in view: on the GPU, the committed comparison shows the sub-bit GEMV *losing* to plain FP16 (0.168x), because unpacking bits costs more arithmetic than the saved bytes buy back at that shape. The chapter closes with an open measurement - energy - that the repository honestly records as not yet measured. The host path is not a fallback for machines without GPUs; it is, for sub-bit inference at conversational batch sizes, a deliberate and measured design choice.
+
+---
+
+## 1. Introduction & Pedagogical Motivation: The Second Processor in Plain Sight
+
+There is a tendency, understandable and expensive, to think of the CPU as the computer's manager and the GPU as its engine: the CPU opens the program, loads the files, and issues the orders, while the GPU does the "real work." On the evidence of Chapters 1-3 that picture needs revision, and the revision is this chapter.
+
+Consider what the CPU actually is on the reference workstation. A Ryzen 5 7600X carries six Zen 4 cores, and inside each core sits a vector unit implementing AVX-512: thirty-two registers, each 512 bits wide, with instructions that treat them as 64 bytes, 32 words, 16 integers, 8 double-width lanes - or as raw bitfields to be masked, shuffled, and counted. One instruction, `VPOPCNT`, counts the number of set bits in every byte of a 512-bit register simultaneously. Another, `VPDPBUSD`, multiplies 64 pairs of 8-bit integers and accumulates the products into 16 lanes in a single cycle. These are not curiosities. They are, respectively, the exact primitive that sub-bit neural network inference is made of, and the exact primitive that 8-bit inference is made of.
+
+Now recall the shape of sovereign inference from Chapter 1. The weights are sub-bit quantized (Volume II): a 4096-dimensional dot product against packed weights is, literally, a comparison of 4,096 pairs of bits, where the answer is "how many positions agree." That is one XNOR over the bitfields and one population count over the result. On the GPU this computation is a misfit: the hardware is built for floating-point matrix tiles, the bits must be unpacked into wide lanes before the arithmetic units will touch them, and the unpacking eats the savings. On the CPU, the same computation is what the vector unit was designed to do, and it never leaves the cache hierarchy whose measured speeds are the best in the building.
+
+The pedagogical slogan of the chapter is therefore: **match the representation to the machine that natively eats it**. Floating-point matrix tiles belong to tensor cores (Chapter 2's GEMM ladder). Packed bitfields belong to the bit-counting SIMD of the host. Sub-bit inference is bitfield work; hence the host path.
+
+---
+
+## 2. AVX-512 on Zen 4: A Bit Engine in a General-Purpose CPU
+
+The AVX-512 subsystems the WEFT kernels use fall into four instruction families, each mapped to a kernel generation in the committed code:
+
+| Instruction Family | Key Instruction | What It Does in One Instruction | Kernel Generation |
+|---|---|---|---|
+| VPOPCNTDQ | `_mm512_popcnt_epi64` | Counts set bits in each of 8 quadword lanes | WEFT-5 (popcount path) |
+| BITALG | `_mm512_popcnt_epi8` | Counts set bits in each of **64 bytes** in parallel | WEFT-5 (BITALG path) |
+| VNNI | `_mm512_dpbusd_epi32` | 64 unsigned-x-signed 8-bit multiplies + 16 accumulations | WEFT-3 |
+| BF16 dot | `_mm512_dpbf16_ps` | 32 BF16 multiply-pairs + 16 fp32 accumulations | WEFT-4 |
+
+A candid hardware note, because this volume measures rather than advertises: Zen 4 executes 512-bit instructions internally as two 256-bit halves, so the per-cycle peak is half what a native 512-bit core would sustain. The measurements of Section 5 are therefore doubly informative: they were taken on the double-pumped implementation, and they are fast anyway - because on memory-bound and bit-bound work, the bottleneck is not the width of the arithmetic but the distance to the data, exactly as Chapter 1's roofline predicts.
+
+The kernel generations correspond to the quantization ladder of Volume II. VNNI serves 8-bit weights; the BF16 dot serves brain-float weights; and the bitboard generations serve the sub-bit regime where a weight is not a small number but a *pattern of bits*, and the multiply-accumulate of linear algebra collapses into the agreement-counting of Boolean logic. That collapse is the heart of the chapter, and it deserves its own section.
+
+---
+
+## 3. Bitboards: Turning Dot Products into Population Counts
+
+### 3.1 The Idea
+
+Take a weight matrix quantized to a single bit per entry, $W \in \{-1, +1\}^{M \times K}$, and an activation vector binarized likewise, $x \in \{-1,+1\}^K$. Their dot product row-by-row is
+
+$$y_i = \sum_{k=1}^{K} w_{ik}\, x_k = (\text{positions where } w_{ik} = x_k) - (\text{positions where } w_{ik} \ne x_k) = 2\cdot \mathrm{agr}(i) - K$$
+
+where $\mathrm{agr}(i)$ counts the bit positions where row $i$ and $x$ agree. Store the sign bits as 0/1 bitfields - **bitboards**, in the terminology the codebase inherits from chess programming - and the agreement count is a population count over the XNOR of two bitboards:
+
+$$\mathrm{agr}(i) = \operatorname{popcount}\!\big(\operatorname{XNOR}(W_i^{\text{bits}}, x^{\text{bits}})\big)$$
+
+Sixty-four weights pack into one 64-bit word; 512 weights pack into one AVX-512 register. A 4096-dimensional binary dot product is therefore 64 XNORs and 64 popcounts on machine words - or 8 iterations of a 512-bit loop - instead of 4,096 floating-point multiply-adds. The memory traffic collapses by 16x against fp16 (one bit against sixteen), and the arithmetic collapses into operations the CPU performs natively on whole registers. This is what "sub-bit" buys when the representation meets the right machine: the weight fetch and the weight use become the same size.
+
+### 3.2 The Committed Kernel
+
+The WEFT-5 BITALG kernel, verbatim from `csrc/avx512/bitalg_subbit_gemv.h` (WEFT commit `04a2771`):
+
+```cpp
+// Compute Hamming dot-product using AVX-512 BITALG (_mm512_popcnt_epi8) + SAD reduction
+inline int64_t dot_product_bitalg_avx512(const uint64_t* a_bits, const uint64_t* b_bits,
+                                         int64_t num_u64) {
+    __m512i accum = _mm512_setzero_si512();
+    const __m512i zero = _mm512_setzero_si512();
+    int64_t i = 0;
+
+    for (; i + 8 <= num_u64; i += 8) {
+        __m512i va = _mm512_loadu_si512((const __m512i*)(a_bits + i));
+        __m512i vb = _mm512_loadu_si512((const __m512i*)(b_bits + i));
+        // Single-cycle ternary logic: 0x99 computes ~(va ^ vb)
+        __m512i vxnor = _mm512_ternarylogic_epi64(va, vb, va, 0x99);
+        // BITALG: Counts set bits in every single 8-bit byte (64 bytes in parallel!)
+        __m512i byte_popcnt = _mm512_popcnt_epi8(vxnor);
+        // SAD accumulates 8 byte-counts into 64-bit integers with zero latency overhead
+        __m512i sad = _mm512_sad_epu8(byte_popcnt, zero);
+        accum = _mm512_add_epi64(accum, sad);
+    }
+    // ... horizontal reduction of 8 lanes + scalar tail ...
+}
+```
+
+The loop body is four instructions for 512 weights: load, load, XNOR, count-and-accumulate. The comment in the source records the design history honestly: an earlier generation (`dot_product_vpopcntdq_avx512`, same file) counted bits in 64-bit lanes and bottlenecked on the 64-bit integer additions; the BITALG generation counts at byte granularity (`_mm512_popcnt_epi8`, 64 counts per instruction) and uses the sum-of-absolute-differences instruction as a free horizontal adder. The measured difference between those choices appears in Section 5.
+
+### 3.3 The Family Around the Kernel
+
+The bitboard GEMV does not live alone. The committed `subbit_avx512_gemv.cpp` (1,968 lines, 17 entry points) builds the rest of the layer stack in the same idiom: batched GEMV (`batch4`), fused GEMV with scales, ternary weights (two bitboards: sign and magnitude), RoPE rotations, softmax, and an unusually complete flash-attention family - plain, causal, dynamic-head, paged-KV, int8-KV, int4-KV, paged-int4, grouped-query, asymmetric-int4, sliding-window, and ternary - plus a fused SwiGLU GEMM. The significance is that the host path is not a demo kernel but a complete serving surface: every operator a decode step needs exists in AVX-512 form, so a model can run a full forward pass without the weights' bitboards ever being unpacked into floats.
+
+The VNNI and BF16 generations fill the rungs above sub-bit. The VNNI kernel (`vnni_gemv.h`) uses `_mm512_dpbusd_epi32` for 64 eight-bit multiplies per instruction; the BF16 kernel (`bf16_gemv.h`) uses `_mm512_dpbf16_ps` for 32 brain-float pairs per instruction. Same loop skeleton, wider payload per lane, more bytes per weight - the quantization ladder of Volume II rendered as three cousins of one loop.
+
+---
+
+## 4. Cycle-Accurate Measurements: The Microkernel Profiler
+
+Benchmarks in milliseconds hide what kernels this small actually do; the repository answers with a cycle-accurate profiler. The committed `results/weft_microkernel_latest_benchmark.txt` (WEFT commit `04a2771`) pins the process to CPU core 0, warms each kernel 100 times, then records the **median cycles per iteration over 1,000 runs, with the interquartile range** - methodology worth naming, because the IQR column is the honesty: it shows whether the median is a stable instruction count or an average of fluctuations. The headline rows:
+
+| Kernel | Problem | Median Cycles | Rate | IQR |
+|---|---|---|---|---|
+| WEFT-5 BITALG sub-bit dot | K = 4,096 bits | **47** | 87.15 bits/cycle | 47 |
+| Fused RMSNorm-RoPE | dim = 4,096 | 47 | - | 47 |
+| INT4 paged-KV dot | dim = 128 | 47 | - | 47 |
+| WEFT-3 VNNI GEMV | K = 4,096 | 282 | 14.52 ops/cycle | 0 |
+| WEFT-4 BF16 GEMV | K = 4,096 | 799 | 5.13 ops/cycle | 47 |
+| In-register 64x64 bitboard transpose | 64 x 64 | 846 | - | 0 |
+| Fused SwiGLU | dim = 4,096 | 1,598 | - | 94 |
+| Fused flash attention | N = 512, D = 64 | 24,111 | - | 1,786 |
+
+(The profiler's longer tail - two dozen physics-simulation kernels at 47-282 cycles each - is omitted here; it lives in the same file.)
+
+Read the first row against Chapter 1's hierarchy. A 4,096-bit dot product - one row of one layer's weight matrix against the activation - retires in **47 median cycles**, roughly 9 nanoseconds at the 7600X's clock. At that cost, a full 4096x4096 binary layer is 4,096 such rows, on the order of 200,000 cycles, tens of microseconds - and the weights it consumed are 2 MB of bitboards, an L3-resident working set streaming at the measured 171.45 GB/s. The sub-bit dot product is so cheap on this machine that it is no longer the cost of inference; *walking to the weights is*, which is exactly the regime Chapter 1 predicted and exactly the regime the residency tiers of Chapter 6 are designed around.
+
+The ladder rows tell the same story in the other direction: VNNI's 8-bit dot costs 282 cycles for the same K (six times the sub-bit price, moving 8x the bytes), and BF16 costs 799 (moving 16x the bytes). The cycle counts track the payload sizes almost linearly - the signature of a memory-bound kernel family, measured at instruction granularity.
+
+---
+
+## 5. The Honest Counterpoint: Where the GPU Path Stands on Sub-Bit
+
+This volume's rule is that counter-evidence gets a section, not a footnote. The committed `results/blackwell_subbit_gemv_benchmark.json` (WEFT, same commit) runs the comparison the other way: a 4096x4096 GEMV on the RTX 5060 Ti, FP16 weights against the sub-bit GPU kernel, 200 iterations:
+
+| Variant | Weight Bytes | Latency | Effective Bandwidth | Verdict |
+|---|---|---|---|---|
+| FP16 GEMV | 32 MB | 0.085 ms | 367.86 GB/s | baseline |
+| Sub-bit GEMV | 4 MB (8x smaller) | 0.506 ms | 7.73 GB/s | **0.168x - 6x slower** |
+
+The FP16 kernel runs at 367.86 GB/s - 94% of the measured GDDR7 streaming ceiling, a beautifully efficient memory-bound kernel. The sub-bit kernel, moving one-eighth the bytes, runs six times *slower*: the current GPU implementation spends its time unpacking bitboards into arithmetic lanes, and the unpacking costs more than the saved traffic buys. The file is committed, `hardware_grounded: true`, and this volume quotes it whole, because the conclusion it forces is the chapter's thesis in reverse: **sub-bit quantization is not automatically fast; it is fast when the machine natively eats bits, and today that machine is the host CPU.** Making the GPU's tensor cores eat bits efficiently is real future work (Chapter 3's two WMMA binaries are the beachhead), and until it is done, the honest serving plan for sub-bit models on one workstation is: host CPU for the sub-bit layers, GPU for the dense and fp16 layers, and the residency tiers of Chapter 6 deciding which weights visit which machine. The atlas of Chapter 8 exists to make exactly these assignments from measurements rather than enthusiasm.
+
+---
+
+## 6. Energy: An Open Measurement, Labelled as One
+
+A natural question follows: the CPU path wins some workloads on speed - does it win on watts? The repository's answer is the most instructive file in this chapter, precisely because it contains no result. `results/hardware_energy_profile.json` records:
+
+```json
+{
+  "status": "NOT_MEASURED_UNDER_LOAD",
+  "cpu_rapl": { "status": "PERMISSION_DENIED_ROOT_REQUIRED" },
+  "gpu_telemetry": { "state": "IDLE_ONLY", "power_draw_w": 26.9,
+                     "status": "UNMEASURED_UNDER_LOAD" }
+}
+```
+
+The energy comparison cannot be run without elevated access to the CPU's RAPL counters, and the GPU reading captured an idle 26.9 W, not a loaded workload - so the file says exactly that, in its status field, and no watts-per-token claim appears anywhere in this volume. This is the measurement policy working as intended: the absence of a number is itself recorded, with the reason. The energy question is real - for a sovereign machine that runs all day, joules per token may matter more than tokens per second - and it is carried on the open-items ledger of Chapter 9 with a concrete protocol: run the RAPL counters under load, both paths, same workload, median of 1,000.
+
+---
+
+## 7. Verification and Reproducibility
+
+1. **Cycle profiler:** WEFT repository, `results/weft_microkernel_latest_benchmark.txt`, commit `04a2771`: core-pinned (core 0), 100 warmup + 1,000 runs, median cycles with IQR. Headline: 47 cycles for the 4096-bit BITALG dot; 282 for VNNI K=4096; 799 for BF16 K=4096.
+2. **End-to-end host rate:** `results/avx512_zen4_roofline.json` (Chapter 1): 838,860,800 weights processed in 0.110548 s over 100 iterations, 15.18 GOPS, 0.95 GB/s.
+3. **CPU-versus-GPU controlled comparison:** `results/hardware_roofline_comparison.json` and `benchmarks/bench_hardware_roofline_rigorous.py` (Chapter 1, Section 4): GPU Triton sub-bit GEMV 10.56 GOPS at 273.06 us median against the host's 15.18 GOPS.
+4. **GPU sub-bit counterpoint:** `results/blackwell_subbit_gemv_benchmark.json`: FP16 0.085 ms at 367.86 GB/s versus sub-bit 0.506 ms, 8x compression, `hardware_grounded: true`, 200 iterations.
+5. **Kernel sources:** `csrc/avx512/bitalg_subbit_gemv.h` (99 lines), `vnni_gemv.h` (116), `bf16_gemv.h` (69), `subbit_avx512_gemv.cpp` (1,968, 17 entry points), plus `fp8_kv_cache_avx512.h`, `int4_paged_kv_avx512.h`, `fused_swiglu_avx512.h`, `vector_attention_avx512.h`, `mtp_tree_speculation_avx512.h`.
+6. **Energy:** `results/hardware_energy_profile.json` records the measurement as not yet possible (root-required RAPL; idle-only GPU reading). No energy claim is made in this chapter.
+
+---
+
+## 8. Chapter Summary and Formal Manifest
+
+This chapter has given the host processor its due:
+
+1. **Representation Decides the Machine.** Sub-bit weights are bitfields, and bitfields belong to bit-counting SIMD: XNOR + popcount on 512-bit registers replaces floating-point multiply-accumulate, with weights and activations consumed at their packed size.
+2. **The Host Path Is Measured, Not Asserted.** The 4,096-bit BITALG dot retires in 47 median cycles (pinned core, 1,000 runs, IQR reported); the full host stack streams 838.9M weights at 15.18 GOPS; the ladder from BITALG (47) through VNNI (282) to BF16 (799) tracks payload size, confirming the memory-bound signature at cycle granularity.
+3. **The Serving Surface Is Complete.** Seventeen AVX-512 entry points cover GEMV, batched and ternary variants, RoPE, softmax, SwiGLU, and a ten-variant flash-attention family - a full decode pass without unpacking to floats.
+4. **The Counterpoint Is Committed.** On the GPU, the sub-bit GEMV currently loses 6x to FP16 (`blackwell_subbit_gemv_benchmark.json`); the honest serving plan assigns sub-bit layers to the host and dense layers to the GPU until the tensor-core bit path (Chapter 3's WMMA beachhead) matures.
+5. **What Is Not Measured Is Labelled.** Energy is `NOT_MEASURED_UNDER_LOAD`, and Chapter 9 carries it as an open item with a protocol - the measurement policy applied to an absence.
+
+In Chapter 5, we return to the GPU for the architecture's most important resident: the Lie rolling KV cache of Volume I, revisited now as an engineering system - its layout, its update cost, and its committed launch and stability measurements.
+
+---
+
+## References
+
+1. Intel Corporation, *Intel 64 and IA-32 Architectures Software Developer's Manual: AVX-512 Instruction Set Reference* (VPOPCNTDQ, BITALG, VNNI, BF16 extensions), 2025.
+2. AMD, *Zen 4 Microarchitecture Software Optimization Guide*, 2022.
+3. D. A. Patterson and J. L. Hennessy, *Computer Organization and Design*, 6th ed., Morgan Kaufmann, 2020 (SIMD and memory hierarchy chapters).
+4. WEFT Repository, `csrc/avx512/bitalg_subbit_gemv.h`, `vnni_gemv.h`, `bf16_gemv.h`, `subbit_avx512_gemv.cpp`, commit `04a2771`, Stratum Research Group, 2026.
+5. WEFT Repository, `results/weft_microkernel_latest_benchmark.txt`, `results/avx512_zen4_roofline.json`, `results/hardware_roofline_comparison.json`, `results/blackwell_subbit_gemv_benchmark.json`, `results/hardware_energy_profile.json`, commit `04a2771`, Stratum Research Group, 2026.
+6. N. C. Mynhardt, "The Sacred Sanctum, Volume II, Chapter 3 (E8/PLQ quantization) and Chapter 8 (sub-bit serving)," Stratum Research Group, 2026 (this series).

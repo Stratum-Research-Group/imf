@@ -1,0 +1,41 @@
+Vol IV - Chapter 174: The Symbolic GSM Fine-Tuning Script: Scoring the First Token of the Answer
+
+"Count what the model got right, then say what you counted."
+
+SCOPE
+This chapter reads fine_tune_gsm_symbolic.py (159 lines) at repository commit d35ba31. It is unchanged at 03e899c0 and 22fd4f2f (empty diff). The pretrained checkpoint and the BPE vocabulary it loads are not in the checkout. Experiment 153 therefore does three things on CPU. Part A calls the dataset function the script imports, exactly as the script calls it, for 20 seeds. Part B runs the script's own fine_tune_gsm() from a scratch copy on SYNTHETIC setup: a vocabulary of 131 tokens trained here on generated stories and a small randomly initialised model (width 64, 2 layers) saved under the checkpoint name and keys the script reads, with one edit to the copy, 400 steps reduced to 80 to fit the tool limit. It is not the pretrained model the script assumes, so its accuracy says nothing about the real model. Part C computes prior-only baselines on the same tokeniser. Captured run output, not committed. Triton stubbed.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-3) calls the script "Instruction fine-tuning of IMF-OmniLM on Multi-Step Arithmetic Word Reasoning Chains". The result banner (lines 138-140) prints "Post-Fine-Tuning Top-1 Accuracy ... (up from 0.00% zero-shot)" and the same for top-5.
+
+K-606. The script cannot import its dataset function from the committed locations. It imports generate_gsm_symbolic_dataset from the module benchmark_symbolic_reasoning (line 16), which lives in benchmarks/legacy_benchmarks/. Importing the script with only the scripts folder on the path raised ModuleNotFoundError (experiment 153, part B). The same script also needs train_omni_lm from scripts/training (line 15), so no single working directory satisfies both without extra path setup. Its data paths (lines 26 and 30) are relative to the working directory and the files are absent (Chapter 167: no vocabulary or checkpoint is committed).
+
+K-607. "Accuracy" is the first token of the answer, and "up from 0.00% zero-shot" is a constant. The evaluation (lines 116-133) encodes the story, takes the logits at the last position and compares the argmax with only the first token of the answer (line 122, ans_ids[0]). A two-digit answer is counted right when its first token is right, whatever follows; whether that is a digit or a merged token depends on the vocabulary, which is not committed. The "0.00%" in the banner is a string in the print statements; the script never evaluates the model before training, so the zero-shot figure is not measured here. "Reasoning accuracy" is therefore a first-token hit rate (judgment on naming).
+
+K-608. Prior-only baselines are not trivial. In experiment 153 part C, a rule that ignores the story and predicts the most common first answer token of the training answers scored a mean 18.1 percent top-1 (range 14.0 to 24.0 over 20 seeds), and a rule that predicts the five most common scored a mean 47.5 percent top-5 (43.0 to 54.5), on this chapter's 131-token vocabulary. Part A shows why: the generator produces about 43 distinct answers per 1,000 items (mean 43.4), and the most common whole answer is 15.1 percent of a 200-item validation set on average (12.5 to 19.0). A fine-tuned model has to beat those priors for the first-token hit rate to say anything about the story. In the synthetic run the small random-initialised model fine-tuned for 80 steps scored 34.00 percent top-1 and 61.50 percent top-5 (reproduced exactly on a second seeded run), above those priors for this one seed and vocabulary; it is not evidence for the real checkpoint.
+
+K-609. Validation overlaps training. The script generates 1,000 training items and then 200 validation items from the same unseeded random stream (lines 46-47) and does not remove repeats. Across 20 seeds, between 1 and 8 of the 200 validation stories were identical to a training story, a mean of 4.15, which is 2.1 percent of the validation set (part A). Because the answer is a function of the story, those items are answered correctly by recall. The size of the effect is small here, and it grows if the number of training items increases.
+
+K-610. Constants that do not come from the checkpoint. The model is rebuilt with polytope_dim 10, conv_rank 32 and conv_window 6 fixed at lines 38-40, because the pretraining script does not save them (Chapter 167, K-576); the load at line 43 is strict, so a mismatch would raise rather than pass. The fine-tuned checkpoint (lines 144-154) records its accuracy numbers but no seed and no dataset parameters, and the script never reads the checkpoint back.
+
+SUPERSEDED NOTE
+Chapter 127 (K-361) measured chance-level baselines for the benchmark that uses the same generator. K-608 here measures prior-only baselines on this script's own scoring rule (first answer token, a trained vocabulary), and K-609 on the overlap of this script's training and validation draws is new. This chapter does not revisit the generator findings.
+
+WHAT IS RIGHT
+The prompt tokens are masked with the ignore index so the loss counts only the answer (lines 61-62), the padding is right-sided and masked (lines 66-73), the shift for next-token prediction is correct (lines 96-97), gradients are clipped, and the saved checkpoint carries its configuration.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 153 ran about ten seconds on CPU. The part B run was seeded and reproduced its printed accuracy exactly. Not run: the real checkpoint, the real vocabulary, 400 steps, GPU, any whole-answer scoring.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-606: the dataset import fails from the committed locations (measured).
+2. K-607: scored on the first answer token; "0.00% zero-shot" is a constant string.
+3. K-608: prior-only baselines 18.1 percent top-1 and 47.5 percent top-5; synthetic run 34.0 and 61.5.
+4. K-609: 4.15 of 200 validation stories repeat a training story (mean over 20 seeds).
+5. K-610: fixed model settings; no seed saved.
+6. Limits: random-init small model, 80 steps, synthetic vocabulary.
+
+REFERENCES
+fine_tune_gsm_symbolic.py lines 2-3, 15-16, 26-47, 54-73, 96-99, 110-154 (commit d35ba31, unchanged at 03e899c0 and 22fd4f2f); benchmarks/legacy_benchmarks/benchmark_symbolic_reasoning.py lines 31-64. Experiment 153 files. Chapters 127, 167.
+
+Next: Chapter 175 reads the chat CLI.

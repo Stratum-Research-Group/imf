@@ -1,0 +1,10 @@
+{
+ "tok_vocab": 4096,
+ "params_V4096": 129772972,
+ "chars": 41850571,
+ "markers": 58,
+ "first_marker_frac": 0.9904596761654698,
+ "cut_char": 39758042,
+ "markers_after_cut": 58,
+ "compendium_share": 0.009540323834530238
+}

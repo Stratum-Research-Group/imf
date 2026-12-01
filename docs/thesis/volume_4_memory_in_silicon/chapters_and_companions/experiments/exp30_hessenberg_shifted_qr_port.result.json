@@ -1,0 +1,61 @@
+{
+ "hessenberg_float64": {
+  "max_|QHQ^T-A|": 4.884981308350689e-15,
+  "max_|Q^TQ-I|": 1.4432899320127035e-15,
+  "max_|below_subdiag|": 4.591207568554851e-16,
+  "max_eig_diff": 3.552713678800501e-14
+ },
+ "hessenberg_float32": {
+  "max_|QHQ^T-A|": 2.8133663150242683e-06,
+  "max_|Q^TQ-I|": 6.241473688994859e-07,
+  "max_|below_subdiag|": 2.1558089713380468e-07,
+  "max_eig_diff": 7.79547145497439e-05
+ },
+ "shifted_qr_general_hessenberg_float64": {
+  "trials": 100,
+  "outputs_with_nonfinite": 100,
+  "finite_and_subdiag_below_1e-3": 0
+ },
+ "shifted_qr_general_hessenberg_float32": {
+  "trials": 100,
+  "outputs_with_nonfinite": 100,
+  "finite_and_subdiag_below_1e-3": 0
+ },
+ "shifted_qr_symmetric_tridiagonal_float64": {
+  "trials": 100,
+  "nonfinite": 0,
+  "median_max_diag_vs_eigvalsh": 0.0401237184586547,
+  "median_max_subdiag": 9.173973475421432e-08,
+  "max_trace_diff": 2.7533531010703882e-14
+ },
+ "shifted_qr_symmetric_tridiagonal_float32": {
+  "trials": 100,
+  "nonfinite": 0,
+  "median_max_diag_vs_eigvalsh": 0.051040634032627596,
+  "median_max_subdiag": 9.620816499023022e-08,
+  "max_trace_diff": 1.5469565466830204e-05
+ },
+ "tridiag_one_matrix_iters_1": {
+  "finite": false,
+  "max_abs": 1.6099721822412323
+ },
+ "tridiag_one_matrix_iters_2": {
+  "finite": false,
+  "max_abs": null
+ },
+ "tridiag_one_matrix_iters_3": {
+  "finite": false,
+  "max_abs": null
+ },
+ "tridiag_one_matrix_iters_5": {
+  "finite": false,
+  "max_abs": null
+ },
+ "tridiag_one_matrix_iters_15": {
+  "finite": false,
+  "max_abs": null
+ },
+ "symmetric_tridiagonal_float64_max_|strict_upper|_after_15_iters_median": 0.18939978854055117,
+ "general_hessenberg_first_shift_radicand_negative_count_of_100": 23,
+ "imag_eig_out": "always written as 0.0 by the kernel (line 108)"
+}

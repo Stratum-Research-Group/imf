@@ -1,0 +1,31 @@
+{
+ "cond=10,float64": {
+  "max_rel_err_vs_inv": 7.786826305396959e-16,
+  "max_|A.Inv-I|": 1.096428278229161e-15
+ },
+ "cond=10,float32": {
+  "max_rel_err_vs_inv": 3.916983694250692e-07,
+  "max_|A.Inv-I|": 5.003679656168103e-07
+ },
+ "cond=1000,float64": {
+  "max_rel_err_vs_inv": 6.195537942732984e-14,
+  "max_|A.Inv-I|": 8.565717019779341e-14
+ },
+ "cond=1000,float32": {
+  "max_rel_err_vs_inv": 2.6242310681148312e-05,
+  "max_|A.Inv-I|": 4.613981460861724e-05
+ },
+ "cond=100000,float64": {
+  "max_rel_err_vs_inv": 5.2460653522505e-12,
+  "max_|A.Inv-I|": 6.994039467152691e-12
+ },
+ "cond=100000,float32": {
+  "max_rel_err_vs_inv": 0.002034518797241451,
+  "max_|A.Inv-I|": 0.004285950295395086
+ },
+ "hypothetical_snapshot_schedule_cond1e2_max_rel_err": 1776.1740110505486,
+ "sequential_cond1e2_max_rel_err": 3.403428373021351e-15,
+ "indefinite_A_min_eig": -3.119934461429947,
+ "indefinite_finite_output": false,
+ "indefinite_|A.Inv-I|_max": NaN
+}

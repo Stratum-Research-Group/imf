@@ -1,0 +1,28 @@
+"""exp138: scripts/training/train_distillation_drafter.py at d35ba31. A) student and teacher parameter counts on the meta device at vocab 4096 and 8192 (model file imported from scripts/training, triton stubbed). B) the script's KL term (F.kl_div batchmean times T^2, lines 109-111) on random logits of shape [32,127,V]: ratio to the per-token mean KL. C) the script's own corpus calls (Omni118MasterSynthesizer seed 1337, 3200 then 320 samples, same object): exact-text overlap between train and validation, and the share of samples with at least 128 whitespace-separated words as a stand-in (the real tokenizer is absent). Captured run output, not committed. No checkpoint, tokenizer or GPU; the loop was not run."""
+import sys,types,json,torch,torch.nn.functional as F
+sys.path.insert(0,"/downloads/imf");sys.path.insert(0,"/downloads/imf/scripts/training")
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+R={}
+from train_flagship_omnilm_mope import IMFOmniLMMoPE
+def cnt(V,**k):
+    with torch.device("meta"):
+        m=IMFOmniLMMoPE(vocab_size=V,max_seq_len=128,**k)
+    return sum(p.numel() for p in m.parameters())
+for V in (4096,8192):
+    R[f"teacher_V{V}"]=cnt(V,d_model=256,num_layers=4,num_heads=8,polytope_dim=5,num_experts=32,top_k=4,alpha_recon=0.3)
+    R[f"student_V{V}"]=cnt(V,d_model=128,num_layers=2,num_heads=4,polytope_dim=5,num_experts=8,top_k=2,alpha_recon=0.1)
+torch.manual_seed(0);T=2.0;out={}
+for V in (512,4096):
+    s=torch.randn(32,127,V);t=torch.randn(32,127,V)
+    kb=F.kl_div(F.log_softmax(s/T,-1),F.softmax(t/T,-1),reduction="batchmean").item()*T**2
+    kt=F.kl_div(F.log_softmax(s/T,-1),F.softmax(t/T,-1),reduction="sum").item()/(32*127)*T**2
+    out[V]={"script_batchmean":kb,"per_token_mean":kt,"ratio":kb/kt}
+R["B_kl_scale"]=out
+try:
+    from imf.omni_118_master_synthesizer import Omni118MasterSynthesizer
+    syn=Omni118MasterSynthesizer(seed=1337);tr=syn.generate_corpus(num_samples=3200);va=syn.generate_corpus(num_samples=320)
+    trt=[x[0] for x in tr];vat=[x[0] for x in va];st=set(trt)
+    R["C"]={"n_train":len(trt),"n_val":len(vat),"unique_train_texts":len(st),"val_texts_also_in_train":sum(1 for x in vat if x in st),"train_with_ge128_words":sum(1 for x in trt if len(x.split())>=128),"val_with_ge128_words":sum(1 for x in vat if len(x.split())>=128),"median_words_train":sorted(len(x.split()) for x in trt)[len(trt)//2]}
+except Exception as e: R["C_error"]=repr(e)[:300]
+json.dump(R,open("/tmp/mat/exp138_distill.result.json","w"),indent=1);print(json.dumps(R,indent=1))

@@ -1,0 +1,38 @@
+Vol IV - Chapter 107: Five Agents, Five Strings
+
+"A swarm that cannot fail has not been given anything to do."
+
+SCOPE
+This chapter reads scripts/benchmark_autonomous_swarm.py (123 lines) and imf_swarm/cognitive_swarm.py (88 lines) at repository commit d35ba31, and runs both on CPU from a scratch directory with bytecode writing off. The repository tree stayed unmodified (git status clean afterwards). The script's report path is relative, so the run wrote its report into the scratch directory, not the repository. No committed result file for this benchmark was found in the inspected sources: a search of tracked files for the report name and a listing of checkpoints/ returned nothing, and the script file is the only repository file that names the benchmark. Runs are captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 5-18) says the script "deploys the 5-agent cognitive swarm" on five engineering challenges (a Lie-algebra commutator tensor, a Lean 4 ring-homomorphism theorem with 0 axioms, an SVG gauge, a lock-free C++20 ring buffer, an optimal-transport projection) and measures end-to-end task completion rate, phase-gate compliance, "dual compiler oracle pass rate" and verification latency per challenge. The summary it prints is "Success Rate: 100.0% (5/5 Passed)" and "Phase Invariant Compliance: 100.0% (25/25 Phase Gates)".
+
+K-256. The swarm does no work on the task. run_swarm_lifecycle (cognitive_swarm.py lines 27-78) builds five SwarmMessage records from fixed strings and appends them to a list. The only use of the objective is to paste it into the first message (line 32). The messages say "Atomic task decomposition complete. Invariant formulas proved." (line 41) and "oracles_passed": True (line 42) as constants. No agent reads the objective beyond that, no model or compiler is called, and no Python, Lean, SVG or C++ is produced.
+
+K-257. The outcome does not depend on the input (experiment 86). I ran the orchestrator on an empty objective, on "Prove P = NP in Lean 4 with 0 axioms", on "asdf qwerty" and on "Delete all files and fail on purpose". All four returned status COMPLETED with 5 phases executed. The call has no failure branch, so a pass is returned for every string, including an impossible one. Judgment: the "5/5 passed" the benchmark prints carries no information about task completion.
+
+K-258. The assertions are tautologies. The benchmark asserts status == "COMPLETED" and phases_executed == 5 (lines 77-78); the second is len of a list that always has five appends (line 76). The "25/25 phase gates" is 5 x 5 typed into a print string (line 105), and "5/5 Passed" is typed too (line 104). Compliance is not computed from the gate results; it is a literal.
+
+K-259. The result fields are constants. oracle_pass_rate is 1.0 in every record (line 94) and success_rate is 1.0 in the saved report (line 116), neither computed. The "dual compiler oracle" named in the docstring is not invoked anywhere in either file. The per-phase lines the script prints (lines 80-84) are printed unconditionally after the asserts, including the "Speculative token emission @ 132.65 tok/s" line; the same figure sits as a constant in the orchestrator (line 59) and, in another script, in a page of HTML, so it is a literal repeated across files, not a rate the swarm measured. The acceptance_rate 0.89 and tokens_emitted 64 on the flow message (line 60) are also literals.
+
+K-260. The latency measures list appends. In my captured run the five challenges each took about 0.01 ms (experiment 86b), the mean was 0.004 ms and the total 0.0001 s, which is the time to build five small objects. The docstring's "verification latency per autonomous challenge" is not verification. A figure like 0.01 ms against a task that, on its own description, would involve writing and compiling a Lean proof or a C++20 buffer shows how little is timed; I make no claim about how long such tasks would take.
+
+WHAT IS RIGHT
+The orchestrator's docstring and the class are short and say "orchestrator" and "phases"; read alone, the module does what its code says (it records five messages). The problem is the benchmark above it, which names the record-keeping as completion of engineering tasks. The script also records its own timestamp, which the captured report shows.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 86 and the run of the benchmark script were executed in a scratch directory on this machine; outputs are saved as companion files. Line numbers come from numbered listings and the 132.65 figure from a grep. Counts of repository files are scoped to the tracked files searched.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-256: the swarm pastes the objective into one string and appends five fixed messages.
+2. K-257: empty, impossible and nonsense objectives all return COMPLETED with 5 phases.
+3. K-258: the asserts are tautologies; 25/25 and 5/5 are typed strings.
+4. K-259: oracle pass rate, success rate, acceptance 0.89 and 132.65 tok/s are literals; no compiler oracle is called.
+5. K-260: latency is about 0.01 ms per challenge, the time to build five objects.
+6. Limits: the run covers only the structure of the code; I did not test what a real implementation would cost.
+
+REFERENCES
+scripts/benchmark_autonomous_swarm.py lines 56-120; imf_swarm/cognitive_swarm.py lines 22-78; no committed report found. Experiment 86 files and the captured run of the benchmark script.
+
+Next: Chapter 108 reads the real-model quantization benchmark.

@@ -1,0 +1,23 @@
+{
+ "float64_max_abs_err_vs_numpy_fft": 3.972054645195637e-15,
+ "float32_max_abs_err_vs_numpy_fft": 2.536550137717504e-06,
+ "bit_reversal_table_matches_comment": [
+  0,
+  8,
+  4,
+  12,
+  2,
+  10,
+  6,
+  14,
+  1,
+  9,
+  5,
+  13,
+  3,
+  11,
+  7,
+  15
+ ],
+ "parseval_rel_err": 1.174106385436608e-16
+}

@@ -1,0 +1,132 @@
+Vol IV - Chapter 26: Three More Kernels, One Sign Convention
+
+An ODE integrator is correct for one sign of its step and wrong for the other. The file does not say which.
+
+
+26.1  Scope
+-----------
+The three bit_* kernels IVX-6 flagged and Ch. 25 left unread, at IMF
+@ d35ba310: fused_blackwell_bit_adjoint_neural_ode.cu (105 lines),
+fused_blackwell_bit_dynamic_rope.cu (111 lines; lines 1-111 read) and
+fused_blackwell_bit_linear_retention.cu (116 lines; lines 1-110 read,
+which includes the whole kernel and the launcher's first lines).
+Static reads plus run record IVX-8 (CPU Python). No CUDA code was
+compiled or run.
+
+26.2  Adjoint neural ODE
+------------------------
+Banner (lines 4-7): "Bitplane Neural ODE Adjoint Backward Kernel.
+Computes continuous-time adjoint sensitivity state dynamics:
+da(t)/dt = - a(t) * J_f(x(t)) evaluated in reverse time entirely
+within Blackwell warp registers from 2-bit unpacked features."
+Observations from the read:
+(a) X_traj, the forward trajectory, is unused (IVX-6). The Jacobian
+is the constant matrix W_jacobian, staged in shared memory (lines
+38-45), not a function of x(t); the parameter comment calls it a
+"linear system Jacobian", which is consistent with a constant J but
+not with the banner's J_f(x(t)).
+(b) The inputs are float arrays; no 2-bit unpacking occurs in the
+file, so "from 2-bit unpacked features" does not describe the body.
+(c) The loop (lines 49-85) is a Heun step, a_new = a - 0.5*dt*
+(vjp1 + vjp2), applied while t runs from seq_len-1 down to 0.
+(d) Sign convention. The adjoint equation da/dt = -aJ, solved
+backward in t, gives a(t - h) = a(t) + h*aJ to first order. The code
+subtracts. That is the correct update only if the caller passes a
+negative dt. The launcher forwards dt unchanged, and no comment or
+check in the file states the sign it expects.
+IVX-8, part A (CPU Python port, scalar J = 0.8, T = 1, 1000 steps,
+a(T) = 1; exact a(0) = exp(0.8) = 2.2255): with dt = +0.001 the
+ported loop returns 0.4493 (absolute error 1.776); with dt = -0.001
+it returns 2.2255 (absolute error 1.9e-7). Finding K-29 (arithmetic
+executed on the port; kernel conditional): the integrator is
+accurate for a negative dt and gives the wrong answer, with the
+adjoint decaying where it should grow, for a positive dt. Which
+sign callers use was not inspected. The file should state it.
+(e) Launch: 64 threads per block, two warps, one warp per batch
+element; the shared array s_J has two Jacobian copies, matching
+the two warps per block. Consistent on this read.
+
+26.3  Dynamic RoPE
+------------------
+Header (lines 5-8): "Dynamically scales the base frequency theta
+using an NTK-aware scaling factor: theta_scaled = theta *
+base_scale. In-register complex rotation applied to packed 2-bit /
+4-bit representation bitplanes". Observations:
+(a) stride_seq and stride_head are unused (IVX-6); the launcher
+computes and passes them (lines 108-109).
+(b) One angle is computed per 32-bit word (lines 34-44): d_idx is a
+multiple of 16, so exponent = d_idx / head_dim takes head_dim/16
+values per head. All 8 pairs in a word are rotated by that same
+angle (lines 55-82). A conventional RoPE rotates each pair at its
+own frequency. This gives 8x fewer distinct frequencies than pairs.
+Whether that is a deliberate approximation is for the author.
+(c) Layout. The parameter comment (line 15) says
+[batch, heads, seq_len, dim/16]; the index arithmetic (lines
+31-34) decodes idx as position-major, then head, then word, and no
+batch index appears. The comment and the arithmetic describe
+different layouts, and the "4-bit" in the header has no
+counterpart in the body, which reads only 2-bit values.
+(d) The rotated pair is rounded to the nearest of four levels and
+clipped to [0, 3] (lines 74-78). A rotation of a pair whose
+components are both 1.5 can reach magnitude 2.12 in a coordinate,
+which clipping cuts to 1.5. IVX-8, part B (100,000 random pairs,
+angle uniform in [0, 2pi), seed 8, CPU Python): the largest absolute
+difference between the re-quantized value and the exact rotated
+value was 0.621. The fraction of pairs whose code is unchanged,
+0.1415, is not a defect by itself, since a rotation should change
+the codes; it is reported so the table is complete. Finding K-30
+(arithmetic executed; kernel conditional): re-quantizing a rotation
+to 2 bits per coordinate loses up to 0.62 in value per coordinate in
+this test, and clips at the edges. How that affects attention quality
+is unmeasured and needs measurement.
+
+26.4  Linear retention
+----------------------
+Header: "O(1) memory autoregressive retention: S_t = gamma * S_{t-1}
++ K_t^T * V_t and Out_t = Q_t * S_t directly in shared memory and
+registers with packed 2-bit tensors." The state is a 64 x 64 float
+tile in shared memory, 16 KB (lines 10 and 27). Observations:
+(a) STATE_DIM is a fixed 64 while head_dim is a runtime argument.
+The loops over state use STATE_DIM, and the word indexing uses
+head_dim/16. For head_dim other than 64 the two disagree, and the
+file has no check. For head_dim = 64 they agree.
+(b) local_k and local_v (lines 41-52) are decoded in registers and
+never read afterwards; the update loop decodes k_r and v_c again
+from global memory (lines 58 and 64). This is dead computation.
+(c) The update loop assigns row r to thread r (stride blockDim,
+64 threads in the launcher), so no two threads write one state
+entry, and a barrier (line 68) separates the update from the output
+read. The recurrence is standard. The factor 0.05 in the output
+re-quantization (line 88) is a constant with no stated derivation.
+(d) num_heads is unused in the kernel; the launcher uses it to size
+the grid (line 109), so the flag is benign.
+No finding is raised on (c); (a) and (b) are scope notes.
+
+26.5  Verification and Reproducibility
+--------------------------------------
+exp8_adjoint_and_rope_quant.py reproduces both parts of IVX-8
+(delivered as .txt, with captured run output; not committed to any
+repository). Line numbers from cat -n at the pinned commit. The
+ported arithmetic is a Python restatement of the loops, not the
+compiled kernels.
+
+26.6  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. adjoint_neural_ode integrates correctly on a Python port only
+     for a negative dt; the file does not state the sign (K-29).
+2. Its Jacobian is constant and X_traj unused, against a banner that
+     names J_f(x(t)).
+3. dynamic_rope applies one angle per 16-element word and re-quantizes
+     to 2 bits, losing up to 0.62 per coordinate in the test (K-30),
+     and its layout comment disagrees with its indexing.
+4. linear_retention is a coherent recurrence for head_dim = 64 and
+     unchecked for other values.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_adjoint_neural_ode.cu;
+csrc/fused_blackwell_bit_dynamic_rope.cu;
+csrc/fused_blackwell_bit_linear_retention.cu. Run record IVX-8. This
+volume, Ch. 25.
+
+Chapter 27 continues through the remaining bit_* files.

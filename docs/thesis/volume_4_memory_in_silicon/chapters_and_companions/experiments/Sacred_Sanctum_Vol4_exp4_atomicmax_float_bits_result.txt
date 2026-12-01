@@ -1,0 +1,37 @@
+{
+ "environment": "CPU-only, Python struct",
+ "init_smem_max": -1e+20,
+ "init_as_int": -525502228,
+ "cases": {
+  "all_negative": {
+   "scores": [
+    -1.0,
+    -2.0,
+    -0.5
+   ],
+   "float_max": -0.5,
+   "int_ordering_picks": -1.0000000200408773e+20,
+   "agrees": false
+  },
+  "mixed": {
+   "scores": [
+    -1.0,
+    0.5,
+    -2.0
+   ],
+   "float_max": 0.5,
+   "int_ordering_picks": 0.5,
+   "agrees": true
+  },
+  "all_positive": {
+   "scores": [
+    0.5,
+    1.0,
+    2.0
+   ],
+   "float_max": 2.0,
+   "int_ordering_picks": 2.0,
+   "agrees": true
+  }
+ }
+}

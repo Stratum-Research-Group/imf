@@ -1,0 +1,42 @@
+# Vol IV exp99: using the regexes of scripts/audit_and_consolidate_papers.py (main glob line 697; lines 28-40, 98-102, 112-114), count how many papers in the clone
+# would receive the DEFAULT status "Certified Formal Treatise - Machine-Verified in Lean 4" (no Status line and no frontmatter status),
+# and how many of those cite no Lean module at all. Read-only: the script's writing function is NOT called. cwd=repo root.
+import glob,os,re,json,collections
+fs=sorted(glob.glob("papers/phase_*/*.md"))
+n=dflt=dflt_nolean=nolean=0;st=collections.Counter()
+for f in fs:
+    fn=os.path.basename(f)
+    if fn in ["README.md","DRAFT_TRIAGE.md","THEORETICAL_DRAFTS.md"]: continue
+    c=open(f,errors="ignore").read()
+    m=re.search(r"paper_(\d+)",fn) or re.match(r"^(\d+)",fn) or re.search(r"#\s+Paper\s+(\d+):",c)
+    if not m: continue
+    n+=1
+    fm={}
+    if c.startswith("---"):
+        p=c.split("---",2)
+        if len(p)>=3:
+            for l in p[1].splitlines():
+                if ":" in l:
+                    k,v=l.split(":",1); fm[k.strip()]=v.strip()
+    ms=re.search(r"\*\*(?:Verification )?Status:?\*\*:?\s*(.*)",c,re.I)
+    lean="lean_module" in fm or re.search(r"(?:lean_pilot/Pilot/\w+\.lean|Pilot\.\w+)",c)
+    if not lean: nolean+=1
+    if ms: st[("Certified" in ms.group(1))]+=1
+    if not ms and "status" not in fm:
+        dflt+=1
+        if not lean: dflt_nolean+=1
+print(json.dumps({"md_files":len(fs),"papers_matched":n,"default_status_stamped":dflt,"default_and_no_lean_ref":dflt_nolean,"no_lean_ref_total":nolean,"explicit_status_contains_Certified":st[True],"explicit_status_other":st[False]}))
+# second pass: papers whose explicit status says Certified, split by Lean reference; and exact default phrase
+c1=c2=ex=0
+for f in fs:
+    fn=os.path.basename(f)
+    if fn in ["README.md","DRAFT_TRIAGE.md","THEORETICAL_DRAFTS.md"]: continue
+    c=open(f,errors="ignore").read()
+    ms=re.search(r"\*\*(?:Verification )?Status:?\*\*:?\s*(.*)",c,re.I)
+    if not ms: continue
+    lean=re.search(r"(?:lean_pilot/Pilot/\w+\.lean|Pilot\.\w+)",c)
+    if "Certified" in ms.group(1):
+        c1+=1
+        if not lean: c2+=1
+    if ms.group(1).strip()=="Certified Formal Treatise — Machine-Verified in Lean 4": ex+=1
+print(json.dumps({"certified_status":c1,"certified_status_without_lean_ref":c2,"status_equals_script_default_exactly":ex}))

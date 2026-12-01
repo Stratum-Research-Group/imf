@@ -1,0 +1,98 @@
+Vol IV - Chapter 43: A Cross-Attention Kernel That Is Attention
+
+After the gate, the real thing. It is correct, and it does its scores again and again.
+
+
+43.1  Scope
+-----------
+csrc/fused_blackwell_bit_cross_attention.cu at IMF @ d35ba310 (136
+lines, read in full) and run record IVX-27, a CPU numpy port that keeps
+the kernel's three-pass structure and counts operations. The kernel was
+not compiled or run. No timing is quoted. Chapter 42 covers the
+neighbouring file, fused_blackwell_bit_cross_attention_gate.cu.
+
+43.2  Claims
+------------
+Lines 10-11: "computes cross-attention between packed query bitplanes
+and memory (KV) bitplanes directly in warp registers with zero HBM
+intermediate score buffers." Inputs are one-bit-per-element packed
+queries and keys (uint32 words, lines 13-14) and half-precision values
+(line 15). The score is a bipolar dot product, (32 x hidden_words) minus
+twice the Hamming distance (lines 47-48), times a caller-supplied scale.
+
+43.3  Check 1: is it attention? (passes on the port)
+----------------------------------------------------
+The kernel does a two-pass softmax with the maximum subtracted (lines
+39-69 for the max, 71-93 for the sum) and then a weighted sum of the
+values (lines 95-110). In the port (head_dim 64, seq_kv 48, random
+bits, scale 1/8, half-rounded values) the output differs from a
+float64 reference softmax attention over +/-1 vectors by at most 8.4e-10.
+So the arithmetic is cross-attention as described, with 1-bit keys and
+queries. One configuration only; the half rounding of the output (line
+109) was not modeled.
+"Zero HBM intermediate score buffers" holds on this reading: no score
+array is written anywhere in the file.
+
+43.4  Repeated work (K-56, an operation count)
+----------------------------------------------
+The scores are recomputed three times. Pass one (max) and pass two
+(sum of exponentials) each compute every score once. Pass three assigns
+output dimensions to threads (line 96), and each thread loops over all
+seq_kv keys (line 98) recomputing the Hamming distance and the
+exponential for its own dimension. With head_dim not above the block
+size of 128 (line 128), each of the head_dim threads repeats the whole
+score computation for one query.
+Port counters for one query, head_dim 64, seq_kv 48, hidden_words 2:
+  popcount word operations 6,336, against a minimum of 48 x 2 = 96:
+  66 times;  expf calls 3,120, against a minimum of 48: 65 times.
+By the code, for head_dim <= 128 these are head_dim + 2 and head_dim + 1
+times the minimum. These are operation counts from the port, not
+measured time; whether the compiler or the memory system hides the
+repeated work was not measured. Needs-measurement: no speedup or slowdown is
+claimed. A restructuring that stores the normalized weights in shared
+memory would remove the repeats at the cost of the "no score buffer"
+property, a trade the authors may prefer not to make.
+
+43.5  Scale sensitivity (a property of the inputs, not a defect)
+-----------------------------------------------------------------
+The scale is a caller argument. For random bit vectors at head_dim 64,
+the largest softmax weight is 0.995 with scale 1, 0.158 with scale
+1/8 and 0.028 with scale 1/64. A bipolar dot product ranges up to
+head_dim, so an unscaled call is close to hard attention. Callers
+were not inspected.
+
+43.6  Static notes
+------------------
+(a) The comment on line 21 says hidden_words is head_dim / 32. A head
+dimension that is not a multiple of 32 is truncated by that division in
+the caller; the kernel takes hidden_words as given and has no check.
+(b) The grid is (seq_q, 1, batch x heads) (line 127). Launch limits on the
+size of each grid dimension were not checked here.
+(c) When seq_kv is 0, no loop runs, the sum is 0 and the output is 0;
+no division by zero occurs because 1e-8 is added (line 106).
+(d) The two-barrier pattern around s_max (lines 61-69, 88-93) is
+consistent: every thread reaches each barrier and the buffer is not
+overwritten before the reads are finished. Static read.
+
+43.7  Verification and Reproducibility
+--------------------------------------
+exp27_bit_cross_attention_port.py (numpy, seed 27). Captured run output
+delivered as .txt, not committed to any repository.
+
+43.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The arithmetic is two-pass softmax attention over 1-bit keys; the
+     port agrees with a float64 reference to 8.4e-10 (one configuration).
+2. K-56: scores are recomputed head_dim + 2 times per query (66 x
+     popcount, 65 x expf in the port example): operation counts, not
+     timing.
+3. The scale argument controls how sharp the softmax is.
+4. Proposed: measure before changing; if the repeats matter, compute
+     weights once per query into shared memory.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_cross_attention.cu. Run record
+IVX-27. This volume, Ch. 42.
+
+Chapter 44 turns to the other unread bit kernels.

@@ -1,0 +1,37 @@
+# Vol IV exp112: CPU re-run of the measurement logic of benchmarks/legacy_benchmarks/benchmark_lra_associative_retrieval.py. The Triton kernel cannot run on CPU, so its recurrence (imf/triton_unitary_ssm_kernel.py lines 43-69) is re-implemented here in torch (a stand-in, not the kernel). Data generation is copied from the script (lines 83-92). Read-only.
+import sys,importlib.util,json,time,torch,torch.nn.functional as F
+spec=importlib.util.spec_from_file_location("cl","/downloads/imf/imf/continuous_lie_ssm.py");cl=importlib.util.module_from_spec(spec);spec.loader.exec_module(cl)
+B,H,D=2,4,32
+torch.manual_seed(7);U=cl.ContinuousLieGroupSSM(d_model=H*D,num_heads=H).get_orthogonal_rotator().detach()
+orth=float((U@U.transpose(-1,-2)-torch.eye(D)).abs().max())
+def unitary(q,k,v,U,probe=None):
+    M=torch.zeros(B,H,D,D);Ut=U.transpose(-1,-2);y=None
+    for t in range(k.shape[2]):
+        kt=k[:,:,t];vt=v[:,:,t]
+        W=vt.unsqueeze(-1)*kt.unsqueeze(-2)-kt.unsqueeze(-1)*vt.unsqueeze(-2)
+        M=U@M@Ut+W
+    return M
+def decay_acc(k,v,alpha):
+    M=torch.zeros(B,H,D,D)
+    for t in range(k.shape[2]):
+        M=alpha*M+v[:,:,t].unsqueeze(-1)*k[:,:,t].unsqueeze(-2)
+    return M
+cos=lambda a,b:F.cosine_similarity(a,b,dim=-1).mean().item()
+res={"sigmoid(-0.05)":round(float(torch.sigmoid(torch.tensor(-0.05))),4),"U_orthogonality_max_err":orth,"rows":{}}
+Ns=[int(x) for x in sys.argv[1:]] or [1024,4096,16384]
+for N in Ns:
+    torch.manual_seed(42)
+    kt=F.normalize(torch.randn(B,H,1,D),dim=-1);vt=F.normalize(torch.randn(B,H,1,D),dim=-1)
+    kd=F.normalize(torch.randn(B,H,N-1,D),dim=-1)*0.05;vd=F.normalize(torch.randn(B,H,N-1,D),dim=-1)*0.05
+    k=torch.cat([kt,kd],2);v=torch.cat([vt,vd],2)
+    r={}
+    with torch.no_grad():
+        for name,a in (("decay_shipped_0.4875",float(torch.sigmoid(torch.tensor(-0.05)))),("decay_0.95_as_commented",0.95),("no_decay_1.0",1.0)):
+            M=decay_acc(k,v,a);r[name]={"probe_cos":round(cos((M@kt.squeeze(2).unsqueeze(-1)).squeeze(-1),vt.squeeze(2)),4)}
+        M=unitary(k,k,v,U)
+        last=(M@k[:,:,-1].unsqueeze(-1)).squeeze(-1)
+        r["unitary_as_scripted_last_distractor_key"]={"cos":round(cos(last,vt.squeeze(2)),4),"norm_pct":round(float(last.norm()/vt.squeeze(2).norm()*100),2)}
+        pr=(M@kt.squeeze(2).unsqueeze(-1)).squeeze(-1)
+        r["unitary_probe_with_needle_key"]={"cos":round(cos(pr,vt.squeeze(2)),4),"norm_pct":round(float(pr.norm()/vt.squeeze(2).norm()*100),2)}
+    res["rows"][N]=r
+print(json.dumps(res))

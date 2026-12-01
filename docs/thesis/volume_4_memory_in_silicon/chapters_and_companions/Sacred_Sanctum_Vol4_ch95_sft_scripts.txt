@@ -1,0 +1,38 @@
+Vol IV - Chapter 95: Two 60-Step Fine-Tunes and What Their Banners Cannot Say
+
+"A script that trains for sixty steps has told you how it was configured, not what it learned."
+
+SCOPE
+This chapter reads scripts/train_plan_and_design_sft.py (122 lines) and scripts/train_cognitive_workflow_sft.py (124 lines) at repository commit d35ba31. It is static only. No run was possible: the input token files and the 1B foundation container are not present in the inspected clone (data/expanded_corpus/ is absent; checkpoints/ holds a tokenizer file and a model card directory). No experiment accompanies this chapter and none is claimed.
+
+THE TWO FILES ARE ONE FILE
+A line diff with digits removed shows the two scripts differ only in docstring, banner text, the token file name (plan_and_design_tokens.pt against cognitive_workflow_tokens.pt), and the "alignment" label written into the container. Model shape (d_model 576, 16 layers, 8 heads, 16 experts, top_k 2), optimiser, learning rate 2.5e-5, batch 4, sequence 128, accumulation 2, 60 steps, and the output paths are identical.
+
+K-195. Both scripts write to the same output paths: checkpoints/imf_foundation_1b_sft.pt (line 105) and checkpoints/imf_foundation_1b.imf (line 107 in the first; the second writes the same container name). Both also read their starting weights from checkpoints/imf_foundation_1b.imf (line 49). Running one and then the other therefore trains the second on top of the first and overwrites the first's output; the 1B foundation file that was loaded is replaced in place. Judgment: the pipeline has no way to keep the base file or to produce two separate variants. I did not find a copy-or-backup step in either script.
+
+K-196. The training signal is the prediction loss alone. Line 89 takes metrics["loss_pred"]. In the model (imf/joint_recon_predictor.py, lines 144-156) total_loss is loss_pred plus 0.2 x loss_recon plus the router balance loss, and the script constructs the model with alpha_recon 0.2. The script never uses total_loss, so the reconstruction term and the expert load-balance term are computed and ignored in the backward pass. With 16 experts and top_k 2, a fine-tune with no balance term is a design choice, and I make no claim about whether routing collapsed; it was not measured.
+
+K-197. Printed perplexity is a training-batch number. Lines 97-100 print exp(loss_accum) every 15 steps (steps 1, 15, 30, 45, 60) from the batches just trained on, drawn with replacement at random offsets (line 72). There is no held-out split and no evaluation function. Total training volume is 4 x 128 x 2 = 1,024 tokens per step, 61,440 tokens in 60 steps (arithmetic from the typed constants). Whether that is a meaningful fraction of the token file cannot be said: its size is not known from inspected sources. Either file's final printed line, "alignment complete", states that the container was written. It does not state any behaviour.
+
+K-198. Several lines would fail or silently differ off the intended hardware. Line 25 calls torch.cuda.get_device_name(0) unconditionally, so a CPU-only run stops at the banner even though line 22 chooses "cpu". Line 87 uses autocast for "cuda" regardless of device. Line 50 loads with strict=False and discards the result, so missing or unexpected keys are not reported. The LieSSM generator and delta parameters are frozen (lines 55-56; defined at imf/continuous_lie_ssm.py lines 44 and 48) and the optimiser is still handed all parameters, which is harmless but means the frozen ones receive no update. Judgment: none is a bug in the intended CUDA flow, but together they mean a silent partial load would train and package normally.
+
+K-199. "1.14B" is a name, not a measurement here. Both docstrings and banners say IMF 1.14B. The shape at lines 36-46 has 16 experts per layer; I did not count parameters (my earlier attempt to import the package for that failed on a Triton import, as Chapter 86 records). The figure is repository-reported and needs-measurement.
+
+WHAT THE DESIGN GETS RIGHT
+The scripts are short enough to audit in a few minutes, freeze the generator parameters deliberately, clip gradients, and use a cosine schedule that ends at a stated floor (5e-6). Neither claims a benchmark result in the file itself; the claims are in the banner strings and in the neighbouring spec document, which is outside this chapter.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers were checked by printing the files with numbers. The diff, the arithmetic and the loss composition were each checked against the source. Not reproduced: no data, no checkpoint, no run.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-195: both scripts read and overwrite the same 1B container and the same .pt file.
+2. K-196: only loss_pred is back-propagated; recon and balance terms are ignored.
+3. K-197: printed perplexity is training-batch only; 61,440 tokens in 60 steps by arithmetic; no evaluation.
+4. K-198: CPU path stops at line 25; strict=False hides key mismatches.
+5. K-199: the 1.14B size is repository-reported, needs-measurement.
+6. Limits: static read; inputs absent from the inspected clone.
+
+REFERENCES
+scripts/train_plan_and_design_sft.py, scripts/train_cognitive_workflow_sft.py, imf/joint_recon_predictor.py lines 140-180, imf/continuous_lie_ssm.py lines 44-48 (commit d35ba31).
+
+Next: Chapter 96 reads the distillation scripts.

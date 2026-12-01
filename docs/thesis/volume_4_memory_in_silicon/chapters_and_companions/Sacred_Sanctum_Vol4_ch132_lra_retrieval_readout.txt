@@ -1,0 +1,38 @@
+Vol IV - Chapter 132: Decay at 0.4875 and a Probe That Is Not the Needle
+
+"A baseline that forgets by construction proves nothing about forgetting."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_lra_associative_retrieval.py (135 lines) and the recurrence in imf/triton_unitary_ssm_kernel.py (lines 43-69) at repository commit d35ba31. Experiment 112 (IVX-112) is captured run output, not committed. The Triton kernel needs a GPU and was not run: experiment 112 re-implements the kernel's recurrence in plain torch on CPU as a stand-in, copies the script's data generator, and runs the script's own decaying model (a class the script defines, lines 26-56 and its decay line 41) in the same way. Agreement or disagreement of a stand-in with the kernel is not a CUDA result. The repository stayed unmodified. Not found in inspected sources: a committed result file or paper table for this script (a search of the repository's markdown and JSON files for the script name returned nothing).
+
+CLAIMS UNDER TEST
+The docstring (lines 2-14) says the script compares a "Mamba-style Gated Decaying Recurrence (Scalar real decay alpha in (0, 1)...)" with an orthogonal-state unitary recurrence on associative retrieval with N = 1024 to 65536 distractor tokens, and measures retrieval and memory norm. The conclusion block (lines 127-131) prints that scalar decaying SSMs "experience exponential associative forgetting past 4k tokens".
+
+K-384. The decay in the baseline is 0.4875, not the 0.95 its comment names. Line 33 sets log_decay to -0.05 with the comment "alpha ~ 0.95", and line 41 applies a sigmoid to it: sigmoid(-0.05) = 0.4875 (experiment 112). A weight of 0.4875 halves the stored needle at every step, so after 1,024 tokens the needle is about 6e-320 of its original size (arithmetic, below the float32 normal range, so it is zero in a float32 run), and the forgetting is complete at every tested length, not "past 4k tokens". The conclusion line is printed unconditionally (line 128), whatever the run showed. With the commented value of 0.95 the needle is also gone within about a hundred tokens (0.95 to the power 100 is about 0.006; arithmetic), so the 1,024-token result would not change.
+
+K-385. A control with no decay solves the task at every length. Accumulating v k^T with a weight of exactly 1.0 and probing with the needle key gives cosine similarity 0.9999 at N = 1,024, 0.9996 at 4,096, 0.9985 at 16,384 and 0.9938 at 65,536 (experiment 112, fixed seed 42, a single sample of batch 2 and 4 heads). The distractors are scaled by 0.05 (lines 87-88), so their summed contribution stays small. This shows the test is easy for plain linear attention without any state machinery; it also shows the decaying baseline fails because of its decay setting, not because associative memory cannot persist. Shipped baseline cosines were -0.0437, 0.0511, 0.0528 and 0.0446 for the four lengths, and with 0.95, -0.0161, 0.0177, 0.0385 and -0.0143; all near zero.
+
+K-386. The unitary model is read out with a different query from the baseline. The baseline is probed with the needle key (line 99, q_probe). The unitary kernel is called with the key sequence as its query (line 115: fused_unitary_ssm_forward(k_seq, k_seq, v_seq, U)) and the script keeps the last output (line 116). By the kernel's code (lines 66-69), the output at step t is M_t times the query at step t, so the last output uses the last distractor key, not the needle key. The two reported cosines therefore answer different questions. In the CPU stand-in, the readout as the script takes it has cosine -0.1543, -0.0697, -0.1351 and -0.1095 with the needle value and a norm of 1.51%, 1.06%, 1.62% and 1.40% of the needle's norm at the four lengths. If probed with the needle key instead, the stand-in gives cosine 0.1548, 0.0239, 0.1608 and 0.0451 and norm 25.8%, 32.0%, 30.0% and 29.9%. Neither readout shows retrieval; the second is the like-for-like query, and it is also weak. The printed "norm preservation at N=65536" (line 129) is the first readout's norm by this reading, which is a norm of a readout against random keys, not a measured preservation of the stored state. This is a claim about the stand-in; the real kernel was not run.
+
+K-387. The orthogonal rotator is exactly orthogonal on CPU. Experiment 112 builds the rotator with the repository's own module and finds U times its transpose within 3.6e-7 of the identity (float32). So the state is rotated without shrinking, which is the repository's stated design point and it holds. It does not by itself make the memory retrievable, since the wedge update (kernel lines 57-66) writes v k^T minus k v^T and the script then reads with a key.
+
+K-388. The script is unseeded for the unitary model's rotator. The rotator comes from a module constructed at line 75, before the seed is set inside the loop (line 81), so the rotator differs from run to run. Experiment 112 uses a seed of 7 for the rotator; the data seed is the script's 42. One rotator, one data sample.
+
+WHAT IS RIGHT
+The design of the task is fair in form (a needle at position 0, distractors after it, a probe at the end), the script prints "Unmeasured" rather than a number when the baseline runs out of memory (lines 104-106), and the kernel's recurrence is exactly what the docstring says it is.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 112 loads the Lie-group module by file path, builds the rotator, re-implements the kernel recurrence and the decaying accumulator, and prints the cosines and norms for four lengths. Line numbers come from numbered listings of the script and kernel. The stand-in follows the kernel's source lines 43-69 and was not compared against a GPU run. GPU latency and bandwidth figures in the docstring are repository-reported and were not measured. One data seed and one rotator seed were used.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-384: the baseline's decay is 0.4875 (sigmoid of -0.05), not about 0.95; the forgetting conclusion line is unconditional.
+2. K-385: a no-decay accumulator retrieves the needle at every length (cosine 0.9938 or higher).
+3. K-386: the unitary model is read out with the last distractor key, not the needle key; neither readout retrieves in the CPU stand-in.
+4. K-387: the rotator is orthogonal to 3.6e-7.
+5. K-388: the rotator is unseeded in the script.
+6. Limits: CPU stand-in for the kernel, one seed per quantity, no GPU run, no committed result found.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_lra_associative_retrieval.py lines 2-14, 26-56, 33, 41, 75, 81, 83-92, 87-88, 99, 115-116, 127-131; imf/triton_unitary_ssm_kernel.py lines 43-69. Experiment 112 files.
+
+Next: Chapter 133 reads the interaction-arity scaling benchmark.

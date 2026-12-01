@@ -1,0 +1,46 @@
+{
+ "d4096_v4096": {
+  "kernel_tid0": -5.5,
+  "all_threads_sum": 32.5,
+  "intended_dot": -67.5
+ },
+ "warp0_word_coverage_d512": 1.0,
+ "warp0_word_coverage_d1024": 0.5,
+ "warp0_word_coverage_d2048": 0.25,
+ "warp0_word_coverage_d4096": 0.25,
+ "alias_tokens_per_column_at_vocab_32768": 8.0,
+ "token0_and_token4096_same_weight_index": true,
+ "all_threads_equals_word_sum_formula": 1.0,
+ "reject_at_k1": {
+  "count": 2,
+  "out": [
+   10,
+   11,
+   null,
+   null,
+   null
+  ]
+ },
+ "all_accept": {
+  "count": 5,
+  "out": [
+   10,
+   11,
+   12,
+   13,
+   13
+  ]
+ },
+ "negative_draft_values_always_accept": {
+  "count": 5,
+  "out": [
+   10,
+   11,
+   12,
+   13,
+   13
+  ]
+ },
+ "max_abs_logit_d4096": 9216.0,
+ "paper_vocab_words_needed_32768": 2048
+}

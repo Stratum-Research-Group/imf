@@ -1,0 +1,32 @@
+{
+ "float64,scale=1": {
+  "max_|QR-A|/scale": 4.440892098500626e-15,
+  "max_|Q^TQ-I|": 1.3322676295501878e-15,
+  "max_|strict_lower(R)|/scale": 3.918035134899609e-16
+ },
+ "float64,scale=1e-06": {
+  "max_|QR-A|/scale": 4.658681209898652e-15,
+  "max_|Q^TQ-I|": 1.2212453270876722e-15,
+  "max_|strict_lower(R)|/scale": 0.09877631843080507
+ },
+ "float64,scale=1e-08": {
+  "max_|QR-A|/scale": 0.0,
+  "max_|Q^TQ-I|": 0.0,
+  "max_|strict_lower(R)|/scale": 4.1456911745015335
+ },
+ "float32,scale=1": {
+  "max_|QR-A|/scale": 1.988527149165975e-06,
+  "max_|Q^TQ-I|": 6.02067643296067e-07,
+  "max_|strict_lower(R)|/scale": 2.1315908327323996e-07
+ },
+ "float32,scale=1e-06": {
+  "max_|QR-A|/scale": 1.9440555588606605e-06,
+  "max_|Q^TQ-I|": 6.836533499310349e-07,
+  "max_|strict_lower(R)|/scale": 0.09611759566041655
+ },
+ "float32,scale=1e-08": {
+  "max_|QR-A|/scale": 0.0,
+  "max_|Q^TQ-I|": 0.0,
+  "max_|strict_lower(R)|/scale": 4.113406504302475
+ }
+}

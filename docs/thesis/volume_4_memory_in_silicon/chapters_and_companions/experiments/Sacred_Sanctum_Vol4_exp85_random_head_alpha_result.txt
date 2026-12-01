@@ -1,0 +1,13 @@
+{
+ "V": 151936,
+ "d_standin": 64,
+ "mean_alpha": 0.7811,
+ "mean_accepted_per_round": 2.891,
+ "acceptance_rate": 0.7227,
+ "forced_first_floor": 0.25,
+ "repo_committed": {
+  "mean_alpha": 0.7199,
+  "mean_accepted_per_round": 2.96,
+  "acceptance_rate": 0.74
+ }
+}

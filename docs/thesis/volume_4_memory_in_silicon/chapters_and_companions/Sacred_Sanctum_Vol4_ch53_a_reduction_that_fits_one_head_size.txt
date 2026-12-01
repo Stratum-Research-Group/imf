@@ -1,0 +1,161 @@
+Vol IV - Chapter 53: A Reduction That Fits One Head Size
+
+A warp collective is a contract about who is in the warp. The code has to be right for the block size it launches.
+
+
+53.1  Scope
+-----------
+csrc/fused_blackwell_bit_gqa_logsumexp.cu at IMF @ d35ba310 (135 lines, read
+in full); papers/phase_6_blackwell_kernels_and_dma_engines/
+paper_491_fused_blackwell_bit_gqa_logsumexp.md and the summary line in
+paper_493 (line 25); and run record IVX-37, a CPU numpy port with a model
+of the warp reduction and arithmetic on the paper's figures. The kernel
+was not compiled or run. A grep of tests, benchmarks and scripts for the
+kernel name found nothing, so no run behind the paper's figures was found
+in the inspected sources. The card figure used (FP32 peak 23.70 TFLOPS) is
+from https://www.techpowerup.com/gpu-specs/
+gigabyte-rtx-5060-ti-windforce-max-oc-16-gb.b12886 (read in Chapter 51).
+For the rule on warp collectives, the NVIDIA CUDA C++ guidelines for robust
+and safety critical programming, rule [collective.warp.participants.
+active] ("only include device-threads participating in a warp collective
+operation in the mask parameter"), at https://docs.nvidia.com/cuda/
+cuda-for-tegra-appnote/cudaguideV3.0.1.pdf, as returned by a search
+excerpt; the full rule text was not read.
+
+53.2  Claims
+------------
+Source lines 6-8: GQA "directly over packed 2-bit tensors in registers,
+tracking online running maximum and LogSumExp normalization without global
+memory spills." Paper 491 (author-reported, not reproduced): H_q 32, H_kv
+8, head dimension 128, 32,768 tokens, 0.84 ms "per full causal attention
+block pass", and "14.8 TFLOPS sustained in-register execution".
+
+53.3  Check 1: the recurrence (passes in the port)
+--------------------------------------------------
+Lines 74-91 keep a running maximum, a running sum and an output accumulator,
+rescaling by exp(old max minus new max) at each key: the standard online
+softmax. With the warp reduction modelled correctly, the port's scores and
+normalized output match a two-pass softmax reference to 1e-16 (head
+dimension 512, 24 keys). The logsumexp output (line 110) is the running max
+plus the log of the sum, which is right for that recurrence.
+
+53.4  Check 2: the warp reduction against the block size (K-77)
+---------------------------------------------------------------
+Each thread owns one 32-bit word of 16 two-bit values (line 29: head_dim /
+16 words). The launcher makes the block exactly words_per_head threads
+(lines 127-129), and threads at or above that return at line 34. The dot
+product is then summed with __shfl_down_sync over offsets 16 down to 1
+with the full mask 0xffffffff, and lane 0's value is broadcast (lines
+65-69). That reduction sums 32 lanes of one warp. So:
+  head_dim 512: 32 words, one full warp. The reduction is what the code
+    intends. Port: exact.
+  head_dim 128 (the paper's value): 8 threads. The block is one partial
+    warp; 24 lanes do not exist, yet the mask names all 32. By the NVIDIA
+    guideline above, the mask should only name participating threads, and
+    the shuffles at offsets 16 and 8 read from lanes that do not exist;
+    their values are undefined. If they read as zero, the result is right
+    (port: exact). If they read any constant c, every score is shifted by
+    a constant: the softmax output is unchanged (port: 2e-16 difference)
+    but the logsumexp output (line 110) is shifted by that constant.
+    (Port: score shift of 2.1 with a value of 1.0 in those lanes.) If they
+    read values that differ by key, the output would be wrong. What
+    hardware does was not run here.
+  head_dim 1024: 64 threads, two warps. Each warp reduces only its own 32
+    lanes and nothing combines the two warps, so each score is half of the
+    dot product plus the half it never sees. Port: max score difference
+    1.4, max normalized output difference 0.35, and 11.1 percent of the
+    2-bit output symbols change.
+  Head dimensions above 16 x 1024 exceed the 1024-thread block limit
+    (static).
+So the reduction is correct by design only at head dimension 512 and
+depends on undefined lane values at the paper's head dimension 128; the
+paper's description (a CUDA warp processes the head words in parallel,
+section 2) does not mention the restriction. This is a static reading,
+supported by a port that models the two cases; the CUDA kernel was not
+run, so the outcome at 128 is "undefined by the programming rule", not
+"observed wrong".
+
+53.5  Check 3: the 2-bit output (a design property, K-78)
+---------------------------------------------------------
+Line 100 rounds the softmax average back to a 2-bit symbol: the value of
+a weighted average of inputs that lie in {-1.5, -0.5, 0.5, 1.5} falls
+toward the middle as more keys are averaged. Port (head dimension 512,
+random keys and values, 200 trials per row), fraction of output symbols:
+  1 key:     0.249 / 0.249 / 0.252 / 0.251 for symbols 0 / 1 / 2 / 3
+  16 keys:   0.013 / 0.485 / 0.489 / 0.013
+  256 keys:  0.000 / 0.499 / 0.501 / 0.000
+By 256 keys the output is two symbols, with no 0 or 3. This is expected
+from the averaging and is a property of requantizing to 2 bits, on random
+input; for structured inputs the distribution will differ. The paper
+presents it as "2-bit value reduction" and does not state the information
+loss. It is a design consequence, not a defect.
+
+53.6  Check 4: the paper's figures (K-79)
+-----------------------------------------
+The paper's configuration is H_q 32, S 32,768, d 128 (batch not stated;
+one assumed). A causal attention does S(S+1)/2 query-key pairs per head,
+each a d-length dot product and a d-length accumulation, 4 d flops per
+pair: 8.80e12 flops for 32 heads. Against the paper:
+  0.84 ms for 8.80e12 flops would be 10,472 TFLOPS, 442 times the card's
+  FP32 peak of 23.70 TFLOPS (lower bound 0.371 s at peak, which is 442
+  times the paper's latency);
+  14.8 TFLOPS for 0.84 ms is 1.24e10 flops, 708 times less than the
+  causal attention at that shape.
+The two paper figures (0.84 ms and 14.8 TFLOPS) therefore describe about
+1.2e10 flops, not a full causal pass at 32k tokens; they cannot both
+describe the stated configuration. They may describe a smaller shape or a
+single position; none is stated. The kernel as written computes every
+position (grid.x is seq_len, line 128), so a full pass is what a launch at
+this shape does.
+A second view: the longest block (the last token) executes 32,768
+dependent iterations, each with a five-step dependent shuffle chain, two
+expf calls and a broadcast. For the whole pass to take 0.84 ms, each
+iteration would have to take 25.6 ns, about 66 clocks at 2.572 GHz. I treat
+that as a plausibility remark, since clock costs of these instructions
+were not looked up.
+
+53.7  Header and comments
+-------------------------
+(a) "Without global memory spills": the kernel reads K and V words from
+global memory at every step, for every query block (lines 53-55, 81-83);
+nothing is spilled and nothing is read once, which is a different claim.
+(b) "Bitplane": the values are 2-bit packed fields and the dot product is
+float arithmetic after unpacking, not a bit operation (static).
+(c) Blocks of 8 threads at head dimension 128: one block per (token,
+head), 1.05 million blocks at the paper's shape, each using a quarter of a
+warp (static; occupancy not measured).
+
+53.8  Verification and Reproducibility
+--------------------------------------
+Script exp37_gqa_logsumexp_port_and_bounds (delivered as .txt with its
+result; captured run output, not committed). Line numbers checked against
+the checkout. The reduction model follows the hardware rule for
+shfl_down (a lane whose source is beyond 31 reads its own value) and fills
+nonexistent lanes with a chosen value. Limits: CPU port; undefined lane
+values modelled, not observed; batch size one assumed in 53.6; no GPU run;
+no benchmark script found.
+
+53.9  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The online LogSumExp recurrence is correct in the port.
+2. K-77: the warp reduction is correct by design only at head dimension
+   512. At 128 it depends on undefined lane reads (a constant fill
+   changes the logsumexp output but not the output); at 1024 it sums
+   half the dot product per warp (0.35 output error in the port, 11.1
+   percent of symbols changed).
+3. K-78: requantizing the average to 2 bits collapses the output to two
+   symbols by 256 keys (random input).
+4. K-79: the paper's 0.84 ms and 14.8 TFLOPS do not describe a causal
+   pass at the stated shape (442 times under the peak bound; they imply
+   708 times less work); no run found.
+5. "Without global memory spills" is not what the code does.
+
+53.10  References
+-----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_gqa_logsumexp.cu; papers/
+phase_6_blackwell_kernels_and_dma_engines/paper_491 and paper_493. Run
+record IVX-37. Chapters 49, 51 and 52. NVIDIA CUDA C++ guidelines for
+robust and safety critical programming (URL in 53.1). TechPowerUp RTX 5060
+Ti 16 GB page (URL in 53.1).
+
+Chapter 54 continues with the neural jump ODE kernel.

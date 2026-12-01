@@ -1,0 +1,38 @@
+Vol IV - Chapter 119: A Dependency Graph Without Dependencies
+
+"Draw the edges you found, not the edges you would like."
+
+SCOPE
+This chapter reads scripts/generate_lean_dag_visualizer.py (164 lines) at repository commit d35ba31, runs the part of it that builds the node and link lists (lines 1-52, without the part that writes the HTML file) and compares the links with the real import statements of the same files (experiment 98). Experiment 98's output is captured run output, not committed. The repository stayed unmodified.
+
+CLAIMS UNDER TEST
+The docstring (lines 3-6) describes "an interactive HTML/D3.js proof dependency DAG mapping all 83 verified Lean 4 modules", demonstrating "zero unproven axioms and proof hierarchy". The committed page docs/visualizers/lean_proof_dag.html is titled "Lean 4 Proof Dependency DAG (83 Certified Modules)" and says "Hierarchical dependency DAG for the 83 machine-checked Lean 4 modules ... Strictly 0 sorry".
+
+K-319. The links are not dependencies. The link rule (lines 46-52) joins node i to node i+1 in sorted file order when the two have the same layer label or when i is a multiple of 3. It reads no import statement and no theorem. Two modules are linked because of where their names fall in an alphabetical list. A graph that is called a dependency graph and shows hierarchy is therefore drawing sort order (this is a plain reading of the code, not a judgment).
+
+K-320. Measured against the real imports, the links match none. Among the 156 modules the current script produces, the Lean import statements connect 12 pairs (15 modules take part), and none of the 142 links the script generates coincides with any of those pairs in either direction (experiment 98). The real structure, in as far as imports show it, is not displayed at all. Whether more dependencies exist through shared names or Mathlib lemmas was not examined; imports are the narrowest definition.
+
+K-321. Status and axiom count are constants. Every node is written with axioms 0 and status "Verified (0 sorry)" (lines 42-43) regardless of its content. Chapter 118 found that no file in lean_pilot/Pilot has sorry outside comments, so the label is true in this clone, but the script does not check it. The node classification into "Volume I", "II" and "III" layers (lines 20-35) is done by substrings of the file name: a name containing "Hodge", "Lie", "E8" or similar goes to a named layer and everything else, 137 of 156 nodes (88%), goes to "Volume III: Transfinite & Chromatic". A name-based layer is a label of convenience; it was not tested against the books' tables of contents.
+
+K-322. Count drift. The script's globs list 239 files: 83 under docs/thesis/volume_*/proofs and 156 under lean_pilot/Pilot. After removing repeated base names, 156 nodes remain, which means that all 83 thesis proof files share names with Pilot files (my reading of 239 - 156 = 83; I did not diff their contents). The committed page lists 84 id strings and 77 link records by grep, and its title says 83; a regeneration with the current tree would produce 156 nodes and 142 links. The "83" is the count of the thesis proof directory, and the Pilot directory has grown beyond it (Chapter 118 found the same drift, 84 against 156).
+
+K-323. The page loads its library from a public host at open time (the committed page has a script tag with https://d3js.org/d3.v7.min.js), so the visual needs a network connection and trusts that host. This is ordinary practice and noted only as a reproducibility fact.
+
+WHAT IS RIGHT
+The node list is generated from files rather than typed, the visual does not claim more than a graph of names to a careful reader of the code, and the Lean files under it do contain no sorry outside comments (Chapter 118).
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 98 executes lines 1-52 of the script only, in memory, and then reads the import lines of the listed files. The committed page's counts come from grep. No Lean was run; no HTML was written.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-319: links join neighbours in sort order, not dependencies.
+2. K-320: 12 real import pairs exist among the 156 modules; none of the 142 generated links matches one.
+3. K-321: axiom and status fields are constants; 137 of 156 nodes fall in the default layer.
+4. K-322: the page says 83; the current tree gives 156 nodes.
+5. K-323: the page needs a public script host.
+6. Limits: imports only; Lean not run; layer names not checked against the books.
+
+REFERENCES
+scripts/generate_lean_dag_visualizer.py lines 3-6, 20-52, 161-162; docs/visualizers/lean_proof_dag.html; Chapter 118. Experiment 98 files.
+
+Next: Chapter 120 reads the paper corpus consolidator.

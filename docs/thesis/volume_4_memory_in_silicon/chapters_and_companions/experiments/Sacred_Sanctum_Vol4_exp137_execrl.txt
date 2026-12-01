@@ -1,0 +1,31 @@
+"""exp137: scripts/training/train_execution_grounded_rl.py at d35ba31. A) the script's own execute_python_candidate (ast-extracted, unmodified) on scripted candidates incl. a timeout and a sys.exit case. B) token-window arithmetic of lines 84-101 with a stand-in whitespace tokenizer on synthetic prompts of several lengths. C) parameter count of the configured model (d384, 4 layers, 16 experts, top-2, polytope 8) on the meta device at vocab 4096. Captured run output, not committed. HumanEval.json, the tokenizer and the checkpoint are absent; the loop was not run."""
+import ast,sys,types,json,torch
+sys.path.insert(0,"/downloads/imf")
+src=open("/downloads/imf/scripts/training/train_execution_grounded_rl.py").read();t=ast.parse(src)
+fn=[n for n in t.body if isinstance(n,ast.FunctionDef) and n.name=="execute_python_candidate"][0]
+ns={"subprocess":__import__("subprocess"),"sys":sys};exec(compile(ast.Module([fn],[]),"f","exec"),ns);E=ns["execute_python_candidate"]
+test="def check(f):\n    assert f(2,3)==5\n"
+R={}
+R["A"]={"correct":E("def add(a,b):\n    return a+b\n",test,"add"),
+"wrong":E("def add(a,b):\n    return a-b\n",test,"add"),
+"hardcoded_case":E("def add(a,b):\n    return 5\n",test,"add"),
+"sys_exit_0_at_import":E("import sys\nsys.exit(0)\ndef add(a,b):\n    return 0\n",test,"add"),
+"no_function_defined_check_never_runs_exit0":E("import os\nos._exit(0)\n",test,"add"),
+"infinite_loop_timeout_0.5":E("while True: pass\n",test,"add",0.5)}
+# B window arithmetic
+def win(p,s,L=128):
+    p_ids=list(range(p)); 
+    if len(p_ids)>64:p_ids=p_ids[-64:]
+    full=(p_ids+list(range(s)))[:L]
+    return {"prompt_tokens":p,"solution_tokens":s,"kept_prompt":len(p_ids),"supervised_solution_tokens":max(0,len(full)-len(p_ids)),"solution_cut":max(0,s-max(0,len(full)-len(p_ids))),"kept":len(full)>len(p_ids)}
+R["B"]=[win(30,40),win(150,40),win(150,100),win(300,30),win(64,64),win(64,70)]
+# C params
+try:
+    for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+        m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+    from imf.joint_recon_predictor import IMFJointReconPredictorLM
+    with torch.device("meta"):
+        m=IMFJointReconPredictorLM(vocab_size=4096,d_model=384,num_layers=4,num_heads=6,polytope_dim=8,num_experts=16,top_k=2,max_seq_len=128,alpha_recon=0.2)
+    R["C_params_vocab4096"]=sum(p.numel() for p in m.parameters())
+except Exception as e: R["C_error"]=repr(e)[:300]
+json.dump(R,open("/tmp/mat/exp137_execrl.result.json","w"),indent=1);print(json.dumps(R,indent=1))

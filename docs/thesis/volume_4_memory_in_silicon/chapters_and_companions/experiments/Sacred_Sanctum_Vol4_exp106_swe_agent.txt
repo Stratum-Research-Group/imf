@@ -1,0 +1,20 @@
+# Vol IV exp106: run imf/multi_file_swe_agent.py (loaded by file path) on the benchmark's three scenarios and on 4 control scenarios. The agent works in a temporary directory; nothing is written to the repository.
+import importlib.util,json,sys,types
+# the package __init__ needs triton (absent); register a bare package object so submodules import without running it
+pk=types.ModuleType('imf');pk.__path__=['/downloads/imf/imf'];sys.modules['imf']=pk
+sp=importlib.util.spec_from_file_location("sw","/downloads/imf/imf/multi_file_swe_agent.py");m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
+spb=importlib.util.spec_from_file_location("bm","/downloads/imf/benchmarks/legacy_benchmarks/benchmark_swe_agent_multi_repo.py");bm=importlib.util.module_from_spec(spb);spb.loader.exec_module(bm)
+A=m.MultiFileSWEAgent();res={}
+for sc in bm.BENCHMARK_SCENARIOS:
+    r=A.run_self_improving_loop(project_files=sc["project_files"],test_file=sc["test_file"],test_code=sc["test_code"])
+    res[sc["name"][:10]]={"repaired":r["success"] and r.get("repaired"),"patched":sorted(r["patched_files"])}
+C={
+ "C1 wrong operator is multiply (needs +)":({"calc.py":"def f(a,b):\n    return a * b\n"},"from calc import f\nassert f(2,3)==5\n"),
+ "C2 correct subtraction elsewhere in the file":({"calc.py":"def add(a,b):\n    return a - b\n\ndef dec(x):\n    return x - 1\n"},"from calc import add, dec\nassert add(2,3)==5\nassert dec(5)==4\n"),
+ "C3 bug is a wrong comparison '<' (needs >)":({"cmp.py":"def big(a,b):\n    return a < b\n"},"from cmp import big\nassert big(3,2)\n"),
+ "C4 bug is a wrong constant":({"k.py":"def tax(x):\n    return x * 0.2\n"},"from k import tax\nassert tax(100)==15\n"),
+}
+for k,(files,test) in C.items():
+    r=A.run_self_improving_loop(project_files=files,test_file="tests/t.py",test_code=test)
+    res[k]={"repaired":bool(r["success"] and r.get("repaired")),"patched":sorted(r["patched_files"])}
+print(json.dumps(res))

@@ -1,0 +1,35 @@
+"""exp128: structure of benchmark_1b_multidomain_eval.py's 12 test strings under the repo's own hybrid 4k tokenizer (present in the clone): token counts, share of scored tokens that are the continuation, unk rate, 4-gram presence of each sample in the frontier corpus file, and the scale of the script's PPL with a RANDOM-weight small model (a lower-bound control, not the 1.14B). No checkpoint exists."""
+import sys,types,json,math,re,torch
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf");torch.set_num_threads(2)
+from imf.code_bpe_tokenizer import CodeBPETokenizer
+from imf.joint_recon_predictor import IMFJointReconPredictorLM as LM
+tok=CodeBPETokenizer.load("/downloads/imf/checkpoints/hybrid_bpe_tokenizer_4k.json")
+D={"Python Code Reasoning":[("def binary_search(arr, target):","low, high = 0, len(arr) - 1"),("def is_prime(n):","if n <= 1: return False"),("class LRUCache:","def __init__(self, capacity):")],
+"Mathematical Logic":[("Calculate: 15 * 12 + 45 =","225"),("Solve for x: 3x - 9 = 21, x =","10"),("What is the prime factorization of 60?","2^2 * 3 * 5")],
+"Formal Proof & Logic":[("theorem add_comm (n m : Nat) : n + m = m + n :=","by omega"),("modus_ponens: P implies Q, and P is true, therefore","Q is true"),("Hypothetical syllogism: A -> B, B -> C implies","A -> C")],
+"General Science & Fluency":[("The mitochondria is often referred to as the","powerhouse of the cell"),("Newton's second law of motion states that force equals","mass times acceleration"),("The speed of light in vacuum is approximately","300,000 kilometers per second")]}
+corpus=open("/downloads/imf/data/frontier_corpus/frontier_technical_corpus.txt",errors="ignore").read()
+unk=tok.vocab.get("<unk>")
+R={"vocab":len(tok.vocab),"corpus_chars":len(corpus),"domains":{}}
+V=len(tok.vocab)
+torch.manual_seed(0);M=LM(vocab_size=V,d_model=64,num_layers=2,num_heads=4,polytope_dim=3,num_experts=4,top_k=2,max_seq_len=128,alpha_recon=0.1).eval()
+for dom,S in D.items():
+    nt=nc=nu=0;rows=[];tl=0.0;tn=0
+    for p,c in S:
+        ids=tok.encode(f"{p} {c}");ip=tok.encode(p);n=len(ids)-1
+        scored_cont=len(ids)-len(ip)  # continuation tokens among scored targets (approx: ids minus prompt ids)
+        u=sum(1 for i in ids if i==unk);nt+=n;nc+=scored_cont;nu+=u
+        x=torch.tensor([ids[:-1]]);y=torch.tensor([ids[1:]])
+        with torch.no_grad():
+            o=M(x,targets=y);l=o[2]["loss_pred"].item()
+        tl+=l*y.numel();tn+=y.numel()
+        rows.append({"prompt_in_corpus":p in corpus,"prompt_plus_cont_in_corpus":f"{p}\n" in corpus and c in corpus,"cont_str_in_corpus":c in corpus,"n_ids":len(ids)})
+    R["domains"][dom]={"scored_tokens":nt,"continuation_tokens":nc,"continuation_share":round(nc/nt,3),"unk_tokens":nu,"samples":rows,"random_toy_ppl":round(math.exp(min(tl/tn,20)),1)}
+    print(dom,R["domains"][dom]["scored_tokens"],R["domains"][dom]["continuation_share"],nu,R["domains"][dom]["random_toy_ppl"],[ (r['prompt_in_corpus'],r['cont_str_in_corpus']) for r in rows])
+R["total_scored_tokens"]=sum(d["scored_tokens"] for d in R["domains"].values())
+R["uniform_ppl_equals_vocab"]=V
+# mean-of-ppl vs ppl-of-mean-loss illustration with the script's formula on two hypothetical domain losses
+R["mean_of_ppl_vs_exp_mean_loss_example"]={"losses":[0.1,3.0],"mean_ppl":round((math.exp(.1)+math.exp(3.0))/2,2),"exp_mean_loss":round(math.exp((.1+3.0)/2),2)}
+json.dump(R,open("/tmp/mat/exp128_multidomain_eval.result.json","w"),indent=1)

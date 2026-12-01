@@ -1,0 +1,2 @@
+{"modules": 156, "theorem_lemma_regex": 704, "def_regex": 78, "theorem_lemma_line_start": 680, "def_line_start": 73, "def_word_outside_blockcomments": 75}
+{"files_with_sorry_outside_comments": 0, "files_with_axiom_decl": 0, "sorry_files": []}

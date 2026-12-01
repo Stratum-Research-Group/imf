@@ -1,0 +1,60 @@
+{
+ "A_params": {
+  "V512": {
+   "default": 5276512,
+   "higher_arity": 5795992,
+   "continuous_simplex": 5721958
+  },
+  "V1024": {
+   "default": 5407584,
+   "higher_arity": 5927064,
+   "continuous_simplex": 5853030
+  },
+  "V4096": {
+   "default": 6194016,
+   "higher_arity": 6713496,
+   "continuous_simplex": 6639462
+  },
+  "V8192": {
+   "default": 7242592,
+   "higher_arity": 7762072,
+   "continuous_simplex": 7688038
+  }
+ },
+ "B": {
+  "warmup_steps": 20,
+  "lr_used_at_optimizer_step_1": 0.0,
+  "lr_at_step_2": 7.500000000000001e-05,
+  "lr_at_step_20": 0.001425,
+  "lr_at_step_21": 0.0015,
+  "lr_at_step_200": 0.00015010280576943592,
+  "peak_lr_reached_at_step": 21,
+  "peak": 0.0015,
+  "printed_steps_for_200_step_run": [
+   1,
+   100
+  ],
+  "tokens_trained_default": 409600
+ },
+ "C": {
+  "fwd_bwd_s": 3.75,
+  "loss_random_ids": 61.531,
+  "ln_vocab": 6.931,
+  "params_V1024": 5407584
+ },
+ "D_checkpoint_keys": [
+  "model_state",
+  "vocab_size",
+  "d_model",
+  "num_heads",
+  "n_layers",
+  "preset",
+  "tokenizer_meta"
+ ],
+ "D_constructor_args_not_saved": [
+  "use_higher_arity",
+  "arity",
+  "arity_rank",
+  "use_continuous_simplex"
+ ]
+}

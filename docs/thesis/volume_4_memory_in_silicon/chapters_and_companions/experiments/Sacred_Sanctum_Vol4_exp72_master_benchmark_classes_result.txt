@@ -1,0 +1,44 @@
+{
+ "taxonomy": [
+  "MEASURED_HARDWARE",
+  "MEASURED_COMPAT_MODE",
+  "HOST_SIMULATION",
+  "ANALYTICAL_EXTRAPOLATION"
+ ],
+ "section_classes": {
+  "dma_and_storage": "MEASURED_HARDWARE (TierE libcufile: MEASURED_COMPAT_MODE)",
+  "cuda_headline_kernels": "MEASURED_HARDWARE",
+  "cuda_so_kernels": "MEASURED_HARDWARE",
+  "triton_roofline_and_engines": "MEASURED_HARDWARE",
+  "isa_and_binary_audit": "MEASURED_HARDWARE"
+ },
+ "epoch_classes": {
+  "stokes_kernel": "MEASURED_HARDWARE",
+  "ramified_hecke": "MEASURED_HARDWARE",
+  "ntt_tile_1106e18": "SAMPLE_MEASURED_TOTAL_EXTRAPOLATED"
+ },
+ "class_counts": {
+  "MEASURED_HARDWARE (TierE libcufile: MEASURED_COMPAT_MODE)": 1,
+  "MEASURED_HARDWARE": 6,
+  "SAMPLE_MEASURED_TOTAL_EXTRAPOLATED": 1
+ },
+ "taxonomy_classes_never_assigned": [
+  "MEASURED_COMPAT_MODE",
+  "HOST_SIMULATION",
+  "ANALYTICAL_EXTRAPOLATION"
+ ],
+ "labels_not_in_taxonomy": [
+  "MEASURED_HARDWARE (TierE libcufile: MEASURED_COMPAT_MODE)",
+  "SAMPLE_MEASURED_TOTAL_EXTRAPOLATED"
+ ],
+ "fast_mode": true,
+ "reused": [
+  "dma_storage_suite",
+  "cuda_headline_kernels"
+ ],
+ "transpose_rows_mismatch_pct_in_section_labelled_MEASURED_HARDWARE": [
+  93.75,
+  93.75
+ ],
+ "lie_rolling_kv_chunk_diff_max": 0.49989
+}

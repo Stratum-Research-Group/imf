@@ -1,0 +1,156 @@
+# Chapter 6: Disk as the Third Memory
+
+> *"The operating system is a careful librarian who stamps every book in and out. When you own the library, you may walk in with a cart."*
+> — Stratum Research Group Systems Engineering Axiom
+
+---
+
+## Abstract
+
+A sovereign workstation has three memories: the fast one on the card (16 GB of GDDR7), the larger one on the board (tens of GB of DDR5), and the vast one in the drive bay (terabytes of NVMe flash). The first two are Chapters 1-5; this chapter is about the third. The mechanism is Linux `io_uring`: shared-memory submission and completion rings that let a program issue storage I/O without per-operation system calls, with direct I/O that bypasses the page cache, registered buffers that bypass per-operation pinning, and a polling kernel thread that bypasses submission syscalls entirely. The chapter presents the committed forensic tier ladder from NVMe to VRAM - from 13.909 GB/s for warm page-cache staging (the PCIe ceiling) through 3.683 GB/s for cold direct-I/O io_uring at queue depth 8 (the NVMe media limit) to 1.999 GB/s for the GPUDirect Storage compatibility path - and the 4 KiB IOPS ladder, where io_uring at QD=1 is honestly 10x *slower* than `pread` (5.5 us against 0.82 us per op) while at QD=128 it delivers 202,406 IOPS against `pread`'s 13,586, a 14.9x scaling win. The corpus census is stated plainly: of 112 `csrc/*.cpp` files, 39 execute genuine liburing I/O, and earlier simulation-based throughput claims are named and corrected inside the repository itself. Storage is the tier that makes a 70B model affordable on one machine; this chapter is its measured account.
+
+---
+
+## 1. Introduction & Pedagogical Motivation: The Warehouse Across Town
+
+Volume I introduced the tollbooth: the POSIX system call as a checkpoint where the program stops, the kernel inspects, data is copied twice, and an interrupt signals completion. Chapter 1 of this volume priced the building's floors: GDDR7 at 381.85 GB/s aggregate, DDR5 at 32.37 GB/s, PCIe at 14.22 GB/s, NVMe at 2.33 GB/s. This chapter is about the last floor - the warehouse across town - and about why a sovereign machine must treat it as a memory tier rather than a filing cabinet.
+
+The arithmetic of Chapter 1, Section 5, makes the case in one line: a 70-billion-parameter model at sub-bit weights is 5.1-13.8 GB of payload. The card holds 16 GB; the machine's inference services already occupy most of it (2,386 MiB free at forensic measurement time). The model's hot working set fits; its *whole* weight set, its checkpoints, its distillation corpora, and its conversation states do not - they live on the NVMe drive, and the speed at which they move from the drive into the fight is the speed of the system's cold starts, its model swaps, its checkpoint saves, and its memory-tier paging. A workstation that reads its drive at the default settings of ordinary software gets ordinary results; one that drives storage the way this chapter describes gets the measured numbers below.
+
+The pedagogical correction to Volume I's tollbooth analogy is that the tollbooth is not always wrong. For a single small read from data already in the page cache, the tollbooth is a fast, direct road - Section 5 measures `pread` beating io_uring 10-to-1 in exactly that regime. The ring architecture wins when the traffic is *bulk and concurrent*: many large requests to a real device, issued without ceremony, completed in batches. Knowing which regime one is in is most of the engineering, and it is why this chapter is organized around measurements rather than around the mechanism's reputation.
+
+---
+
+## 2. The io_uring Architecture: Rings Instead of Tollbooths
+
+The mechanism, as documented in the repository's own deep dive (`docs/manuals/IO_URING_DEEP_DIVE.md`, committed), is two ring buffers shared between user space and kernel:
+
+- the **submission queue (SQ)**, into which the program writes *submission queue entries* (SQEs): operation, file descriptor, buffer, offset, and a `user_data` tag;
+- the **completion queue (CQ)**, from which the program reads *completion queue entries* (CQEs): the tag and the result.
+
+Because the rings are shared memory, publishing work is a memory write, not a syscall; one `io_uring_enter` can submit a batch of SQEs and wait for a batch of completions, amortizing the crossing over the queue depth. Three options sharpen the mechanism further, and all three appear in this chapter's measurements:
+
+1. **`O_DIRECT`** bypasses the page cache entirely: the NVMe controller's DMA engine writes straight into the program's buffers, with no kernel-mediated copy. This is true storage-to-memory motion - the warehouse's freight elevator - at the cost of alignment discipline and the loss of the OS readahead that makes naive sequential reads look fast.
+2. **Registered buffers** (`IORING_REGISTER_BUFFERS`) pin the destination pages once, up front, instead of paying the pin/unpin bookkeeping on every operation - the same 5.9x ceremony penalty Chapter 1 measured on the PCIe path (14.22 GB/s against 2.42 GB/s), removed on the storage path. The deep dive records the honest limit: registration hits `RLIMIT_MEMLOCK` at 32 MiB on the reference machine.
+3. **`SQPOLL`** (`IORING_SETUP_SQPOLL`) runs a kernel thread that polls the submission ring, so submission itself needs no syscall at all - at the price of a busy core. Section 4 measures when that price is worth paying, and when it is not.
+
+Two further flags matter for single-threaded serving loops: `SINGLE_ISSUER | COOP_TASKRUN`, which tell the kernel that only one thread submits, cutting cross-CPU locking and inter-processor interrupts; they power the best 4 KiB result in Section 5. The repository exercises all of these in real code: the forensic suite (`benchmarks/forensic_dma_storage_suite.cu`) and 39 of the 112 host C++ sources issue genuine liburing operations - a census Section 6 renders in full, because in a codebase this large, "io_uring" in a filename is a claim, and the audit checks it.
+
+---
+
+## 3. The Committed Tier Ladder: NVMe to VRAM, Measured
+
+The central measurement of the chapter is the forensic suite's seven-tier pipeline study (`benchmark_results/forensic_dma_storage.json` and the committed deep dive, Section 9): an incompressible 256 MiB SplitMix64 pattern file on the reference machine's Crucial CT1000P3SSD8 NVMe drive (`nvme0n1p2`, btrfs with copy-on-write disabled, `POSIX_FADV_DONTNEED` before cold runs), read into the RTX 5060 Ti's GDDR7, five trials per tier, **zero corrupt blocks in every tier**:
+
+| Tier | Path | Mean +/- Std | Throughput | What It Proves |
+|---|---|---|---|---|
+| 0 | tmpfs RAM `pread` -> pinned -> VRAM | 15.40 +/- 0.37 ms | 8.713 GB/s | The RAM-staging reference (not disk) |
+| A | Cold NVMe `pread` -> pageable -> VRAM | 78.76 +/- 0.61 ms | 3.408 GB/s | OS readahead masks latency; the naive baseline is decent |
+| B | Warm page cache `pread` -> pinned -> VRAM | 19.30 +/- 0.04 ms | **13.909 GB/s** | The PCIe Gen4 x8 ceiling itself (DRAM->VRAM) |
+| C | Cold NVMe `O_DIRECT pread` -> 2x pinned, 2 streams | 115.61 +/- 0.81 ms | 2.322 GB/s | Synchronous QD=1 direct I/O stalls without readahead |
+| D | Cold NVMe `O_DIRECT` io_uring, fixed buffers, QD=8 | 72.88 +/- 0.04 ms | **3.683 GB/s** | **1.59x over Tier C; saturates the NVMe media** |
+| D | Same + SQPOLL | 73.46 +/- 1.32 ms | 3.654 GB/s | No gain: the media, not the syscall, is the wall |
+| D | QD=32, unregistered buffers | 73.91 +/- 0.39 ms | 3.632 GB/s | Registered >32 MiB blocked by RLIMIT_MEMLOCK |
+| E | libcufile (nvidia_fs=0, compat mode) | 134.27 +/- 3.61 ms | 1.999 GB/s | GPUDirect Storage without the nvidia-fs driver is a POSIX fallback |
+
+The ladder rewards careful reading, because each tier isolates one component of the path.
+
+**Tier B is the bridge's speed limit.** 13.909 GB/s for warm-cache staging matches Chapter 1's independently measured pinned PCIe rate (14.22 GB/s) within 2.2% - two different benchmarks agreeing on the machine's PCIe Gen4 x8 ceiling. No storage pipeline on this machine can beat Tier B without removing the PCIe crossing itself, which is what GPUDirect Storage (Tier E) promises and, absent the `nvidia-fs` kernel driver, does not deliver: the compatibility mode measured 1.999 GB/s, and the deep dive's next-experiments section honestly schedules the real test (installing the DKMS module) rather than claiming it.
+
+**Tier D is the chapter's headline.** Cold NVMe, direct I/O, registered buffers, queue depth 8: 3.683 GB/s, beating the synchronous direct-read Tier C by 1.59x and matching the OS-assisted Tier A within 8%. The queue depth is the mechanism: at QD=8 the drive's internal parallelism is kept busy while the CPU prepares the next batch, and the measured plateau across QD=8/32 (3.683/3.632) and across SQPOLL on/off (3.683/3.654) says the NVMe media itself is saturated - further software cleverness buys nothing on this drive, which is exactly the kind of negative result worth committing.
+
+**Tier C is the cautionary tale.** Direct I/O at queue depth 1 is *slower* (2.322 GB/s) than the naive cached read (3.408 GB/s), because it discards the OS's readahead while adding no concurrency. The lesson generalizes: bypassing the OS is not free; it is a trade of the OS's hidden optimizations for the program's explicit ones, and it only pays when the program's explicit ones are actually present.
+
+The companion committed result (`benchmark_results/iouring_direct_read.json`, the 4 GiB pattern read of Chapter 1) rounds out the picture from the host side: buffered at QD=8, 2.135 GB/s; direct + registered + SQPOLL at QD=8, **2.33 GB/s with 4,096 blocks verified, zero corrupt**; direct at QD=1, 0.903 GB/s; and one configuration (direct, unregistered, QD=8) failing cleanly with an error code rather than a number. The two files measure different paths (a 4 GiB host-buffer read versus a 256 MiB NVMe-to-VRAM pipeline) and are quoted side by side, never conflated.
+
+---
+
+## 4. Small I/O: The 4 KiB IOPS Ladder and the QD=1 Confession
+
+Large streaming reads are only half of storage life; model shards, index pages, and parquet row groups are small. The committed 4 KiB random-read sweep (deep dive, Section 10; 100k ops per run on tmpfs, 12k-40k ops on real NVMe) is the most instructive small-I/O table in the repository:
+
+| Media | Engine | QD=1 | QD=8 | QD=32 | QD=128 |
+|---|---|---|---|---|---|
+| tmpfs page cache | `pread` | **1,218,575 IOPS** | - | - | - |
+| tmpfs page cache | io_uring | 176,270 | 1,484,109 | 2,882,729 | 3,553,259 |
+| tmpfs page cache | io_uring + SINGLE_ISSUER/COOP_TASKRUN | 179,816 | 1,943,451 | 3,382,362 | **3,824,873 (15.67 GB/s)** |
+| NVMe O_DIRECT | `pread` | **13,586 IOPS** | - | - | - |
+| NVMe O_DIRECT | io_uring | 13,516 | 92,421 | 174,749 | **202,406 (0.829 GB/s)** |
+
+The confession first: at QD=1 on cached data, io_uring is **6.9x slower than `pread`** (176k against 1,219k IOPS). The deep dive's diagnosis is committed with the data: a ring operation costs ~5.5 us of SQE/CQE management and task-work dispatch against ~0.82 us for an inline cached `pread` - the ring's machinery is only amortized by concurrency, and at depth one there is no concurrency to amortize it over. The earlier version of this result appeared in the repository as an unexplained anomaly ("the cause was not investigated; do not generalize"); the resolved version, hypothesis tested and quantified, is what the deep dive now carries. That arc - anomaly, confession, diagnosis, resolution - is the review loop of this series working as designed, and it is preserved in the documentation rather than swept away.
+
+The win second: on the real device, flash round-trip latency (~74 us) dominates both engines at QD=1 (13.6k IOPS each), and then io_uring scales the queue to **202,406 IOPS at QD=128 - 14.9x** - while `pread`, synchronous by nature, cannot leave 13.6k. For the serving patterns that matter here (paging many weight shards concurrently, checkpoint fan-out), the queue-depth axis is the whole game, and it is now measured on this machine rather than imported from a datasheet.
+
+A third committed datapoint keeps the picture honest at the opposite extreme: the microbenchmark of `benchmark_results/iouring_dma_benchmark.json` (32 MiB file, 64 KiB chunks) records POSIX `read` at 6.74 GB/s against io_uring's 4.67 GB/s - a 0.693x "speedup" committed under that exact name. Chunked small-buffer reads through the ring pay the ring's per-op cost without harvesting its concurrency; the file says so by its numbers. This volume quotes it for the same reason it quotes everything: the map is the territory's, not the argument's.
+
+---
+
+## 5. The Census and the Corrections Ledger
+
+A repository this size accumulates claims faster than measurements, and the deep dive's eleventh section is the corrective census, committed:
+
+- **`csrc/*.cpp` (112 files):** 39 execute genuine liburing I/O (`io_uring_submit` / `io_uring_prep_*` / `SYS_io_uring_enter`); 29 call `io_uring_setup` and then loop in RAM without issuing SQEs; 26 are pure in-memory structural simulations; 10 use POSIX `pread`/`mmap`/`splice`; 8 are C++/CUDA binaries and engines.
+- **`benchmarks/benchmark_iouring_*` (83 scripts):** one genuine C liburing binary, one Python `ctypes` caller of a compiled `.so`, three POSIX/fallback scripts, and 78 pure Python memory-loop scripts.
+- **Corrected claims:** earlier figures of "9.2M-12.7M events/s io_uring engines" and a 24.2M events/s ring **did not perform io_uring I/O**; they are reclassified in-place as simulation throughput. One utility script (`scripts/benchmark_iouring_hardware.py`) is flagged for a 4x artificial bandwidth inflation (writing to tmpfs while dividing by 64 MiB); the flag points to the full claims audit document.
+
+The ~95 `fused_iouring_*` and `fused_dma_*` sources - splice rings, eventfd reactors, registered-file tables, dmabuf-VRAM bridges, weight streamers, KV-cache evictors - are therefore best read as a *design space in compilable form*: the corpus maps every storage mechanism the architecture might want, and the census marks which ones have crossed from map to territory (39 genuine, with the forensic tiers as their proving ground). The two serving-critical members are `fused_iouring_weight_streamer.cpp` (cold-weight streaming into the residency plan of Chapter 1) and `fused_iouring_kv_cache_evict.cpp` (rolling-state paging for multi-tenant serving); both are present, and both inherit their numbers from the tier ladder, not from their filenames. Raw NVMe passthrough (`IORING_OP_URING_CMD` on the block device) exists as a source (`fused_iouring_sqpoll_passthru_cmd.cpp`) and is marked unbenchmarked - the frontier, named.
+
+---
+
+## 6. What the Third Memory Buys the Architecture
+
+Translate the tiers into the economics of Chapter 1, Section 5. Cold weights at NVMe speed: the 5.1 GB sub-bit 70B payload streams from the drive at the Tier D rate of 3.683 GB/s in about 1.4 seconds - a model-swap or cold-start budget, stated as a projection from the measured tier rate (not an end-to-end measurement). Checkpointing a training run at the same rate costs the same order of time per gigabyte. Warm paging of conversation states - the 10.5 MB per-80-layer rolling-state bundles of Chapter 5 - at NVMe O_DIRECT QD=128 rates is sub-50 ms per state, which makes multi-tenant state eviction an engineering option rather than a latency catastrophe. And the Tier B ceiling (13.909 GB/s) sets the absolute limit for anything staged through host RAM toward the card, until the day the `nvidia-fs` module turns Tier E from a 1.999 GB/s compatibility shim into a true device-to-device path. That day is a scheduled experiment, not a claim.
+
+The three-memory model is then complete, and it is the serving architecture of this whole series in one diagram:
+
+```
++----------------------------------------------------------------------------------------------------+
+| THE THREE MEMORIES OF THE SOVEREIGN WORKSTATION (all rates measured, commit d35ba310)              |
++----------------------------------------------------------------------------------------------------+
+|                                                                                                    |
+|   [GDDR7 16 GB]  381.85 GB/s d2d   <- hot weights, rolling states, activations                     |
+|        ^  14.22 GB/s pinned PCIe (Tier B ceiling 13.909 GB/s measured end-to-end)                  |
+|   [DDR5 ~32 GB]  32.37-171.45 GB/s <- warm weights, host SIMD sub-bit layers (Ch. 4)               |
+|        ^  3.683 GB/s O_DIRECT io_uring QD=8 (Tier D); 202k IOPS 4KiB @ QD=128                      |
+|   [NVMe ~1 TB]   media-limited     <- cold weights, checkpoints, corpora, paged states             |
+|                                                                                                    |
+|   The architecture's job is choreography: the right bytes on the right floor before the            |
+|   arithmetic arrives. The measurements above are the dance floor's true dimensions.                |
++----------------------------------------------------------------------------------------------------+
+```
+
+---
+
+## 7. Verification and Reproducibility
+
+1. **Tier ladder:** `benchmarks/forensic_dma_storage_suite.cu` -> `benchmark_results/forensic_dma_storage.json` and `docs/manuals/IO_URING_DEEP_DIVE.md` Section 9, commit `d35ba310`: 256 MiB incompressible pattern, 5 trials/tier, 0 corrupt blocks; Tiers 0-E as tabled.
+2. **4 GiB host read:** `benchmark_results/iouring_direct_read.json`, commit `d35ba310`: best 2.33 GB/s (direct+fixed+SQPOLL, QD=8), 4,096 blocks verified, 0 corrupt; failing configuration recorded with its error code.
+3. **4 KiB IOPS ladder:** deep dive Section 10, three runs per configuration, on tmpfs and NVMe O_DIRECT; QD=1 io_uring regression diagnosed at 5.5 us vs 0.82 us per op.
+4. **POSIX counterpoint:** `benchmark_results/iouring_dma_benchmark.json`: POSIX 6.74 GB/s vs io_uring 4.67 GB/s at 32 MiB / 64 KiB chunks; committed with speedup 0.693.
+5. **Census and corrections:** deep dive Sections 5 and 11 (39/112 genuine liburing users; simulation figures reclassified; the 4x inflation flag) and `docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`.
+6. **Open measurements** (Chapter 9): true GPUDirect Storage with `nvidia-fs` DKMS; raw-block `IORING_OP_URING_CMD`; registered-buffer rings above the 32 MiB `RLIMIT_MEMLOCK` ceiling.
+
+---
+
+## 8. Chapter Summary and Formal Manifest
+
+This chapter has made storage a measured partner in the memory hierarchy:
+
+1. **The Ring Beats the Tollbooth Only in Bulk.** io_uring's shared SQ/CQ rings, direct I/O, registered buffers, and polling submission pay off at queue depth and size; at QD=1 on cached data the ring is 6.9x slower than `pread`, a committed confession with a committed diagnosis.
+2. **The NVMe-to-VRAM Ladder Is Mapped End to End.** From the PCIe ceiling (Tier B, 13.909 GB/s) through the saturated media (Tier D, 3.683 GB/s, 1.59x over synchronous direct I/O) to the GPUDirect compat path (Tier E, 1.999 GB/s), each tier isolates one component, with zero corrupt blocks in every trial.
+3. **Small I/O Scales with Depth, Measured.** 13,586 to 202,406 IOPS from QD=1 to QD=128 on real NVMe O_DIRECT - 14.9x - and 3.82M IOPS on tmpfs with single-issuer flags.
+4. **The Corpus Is Censused and Its Claims Corrected In-Repo.** 39 of 112 host sources perform genuine ring I/O; simulation-derived event rates are reclassified in the same document that once carried them; a 4x-inflated helper is flagged by name.
+5. **The Third Memory Completes the Architecture.** Cold weights at ~1.4 s per 5.1 GB, checkpoint and state-paging budgets at measured rates, and one scheduled driver install between today and device-to-device storage: the sovereign workstation's full dance floor, dimensioned.
+
+In Chapter 7, we turn the measuring instruments on themselves: the shape sweeps, the forensic suites, the integrity reports, and the measurement taxonomy that decides what kind of claim a number is allowed to support.
+
+---
+
+## References
+
+1. J. Axboe, "Efficient IO with io_uring," *Linux Kernel Documentation*, 2019-2026.
+2. N. C. Mynhardt, "io_uring Deep Dive (IMF / MegaGym)," `docs/manuals/IO_URING_DEEP_DIVE.md`, Stratum Research Group, 2026.
+3. N. C. Mynhardt, "The Sacred Sanctum, Volume I, Chapter 6: Linux Shared-Ring io_uring Direct DMA," 2026 (this series).
+4. NVIDIA Corporation, *GPUDirect Storage: A Direct Path Between Storage and GPU Memory*, 2024.
+5. IMF Repository, `benchmarks/forensic_dma_storage_suite.cu`, `benchmarks/benchmark_iouring_real.c`, `csrc/fused_iouring_weight_streamer.cpp`, `csrc/fused_iouring_kv_cache_evict.cpp`, `csrc/dma_nvme_direct_p2p.cu`, commit `d35ba310`, Stratum Research Group, 2026.
+6. IMF Repository, `benchmark_results/forensic_dma_storage.json`, `benchmark_results/iouring_direct_read.json`, `benchmark_results/iouring_dma_benchmark.json`, commit `d35ba310`, Stratum Research Group, 2026.

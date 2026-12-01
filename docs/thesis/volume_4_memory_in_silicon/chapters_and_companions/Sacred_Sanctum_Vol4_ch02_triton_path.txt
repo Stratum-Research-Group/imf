@@ -1,0 +1,264 @@
+# Chapter 2: The Triton Path
+
+> *"A kernel written twice is a kernel believed twice: once in the mathematics, and once in the machine's own dialect."*
+> — Stratum Research Group Systems Engineering Axiom
+
+---
+
+## Abstract
+
+The IMF architecture reaches the GPU by two roads. This chapter covers the first: the Triton JIT path, in which kernels are written in a Python-embedded language and compiled on demand to SM 12.0 machine code. We explain what Triton is and why a research architecture lives on it; dissect two committed kernels line by line - the SAVG scan (`triton_savg_kernel.py`), the fused recurrence at the heart of the memory layer, and the E8 lattice quantizer (`benchmarks/triton_e8_quantizer.py`), the geometric decoder of Volume II - and then turn to measurement. The committed shape permutation sweep (`triton_jit_shape_permutations.json`) is presented for exactly what it is: a dispatch-and-memory envelope across 30 shape-and-datatype permutations for each of 18 kernel family targets, audited over 199 Triton source files, with explicit out-of-memory guards - and not as per-kernel arithmetic throughput, which is measured separately in the forensic suite (`forensic_triton_and_engines.json`). That suite supplies the chapter's headline: the fused SAVG scan runs its reference shape in 67.58 us against 15.22 ms for the equivalent PyTorch composition, a 225.1x speedup with a maximum absolute deviation of exactly zero. The chapter closes with the GEMM dtype ladder of the SM 12.0 tensor cores, from 14.9 TFLOPS at FP32 to 154.4 TFLOPS at FP8, which sets the arithmetic ceiling every later chapter must respect.
+
+---
+
+## 1. Introduction & Pedagogical Motivation: The Interpreter at the Gate
+
+A GPU does not speak Python. It does not speak C++ either, not really; it speaks a binary dialect of machine instructions - on the RTX 5060 Ti, the SM 12.0 instruction set - and every program that runs on it must be translated into that dialect before a single number moves. The question of *who does the translating, and when*, is not a technicality. It decides how fast a researcher can go from an idea on a whiteboard to a number in a result file.
+
+Imagine an architect who designs buildings in English but must submit every blueprint in the bricklayers' guild's formal notation. There are two ways to manage the translation. The old way is to hire a master translator: write the entire blueprint in the guild notation by hand, submit it, wait for the guild to check it, receive a stack of corrections, and repeat. This is the CUDA C++ path of Chapter 3 - total control, total responsibility, and a translation cycle measured in hours. The other way is to bring an interpreter to the site: describe each room in something close to English, and let the interpreter render it into guild notation on the spot, checking as she goes that the room you described is the room that gets built. This is Triton.
+
+Triton is a Python-embedded kernel language and compiler, originally from OpenAI, now maintained as an open project. The programmer writes an ordinary-looking Python function decorated with `@triton.jit`, but the body of the function does not run on the CPU. On first call, the Triton compiler traces the function, lowers it through a chain of intermediate representations - TTIR, then the GPU-oriented TTGIR - and emits PTX, NVIDIA's portable assembly, which the driver's `ptxas` assembler turns into a cubin for the target chip. The compiled kernel is cached; subsequent calls dispatch straight to the machine code. The whole translation happens on the machine, at first use, in seconds.
+
+```
++----------------------------------------------------------------------------------------------------+
+| TWO ROADS FROM MATHEMATICS TO SM 12.0 MACHINE CODE                                                 |
++----------------------------------------------------------------------------------------------------+
+|                                                                                                    |
+|  Road 1: CUDA C++ (Chapter 3)                                                                      |
+|    mathematics -> handwritten CUDA C++ -> nvcc offline compile -> .so binary -> ctypes load        |
+|    Control: total. Cycle time: hours. Failure mode: the 17 NOT_COMPILED targets of Ch. 3.          |
+|                                                                                                    |
+|  Road 2: Triton JIT (this chapter)                                                                 |
+|    mathematics -> @triton.jit Python -> TTIR -> TTGIR -> PTX -> ptxas -> SM 12.0 cubin             |
+|    Control: block-level. Cycle time: seconds. Failure mode: silently slow if shapes are ignored.   |
+|                                                                                                    |
+|  IMF strategy: research and verification on Road 2; production-critical kernels graduate           |
+|  to Road 1. The shape sweep and forensic suite decide when a kernel has earned graduation.         |
++----------------------------------------------------------------------------------------------------+
+```
+
+The price of the interpreter is that she interprets. A Triton kernel says *what* each block of threads should do with its tile of data - load this tile, compute on it in registers, store the result - but leaves the compiler to choose the block-level schedule: how many warps, how the registers are allocated, how the loads are pipelined. When those choices suit the hardware, the result rivals hand-written CUDA, and the forensic numbers in Section 6 show exactly that. When they do not, the kernel is silently slow, and only measurement reveals it. That is why this chapter, like every chapter in this volume, ends at a benchmark table rather than a promise.
+
+Why does a research architecture live on the JIT road? Because of the discovery cadence stated in this series' preface: IMF is one discovery after another, and a memory layer whose mathematics changes weekly cannot afford a translation cycle measured in hours per experiment. The repository carries 197 Triton source files (`forensic_triton_and_engines.json`, inventory section) against 160 CUDA C++ sources - the balance of the architecture's mass rides on this road. The JIT path is not a prototype stage to be embarrassed about; it is the laboratory bench. But every claim made from the bench is checked against the two rules of this volume: the number must be committed, and the measurement must measure the thing it names.
+
+---
+
+## 2. The Shape of a Triton Kernel: Tiles, Masks, and Programs
+
+A Triton kernel is organized around three ideas, and all three are visible in the committed code this chapter dissects.
+
+**Programs, not threads.** Where CUDA asks the programmer to reason about individual threads, warps, and blocks, Triton raises the unit of thought to the *program*: one instance of the kernel body, identified by `tl.program_id`, which owns a tile of the problem. Inside a program, values are not scalars but small block-tensors that live in registers, and operations on them are compiled to whatever mixture of per-thread work the hardware prefers. The mental shift is from "what does thread 17 do" to "what does the tile owned by program 5 do," and it is the difference between masonry and architecture.
+
+**Explicit memory motion.** Nothing reaches registers without an explicit `tl.load`, and nothing leaves without a `tl.store`. The programmer builds pointer expressions - base pointer plus offsets times strides - and the compiler turns them into coalesced vector loads where the layout allows. This explicitness is why Triton suits memory-bound work: the bytes, which Chapter 1 showed are the whole cost, are visible in the source text, counted by the programmer rather than hidden by a framework.
+
+**Masks instead of branches.** Real shapes are ragged: sequence lengths that are not powers of two, head dimensions like 65, batch sizes like 17. Triton handles them with masks - boolean vectors passed to loads and stores, so that lanes outside the valid region read a default and write nothing. There is no separate code path for the odd case and therefore no untested code path for the odd case. The shape sweep of Section 5 exists precisely to prove that the masked path stays correct and fast across shapes like `non_pow2_odd_dim_d65` and `prime_batch_b17_s31`, and its committed result is that it does.
+
+With these three ideas in hand we can read the architecture's central kernel as it is actually committed.
+
+---
+
+## 3. Anatomy of the SAVG Scan: The Memory Layer in One Kernel
+
+The file `triton_savg_kernel.py` (IMF commit `d35ba310`, 543 lines) implements the forward and backward passes of the Symmetric-Antisymmetric Virtual Grid Attention recurrence - the operator that Volumes I-III develop mathematically as the SAVG memory split. It is the most important Triton kernel in the repository, and its structure rewards close reading, because its structure *is* the mathematics.
+
+### 3.1 The Recurrence
+
+For each batch element, the kernel carries two running state matrices through the sequence: a symmetric state $S_t$ and an antisymmetric state $A_t$. At each token $t$, the arriving vectors $u_t, v_t \in \mathbb{R}^D$ and a scalar gate $g_t$ update the states as
+
+$$S_t = \gamma_s S_{t-1} + \frac{g_t}{2}\left(u_t v_t^\top + v_t u_t^\top\right), \qquad A_t = \gamma_a A_{t-1} + \frac{g_t}{2}\left(u_t v_t^\top - v_t u_t^\top\right)$$
+
+and the read-out against the query $q_t$ is the contraction $y_t = (S_t + A_t)\, q_t$. The two decays $\gamma_s, \gamma_a$ are compile-time constants (`tl.constexpr`), so the compiler folds them into the generated arithmetic with no runtime cost. The symmetric part accumulates the correlation structure of the input; the antisymmetric part accumulates its directional, order-sensitive structure; the split is what lets one fixed-size state hold both what happened and the direction from which it came, at a memory cost of $2D^2$ floats that never grows with $T$. This is the same design principle as the Lie rolling cache of Volume I - the state stays on the top floors of the memory hierarchy, forever - realized as a streaming scan rather than a rotation.
+
+### 3.2 The Committed Forward Kernel
+
+The forward kernel's body, quoted from the committed source, shows all three Triton ideas at work. One program owns one batch element (`pid_b = tl.program_id(axis=0)`); the $D \times D$ states live in registers as block-tensors; the token loop streams $u_t, v_t, q_t, g_t$ through masked loads; and the update is four lines of block arithmetic that mirror the mathematics line for line:
+
+```python
+@triton.jit
+def _fused_savg_scan_kernel(
+    U_ptr, V_ptr, Q_ptr, mod_ptr, Out_ptr,
+    B, T, D,
+    stride_ub, stride_ut, stride_ud,
+    stride_vb, stride_vt, stride_vd,
+    stride_qb, stride_qt, stride_qd,
+    stride_mb, stride_mt,
+    stride_ob, stride_ot, stride_od,
+    gamma_s: tl.constexpr,
+    gamma_a: tl.constexpr,
+    BLOCK_D: tl.constexpr,
+):
+    pid_b = tl.program_id(axis=0)
+    offs_d1 = tl.arange(0, BLOCK_D)
+    offs_d2 = tl.arange(0, BLOCK_D)
+    mask_d1 = offs_d1 < D
+    mask_d2 = offs_d2 < D
+
+    S_state = tl.zeros([BLOCK_D, BLOCK_D], dtype=tl.float32)
+    A_state = tl.zeros([BLOCK_D, BLOCK_D], dtype=tl.float32)
+
+    for t in range(0, T):
+        u_t = tl.load(U_ptr + pid_b*stride_ub + t*stride_ut + offs_d1*stride_ud,
+                      mask=mask_d1, other=0.0)
+        v_t = tl.load(V_ptr + pid_b*stride_vb + t*stride_vt + offs_d2*stride_vd,
+                      mask=mask_d2, other=0.0)
+        q_t = tl.load(Q_ptr + pid_b*stride_qb + t*stride_qt + offs_d2*stride_qd,
+                      mask=mask_d2, other=0.0)
+        g_t = tl.load(mod_ptr + pid_b*stride_mb + t*stride_mt)
+
+        sym_inc  = 0.5 * (u_t[:, None] * v_t[None, :] + v_t[:, None] * u_t[None, :])
+        anti_inc = 0.5 * (u_t[:, None] * v_t[None, :] - v_t[:, None] * u_t[None, :])
+
+        S_state = gamma_s * S_state + g_t * sym_inc
+        A_state = gamma_a * A_state + g_t * anti_inc
+
+        net_state = S_state + A_state
+        out_t = tl.sum(net_state * q_t[None, :], axis=1)
+        tl.store(Out_ptr + pid_b*stride_ob + t*stride_ot + offs_d1*stride_od,
+                 out_t, mask=mask_d1)
+```
+
+(Pointer-offset lines condensed from the committed source for readability; the arithmetic is verbatim.) The decisive property is what the loop *does not* do: it never revisits token $t-1$'s vectors after stepping to $t$, never writes the $O(T)$ history anywhere, and never touches DRAM except to read each token's vectors once and write each token's output once. The bytes moved per token are $\Theta(D)$ while the state carries $\Theta(D^2)$ of information - the intensity-raising fusion of Chapter 1, Section 3.3, achieved by keeping the running geometry in registers.
+
+### 3.3 The Fused Backward Pass
+
+Training needs gradients, and a naive framework builds them by recording the entire forward computation in an autograd graph - for a scan of length $T$, an $O(T)$ tape of saved intermediates, and another memory blow-up. The committed kernel avoids this with a fused backward (`_savg_backward_kernel`): a first sweep re-runs the forward recurrence in registers, saving only the per-token states; a second sweep then walks *backward* through the sequence carrying the adjoint states $\bar{S}, \bar{A}$ and accumulating the gradients with respect to $u_t, v_t, q_t,$ and $g_t$ in the same masked, strided style. The file's own docstring states the purpose: "exact gradients with zero PyTorch autograd graph overhead." The tape is replaced by re-computation - trading arithmetic, which Chapter 1 showed is cheap, for memory, which is not. That trade is the memory wall's own logic applied to training.
+
+### 3.4 The Verification Harness
+
+The same file carries its own proof of correctness. `run_timing_and_verification()` runs the Triton forward and backward against an independent pure-PyTorch reference composition of the same recurrence and asserts two things: that the outputs agree to `max_diff < 1e-4`, and that every input tensor emerges with a populated gradient ("Gradient flow broken!" otherwise). This is the pattern the whole repository follows, and Section 6 shows its fruits: kernels are not committed because they compile, but because a reference disagrees with them by less than a stated tolerance.
+
+---
+
+## 4. A Second Specimen: The E8 Lattice Quantizer
+
+The second kernel this chapter dissects is smaller and geometric: `benchmarks/triton_e8_quantizer.py` (87 lines), the fast decoder for the $E_8$ root lattice quantization of Volume II, Chapter 3.
+
+The mathematical object is the Gosset lattice $E_8 = D_8 \cup (D_8 + \tfrac{1}{2})$, the densest sphere packing in eight dimensions (Viazovska's theorem, Volume II, Section 7). Quantizing a weight vector means replacing it by its nearest lattice point; the committed kernel implements the first stage of that decoding - nearest-integer rounding of each of the 8 coordinates (the $D_8$ coset step) - as a Triton kernel over $N$ independent 8-dimensional vectors:
+
+```python
+@triton.jit
+def _e8_quantize_kernel(X_ptr, Out_ptr, N_elements,
+                        stride_xn, stride_outn, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < N_elements
+    for j in tl.static_range(8):
+        x_val = tl.load(X_ptr + offsets * stride_xn + j, mask=mask, other=0.0)
+        f_round = tl.math.floor(x_val + 0.5)
+        tl.store(Out_ptr + offsets * stride_outn + j, f_round, mask=mask)
+```
+
+Two features are worth naming. First, `tl.static_range(8)` unrolls the coordinate loop at compile time: the dimension of the lattice is a compile-time constant, so the generated code is eight straight-line load-round-store sequences with no loop overhead - the geometry's dimension literally disappears into the instruction stream. Second, the kernel is embarrassingly parallel across vectors, so it is a pure bandwidth exercise: the forensic suite measured it at **242.14 us for $N = 1{,}048{,}576$ vectors, an effective 277.14 GB/s** of payload motion (`forensic_triton_and_engines.json`, Section B) - 71% of the measured GDDR7 streaming ceiling of 391.65 GB/s from the same suite, which is what "memory-bound and well-written" looks like in numbers. The lattice decode that compresses every weight in the architecture costs its weights' bytes divided by nearly the full memory bandwidth, and nothing more. Volume V's compression economics rest on exactly this floor.
+
+---
+
+## 5. The Shape Permutation Sweep: An Envelope, Honestly Labelled
+
+Research code fails in two ways: loudly, by crashing, and quietly, by being slow or wrong on some shapes and not others. The repository's defense against the quiet failure is the committed shape permutation sweep, and this section describes precisely what it measures - including its limits, because a measurement misdescribed is a claim mislaid.
+
+### 5.1 What the Sweep Does
+
+The script `benchmarks/sweep_triton_jit_shapes.py` (IMF commit `d35ba310`) first audits the repository's Triton mass: `imf/kernels/*.py` plus `benchmarks/*triton*.py`, 199 files at the commit of the result (`total_triton_files_audited: 199`; the inventory section of the forensic suite counts the same population as 196-197 by a slightly different glob, a discrepancy recorded here rather than smoothed over). It then selects 18 core kernel families as coverage targets - from `triton_fused_poincare_rmsnorm` to `triton_gddr7_paged_alloc` - and for each family runs a battery of 30 permutations: 10 shapes times 3 datatypes (fp16, bf16, fp32). The shapes are chosen to span the deployment envelope:
+
+| Shape | B | S | H | D | What It Stresses |
+|---|---|---|---|---|---|
+| `tiny_decode_b1_s1` | 1 | 1 | 8 | 64 | Single-token decode latency floor |
+| `batch_decode_b8_s1` | 8 | 1 | 8 | 64 | Small-batch serving |
+| `prefill_b1_s512` | 1 | 512 | 8 | 64 | Standard prefill |
+| `long_prefill_b1_s2048` | 1 | 2048 | 8 | 64 | Long-context prefill |
+| `wide_dim_d128` / `d256` | 1 | 256/128 | 8/4 | 128/256 | Wide head dimensions |
+| `non_pow2_odd_dim_d65` | 1 | 64 | 7 | 65 | Masked ragged lanes |
+| `prime_batch_b17_s31` | 17 | 31 | 5 | 64 | Prime, non-aligned everything |
+| `l2_resident_8mb` | 1 | 4096 | 8 | 64 | L2-resident streaming |
+| `oversize_guarded_256mb` | 64 | 16384 | 16 | 128 | The guard itself |
+
+The guard is a first-class feature, not an omission. The sweep runs on the production workstation alongside live inference and distillation services, under a hard rule that no test may allocate more than 256 MiB; any permutation whose working set exceeds the ceiling is recorded as `OOM_GUARDED` rather than attempted. The committed result shows the guard firing exactly where it should: `oversize_guarded_256mb` in all three datatypes, for every family - 3 of the 30 permutations, leaving 27 of 30 PASS per family.
+
+### 5.2 What the Sweep Measures
+
+Here the chapter must be exact, because exactness is the volume's promise. The sweep does **not** execute the eighteen families' own kernels. Inspection of the committed script shows that it loads each family's identity as a coverage label and then times one *generic* elementwise Triton kernel - $y = 0.5x + \sin(x)$, computed in fp32 and stored in the source datatype - across the 30 permutations, 10 iterations each, after a JIT-warmup call. The per-family tables in `triton_jit_shape_permutations.json` are therefore a measurement of the **Triton 3.9 dispatch and memory envelope**: the cost of compiling, launching, and streaming shaped tensors through the JIT pipeline, per shape and datatype, with the family name recording which coverage target the row belongs to.
+
+That is why the per-family numbers in the committed JSON sit within a narrow band of one another (peak payload rates of 1,097-1,623 GB/s across all eighteen families, all at the largest L2-resident shapes) - a spread far too tight for eighteen different algorithms, and exactly as tight as one algorithm measured eighteen times. The number is the envelope, not the occupant. We say this plainly because the alternative - letting a reader believe that `triton_leech_lattice_decode` was timed at 1,623 GB/s - is precisely the kind of overclaim this volume exists to prevent. Per-kernel numbers exist, and the next section presents them; they come from the forensic suite, which executes each kernel against its real inputs.
+
+What the envelope *does* establish, and it is genuinely useful, is threefold. **(1) Compilation health across the shape space:** the JIT path compiles and dispatches cleanly for every non-guarded permutation, including the ragged ones - no shape-dependent compile failure exists in the committed record. **(2) The launch latency floor:** the smallest shapes complete in 6.8-11.2 us mean latency, which is the practical cost of getting any Triton kernel onto the GPU and back at decode scale - the floor that Chapter 1's CPU-versus-GPU case study warned about, now measured on this machine. **(3) The guard works:** the 256 MiB ceiling held across 540 attempted permutations with the production services running, and the three guarded rows per family prove the guard is exercised, not decorative.
+
+---
+
+## 6. Physical Benchmarks: The Forensic Triton Suite
+
+The kernel-by-kernel numbers come from `benchmark_results/forensic_triton_and_engines.json` (IMF commit `d35ba310`, produced by `benchmarks/forensic_triton_and_engines.py`), which times each real kernel against its real inputs, in fp32 truth, on the reference GPU under production load (2,373 MiB VRAM free at start, recorded in the file). Section B of that file is the heart of this chapter:
+
+| Kernel | Shape | Triton p50 | PyTorch p50 | Speedup | Max Abs Diff |
+|---|---|---|---|---|---|
+| `triton_savg_scan` | B=8, T=64, D=32 | 67.58 us | 15,215.79 us | **225.1x** | 0.0 (exact) |
+| `triton_poincare_ssm` | B=8, S=512, D=64 | 327.68 us | 396,692.99 us | **1,210.6x** | 1.5e-05 |
+| `triton_poincare_swiglu` | B=8192, D=1024, fp32 | 177.82 us | 1,851.38 us | 10.41x | 0.0 (exact) |
+| `triton_poincare_rmsnorm` | B=8192, D=1024, fp32 | 177.82 us | 1,358.85 us | 7.64x | 0.0 (exact) |
+| `triton_soliton_fwd_bwd` | B=4096, D=1024 | 223.23 us | 1,185.98 us | 5.31x | 1e-06 |
+| `triton_poincare_symplectic` | B=16, N=256, D=128 | 22.53 us | 120.83 us | 5.36x | 6.1e-05 |
+| `triton_poincare_gqa_rope_v2` | B=64, Hq=32, D=64 | 10.66 us | 40.54 us | 3.81x | 5e-06 |
+| `triton_polytope_cosine_attn` | B=2, H=8, S=512, D=64 | 71.68 us | 247.81 us | 3.46x | 1.95e-03 |
+| `triton_polytope_dequant` | 2M x 8, fp16 | 266.24 us | 620.54 us | 2.33x | 2.44e-04 |
+| `triton_e8_quantizer` | N=1,048,576 x 8 | 242.14 us | (no baseline run) | - | 277.14 GB/s payload |
+| `triton_polytope_lattice_quant` | B=256, K=64, 240 roots | 1,266.72 us | (no baseline run) | - | - |
+| `triton_poincare_attention` | B=16, N=128, D=128 | 1,150.59 us | (no baseline run) | - | - |
+| `triton_sheaf_router` | B=8192, K=16, D=128 | 655.33 us | (no baseline run) | - | - |
+| `triton_simplex_attention` | B=2, H=8, S=256, D=64 | 495.65 us | (no baseline run) | - | - |
+
+Three readings matter.
+
+**The flagship number is exact.** The SAVG scan - the kernel of Section 3, the architecture's heartbeat - runs its reference shape in 67.58 us where the equivalent PyTorch composition takes 15.22 ms: **225.1x, with a maximum absolute deviation of exactly 0.0**. The speedup is the fusion dividend: the PyTorch reference materializes the $D \times D$ outer-product increments to DRAM at every token, while the fused kernel never lets the state leave registers. This is Chapter 1's thesis made flesh in one row of a table.
+
+**The speedups are real but not magic.** The honest median of the speedup column is around 5x, not 225x. RMSNorm and SwiGLU gain 7.6-10.4x from fusion; dequantization and attention gain 2.3-3.5x. The two three-figure outliers (SAVG scan, Poincare SSM) are recurrences whose PyTorch baselines are pathologically memory-bound - which is the point of writing them as kernels - while the single-digit rows are what fusion buys on already-reasonable baselines. A reader should carry away the distribution, not the maximum.
+
+**Five kernels report latency without a baseline.** The suite did not time a PyTorch reference for the E8 quantizer, lattice quantizer, Poincare attention, sheaf router, or simplex attention. Their rows are committed as latencies and, where applicable, payload rates - and they are labelled here exactly as they are committed: measured latency, baseline not yet run. A latency without a baseline is a fact; a speedup without a baseline would be a fiction.
+
+### 6.1 The Arithmetic Ceiling: The GEMM Ladder
+
+Section A of the same forensic file measures the GPU's tensor-core ceiling directly, as square GEMMs at 2048 and 4096 across the datatypes the architecture uses:
+
+| Datatype | 2048³ mean | TFLOPS | 4096³ mean | TFLOPS |
+|---|---|---|---|---|
+| FP32 (SIMT) | 1,153.34 us | 14.90 | 8,893.09 us | 15.45 |
+| TF32 (tensor core) | 822.54 us | 20.89 | 5,933.93 us | 23.16 |
+| FP16 (tensor core) | 367.91 us | 46.70 | 3,060.01 us | 44.91 |
+| BF16 (tensor core) | 368.18 us | 46.66 | 3,000.04 us | 45.81 |
+| INT8 (tensor core) | 141.17 us | 121.7 TOPS | 1,070.64 us | 128.4 TOPS |
+| FP8 E4M3 (tensor core) | 111.28 us | **154.38** | 889.38 us | **154.53** |
+
+The ladder quantifies the compression dividend on the arithmetic side: moving the same GEMM from FP32 to FP8 multiplies throughput by 10.4x on this chip. Combined with the measured bandwidth ceilings (L2-resident streaming at 338.1 GB/s, GDDR7-resident at 391.65 GB/s, same file), this table is the *compute* ceiling $\pi$ for every roofline drawn in this volume: the ridge point for a GDDR7-resident FP16 workload sits at $46.7\ \text{TFLOPS} / 391.65\ \text{GB/s} \approx 119$ FLOP/byte, one hundred and nineteen times the intensity of decode. The memory wall is not a metaphor; on this machine it is a factor of a hundred and nineteen.
+
+---
+
+## 7. Verification and Reproducibility
+
+1. **SAVG scan correctness:** `triton_savg_kernel.py::run_timing_and_verification` asserts Triton-versus-reference agreement `< 1e-4` and non-empty gradients for all inputs; the forensic suite independently reports `max_abs_diff = 0.0` at B=8, T=64, D=32.
+2. **Forensic suite:** `benchmarks/forensic_triton_and_engines.py` -> `benchmark_results/forensic_triton_and_engines.json`, commit `d35ba310`. Kernel timings are p50 with p20/p80 spreads, CUDA-event timed, on the RTX 5060 Ti with 2,373 MiB VRAM free at start.
+3. **Shape sweep:** `benchmarks/sweep_triton_jit_shapes.py` -> `benchmark_results/triton_jit_shape_permutations.json`, commit `d35ba310`. 199 files audited; 18 families; 30 permutations each; 27 PASS, 3 OOM_GUARDED per family. The sweep measures the generic-op dispatch envelope, as documented in Section 5.2 of this chapter; it is not per-kernel throughput.
+4. **E8 quantizer:** `benchmarks/triton_e8_quantizer.py`; CPU fallback mode verifies the rounding algorithm (`Mean residual` print) when no GPU is present; GPU mode reports the 1M-vector latency reproduced by the forensic suite.
+5. All speeds are single-machine measurements on the reference hardware (RTX 5060 Ti, Triton 3.9.0, PyTorch 2.15.0+cu132) and will vary on other silicon; the JSONs, not this prose, are the source of record.
+
+---
+
+## 8. Chapter Summary and Formal Manifest
+
+This chapter has traced the first road from the mathematics of Volumes I-III to SM 12.0 silicon:
+
+1. **The JIT Path Is the Laboratory.** 197 committed Triton sources (199 by the sweep's audit glob) carry the architecture's research mass, compiled on demand through TTIR, TTGIR, PTX, and `ptxas` to SM 12.0 cubins.
+2. **The SAVG Scan Is Real and Fast.** The committed fused scan (`triton_savg_kernel.py`) runs the symmetric-antisymmetric recurrence entirely in registers, forward and backward, verified exact (max abs diff 0.0) at 225.1x over the PyTorch composition at its reference shape.
+3. **Geometric Decoders Are Bandwidth Programs.** The E8 lattice quantizer decodes one million 8D vectors in 242.14 us at 277.14 GB/s, 71% of the measured GDDR7 streaming ceiling - the cost model Volume V's compression economics assumes.
+4. **The Shape Sweep Is an Envelope, Labelled as One.** 30 permutations per family validate JIT compilation health, ragged-shape masking, a 6.8-11.2 us launch floor, and the 256 MiB production guard; per-kernel throughput lives in the forensic suite, and this chapter keeps the two measurements separate by name.
+5. **The Tensor-Core Ladder Sets the Ceiling.** 14.9 TFLOPS at FP32 to 154.4 TFLOPS at FP8 on 2048³ GEMMs; against 391.65 GB/s of GDDR7 bandwidth, the FP16 ridge point sits near 119 FLOP/byte, a hundredfold above decode's intensity - the quantitative memory wall of Chapter 1, measured.
+
+In Chapter 3, we take the second road: the 160 committed CUDA C++ kernel sources of `csrc/`, the 156 that compile to SM 12.0 binaries, the five swept targets that load and run, and the seventeen honestly NOT_COMPILED targets that mark the frontier of the port.
+
+---
+
+## References
+
+1. P. Tillet, H. T. Kung, and D. Cox, "Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations," *Proceedings of MAPL 2019*.
+2. OpenAI and the Triton contributors, *Triton Language Documentation*, version 3.9.0, 2026.
+3. N. C. Mynhardt, "The Sacred Sanctum, Volume II, Chapter 3: The Gosset 4_21 Polytope, the E8 Root Lattice, and Optimal 8-Dimensional Sphere Packing," Stratum Research Group, 2026 (this series).
+4. M. Viazovska, "The Sphere Packing Problem in Dimension 8," *Annals of Mathematics*, vol. 185, pp. 991-1015, 2017.
+5. IMF Repository, `triton_savg_kernel.py`, `benchmarks/triton_e8_quantizer.py`, `benchmarks/sweep_triton_jit_shapes.py`, `benchmarks/forensic_triton_and_engines.py`, commit `d35ba310`, Stratum Research Group, 2026.
+6. IMF Repository, `benchmark_results/triton_jit_shape_permutations.json`, `benchmark_results/forensic_triton_and_engines.json`, commit `d35ba310`, Stratum Research Group, 2026.

@@ -1,0 +1,41 @@
+Vol IV - Chapter 144: Resilience Measured Against Itself
+
+"If the ruler changes between two measurements, the difference is partly the ruler."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_quantization_resilience.py (150 lines) at repository commit d35ba31; the file is unchanged at 03e899c0 (an empty diff). Experiment 123 (IVX-123) is captured run output, not committed. The script needs a checkpoint (checkpoints/imf_omni_lm.pt), a tokenizer file and a TinyStories sample, none of which are in the clone, so it exits at its missing-checkpoint check (lines 46-49) and was not run as written. No result for the repository's trained model is reproduced or claimed. Experiment 123 runs the script's own quantizer functions (loaded from the file) in two ways. Part A applies the script's unitarity measure to rotators from the repository's continuous Lie SSM class at their initial values for three head counts (4, 8 and 16 heads, head width 16 in each), not trained weights. Part B takes a small model I trained for 150 steps (the repository's joint-reconstruction model on its synthetic corpus, 2.5M parameters, substitute tokenizer) and applies the script's INT8 weight simulation and its evaluation logic to it, to measure how noisy the script's evaluation design is. Part B says nothing about the repository's own trained model. CUDA-only kernel imports were stubbed. The pinned clone was not changed.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-8) lists three measurements: the accuracy of a quantised matrix exponential across FP32, FP16, BF16, FP8 and INT8; unitarity preservation; and perplexity degradation under dynamic simulated weight quantisation. The printed conclusion (lines 141-146) says rotations "remain stable under INT8 quantization (< 0.05 deviation)" and the model "maintains perplexity within 1.5 PPL points under INT8 quantization, confirming high resilience for edge and mobile deployment."
+
+K-446. The conclusion is printed unconditionally. Lines 141-146 print the two claims whatever the earlier numbers were; no comparison with 0.05 or 1.5 appears in the code. They are the authors' expectations placed after the measurements. Judgment on presentation, readable in the file.
+
+K-447. Two of the three listed measurements, and two of the five listed formats, are absent. The docstring promises the error of quantising the matrix exponential and FP8. The script computes only the unitarity error (lines 76-97) for FP32, FP16, BF16, INT8 and INT4; it has no FP8 case and never compares the quantised matrix with the original. INT4 is named in the docstring title (line 3) and appears in the unitarity part (lines 95-97) but not in the perplexity part: perplexity is evaluated for FP32 and INT8 only.
+
+K-448. The unitarity number is the stacked norm divided by the head count, which makes it shrink as heads are added. The script takes one Frobenius norm over all heads together and divides by the number of heads (for example line 91). A stacked Frobenius norm is the square root of the sum of squared per-head errors, so for equal heads the result is the per-head error divided by the square root of the head count. In experiment 123, at initial values and head width 16, the script's INT8 number was 0.026, 0.018 and 0.013 for 4, 8 and 16 heads, while the mean per-head Frobenius error was 0.052, 0.052 and 0.052 in all three. The script's number passes a "below 0.05" statement in all three; the per-head mean sits just above 0.05 in all three (0.0520 to 0.0523). For reference the same table gave script numbers of 2.9e-04 (FP16) and 2.3e-03 (BF16) at 16 heads, and INT4 gave 0.051 (script) and 0.173 (per head). This is a measured property of the formula on initial rotators; trained rotators were not available. The threshold of 0.05 is itself an arbitrary line.
+
+K-449. The perplexity comparison uses different random batches for the two models. The evaluation function draws its 25 batches with unseeded random indices on each call (lines 112-115), so the FP32 and INT8 numbers are measured on different text. In experiment 123 the same unquantised model evaluated twelve times with the script's method gave perplexities from 1.371 to 1.421 (a range of 0.050), and the INT8 model gave 1.377 to 1.422 (range 0.046): the two ranges overlap almost completely. On identical batches the same model gave 1.3946 (FP32) and 1.3948 (INT8), a difference of 0.0001, and INT4 gave 1.432. So in this small model the effect of INT8 was far below the noise of the script's comparison, and the script would have reported a difference of the order of its noise in either direction. The noise is a property of the design; the size of the INT8 effect on the repository's trained model is unknown.
+
+K-450. The simulation quantises every parameter with one scale per tensor. Lines 130-139 round all parameters, including embeddings, normalisation weights and biases, each with a single per-tensor scale set by its largest value, and then restore them. This is a legitimate, conservative simulation of per-tensor weight quantisation (credit), and it is a simulation: no integer kernel ran, activations stayed in floating point, and results do not speak to the speed or memory claims implied by "edge and mobile deployment". The 1.5-perplexity-point margin is also relative to a model's baseline perplexity, which is not stated.
+
+SUPERSEDED NOTE
+This chapter does not change earlier findings. It uses the same synthetic-corpus setup as Chapter 141 for Part B.
+
+WHAT IS RIGHT
+The quantisation is applied to all weights without exceptions, the original weights are restored, the checkpoint is loaded with weights_only set to true (line 54), and the script exits cleanly when files are missing.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from a numbered listing of the script. Experiment 123 seeds torch and loads the script's two quantiser functions from the source file by extracting them. Part A uses initial rotators with fixed seed 0. Part B repeats the script's unseeded evaluation twelve times, then evaluates on 25 fixed matched batches. Not run: the script as written, any trained IMF checkpoint, FP8, activation quantisation, any real integer kernel, TinyStories.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-446: conclusions print unconditionally.
+2. K-447: the matrix-exponential accuracy and FP8 are listed and absent; INT4 has no perplexity run.
+3. K-448: the unitarity measure divides a stacked norm by the head count; it fell from 0.026 to 0.013 as heads rose from 4 to 16 while the per-head error stayed at 0.052 (initial rotators).
+4. K-449: the perplexity comparison uses different random batches; the noise range (0.05) exceeded the INT8 effect (0.0001) in a small model.
+5. K-450: per-tensor simulation of all weights is conservative and is not an integer run.
+6. Limits: no trained model, initial rotators, small substitute model, one seed.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_quantization_resilience.py lines 2-8, 46-49, 54, 76-97, 112-115, 130-146 (commit d35ba31, identical at 03e899c0). Experiment 123 files.
+
+Next: Chapter 145 reads the MBPP and GSM8K benchmark.

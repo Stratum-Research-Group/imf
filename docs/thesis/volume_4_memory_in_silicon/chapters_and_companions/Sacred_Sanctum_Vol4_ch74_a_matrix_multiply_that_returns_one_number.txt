@@ -1,0 +1,96 @@
+Vol IV - Chapter 74: A Matrix Multiply That Returns One Number
+
+Name the output before you count the operations.
+
+
+74.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_serial_mma.cu (51 lines, read in
+full) and papers/phase_5_certified_scaling_lie_geometry_io/
+paper_338_fused_blackwell_bit_serial_mma.md (read in full). The paper's
+status line reads "Theoretical Draft - No Machine Proof or Benchmark in
+Text" and its notice (line 14) says it reports no benchmark; its section 2
+is headed "Empirical Performance Metrics". The kernel has no launcher
+(no launch_ function in the file) and the integrity report lists empty
+exported_symbols for it. A search of tests and benchmarks for "serial_mma"
+found no match. Run record IVX-58: a Python port of the grid-stride loop,
+the warp reduction and the atomic add, plus bandwidth arithmetic. CUDA not
+run.
+
+74.2  Claims
+------------
+Paper 338: bit-plane serial matrix multiplication, "variable precision
+execution (1.0 to 2.58 bits) with sub-clock latency and zero hardware
+dequantization stalls"; 5.94e12 bit-ops/s; 24 registers per thread (100%
+occupancy); "3.8x higher throughput than standard INT4 tensor core
+pipelines on identical parameter dimensions".
+
+74.3  Check 1: the arithmetic is correct (negative result)
+-----------------------------------------------------------
+For 2-bit planes the expansion (2 a1 + a0)(2 b1 + b0) = 4 a1 b1 + 2 (a1 b0
++ a0 b1) + a0 b0 per bit position (lines 28-40) is right. Port, N = 7,
+100 and 1,000 words with a 4 x 64 launch: the kernel's total equals the
+direct sum over all bit positions of the products of the 2-bit values, in
+3 of 3 cases (including the grid-stride tail, where idle threads add 0).
+The reduction shuffles are executed by all lanes (no early return), so
+the full mask is valid.
+
+74.4  Check 2: what the kernel is (K-144)
+-----------------------------------------
+The output is one int32: each warp's lane 0 does atomicAdd(C_out, ...)
+(line 49), so the kernel returns the inner product of the two whole
+operands, not a matrix. The comment says "output vector/matrix" (line 14)
+and the paper says "matrix multiplication"; with N a length in words and
+one accumulator there is no row or column structure. Further limits from
+the source: C_out must be zeroed by the caller (the kernel only adds;
+there is no launcher in the file to show that happening); the planes are
+fixed at 2 and 2, so the "1.0 to 2.58 bits" variable precision is not in
+the code (grep for 2.58 in the file: none); the input is unsigned only.
+An int32 accumulator overflows once the total exceeds 2^31: the maximum
+per word is 32 x 9 = 288, so 7,456,540 words (238.6 million elements) of
+all-3 operands suffice. Not a defect at small sizes; a limit with no check.
+
+74.5  Check 3: the throughput claim (K-145)
+-------------------------------------------
+Each word needs four 4-byte loads (16 bytes). If the operands stream from
+memory at the card's 448 GB/s, that is at most 28.0 billion words per
+second, or 3.58e12 input bits per second. Any "bit-op" definition that
+counts at least one operation per input bit read (or four ANDs per bit
+position, which gives the same 3.58e12) is bounded by 3.58e12 in that case.
+The paper's 5.94e12 is 1.66 times that bound. It is possible only if the
+operands are cache-resident, which would need N small; the paper states no
+N, no baseline definition and no run. "Bit-op" itself is not defined.
+The 3.8x over INT4 tensor cores has no INT4 baseline described; the
+"sub-clock latency" is not meaningful: at 2.572 GHz one clock is 0.39 ns and
+the loop body alone is about 20 instructions per word per thread
+(my count from lines 23-40), so no execution of it finishes in under one
+clock. Registers (24) and occupancy (100%) are unverifiable without a
+compile listing. The status line says no benchmark is reported; the
+section 2 figures are therefore unsupported by their own paper.
+
+74.6  Verification and Reproducibility
+--------------------------------------
+Script exp58_serial_mma_port (delivered as .txt with result; captured run
+output, not committed). Limits: port; the DRAM-streaming bound assumes the
+operands are not cache-resident; card bandwidth from the manufacturer figure
+used in Chapter 51; no GPU run.
+
+74.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The weighted-popcount arithmetic is correct in the port (3 of 3).
+   Negative result.
+2. K-144: the kernel is a whole-vector inner product into one int32 (via
+   atomicAdd), not a matrix multiply; planes fixed at 2 x 2; the
+   2.58-bit precision range is not in the code; int32 overflows after 7.46
+   million words; no launcher.
+3. K-145: 5.94e12 bit-ops/s is 1.66 times the DRAM-streaming bound; "bit-op",
+   N and the INT4 baseline are undefined; "sub-clock latency" is not
+   meaningful; a draft with no benchmark prints "empirical" figures.
+
+74.8  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_serial_mma.cu; paper_338;
+benchmark_results/cuda_kernel_integrity_report.json. Run record IVX-58.
+Chapter 51.
+
+Chapter 75 continues with the remaining unread kernels: activations, conv, cross_layer_mixer and ffn.

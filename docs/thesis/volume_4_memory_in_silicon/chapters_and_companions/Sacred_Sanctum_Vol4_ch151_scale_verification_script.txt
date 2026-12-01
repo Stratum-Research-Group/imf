@@ -1,0 +1,41 @@
+Vol IV - Chapter 151: What the Scale Script Counts, and What It Does Not Measure Here
+
+"A parameter count can be checked on a laptop. A memory peak can only be checked on the card."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_1b_scale.py (95 lines), the optimizer it uses (imf/kronecker_factorized_adamw.py, 131 lines) and the checkpointing switch in imf/omni_block.py, at repository commit d35ba31. All four files are unchanged at 03e899c0 (empty diff). This script needs no checkpoint, but it needs a CUDA GPU, which was not available here. So no memory peak, step time or loss for this script is reproduced, and none is claimed. What can be checked without a GPU is checked: the parameter count of the script's model configuration (built on the meta device, so no weights were allocated), the arithmetic of weight bytes, and the optimizer's state size by applying its own allocation rule to those shapes. Experiment 130 (IVX-130) is captured run output, not committed. Torch 2.14.1 CPU build.
+
+CLAIMS UNDER TEST
+The module docstring (lines 2-8) says the script "verifies" (1) static weight memory under FP16/BF16, (2) activation checkpointing memory reduction on an RTX 5060 Ti with 16 GB, and (3) forward and backward execution with LieRiemannianAdamW and KroneckerFactorizedAdamW. Its title (line 21) says 1.10 billion parameters; a comment (line 24) says "exactly 1.07B" with 15 layers; the print at line 29 says 1.07B; the code (line 33) uses 16 layers.
+
+K-478. The script's four size labels do not agree with each other, and the count is measured. For the configuration in the code (16 layers, d_model 576, 16 experts, top-2, vocabulary 4,096), the parameter count is 1,139,005,584 (1.139B), over 1,275 parameter tensors (experiment 130). With 15 layers, as the comment says, it is 1,068,200,451 (1.068B), so the "1.07B" text matches 15 layers and the code builds 16. The title "1.10 Billion" matches neither. The script prints the true count at line 43, so the run reports the right number; the surrounding text does not. Other scripts in the benchmark folder state 1.141B for the same configuration (Chapter 148 reads two of them); my count is 0.002B (about 0.2%) lower, a difference I have not traced to a cause (it could be a different vocabulary, a tied or untied output head, or a later change in the model class). Judgment: the labels are stale, the printed count is the one to trust.
+
+K-479. Sparse model, dense count. 1,029,980,176 of the 1,139,005,584 parameters (90.4%) sit in the mixture-of-experts layers (experiment 130). With top-2 of 16 experts, each token touches a fraction of that. The script reports only total parameters. A reader comparing "1.14B" with a dense model's size should compare the active count, and the script does not compute it. I did not measure the active count here.
+
+K-480. FP16/BF16 static memory is promised and not what is measured. The model is built in the default floating-point type (every parameter is float32, experiment 130) and moved to the device without a dtype change (line 49); bf16 enters only through autocast around the forward pass (line 62). The "Static Model Memory" line (51) therefore reports float32 weights: by arithmetic from the count, 4.24 GiB in float32 against 2.12 GiB in bf16. Peak memory (line 75, taken after the backward pass) also includes the float32 gradients, a further 4.24 GiB by arithmetic, before any activation. That is 8.5 GiB of the 16 before activations; I did not measure the activations, so I do not state the peak. The docstring's wording ("under FP16/BF16") describes the autocast compute type, not the stored weights.
+
+K-481. The reported peak leaves out the optimizer, and that omission is small. Peak memory is read at line 75, before the optimizer step (line 80), and the optimizer creates its state on its first step (lines 59-79 of the optimizer file), so the state is not in the printed peak. Credit where it is due: with the script's betas (0.0, 0.999), no momentum buffer is created (the first moment is allocated only if beta1 is above zero, optimizer line 78), and tensors with two or more dimensions keep row and column second-moment vectors only. Applying that rule to the 1,275 shapes gives 11,362,116 bytes (10.8 MiB, 0.25% of the float32 parameter bytes). So the omission does not change the picture by more than about 11 MiB on this configuration. This is arithmetic from the allocation rule, not a measured allocation. The docstring also lists LieRiemannianAdamW (line 7), which is imported (line 14) and never used; only the Kronecker optimizer is run (line 54).
+
+K-482. One step, one warm-up-free timing, fixed constants. The run does a single forward, backward and optimizer step on random token ids and random targets (lines 58-59), with timing from a cold start for each phase (lines 61, 71, 79): the first CUDA calls include kernel loading and allocator growth, so the "Total Step Time" (line 90) is the first-step time, not a steady-state step time. The "VRAM Margin Free" line subtracts the peak from the constant 16311 (line 89), not a device query. Activation checkpointing is turned on by setting an attribute on each layer (line 47); in the block it takes effect only in training mode and when no initial state is passed (omni_block.py line 405), which holds here because the model is never put in eval mode. The script never runs without checkpointing, so the claimed "reduction" (docstring item 2) is not measured by the script at all: there is no comparison run. On a CPU-only torch build the call at line 26 raises an error before any model is built (in this environment an attribute error for the CUDA peak-memory reset; a CUDA build without a device would raise a different error), so the script has no CPU fallback despite selecting a device at line 19.
+
+SUPERSEDED NOTE
+Chapter 148 and Chapter 149 cite the model size as 1.14B from other scripts' docstrings; this chapter's count is the one measured, and the two agree to rounding.
+
+WHAT IS RIGHT
+The script prints the true parameter count, the factorized optimizer is a sound memory choice and keeps its state at a quarter of one percent of the weights, and activation checkpointing is wired correctly. A single-step smoke test of this kind is a reasonable thing to include; it is the word "verifies" that claims more than a smoke test can.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from numbered listings. Experiment 130 is deterministic and ran in a few seconds on CPU with no weights allocated (meta device). Not run: the script, any GPU step, any memory measurement, any timing.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-478: 16 layers give 1.139B, 15 give 1.068B; the title and the "1.07B" text do not match the code.
+2. K-479: 90.4% of parameters are in expert layers; active count not reported or measured.
+3. K-480: weights are float32 (4.24 GiB), not bf16; arithmetic only, no peak stated.
+4. K-481: optimizer state is excluded from the peak and is 10.8 MiB by rule; LieRiemannianAdamW is imported, unused.
+5. K-482: one cold step, constant margin, no unchecked-vs-checkpointed comparison, no CPU path.
+6. Limits: no GPU, count and bytes by arithmetic on meta shapes.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_1b_scale.py lines 2-8, 14, 19, 21, 24, 26, 29, 33, 43, 47, 49, 51, 54, 58-62, 71-76, 79-90; imf/kronecker_factorized_adamw.py lines 42-80; imf/omni_block.py lines 128-139, 405 (commit d35ba31, identical at 03e899c0). Experiment 130 files.
+
+Next: Chapter 152 reads the third-commit next-generation polytope model.

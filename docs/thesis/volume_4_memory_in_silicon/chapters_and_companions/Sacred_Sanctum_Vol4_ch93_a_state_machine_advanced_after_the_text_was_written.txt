@@ -1,0 +1,42 @@
+Vol IV - Chapter 93: A State Machine Advanced After the Text Was Written
+
+"A benchmark of a process has to let the process touch the thing it measures."
+
+93.1 Scope
+
+scripts/benchmark_cognitive_flow_state_machine.py (226 lines) and imf/cognitive_engine.py (lines 35-66), at commit d35ba31. Exp 75 loads the engine file by path and runs the script's diagnostic step and its SVG check function without the model (captured run output, not committed). The model part was not run: the checkpoint imf_foundation_1b.imf is not in the checkout (Chapter 86), and no committed report exists. The output path, checkpoints/cognitive_flow_benchmark_report.json, was not found in the pinned tree.
+
+93.2 What the script claims
+
+Its docstring (lines 5-17) lists five things measured: requirement coverage; multi-step logic verification "via dual oracles (Python ast/exec and Lean 4 syntax check)"; SVG/CSS aesthetic coherence; per-phase latency and throughput; speculative draft acceptance rate under flow. It compares "Standard Direct Generation" with a "5-Phase Cognitive Flow Monitored Trajectory" on four prompts.
+
+93.3 Finding K-188: three of the five promised measurements are not in the code
+
+A grep of the script for import ast, exec(, any Lean call and any acceptance-rate computation finds none. verify_svg_xml (lines 58-69) is defined and never called: the SVG check is not used in the coverage or in the report. What is measured is only: the fraction of a short list of required substrings found in the generated text, and tokens per second. Per-phase latency is also absent: one latency per arm is recorded. The aggregate carries "diagnostic_recovery_rate": 1.0 as a literal (line 218).
+
+The SVG check, if it were used, is lenient (exp 75). When the XML parse fails, line 69 returns True whenever the fragment contains the word viewBox and either path or circle. A fragment with an unclosed path tag, and one with garbage text inside the svg element, both pass. Only a fragment lacking viewBox fails. The check would register tag-like words, not valid SVG.
+
+93.4 Finding K-189: the "flow" arm is a fixed prompt scaffold, and the phase machine runs after generation
+
+evaluate_cognitive_flow (lines 98-119) builds a prompt with the tags setup, struggle, release and flow already written out, containing the first 60 characters of the task, generates up to 48 tokens, and only afterwards calls engine.advance_phase() four times (lines 115-118). The engine is not consulted while generating: the model is given a scaffold of text, and the state machine's phase is changed after the text exists. So the "monitored trajectory" is a prompt format. A difference between the arms is a difference between two prompts, and also in sampling settings: the baseline uses temperature 0.7 and top-k 20 (line 91), the flow arm 0.6 and 15 (line 110). It also differs in what the model sees of the task: the baseline sees the whole task; the flow arm sees 60 characters. Required keys such as "linearGradient" or "Cayley" are scored on generated text only, so a prompt that carries less of the task cannot be expected to lead to more matches except by chance. Any coverage difference between arms is confounded by all three differences. With at most 48 generated tokens, substrings of the kind in the key lists (a line such as "class LRUCache") can only appear by being generated or by chance.
+
+93.5 Finding K-190: the "diagnostic recovery" is a unit test of an if statement
+
+Line 169 sets clarity_score to 2, line 170 asks for the diagnosis, and line 171 applies the fix. In imf/cognitive_engine.py a clarity below 4 returns "anxious_frozen" (line 45) and its fix sets clarity to 9 (lines 53-57). Exp 75 confirms it: clarity 2 returns anxious_frozen and a recovered clarity of 9; a sweep over clarity 1 to 10 gives anxious_frozen with clarity 9 for 1, 2 and 3, and nominal with no change for 4 to 10. The recovery is therefore 9 by construction on every prompt, and the aggregate rate of 1.0 is the same for any model, including none. The test checks the branch logic of the engine, which is a fair unit test. It is not a stress test of a model, and it does not relate to the generated text.
+
+93.6 Timing and device limits
+
+The latency is taken at lines 92 and 111 before the generated ids are copied to the host (tolist at lines 93 and 112). On a GPU, whether the loop has already synchronised depends on operations inside the model that I did not check; the stopwatch stops before the copy that forces completion. The first prompt in the first arm also includes CUDA start-up, with no warm-up, and the "Speedup" column divides the two arms' token rates. None of that supports a speed statement about phases. Lines 125 and 210 call torch.cuda.get_device_name unconditionally, so the script fails on a machine with no GPU even though line 122 selects the CPU as a fallback. And line 143 loads the checkpoint with strict=False and discards the result, as in Chapter 86.
+
+93.7 Verification and Reproducibility
+
+exp75_cognitive_engine_diag.py loads the engine by file path and runs the diagnosis sweep and the SVG function on four fragments. Reproduce the absences with grep -n on the script for "ast", "exec(", "lean", "acceptance" and "verify_svg_xml". Not done: any model run.
+
+Chapter Summary and Formal Manifest
+1. K-188: logic oracles, acceptance rate and per-phase latency are promised and absent; verify_svg_xml is never called and is lenient.
+2. K-189: the flow arm is a different prompt with different sampling and 60 characters of task; the phase machine advances after generation.
+3. K-190: the diagnostic recovery gives clarity 9 by construction; the rate of 1.0 is a literal.
+
+References: scripts/benchmark_cognitive_flow_state_machine.py; imf/cognitive_engine.py.
+
+Chapter 94 reads the next script in the group.

@@ -1,0 +1,80 @@
+"""exp135: train_imf_1b_flagship.py and imf/cut_rsi_8bit_adamw.py at d35ba31 without a GPU. A) parameter counts on the meta device for the code's configuration (10 layers, d512, 16 experts) and the docstring's (16 layers, d512, 32 experts). B) a numpy float64 port of dequantize_and_step_kernel's per-element math (lines 76-118), with the kernel's block scale rule for m, applied to scalar and block streams, compared with exact fp64 AdamW: (1) decay of v with zero gradient after a spike, (2) saturation of v at 1.0 and floor, (3) quadratic convergence like the repo's CUDA test (lr 0.2, 30 steps, 32 elements), (4) noisy stream bias. This is a CPU port of the arithmetic, NOT the Triton kernel and NOT a GPU run."""
+import sys,types,json,math,collections,numpy as np,torch
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf")
+from imf.joint_recon_predictor import IMFJointReconPredictorLM as LM
+R={}
+def cnt(L,E):
+    with torch.device("meta"):
+        m=LM(vocab_size=4096,d_model=512,num_layers=L,num_heads=8,polytope_dim=8,num_experts=E,top_k=2,max_seq_len=128,alpha_recon=0.15)
+    return sum(p.numel() for p in m.parameters())
+R["A_params"]={"code_10L_16E":cnt(10,16),"docstring_16L_32E":cnt(16,32),"docstring_claim":1098907648,"checkpoint_name_says":"565m"}
+# B: port
+def rnd(x): return np.floor(x+0.5)  # tie rule differs from libdevice.round only at exact .5
+def step(p,g,mq,ms,vq,lr,b1,b2,eps,wd,t):
+    bc1=1-b1**t;bc2=1-b2**t
+    m=mq*ms
+    vlog=vq*(40.0/255.0)-40.0
+    v=np.where(vq>0,2.0**vlog,0.0)
+    p=p*(1-lr*wd) if wd>0 else p
+    m=b1*m+(1-b1)*g;v=b2*v+(1-b2)*g*g
+    upd=(m/bc1)/(np.sqrt(v/bc2)+eps);p=p-lr*upd
+    nms=max(np.abs(m).max()/127.0,1e-8);nmq=np.clip(rnd(m/nms),-127,127)
+    nv=np.maximum(v,1e-12);nvq=np.clip(rnd((np.log2(nv)+40.0)*(255.0/40.0)),1,255)
+    return p,nmq,nms,nvq
+def exact(p,g,m,v,lr,b1,b2,eps,wd,t):
+    p=p*(1-lr*wd);m=b1*m+(1-b1)*g;v=b2*v+(1-b2)*g*g
+    return p-lr*(m/(1-b1**t))/(np.sqrt(v/(1-b2**t))+eps),m,v
+b1,b2,eps=0.9,0.95,1e-8
+# (1) spike then zero gradient: how does v evolve
+g=np.array([1.0]);mq=np.zeros(1);ms=0.0;vq=np.zeros(1);p=np.zeros(1);m=0;v=0;trace=[]
+ex_v=0.0
+for t in range(1,201):
+    gg=g*(0.5 if t==1 else 0.0)
+    p,mq,ms,vq=step(p,gg,mq,ms,vq,1e-3,b1,b2,eps,0.0,t)
+    ex_v=b2*ex_v+(1-b2)*float(gg[0])**2
+    if t in (1,2,5,10,50,100,200):
+        vl=vq[0]*(40/255)-40;trace.append({"t":t,"v_kernel":float(2.0**vl),"v_exact_fp64":ex_v})
+R["B1_spike_then_zero_grad"]=trace
+# (2) saturation and floor
+sat=[]
+for gv in (0.5,1.0,2.0,10.0,100.0):
+    vq=np.zeros(1);mq=np.zeros(1);ms=0.0;p=np.zeros(1);ev=0.0
+    for t in range(1,401):
+        p,mq,ms,vq=step(p,np.array([gv]),mq,ms,vq,0.0,b1,b2,eps,0.0,t);ev=b2*ev+(1-b2)*gv*gv
+    sat.append({"g":gv,"v_kernel_final":float(2.0**(vq[0]*(40/255)-40)),"v_exact_final":ev,"v_max_representable":1.0})
+for gv in (1e-5,1e-6,1e-7):
+    vq=np.zeros(1);mq=np.zeros(1);ms=0.0;p=np.zeros(1);ev=0.0
+    for t in range(1,401):
+        p,mq,ms,vq=step(p,np.array([gv]),mq,ms,vq,0.0,b1,b2,eps,0.0,t);ev=b2*ev+(1-b2)*gv*gv
+    sat.append({"g":gv,"v_kernel_final":float(2.0**(vq[0]*(40/255)-40)),"v_exact_final":ev,"v_min_representable":float(2.0**(1*(40/255)-40))})
+R["B2_saturation_floor"]=sat
+# (3) repo's CUDA test problem in the port: block of 32, lr .2, 30 steps, wd 0
+tgt=np.full(32,2.0)
+def conv(mode):
+    x=np.zeros(32);mq=np.zeros(32);ms=0.0;vq=np.zeros(32);m=np.zeros(32);v=np.zeros(32)
+    for t in range(1,31):
+        g=2*(x-tgt)
+        if mode=="port": x,mq,ms,vq=step(x,g,mq,ms,vq,0.2,0.9,0.95,1e-8,0.0,t)
+        else: x,m,v=exact(x,g,m,v,0.2,0.9,0.95,1e-8,0.0,t)
+    return {"loss":float(((x-tgt)**2).sum()),"max_abs_err_to_target":float(np.abs(x-tgt).max())}
+R["B3_repo_test_problem"]={"port":conv("port"),"exact_adamw_fp64":conv("exact"),"test_asserts":"loss<1.0 and allclose(atol=0.25)"}
+# (4) noisy gradient stream, 5000 steps, 4096 elements in 32 blocks; scale heterogeneity: per-element grad scale log-uniform 1e-4..1
+rng=np.random.default_rng(0);N=4096;sc=10**rng.uniform(-4,0,N)
+def run(mode,T=3000):
+    r=np.random.default_rng(1);x=np.zeros(N);mq=np.zeros(N);ms=np.zeros(N//128);vq=np.zeros(N);m=np.zeros(N);v=np.zeros(N)
+    for t in range(1,T+1):
+        g=sc*(r.standard_normal(N)+0.3)
+        if mode=="port":
+            for b in range(N//128):
+                s=slice(b*128,(b+1)*128)
+                x[s],mq[s],ms[b],vq[s]=step(x[s],g[s],mq[s],ms[b],vq[s],1e-3,0.9,0.95,1e-8,0.0,t)
+        else: x,m,v=exact(x,g,m,v,1e-3,0.9,0.95,1e-8,0.0,t)
+    return x
+xp=run("port");xe=run("exact")
+rel=np.linalg.norm(xp-xe)/np.linalg.norm(xe);cos=float(xp@xe/(np.linalg.norm(xp)*np.linalg.norm(xe)))
+low=sc<1e-3
+R["B4_heterogeneous_noisy_stream_3000_steps"]={"n_elements":N,"relative_diff_norm":float(rel),"cosine":cos,"low_scale_elements(<1e-3)_relative_diff":float(np.linalg.norm((xp-xe)[low])/np.linalg.norm(xe[low])),"high_scale_elements_relative_diff":float(np.linalg.norm((xp-xe)[~low])/np.linalg.norm(xe[~low])),"note":"m is quantized with one scale per 128-element block; elements far below the block maximum are rounded toward zero"}
+R["C_bytes_per_param"]={"m_q+v_q":2,"scales_per_128":(4+4)/128,"total":2+(4+4)/128,"adamw_fp32":8}
+json.dump(R,open("/tmp/mat/exp135_flagship.result.json","w"),indent=1);print(json.dumps(R,indent=1))

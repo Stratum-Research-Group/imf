@@ -1,0 +1,28 @@
+"""exp151: pretrain_imf_lm.py at d35ba31. A) the script's own run_pretrain_demo() executed unchanged on CPU (no GPU; Triton stubbed with None-valued functions so the module imports; use_triton=True is passed by the script, so the CPU fallback path inside the layer, if any, is what runs). B) the uniform-token loss reference ln(1000) the demo's targets imply, computed here. Captured run output, not committed."""
+import sys,types,io,contextlib,json,math,os,torch
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf");os.chdir("/tmp")
+import pretrain_imf_lm as P
+buf=io.StringIO();err=None
+try:
+    with contextlib.redirect_stdout(buf): P.run_pretrain_demo()
+except Exception as e: err=f"{type(e).__name__}: {str(e)[:200]}"
+out={"stdout":buf.getvalue().splitlines(),"error":err,"ln_1000":math.log(1000)}
+json.dump(out,open("/tmp/mat/exp151_pretrain_demo.result.json","w"),indent=1)
+print("\n".join(out["stdout"][-14:]),err,out["ln_1000"])
+# C) parity between the parallel forward and the recurrent step path on the demo-size model (not done by the script)
+torch.manual_seed(0)
+mdl=P.IMFLanguageModel(vocab_size=1000,d_model=64,n_layers=2).eval()
+toks=torch.randint(0,1000,(1,16))
+with torch.no_grad():
+    par=mdl(toks,use_triton=True)[0]
+    st=mdl.init_streaming_states(1,torch.device("cpu"));rows=[]
+    for t in range(16):
+        lg,st=mdl.generate_step(toks[:,t],st,use_triton=True);rows.append(lg.reshape(-1))
+    stm=torch.stack(rows)
+d=(par-stm).abs().max(dim=-1).values
+out["C_parity_max_abs_diff_per_position"]=[round(x,6) for x in d.tolist()]
+out["C_logit_scale_max_abs"]=round(par.abs().max().item(),4)
+json.dump(out,open("/tmp/mat/exp151_pretrain_demo.result.json","w"),indent=1)
+print(out["C_parity_max_abs_diff_per_position"],out["C_logit_scale_max_abs"])

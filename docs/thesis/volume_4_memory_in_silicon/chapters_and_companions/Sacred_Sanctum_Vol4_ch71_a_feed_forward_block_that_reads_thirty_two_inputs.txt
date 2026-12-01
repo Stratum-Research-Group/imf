@@ -1,0 +1,112 @@
+Vol IV - Chapter 71: A Feed-Forward Block That Reads Thirty-Two Inputs
+
+A kernel that ignores most of its input is fast for a reason that is not the kernel.
+
+
+71.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_swiglu_ffn.cu (101 lines, read in
+full) and papers/phase_5_certified_scaling_lie_geometry_io/
+paper_484_fused_blackwell_bit_swiglu_ffn.md (read in full; status line
+"Evidence Included - Not Independently Reviewed"). A search of tests and
+benchmarks for "bit_swiglu_ffn" found no match; tests/
+test_fused_blackwell_kernels.py has a swiglu test for a different
+library, fused_blackwell_swiglu_mlp, which is not this kernel. Run record
+IVX-55: a Python port, invariance tests, a sigmoid sweep and operation
+counts at the paper's configuration. CUDA not run. The layout is taken from
+the file's own comments (lines 19-23) where the indexing disagrees, this
+chapter says so.
+
+71.2  Claims
+------------
+Paper 484: SwiGLU(x) = (Swish(x W_gate) * (x W_up)) W_down fused in one
+pass, with sigma(z) approximated by 0.5 + 0.197 z - 0.004 z^3 on [-6, 6];
+at d_model 4,096 and d_ffn 14,336: 128.4 us per batch-token, 3.8x
+memory-traffic reduction, 15.2 TFLOPS sustained.
+
+71.3  Check 1: the gate and up contractions read a fixed 32 inputs (K-135)
+-------------------------------------------------------------------------
+Lines 44-56 loop hw from 0 to 3 and, inside it, b from 0 to 7. The input
+word is x_packed[token x hidden_words + (hw % hidden_words)], so only the
+first four words of x are read, and of each word only 8 of the 16 two-bit
+codes are used. The weight rows are w_gate[hw x inter_words + iw] with the
+same hw: only the first four rows. The sum has 4 x 8 = 32 terms whatever
+hidden_dim is. The 16 codes in a weight word are treated as 8 hidden
+coordinates paired with the input's, whereas the layout comment ([hidden_dim,
+intermediate_dim / 16]) packs 16 intermediate columns per word.
+Port (hidden 256, intermediate 512, random words):
+- changing x words 4 and above leaves the output identical;
+- changing the codes 8 to 15 of x words 0 to 3 leaves the output identical;
+- zeroing gate and up rows 4 and above leaves the output identical.
+So the output of the kernel depends on 32 of the 256 input coordinates
+here, and on 32 of 4,096 at the paper's size (0.8%).
+
+71.4  Check 2: the down projection and the work done (K-136)
+------------------------------------------------------------
+Line 63 reads w_down[iw x hidden_words + h_word_idx] with iw running over
+intermediate_dim / 16 words, one scalar activation per word, while the
+comment declares w_down as [intermediate_dim, hidden_dim / 16]. Port: the
+kernel reads 32 of the 512 declared rows (1/16) and zeroing the rest does
+not change the output. At the paper's configuration the loop executes 256
+threads x 896 words: 18.35 million multiply-accumulates per token (gate and up
+recomputed by each of the 256 threads, 14.7 million, plus 3.7 million
+for down), against 176.2 million for the full three-projection block, 10.4%.
+Neither the work nor the 14,336 columns the paper describes are what the
+code does. The constants 0.1 (line 59) and 0.05 (line 67) are fixed scale
+factors with no stated derivation. With the same constants, an intended
+full-width block on random 2-bit data has a pre-quantisation standard
+deviation of 33.7 and saturates the 2-bit output to the extreme codes 0 and 3
+(example run, the result depends on the data and constants); the kernel's
+outputs sit at codes 1 and 2. The two outputs agree on 5.5% of codes. That
+figure is an example of the mismatch on random data and not a measure of any
+trained model.
+
+71.5  Check 3: the sigmoid approximation (K-137)
+------------------------------------------------
+The cubic 0.5 + 0.197 z - 0.004 z^3 against the exact sigmoid on [-6, 6]
+(12,001 points): maximum error 0.180, at z = 6, where the cubic gives 0.818
+and the sigmoid 0.9975. The cubic is not monotone: it peaks at 1.032 at z =
+4.05 and falls from there. On the grid the error stays under 0.01 for |z| < 5.0 and grows to 0.18 at the
+ends. An equal-ripple (minimax) fit over [-6, 6] would spread its error
+across the interval; this one concentrates it at the ends, so the
+"minimax" label does not describe it (a judgment from the error profile).
+Swish uses x times this value; since the
+kernel scales gate_val by 0.1 before the cubic, the swing to |z| >= 4 occurs
+at |gate_val| >= 40, which the 32-term sum can reach (its maximum magnitude is 72).
+
+71.6  Check 4: the figures (K-138)
+----------------------------------
+The paper's block at 4,096 x 14,336 needs 3 x 2 x 4,096 x 14,336 =
+352.3 MFLOP per token. In 128.4 us that is 2.74 TFLOPS. The paper's 15.2
+TFLOPS x 128.4 us is 1.95 GFLOP, 5.54 times the operation count of the
+block. The 15.2 figure is also 64% of the card's FP32 peak (23.7 TFLOPS from
+the manufacturer spec used in Chapter 51), while the kernel does 2-bit
+decode and FP32 multiply-add. The 3.8x traffic reduction names no baseline
+size. No result file for this table was found.
+
+71.7  Verification and Reproducibility
+--------------------------------------
+Script exp55_swiglu_ffn_port (delivered as .txt with result; captured run
+output, not committed). Limits: port; random words; reduced sizes for the
+invariance tests; operation counts are arithmetic on printed configuration;
+no GPU run.
+
+71.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-135: gate and up sums use 32 fixed inputs (the first 8 codes of the
+   first 4 words) and 4 weight rows; the output is invariant to the
+   remaining input in the port.
+2. K-136: the down projection reads 1/16 of its declared rows; the kernel
+   does about 10% of the block's multiply-accumulates at the paper's
+   size, and recomputes gate and up in each of 256 threads.
+3. K-137: the sigmoid cubic has a 0.18 maximum error at z = 6 and is not
+   monotone on [-6, 6].
+4. K-138: 15.2 TFLOPS is 5.5 times the operation count of the block in
+   128.4 us (2.74 TFLOPS); no source for the table found.
+
+71.9  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_swiglu_ffn.cu; paper_484. Run
+record IVX-55. Chapters 51, 70.
+
+Chapter 72 continues with the dequantising GEMV.

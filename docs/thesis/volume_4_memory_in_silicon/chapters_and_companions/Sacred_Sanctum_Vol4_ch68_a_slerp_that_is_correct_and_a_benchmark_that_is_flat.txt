@@ -1,0 +1,124 @@
+Vol IV - Chapter 68: A Slerp That Is Correct and a Benchmark That Is Flat
+
+When a time does not change as the work grows 64 times, the time is not the work.
+
+
+68.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_rotor_slerp.cu (90 lines, read in
+full); papers/phase_5_certified_scaling_lie_geometry_io/
+paper_598_fused_blackwell_rotor_slerp_interpolation.md (read in full; its
+header says "Empirically Measured Hardware Benchmark - Verified on
+Silicon"); tests/test_fused_blackwell_kernels.py lines 42-69 (the slerp
+test); benchmarks/forensic_csrc_so_suite.py lines 284-290 and the
+bench_cuda helper (line 18); benchmark_results/forensic_csrc_so_kernels.json
+(the slerp entry); docs/benchmarks/reproducible_kernel_hardware_benchmark.json
+(the paper's cited log). Run record IVX-52: a float32 port of the kernel
+against a float64 slerp, plus arithmetic on the repository-reported times.
+The CUDA kernel was not run.
+
+68.2  Claims
+------------
+Paper 598: a warp-synchronous kernel, one quarter-warp (4 lanes) per rotor
+pair; inner product by __shfl_xor_sync; float4 vector loads; sine and arccos
+on the SFU overlapped with arithmetic; latency 2.38 to 2.46 us at batch
+sizes 1,024 to 65,536 and "saturates at sub-2.5 microsecond execution
+times". Repository benchmark entry: 2.39 us at B = 65,536, 1,316.2 GB/s,
+max_abs_diff recorded as the string "verified_in_pytest".
+
+68.3  Check 1: the interpolation is correct (negative result)
+--------------------------------------------------------------
+Port, 2,000 random unit pairs, t uniform: maximum absolute difference to
+the float64 slerp 1.7e-7; maximum deviation of output norm from 1: 1.9e-7.
+The test's own case (orthogonal pair, t = 0.5) gives 0.70710677 in both
+active components (difference 1.2e-8 from 1/sqrt(2)). Near the fallback
+threshold (cos theta from 0.99 to 0.9995) the float32 error is at most
+1.6e-7. The sign flip for negative dot is correct (an antipodal pair
+returns the first rotor). No arithmetic defect was found in the inspected
+source for unit inputs.
+
+68.4  Check 2: limits of the branch and of the test (K-125)
+-----------------------------------------------------------
+- The linear fallback for dot > 0.9995 (line 49) does not renormalise. At
+  the threshold (angle 1.81 degrees) the output norm is off by at most
+  1.25e-4 (midpoint), and the direction is within 5e-7 rad of the true
+  slerp. In the port that component error (1.25e-4) is above the
+  test's 1e-4 tolerance, so a fallback-region case checked at that
+  tolerance would fail; the existing test does not reach it.
+- Non-unit inputs are not handled. The comment "Clamp dot product to
+  [-1, 1]" (line 48) is followed by no clamp; paper 598's excerpt does
+  clamp. In the port: inputs of norm 2 and dot 0 give an output of norm 2.0;
+  inputs of norm 0.5 give 0.5; inputs of norm 2 with dot 4 take the linear
+  branch and return a linear interpolation. The kernel is correct for unit
+  rotors only; the launcher does not check this.
+- The only test is one case: orthogonal pair, t = 0.5, tolerance 1e-4. It
+  does not reach the negative-dot flip, the fallback, or t other than
+  0.5. The benchmark sets max_abs_diff to the text "verified_in_pytest",
+  not a number.
+
+68.5  Check 3: the paper's description against the file (K-126)
+----------------------------------------------------------------
+The file maps one thread to one rotor (line 23) and loops over the four
+components in registers. grep finds 0 occurrences of shfl and 0 of float4;
+the repository's integrity entry for the kernel likewise has no warp
+shuffle. Paper 598's code excerpt is a different kernel: four lanes per
+rotor, xor-shuffle dot, an fminf/fmaxf clamp, a 1e-5 sin-theta test. The
+file's fallback threshold is dot > 0.9995. "Two cycles" for the shuffle
+reduction is needs-measurement and describes code that is not in the
+file. The file header (line 5) says "FP4/FP8 packed vector instructions";
+the code uses float.
+
+68.6  Check 4: the benchmark (K-127)
+------------------------------------
+The paper's table, 1,024 to 65,536 rotors: 2.44, 2.38, 2.46, 2.40 us. Time
+is flat while work grows 64 times: the ratio of the 65,536 time to the
+1,024 time is 0.98. A kernel of 65,536 threads with a handful of
+instructions each is plausibly launch- or timer-bound at about 2.4 us. The
+paper reads the flatness as saturation; the numbers show that these
+timings do not measure the work (a judgment from the shape of the data).
+The throughput column (27,302 M rotors/s at 65,536) is just B divided by
+the time and inherits the floor.
+The repository's bytes figure: 65,536 x 4 floats x 4 B x 3 arrays =
+3.15 MB in 2.39 us is 1,316 GB/s, 2.94 times the card's 448 GB/s. This can
+be a cache-resident repeat of the same buffers: bench_cuda runs 50 launches of the same inputs
+(lines 18-33), so the traffic can come from L2. No cache size is sourced
+here (needs-measurement), and the entry's figure is a bytes-over-time
+quotient, not a measured traffic rate.
+Cross-check of the paper's log: the paper names
+docs/benchmarks/reproducible_kernel_hardware_benchmark.json. That file
+exists and has a rotor_slerp section with 2.49, 2.58, 2.38 and 2.40 us at
+the four sizes. The paper prints 2.44, 2.38, 2.46 and 2.40: only the last
+agrees. The differences are small and do not change the flat pattern.
+Whether the log or the table came from a later run is not recoverable
+from the inspected sources. The paper also names scripts/
+benchmark_kernels_hardware.py, which exists; it was not read here.
+
+68.7  Verification and Reproducibility
+--------------------------------------
+Script exp52_rotor_slerp_port (delivered as .txt with result; captured run
+output, not committed). Limits: CPU port; float32 emulation by numpy; no
+GPU run; the repository's timings are reported, not reproduced; the
+benchmark script named in the paper was not read.
+
+68.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The slerp arithmetic is correct for unit inputs (1.7e-7, norm 1.9e-7).
+   Negative result.
+2. K-125: no renormalisation in the linear branch (norm error up to
+   1.25e-4), no handling of non-unit inputs, and a one-case test with
+   tolerance 1e-4 that exercises neither.
+3. K-126: the paper's code, lane mapping, shuffle and float4 claims do not
+   describe the file (one thread per rotor, no shuffle, no float4).
+4. K-127: flat 2.4 us over a 64x work range means the benchmark is at a
+   time floor, not a work measurement; 1,316 GB/s is 2.94x DRAM bandwidth
+   (cache reuse likely, not measured); the paper's table matches the
+   cited log in 1 of 4 rows.
+
+68.9  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_rotor_slerp.cu; paper_598; tests/
+test_fused_blackwell_kernels.py; benchmarks/forensic_csrc_so_suite.py;
+benchmark_results/forensic_csrc_so_kernels.json; docs/benchmarks/
+reproducible_kernel_hardware_benchmark.json. Run record IVX-52.
+
+Chapter 69 continues with the remaining unread bit_* kernels.

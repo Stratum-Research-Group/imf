@@ -1,0 +1,41 @@
+Vol IV - Chapter 165: The Distributed Training Harness Run on One CPU
+
+"The step counter you print should be the step you took."
+
+SCOPE
+This chapter reads and runs scripts/training/train_distributed_imf.py (160 lines) at repository commit d35ba31. It is unchanged at 03e899c0 and 22fd4f2f (empty diff). The TinyStories files it needs (data/tinystories_bpe.json, data/tinystories_sample.pt) are absent. Experiment 145 therefore runs the script's own main() on CPU, one process, in a scratch directory, on SYNTHETIC inputs: a generated word stream, a tokenizer trained on it by the repository's BPE class (vocabulary 91), and token tensors of chosen length. The inputs carry no information about real text and the losses printed in the run say nothing about training quality; the experiment tests the harness logic only. Multi-GPU and NCCL behaviour were not run (no GPU). Triton modules were stubbed with None for the experiment only. The script's model class comes from train_omni_lm.py, which this chapter does not audit.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-4, 6-7) says the script is a "Distributed Data Parallel (DDP) / Multi-GPU Training Harness", enabling "high-throughput multi-GPU pretraining across nodes", run with torchrun and "--steps 1000 --batch-size 32".
+
+K-562. The step counter in the checkpoint and the speed figure can be wrong. The loop runs at most 10 epochs (line 117) and stops at args.steps (line 136), whichever comes first. The final print divides elapsed time by args.steps (line 143) and the checkpoint stores "step": args.steps (line 147), not the step actually reached. Experiment 145, case 2: a synthetic corpus of 50,320 tokens leaves 320 training tokens after the 50,000-token validation carve-out (lines 88-89), which is 32 batches of 8 per epoch and 320 steps in 10 epochs. Requested steps: 1,000. The run printed progress at steps 100, 200 and 300, then reported "completed in 44.56s (44.56 ms/step)" and saved a checkpoint whose step field is 1000. The real figure is 44.56 s over 320 steps, 139 ms per step; the printed one is 3.1 times too small and the saved step 3.1 times too large. For a real corpus the epoch cap binds whenever 10 epochs hold fewer steps than requested; with a corpus large enough that cannot occur at 1,000 steps. The size of the TinyStories sample is not found in inspected sources.
+
+K-563. A corpus shorter than about 50,065 tokens raises an unhelpful error. Training data is everything but the last 50,000 tokens (line 88), and the dataset length is the train length minus sequence length minus one (line 32). Experiment 145, case 1: a 40,000-token corpus gives an empty training set and the script stops with "__len__() should return >= 0" from the loader. The threshold is 50,000 plus the sequence length plus one, 50,065 at the default sequence length of 64 (arithmetic). The error appears before any training and writes no checkpoint.
+
+K-564. The validation split is carved and never used. The last 50,000 tokens become val_data (line 89). Searching the file, val_data is not read again; the loop prints the training loss of the current batch only (lines 132-134), so the perplexity printed is the loss of the last batch, not an evaluation. The docstring promises throughput; the printed time is a total, not tokens per second.
+
+K-565. The multi-process path is guarded against a world without CUDA by nothing. setup_ddp reads the three environment variables torchrun sets and calls torch.cuda.set_device and an "nccl" process group (lines 40-47). Experiment 145, case 4: with the three variables set on this CPU-only machine, setup_ddp raised an AttributeError from torch.cuda.set_device. Only the no-variable branch (single process, CPU or CUDA) ran, in every other case here. The distributed branch, including DistributedSampler and the DDP wrapper (lines 92 and 107-108), was not run.
+
+K-566. Batch size is per process, loss is local, and nothing is synchronised at the end. The batch size 32 in the usage line is the per-process size, so a two-process run has an effective global batch of 64 (reading, not run). The printed loss is rank 0's local batch only (line 132), with no reduction across ranks. Rank 0 saves the checkpoint and all ranks then call cleanup (lines 141-156) with no barrier between; whether a slow rank could be affected is not tested. The import line from imf failed in this environment when the script was run from the repository root without the package on the path ("No module named imf", an attempted direct run, 1 second, nothing written); the script has no path setup, and the repository's installation or launch instructions for it were not found in inspected sources. In a GPU environment where the package is installed, that does not occur.
+
+SUPERSEDED NOTE
+None.
+
+WHAT IS RIGHT
+The data sharding uses DistributedSampler with set_epoch each epoch, the saved state dict is taken from the unwrapped module, the sampler is not passed together with shuffle, gradients are clipped, and the weights-only load of the token file is the safe load mode.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 145 ran in about a minute on 2 CPU cores, single process, synthetic data (seed 0 for the word stream). Not run: any multi-process launch, NCCL, real data, throughput on a GPU.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-562: the epoch cap can end a run early while the printout divides by the requested steps and the checkpoint records the requested step (measured: 320 real steps, 1000 recorded, 44.56 versus 139 ms per step).
+2. K-563: corpus under 50,065 tokens raises a loader error.
+3. K-564: validation tokens are carved and never read.
+4. K-565: the distributed branch fails without CUDA (measured error); not otherwise run.
+5. K-566: per-process batch, local loss, no barrier; direct launch needs the package on the path.
+6. Limits: synthetic inputs, single process, CPU.
+
+REFERENCES
+scripts/training/train_distributed_imf.py lines 2-8, 32, 40-47, 88-93, 107-108, 117-156 (commit d35ba31, identical at 03e899c0 and 22fd4f2f). Experiment 145 files.
+
+Next: Chapter 166 counts the domains behind the flagship scripts.

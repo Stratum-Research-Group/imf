@@ -1,0 +1,140 @@
+Vol IV - Chapter 25: Unused Parameters, by Script
+
+Chapters 15 and 16 built a parameter table by hand. This chapter builds it for the whole directory.
+
+
+25.1  Scope
+-----------
+Run records IVX-6 and IVX-7 at IMF @ d35ba310. IVX-6 is a static
+text analysis of every __global__ function in csrc/*.cu: it parses
+the signature and reports parameters whose name does not occur
+again in the function body. IVX-7 is a CPU arithmetic check of one
+kernel's positional scheme. Four kernels flagged by IVX-6 were then
+read: rope_attention (lines 1-95), mla_absorb (full), flash_sigmoid_attn
+(lines 1-95) and, from Ch. 15-16, two already covered. No CUDA code
+was compiled or run, and no claim is made about device behavior.
+
+25.2  IVX-6: what the script found
+----------------------------------
+Script: expansion/experiments/exp6_unused_params.py (delivered as
+.txt), Python 3 standard library, CPU only. Limits, stated in its
+header: comments and strings are not stripped; helper functions and
+macros are not followed; "used" means the name occurs at least once in the
+body text, even in a comment. A parameter used only through a helper
+call is reported as used if its name appears in the call. A name that
+appears only in a comment counts as used, so the count can miss
+some unused parameters; it does not overstate them.
+Captured run output (not committed to any repository):
+  pattern fused_blackwell_bit_*.cu: 64 kernels parsed; 8 with at
+    least one unused parameter; 14 unused parameters in total.
+  pattern *.cu: 164 kernels parsed; 9 with an unused parameter; 15
+    unused parameters in total.
+Ch. 10 counted 165 occurrences of __global__; the parser found 164
+kernels with bodies. The one-off was not investigated. The flagged
+kernels in the bit_* set, with the unused names:
+  adjoint_neural_ode: X_traj
+  chunked_sliding_attn: base_theta, scale_factor, num_heads
+  dynamic_rope: stride_seq, stride_head
+  flash_decoding: paged_v_packed, partial_out, num_heads
+  flash_sigmoid_attn: bias
+  linear_retention: num_heads
+  mla_absorb: w_uk_absorbed, batch_size
+  rope_attention: rope_base
+The two attention kernels read by hand in Ch. 15 and 16 appear with
+the same unused names the hand table gave. Their agreement shows
+that the manual reading and the script found the same thing in
+those two files. The six kernels of Ch. 15-17 (flash_decoding, gqa,
+chunked_sliding_attn, gated_mha, cross_attention, chunked_ssm) give
+2 flagged by script, of 6; the others (gqa, SSM, etc.) diverged
+from their banners by other means (K-11, K-14, K-15), which a
+parameter census cannot see. A parameter census is a partial
+instrument.
+
+25.3  Reading the flagged kernels
+---------------------------------
+rope_attention. Banner (line 10): "Joint Rotary Position Embedding
+(RoPE) and Bitplane Attention: permutes query and key bitplanes
+directly in warp registers". The unused rope_base would, in a
+conventional RoPE, set the rotation frequencies. Here positional
+information enters by a circular rotation of each 32-bit query and
+key word by (position mod 32) bits (lines 47-50). IVX-7 tests the
+arithmetic on 20,000 random trials (CPU, Python port; seed 7):
+in all 20,000, popcount(rotl(q,i) ^ rotl(k,j)) equals
+popcount(q ^ rotl(k, j-i)); shifting both positions by the same
+amount left the score unchanged in all 20,000; and moving j by 32
+left it unchanged in all 20,000. So, on this arithmetic, the score
+depends on the relative offset only, modulo 32. That is a relative-
+position property, and it is a real one. It also means positions 32
+apart are indistinguishable by this score, and there is a single
+frequency, so rope_base has nothing to configure. Finding K-26
+(arithmetic executed; kernel conditional): the positional scheme
+is a 32-periodic bit rotation, relative in form, and rope_base is
+unused. Whether that scheme preserves useful attention quality is
+not tested here and needs measurement.
+
+mla_absorb. Header (lines 6-10): "absorbing projection matrices W_UK
+directly into query projections: q' = q * W_UK; score = q' * c_KV".
+The matrix parameter w_uk_absorbed is not read (IVX-6). In phase 1
+(lines 37-55) the "absorbed" query coordinate is the sum of the
+query's decoded coordinates multiplied by the constant 0.1f
+(line 50, whose comment says "Scaled absorbed projection"); the
+same value goes to each of the 16 latent coordinates a thread owns,
+since lat_idx changes while accum does not depend on it. Further,
+absorbed_q is a per-thread private array, filled only by threads
+with tid < c_words (4 of the 32 threads). In phase 2 each thread
+reads absorbed_q for all latent indices, but a thread sees only the
+slice it filled itself, and the other 48 entries are zero. For
+threads 4 to 7, which also accumulate output (tid < q_words = 8),
+the private array stays all zeros, so by this reading their scores
+are 0 for every key. Finding K-27 (static): the projection absorption
+is a constant stand-in, the weight matrix is unused, and per-thread
+registers are treated as if shared. batch_size, also unused, means
+the batch index is not bounds-checked against the grid.
+
+flash_sigmoid_attn. The banner formula includes a bias term
+(sigmoid((Q.K)/sqrt(d) + bias)). The body computes
+fast_sigmoid(full_dot * scale) and never reads bias. A search of
+the file finds no __shared__, although the banner says "tile shared
+memory". The warp-shuffle dot product and the sigmoid weighting are
+otherwise coherent on a read, and the kernel operates on float
+inputs, not bitplanes, in spite of the file name. Finding K-28
+(static): the bias in the banner's formula is not applied.
+
+25.4  What this adds up to
+--------------------------
+Within the directory: 8 of 64 bit_* kernels, 9 of 164 across all .cu
+files, carry a parameter their body never names. This is a
+detectable subset of mismatch. The more common pattern in what has
+been read (Ch. 10-17, 25) is a banner naming a mechanism the body
+does not contain, which the script does not detect. The proposal,
+labelled as a proposal: for the 3 flagged kernels not yet read
+(adjoint_neural_ode, dynamic_rope, linear_retention), read the body
+and record the banner against it.
+
+25.5  Verification and Reproducibility
+--------------------------------------
+python3 exp6_unused_params.py <csrc> '*.cu' reproduces 25.2.
+python3 exp7_bit_rotation_positional.py reproduces 25.3's rotation
+test (seed 7). Line numbers from cat -n at the pinned commit.
+Neither script runs repository code.
+
+25.6  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. IVX-6: 8 of 64 bit_* kernels, and 9 of 164 .cu kernels, have an
+     unused parameter (static, text analysis, with stated limits).
+2. K-26: rope_attention uses a 32-periodic bit rotation, relative
+     in form (IVX-7, 20,000 of 20,000 trials), and rope_base is unused.
+3. K-27: mla_absorb replaces W_UK with a constant and treats
+     per-thread registers as shared.
+4. K-28: flash_sigmoid_attn omits its banner's bias term.
+5. A parameter census catches a subset; banner-versus-body reading
+     is still needed.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_rope_attention.cu;
+csrc/fused_blackwell_bit_mla_absorb.cu;
+csrc/fused_blackwell_bit_flash_sigmoid_attn.cu. Run records IVX-6
+and IVX-7. This volume, Ch. 15-17.
+
+Chapter 26 reads the remaining three flagged kernels.

@@ -1,0 +1,38 @@
+Vol IV - Chapter 124: A Conclusion Printed Before the Data
+
+"If the sentence is in the source, the run cannot change it."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_quantization_resilience.py (150 lines) at repository commit d35ba31. The benchmark was not run: its checkpoint (checkpoints/imf_omni_lm.pt), tokenizer (data/tinystories_bpe.json), data sample (data/tinystories_sample.pt) and model module (train_omni_lm) are not in the clone (checked by ls; not found in inspected sources), and no committed result of this benchmark was found in benchmark_results or docs. Experiment 104 is a stand-in control on random orthogonal matrices, labelled as such; it is not a measurement of the model. Its output is captured run output, not committed. The repository stayed unmodified.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-8) promises a benchmark "under FP8, INT8, and INT4 quantization" measuring matrix-exponential rotation accuracy "across FP32, FP16, BF16, FP8, and INT8", unitarity preservation, and "end-to-end downstream perplexity degradation on TinyStories". The closing block (lines 141-146) prints: "1. SO(d_h) Unitary Rotations remain stable under INT8 quantization (< 0.05 deviation). 2. End-to-end model maintains perplexity within 1.5 PPL points under INT8 quantization, confirming high resilience for edge and mobile deployment."
+
+K-344. The conclusion is a literal. The two numbered statements are print calls with fixed text (lines 141-146). Nothing in the function compares a measured unitarity error with 0.05 or a perplexity difference with 1.5; the perplexity function returns a value that the caller discards on both calls (lines 127 and 134). Whatever the run measures, the same two sentences appear.
+
+K-345. FP8 is promised and absent. The docstring names FP8 twice; the code defines quantizers for INT8 and INT4 only (lines 21-36), and tests FP32, FP16, BF16, INT8 and INT4 for unitarity (lines 75-97). The "matrix exponential rotation accuracy" in the first listed task, ||exp(delta A) minus its quantized version||, is not computed anywhere: the second listed measurement (unitarity) is the one present. The perplexity section tests INT8 only; INT4 is not run end to end.
+
+K-346. The perplexity comparison uses different random batches. eval_ppl draws 25 batches of 16 windows of 64 tokens with torch.randint (lines 112-115), and no seed is set in the function. The baseline and the INT8 model are therefore evaluated on different random windows, so their difference mixes the effect of quantization with sampling noise, on 25,600 target tokens each (25 x 16 x 64, my arithmetic). The tolerance of 1.5 perplexity points could be inside the noise or outside it; the script gives no way to say. A paired comparison on identical windows would remove the sampling term.
+
+K-347. All parameters are quantized with one scale per tensor. Line 133 applies the symmetric per-tensor INT8 quantizer to every parameter of the model, embeddings, norms, biases and rotation parameters alike. With a single scale set by the largest entry, one large outlier sets the step size for the whole tensor. This is the simplest scheme (judgment). The unitarity test quantizes the already-built rotation matrices, which is different from quantizing the parameters that generate them (line 133), so the two sections test different objects.
+
+K-348. A stand-in control for the "< 0.05" claim. Experiment 104 applies the script's own INT8 and INT4 quantizers and its own metric (the norm of the product of the transpose and the matrix minus the identity, divided by the number of heads) to random orthogonal matrices, four heads, with head dimension 16, 32 and 64, and to near-identity rotations generated from small skew matrices. INT8 errors: 0.020, 0.034 and 0.050 for random matrices and 0.027, 0.051 and 0.094 for near-identity ones, in the order of increasing dimension. INT4 errors are 0.37 to 1.73. So under this metric, INT8 passes a 0.05 limit for small dimensions and sits at or above it for dimension 64 and near-identity matrices; the claim depends on the head dimension and the matrix, neither of which the clone supplies. Because the metric divides a norm taken over all heads by the number of heads, it also scales with how many heads there are (a property of line 76, not tested separately). These numbers say nothing about the model's actual rotators.
+
+WHAT IS RIGHT
+The benchmark builds the model with the checkpoint's own sizes, restores the original weights after quantization (lines 136-139), and exits cleanly when the checkpoint is missing (lines 47-49) rather than inventing results. Evaluating on random windows is a common shortcut.
+
+VERIFICATION AND REPRODUCIBILITY
+The benchmark was read with numbered lines. File presence was checked by ls and a grep of benchmark_results and docs for the script's name. Experiment 104 is CPU only, seeds fixed at 0, five lines of arithmetic, no files read from the repository.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-344: the conclusion block is fixed text; no comparison feeds it.
+2. K-345: FP8 and the exponential-accuracy test are promised and absent; INT4 is not run end to end.
+3. K-346: baseline and quantized perplexity use different random batches.
+4. K-347: one scale per tensor for every parameter; the two sections quantize different objects.
+5. K-348: on stand-in matrices INT8 unitarity error is 0.020 to 0.094; the 0.05 claim depends on dimension.
+6. Limits: benchmark not run; model inputs absent; stand-ins are not the model.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_quantization_resilience.py lines 2-8, 21-36, 46-49, 75-97, 106-139, 141-146; Chapter 108 for the committed real-model quantization result. Experiment 104 files.
+
+Next: Chapter 125 reads the reversal curse benchmark.

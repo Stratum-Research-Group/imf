@@ -1,0 +1,24 @@
+# Vol IV exp108: run benchmarks/legacy_benchmarks/benchmark_spo_multihop.py unchanged (CPU), then repeat its training loop for 8 dataset/model seeds, and compute chance and most-frequent-target baselines on its held-out set. Read-only.
+import sys,importlib.util,io,contextlib,json,random,collections,statistics as st
+sys.path.insert(0,"/downloads/imf")
+sp=importlib.util.spec_from_file_location("spo","/downloads/imf/benchmarks/legacy_benchmarks/benchmark_spo_multihop.py");m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
+import torch,torch.nn.functional as F
+b=io.StringIO()
+with contextlib.redirect_stdout(b): m.run_spo_multihop_benchmark()
+unchanged=[l for l in b.getvalue().splitlines() if "|" in l and "Arity" in l]
+res=collections.defaultdict(list);base=[]
+for seed in range(8):
+    tr,te,E=m.generate_multihop_graph_dataset(64,256,128,16,64,"cpu",seed)
+    S,P,y=tr;St,Pt,yt=te
+    base.append(max(collections.Counter(yt.tolist()).values())/len(yt)*100)
+    for name,cls in (("pairwise",lambda:m.PairwiseChainedBaseline(64)),("simplex",lambda:m.Arity3SimplexQueryModel(64,rank=32))):
+        torch.manual_seed(seed);mod=cls();opt=torch.optim.Adam(mod.parameters(),lr=0.008)
+        for _ in range(150):
+            opt.zero_grad();out=mod(S,P).squeeze(1);sc=out@E.T;F.cross_entropy(sc,y).backward();opt.step()
+        with torch.no_grad():
+            tra=(sc.argmax(-1)==y).float().mean().item()*100;tea=((mod(St,Pt).squeeze(1)@E.T).argmax(-1)==yt).float().mean().item()*100
+        res[name].append((tra,tea))
+f=lambda v:{"min":round(min(v),1),"mean":round(st.mean(v),1),"max":round(max(v),1)}
+print(json.dumps({"unchanged_run_rows":[" ".join(x.split()) for x in unchanged],"seeds":8,
+ **{k+"_train_acc":f([a for a,_ in v]) for k,v in res.items()},**{k+"_heldout_acc":f([c for _,c in v]) for k,v in res.items()},
+ "chance_pct":round(100/128,2),"most_frequent_target_heldout_pct":f(base)}))

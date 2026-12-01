@@ -1,0 +1,56 @@
+{
+ "vocab": 91,
+ "A": {
+  "ntok": 120000,
+  "steps": 20,
+  "error": null,
+  "wall_s": 14.0,
+  "stdout": [
+   "[*] Training IMF-OmniLM on cpu (CPU)",
+   "[*] Loaded BPE Tokenizer: vocab_size = 91",
+   "[*] Corpus loaded: 114,000 train tokens, 6,000 val tokens",
+   "[*] Model instantiated: 664,528 parameters (2.53 MB)",
+   "======================================================================",
+   "Step     | Train Loss   | Train PPL    | ms/step    | ETA       ",
+   "======================================================================",
+   "20       | 6.1826       | 484.27       | 509.0      | 0.0      s",
+   "======================================================================",
+   "[\u2713] Pretraining completed in 10.54s (527.21 ms/step average)",
+   "[\u2605] Final Validation Loss: 5.7352 | Validation Perplexity: 309.59",
+   "[\u2713] Saved production checkpoint to ck/o.pt"
+  ]
+ },
+ "C": {
+  "ntok": 300,
+  "steps": 20,
+  "error": "RuntimeError(\"random_ expects 'from' to be less than 'to', but got from=0 >= to=-114\")",
+  "wall_s": 10.4,
+  "stdout": [
+   "[*] Training IMF-OmniLM on cpu (CPU)",
+   "[*] Loaded BPE Tokenizer: vocab_size = 91",
+   "[*] Corpus loaded: 285 train tokens, 15 val tokens",
+   "[*] Model instantiated: 664,528 parameters (2.53 MB)",
+   "======================================================================",
+   "Step     | Train Loss   | Train PPL    | ms/step    | ETA       ",
+   "======================================================================",
+   "20       | 0.3715       | 1.45         | 501.6      | 0.0      s",
+   "======================================================================",
+   "[\u2713] Pretraining completed in 10.04s (502.05 ms/step average)"
+  ]
+ },
+ "B": {
+  "V1024": 5360816,
+  "V4096": 6147248,
+  "V8192": 7195824
+ },
+ "ckpt_keys": [
+  "d_model",
+  "model_state_dict",
+  "n_layers",
+  "num_heads",
+  "step",
+  "val_loss",
+  "val_ppl",
+  "vocab_size"
+ ]
+}

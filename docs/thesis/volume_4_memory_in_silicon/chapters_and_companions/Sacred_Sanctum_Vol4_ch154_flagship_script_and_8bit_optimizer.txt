@@ -1,0 +1,44 @@
+Vol IV - Chapter 154: A 565M Model Under a 1.1B Docstring, and an 8-Bit Optimizer That Fails Its Own Test in a CPU Port
+
+"The name on the checkpoint is the honest part."
+
+SCOPE
+This chapter reads scripts/training/train_imf_1b_flagship.py (125 lines) and imf/cut_rsi_8bit_adamw.py (196 lines) with its test tests/test_cut_rsi_8bit_adamw.py, at repository commit d35ba31. The two source files are unchanged at 03e899c0 and at 22fd4f2f (empty diff). The script needs a GPU and the token file data/expanded_corpus/finetune_tokens_4k.pt, which is not in the clone (the directory data/expanded_corpus is absent), so no training ran. Experiment 135 is captured run output, not committed: parameter counts on the meta device, and a CPU float64 port of the arithmetic in the optimizer's Triton kernel. The port is not the Triton kernel and not a GPU run. Triton import is stubbed only where the model file needs it.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-9) says the model has 1,098,907,648 parameters (1.10 billion), 16 layers, 32 experts, about 4.1 GB static memory, and an optimizer that is "Formally Verified" at 2 bytes per parameter. The optimizer file (lines 1-6) says moments are held in int8/uint8 "under Lean 4 verified bounded quantization invariants".
+
+K-498. The docstring describes a model the code does not build. The code builds 10 layers, d_model 512, 16 experts (script lines 48-58), prints "565M" in its banners (lines 36, 47) and saves checkpoints/imf_scaled_565m_flagship.pt (line 28). Measured on the meta device (experiment 135): the code's configuration has 564,849,410 parameters. The docstring's configuration (16 layers, 32 experts) has 1,706,009,296, and neither equals the docstring's 1,098,907,648. The log banners at lines 82 and 111 also say "IMF-1.1B". The file therefore carries three sizes (1.10B, 1.1B, 565M); the measured one is 0.565B and matches the checkpoint name.
+
+K-499. Training budget is small. 250 steps of batch 8 at length 128 is 256,000 tokens (lines 29-31) for 564,849,410 parameters, about 0.00045 tokens per parameter, from a file that is not available. Validation is the last 5% (line 72) read as one batch of 8 windows every 25 steps (lines 98-104) with perplexity clamped at exp(20) as in Chapters 152 and 153.
+
+K-500. The second moment is stored on a logarithmic scale that cannot represent large or slowly decaying values, in a CPU port of the kernel's own arithmetic. The kernel maps the uint8 code to log2(v) in [-40, 0] (kernel lines 79-82) and re-quantizes with a clamp to codes 1-255 (lines 107-111). So the largest representable v is 1.0 and the smallest non-zero is about 1.0e-12, and the step size is 40/255 of an octave, about 11% in v. Experiment 135: (a) after one gradient spike followed by zero gradients, the true second moment decays by a factor 0.95 per step to 4.6e-7 at step 200, while the quantized value stays at 0.0129 for all 200 steps: a decay of 5% is smaller than half a quantisation step, so it rounds back to the same code. (b) With a constant gradient of 2, 10 or 100, the quantized v ends at 1.0 against true values 4, 100 and 10,000, so the denominator is under-estimated and steps are larger than AdamW's by up to 100 times for a gradient of 100. (c) At constant gradient 1.0 it ends at 0.52 against 1.0, and at 1e-6 or below it sits at the floor, 1.0e-12, above the true 1e-12 to 1e-14. These are properties of the written arithmetic, with the tie rule of round() assumed to be floor(x + 0.5).
+
+K-501. In the port the repository's own convergence test fails its assertion. tests/test_cut_rsi_8bit_adamw.py lines 35-52 minimise ||x - 2||^2 over 32 elements with lr 0.2 for 30 steps and assert loss below 1.0 and all elements within 0.25 of the target; it is skipped without CUDA (lines 13-14, 36-37), and no committed log of it passing was found (not found in inspected sources). In experiment 135 the port ends at loss 3.20 with a worst element error 0.316 (exact fp64 AdamW on the same problem: loss 0.064, error 0.045). The port is not the kernel, so this does not prove the CUDA test fails; it shows that the arithmetic as written does not reproduce the test's own expectation, and that the test needs a GPU run before it can be cited.
+
+K-502. One scale per 128-element block rounds small first-moment entries to zero. The first moment uses a single linear scale per block (kernel lines 101-105). In a 3,000-step run of a 4,096-element stream with per-element gradient scales spread log-uniformly between 1e-4 and 1 (experiment 135), the port's parameters differ from exact AdamW by 0.72 in relative norm (cosine 0.79); for the elements whose scale is below 1e-3 the difference is 0.95, for the others 0.62. The gradient streams are synthetic, so the size depends on that spread. In a transformer with embeddings, norms and expert matrices in one block-aligned flat tensor the spread is real but unmeasured here.
+
+K-503. Memory: the claimed 2 bytes per parameter holds, plus scales: int8 m and uint8 v are 2 bytes, and two 4-byte scale arrays per 128 elements add 0.0625, so 2.0625 bytes against 8 for fp32 AdamW (arithmetic, experiment 135). The v scale array is written as 1.0 and never read (kernel line 116), so it is wasted memory. "Formally verified": no Lean file for this optimizer was found among the files this chapter read, and K-500 and K-501 are not what a bounded-invariant proof would permit; the phrase is an author label.
+
+SUPERSEDED NOTE
+Chapters 148 and 149 cite the model as 1.14B; the 1B scale script (Chapter 151) measured 1.139B for a different configuration. This script's configuration is 0.565B and is a different model.
+
+WHAT IS RIGHT
+The optimizer's state arithmetic is correct and its memory saving is real, the model file builds the configuration its code says, the checkpoint name matches the measured size, and the validation split is a genuine tail hold-out.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from numbered listings. Experiment 135 is deterministic and ran in about five seconds on CPU. Not run: the script, the Triton kernel, the repository test, any GPU step, any real gradient stream.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-498: code builds 564,849,410 parameters; docstring claims 1,098,907,648; banners say 1.1B and 565M.
+2. K-499: 256,000 tokens, 0.00045 tokens per parameter, one-batch validation.
+3. K-500: v on a log scale capped at 1.0, floor 1e-12; stuck decay and under-estimated large v in the port.
+4. K-501: the port misses the repo test's thresholds (loss 3.20 against below 1.0); kernel not run.
+5. K-502: per-block m scale rounds small entries; 0.72 relative difference on a synthetic stream.
+6. K-503: 2.0625 bytes per parameter; v scales unused; no verification artifact found.
+7. Limits: CPU port, tie rule assumed, synthetic gradients, no GPU.
+
+REFERENCES
+scripts/training/train_imf_1b_flagship.py lines 2-9, 28-31, 36, 47-58, 72, 82, 98-104, 111; imf/cut_rsi_8bit_adamw.py lines 1-6, 76-118, 121-196; tests/test_cut_rsi_8bit_adamw.py lines 13-14, 35-52 (commit d35ba31, identical at 03e899c0 and 22fd4f2f). Experiment 135 files.
+
+Next: Chapter 155 reads the verifiable GRPO script.

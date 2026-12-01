@@ -1,0 +1,48 @@
+{
+ "vocab": 91,
+ "synthetic_tokens_available": 200004,
+ "case1_40000": {
+  "ntok": 40000,
+  "requested_steps": 30,
+  "error": "ValueError('__len__() should return >= 0')",
+  "stdout": [
+   "===========================================================================",
+   "Distributed Data Parallel (DDP) Multi-GPU Training Harness for IMF-OmniLM",
+   "World Size: 1 GPUs | Process Local Rank: 0 on cpu",
+   "==========================================================================="
+  ],
+  "checkpoint": null
+ },
+ "case2_50320": {
+  "ntok": 50320,
+  "requested_steps": 1000,
+  "error": null,
+  "stdout": [
+   "  Step  100/1000 | Loss: 0.1277 | Perplexity: 1.14",
+   "  Step  200/1000 | Loss: 0.0670 | Perplexity: 1.07",
+   "  Step  300/1000 | Loss: 0.0491 | Perplexity: 1.05",
+   "[\u2713] Distributed Training completed in 44.56s (44.56 ms/step)",
+   "[\u2713] Saved DDP checkpoint to checkpoints/imf_omni_lm_ddp.pt"
+  ],
+  "checkpoint": {
+   "saved_step_field": 1000
+  }
+ },
+ "case3_120000": {
+  "ntok": 120000,
+  "requested_steps": 30,
+  "error": null,
+  "stdout": [
+   "World Size: 1 GPUs | Process Local Rank: 0 on cpu",
+   "===========================================================================",
+   "  Step   30/30 | Loss: 6.0173 | Perplexity: 410.46",
+   "[\u2713] Distributed Training completed in 4.38s (146.10 ms/step)",
+   "[\u2713] Saved DDP checkpoint to checkpoints/imf_omni_lm_ddp.pt"
+  ],
+  "checkpoint": {
+   "saved_step_field": 30
+  }
+ },
+ "case4": "AttributeError(\"module 'torch._C' has no attribute '_cuda_setDevice'\")",
+ "case5_params_default_config": 664528
+}

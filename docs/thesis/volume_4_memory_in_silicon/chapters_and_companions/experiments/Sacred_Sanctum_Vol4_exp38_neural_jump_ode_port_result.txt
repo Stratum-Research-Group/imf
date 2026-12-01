@@ -1,0 +1,112 @@
+{
+ "rk4_error_vs_fine_reference_by_steps": {
+  "10": 6.342494778266428e-07,
+  "20": 3.938126891256388e-08,
+  "40": 2.452861469492973e-09,
+  "80": 1.5302870082223308e-10
+ },
+ "rk4_observed_order_20_to_40": 4.004971935309791,
+ "rk4_observed_order_40_to_80": 4.002591593370664,
+ "jump_event_kernel_vs_fine_reference_max_abs_diff_dt0.1": 9.608377378178545e-07,
+ "jump_applied_count": 1,
+ "stale_first_event_(time<t_start)_jumps_applied_of_2": 0,
+ "stale_first_event_output_equals_no_event_output": true,
+ "float32_time_loop_cases_tested": 72,
+ "float32_time_loop_cases_that_do_not_terminate_within_expected_steps_plus_20": 15,
+ "non_terminating_cases_(t_end,dt)": [
+  [
+   0.3,
+   0.02
+  ],
+  [
+   0.3,
+   0.01
+  ],
+  [
+   0.3,
+   0.005
+  ],
+  [
+   0.3,
+   0.001
+  ],
+  [
+   0.5,
+   0.01
+  ],
+  [
+   0.5,
+   0.005
+  ],
+  [
+   0.7,
+   0.02
+  ],
+  [
+   0.7,
+   0.01
+  ],
+  [
+   0.7,
+   0.005
+  ],
+  [
+   1.0,
+   0.02
+  ],
+  [
+   1.0,
+   0.01
+  ],
+  [
+   1.0,
+   0.005
+  ],
+  [
+   2.0,
+   0.05
+  ],
+  [
+   3.0,
+   0.1
+  ],
+  [
+   100.0,
+   0.001
+  ]
+ ],
+ "float64_time_loop_non_terminating_cases_same_grid": 21,
+ "paper_config_t0_1_dt0.01_float32_time_hangs": true,
+ "paper_config_iterations": 1001,
+ "half_loaded_W_(rows_8_15_zero)_vs_full_W_max_abs_output_diff": 1.1694381595956789,
+ "output_rms_full_W": 1.008994756223339,
+ "half_loaded_W_(rows_8_15_unrelated_values)_vs_full_W_max_abs_output_diff": 1.4734471891476366,
+ "paper_throughput_recomputed_traj_per_s": {
+  "torchdiffeq": 8904347.826086957,
+  "multi_kernel": 76063138.3472609,
+  "fused": 1857596371.882086
+ },
+ "paper_throughput_as_printed": {
+  "torchdiffeq": 8900.0,
+  "multi_kernel": 76000.0,
+  "fused": 1860000.0,
+  "abstract_claim": ">1.8e7"
+ },
+ "printed_over_recomputed": {
+  "torchdiffeq": 0.0009995117187499999,
+  "multi_kernel": 0.000999169921875,
+  "fused": 0.0010012939453125
+ },
+ "speedups_recomputed": {
+  "vs_multi_kernel": 24.421768707482993,
+  "vs_torchdiffeq": 208.61678004535148
+ },
+ "fma_instructions_per_thread_per_trajectory_(256 x 4 x 100)": 102400,
+ "min_time_if_one_fma_issue_per_clock_per_thread_us_at_2.572GHz": 39.813374805598755,
+ "paper_fused_time_us": 8.82,
+ "ratio_bound_over_paper": 4.513988073197138,
+ "total_flops_MACs_only": 3355443200,
+ "implied_TFLOPS_at_8.82us": 380.43573696145125,
+ "card_fp32_peak_TFLOPS": 23.7,
+ "peak_bound_us": 141.57988185654008
+}

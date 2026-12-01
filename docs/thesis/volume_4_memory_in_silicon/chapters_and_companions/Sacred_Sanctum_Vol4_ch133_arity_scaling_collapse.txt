@@ -1,0 +1,41 @@
+Vol IV - Chapter 133: The Product of One Hundred Numbers
+
+"A product of many unit-sized numbers is small. The remedy that makes it large has changed the question."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_arity_scaling.py (127 lines) at repository commit d35ba31 and reproduces its parameter counts, output norms and gradient norms on CPU, using the script's own module class. Experiment 113 (IVX-113) is captured run output, not committed, over five seeds. The script's own run cannot execute on CPU (see K-389), so experiment 113 calls the class and repeats the script's measurement lines 86-108 without the GPU memory calls. The latency column of the script (docstring item 2, summary line 121) was not measured here, and no GPU run was made. Not found in inspected sources: a committed result file for this script. The repository stayed unmodified.
+
+CLAIMS UNDER TEST
+The hard-coded summary (lines 119-123) says parameters grow "strictly linear" from 12k at m = 2 to 413k at m = 100; step time stays "sub-millisecond (0.16 ms to 0.77 ms)" at m = 100; "In raw Hadamard mode, output norms collapse to 10^-10 at m=100"; and root-normalised log-space "preserves non-vanishing gradients (~10^2) at m=100".
+
+K-389. The script cannot run on a machine without a GPU. Line 67 chooses CPU when CUDA is absent, but lines 83-84 call the CUDA cache and peak-memory functions unconditionally, and lines 93 and 98 call a CUDA synchronise. On this CPU machine the unchanged script stops at line 84 with an AttributeError (experiment 113). It is a GPU-only script in practice; the CPU fallback is nominal.
+
+K-390. Parameter counts reproduce exactly. The class holds m projections of d x R weights and one R x d core (lines 32-36), which with d = 256 and R = 16 gives 4,096 m + 4,096 parameters: 12,288 at m = 2 and 413,696 at m = 100 (experiment 113, a direct count). The summary's 12k and 413k are correct, and growth is linear in m. This is arithmetic about the class, and the comparison to a dense d^m tensor in the docstring (line 5) is not tested here.
+
+K-391. The Hadamard collapse reproduces, and it starts earlier than the summary says. Each RMS-normalised projection has unit-sized entries (lines 44-45), and their product shrinks with m. Median output norms over five seeds: about 257 (m = 2), 249 (m = 4), 246 (m = 10), 38.5 (m = 20), 0.033 (m = 50) and 3.2e-11 (m = 100; range 1.1e-11 to 1.6e-10). Gradient norms to the first and last tokens at m = 100 are of the same size (medians 4.3e-11 and 2.2e-11). So the summary's "10^-10" is the top of the measured range at m = 100, and the median is a few times 10^-11, i.e. the same order of magnitude to within a factor of ten. The output is already nearly four orders of magnitude down by m = 50. At m = 20 the five seeds range from 22.6 to 140, so the fall is not smooth in a single run.
+
+K-392. The log-space version does not vanish, and this is a different function. At m = 100 the output norm is about 143 (range 141 to 145) and the gradient norms to the first and last tokens have medians 99.7 and 74.7 (experiment 113), matching the summary's "~10^2". The output norm barely changes with m at all: 154 (m = 10), 149 (m = 20), 144 (m = 50), 143 (m = 100), so it does not carry the size of the product. The code computes an m-th root of the product of absolute values and multiplies it by the product of signs (lines 53-58); that is not the Hadamard product with a better scale, and it is not an exact rescaling of it. The summary says it "preserves" gradients; the measured fact is that its gradients have a size of order 100, not that it preserves the Hadamard module's information (judgment: for a large m the magnitude is close to constant and the sign product, a parity of m signs, carries most of the variation; I did not measure what the output encodes). The docstring (line 8) names a "Parity/Vanishing Diagnosis", so the author is aware of the parity aspect.
+
+K-393. Gradient spread. In the log-space mode, the token-0 gradient norm varies from 301 to 991 at m = 10 and from 196 to 1,600 at m = 20; the log of the absolute value plus 1e-6 (line 57) has a large derivative near zero, so a few near-zero entries dominate. This is an observation from five seeds, with the cause given as a reading of the code, not isolated by experiment.
+
+K-394. Latency is not reproduced. The sub-millisecond statement (0.16 to 0.77 ms) is repository-reported for a GPU and is not tested here. The script also times only the forward pass (lines 94-99) with no backward in the timing, so the figure is a forward time, as the docstring says.
+
+WHAT IS RIGHT
+The script is short and its measurement lines are clear. The parameter claim, the Hadamard collapse and the log-space gradient size all reproduce on CPU. It reports the collapse as a failure of the plain product, which is the honest framing.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 113 imports the script's class by file path, runs the unchanged script once to record how it stops, then for five seeds builds the module for each arity, runs a forward pass with the script's token shapes (batch 2, length 128, width 256) and a backward pass on the sum, and prints norms and parameter counts. Line numbers come from a numbered listing. No GPU run, no latency measurement, five seeds.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-389: the script stops on CPU at its CUDA memory calls (line 84).
+2. K-390: parameters are exactly 4,096 m + 4,096 (12,288 to 413,696).
+3. K-391: Hadamard output norm collapses to about 3e-11 at m = 100 and is already 0.033 at m = 50.
+4. K-392: the log-space version has output norm about 143 and gradients of order 100 at m = 100, but it is a different function with a nearly constant magnitude (judgment about what it encodes).
+5. K-393: log-space gradients are heavy-tailed across seeds.
+6. K-394: latency figures are not tested.
+7. Limits: CPU, five seeds, no GPU, no committed result found.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_arity_scaling.py lines 3-8, 17-63, 44-45, 51-58, 67, 83-84, 86-108, 93-99, 119-123. Experiment 113 files.
+
+Next: Chapter 134 reads the polytope dimension scaling benchmark.

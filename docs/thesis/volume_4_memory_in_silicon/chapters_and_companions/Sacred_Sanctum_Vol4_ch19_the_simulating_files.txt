@@ -1,0 +1,127 @@
+Vol IV - Chapter 19: The Files That Say They Simulate
+
+When a file says "simulate" in line 4 and "Production" in the title, one of the two words is the one to trust.
+
+
+19.1  Scope
+-----------
+Chapter 18 counted 15 files in csrc matching fused_iouring_*.cpp
+whose text contains "simulat" (IMF @ d35ba310). This chapter
+records, for each of the 15, the banner lines, the line(s)
+containing the word, and the number of io_uring library calls in
+the text. It is a header-and-grep census of all 15, with excerpts
+read for two files (bar_ipc and dmabuf_vram, Ch. 18) and for
+lines 60-75 and 105-125 of socket_buf_recycler. The other 12
+files were not read in full. Static throughout: nothing was
+compiled or run.
+
+19.2  The table
+---------------
+Columns: lines in file; calls to io_uring_queue_init or
+io_uring_setup (Q); calls matching io_uring_prep_*, io_uring_submit
+or io_uring_register (P); where the word appears.
+
+  file                          lines  Q  P  "simulat" appears in
+  bar_ipc                          58  0  0  comment on the mapping
+  bpf_memtrace_ring               105  0  0  banner: "Simulates ... tracing"
+  dmabuf_ring                     117  0  0  banner: "Simulates ... dma-buf
+                                              buffer registration"
+  dmabuf_vram                      52  0  0  comment on the mapping
+  fixed_dma_buf_direct_nvme       110  3  4  comment: "Simulate batch submissions"
+  fixed_files                      64  0  0  banner "Simulates / Implements"
+  futex_waitv_ring                132  0  0  banner: "Simulates ... futex wait"
+  hugepage_compactor              145  0  0  comment: "simulated aligned slab"
+  kernel_page_migrator            152  0  0  comments: "Simulated
+                                              IORING_REGISTER_BUFFERS2",
+                                              "simulated zero-copy DMA page
+                                              migration"
+  page_pool_allocator             136  0  1  comment: "Simulating verified
+                                              fixed buffer registration"
+  send_zc_notify_ring             124  0  0  banner: "Simulates ... SEND_ZC"
+  socket_buf_recycler             156  0  0  comments: "Simulating
+                                              IORING_REGISTER_PBUF_RING",
+                                              "Simulating IORING_RECV_MULTISHOT"
+  socket_multiplexer              151  0  1  comment: "Simulated vector ring
+                                              transmission"
+  vectored_socket_splice_fifo     130  0  0  comment: "Simulate zero-copy
+                                              direct socket splicing"
+  weight_streamer                 308  6  4  comments: "simulated compressed
+                                              weights", "Simulate ... message
+                                              passing across council swarm
+                                              agents"
+
+Reading the table: 13 of the 15 contain no queue_init or setup call
+(Q = 0); the two that do are fixed_dma_buf_direct_nvme and
+weight_streamer. Six of the 15 are also in Ch. 18's list of 12
+files with no io_uring token at all. Counts are from grep and are
+upper bounds on real use: a P count of 1 or 4 may include
+comments. The Q and P counts were produced by grep over each file;
+the word "simulat" was located by grep -n.
+
+19.3  An example, read
+----------------------
+In socket_buf_recycler.cpp, the initializer sets the field
+is_registered_pbuf to 1 (line 71) with the comment "Simulating
+IORING_REGISTER_PBUF_RING". The assignment is a flag value; the
+excerpt read contains no registration call. The "multishot receive"
+function (comment at line 121) loops over a buffer-acquire helper under
+the comment "Simulating IORING_RECV_MULTISHOT buffer acquisition
+and zero-copy packet filling". So the file keeps a pool of buffer
+records and flips flags on them, and the names of the kernel
+features appear as labels. As an in-process buffer pool, the code
+that was read is orderly: it checks bounds, rejects a double
+replenish (line 106) and counts acquisitions. As a use of
+io_uring it is a model.
+
+19.4  The banner/body gap, as a count
+-------------------------------------
+Of the 15 files, 10 have the word "Production" within their first
+12 lines (grep over the first 12 lines of each file). Across all
+91 io_uring-named files, 30 do. Of the 91, 14 have both that word
+in the first 12 lines and a queue_init or setup call.
+Finding K-19 (static): in 10 of the 15 files that call
+themselves simulations in a comment or banner, a header also calls
+the file "Production". Whether "Production" refers to a design
+target, to a stage, or to something else is a question for the
+author; the two words in one file are in tension and a reader
+cannot tell which governs. Scoped: this is a statement about text
+in the inspected files, not about how the repository is used.
+
+19.5  What the pattern may be, as a labelled hypothesis
+-------------------------------------------------------
+Hypothesis (not tested): the files model the interface of a
+kernel feature so that the rest of the system can be written
+against a stable signature on machines where the feature is
+absent. If so, the comments are accurate and the issue is the
+banner. Test: find the build target that links each file and see
+whether it is replaced by a real implementation. The
+inspected sources did not answer this and no build was run.
+
+19.6  Verification and Reproducibility
+--------------------------------------
+In csrc: grep -il simulat fused_iouring_*.cpp (15 files); for each,
+grep -c with the Q and P patterns; sed -n 1,12p for the banner;
+grep -n -i simulat for the line. "Production" count: for each file,
+sed -n 1,12p piped to grep -qi production. No run record exists for
+this chapter.
+
+19.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. 15 of 91 io_uring-named files contain "simulat"; 13 of those
+     15 have no ring-init call (grep, static).
+2. socket_buf_recycler, read in excerpt, models
+     IORING_REGISTER_PBUF_RING and RECV_MULTISHOT with flags and a
+     buffer pool and no registration call in the lines read.
+3. K-19: 10 of 15 combine "Production" in the header with a
+     "simulat" comment.
+4. The standing hypothesis that these files are interface models
+     is untested; the proposed check is to inspect the build
+     targets (needs-measurement).
+
+References
+----------
+IMF @ d35ba310: csrc/fused_iouring_*.cpp (15 files listed in
+19.2). This volume, Ch. 18.
+
+Chapter 20 reads the twelve files that name io_uring and contain
+no io_uring token.

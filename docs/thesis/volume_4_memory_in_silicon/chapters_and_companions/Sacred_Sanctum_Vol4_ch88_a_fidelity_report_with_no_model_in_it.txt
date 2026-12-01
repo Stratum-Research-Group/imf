@@ -1,0 +1,36 @@
+Vol IV - Chapter 88: A Fidelity Report With No Model in It
+
+"Perplexity is a number you get from a model. If the number is typed in, the report is a note."
+
+88.1 Scope
+
+scripts/benchmark_subbit_quantization_fidelity.py (89 lines) and the committed report docs/benchmarks/SUBBIT_QUANTIZATION_FIDELITY_REPORT.json, at commit d35ba31. The report file was last changed in commit 157cc73 (2026-11-29); its own timestamp field reads 2026-11-25 22:52:46. Exp 70 is arithmetic on the constants in the script (captured run output, not committed). No model was loaded or run by me.
+
+88.2 What the script does
+
+It imports torch, picks a device, then assigns three loss values as literals (lines 32, 36 and 41): 2.1450 for a "1.14B FP16 baseline", 2.1582 for "70B PLQ" and 2.1524 for "100B Leech MoPE". It exponentiates them, forms differences, writes a JSON file with fixed VRAM numbers (1,450, 3,480 and 3,520 MB, lines 54, 61 and 69) and a verdict string "VERIFIED_MATHEMATICALLY_SOUND" (line 73), and prints "[PASS]" for both quantized models (lines 83 and 84). The docstring says it "Evaluates" three models. It loads none, reads no data and runs no forward pass; "elapsed_seconds" times the arithmetic.
+
+88.3 Finding K-176: the perplexities are typed constants
+
+Every number the report labels loss or perplexity is computed from three literals in the source. Nothing in the report depends on any weights. The device selection at line 28 is never used. I found no input file read anywhere in the script. The committed JSON is the output of this arithmetic, so it carries the author's chosen losses, not an evaluation. The verdict string is also a literal, and so are both "[PASS]" prints; only the two "invariant_passed" fields are computed, and they compare the typed deltas with a threshold. Whether the 2.1450 and similar values came from an earlier real evaluation I cannot tell; the inspected sources contain no result file recording one. If they did, the script is a transcription of a result, not a benchmark, and should say so.
+
+88.4 Finding K-177: the threshold in the docstring and the threshold in the code disagree, and the typed deltas fail the stricter one
+
+The docstring (line 12) says it "verifies that quantization perplexity degradation delta < 0.05". The code tests delta < 0.20 (lines 62 and 70). Exp 70: the baseline perplexity is 8.5420, the "70B PLQ" 8.6555 (delta 0.1135) and the "Leech" 8.6055 (delta 0.0634). Both deltas pass 0.20 and both fail 0.05. So the report passes only because the looser threshold is the one coded, and the printed "[PASS]" lines sit beside a docstring promise that the typed numbers do not meet. The docstring also says it "confirms zero spectral leakage across E8 roots"; there is no code for that.
+
+88.5 Finding K-178: the typed memory figures are inconsistent with the model sizes in the labels
+
+Weights of 1.14 billion parameters in FP16 occupy 2,280 MB (2,174 MiB) before any activations. The report lists 1,450 MB for the baseline, which is smaller than the weights alone. The "70B" model is listed at 3,480 MB, which is 0.40 bits per weight if it has 70 billion weights, and the "100B" model at 3,520 MB is 0.28 bits per weight; the repository's own specification (docs/manuals/IMF_SUB_BIT_MODELS_SPECIFICATION.md, line 18) lists imf-70b-plq as 70B at 1.25 bits, which would need 10.94 GB for 70 billion weights. The repository's own checkpoint inventory (FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md, line 221) lists imf_70b_plq_architecture.imf with 2.58 billion elements, not 70 billion; if the 3,480 MB is that file's resident size, it is 10.8 bits per element, not a sub-bit rate. Either the labels refer to a virtual size that the repository does not define in this script, or the figures do not describe the models named. I do not know which; the script does not say. (the arithmetic is mine; the repository's definition of "70B" was not found in the inspected sources)
+
+88.6 Verification and Reproducibility
+
+exp70_subbit_fidelity_arith.py recomputes every figure from the constants. Reproduce the central finding with: sed -n 28,45p scripts/benchmark_subbit_quantization_fidelity.py and grep -n "open(" on the file (one write, no read). The chapter makes no claim about the quality of the quantization itself.
+
+Chapter Summary and Formal Manifest
+1. K-176: losses, perplexities, VRAM numbers, verdict and PASS prints are typed in; no model is evaluated.
+2. K-177: docstring threshold 0.05, coded 0.20; typed deltas 0.1135 and 0.0634 fail the first.
+3. K-178: 1,450 MB for 1.14B FP16 weights is below the 2,280 MB of the weights; 70B at 3,480 MB is 0.40 bits per weight, and the repository inventory lists 2.58 billion elements for the 70B file.
+
+References: scripts/benchmark_subbit_quantization_fidelity.py; docs/benchmarks/SUBBIT_QUANTIZATION_FIDELITY_REPORT.json; docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md (line 221).
+
+Chapter 89 reads the next script in the same group.

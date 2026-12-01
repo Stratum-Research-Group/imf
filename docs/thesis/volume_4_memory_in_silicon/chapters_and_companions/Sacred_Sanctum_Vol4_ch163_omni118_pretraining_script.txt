@@ -1,0 +1,41 @@
+Vol IV - Chapter 163: The "118-Domain" Pretraining Script and Its Thirty-Eight Texts
+
+"A domain list is not a domain count."
+
+SCOPE
+This chapter reads scripts/training/train_scaled_125m_omni118.py (116 lines) at repository commit d35ba31. It is unchanged at 03e899c0 and 22fd4f2f (empty diff for the script and for imf/omni_118_master_synthesizer.py). It is the script whose output path (checkpoints/imf_scaled_125m_omni118.pt) the distillation script (Chapter 157) and the GRPO script (Chapter 155) load as their teacher and reference. The tokenizer file and the GPU are absent, so the loop was not run and no loss is claimed. Experiment 143 is captured run output, not committed. It calls the script's own corpus generator exactly as the script does (seed 42, 6,400 then 640 samples), compares it with the distillation script's call (seed 1337, 3,200 then 320), counts the labels the generator returns, and counts the parameters of the script's configuration on the meta device. Triton imports were stubbed for the experiment only.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-9) says the script trains "Scaled IMF-OmniLM-MoPE-118 (125M Parameter Scale)" on a "118-Domain Master Synthesizer", with 4 layers, d_model 256 and 32 experts at k=4, joint reconstruction (0.3), and native mixed precision.
+
+K-552. The 7,040 samples are 38 distinct texts, and the seed does not change that. In experiment 143, the 6,400 training samples contain 38 unique texts, the 640 validation samples contain the same 38, and every validation text is also in training (640 of 640). The first 1,600 rows, which are the only rows the loop reaches (K-554), already contain all 38. Running the generator with the distillation script's seed (1337) gives the same 38 texts: the intersection of the two sets is 38 of 38. The seeds change the order and mixture of draws, not the set of strings. So the teacher's training text, the distillation student's training text and every validation set in these two scripts draw from one pool of 38 strings. Validation perplexity in this script measures memory of that pool. This extends Chapter 157, K-517, from the distillation call to the teacher call.
+
+K-553. The label set is 20 for the 118 in the name. The source lists 118 domain names and asserts the list length (omni_118_master_synthesizer.py line 38, repository-reported). The 6,400 samples at seed 42 return 20 distinct domain labels and 38 distinct (text, label) pairs (experiment 143, part D); this is one seed and one sample size, so it is a lower bound on what the generator can return, though the 38-string result of K-552 across two seeds makes a much larger set unlikely. A 118-domain model in the sense of 118 trained domains is not what this script's data supports. This is a statement about this generator's output; it does not say what other data files may contain.
+
+K-554. The loop uses at most the first 1,600 rows, one time each. The loop takes batch index (step - 1) modulo num_batches (lines 67-75) for 100 steps of 16 rows. Rows beyond the 1,600th are never read, and no row is read twice unless fewer than 100 batches survive the length filter, in which case batches repeat. With a whitespace stand-in, 103 of 6,400 training texts reach 128 words (15 of 640 validation texts); a BPE tokenizer usually yields more tokens than words, so the real count is unknown and is needs-measurement. As in Chapter 157, K-518, if fewer than 16 rows survive the filter, num_batches is zero and the modulo raises before the first update. All 100 steps together see 1,600 × 127 target positions at most, 203,200 tokens.
+
+K-555. The reported size is not the measured size. The docstring says 125M and the output file carries "125m"; the configuration measures 109,296,740 parameters at a 4,096-token vocabulary (experiment 143 part C; the same figure as Chapter 155, K-509). The distillation script's docstring says 107.7M for the same model (Chapter 157, K-520). Three numbers describe one model; a vocabulary near 1,000 fits the 107.7M figure; the tokenizer file is absent.
+
+K-556. Mixed-precision handling is written for a GPU only. The script uses torch.amp.GradScaler('cuda') and autocast('cuda', dtype=float16) (lines 65, 80, 95) while the docstring names torch.cuda.amp.autocast (line 8) and the sibling distillation script uses bfloat16. On a machine without CUDA the scaler is constructed for a device that is not there; I did not run this and claim no effect. The optimiser has no warmup and no schedule: a constant 8e-4 for 100 steps (line 64), and the logged validation uses the first 32 validation rows every time (lines 93-94), not a fresh batch.
+
+SUPERSEDED NOTE
+Chapters 155 and 157 describe this script's output as the teacher and reference without reading its training. Their findings about the loaded checkpoint stand as measured configuration facts; this chapter adds that the data it was trained on, if this script produced it, is the 38-string pool.
+
+WHAT IS RIGHT
+The script is short and consistent with its siblings, gradients are clipped after unscaling (the correct order for a scaler), the output path is not shared with an input, and it prints the true parameter count at start.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 143 is deterministic and ran in seconds on CPU. Not run: the loop, the tokenizer, the GPU, mixed precision.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-552: 38 unique texts across 7,040 samples; the same 38 at seed 1337; all validation texts are training texts.
+2. K-553: 20 labels returned in 6,400 samples against the 118 named.
+3. K-554: at most 1,600 rows used once; 203,200 target tokens; stand-in count 103 of 6,400 reach 128 words.
+4. K-555: 109,296,740 parameters measured; 125M and 107.7M claimed elsewhere.
+5. K-556: GPU-only amp calls; constant learning rate; fixed validation rows.
+6. Limits: no tokenizer or GPU; stand-in length filter.
+
+REFERENCES
+scripts/training/train_scaled_125m_omni118.py lines 2-9, 28-45, 49-62, 64-65, 67-98, 110 (commit d35ba31, identical at 03e899c0 and 22fd4f2f); imf/omni_118_master_synthesizer.py line 38. Experiment 143 files. Chapters 155, 157.
+
+Next: Chapter 164 reads the Lie-Riemannian 235M script.

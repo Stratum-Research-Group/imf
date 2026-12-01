@@ -1,0 +1,23 @@
+"""exp146: all synthetic-corpus generators in imf/ at d35ba31, each called as its generate_corpus(num_samples=N) with seed 42 (default constructor otherwise; N=12800 as the 100-domain flagship script uses, 2000 for the three that are slow or small if needed), recording unique texts, unique labels, unique (text,label) pairs, median and 90th-percentile whitespace-word length, maximum text length in characters and words, share with >=256 words (stand-in for the flagship script's 256-token filter; the repository's BPE encode starts from characters, so token count is at most character count if its pre-tokenizer does not add ids, a reading not tested here), and whether a second call on the same object returns texts already seen. Also the 100-domain flagship script's config parameter count at vocab 4096 (meta). Captured run output, not committed. Generators that failed to import or construct are listed with the error."""
+import sys,types,json,importlib,collections,statistics,torch
+sys.path.insert(0,"/downloads/imf");sys.path.insert(0,"/downloads/imf/scripts/training")
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+G=[("omni_100_master_synthesizer","Omni100MasterSynthesizer"),("omni_118_master_synthesizer","Omni118MasterSynthesizer"),("omni_64_multidomain_synthesizer","Omni64DomainSynthesizer"),("omni_48_multidomain_synthesizer","OmniPolytopeDomainSynthesizer"),("omni_32_multidomain_synthesizer","OmniPolytopeDomainSynthesizer"),("mega_multidomain_synthesizer","MegaDomainSynthesizer"),("aether_multidomain_synthesizer","AetherMultiDomainSynthesizer"),("universal_multidomain_synthesizer","UniversalMultiDomainSynthesizer"),("benchmark_master_synthesizer","BenchmarkMasterSynthesizer"),("synthetic_reasoning_corpus","MultiDomainCorpusSynthesizer")]
+R={}
+for mod,cls in G:
+    key=f"{mod}.{cls}"
+    try:
+        C=getattr(importlib.import_module("imf."+mod),cls)
+        s=C(seed=42);a=s.generate_corpus(num_samples=12800);b=s.generate_corpus(num_samples=1280)
+        t=[x[0] for x in a];l=[x[1] for x in a];w=sorted(len(x.split()) for x in t);st=set(t)
+        R[key]={"n":len(t),"unique_texts":len(st),"unique_labels":len(set(l)),"unique_pairs":len(set(zip(t,l))),"max_chars":max(len(x) for x in t),"max_words":w[-1],"median_words":w[len(w)//2],"p90_words":w[int(len(w)*.9)],"share_ge256_words":round(sum(1 for x in w if x>=256)/len(w),4),"second_call_texts_in_first":sum(1 for x in b if x[0] in st),"second_call_n":len(b)}
+    except Exception as e: R[key]={"error":repr(e)[:160]}
+try:
+    from train_flagship_omnilm_mope import IMFOmniLMMoPE
+    with torch.device("meta"):
+        m=IMFOmniLMMoPE(vocab_size=4096,d_model=128,num_layers=2,num_heads=4,polytope_dim=5,num_experts=32,top_k=4,max_seq_len=256,alpha_recon=0.3)
+    R["flagship100_params_V4096"]=sum(p.numel() for p in m.parameters())
+except Exception as e: R["flagship100_params_error"]=repr(e)[:200]
+json.dump(R,open("/tmp/mat/exp146_synth.result.json","w"),indent=1)
+for k,v in R.items(): print(k,v)

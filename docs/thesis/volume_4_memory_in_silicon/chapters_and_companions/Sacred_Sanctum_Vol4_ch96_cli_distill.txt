@@ -1,0 +1,35 @@
+Vol IV - Chapter 96: A Distillation CLI With No Teacher
+
+"Name the teacher on the command line, and the script will thank you for it and never meet them."
+
+SCOPE
+This chapter audits scripts/cli_distill.py (129 lines) at repository commit d35ba31: a static read plus one captured run of a copy outside the repository (experiment 77). Run output is captured run output, not committed. The run used a 512 x 512 layer instead of the typed 4096 x 4096 because the larger layer was killed for memory in the 1 GB environment I used (see Chapter 94). The loss values below are therefore from the stand-in size.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-5) says the CLI distills "Hugging Face models" into the E8 Gosset sub-byte architecture "(2.5 bits/param PLVQ)". Arguments include --teacher (default Qwen/Qwen2.5-Coder-7B-Instruct), --bits and --steps.
+
+K-200. The teacher is never loaded. Searching the file for from_pretrained, AutoModel, transformers, torch.load and any file read finds none. args.teacher is used at line 65 (a print) and line 113 (a manifest field). In the captured run I passed the teacher string nonexistent/model-id; the script ran to completion and wrote that string into the manifest as teacher_model. Scope: this is for the file as inspected; the same repository has other distillation scripts, covered in other chapters.
+
+K-201. The "teacher hidden state" is tanh of the input noise. Lines 85-92 draw x from a standard normal (shape 2 x 64 x dim) and define h_teacher as tanh(x), computed under no_grad. The student is a single SubByteE8Linear on the same x. The loss at lines 97-100 is the mean squared difference of the L2-normalised vectors. In the captured stand-in run the printed loss was 0.003907 at step 2 and 0.003897 at step 10 (it moved by about 1e-5 over 10 steps, with step 8 at 0.003870; ten steps and a single random draw each make this noise-level, and I draw no conclusion about convergence). The comment calls this an "isometric cosine distance loss"; it is the squared difference of unit vectors, which is a monotone function of cosine distance, so that part is fair.
+
+K-202. The manifest records settings, not what happened. Lines 112-120 write quantization as the fixed string E8_Gosset_2.5bit_PLVQ while bits_per_param takes whatever --bits was given. In the captured run with --bits 1.0 the manifest reads bits_per_param 1.0 and quantization E8_Gosset_2.5bit_PLVQ in the same file. The code never uses args.bits anywhere else: not in the quantizer construction (line 73), not in the layer (line 79). The flag changes the manifest text only. isometry_loss is the last step's loss on random input, a single number from one batch.
+
+K-203. No weights are exported. The only write is the JSON manifest at line 122. The directory is called "distilled IMF weights" in the help text of --output (line 37); in the captured run the output directory contained exactly one file, imf_model_manifest.json. The final printed lines read "Distillation calibration complete" and "Exported model manifest", which is accurate about the second; the first is a label for ten steps on one randomly initialised layer.
+
+WHAT IS RIGHT
+The code is short, runs on CPU, and its printed last line names the file it wrote. The default 10 steps is described as "calibration/distillation steps" and the code's comment at line 85 says "Simulated teacher hidden state trajectory", so the simulation is stated once in a comment; it is the docstring and the help strings that overstate.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 77 holds the modified copy and the manifest the run wrote. Line numbers were taken from a numbered listing. The file search for loading calls was run over this file and, in a separate step, over the two sibling distillation scripts, which are treated in Chapter 97.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-200: no teacher model is loaded; a non-existent teacher name runs and is recorded.
+2. K-201: the teacher signal is tanh of random noise; the printed loss changed by about 1e-5 over 10 steps at the stand-in size.
+3. K-202: --bits changes the manifest text only; the quantization label is a constant.
+4. K-203: the only output is a JSON manifest; no weights are written.
+5. Limits: 512 stand-in; 10 steps; one run; no CUDA.
+
+REFERENCES
+scripts/cli_distill.py, lines 17-125 (commit d35ba31). Experiment 77 files.
+
+Next: Chapter 97 reads the two autonomous distillation scripts.

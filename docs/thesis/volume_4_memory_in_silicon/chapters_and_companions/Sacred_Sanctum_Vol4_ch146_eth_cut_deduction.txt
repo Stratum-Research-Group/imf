@@ -1,0 +1,41 @@
+Vol IV - Chapter 146: The Cut Layer That Was Never Consulted
+
+"If the module can be deleted and the score does not move, the score was never about the module."
+
+SCOPE
+This chapter reads and runs benchmarks/legacy_benchmarks/benchmark_eth_cut_deduction.py (101 lines) with the module it uses (imf/eth_cut_reasoning.py, 89 lines) at repository commit d35ba31, and compares the result with the paper table that reports it (papers/phase_1_core_architecture/09_cut_factorized_bidirectional_reasoning_and_polytope_moe.md, lines 103-110). The script, the module, and the paper-side files named here are unchanged at 03e899c0 (an empty diff for the two code files). Unlike several neighbouring benchmarks, this script needs no checkpoint, so it was run as written. Experiment 125 (IVX-125) is captured run output, not committed: the script's own entry point on CPU for three seeds (0, 1, 2) with its default 100 trials per hop count, then controls that use the same data generator, the same 0.40 threshold and the same untrained layer. The pinned clone was not changed.
+
+CLAIMS UNDER TEST
+The script's docstring (lines 1-7) says it measures "whether meet-in-the-middle cut factorization prevents exponential reasoning decay" on chains of 4 to 16 hops. The paper's table reports, for hops 4, 8, 12 and 16, unidirectional accuracy of 93.0%, 6.0%, 0.0% and 0.0% against ETH-Cut accuracy of 100.0%, 85.0%, 42.0% and 5.0%, and says (line 110) that "unidirectional attention suffers catastrophic error propagation" while the cut method "retains 85.0% accuracy" at 8 hops.
+
+K-455. The table reproduces in shape, with different numbers at two hop counts. Run as written for three seeds, unidirectional and ETH-Cut accuracy were 91/100, 93/100 and 90/100 at 4 hops; 9/88, 7/89 and 12/91 at 8 hops; 2/28, 0/29 and 2/34 at 12 hops; and 0/6, 0/8 and 0/4 at 16 hops (percentages, experiment 125). The paper's 93/100 at 4 hops and 0/5 at 16 hops sit inside this range; its 6/85 at 8 hops and 0/42 at 12 hops are close but outside it (the cut accuracy at 12 hops was 28 to 34 in my seeds against 42 reported). The paper does not state a seed. So the script behaves as the paper's table says, within seed variation of a hundred-trial design, and one of the paper's cells differs from all three of my runs.
+
+K-456. The two methods are scored on different targets. The unidirectional method is compared with the end state after k noisy steps (script lines 63-68). The cut method is compared with the midpoint state, after k/2 steps (lines 59-60 and 84-86). The same noise level, 0.08 per step before normalisation, accumulates over half as many steps in the second comparison. A cosine threshold of 0.40 on a 64-dimensional vector over 8 or 12 noisy steps will be passed far more often at the midpoint than at the end. In experiment 125, the unidirectional rollout scored against the true midpoint (a matched target, with no cut layer at all) gave 100, 100, 100 at 4 hops; 89, 91, 93 at 8; 31, 31, 39 at 12; and 5, 6, 4 at 16. These equal the "ETH-Cut" numbers to within seed noise (88-91, 28-34 and 4-8).
+
+K-457. The cut layer can be removed without changing the score. The module is never trained in the script: it is created with random weights (script line 32) and called once per trial. Its output is a layer norm of the forward state plus a gated term (module lines 80-81), so the forward state passes through almost unchanged. In experiment 125, replacing the layer with nothing (the forward midpoint state alone) gave exactly the matched-target numbers above; feeding the layer zeros in place of the backward state gave 100, 100, 100; 87, 90, 89; 30, 29, 34; and 6, 7, 5, within noise of the layer fed the real backward state (100; 88, 89, 91; 28, 29, 34; 6, 8, 4). The backward rollout alone (the transposed step applied to the true target) scored 100; 88, 93, 87; 32, 28, 34; and 9, 12, 14. So at every hop count, the reported ETH-Cut accuracy is what the noisy forward rollout to the midpoint scores, and the factorisation module contributes nothing measurable.
+
+K-458. The cut method is also given the answer. Its backward rollout starts from the ground-truth end state (line 78), the quantity the unidirectional method is asked to predict. That is a legitimate setup for a meet-in-the-middle verifier of a stated conclusion, and it is not the same task as predicting the conclusion; the docstring's "reasoning decay" framing and the paper's "deductive gain" do not say so. Judgment on task framing. This also means the benchmark has no model of language or logic in it: it tests whether a noisy orthogonal rotation of a 64-vector can be followed for k steps, and the paper's sentence about "unidirectional attention" (line 110) describes a linear map in the script.
+
+K-459. Conclusions that depend on the result are not in the script. The script prints a table and no verdict, which is a point in its favour; the claims come from the paper's text. The paper's sentence on exponential decay is a standard fact about noisy compounding. The factorisation as a remedy is not supported by this experiment, because the controls in K-456 and K-457 give the same numbers without it.
+
+SUPERSEDED NOTE
+This chapter does not change earlier findings. It is the first chapter on this script and on the cut layer, and its control approach follows Chapters 141 and 142.
+
+WHAT IS RIGHT
+The script runs from a clean start without a checkpoint, prints plain counts, includes a threshold in plain sight, and the table's shape is reproducible within seed variation. The paper's data are honestly the script's output.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from numbered listings. Experiment 125 runs the script's class with torch seeds 0, 1 and 2, and the controls reproduce the same random stream order, so the control rows and the as-written rows use matching trials (the unidirectional counts agree exactly between them). CPU, about 3 seconds. Not run: a trained cut layer, any other threshold, any language or logic data.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-455: the paper's table reproduces within seed variation; two of its cells lie outside my three runs.
+2. K-456: the two methods are scored on different targets (end versus midpoint); a matched unidirectional score equals the cut score.
+3. K-457: the untrained cut layer can be removed or fed zeros with no change in score.
+4. K-458: the cut method is given the true end state; the benchmark has no attention, language or logic.
+5. K-459: no verdict is printed in the script; the remedy claim is unsupported by this experiment.
+6. Limits: three seeds of 100 trials, untrained layer, one threshold.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_eth_cut_deduction.py lines 1-7, 32, 59-93; imf/eth_cut_reasoning.py lines 80-81; papers/phase_1_core_architecture/09_cut_factorized_bidirectional_reasoning_and_polytope_moe.md lines 103-110 (commit d35ba31, identical at 03e899c0). Experiment 125 files.
+
+Next: Chapter 147 reads the flagship execution benchmark.

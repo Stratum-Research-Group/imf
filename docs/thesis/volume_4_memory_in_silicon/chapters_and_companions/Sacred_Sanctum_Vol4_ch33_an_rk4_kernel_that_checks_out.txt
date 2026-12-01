@@ -1,0 +1,85 @@
+Vol IV - Chapter 33: An RK4 Kernel That Mostly Checks Out
+
+A chapter of findings should be allowed to report a file that is right.
+
+
+33.1  Scope
+-----------
+csrc/fused_blackwell_bit_ssm_ode_solver.cu at IMF @ d35ba310 (107 lines,
+read in full) and run record IVX-15, a CPU numpy port of the per-state
+recurrence (lines 66-79). The kernel was not compiled or run. The 2-bit
+unpacking (lines 50-57) and the indexing were not executed; they are
+read statically.
+
+33.2  What the file claims
+--------------------------
+Lines 4-7: a "Bitplane Continuous-Time State-Space (S4/SSM) ODE
+Solver" with fourth-order Runge-Kutta for dx/dt = A x + B u, with u
+unpacked from 2-bit streams "evaluated in warp registers." A_diag is
+a diagonal matrix (line 22), each lane holds two of 64 states (lines
+34-37), and u is held constant across each RK4 step (all four stages use
+u0, lines 66-76).
+
+33.3  Check 1: order of accuracy (passes on the port)
+-----------------------------------------------------
+Test: a = -1.5, b = 0.8, u = 0.7, x(0) = 0.3, integrated to T = 0.8
+against the exact zero-order-hold solution. Global errors at dt = 0.4,
+0.2, 0.1, 0.05: 4.74e-5, 2.30e-6, 1.27e-7, 7.44e-9. Observed order
+between halvings: 4.37, 4.18, 4.09, tending to 4. The recurrence is
+fourth order, as claimed. Since u is constant over a step, this
+is exact RK4 for that input model; whether zero-order hold matches the
+intended continuous u(t) is a modeling choice not stated in the file.
+
+33.4  Check 2: stability limit
+------------------------------
+For dx/dt = a x with u = 0, 50 steps from x = 1: |x| is 1.4e-24 at
+a*dt = -2.0, 1.6e-3 at -2.7, 3.03 at -2.8 and 8.2e6 at -3.0. This
+places the stability boundary near a*dt = -2.78, consistent with the
+known RK4 limit. Finding K-38 (port): the kernel has no check on
+a*dt, and dt is a caller argument, so a stiff A_diag with a large dt gives growth.
+Whether callers in the repository bound dt was not inspected.
+
+33.5  Check 3: float32 versus float64
+-------------------------------------
+Same recurrence, a = -0.5, b = 0.8, dt = 0.05, alternating u over 1000
+steps: relative difference between float32 and float64 final states,
+1.5e-6. Small in this test; one parameter set only.
+
+33.6  Static findings (not executed)
+------------------------------------
+(a) The input stride is seq_len / 4 (line 50). If seq_len is not a
+multiple of 4, integer division makes the last t / 4 index point into
+the next batch element's data, or past the end for the last batch
+element. The launcher does not check seq_len. Finding K-39 (static):
+a seq_len precondition is undocumented.
+(b) The packed array is addressed [batch, seq_len / 4, STATE_DIM] and
+each byte carries 4 time steps for one state; "bitplane" here means
+2-bit packing along time, not separated planes. A naming judgment.
+(c) The launcher gives each warp one batch element (line 101), a
+grid-stride loop handles the rest, and the cap of 65535 blocks is
+safe for correctness. Unused: the variable coords (line 34).
+(d) The kernel handles only STATE_DIM = 64 with a diagonal A. "S4/SSM"
+in the banner is wider than a diagonal system; judgment.
+(e) Performance and "warp registers" claims: no measurement exists in
+this chapter.
+
+33.7  Verification and Reproducibility
+--------------------------------------
+exp15_ssm_rk4_port.py (numpy). Captured run output delivered as .txt,
+not committed to any repository.
+
+33.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The RK4 recurrence is fourth order on the port (orders 4.37 to
+     4.09).
+2. K-38: stability boundary near a*dt = -2.78; no guard in kernel.
+3. K-39: seq_len must be a multiple of 4; unchecked (static).
+4. Float32 and float64 agree to 1.5e-6 in one test.
+5. Proposed: document and assert both preconditions.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_ssm_ode_solver.cu. Run
+record IVX-15. This volume, Ch. 30 to 32.
+
+Chapter 34 covers the stochastic kernel.

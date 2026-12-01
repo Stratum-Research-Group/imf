@@ -1,0 +1,44 @@
+Vol IV - Chapter 156: Execution-Grounded "RL" That Contains No Rollout and No Reward
+
+"Name the loss, not the story around it."
+
+SCOPE
+This chapter reads scripts/training/train_execution_grounded_rl.py (142 lines) at repository commit d35ba31. It is unchanged at 03e899c0 and 22fd4f2f (empty diff for the file and for imf/execution_verifier.py). Its inputs (data/expanded_corpus/HumanEval.json, the 4k tokenizer, the fluency checkpoint) are absent from the clone, so the loop was not run. Experiment 137 is captured run output, not committed: it runs the script's own execute_python_candidate function unmodified (extracted by syntax tree) on scripted candidates, reproduces the token-window arithmetic of lines 84-101 with a stand-in tokenizer, and counts the configured model's parameters on the meta device at an assumed vocabulary of 4,096. It says nothing about any trained checkpoint.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-4) says the engine "generates code solutions across programming problems, verifies them in the real Python REPL, and reinforces the policy on verified solutions". The progress line (line 135) prints "RL-GRPO Step".
+
+K-511. The script generates nothing and has no reward. The loop (lines 112-131) draws eight rows of pre-built token ids, runs one forward pass, and takes cross-entropy against the labels (lines 120-127), then clips the gradient to 1.0 and steps AdamW. The training text is each problem's canonical_solution (line 79), supplied by the data file. There is no sampling call, no reward value, no advantage and no group in the file (checked by reading all 142 lines). By its loss this is supervised fine-tuning on reference solutions with the prompt tokens masked. That is a legitimate method; the labels "RL", "GRPO" and "reinforces" in lines 2-4, 48 and 135 describe something the code does not do. This is a reading of the file, stated as such.
+
+K-512. The "verification" filter is nearly vacuous and its pass condition is exit code 0. The function (lines 22-34) concatenates candidate, test and a check call, runs it in a child interpreter with a 3-second timeout and returns returncode == 0. Experiment 137 results: a correct solution passes; a wrong one fails; an infinite loop fails by timeout; but a candidate that calls sys.exit(0) before the check runs passes, and so does one that ends the process with os._exit(0) before any function is defined. Both return True (experiment 137, part A). In this script the candidates are the dataset's own canonical solutions, so the exit path does not arise from this data; the function is nonetheless what the docstring calls the verifier, and as a verifier for sampled text it would accept those. Also, the filter checks that reference solutions pass their own tests. Not found in inspected sources: a log of how many of the loaded problems were dropped.
+
+K-513. Long solutions are silently cut, and long prompts lose their start. Lines 88-91 keep the last 64 prompt tokens, then take the first 128 tokens of prompt plus solution. Experiment 137 part B with a stand-in tokenizer: a 150-token prompt and a 100-token solution keeps 64 prompt tokens and supervises only 64 solution tokens, cutting 36; a 64-token prompt with a 70-token solution cuts 6. A solution that is cut keeps its row, with no end marker beyond what the labels contain. The effect on the model is not measured here.
+
+K-514. The size agrees with the repository's own claim. The configuration (d_model 384, 4 layers, 6 heads, 16 experts, top-2, polytope 8) measures 129,772,972 parameters at vocabulary 4,096 (experiment 137, part C). The repository's staging script describes imf_fluency_lm_4k.pt as 129.8M (scripts/stage_hf_frontier_bundle.py line 57, repository-reported). Agreement of a count with a label is a consistency check on the shape, not evidence that the checkpoint holds those weights.
+
+K-515. The script overwrites the checkpoint it starts from and loads it loosely. Lines 40-41 give the same path for input and output; the final save at line 137 replaces the file. Line 70 loads with strict=False, so keys that do not match are skipped without a message. The same file path is the init or output of other scripts in the tree (train_high_density_code.py lines 24-25, train_hybrid_fluency_lm.py line 20 for output), so the file's content depends on the run order, which the repository does not record in these scripts. A run here never printed a loaded or skipped key count; I did not run it.
+
+K-516. Training data overlaps benchmark data. The HumanEval.json named at line 38 is also read by scripts/prepare_sft_1b_corpus.py (line 39) and scripts/build_frontier_science_corpus.py (line 70). The benchmark scripts read a different file (tests/3rdparty/.../HumanEval.jsonl.gz), absent here. If a model is trained on canonical solutions and scored on the same 164 problems, the score measures memory. Whether any reported result does that is not established here; the docstring reports no number.
+
+SUPERSEDED NOTE
+Chapter 155 reads the true reward-based script. This chapter's script is unrelated to it in method despite similar names.
+
+WHAT IS RIGHT
+The child-process execution with a timeout is a safer design than in-process exec of sampled text (contrast Chapter 155, K-506). Prompt tokens are masked from the loss, gradients are clipped, and the ignore index and shift are applied correctly.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from a numbered listing. Experiment 137 is deterministic and ran in seconds on CPU. Not run: the training loop, the tokenizer, the data, the checkpoint.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-511: cross-entropy on canonical solutions; no rollout, reward or group.
+2. K-512: pass is exit code 0; early process exit passes; timeout fails.
+3. K-513: solution tokens beyond the 128 window are cut (36 of 100 in the measured case).
+4. K-514: 129,772,972 parameters at vocab 4,096 versus a repository-reported 129.8M.
+5. K-515: input path equals output path; non-strict load.
+6. K-516: training file shared with other corpus builders; evaluation overlap not established.
+7. Limits: no data, tokenizer or checkpoint; stand-in tokenizer.
+
+REFERENCES
+scripts/training/train_execution_grounded_rl.py lines 2-4, 22-34, 38-41, 70, 79, 84-101, 112-137 (commit d35ba31, identical at 03e899c0 and 22fd4f2f); scripts/stage_hf_frontier_bundle.py line 57; scripts/prepare_sft_1b_corpus.py line 39; scripts/build_frontier_science_corpus.py line 70. Experiment 137 files.
+
+Next: Chapter 157 reads the distillation drafter script.

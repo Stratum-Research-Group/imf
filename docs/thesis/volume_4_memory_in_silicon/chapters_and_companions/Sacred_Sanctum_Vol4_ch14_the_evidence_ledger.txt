@@ -1,0 +1,130 @@
+Vol IV - Chapter 14: The Evidence Ledger
+
+Every finding, every run record, every kernel - one table each.
+
+
+14.1  Why a ledger chapter
+--------------------------
+The expansion's chapters argue; this chapter tabulates. Nothing
+here is new analysis. It is the expansion's claims in their most
+checkable form: the findings with their evidence class, the run
+records with their environments, and the kernel-by-kernel table
+of what was inspected, fully or in part, and what each inspection
+found. If any line of Chapters 10-13 is wrong, this is the page
+where the error will be easiest to catch.
+
+14.2  The findings table
+------------------------
+All findings at IMF @ d35ba310. Evidence classes: static (source
+reading), executed (ran in the CPU-only test environment),
+repository-reported (a committed artifact's claim).
+
+  ID    Kernel/file                    Finding                                    Evidence
+  ----  -----------------------------  -----------------------------------------  ----------------
+  K-01  bit_attention.cu               Banner claims warp-level parallelism and   static
+                                       fused structure; body is one thread per
+                                       query, two passes, K read twice globally
+  K-02  bit_rmsnorm.cu                 Banner says warp-level single register     static
+                                       pass; body is block-level shared-memory
+                                       tree reduction, two passes over row data
+  K-03  bit_swiglu_ffn.cu              Gate/up contraction hardcoded to 4         static + executed
+                                       hidden words (64 values) regardless of     (port demo, IVX-2)
+                                       hidden_dim; further words are dead inputs
+  K-04  bit_swiglu_ffn.cu              "Minimax" sigmoid polynomial: max error    executed (IVX-2)
+                                       0.1795 vs 0.0818 achievable by same cubic
+                                       form; label unsupported
+  K-05  bit_dequant_gemv.cu            Source-level loads dominated 8:1 by        static (model,
+                                       activation re-reads over quantized          no-reuse)
+                                       weights
+  K-06  abelian_surface_modularity.cu  "Hecke eigenvalue" fabricated as           static (fully read)
+                                       2*sqrt(p)*cos((N%100)*0.05), validated
+                                       against a bound it cannot fail
+  K-07  imf_leech24_kernel.hpp         Forward materializes dense fp32            static + executed
+                                       [d_out,d_in] and runs dense GEMM;           (IVX-3)
+                                       sub-bit is storage-only; 13.3x slower
+                                       than dense fp16 baseline as run here
+  K-08  benchmark_subbit_kernel.cpp    "POPCOUNT" banner over float-GEMM body;    static + executed
+                                       "validated" from a shape check              (IVX-3)
+
+14.3  The run-record table
+--------------------------
+  ID     What ran                                    Environment      Output
+  -----  ------------------------------------------  ---------------  ------------------------
+  IVX-1  CPU port of bit_attention algorithm vs      torch 2.14.1+cpu max diff 5.4e-07 (3 cases);
+         reference; source-level load model                           0.5 load-FLOP/byte, no-reuse
+  IVX-2  Sigmoid polynomial error vs exact and vs    torch 2.14.1+cpu 0.1795 vs 0.0818 max err;
+         best-fit cubic; SwiGLU truncation demo                       word5 mutation delta 0.0
+  IVX-3  Both host .cpp benchmarks compiled and      g++ C++20,       Leech 486,244us vs dense
+         run unmodified                              libtorch CPU     36,502.8us; SubBit 124us
+
+  All outputs are captured run output, delivered as .txt, not
+  committed to any repository. Repository artifacts cited as
+  committed: docs/benchmarks/reproducible_kernel_hardware_
+  benchmark.json, docs/benchmarks/SUBBIT_QUANTIZATION_FIDELITY_
+  REPORT.json (both repository-reported).
+
+14.4  The kernel-inspection table
+---------------------------------
+  File                              Lines  Read        Verdict (one line)
+  --------------------------------  -----  ----------  -------------------------------
+  bit_attention.cu                   97    full        banner/structure mismatch (K-01)
+  bit_rmsnorm.cu                     92    full        banner/structure mismatch (K-02)
+  bit_rope.cu                        78    full        banner accurate; streaming-minimal
+  bit_swiglu_ffn.cu                 101    full        truncated contraction (K-03);
+                                                      polynomial label unsupported (K-04)
+  bit_dequant_gemv.cu                69    full        math matches banner; activation-
+                                                      dominated loads (K-05)
+  abelian_surface_modularity.cu     147    full        fabricated central value (K-06)
+  khare_wintenberger_lifting.cu     165    full        honest formulas, overreaching banner
+  beilinson_regulator.cu            158    body        heuristic check under theorem name
+  serre_duality_trace.cu            113    body        honest trace-pairing linear algebra
+  coleman_integration.cu            204    declarations  not classified
+  imf_subbit_kernel.hpp              95    full        banner accurate at full-matrix level
+  imf_leech24_kernel.hpp             86    full        dense materialization (K-07)
+  benchmark_subbit_kernel.cpp        54    full        POPCOUNT banner, float body (K-08)
+  benchmark_leech24_kernel.cpp       83    full        harness reports its own 0.075x
+  serve_openai_compatible_api.py     -     lines 954-985 only (IX Ch. 7: M-02, M-03)
+  run_megagym_pipeline.py           443    full (IX Ch. 7: M-05..M-08, FM-3)
+
+  Not inspected: the other 53 bit_* files, 68 mathematics-named
+  files, the io_uring fleet (Chapter 6's subject in the original
+  volume), and the remaining host/loader files. Their absence
+  from this table is absence of inspection, not of content.
+
+14.5  The standing caveats, collected
+-------------------------------------
+  - No CUDA kernel was compiled or executed anywhere in this
+    expansion; device behavior, compilation, races and bounds are
+    untested throughout.
+  - CPU ports establish the ported algorithm's agreement on
+    tested cases only.
+  - Load models are source-level counts under a stated no-reuse
+    assumption; no bottleneck, bandwidth, or speedup is measured
+    or claimed from them.
+  - Latencies in IVX-3 compare paths as run in this CPU-only
+    environment; the CPU fp16 matmul path differs from any GPU's.
+  - The mathematics-fleet sample is five files of 73; the Vol VII
+    rhyme is marked judgment on that base.
+
+14.6  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. Eight findings (K-01..K-08), three run records (IVX-1..3),
+     sixteen files inspected at named depth - tabulated above for
+     direct checking.
+2. The expansion's pattern: banners overclaim structure (K-01,
+     K-02, K-08), one kernel fabricates (K-06), one truncates
+     (K-03), one compresses storage but not computation (K-07),
+     and the honest kernels (RoPE, SubBit, khare_wintenberger,
+     serre_duality) are the template to keep.
+3. Every number in the ledger names its evidence class; nothing
+   unmeasured is presented as measured.
+
+References
+----------
+Chapters 10-13 of this volume with their per-chapter
+verification sections; IMF @ d35ba310; run records IVX-1..IVX-3;
+Volume VII Ch. 5; Volume VIII Ch. 6; Volume IX Ch. 7.
+
+The ledger closes the kernel-by-kernel expansion's first pass. If
+the working set grows - the remaining 53 bit_* files are the next
+pass - it grows from this table.

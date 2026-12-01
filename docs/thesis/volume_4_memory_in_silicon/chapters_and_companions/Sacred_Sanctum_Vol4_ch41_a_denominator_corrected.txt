@@ -1,0 +1,75 @@
+Vol IV - Chapter 41: A Denominator Corrected
+
+The count was off by one. The flagged set did not change.
+
+
+41.1  Why this chapter exists
+-----------------------------
+Chapter 25 reported 164 __global__ kernels parsed from csrc/*.cu at IMF
+@ d35ba310, of which 9 had an unused parameter, from run record IVX-6.
+A plain count of the token __global__ over the 160 .cu files gives 165
+occurrences. This chapter traces the one-kernel gap and corrects the
+denominator.
+
+41.2  The cause
+---------------
+All 165 occurrences are kernel declarations: each is followed by void, a
+name and a parameter list. The parser in IVX-6 matched parentheses
+without removing comments (the script's own header said so). In
+fused_blackwell_lie_rolling_kv.cu, the first kernel
+(fused_blackwell_lie_rolling_kv_kernel, line 15) has a parameter
+comment at line 25, "Contraction factor in (0.0, 1.0]", with an
+opening parenthesis that is never closed. The paren depth never reached
+zero at the right place, the signature end was misplaced, and the
+function was dropped as a "declaration only" case. That is a defect in
+my census method, not in the repository.
+
+41.3  The revision (IVX-25)
+---------------------------
+IVX-25 is IVX-6 with both comment forms blanked (newlines kept) before
+parsing. Results, over csrc/*.cu: 165 kernels, 9 with an unused parameter,
+15 unused parameters in total. Over fused_blackwell_bit_*.cu: 64
+kernels, 8 flagged, 14 unused parameters. The nine flagged kernels, and
+the parameter names, are identical to IVX-6's list. The kernel that
+was missing is not among them: lie_rolling_kv_kernel has no unused
+parameter by this test. So the correction is to the denominator only:
+9 of 165, not 9 of 164. The 64 bit kernels count did not change, because
+the missed kernel is outside the bit_* group.
+Blanking comments could also have changed the result in the other
+direction (a name used only in a comment would no longer count as a
+use). It did not: no kernel changed status.
+
+41.4  What stays as it was
+--------------------------
+The method limits in Chapter 25 still apply: a parameter used only
+in a macro, or read through a helper the kernel calls with the name
+spelled differently, is not followed; strings are not stripped; "unused" is a
+text test on the body, not a compiler diagnostic. Whether any of
+the nine parameters is meant to be used is a judgment for the authors.
+Wherever this volume quotes "164" kernels (Chapter 25), read 165. I
+did not edit the earlier chapter; this chapter is the correction.
+
+41.5  Verification and Reproducibility
+--------------------------------------
+exp25_unused_params_comments_stripped.py with its two captured result
+files (all .cu; bit_*.cu), delivered as .txt, not committed to any
+repository. The 165 count of the token is from grep and a per-file
+counter run on the same checkout; the per-file counts for the four
+files that hold more than one kernel are two (kv_cache, fp4_plq,
+plq_gemm) and three (lie_rolling_kv).
+
+41.6  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. 165 __global__ kernels, not 164: a comment-unaware parser dropped
+     one (fused_blackwell_lie_rolling_kv_kernel).
+2. The flagged set is unchanged: 9 of 165; 8 of 64 in the bit group.
+3. No finding changes; the denominator in Chapter 25 is corrected here.
+4. Proposed practice: strip comments before parsing, and cross-check
+     parser counts against a raw token count.
+
+References
+----------
+IMF @ d35ba310: csrc/*.cu, fused_blackwell_lie_rolling_kv.cu. Run
+records IVX-6 and IVX-25. This volume, Ch. 25.
+
+Chapter 42 returns to the unread kernels and files.

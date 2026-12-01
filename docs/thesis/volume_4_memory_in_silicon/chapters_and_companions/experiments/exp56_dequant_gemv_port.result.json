@@ -1,0 +1,20 @@
+{
+ "uniform_scale_max_err": 2.2583497969463906e-06,
+ "test_like_mutant_scale0_max_err": 2.2583497969463906e-06,
+ "test_like_mutant_bias0_max_err": 2.2583497969463906e-06,
+ "varied_scale_bias_max_err": 1.7539865950766398e-06,
+ "varied_mutant_scale0_max_err": 10.90134817957918,
+ "varied_mutant_bias0_max_err": 6.839398850050383,
+ "output_scale_for_tolerance_context": 4.645300819704978,
+ "kernel_bytes": 8421376,
+ "kernel_GBps": 65.46467661691543,
+ "kernel_frac_of_448": 0.1461265103056148,
+ "ref_bytes": 67141632,
+ "ref_GBps": 401.01315176491664,
+ "ref_frac_of_448": 0.8951186423324032,
+ "byte_ratio_ref_over_kernel": 7.972762645914397,
+ "time_ratio_ref_over_kernel": 1.3015391791044777,
+ "ideal_us_at_448": 18.797714285714285,
+ "headroom_over_ideal": 6.843385214007782,
+ "stride_between_adjacent_threads_bytes": 2048
+}

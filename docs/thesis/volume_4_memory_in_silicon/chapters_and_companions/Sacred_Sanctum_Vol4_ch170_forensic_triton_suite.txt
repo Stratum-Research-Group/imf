@@ -1,0 +1,44 @@
+Vol IV - Chapter 170: The Forensic Triton Suite: What 14 Kernels Out of 196 Do and Do Not Say
+
+"A speedup is a ratio, and a ratio is only as good as its denominator."
+
+SCOPE
+This chapter reads benchmarks/forensic_triton_and_engines.py (654 lines), its committed result file benchmark_results/forensic_triton_and_engines.json, and two of the reference implementations it times against, at repository commit d35ba31. The script and the result file are unchanged at 03e899c0 and 22fd4f2f (empty diff). Sections A, B and C of the script need a CUDA device and Triton and were not run: every roofline, speedup and bandwidth figure below is repository-reported, taken from the committed result file for an RTX 5060 Ti with torch 2.15.0+cu132 and Triton 3.9.0. Only Section D, a file inventory that needs no GPU, was executed (experiment 150, CPU, Triton import stubbed so the module loads). Section C (engines, checkpoints and the live server) is not covered here. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 3-7) promises roofline baselines for L2-resident and GDDR7-resident bandwidth, "Representative Triton 3.9 JIT Kernels across all 195 @triton.jit modules", engine audits, and a "complete programmatic inventory" of kernels, benchmarks and RTL.
+
+K-586. Section D reproduces exactly. Running the script's own section_d_repo_inventory() on the repository gave the same values as the committed file for every field: 258 benchmark scripts, 160 CUDA sources, 112 C++ sources, 197 Triton kernel files of which 196 contain the text "@triton.jit", 16 RTL scripts, and none of iverilog, verilator or yosys found on the machine (committed file and this chapter's machine agree; that check depends on the machine). A recount by a stricter rule (a decorator line at the start of a line) also gave 196 files and 205 decorator occurrences. The docstring's 195 modules is off by one from the script's own count of 196 (experiment 150).
+
+K-587. The inventory classifies by text matching, and its labels are inferences. For example, a benchmark file counts as "iouring_python_memory_loop_sim" (78 files) when it starts with benchmark_iouring_ and contains neither a ctypes library load nor a pread call (lines 572-578), and a C++ file counts as "real_liburing_io" (39 files) when it contains a submit-type name anywhere, including in a comment. These are string tests, not execution: the categories say what text a file contains, and a reader should take "sim" and "real" as the script's judgments. The 67 files labelled "virtual_ntt_1tile_extrapolated" are matched by file name or the word "Quintillion" (line 570), so the label is a keyword rule too.
+
+K-588. The suite benchmarks 14 kernels, and 5 of them have no reference and no correctness check. The docstring says "across all 195" modules; Section B has 14 entries in the committed file, about 7 percent of 196. Five have no PyTorch reference and so no speedup and no max_abs_diff: triton_e8_quantizer, triton_polytope_lattice_quant, triton_poincare_attention, triton_sheaf_router and triton_simplex_attention (committed file, null fields). For those the file records time only. The word "representative" is the script's; the selection rule is not stated in the file.
+
+K-589. Two headline speedups are ratios against Python loops. The committed file records 225.1 times for the SAVG scan and 1,210.6 times for the Poincare state-space kernel. The reference for the first loops over 64 time steps with several small matrix operations each (triton_savg_kernel.py lines 247-269); the reference for the second loops over 8 batch rows and 512 steps, 4,096 iterations (imf/kernels/triton_fused_poincare_ssm_linear_state_space.py lines 82-104). Dividing the recorded reference times by the loop counts gives about 238 microseconds per step for the first (15,215.79 over 64) and about 97 microseconds per iteration for the second (396,692.99 over 4,096). Those per-iteration times are the size of small-kernel launch overhead (judgment, not measured here). The ratio therefore compares a fused kernel to an unfused Python loop. It is a valid statement about those two implementations and not about how a tuned PyTorch or vectorised formulation would compare (needs-measurement).
+
+K-590. The kernels with vectorised references show single-digit ratios. Dequantisation 2.3, cosine attention 3.5, RoPE 3.8, the symplectic step 5.4, the soliton forward and backward 5.3, RMSNorm 7.6 and SwiGLU 10.4 times (committed file; repository-reported), with the largest maximum absolute differences at 0.002 for the half-precision attention kernel. These are small shapes (for example 16 by 256 by 128), single runs of one seed (torch.manual_seed(42), line 183); no repeat-to-repeat spread beyond the 20th and 80th percentiles is stored.
+
+K-591. The "L2-resident" bandwidth point does not show cache bandwidth. The committed file gives 338.1 GB/s for a 4 MiB buffer labelled L2-resident (median 0.0372 ms) and 391.65 GB/s for a 128 MiB buffer labelled GDDR7-resident. The smaller buffer is slower, which is what a launch-and-latency-bound measurement gives at 37 microseconds; it is not what a cache-bandwidth measurement would give. Judgment: the first row is a floor set by kernel launch cost, not an L2 bandwidth. The matrix-multiply rows (FP16 about 45 to 47 TFLOPS, FP8 about 154, INT8 122 to 128, committed file) are repository-reported at two sizes and one run each.
+
+SUPERSEDED NOTE
+The word "forensic" in the file names is repository wording; the figures above are listed as the file records them and none is treated as verified by that label.
+
+WHAT IS RIGHT
+Timing uses Triton's quantile benchmarker with the 20th, 50th and 80th percentiles stored; the bandwidth arithmetic is correct where checked (SAVG scan: 327,680 bytes over 0.06758 ms is 4.85 GB/s, as recorded); the script records the maximum difference against a reference where one exists; and the inventory section reproduces.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 150 ran Section D only, about a second on CPU, and reproduced the committed inventory with no differences. Not run: Sections A, B and C, any GPU measurement, any speedup. Every GPU figure is repository-reported.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-586: Section D reproduces exactly; 196 jit files against a docstring of 195.
+2. K-587: inventory categories are string tests.
+3. K-588: 14 of 196 kernels benchmarked; 5 without a reference.
+4. K-589: the two largest speedups are against Python loops (225 and 1,211 times).
+5. K-590: vectorised references give 2.3 to 10.4 times at small shapes.
+6. K-591: the "L2-resident" row is launch-bound; 338 against 392 GB/s.
+7. Limits: GPU sections not run; Section C not covered.
+
+REFERENCES
+benchmarks/forensic_triton_and_engines.py lines 3-7, 33-51, 54-143, 148-176, 183-345, 562-631, 593-598; benchmark_results/forensic_triton_and_engines.json (sections A, B, D); triton_savg_kernel.py lines 247-269; imf/kernels/triton_fused_poincare_ssm_linear_state_space.py lines 82-104 (commit d35ba31, unchanged at 03e899c0 and 22fd4f2f). Experiment 150 files. Chapters 153, 169.
+
+Next: Chapter 171 reads the engines section of the forensic Triton suite.

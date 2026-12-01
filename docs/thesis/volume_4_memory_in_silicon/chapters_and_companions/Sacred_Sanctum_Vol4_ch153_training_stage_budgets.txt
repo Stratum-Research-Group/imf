@@ -1,0 +1,44 @@
+Vol IV - Chapter 153: One Million Tokens for a 1.14 Billion Parameter Model
+
+"A validation number says something only about the text it was drawn from."
+
+SCOPE
+This chapter reads the three scripts that produce the 1.14B model the earlier benchmark chapters load: scripts/training/train_1b_foundation_model.py (pretraining), scripts/training/train_1b_sft_finetuning.py and scripts/training/train_1b_curriculum_deepening.py, at repository commit d35ba31. All three are identical at 03e899c0 and at the third commit 22fd4f2f (empty diff for each). It also uses the committed corpus text data/frontier_corpus/frontier_technical_corpus.txt. The token file the scripts load (frontier_technical_tokens_4k.pt) is not in the clone and no checkpoint is present, so no stage was run. Experiment 131 is captured run output, not committed: it encodes the corpus text in chunks with the committed 4,096-token tokenizer to locate the validation tails, and it is an approximation (byte-pair merges across chunk edges are not reproduced). Budget figures are arithmetic from the scripts' constants. Chapter 110 and Chapter 115 read other engines that train on fixed strings; this chapter does not repeat them.
+
+CLAIMS UNDER TEST
+The pretraining docstring (lines 3-6) promises INT4/FP8 compressed experts through ETHQuantizedLinear and "multi-step pretraining on the 15.33M token" corpus; line 41 prints "clean 26.1M frontier technical tokens". The three scripts together produce the model the benchmarks call the foundation model. Pretraining holds out the last 5% of tokens for validation (line 80); curriculum deepening holds out the last 2% (line 52).
+
+K-492. The three stages together process 1,024,000 tokens, about 0.0009 tokens per parameter. By the constants: pretraining 500 steps of batch 4 at length 128 is 256,000 tokens (lines 27-29); SFT is 150 steps of batch 1 with 8 accumulation steps at length 128 is 153,600 (SFT lines 87-90); curriculum deepening is 600 steps with the same 8-by-1 batch is 614,400 (deepening lines 26-30). The total is 1,024,000. The model has 1,139,005,584 parameters (experiment 130, Chapter 151), so the ratio is 0.000899 tokens per parameter, and the stream used is about 3.9% of a roughly 26.1M-token corpus (experiment 131, approximate), sampled as random windows with replacement. This is arithmetic, not a measurement of what the model learned. It is a smoke-scale budget; any capability reading from it should carry that.
+
+K-493. The corpus size is stated two ways in one file. The docstring says 15.33M tokens (line 6); the print says 26.1M (lines 40-41). Experiment 131's chunked count of the committed corpus text is 26,107,801 tokens, which matches the print and not the docstring. The docstring also names ETHQuantizedLinear and INT4/FP8 (line 3); the name occurs once in the file, in the docstring, and is not imported (imports at lines 9-20). The weights are trained in the model's default type.
+
+K-494. All three stages draw from the same token file. Pretraining loads data/frontier_corpus/frontier_technical_tokens_4k.pt (line 24); the SFT script sets sft_tokens_path to the same file (SFT line 32); curriculum deepening sets it to the same file (deepening line 28). The "SFT" stage is therefore more training on the pretraining stream, not a different instruction corpus; the separate SFT corpus builder (scripts/prepare_sft_1b_corpus.py, output data/expanded_corpus/sft_1b_tokens.pt) is not what these scripts read, and that directory is absent from the clone. The third-commit nextgen trainer (Chapter 152) uses that path as its default.
+
+K-495. The validation tails are the repository's own papers and kernel sources, and the SFT stage does not hold them out. Experiment 131 locates the last 5% of the corpus text (from character 39,770,954 of 41,850,571, a tail of 2,079,617 characters) and the last 2% (from 41,010,873, 839,698 characters). The 58 source markers in the corpus text (45 markdown papers, 8 .cpp and 5 .hpp files) all lie inside both tails; the first listed is 01_savg_lie_algebraic_memory_splitting.md and the last imf_tokenizer.hpp. So "val ppl" in pretraining and deepening is perplexity on the repository's paper and source text, not on the earlier code and reasoning material in the same file. That is a defensible hold-out in the sense that the tail is not trained on in pretraining (first 95% only, line 80). It is not a measure of the held-out benchmark tasks. SFT draws windows from the whole stream with no split (SFT lines 94-96) and deepening starts from the SFT checkpoint (deepening line 59), so the tokens deepening reports as validation were in SFT's sampling pool. By arithmetic, the expected share seen is small: 153,600 SFT tokens times 2% is about 3,072 tokens of the tail, 0.6% of it. I did not measure which windows were drawn (no seed or log is committed), so this is an expected value, not a count.
+
+K-496. Validation is a single small batch, and the printed perplexity is clamped. Pretraining validates every 25 steps on one batch of 4 windows (512 tokens, lines 104-112); deepening validates on one window of 128 tokens (batch_size 1, deepening lines 126-131) every 25 steps. Both print exp(min(loss, 20)) (the clamp is the same one noted in Chapter 152, K-484). One 128-token window of papers or C++ is a noisy estimate; no committed log shows the printed values, and I did not measure the noise.
+
+K-497. Checkpoint provenance for the benchmarked container is ambiguous. Pretraining saves checkpoints/imf_foundation_1b.pt (line 26, line 130). The benchmarks load checkpoints/imf_foundation_1b.imf (Chapters 148 and 149). The SFT script writes that .imf name (SFT lines 35 and 140, config alignment "SFT-Curriculum-Aligned") and so does curriculum deepening (line 43), and deepening also overwrites imf_foundation_1b_sft.pt (line 148). Which of the stages produced a given .imf is decided by run order, and the file name does not record it. Not found in inspected sources: a committed manifest or hash tying a benchmark result to a stage.
+
+SUPERSEDED NOTE
+Chapter 151 says the scale script covers a 1.139B configuration; this chapter takes the same parameter count from experiment 130 and does not change it.
+
+WHAT IS RIGHT
+The validation split for pretraining is a real hold-out of the training stream; the factorised optimiser is a sound choice (Chapter 151); the stage constants are visible and easy to audit; the corpus count printed at line 41 is right and the docstring is the stale part.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from numbered listings. Experiment 131 ran in about 41 seconds of tokenisation on CPU. Not run: any stage, any GPU step, the real token file, any checkpoint, a seed sweep, any perplexity measurement.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-492: 1,024,000 tokens in total, 0.0009 tokens per parameter, about 3.9% of the corpus.
+2. K-493: docstring says 15.33M, print says 26.1M, count is 26,107,801; ETHQuantizedLinear is named, never imported.
+3. K-494: all three stages read the same token file; "SFT" is not a different corpus.
+4. K-495: validation tails are the repository's papers and sources; SFT does not hold them out; expected overlap about 0.6% (arithmetic).
+5. K-496: one small validation batch, clamped perplexity.
+6. K-497: the benchmarked .imf can come from any of several scripts.
+7. Limits: no run, no checkpoints, chunked tokenisation approximation.
+
+REFERENCES
+scripts/training/train_1b_foundation_model.py lines 3-6, 9-20, 24-29, 40-41, 80, 104-112, 130; scripts/training/train_1b_sft_finetuning.py lines 32, 35, 87-96, 140; scripts/training/train_1b_curriculum_deepening.py lines 26-30, 43, 52, 59, 126-131, 148; scripts/prepare_sft_1b_corpus.py lines 60-75; data/frontier_corpus/frontier_technical_corpus.txt (commit d35ba31, identical at 03e899c0 and 22fd4f2f). Experiment 131 files.
+
+Next: Chapter 154 reads the flagship script and its 8-bit optimizer.

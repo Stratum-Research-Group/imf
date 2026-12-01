@@ -1,0 +1,37 @@
+Vol IV - Chapter 85: Polling a Completion That Cannot Be That Fast
+
+"A latency below what the medium can deliver is a statement about the cache."
+
+85.1 Scope
+
+csrc/fused_iouring_cq_polling.cpp (106 lines) and paper 434, at commit d35ba31. Experiment 69 is arithmetic on the paper's table and one figure from the repository's own manual (captured run output, not committed). Nothing was compiled or run.
+
+85.2 What the engine does
+
+iouring_cq_polling_init (lines 22-64) asks for a ring with IORING_SETUP_IOPOLL and falls back to an ordinary ring if that fails (lines 31-41). It opens the file with O_DIRECT and falls back to a buffered open (lines 43-51). iouring_cq_poll_read (lines 66-94) prepares one read, submits, then loops on io_uring_peek_cqe and io_uring_get_events until a completion appears, with no bound on the loop (lines 77-85). Neither the ring mode nor the open mode is reported to the caller.
+
+85.3 Finding K-170: the loop has no exit if a completion never arrives
+
+The while (true) loop at lines 78-85 has no timeout, no iteration cap and no check on the submit count. If the submit queued nothing or the kernel never posts a completion, the caller spins forever. I did not find a case that triggers this and did not run one; it is a property of the loop, and a reader should know the function cannot return an error for a lost completion. Separately, io_uring_get_events (line 84) is documented to enter the kernel to reap completions, so a loop that calls it each time round makes a system call per iteration. I take that from the liburing documentation as I know it, not from a run here; if it holds, the description in the paper of "direct hardware completion status polling" with no kernel entry does not describe this code. (judgment)
+
+85.4 Finding K-171: paper 434's latencies sit below the repository's own flash latency
+
+The paper reports, for a Samsung 990 Pro, "io_uring Polled CQE" latencies of 3.4, 4.9 and 8.1 us for 4, 16 and 64 KB, against 8.8, 11.4 and 18.2 us for interrupt-driven I/O. Exp 69:
+
+- The percentages recompute (61.36, 57.02, 55.49).
+- 64 KB in 8.1 us is 8.09 GB/s, 1.03 times the 7.88 GB/s PCIe 4.0 x4 ceiling (my arithmetic).
+- The repository's own manual (docs/manuals/IO_URING_DEEP_DIVE.md, section 10) measures real NVMe O_DIRECT at queue depth 1 as 13,586 IOPS, which is 73.6 us per request, and says that flash round trip dominates. That drive is a different one (the manual names a Crucial P3 for the forensic suite), so this comparison is indicative, not a contradiction. Still, the paper's 3.4 us for a 4 KB read is 21.6 times below it.
+
+These figures are consistent with reads served from DRAM, not from flash. The paper's text says transfers run "across the PCIe bus with zero kernel-buffer copying" because of O_DIRECT. The engine falls back silently to a buffered open when O_DIRECT is refused, and it contains no cache eviction. No script or result file for the table was found in the inspected sources; the paper's own status line says "Evidence Included - Not Independently Reviewed", which I take at face value. Its conclusion, that polled completion makes NVMe streaming "nearly indistinguishable from system DRAM access", is not supported by the table or by the repository's cold-media measurements in the manual (cold O_DIRECT tiers of 2.3 to 3.7 GB/s against 13.9 GB/s warm). (judgment on the conclusion)
+
+85.5 Verification and Reproducibility
+
+exp69 recomputes the table and the comparison. Not done: a run on any storage; whether IOPOLL was accepted on the test host; whether the drive's polled queues were enabled (IOPOLL requires driver poll queues, which I know from kernel documentation and did not check on a host).
+
+Chapter Summary and Formal Manifest
+1. K-170: the polling loop is unbounded and has no error path for a lost completion; it likely enters the kernel each iteration.
+2. K-171: paper 434's 3.4 us 4 KB latency is 21.6 times below the repository's own measured flash latency; its 64 KB figure implies 1.03 times the link ceiling.
+
+References: csrc/fused_iouring_cq_polling.cpp; papers/phase_5_certified_scaling_lie_geometry_io/paper_434_kernel_bypass_iouring_cq_polling.md; docs/manuals/IO_URING_DEEP_DIVE.md.
+
+Chapter 86 turns to the Python-side GPU files.

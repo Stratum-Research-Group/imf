@@ -1,0 +1,38 @@
+Vol IV - Chapter 145: Scoring the Questions the Model Was Given
+
+"A held-out score needs a held-out set. A perplexity on text from the training file is a training score."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_mbpp_gsm8k.py (99 lines) together with the corpus builder that makes the model's training text (scripts/build_frontier_science_corpus.py) and the pretraining script that splits it (scripts/training/train_hybrid_fluency_lm.py), at repository commit d35ba31. Those three files are unchanged at 03e899c0 (an empty diff). The corpus text file itself (data/frontier_corpus/frontier_technical_corpus.txt, 41,850,571 characters) is present in the clone and was read. The checkpoint, the token tensor and the MBPP and GSM8K json files are not in the clone, so the script was not run, no perplexity is reproduced, and I do not know that the repository's checkpoint was trained from this exact file. Experiment 124 (IVX-124) is captured computation output, not committed. It locates the benchmark's 100 scored items of each kind inside the corpus text, and it measures token lengths of those items reconstructed from the corpus (the reconstruction is approximate: the corpus wraps the same fields in slightly different prefixes). CUDA-only kernel imports were stubbed for the tokenizer import. The pinned clone was not changed.
+
+CLAIMS UNDER TEST
+The script's docstring (lines 1-5) says it "evaluates pass@1 correctness and perplexity on 974 MBPP programming challenges and 1,319 GSM8k multi-step math reasoning chains". It is presented as a benchmark of the pretrained model "imf_fluency_lm_4k.pt" (line 25). The repository's bundle staging script (scripts/stage_hf_frontier_bundle.py, line 57) describes that checkpoint as a 5,000-step technical fluency model; this is repository-reported.
+
+K-451. The script does not do what its docstring says. It computes no pass@1 and executes no code. For each of the first 100 items of each file (lines 55 and 75) it measures teacher-forced next-token loss over the problem text plus the reference solution, then prints perplexity (lines 92-94). It reports 100 of 974 and 100 of 1,319 problems, although it prints the full counts when loading (lines 52 and 72), and a "combined macro perplexity" that is the plain mean of two perplexities (line 94) over different text types, which has no standard meaning. The full dataset sizes are what the sibling script benchmark_full_mbpp_gsm8k.py names in its docstring and banner (lines 3, 27 and 47); the rest of that script was not read here, and I did not find pass@1 execution in either script's docstring-level description of its method.
+
+K-452. On the inspected pipeline, the scored items are in the model's training text. The corpus builder reads every task in mbpp.json (974) and every entry in gsm8k.json (1,319, commented "All 1,319 entries") and appends each, with its reference solution, to the training text (builder lines 58-90); it does not shuffle (the sections are joined in order, line 143) and it writes the text and then the token tensor from the same string (lines 143-165). The corpus file in the clone has 974 task sections and 1,319 problem sections, as expected. In it the first 100 MBPP sections sit at 16.0% to 16.1% of the file and the first 100 GSM8K sections at 17.5% to 17.7% (experiment 124). The pretraining script trains on the first 95% of the token tensor and validates on the last 5% (lines 37-40). Because the corpus is built in file order and the benchmark scores the first 100 items of the same files, the scored items fall in the training portion, on the pipeline as written. The caveats are: the checkpoint's training data was not inspectable here, the token tensor was not present to confirm the order, and the corpus file present may not be the version used. Still, on the inspected sources the benchmark scores training text, so its perplexities are training-set perplexities and cannot be read as held-out generalisation to MBPP or GSM8K. A later SFT-corpus script (prepare_sft_1b_corpus.py, lines 13-45) also loads both files whole.
+
+K-453. The loss covers a small slice of each item. The script cuts each text to 128 tokens (lines 57 and 77). In experiment 124, with the repository tokenizer on the reconstructed texts, half of the 100 MBPP items exceeded 128 tokens (median 130.5) and all 100 GSM8K items did (median 298). For GSM8K the scored loss is therefore the question and the start of the reasoning, and the answer, in most items, is never reached. Whatever the perplexity measures, it is not the correctness of a final answer.
+
+K-454. The perplexity is on text the benchmark itself formats. The script wraps items in its own template ("Question: ... Thought: ..." in line 76, "# text, code" in line 56), while the training text used different wrappers ("Problem: ... Step-by-step Deductive Solution:", "# Task: ... Verification Tests"). So even if the data were held out, the evaluation text format differs from the training format. This is a smaller issue than K-452, and it means the comparison cannot be matched to the training distribution.
+
+SUPERSEDED NOTE
+This chapter does not change earlier findings. It continues the review of the legacy folder and is related to Chapter 139, which found the other generative evaluation scorer lenient; here the problem is the data rather than the scorer.
+
+WHAT IS RIGHT
+The script reports a loss, not a pass rate, and it does not claim a capability from it in its printed lines; the model loads with a strict state-dictionary load (line 46); and the full-dataset sibling names the correct sizes.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from numbered listings. Experiment 124 reads the corpus file as bytes, finds section starts by regular expression, and uses the repository's own tokenizer file. Not run: the benchmark, any model, any pass@1 or execution, the sibling full-dataset script, the token tensor.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-451: the script reports perplexity on 100 items of each dataset, with no pass@1, against a docstring that says pass@1 on all items.
+2. K-452: on the inspected pipeline the scored items are in the training portion of the training corpus (16 to 18% into a 95% training split); not confirmed for the actual checkpoint.
+3. K-453: texts are cut at 128 tokens; GSM8K answers are mostly never reached.
+4. K-454: evaluation text format differs from the training format.
+5. Limits: no checkpoint, no json files, reconstruction approximate, one computation.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_mbpp_gsm8k.py lines 1-5, 25, 52-94; scripts/build_frontier_science_corpus.py lines 58-90, 143-165; scripts/training/train_hybrid_fluency_lm.py lines 18-21, 37-40; scripts/prepare_sft_1b_corpus.py lines 13-45; scripts/stage_hf_frontier_bundle.py line 57 (commit d35ba31, identical at 03e899c0); data/frontier_corpus/frontier_technical_corpus.txt. Experiment 124 files.
+
+Next: Chapter 146 reads the ETH-cut deduction benchmark.

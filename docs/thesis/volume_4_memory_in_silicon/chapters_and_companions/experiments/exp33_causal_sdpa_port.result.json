@@ -1,0 +1,31 @@
+{
+ "port_vs_reference_max_abs_diff_f64": 6.661338147750939e-16,
+ "test_threshold": 0.0001,
+ "test_threshold_as_L2_norm": 0.4096,
+ "test_threshold_as_rms_per_element": 0.0064,
+ "output_rms": 0.5355581252686678,
+ "noise_std_0.001_test_metric": 1.5703455632001548e-05,
+ "noise_std_0.006_test_metric": 9.211524847179229e-05,
+ "noise_std_0.01_test_metric": 0.00015711548821178905,
+ "noise_std_0.05_test_metric": 0.0007714032284536599,
+ "bug_leak_one_future_key_metric": 0.005098893659748592,
+ "bug_drop_newest_key_metric": 0.003112157474112626,
+ "bug_wrong_scale_1_over_D_metric": 0.00395840642830384,
+ "bug_scale_applied_with_5pct_error_metric": 0.00022531621401805657,
+ "bug_scale_applied_with_1pct_error_metric": 4.5342370192251094e-05,
+ "fma_count_S16_D32_per_head": {
+  "kernel_scores_fma": 278528,
+  "ideal_causal_fma": 8704,
+  "ratio": 32.0
+ },
+ "fma_count_S256_D64_per_head": {
+  "kernel_scores_fma": 269484032,
+  "ideal_causal_fma": 4210688,
+  "ratio": 64.0
+ },
+ "benchmark_shape_B4_H8_S256_D64_total_kernel_fma": 8623489024,
+ "benchmark_gflops_formula_in_suite_flops": 536870912,
+ "json_kernel_gpu_us": 11916.72,
+ "doc_table_kernel_gpu_us": 12100.94,
+ "json_gflops_check_(4BHS^2D/us)": 45.051902872602525
+}

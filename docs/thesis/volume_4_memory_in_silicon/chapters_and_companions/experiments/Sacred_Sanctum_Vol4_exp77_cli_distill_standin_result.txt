@@ -1,0 +1,9 @@
+{
+  "teacher_model": "nonexistent/model-id",
+  "quantization": "E8_Gosset_2.5bit_PLVQ",
+  "bits_per_param": 1.0,
+  "steps_calibrated": 10,
+  "isometry_loss": 0.003897296031937003,
+  "roots_count": 240,
+  "timestamp": 1796060737.4365425
+}

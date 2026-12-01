@@ -1,0 +1,37 @@
+{
+ "source_port_lam0.5_float64_T1024_max_rel_err": 1.5569134666320108e-16,
+ "source_port_lam0.5_float32_T1024_max_rel_err": 7.790752013582344e-08,
+ "source_port_lam0.9_float64_T1024_max_rel_err": 4.95494577640417e-16,
+ "source_port_lam0.9_float32_T1024_max_rel_err": 2.82526103033884e-07,
+ "source_port_lam0.99_float64_T1024_max_rel_err": 9.81389811186616e-16,
+ "source_port_lam0.99_float32_T1024_max_rel_err": 1.3159004200423824e-06,
+ "source_port_lam0.999_float64_T1024_max_rel_err": 4.330776558857078e-15,
+ "source_port_lam0.999_float32_T1024_max_rel_err": 7.742824169917874e-06,
+ "paper_listing_variant_lam0.9_T256_f64_max_rel_err": 0.3343991186112457,
+ "source_port_lam0.9_T256_f64_max_rel_err": 2.8025079495648636e-16,
+ "source_port_T1_f64_max_abs_err": 0.0,
+ "source_port_T31_f64_max_abs_err": 1.1102230246251565e-15,
+ "source_port_T32_f64_max_abs_err": 8.881784197001252e-16,
+ "source_port_T33_f64_max_abs_err": 1.3322676295501878e-15,
+ "source_port_T100_f64_max_abs_err": 8.881784197001252e-16,
+ "indexing_batch2_T30_H4": {
+  "buffer_bytes_if_allocated_batch*(T//4)*H": 56,
+  "max_index_read": 59,
+  "reads_past_end": true
+ },
+ "indexing_batch2_T32_H4": {
+  "buffer_bytes_if_allocated_batch*(T//4)*H": 64,
+  "max_index_read": 63,
+  "reads_past_end": false
+ },
+ "T30_note": "t=28..29 -> t//4=7 == seq_len//4, i.e. the row that belongs to batch b+1 (or past the end for the last batch)",
+ "paper_arith": {
+  "output_bytes_per_transition": 4,
+  "implied_bytes_per_s_at_1.14e12_trans_s": 4560000000000.0,
+  "paper_bandwidth_bytes_per_s": 418400000000.0,
+  "ratio": 10.898661567877628,
+  "paper_implied_peak_bytes_per_s_(418.4/0.934)": 447965738758.02997,
+  "max_trans_per_s_if_output_only_at_paper_bw": 104600000000.0,
+  "chunk_latency_check_32steps_x64ch_in_0.09us_trans_per_s": 22755555555.555557
+ }
+}

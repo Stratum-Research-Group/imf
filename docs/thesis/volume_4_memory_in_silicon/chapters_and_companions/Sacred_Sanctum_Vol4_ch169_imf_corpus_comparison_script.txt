@@ -1,0 +1,41 @@
+Vol IV - Chapter 169: The Transformer-versus-IMF Corpus Script: A Comparison That Cannot Start From the Repository
+
+"A fair race needs the same track, the same start and a stopwatch."
+
+SCOPE
+This chapter reads scripts/training/train_imf_corpus.py (336 lines) at repository commit d35ba31. The file is unchanged at 03e899c0 and 22fd4f2f (empty diff). The TinyShakespeare text it needs is not in the repository, so no result on real text exists here. Experiment 149 runs the script's own run_benchmark(train_steps=20) on CPU from a scratch copy whose data folder holds a SYNTHETIC generated text (a six-word stream, vocabulary 14; no information about real text), and checks the import and data paths in the repository layout. The 20-step run is far shorter than the script's default of 150 and says nothing about language modelling quality. Captured run output, not committed. Triton modules are stubbed for the experiment only.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-12) says the script trains a standard transformer and an IMF multi-head SAVG language model on TinyShakespeare and measures training loss curves, validation perplexity "(bits per character / cross-entropy)" and "autoregressive inference speed (Flash Attention with KV cache vs. IMF O(1) streaming recurrence)". It also says "Zero external dependencies". The summary header (line 314) says "150 steps on 1.1M token corpus".
+
+K-581. The script cannot start from its committed location. load_dataset (line 180) looks for data/tinyshakespeare.txt beside the script, that is scripts/training/data/. That folder does not exist and no TinyShakespeare file was found in the inspected repository; calling load_dataset from the committed location raised FileNotFoundError (experiment 149, part A). Other scripts import this file by bare module name (a root-level chat script imports CharTokenizer and IMFMultiHeadLM from it, line 19); with the scripts folder not on the import path, that import raised ModuleNotFoundError (part A). A run has to supply the data and the path itself.
+
+K-582. Inference speed is listed but not measured. The docstring names a KV-cache against streaming comparison. The script defines a streaming step method (lines 142-147 and 167-176) but run_benchmark contains no generation or timing of generation: the only timings are training milliseconds per step (lines 263-280). No inference-speed result can come from this script; this was found by reading all 336 lines. The O(1) streaming claim is a design property here, not a measurement.
+
+K-583. The comparison is not matched. There is no seed anywhere in the file (zero matches for "seed"). The two models draw their training batches from the same unseeded generator one after the other, so they see different windows and different initialisations. The baseline has a learned position table (line 69) and the IMF model has none. At the script's settings (d_model 128, 3 layers) the meta-device counts are 865,536 against 656,432 parameters at an assumed vocabulary of 65 (the assumption is not measured; the corpus is absent), and 859,008 against 649,904 in the synthetic run at vocabulary 14. The baseline is 32 percent larger. One run per model at 150 steps gives one number each with no spread; a gap between them could not be separated from batch and initialisation luck without repeated seeded runs (needs-measurement).
+
+K-584. Printed figures have loose definitions. Validation is the mean of 20 random batches of 8 windows (lines 210-221), windows may overlap, and the quantity is a natural-log cross-entropy per token, so the docstring's "bits per character" does not match the code, and with BPE selected it is per subword, not per character. The summary header is a fixed string: it says 150 steps and 1.1M tokens whatever --train_steps or --use_bpe is passed (experiment 149 ran 20 steps and still printed "150 steps on 1.1M token corpus"). Step time is wall time including the first-call setup.
+
+K-585. In the synthetic run the first training loss was very large for both models: 120.10 for the baseline and 28.79 for the IMF model, against about 2.6 for a uniform guess over 14 tokens. The embedding table is tied to the output head (lines 75 and 159) and nn.Embedding initialises with unit variance, so large starting logits are a plausible cause; this chapter did not test that, so it is a hypothesis. By step 20 both losses were near 1.2 to 1.4. The checkpoint branch (lines 294-310) saves only the IMF model with its configuration, which is more than the neighbouring scripts save, but its tokenizer metadata was None for both fields in the character-tokenizer case, so a character-level checkpoint carries no vocabulary (measured: keys vocab and merges both None).
+
+SUPERSEDED NOTE
+Chapter 161 read the scaled script that imports this file's IMF block. It did not read this file's own loop; K-581 to K-585 cover it.
+
+WHAT IS RIGHT
+Both models use the same width, depth, optimizer, learning rate, clipping and sequence length; a real parameter count is printed for each; the training and validation split is a clean 90/10 on the encoded stream (lines 197-199); and the checkpoint stores its configuration.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 149 ran about 15 seconds. In the synthetic run, at 20 steps: baseline 859,008 parameters, validation loss 1.1610 (perplexity 3.19), 99.89 ms per step; IMF 649,904 parameters, validation loss 1.3376 (perplexity 3.81), 501.03 ms per step on 2 CPU cores. These are measurements on synthetic text and say nothing about real data or GPU. Not run: real TinyShakespeare, 150 steps, BPE mode, GPU, any generation timing.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-581: the script cannot start from the repository (data and import path absent; measured).
+2. K-582: no inference-speed measurement exists in the script.
+3. K-583: unmatched, unseeded, single-run comparison; baseline 32 percent larger.
+4. K-584: validation is nats per token; summary header is hard-coded.
+5. K-585: very large initial losses on synthetic data (cause is a hypothesis); character checkpoints carry no vocabulary.
+6. Limits: synthetic data, 20 steps, CPU.
+
+REFERENCES
+scripts/training/train_imf_corpus.py lines 2-13, 69, 75, 142-147, 159, 167-176, 179-221, 224-320 (commit d35ba31, unchanged at 03e899c0 and 22fd4f2f); a root-level chat script line 19. Experiment 149 files. Chapters 161, 168.
+
+Next: Chapter 170 reads the forensic Triton suite.

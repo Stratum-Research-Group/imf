@@ -1,0 +1,11 @@
+# Vol IV exp100: control for scripts/verify_cross_volume_citations.py. Builds a scratch tree (outside the repository) whose only
+# thesis file cites THEOREM 99.9 and DEFINITION 77.7 (which are never defined) and whose stream cites THEOREM 55.5, then runs a copy of
+# the script there. The script prints the same "100% internal reference consistency confirmed" line. Scratch dir /tmp/sw/xv.
+import os,subprocess,shutil
+r="/tmp/sw/xv"
+shutil.rmtree(r,ignore_errors=True)
+for d in ["scripts","docs/thesis/volume_1","papers/p/streams"]: os.makedirs(f"{r}/{d}")
+shutil.copy("/downloads/imf/scripts/verify_cross_volume_citations.py",f"{r}/scripts/")
+open(f"{r}/docs/thesis/volume_1/a.md","w").write("THEOREM 1.1 uses THEOREM 99.9 and DEFINITION 77.7 and eq (88.8)\n")
+open(f"{r}/papers/p/streams/STREAM_1.md","w").write("cites THEOREM 55.5 which does not exist\n")
+print(subprocess.run(["python3","scripts/verify_cross_volume_citations.py"],cwd=r,capture_output=True,text=True).stdout)

@@ -1,0 +1,45 @@
+"""exp122: benchmark_imf_speculative.py's parity check, rerun with RANDOM-weight small models (no checkpoints in clone) through the repo's SpeculativePolytopeDecoder. Question: does the benchmark's baseline (raw argmax) match the decoder (guarded logits)? usage: n_prompts"""
+import sys,types,json,time,torch
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf");torch.set_num_threads(2)
+from imf.joint_recon_predictor import IMFJointReconPredictorLM as LM
+from imf.speculative_polytope_decoder import SpeculativePolytopeDecoder, guard_against_greedy_collapse
+V=4096
+def mk(seed,d,L,h,pd,ne):
+    torch.manual_seed(seed);return LM(vocab_size=V,d_model=d,num_layers=L,num_heads=h,polytope_dim=pd,num_experts=ne,top_k=2,max_seq_len=128,alpha_recon=0.1).eval()
+T=mk(11,64,2,4,3,4);D_ind=mk(22,32,2,4,3,4)
+import copy;D_same=copy.deepcopy(T)
+def logits(m,ids):
+    o=m(ids);return o[0] if isinstance(o,(tuple,list)) else o
+@torch.no_grad()
+def base(ids,n,guard):
+    c=ids.clone()
+    for _ in range(n):
+        l=logits(T,c)[0,-1].clone()
+        if guard: l=guard_against_greedy_collapse(l,c[0].tolist())
+        c=torch.cat([c,l.argmax().view(1,1)],1)
+    return c
+N=int(sys.argv[1]);R={"n_prompts":N,"n_new":32}
+for name,D in (("independent_random_drafter",D_ind),("drafter_is_copy_of_target",D_same)):
+    dec=SpeculativePolytopeDecoder(T,D,gamma=4,temperature=0.0)
+    r={"match_raw_baseline":0,"match_guarded_baseline":0,"acc":[],"first_diverge_raw":[]}
+    tb=ts=0.0
+    for s in range(N):
+        torch.manual_seed(100+s);p=torch.randint(10,4000,(1,16))
+        t0=time.perf_counter();raw=base(p,32,False);tb+=time.perf_counter()-t0
+        gd=base(p,32,True)
+        t0=time.perf_counter();sp,me=dec.generate_speculative(p,max_new_tokens=32);ts+=time.perf_counter()-t0
+        sp=sp[:,:48];r["match_raw_baseline"]+=int(bool((raw==sp).all()));r["match_guarded_baseline"]+=int(bool((gd==sp).all()))
+        r["acc"].append(round(me["acceptance_rate"],3))
+        d=(raw[0]!=sp[0]).nonzero();r["first_diverge_raw"].append(int(d[0])-16 if len(d) else None)
+    r["mean_acc"]=sum(r["acc"])/N;r["time_base_s"]=round(tb,2);r["time_spec_s"]=round(ts,2);del r["acc"];R[name]=r;print(name,r,flush=True)
+# guard effect alone: how often does the guard change the argmax on random-weight logits at step t of raw sequence
+r_=T.load_state_dict({},strict=False);R["empty_state_dict_strict_false"]={"returned_without_error":True,"missing_keys":len(r_.missing_keys),"model_params_tensors":len(list(T.state_dict().keys()))}
+mar=[]
+with torch.no_grad():
+    for s in range(N):
+        torch.manual_seed(100+s);p=torch.randint(10,4000,(1,16));l=logits(T,p)[0,-1];v=l.topk(2).values;mar.append((v[0]-v[1]).item())
+R["random_target_top1_minus_top2_margin_step0"]={"median":sorted(mar)[len(mar)//2],"max":max(mar),"guard_penalty_per_prompt_token":1.5}
+R["torch"]=torch.__version__
+json.dump(R,open(f"/tmp/mat/exp122_speculative_parity.result.json","w"),indent=1);print(json.dumps(R))

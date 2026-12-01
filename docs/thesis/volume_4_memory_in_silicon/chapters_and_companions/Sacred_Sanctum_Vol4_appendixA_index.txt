@@ -1,0 +1,274 @@
+VOLUME IV: MEMORY IN SILICON
+Kernels, Cache Geometry, and the Hardware Foundations of Structured Memory
+
+
+APPENDIX A: KERNEL AND BENCHMARK INDEX
+
+This appendix is the volume's lookup surface: every CUDA source in the compiled fleet
+at the pin (d35ba310), every benchmark result file the volume cites, and every harness
+script, with the chapter that relies on each. Rows are drawn verbatim from the
+committed census and result files; where a figure appears in prose, the chapter given
+is where it is discussed, not merely mentioned.
+
+Provenance: benchmark_results/cuda_kernel_integrity_report.json (fleet census),
+benchmark_results/forensic_master_benchmark.json and suite JSONs (measurements),
+docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md (audit), all at commit d35ba310.
+
+
+A.1 THE COMPILED FLEET: 160 CUDA SOURCES AT THE PIN
+
+Census totals: 160 sources, 156 compiled binaries,
+214 cataloged entry points; cubin architectures:
+  sm_120 (Blackwell): 88   sm_89: 17   sm_75 (legacy Turing): 51
+  tensor-core SASS binaries: 2 (fused_blackwell_plq_gemm, fused_blackwell_fp4_plq)
+
+Columns: source file | exported launch entry points | cubin archs | TC (tensor-core
+SASS ops) | SASS (total SASS instructions in binary) | Ch (volume chapter).
+'--' under TC/SASS: no compiled binary at census time (4 sources) or zero ops.
+
+source                                       entry points                           archs             TC   SASS  Ch
+-------------------------------------------------------------------------------------------------------------------
+dma_nvme_direct_p2p.cu                       direct_dma_leech_stream_kernel, launch 120               --    104  6,7
+fused_blackwell_abelian_surface_modularity.cu fused_blackwell_abelian_surface_kernel 89                --    320  3
+fused_blackwell_adelic_product_formula.cu    fused_adelic_product_formula_cuda_kern 75                --    368  3
+fused_blackwell_algebraic_cobordism.cu       fused_blackwell_algebraic_cobordism_ke 89                --    200  3
+fused_blackwell_arakelov_intersection.cu     arakelov_intersection_kernel           75                --    112  3
+fused_blackwell_bass_quillen.cu              fused_blackwell_bass_quillen_kernel    75                --     40  3
+fused_blackwell_beilinson_lichtenbaum.cu     fused_blackwell_beilinson_lichtenbaum_ 75                --    160  3
+fused_blackwell_beilinson_regulator.cu       fused_blackwell_beilinson_kernel       89                --     40  3
+fused_blackwell_bit_activations.cu           fused_blackwell_bit_activations_kernel 120               --     64  3
+fused_blackwell_bit_adjoint_neural_ode.cu    fused_blackwell_bit_adjoint_neural_ode 120               --    272  3
+fused_blackwell_bit_associative_scan.cu      fused_blackwell_bit_associative_scan_k 120               --    248  3
+fused_blackwell_bit_attention.cu             fused_blackwell_bit_attention_kernel   120               --    456  3
+fused_blackwell_bit_berry_phase.cu           fused_blackwell_bit_berry_phase_kernel 120               --    368  3
+fused_blackwell_bit_caputo_sde.cu            fused_blackwell_bit_caputo_sde_kernel  120               --   1104  3
+fused_blackwell_bit_causal_sdpa.cu           fused_blackwell_bit_causal_sdpa_kernel 120               --    720  3
+fused_blackwell_bit_cholesky_inv.cu          fused_blackwell_bit_cholesky_inv_kerne 120               --    712  3
+fused_blackwell_bit_chunked_sliding_attn.cu  fused_blackwell_bit_chunked_sliding_at 120               --    608  3
+fused_blackwell_bit_clifford_fft.cu          fused_blackwell_bit_clifford_fft_kerne 120               --    752  3
+fused_blackwell_bit_conv.cu                  fused_blackwell_bit_conv_kernel        120               --    176  3
+fused_blackwell_bit_cross_attention.cu       fused_blackwell_bit_cross_attention_ke 120               --   1120  3
+fused_blackwell_bit_cross_attention_gate.cu  fused_blackwell_bit_cross_attention_ga 120               --    408  3
+fused_blackwell_bit_cross_entropy.cu         fused_blackwell_bit_cross_entropy_kern 120               --    928  3
+fused_blackwell_bit_cross_layer_mixer.cu     fused_blackwell_bit_cross_layer_mixer_ 120               --    496  3
+fused_blackwell_bit_dequant_gemv.cu          fused_blackwell_bit_dequant_gemv_kerne 120               --    144  3
+fused_blackwell_bit_dynamic_rope.cu          fused_blackwell_bit_dynamic_rope_kerne 120               --   1024  3
+fused_blackwell_bit_ffn.cu                   fused_blackwell_bit_ffn_kernel         120               --    696  3
+fused_blackwell_bit_flash_decoding.cu        fused_blackwell_bit_flash_decoding_ker 120               --    816  3
+fused_blackwell_bit_flash_sigmoid_attn.cu    fused_blackwell_bit_flash_sigmoid_attn 120               --    456  3
+fused_blackwell_bit_gated_delta_net.cu       fused_blackwell_bit_gated_delta_net_ke 120               --    264  3
+fused_blackwell_bit_gated_mha.cu             fused_blackwell_bit_gated_mha_kernel   120               --   1256  3
+fused_blackwell_bit_gated_rmsnorm.cu         fused_blackwell_bit_gated_rmsnorm_kern 120               --    664  3
+fused_blackwell_bit_givens_qr.cu             fused_blackwell_bit_givens_qr_kernel,  120               --    536  3
+fused_blackwell_bit_glru.cu                  fused_blackwell_bit_glru_kernel, launc 120               --    488  3
+fused_blackwell_bit_gqa.cu                   fused_blackwell_bit_gqa_kernel         120               --   1136  3
+fused_blackwell_bit_gqa_logsumexp.cu         fused_blackwell_bit_gqa_logsumexp_kern 120               --    664  3
+fused_blackwell_bit_hessenberg.cu            fused_blackwell_bit_hessenberg_kernel, 120               --    568  3
+fused_blackwell_bit_hyperspherical_vq.cu     fused_blackwell_bit_hyperspherical_vq_ 120               --    264  3
+fused_blackwell_bit_jacobi_svd.cu            fused_blackwell_bit_jacobi_svd_kernel, 120               --    624  3
+fused_blackwell_bit_krylov_schur.cu          fused_blackwell_bit_krylov_schur_kerne 120               --   1864  3
+fused_blackwell_bit_kv_cache.cu              fused_blackwell_bit_kv_dequantize_kern 120               --    336  3
+fused_blackwell_bit_lanczos.cu               fused_blackwell_bit_lanczos_kernel     120               --   8008  3
+fused_blackwell_bit_layernorm.cu             fused_blackwell_bit_layernorm_kernel   120               --    736  3
+fused_blackwell_bit_linear_residual.cu       fused_blackwell_bit_linear_residual_ke 75                --    120  3
+fused_blackwell_bit_linear_retention.cu      fused_blackwell_bit_linear_retention_k 120               --   2392  3
+fused_blackwell_bit_lorentz_add.cu           fused_blackwell_bit_lorentz_add_kernel 120               --    256  3
+fused_blackwell_bit_maxpool.cu               fused_blackwell_bit_maxpool_kernel     120               --    120  3
+fused_blackwell_bit_mla_absorb.cu            fused_blackwell_bit_mla_absorb_kernel, 120               --   3440  3
+fused_blackwell_bit_mope_topk_routing.cu     fused_blackwell_bit_mope_topk_routing_ 120               --  10496  3
+fused_blackwell_bit_mqa.cu                   fused_blackwell_bit_mqa_kernel         120               --   1104  3
+fused_blackwell_bit_multihead_retention.cu   fused_blackwell_bit_multihead_retentio 120               --    280  3
+fused_blackwell_bit_neural_jump_ode.cu       fused_blackwell_bit_neural_jump_ode_ke 120               --   2720  3
+fused_blackwell_bit_polar_svd.cu             fused_blackwell_bit_polar_svd_kernel   120               --   8928  3
+fused_blackwell_bit_polynomial_act.cu        fused_blackwell_bit_polynomial_act_ker 120               --    760  3
+fused_blackwell_bit_residual_rmsnorm.cu      fused_blackwell_bit_residual_rmsnorm_k 120               --    192  3
+fused_blackwell_bit_residual_rmsnorm_quant.cu fused_blackwell_bit_residual_rmsnorm_q 120               --    752  3
+fused_blackwell_bit_rmsnorm.cu               fused_blackwell_bit_rmsnorm_kernel, la 120               --    320  3
+fused_blackwell_bit_rope.cu                  fused_blackwell_bit_rope_kernel        120               --    504  3
+fused_blackwell_bit_rope_attention.cu        fused_blackwell_bit_rope_attention_ker 120               --   1152  3
+fused_blackwell_bit_rotor_slerp.cu           fused_blackwell_bit_rotor_slerp_kernel 120               --    504  3
+fused_blackwell_bit_serial_mma.cu            fused_blackwell_bit_serial_mma_kernel  120               --    208  3
+fused_blackwell_bit_shifted_qr.cu            fused_blackwell_bit_shifted_qr_kernel, 120               --    592  3
+fused_blackwell_bit_sliding_window_attention.cu fused_blackwell_bit_sliding_window_att 120               --   1128  3
+fused_blackwell_bit_softmax.cu               fused_blackwell_bit_softmax_kernel     120               --    272  3
+fused_blackwell_bit_speculative_contract_verify.cu fused_blackwell_bit_speculative_contra 120               --    592  3
+fused_blackwell_bit_speculative_verify.cu    fused_blackwell_bit_speculative_verify 120               --     56  3
+fused_blackwell_bit_ssm_ode_solver.cu        fused_blackwell_bit_ssm_ode_solver_ker 120               --    352  3
+fused_blackwell_bit_swiglu.cu                fused_blackwell_bit_swiglu_kernel      120               --    176  3
+fused_blackwell_bit_swiglu_ffn.cu            fused_blackwell_bit_swiglu_ffn_kernel, 120               --    832  3
+fused_blackwell_bit_syrk.cu                  fused_blackwell_bit_syrk_kernel, launc 120               --   2248  3
+fused_blackwell_bit_transpose.cu             fused_blackwell_bit_transpose_kernel   120               --     56  3
+fused_blackwell_bit_yoshida6.cu              fused_blackwell_bit_yoshida6_kernel    120               --   4288  3
+fused_blackwell_bloch_kato_tamagawa.cu       fused_blackwell_bloch_kato_kernel      89                --     40  3
+fused_blackwell_bloch_suslin.cu              fused_blackwell_bloch_suslin_kernel    75                --     40  3
+fused_blackwell_bruhat_tits_walk.cu          fused_bruhat_tits_walk_cuda_kernel     75                --    392  3
+fused_blackwell_bsd_analytic_rank.cu         fused_blackwell_bsd_kernel             75                --     48  3
+fused_blackwell_bsd_lfunction_euler_product.cu bsd_euler_product_kernel               75                --    312  3
+fused_blackwell_chunked_linear_attn.cu       fused_blackwell_chunked_linear_attn_ke 75                --    608  3
+fused_blackwell_chunked_ssm.cu               fused_blackwell_chunked_ssm_kernel, la 75                --    384  3
+fused_blackwell_coleman_integration.cu       fused_blackwell_coleman_integration_ke 75                --    376  3
+fused_blackwell_cross_entropy.cu             fused_blackwell_cross_entropy_kernel,  75                --    488  3
+fused_blackwell_faltings_height_bound.cu     fused_blackwell_faltings_height_kernel 89                --    104  3
+fused_blackwell_fontaine_mazur_rep.cu        fused_blackwell_fontaine_mazur_kernel  89                --    136  3
+fused_blackwell_fontaine_mazur_weights.cu    fused_blackwell_fontaine_mazur_weights 75                --    424  3
+fused_blackwell_fp4_gemv.cu                  fused_blackwell_fp4_gemv_kernel        75                --     64  3
+fused_blackwell_fp4_permute.cu               fused_blackwell_fp4_permute_kernel     120               --     48  3
+fused_blackwell_fp4_plq.cu                   fused_blackwell_fp4_plq_kernel, fused_ 120                2    736  3,7,8
+fused_blackwell_fp8_gemv.cu                  fused_blackwell_fp8_gemv_kernel        120               --    248  3
+fused_blackwell_galois_deformation_ring.cu   fused_blackwell_galois_deformation_ker 75                --    512  3
+fused_blackwell_gqa_dequant.cu               fused_blackwell_gqa_dequant_kernel, la 75                --   1224  3
+fused_blackwell_gross_zagier_height.cu       fused_blackwell_gross_zagier_height_ke 75                --    224  3
+fused_blackwell_grr_todd_chern.cu            grr_todd_chern_kernel                  75                --     48  3
+fused_blackwell_hardy_littlewood_circle_method.cu hardy_littlewood_circle_kernel         75                --    624  3
+fused_blackwell_hodge_algebraic_cycles.cu    fused_blackwell_hodge_cycles_kernel    75                --     32  3
+fused_blackwell_hyperbolic_coxeter_billiards.cu fused_coxeter_billiards_cuda_kernel    75                --    368  3
+fused_blackwell_iwasawa_polynomial_quotient.cu iwasawa_polynomial_quotient_kernel     75                --   1112  3
+fused_blackwell_khare_wintenberger_lifting.cu fused_blackwell_khare_wintenberger_ker 75                --    408  3
+fused_blackwell_kodaira_vanishing_filter.cu  kodaira_vanishing_filter_kernel        75                --    264  3
+fused_blackwell_langlands_tunnell_base_change.cu fused_blackwell_langlands_tunnell_base 75                --    264  3
+fused_blackwell_leech_mope.cu                fused_blackwell_leech_mope_kernel      75                --    472  3
+fused_blackwell_lie_rolling_kv.cu            fused_blackwell_block_diagonal_so4_ker 120               --   1984  5,7
+fused_blackwell_mazur_torsion_bound.cu       fused_blackwell_mazur_torsion_kernel   89                --    208  3
+fused_blackwell_milnor_witt_homotopy.cu      fused_blackwell_milnor_witt_homotopy_k 89                --    192  3
+fused_blackwell_mixed_ternary_fp4.cu         fused_blackwell_mixed_ternary_fp4_kern 120               --    536  3
+fused_blackwell_modular_symbols_manin.cu     fused_blackwell_modular_symbols_manin_ 75                --    240  3
+fused_blackwell_mope_router.cu               fused_blackwell_mope_router_kernel, la 89                --   1168  3
+fused_blackwell_mope_sparse.cu               fused_blackwell_mope_sparse_kernel, la 89                --   1624  3
+fused_blackwell_motivic_adams_novikov.cu     fused_blackwell_motivic_adams_novikov_ 89                --    456  3
+fused_blackwell_motivic_bp.cu                fused_blackwell_motivic_bp_kernel      89                --    256  3
+fused_blackwell_motivic_goerss_hopkins.cu    fused_blackwell_motivic_goerss_hopkins 75                --    176  3
+fused_blackwell_motivic_gross_hopkins.cu     fused_blackwell_motivic_gross_hopkins_ 75                --    176  3
+fused_blackwell_motivic_lubin_tate.cu        fused_blackwell_motivic_lubin_tate_ker 89                --    192  3
+fused_blackwell_motivic_nilpotence.cu        fused_blackwell_motivic_nilpotence_ker 89                --    344  3
+fused_blackwell_motivic_smash_product.cu     fused_blackwell_motivic_smash_product_ 89                --    176  3
+fused_blackwell_motivic_tmf.cu               fused_blackwell_motivic_tmf_kernel     89                --    176  3
+fused_blackwell_norm_residue_isomorphism.cu  fused_blackwell_norm_residue_kernel    75                --    152  3
+fused_blackwell_plq_gemm.cu                  fused_blackwell_plq_gemm_kernel, fused 120                2    664  3,7,8
+fused_blackwell_quillen_lichtenbaum.cu       fused_blackwell_quillen_lichtenbaum_ke 75                --     56  3
+fused_blackwell_rost_invariant.cu            fused_blackwell_rost_invariant_kernel  75                --     48  3
+fused_blackwell_sato_tate_equidistribution.cu fused_blackwell_sato_tate_kernel       89                --    216  3
+fused_blackwell_selmer_group_exact_sequence.cu selmer_group_kernel                    75                --    144  3
+fused_blackwell_serre_duality_trace.cu       serre_duality_trace_kernel             75                --    560  3
+fused_blackwell_serre_modularity_conductor.cu fused_blackwell_serre_conductor_kernel 75                --    296  3
+fused_blackwell_sliding_window_attn.cu       fused_blackwell_sliding_window_attn_ke 75                --   1304  3
+fused_blackwell_spinning_polytope_torque.cu  fused_spinning_polytope_torque_cuda_ke 75                --    432  3
+fused_blackwell_standard_conjectures_cycles.cu fused_blackwell_standard_conjectures_k 75                --     40  3
+fused_blackwell_suslin_homology.cu           fused_blackwell_suslin_homology_kernel 75                --     48  3
+fused_blackwell_swiglu_mlp.cu                fused_blackwell_swiglu_mlp_kernel, lau 75                --    352  3
+fused_blackwell_tate_duality_pairing.cu      tate_duality_pairing_kernel            75                --    496  3
+fused_blackwell_tate_etale_cycles.cu         fused_blackwell_tate_cycles_kernel     75                --     88  3
+fused_blackwell_tate_pairing_curve.cu        tate_pairing_isogeny_kernel            75                --    376  3
+fused_blackwell_taylor_wiles_patching.cu     fused_blackwell_taylor_wiles_patching_ 75                --    240  3
+fused_blackwell_ternary_dot.cu               fused_blackwell_ternary_dot_kernel     120               --    184  3
+fused_blackwell_transpose_plq.cu             fused_blackwell_transpose_plq_kernel,  120               --     56  3,7
+fused_blackwell_ultrametric_padic_tree_routing.cu fused_padic_tree_routing_cuda_kernel   75                --    504  3
+fused_blackwell_voevodsky_motivic_cohomology.cu fused_blackwell_voevodsky_motives_kern 75                --     40  3
+fused_blackwell_weil_ii_mixed_weights.cu     fused_blackwell_weil_ii_kernel         75                --     88  3
+fused_blackwell_weil_reciprocity_divisor.cu  weil_reciprocity_divisor_kernel        75                --    192  3
+fused_cayley_inverter.cu                     fused_cayley_inverter_kernel_8x8, laun 75                --   2608  3
+fused_deligne_lusztig_routing.cu             fused_deligne_lusztig_routing_kernel   120               --    184  3
+fused_e6_albert_routing.cu                   fused_e6_albert_routing_kernel         120               --    280  3
+fused_e7_freudenthal_routing.cu              fused_e7_freudenthal_routing_kernel    120               --    368  3
+fused_e8_e8_heterotic_routing.cu             fused_e8_e8_heterotic_routing_kernel   120               --    248  3
+fused_e8_root_lattice_routing.cu             fused_e8_root_lattice_routing_kernel   120               --    216  3
+fused_f4_jordan_routing.cu                   fused_f4_jordan_routing_kernel         120               --    240  3
+fused_flash_cayley_attention.cu              fused_flash_cayley_attention_kernel, l 75                --    480  3
+fused_g2_automorphism_routing.cu             fused_g2_automorphism_routing_kernel   120               --    496  3
+fused_geodesic_flow.cu                       fused_so8_geodesic_flow_kernel, launch 120               --   1112  3,7
+fused_kazhdan_lusztig_routing.cu             fused_kazhdan_lusztig_routing_kernel   120               --    192  3
+fused_leech24_dequant.cu                     fused_leech24_dequant_kernel           --                --     --  9 (R-11)
+fused_leech24_gemv.cu                        fused_leech24_gemv_kernel              --                --     --  9 (R-11)
+fused_leech_shell_routing.cu                 fused_leech_shell_routing_kernel       120               --    272  3
+fused_lusztig_canonical_routing.cu           lusztig_canonical_routing_kernel       120               --   1496  3
+fused_macdonald_polynomial_routing.cu        fused_macdonald_polynomial_routing_ker 120               --    208  3
+fused_mckay_quiver_routing.cu                fused_mckay_quiver_routing_kernel      120               --    184  3
+fused_monster_moonshine_routing.cu           fused_monster_moonshine_routing_kernel 120               --    272  3
+fused_niemeier_lattice_routing.cu            fused_niemeier_lattice_routing_kernel  120               --    264  3
+fused_nvlink_polytope_p2p.cu                 nvlink_polytope_p2p_slice_kernel       120               --    128  3
+fused_plq_dequant.cu                         fused_e8_dequant_kernel                --                --     --  9 (R-11)
+fused_plq_gemv.cu                            fused_plq_gemv_kernel                  --                --     --  9 (R-11)
+fused_so16_weyl_routing.cu                   fused_so16_weyl_routing_kernel         120               --    240  3
+
+Note: binaries are build artifacts on the reference machine, not committed files; a
+fresh clone carries sources and result JSONs only. Rebuild per the Chapter 7 runbook.
+
+
+A.2 BENCHMARK RESULT FILES CITED IN THIS VOLUME
+
+file                                       contents (measured figures as committed)                                                 Ch
+--------------------------------------------------------------------------------------------------------------------------------------
+forensic_master_benchmark.json             Merged battery output: execution_status, four-lane measurement_taxonomy, all suite block 7
+forensic_dma_storage.json                  NVMe O_DIRECT io_uring QD=1..128 (3.683 GB/s @QD8), PCIe/pinned/pageable tiers, 4 KiB IO 1,6,7
+forensic_cuda_kernels.json                 16-kernel headline suite vs cuBLAS/PyTorch: plq_gemm 1.18 TFLOPS, fp4_plq 34.6 GFLOPS, l 3,5,7,9
+forensic_csrc_so_kernels.json              .so suite vs PyTorch: 5 kernels faster (polar_svd 14.53x, rope 5.30x, rmsnorm 2.37x, swi 3
+forensic_triton_and_engines.json           Triton forensic speedups (savg_scan 217.3x, poincare_ssm 1,213.8x, fused Poincare 3.49-1 2,9
+cuda_kernel_integrity_report.json          Fleet census at the pin: 160 sources, 156 binaries, 214 entry points, arch distribution, 3,8,A.1
+triton_jit_shape_permutations.json         18 families x 10 shapes x 3 dtypes generic-op dispatch envelopes (Ch8 semantics apply).  2,8
+cuda_so_shape_permutations.json            22-target CUDA sweep: 5 BENCHMARKED, 17 NOT_COMPILED at sweep time; OOM_GUARDED refusal  3,8
+lie_kv.json                                Rolling KV host-side launch decomposition: 51.53us launch vs 0.82us issue bound; Frobeni 5
+lie_kv_issue_bound.txt                     Issue-bound analysis companion to lie_kv.json.                                           5
+lie_block_diagonal_so4.json                SO(4)^8 block-diagonal factorization measurements.                                       5
+iouring_direct_read.json                   End-to-end verified 4 GiB O_DIRECT read at 2.33 GB/s.                                    6
+iouring_dma_benchmark.json                 Registered-buffer io_uring DMA tiers.                                                    6
+forensic_dma_storage.json / iouring family Storage stratum corroboration; see also docs/manuals/IO_URING_DEEP_DIVE.md census.       6,7
+blackwell_fp4_gemm_telemetry.json          FP4 GEMM telemetry (Blackwell).                                                          3
+blackwell_sm120_telemetry_complete.json    SM 12.0 telemetry sweep.                                                                 3
+matryoshka_4bit_scaling.json               Matryoshka cross-polytope scaling; fidelity-gap evidence carried into Volume V.          9 (bridge)
+real_model_quantization.json               Quantization-on-real-weights results; Volume V bridge.                                   9 (bridge)
+first_token_cold_start.json                Cold-start first-token latency.                                                          1
+multimodal_streaming_throughput.json       Streaming throughput envelope.                                                           6
+test_summary.json / junit.xml              Suite pass/fail rollups for the battery.                                                 7
+
+WEFT repository (commit 04a2771) files cited: results/zen4_cache_tiling.json;
+avx512_zen4_roofline.json; hardware_roofline_comparison.json;
+blackwell_subbit_gemv_benchmark.json (0.168x vs FP16); hardware_energy_profile.json;
+weft_microkernel_latest_benchmark.txt; benchmarks/bench_hardware_roofline_rigorous.py.
+Chapters 1, 4, 9.
+
+
+A.3 HARNESS AND SCRIPT INDEX
+
+script / tree                                function                                                                               Ch
+--------------------------------------------------------------------------------------------------------------------------------------
+scripts/bench_all.py                         Unified forensic master harness; merges suite JSONs, stamps measurement_class. --fast  7
+benchmarks/forensic_dma_storage_suite.cu     Compiled storage instrument (io_uring, cuFile, PCIe, IOPS). nvcc -O3 -arch=sm_120, -lu 6,7
+benchmarks/forensic_cuda_kernels_bench.cu    Compiled headline-kernel instrument vs cuBLAS, CUDA events.                            3,5,7
+benchmarks/forensic_csrc_so_suite.py         ctypes .so sweep + PyTorch comparison + numerical verification.                        3,7
+benchmarks/forensic_triton_and_engines.py    Triton JIT forensic suite + engines + checkpoints + live-server probe.                 2,7,9
+benchmarks/test_all_cuda_kernels.py          Correctness battery for the .so fleet.                                                 3,7
+benchmarks/sweep_cuda_so_shapes.py           14-shape CUDA dispatch sweep (tensor-view envelope; Section 8.3 caveat).               8
+benchmarks/sweep_triton_jit_shapes.py        10-shape x 3-dtype Triton generic-op dispatch sweep.                                   8
+scripts/generate_kernel_shape_atlas.py       Renders KERNEL_SHAPE_PERMUTATION_AND_LIMITS_ATLAS.md from the two sweep JSONs.         8
+csrc/*.cu (160), csrc/*.cpp (112)            CUDA kernel sources; C++ storage/engine modules (census: 39 genuine liburing, Ch7).    3,6,7
+imf/kernels/*.py, triton_savg_kernel.py      199 Triton JIT files; 18 core families.                                                2,8
+
+
+A.4 THE FOUR LANES (QUICK REFERENCE)
+
+MEASURED_HARDWARE        Direct physical GPU/NVMe/CPU timing with numerical verification
+MEASURED_COMPAT_MODE     Real API execution in software fallback mode
+HOST_SIMULATION          Host-memory / tmpfs loop or stub without target I/O
+ANALYTICAL_EXTRAPOLATION Single-tile sample linearly extrapolated to very large counts
+(benchmark_results/forensic_master_benchmark.json, measurement_taxonomy, verbatim)
+
+
+A.5 THE FOURTEEN-SHAPE LATTICE (QUICK REFERENCE)
+
+  tiny_decode_b1_s1 (1,1,8,64)
+  batch_decode_b8_s1 (8,1,8,64)
+  batch_decode_b32_s1 (32,1,8,64)
+  short_prefill_b1_s128 (1,128,8,64)
+  med_prefill_b1_s512 (1,512,8,64)
+  long_prefill_b1_s2048 (1,2048,8,64)
+  batched_prefill_b4_s512 (4,512,8,64)
+  wide_dim_d128
+  wide_dim_d256
+  non_pow2_odd_dim_d65
+  prime_batch_b17_s31
+  l2_resident_8mb
+  dram_bound_128mb
+  boundary_limit_oversize (4 GiB; OOM_GUARDED by design)
+Tuple fields: (B, S, H, D). Source: benchmarks/sweep_cuda_so_shapes.py, lines 45-58.
+
+
+END OF APPENDIX A - and of Volume IV: Memory in Silicon.

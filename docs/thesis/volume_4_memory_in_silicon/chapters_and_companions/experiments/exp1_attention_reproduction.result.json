@@ -1,0 +1,47 @@
+{
+ "record_type": "captured run output (not committed to any repository)",
+ "environment": "CPU-only test environment, torch 2.14.1+cpu",
+ "source": "csrc/fused_blackwell_bit_attention.cu @ d35ba310",
+ "scope": "CPU float32 port agrees with reference on tested cases only; CUDA indexing, compilation, races, bounds and device numerical behavior are untested",
+ "traffic_model_assumptions": "source-level load/store counts under a no-reuse assumption (no cache, register, or compiler reuse); these are NOT measured HBM traffic and establish no bottleneck",
+ "correctness": [
+  {
+   "seq_len": 64,
+   "max_abs_diff_vs_reference": 3.2782554626464844e-07
+  },
+  {
+   "seq_len": 128,
+   "max_abs_diff_vs_reference": 3.5762786865234375e-07
+  },
+  {
+   "seq_len": 256,
+   "max_abs_diff_vs_reference": 5.364418029785156e-07
+  }
+ ],
+ "source_level_load_model": [
+  {
+   "seq_len": 512,
+   "bytes_moved": 50561024,
+   "flops": 25214976,
+   "source_level_flop_per_byte_no_reuse": 0.499
+  },
+  {
+   "seq_len": 2048,
+   "bytes_moved": 806223872,
+   "flops": 402849792,
+   "source_level_flop_per_byte_no_reuse": 0.5
+  },
+  {
+   "seq_len": 8192,
+   "bytes_moved": 12888571904,
+   "flops": 6443237376,
+   "source_level_flop_per_byte_no_reuse": 0.5
+  },
+  {
+   "seq_len": 32768,
+   "bytes_moved": 206173110272,
+   "flops": 103082360832,
+   "source_level_flop_per_byte_no_reuse": 0.5
+  }
+ ]
+}

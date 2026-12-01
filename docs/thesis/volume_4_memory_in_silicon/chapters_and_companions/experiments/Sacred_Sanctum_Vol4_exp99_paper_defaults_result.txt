@@ -1,0 +1,2 @@
+{"md_files": 1307, "papers_matched": 1303, "default_status_stamped": 0, "default_and_no_lean_ref": 0, "no_lean_ref_total": 1212, "explicit_status_contains_Certified": 502, "explicit_status_other": 801}
+{"certified_status": 502, "certified_status_without_lean_ref": 424, "status_equals_script_default_exactly": 0}

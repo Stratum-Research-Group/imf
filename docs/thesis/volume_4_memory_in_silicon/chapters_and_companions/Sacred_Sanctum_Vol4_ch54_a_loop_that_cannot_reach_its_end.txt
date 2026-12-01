@@ -1,0 +1,168 @@
+Vol IV - Chapter 54: A Loop That Cannot Reach Its End
+
+A tolerance on a step size is a promise that the clock will land inside it. Floating-point clocks do not promise that.
+
+
+54.1  Scope
+-----------
+csrc/fused_blackwell_bit_neural_jump_ode.cu at IMF @ d35ba310 (163 lines,
+read in full); papers/phase_6_blackwell_kernels_and_dma_engines/
+paper_568_fused_blackwell_bit_neural_jump_ode.md and the list entry in
+paper_570 (line 38); and run record IVX-38, a CPU numpy port of the time
+loop, the RK4 steps, the event handling and the shared-memory weight
+load, with arithmetic on the paper's table. The kernel was not compiled or
+run. A grep of tests and benchmarks for the kernel name found nothing, so
+no run behind the paper's table was found in the inspected sources. The
+card peak (FP32 23.70 TFLOPS, 2.572 GHz boost) is from the TechPowerUp RTX
+5060 Ti 16 GB page used in Chapter 51.
+
+54.2  Claims
+------------
+Source lines 2-4: a production continuous-time neural jump-ODE filter,
+RK4 with Poisson jump events. Paper 568 (author-reported, not
+reproduced): the weight matrix "is cached in shared memory s_W once per
+thread block"; a table for 16,384 trajectories, t from 0 to 1 with dt =
+0.01 (100 RK4 steps) and Poisson jumps:
+  torchdiffeq   1,840.0 us   8.9e3 traj/s
+  multi-kernel    215.4 us   7.6e4 traj/s
+  fused             8.82 us  1.86e6 traj/s
+with 24.4x and 208x speedups, and, in the abstract, "over 1.8 x 10^7
+trajectories/s".
+
+54.3  Check 1: the integrator (passes in the port)
+--------------------------------------------------
+The RK4 stages (lines 88-121) are the classical method. Port, float64
+time, no events, against a fine reference: errors 6.3e-7, 3.9e-8, 2.5e-9,
+1.5e-10 for 10, 20, 40, 80 steps; the observed order is 4.00 between 20
+and 40 and 4.00 between 40 and 80. With one event at t = 0.37 and dt = 0.1,
+the step is cut at the event, the jump is added, and the result is within
+9.6e-7 of a reference that integrates to the event, jumps and continues.
+
+54.4  Check 2: the weight staging (K-80)
+----------------------------------------
+Lines 52-56: the block has 128 threads (line 156); the loop loads s_W[
+threadIdx.x ] only for threadIdx.x < 256, so threads 0 to 127 load entries
+0 to 127 and entries 128 to 255 are never written. Those are rows 8 to 15
+of the 16 x 16 matrix. Shared memory is not zero-filled, so the drift of
+the state uses uninitialized values for half of its rows. Chapters 30 and
+34 read the same pattern in two other kernels as an unnumbered static
+note; this is the same pattern in a third file, and the three are
+recorded together as K-80.
+Port: with rows 8-15 zero, the output after the paper's integration differs
+from the full-matrix output by up to 1.17 (the output rms is 1.01); with
+unrelated values in those rows, by up to 1.47. Whatever the hardware
+holds in those words, the integration is not the one the paper describes.
+In addition, threads whose index is at or above batch_size return at line
+50, before the __syncthreads at line 56; in a final block that is partly
+filled, fewer threads take part in loading the matrix, and a barrier
+reached by a subset of the block is outside the rule that every thread of
+the block must reach it (formal reading; exited threads are in practice
+handled by hardware, which I did not test).
+
+54.5  Check 3: the time loop (K-81)
+-----------------------------------
+Line 87 runs the RK4 step only if step > 1e-6 and the jump branch is the
+only other thing that changes the loop state; t advances only on line 122,
+inside the RK4 branch. If the step is cut to t_end - t (lines 72-74) and
+that value is 1e-6 or smaller, and no event is due, nothing in the loop
+changes and the while condition (line 70) stays true. The loop does not
+end.
+The time variables are floats (lines 45-47). Port, float32 time, the
+paper's own configuration (t 0 to 1, dt 0.01, no events): the hundred plain
+steps land at t = 0.99999934, which is 6.6e-7 short of t_end; the next
+iteration cuts the step to 6.6e-7, below 1e-6, and the loop stalls at
+iteration 101. Over a grid of 9 end times and 8 step sizes (72 cases), 15
+did not terminate in the port, among them (end time, dt) = (1.0, 0.01),
+(1.0, 0.02), (0.5, 0.01), (0.7, 0.01), (0.3, 0.01), (2.0, 0.05), (3.0,
+0.1) and (100.0, 0.001). The same logic stalls in float64 time (21 of
+72), but the kernel uses float. Which cases stall depends on rounding. The
+kernel uses plain float additions, which are exact IEEE operations, so I
+expect hardware to match the port, but the CUDA kernel was not run. If it
+does, the benchmark in paper 568 either used another configuration or
+another version of the source; neither is recoverable here.
+
+54.6  Check 4: events (K-82)
+----------------------------
+(a) The event for trajectory b is read at events[b * 32 + ev_idx] (line
+80): the maximum number of events per trajectory is fixed at 32 in the
+code, though the parameter comment says [batch_size, max_events]. A
+caller that allocates another stride is misread, and num_events above 32
+reads into the next trajectory's events. No caller was found.
+(b) The loop looks only at the next event. If its time is before the
+current t (an event before t_start, or an unsorted list), the test on line
+81 is false for it forever, ev_idx never advances, and every later
+event is blocked. Port: events at -0.5 and 0.4 over t 0 to 1: zero of two
+applied, output equal to the no-event output. The kernel assumes sorted
+events within [t_start, t_end) and does not check it.
+(c) An event at exactly t_end is never applied: the cut step ends at
+t_end, the test needs the event time below the end of the step, and the
+loop then ends.
+
+54.7  Check 5: paper 568's table (K-83)
+---------------------------------------
+Throughput recomputed from batch and time: torchdiffeq 16,384 / 1,840 us =
+8.90e6 per second, multi-kernel 7.61e7, fused 1.86e9. The printed values
+8.9e3, 7.6e4 and 1.86e6 are each 1,000 times smaller (they match per
+millisecond, not per second). The abstract's 1.8e7 matches none of the
+three. The speedups, 24.4x and 208x, recompute correctly from the times.
+Next, the fused time. Each trajectory does 100 steps, 4 stages, and 256
+multiply-adds per stage in the 16 x 16 matrix-vector product (lines
+28-34): 102,400 multiply-add instructions per thread, which cannot be
+removed without an algebraic change, since the weights are not reused
+across trajectories except through shared memory. If one thread issues at
+most one FP32 instruction per clock, one trajectory needs at least
+39.8 microseconds at 2.572 GHz, which is 4.5 times the paper's 8.82
+microseconds, whatever the batch. As a whole-batch view, 16,384
+trajectories x 102,400 multiply-adds x 2 flops is 3.36e9 flops, which at
+8.82 microseconds would be 380 TFLOPS against a card peak of 23.7 TFLOPS;
+the peak-rate time is 142 microseconds. The assumption of one FP32 issue
+per thread per clock is mine and I did not look up whether hardware can
+issue more per thread; the whole-batch bound does not rest on it.
+Both views say the 8.82 microsecond figure is not consistent with the
+source as written at the stated configuration.
+
+54.8  Header and comments
+-------------------------
+(a) "Production" and "stochastic filter": no stochastic term appears;
+the jump times are inputs and the drift is deterministic (judgment on
+naming).
+(b) "Entirely within register files", "zero DRAM": the weights, the
+initial state and the events are read from global memory and the result
+is written to it (lines 54, 62, 80, 138); the intermediate stages are in
+registers. The next event, a 72-byte struct, is copied from global
+memory at every loop iteration while events remain (static).
+(c) tanhf of y[j] sits inside the inner loop (line 32); whether the
+compiler hoists it out of the i loop was not inspected.
+
+54.9  Verification and Reproducibility
+--------------------------------------
+Script exp38_neural_jump_ode_port (delivered as .txt with its result;
+captured run output, not committed). Float32 time is emulated with
+numpy float32 scalars; the stall at iteration 101 was also printed by a
+separate three-line check. Line numbers checked against the checkout.
+Limits: CPU port; the half-loaded W is modelled as zeros or arbitrary
+values; no GPU run; the 39.8-microsecond bound assumes one FP32
+instruction per clock per thread; no benchmark script found.
+
+54.10  Chapter Summary and Formal Manifest
+------------------------------------------
+1. RK4 order 4 and event cutting are correct in the port.
+2. K-80: only 128 of 256 weight entries are loaded (rows 8 to 15 of W
+   uninitialized); output differs by up to 1.17 to 1.47 in the port. Same
+   pattern as Chapters 30 and 34.
+3. K-81: the absolute 1e-6 step test can stall the time loop; the paper's
+   own configuration stalls in the float32 port at t = 0.99999934; 15 of 72
+   configurations stall.
+4. K-82: fixed stride of 32 events; one early event blocks all later ones.
+5. K-83: the paper's throughput column is 1,000 times below its own times
+   and batch; the 8.82 microsecond time is below a per-thread instruction
+   bound (4.5 times) and a whole-batch peak bound (16 times).
+
+54.11  References
+-----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_neural_jump_ode.cu; papers/
+phase_6_blackwell_kernels_and_dma_engines/paper_568 and paper_570. Run
+record IVX-38. Chapters 30, 34 and 51. TechPowerUp RTX 5060 Ti 16 GB
+specification page (URL in Chapter 51).
+
+Chapter 55 continues with the remaining small kernels.

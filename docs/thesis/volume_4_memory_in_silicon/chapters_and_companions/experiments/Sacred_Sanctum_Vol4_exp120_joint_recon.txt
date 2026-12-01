@@ -1,0 +1,36 @@
+"""exp120: repo's IMFJointReconPredictorLM and corpus; script logic (150 steps, bs16, lr1e-3, 64 tokens) re-run over seeds, with a null control (alpha 0 vs alpha 0, different seeds) to measure how often the script's verdict rule says KEEP IT.
+Deviation: tokenizer checkpoint is absent in the clone, so a BPE tokenizer (target vocab 500) is trained on the generated train corpus here. usage: first_seed last_seed"""
+import sys,json,math,time,torch,statistics as st
+import types
+_k=types.ModuleType("imf.triton_unitary_ssm_kernel");_k.fused_unitary_ssm_forward=None;sys.modules["imf.triton_unitary_ssm_kernel"]=_k  # stub: CUDA-only kernel is never called on CPU (omni_block.py line 217 requires is_cuda)
+_k2=types.ModuleType("imf.kernels.triton_fused_poincare_discrete_camassa_holm");_k2.triton_poincare_discrete_camassa_holm=None;sys.modules[_k2.__name__]=_k2  # second CUDA-only stub
+sys.path.insert(0,"/downloads/imf");torch.set_num_threads(2)
+from imf.joint_recon_predictor import IMFJointReconPredictorLM
+from imf.bpe_tokenizer import BPETokenizer
+from imf.synthetic_reasoning_corpus import MultiDomainCorpusSynthesizer
+syn=MultiDomainCorpusSynthesizer(seed=2026);tr=syn.generate_corpus(num_samples=800);va=syn.generate_corpus(num_samples=150)
+tok=BPETokenizer();tok.train("\n".join(t for t,_ in tr),target_vocab_size=500);V=len(tok.vocab)
+def enc(S,L=64):
+    f=[];[f.extend(tok.encode(t)) for t,_ in S];n=len(f)//L;return torch.tensor(f[:n*L]).reshape(-1,L)
+TR,VA=enc(tr),enc(va)
+def run(alpha,seed,steps=150):
+    torch.manual_seed(seed)
+    m=IMFJointReconPredictorLM(vocab_size=V,d_model=128,num_layers=2,num_heads=4,polytope_dim=3,num_experts=4,top_k=2,max_seq_len=64,alpha_recon=alpha)
+    o=torch.optim.AdamW(m.parameters(),lr=1e-3,weight_decay=0.01);m.train()
+    for _ in range(steps):
+        b=TR[torch.randint(0,len(TR),(16,))];x,y=b[:,:-1],b[:,1:];_,_,me=m(x,targets=y)
+        o.zero_grad();me["total_loss"].backward();torch.nn.utils.clip_grad_norm_(m.parameters(),1.0);o.step()
+    m.eval();L=T=R=0;rec=0.0
+    with torch.no_grad():
+        for i in range(len(VA)):
+            vb=VA[i:i+1];vx,vy=vb[:,:-1],vb[:,1:];_,_,me=m(vx,targets=vy)
+            L+=me["loss_pred"].item()*vy.numel();T+=vy.numel();R+=me["effective_rank"];rec+=me["loss_recon"].item()
+    return {"ppl":math.exp(min(L/T,20)),"rank":R/len(VA),"recon":rec/len(VA)}
+def verdict(a,b):  # script lines 142-147: a=baseline, b=joint
+    gain=(b["rank"]-a["rank"])/a["rank"]*100;return (a["ppl"]-b["ppl"]>0 or gain>5.0),gain
+s0,s1=int(sys.argv[1]),int(sys.argv[2]);out=[]
+for s in range(s0,s1+1):
+    base=run(0.0,s);joint=run(0.5,s);null=run(0.0,1000+s)
+    r={"seed":s,"base":base,"joint":joint,"null_base2":null,"keep_joint":verdict(base,joint)[0],"keep_null":verdict(base,null)[0],"ppl_diff_joint":base["ppl"]-joint["ppl"],"ppl_diff_null":base["ppl"]-null["ppl"]}
+    out.append(r);print(json.dumps(r),flush=True)
+json.dump({"vocab":V,"train_tokens_rows":len(TR),"val_rows":len(VA),"runs":out},open(f"/tmp/mat/exp120_seeds{s0}_{s1}.json","w"),indent=1)

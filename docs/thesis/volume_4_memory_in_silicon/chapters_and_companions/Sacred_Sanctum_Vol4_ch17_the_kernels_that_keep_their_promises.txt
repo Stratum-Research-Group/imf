@@ -1,0 +1,122 @@
+Vol IV - Chapter 17: The Kernels That Keep Their Promises
+
+A review that only finds faults is a sample of one kind. Here are two files where the body matches the interface.
+
+
+17.1  Scope
+-----------
+Two kernels at IMF @ d35ba310, both read in full with line numbers:
+csrc/fused_blackwell_bit_gated_mha.cu (139 lines) and
+csrc/fused_blackwell_bit_cross_attention.cu (136 lines). The
+related file csrc/fused_blackwell_bit_cross_attention_gate.cu exists
+and was not read. Findings are static. Nothing was compiled or run,
+so nothing here is a claim about correctness on a device, speed,
+or memory traffic.
+
+17.2  Parameter-use table (method of Ch. 15-16)
+-----------------------------------------------
+Gated MHA: every parameter is read or written in the body
+(batch_size and num_heads in the bounds check at line 29 and the
+head index at line 27; hidden_words in the score loops; head_dim
+in the value loop; scale in the score; gate_weights at line 110;
+output_states at line 112). No parameter is unused.
+Cross-attention: likewise every parameter is used (seq_q and
+seq_kv bound the loops at lines 27, 40 and 98; scale at line 48;
+output at line 109). No parameter is unused.
+Contrast with Ch. 15-16, where each kernel had at least one
+unused parameter or unimplemented banner mechanism.
+
+17.3  What the bodies implement
+-------------------------------
+Both kernels use one block per (query position, batch-head) and
+128 threads (launchers, lines 131 and 128). Both follow the same
+three-phase form: a causal (gated MHA, loop bound j <= pos_i) or
+full (cross-attention, kv < seq_kv) score pass to find the maximum;
+a second pass for the sum of exponentials, both max-subtracted; and
+a value pass that recomputes each probability and accumulates the
+fp16 values. The score is the 1-bit bipolar dot product
+hidden_words*32 - 2*popcount(q XOR k), which is the correct bipolar
+inner product for sign-bit vectors. The block-level reductions use
+a warp shuffle, then a small shared array of one float per warp
+(sized in the launcher as threads/32 floats), with __syncthreads
+between the write of the max and the later reuse of the same
+array for the sum (lines 63-69 and 87-92 for gated MHA; lines
+62-69 and 88-93 for cross-attention). The early return at the top
+depends only on block-uniform values, so every thread of a block
+reaches the barriers and the full-mask shuffles. Judgment: these
+are the standard algorithm, written correctly on a read-through. A
+read-through does not replace a test; no test was executed here.
+
+17.4  Findings that remain
+--------------------------
+K-15 (static; gated MHA banner): the banner says each head output
+is modulated by "a sigmoid gating vector computed from token
+inputs in registers". The body computes the gate from
+gate_weights[h, d] (line 110): a learned per-head, per-channel
+weight, the same for every token. Nothing in the body derives the
+gate from the token's inputs. The gate itself is applied
+correctly as sigmoid(g) times the attention output. The
+banner's "from token inputs" wording does not match the code; the
+code is a static learned channel gate. Whichever one the author
+intends, the two should agree.
+
+K-16 (static; cost structure, not measured): in both kernels the
+value pass (gated MHA lines 95-107; cross-attention lines 96-108)
+recomputes the Hamming score for each output dimension d a thread
+owns, inside the loop over keys. Per query the source therefore
+contains one score computation per key in each of the first two
+passes, and one per key per d-iteration in the third. With
+head_dim = 128 and 128 threads, each thread owns one d, so each
+score is computed 128 times in the value pass across the block.
+This is a count of operations in the source text. It says nothing
+about wall time, because the hardware may overlap or cache these
+loads and popcounts, and no timing was taken. Whether a
+restructuring (computing probabilities once into shared memory and
+then contracting) would be faster is a hypothesis, labelled
+needs-measurement.
+
+K-17 (static; cross-attention banner): "zero HBM intermediate
+score buffers" matches the body: no score array is written to
+global memory. The banner's "in warp registers" is accurate for
+the dot product accumulator. The claim is about buffers in the
+source, not about measured memory traffic, and is not tested.
+
+17.5  Index width (conditional)
+-------------------------------
+Offsets such as (bh * seq_len + pos_i) * hidden_words are computed
+in 32-bit int in both files. For large batch-head and sequence
+products the intermediate can exceed 2^31 - 1. At the shapes
+a caller is likely to use this is probably not reached; no caller
+was inspected, so this is a conditional note and not a finding.
+
+17.6  Verification and Reproducibility
+--------------------------------------
+Reproduce by opening both files at the pinned commit and
+tabulating each parameter against the body (Section 17.2), then
+reading the three-phase structure against 17.3. No run record
+exists for this chapter. The numbers in K-16 (128 recomputations
+per score at head_dim 128 and 128 threads) follow from lines 95
+and 131 alone and were not measured.
+
+17.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. Gated MHA and cross-attention use every parameter and
+     implement the three-pass softmax attention their banners
+     name, on a static read (Ch. 17.2-17.3).
+2. K-15: the gated-MHA gate is a static learned channel weight,
+     not a function of token inputs as the banner states.
+3. K-16: the value pass recomputes each score once per owned
+     output dimension; cost is source-level only, a restructuring
+     is needs-measurement.
+4. K-17: the cross-attention "no score buffer" claim matches the
+     source; its performance meaning is untested.
+5. Across Ch. 15-17, 5 of 6 attention-family files read showed a
+     banner or interface divergence. This is a small, non-random
+     sample, and says nothing about files not read.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_gated_mha.cu;
+csrc/fused_blackwell_bit_cross_attention.cu. This volume, Ch. 15-16.
+
+Chapter 18 turns to the io_uring fleet.

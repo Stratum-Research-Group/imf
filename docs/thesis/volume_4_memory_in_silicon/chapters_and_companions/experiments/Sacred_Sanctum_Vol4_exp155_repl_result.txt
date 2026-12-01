@@ -1,0 +1,102 @@
+{
+ "A_doc_modes": [
+  ":lean",
+  ":ps",
+  ":py",
+  ":rs",
+  ":sh"
+ ],
+ "A_handled_modes": [
+  ":bpf",
+  ":c",
+  ":crispr",
+  ":dna",
+  ":exit",
+  ":lean",
+  ":orf",
+  ":py",
+  ":quant",
+  ":quit",
+  ":rs",
+  ":smi"
+ ],
+ "A_engine_var_line22_used_before_reassign": 3,
+ "B_stdout": [
+  "===========================================================================",
+  "  IMF AGENTIC SELF-CORRECTION COMPILER & SCIENCE REPL (v0.8.0)",
+  "  Compilers: :py, :rs, :c, :bpf, :lean",
+  "  Sciences : :dna, :crispr, :orf, :smi, :quant, :quit",
+  "===========================================================================",
+  "[*] Switched to Python AST verifier mode.",
+  "[*] Dispatching to python verifier...",
+  "[✓ PASS] Verification Succeeded:",
+  "    Valid Python syntax & AST compilation.",
+  "[✓ PASS] Compiler Verification Succeeded:",
+  "    Valid Python syntax & AST compilation.",
+  "[*] Dispatching to python verifier...",
+  "[✗ FAIL] Diagnostic:",
+  "    Python SyntaxError: '(' was never closed (<unknown>, line 1)",
+  "[✗ FAIL] Compiler Diagnostic:",
+  "    Python SyntaxError: '(' was never closed (<unknown>, line 1)",
+  "[*] Triggering Test-Time Agentic Self-Correction Engine...",
+  "[!] Requires further AST synthesis: Python SyntaxError: '(' was never closed (<unknown>, line 1)",
+  "[*] Dispatching to python verifier...",
+  "[✓ PASS] Verification Succeeded:",
+  "    Valid Python syntax & AST compilation.",
+  "[✓ PASS] Compiler Verification Succeeded:",
+  "    Valid Python syntax & AST compilation.",
+  "[*] Switched to DNA FASTA nucleotide verifier mode.",
+  "[*] Dispatching to dna verifier...",
+  "[✗ FAIL] Diagnostic:",
+  "    Invalid nucleotide characters detected: {'X'}",
+  "[✗ FAIL] Compiler Diagnostic:",
+  "    Invalid nucleotide characters detected: {'X'}",
+  "[*] Triggering Test-Time Agentic Self-Correction Engine...",
+  "[!] Requires further AST synthesis: Unknown domain for self-correction",
+  "[*] Dispatching to dna verifier...",
+  "[✓ PASS] Verification Succeeded:",
+  "    Valid DNA sequence (Length=4, GC=50.0%).",
+  "[✓ PASS] Compiler Verification Succeeded:",
+  "    Valid DNA sequence (Length=4, GC=50.0%).",
+  "Goodbye."
+ ],
+ "B_count_PASS_lines": 6,
+ "B_count_FAIL_lines": 4,
+ "B_count_REPAIRED": 0,
+ "B_count_triggering": 2,
+ "C_candidates_independent_of_input": {
+  "python": true,
+  "rust": true,
+  "lean4": true,
+  "c": true,
+  "dna": true
+ },
+ "C_python_candidates": [
+  "    total = 0",
+  "    for x in items: total += x",
+  "    return total",
+  "    if not items: return 0"
+ ],
+ "D_templates_repair": {
+  "def f(items):": {
+   "REPAIRED": true,
+   "tail": [
+    "[✓ REPAIRED] Autonomous Self-Correction Succeeded:",
+    "    total = 0",
+    "    total = 0",
+    "    total = 0",
+    "    return total"
+   ]
+  },
+  "def f(values):": {
+   "REPAIRED": true,
+   "tail": [
+    "[✓ REPAIRED] Autonomous Self-Correction Succeeded:",
+    "    total = 0",
+    "    total = 0",
+    "    total = 0",
+    "    return total"
+   ]
+  }
+ }
+}

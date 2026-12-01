@@ -1,0 +1,87 @@
+Vol IV - Chapter 45: An Absolute Threshold in a QR
+
+A tolerance that does not scale is a decision about units that nobody wrote down.
+
+
+45.1  Scope
+-----------
+csrc/fused_blackwell_bit_givens_qr.cu at IMF @ d35ba310 (111 lines, read
+in full) and run record IVX-29, a CPU numpy port (16 x 16) in float64
+and float32. The kernel was not compiled or run.
+
+45.2  Claims
+------------
+Lines 4-6: "Bitplane Givens-QR Decomposition Kernel. Computes exact
+orthogonal-triangular factorizations (A = Q * R) for 16x16 representation
+matrices using in-register Givens plane rotations and hardware hypotf
+primitives." One warp handles one matrix; R and Q are staged in shared
+arrays (lines 32-33).
+
+45.3  Check 1: the algebra (passes)
+-----------------------------------
+For each pair of rows (i - 1, i) the kernel forms c = a / r and s = -b / r
+with r = hypot(a, b) (lines 57-59) and applies [c -s; s c] to the two rows
+of R (lines 72-73). The new top entry is r and the new bottom entry is
+zero. The same rotation is applied to the two columns of Q (lines 81-82),
+which is Q times the transpose of the rotation, so Q R stays equal to A.
+Within the warp, lane 0 reads before the shuffle that broadcasts c and s,
+all lanes write after it, and a __syncwarp (line 84) closes each rotation,
+so no cross-lane hazard is found in a read of this loop.
+Port, random matrices, scale 1 (100 each): |Q R - A| at most 4.4e-15
+(float64), 2.0e-6 (float32); |Q^T Q - I| at most 1.3e-15 and 6.0e-7;
+largest strict-lower entry of R 3.9e-16 and 2.1e-7.
+
+45.4  Check 2: the threshold on line 56 (K-60)
+-----------------------------------------------
+A rotation is applied only if |b| > 1e-7. The threshold is absolute. The
+port multiplies the same random matrices by a scale:
+  scale 1e-6: Q R still reproduces A (the skipped entries are small in
+              absolute terms), Q stays orthogonal, but the largest
+              strict-lower entry of R is 0.099 of the matrix scale
+              (float64) and 0.096 (float32). R is not triangular to working
+              precision.
+  scale 1e-8: no rotation is ever applied. Q is the identity, R equals A,
+              and the strict-lower part of R reaches 4.1 times the scale.
+              The factorization identity holds (0 error), but R is a full
+              matrix, not triangular.
+So for matrices whose entries are of order 1e-6 or below (covariances in
+small units, for instance) the output is not an upper-triangular R and
+nothing says so. Entries near or above 1 are unaffected. The right
+threshold depends on the data scale; a relative test (compare b with the
+norm of the column or with a) would not have this property. Callers'
+scales were not inspected.
+
+45.5  Header and comments
+-------------------------
+(a) "exact" is not literal in float32: the port's reconstruction error
+is 2.0e-6 at scale 1.
+(b) "Bitplane": no bit unpacking or bit operation appears in the file
+(by grep for popc, bit shifts of packed words, mma: not found in this file). The
+word occurs in the banner only. "hardware hypotf primitives": hypotf is a
+math-library call at line 57; whether it maps to a single hardware
+instruction was not checked.
+(c) The comment at line 31 says "2 warps per block"; the arrays have 4
+entries and the launcher uses 128 threads, which is 4 warps (line 104).
+The comment is stale. The two arrays together take 8 KiB per block.
+
+45.6  Verification and Reproducibility
+--------------------------------------
+exp29_givens_qr_port.py (numpy, seed 29). Captured run output delivered
+as .txt, not committed to any repository.
+
+45.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The rotation algebra and the Q update are correct; QR = A and Q is
+     orthogonal on the port at scale 1.
+2. K-60: the absolute 1e-7 skip threshold leaves R non-triangular for
+     small-scale input (0.099 of the scale at 1e-6, full matrix at 1e-8).
+3. "exact", "Bitplane" and the warp comment are loose (static).
+4. Proposed: skip only when b is exactly zero (r is then nonzero whenever
+     b is not), or use a relative test, and state the scale assumption.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_givens_qr.cu. Run record
+IVX-29. This volume, Ch. 44.
+
+Chapter 46 continues with Hessenberg and shifted QR.

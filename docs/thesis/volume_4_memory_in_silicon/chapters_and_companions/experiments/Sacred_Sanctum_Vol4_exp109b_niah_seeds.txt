@@ -1,0 +1,10 @@
+# Vol IV exp109b: model-free check on the benchmark_niah_matrix.py grid: for every one of the 25 cells, does the training needle value equal the evaluation needle value (same generator, same seeds as the script)? Read-only.
+import random,json,torch
+def gen(N,d,seed):
+    random.seed(seed);torch.manual_seed(seed);torch.randint(0,800,(1,N));k=random.randint(800,899);v=random.randint(900,999);return v
+eq=[];tot=0
+for N in (1024,2048,4096,8192,16384):
+    for d in (0.10,0.25,0.50,0.75,0.90):
+        tot+=1
+        if gen(N,d,1000*N+int(d*100))==gen(N,d,5000*N+int(d*100)): eq.append((N,int(d*100)))
+print(json.dumps({"cells":tot,"cells_with_equal_train_eval_value":eq}))

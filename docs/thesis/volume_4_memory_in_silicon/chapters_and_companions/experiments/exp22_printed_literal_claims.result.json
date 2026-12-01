@@ -1,0 +1,69 @@
+{
+ "py_files": 590,
+ "literal_result_phrase_prints": 129,
+ "files_with_one_or_more": 103,
+ "top_files": [
+  [
+   "scripts/verify_vol1_worked_examples.py",
+   16
+  ],
+  [
+   "scripts/verify_vol2_worked_examples.py",
+   6
+  ],
+  [
+   "scripts/serialize_7b_distilled_step1000_to_imf.py",
+   2
+  ],
+  [
+   "scripts/verify_cross_volume_citations.py",
+   2
+  ],
+  [
+   "scripts/benchmark_autonomous_swarm.py",
+   2
+  ],
+  [
+   "benchmarks/benchmark_iouring_double_buffering_ring.py",
+   2
+  ],
+  [
+   "benchmarks/benchmark_iouring_bidirectional_splice.py",
+   2
+  ],
+  [
+   "benchmarks/benchmark_iouring_mmap_splice_ring.py",
+   2
+  ],
+  [
+   "scripts/audit_monograph_style.py",
+   1
+  ],
+  [
+   "scripts/audit_trilogy_internal_links.py",
+   1
+  ]
+ ],
+ "first_20_locations": [
+  "scripts/audit_monograph_style.py:37",
+  "scripts/audit_trilogy_internal_links.py:43",
+  "scripts/verify_parquet_lake_ci.py:54",
+  "scripts/verify_vol1_worked_examples.py:37",
+  "scripts/verify_vol1_worked_examples.py:43",
+  "scripts/verify_vol1_worked_examples.py:96",
+  "scripts/verify_vol1_worked_examples.py:99",
+  "scripts/verify_vol1_worked_examples.py:103",
+  "scripts/verify_vol1_worked_examples.py:130",
+  "scripts/verify_vol1_worked_examples.py:140",
+  "scripts/verify_vol1_worked_examples.py:143",
+  "scripts/verify_vol1_worked_examples.py:146",
+  "scripts/verify_vol1_worked_examples.py:157",
+  "scripts/verify_vol1_worked_examples.py:160",
+  "scripts/verify_vol1_worked_examples.py:175",
+  "scripts/verify_vol1_worked_examples.py:178",
+  "scripts/verify_vol1_worked_examples.py:181",
+  "scripts/verify_vol1_worked_examples.py:186",
+  "scripts/verify_vol1_worked_examples.py:189",
+  "scripts/run_all_hardware_benchmarks.py:29"
+ ]
+}

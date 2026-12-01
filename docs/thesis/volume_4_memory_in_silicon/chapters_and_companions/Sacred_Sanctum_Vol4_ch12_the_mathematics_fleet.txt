@@ -1,0 +1,130 @@
+Vol IV - Chapter 12: The Mathematics Fleet
+
+Seventy-three kernels named for theorems. What is actually inside?
+
+
+12.1  The sample, named
+-----------------------
+The 73 fused_blackwell_* files carry banners from the research
+mathematics shelf: modularity of abelian surfaces, Khare-
+Wintenberger lifting, Beilinson regulators, Coleman integration,
+Serre duality. This chapter opens five of the 73 - a sample, not
+a corpus claim - chosen to span the shelf: two read completely
+(abelian_surface_modularity, khare_wintenberger_lifting), three
+read at kernel-body level (beilinson_regulator,
+serre_duality_trace, coleman_integration at declaration level
+only). Everything below is scoped to these five files at IMF
+@ d35ba310. The other 68 were not inspected for this chapter.
+
+12.2  The one that fabricates: abelian_surface_modularity
+---------------------------------------------------------
+csrc/fused_blackwell_abelian_surface_modularity.cu (147 lines,
+fully read) banners "fast Siegel Hecke eigenvalue computation
+lambda_p, Euler factor coefficient matching, and Calabi-Yau
+Frobenius trace verification directly in SM 12.0 warp registers".
+The device function at its center:
+
+    // Deligne-Weil bound for abelian surface of dimension g = 2:
+    // |a_p| <= 4 * sqrt(p), |b_p| <= 6 * p
+    float sqrt_p = sqrtf(p);
+    float a_p = 2.0f * sqrt_p * cosf((float)(conductor % 100) * 0.05f);
+    float b_p = 2.0f * p * cosf((float)(conductor % 50) * 0.1f) + p;
+    uint32_t valid_dw = (fabsf(a_p) <= 4.0f * sqrt_p + 1e-4f && ...) ? 1 : 0;
+
+The "Hecke eigenvalue" a_p is a cosine of the conductor mod 100,
+scaled to sit inside the Deligne-Weil bound by construction - and
+then "verified" against that bound, which it cannot fail. No
+Frobenius trace is computed from any curve; no eigenvalue is
+computed from anything. The kernel's own benchmark harness feeds
+it conductors 277 + (i mod 500) and primes drawn from {3, 5}
+only, and its warp shuffle computes a maximum it never uses.
+Finding K-06 (static, one file fully read): this kernel
+fabricates its central quantity from a trigonometric placeholder
+and validates the fabrication against a bound it is constructed
+to satisfy. The banner's claim is not a shortened truth; it is a
+different computation.
+
+12.3  The one that computes honestly: khare_wintenberger_lifting
+----------------------------------------------------------------
+csrc/fused_blackwell_khare_wintenberger_lifting.cu (165 lines,
+fully read) takes a_p, p, k, d as INPUTS and evaluates genuine
+textbook formulas: the framed deformation ring dimension
+4 + 3d, Frobenius slopes from the roots of T^2 - a_p*T + p^(k-1)
+(with the real-root and complex-root branches handled
+separately), and a weak-admissibility check that the slopes sum
+to the Hodge weight. This is real, careful formula evaluation.
+Its limit is equally visible: the theorem it is named for -
+the existence of modular lifts - is not a computation any kernel
+can perform, and this one does not try; it computes derived
+quantities from inputs it is given. A banner reading "evaluates
+deformation-ring dimension and Frobenius slopes from supplied
+invariants" would be accurate. The actual banner reaches further.
+
+12.4  The sampled three, at body level
+--------------------------------------
+beilinson_regulator (158 lines, kernel body read): takes
+regulator determinants as INPUT and checks each against a
+heuristic bound 1.0 + 0.5*weight; its harness feeds it synthetic
+determinants 1.25 + 0.15*cos(i). It validates provided numbers
+against an internal heuristic - it does not construct Beilinson's
+elements or compute a regulator. serre_duality_trace (113 lines,
+kernel body read): computes a genuine trace pairing, dual norms,
+and a non-degeneracy residual over supplied cohomology-class
+vectors - real linear algebra on provided inputs, the most
+honest of the sampled five after khare_wintenberger.
+coleman_integration (204 lines, declarations only): contains warp
+reductions and p-power terms; not classified here.
+
+12.5  What the sample supports - and what it does not
+-----------------------------------------------------
+Across five files: one fabricates its named object (K-06), two
+evaluate honest formulas on supplied inputs while their banners
+imply more (khare_wintenberger, serre_duality), one checks
+provided numbers against a heuristic under a theorem's name
+(beilinson), one unclassified. The pattern this rhymes with is
+Volume VII's formal-suite finding - theorem names wrapped around
+less than the name - now visible at the CUDA layer; the rhyme is
+a judgment, marked as one, and the base here is five files of
+73. What the sample does not support: any statement about the
+other 68 files, and any statement that the fleet's mathematics
+claims are uniformly hollow. The two honest kernels are not
+padding; they are exactly the kind of artifact this series wants
+more of - formulas with pins and inputs. Their banners are the
+problem, not their arithmetic.
+
+12.6  Verification and Reproducibility
+--------------------------------------
+Fully read: csrc/fused_blackwell_abelian_surface_modularity.cu,
+csrc/fused_blackwell_khare_wintenberger_lifting.cu (quotes
+verbatim). Body-level: csrc/fused_blackwell_beilinson_regulator.cu,
+csrc/fused_blackwell_serre_duality_trace.cu. Declaration-level:
+csrc/fused_blackwell_coleman_integration.cu. All IMF @ d35ba310;
+line counts by wc -l; sample selection and scope as stated in
+12.1. No mathematics-fleet kernel was compiled or executed;
+classification is source reading only.
+
+12.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. Five of 73 mathematics-named kernels inspected: one fabricates
+     its banner's central quantity and self-validates the
+     fabrication (K-06, abelian_surface); two compute honest
+     textbook formulas on supplied inputs under overreaching
+     banners; one validates inputs against a heuristic; one
+     unclassified.
+2. The Volume VII rhyme - theorem names over thinner content -
+     appears at the CUDA layer in this sample; marked as judgment,
+     based on five files, no corpus claim.
+3. The honest kernels are the model to keep: pinned formulas,
+     named inputs. Their banners, not their arithmetic, are what
+     fails review.
+
+References
+----------
+IMF @ d35ba310: the five csrc/ files named in 12.6. Volume VII,
+Ch. 5 (formal-suite sweep: two fully read files, 463
+name-cooccurrences). This volume, Ch. 10-11 (census; working
+set).
+
+The census, the working set, and the mathematics fleet are read.
+Chapter 13 turns to what CAN be executed here: the host-side
+benchmarks, compiled and run on this machine.

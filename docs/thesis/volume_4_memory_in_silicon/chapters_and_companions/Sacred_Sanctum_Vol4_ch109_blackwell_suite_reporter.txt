@@ -1,0 +1,36 @@
+Vol IV - Chapter 109: A Reporter That Reports What It Was Given
+
+"The honest part of a summary is the part that can be recomputed."
+
+SCOPE
+This chapter reads scripts/benchmark_blackwell_suite.py (102 lines) and its committed output benchmark_results/blackwell_sm120_telemetry_complete.json at repository commit d35ba31, and compares it with the two committed files it summarises, benchmark_results/forensic_cuda_kernels.json and forensic_dma_storage.json. Experiment 88 re-derives the summary with the script's own selection rules. The script was not run, and the binaries it would launch if the inputs were missing were not run. Experiment 88 is read-only and its output is captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-9) calls the script a "live-measured hardware benchmark reporter" that "replaces the prior hardcoded telemetry dictionary" and writes telemetry "with explicit measurement_class tags". Every block of the output carries measurement_class "MEASURED_HARDWARE".
+
+K-266. The summary is faithful to its sources (experiment 88). Applying the script's selection rules (batch 1 and batch 4096 for the Leech MoPE kernel, B=1 for the Lie rolling cache, the last row of the GEMM and FP4 lists, and the named DMA tiers) to the committed source files reproduces the committed telemetry file in all 16 fields I compared: 44.55 us GPU and 44.65 us host for the Lie kernel, 17.83 us at batch 1 and 18.91 us at batch 4096 for MoPE with 0 argmin mismatches, 1,177.35 GFLOPS for the PLQ GEMM against 73.09 TFLOPS for cuBLAS, a slowdown of 62.08, FP4 at 34.6 GFLOPS, and the five DMA throughputs. The slowdown ratio recomputes from the two throughputs (73,090 / 1,177.35 = 62.08). The last rows of both GEMM lists are 2048 x 4096 x 2048, matching the labels. This is a good reporter: it copies, it does not invent, and it leaves the 62x slowdown in the file next to the headline kernels.
+
+K-267. The blanket tag carries no information about quality. All five blocks and the top level are tagged MEASURED_HARDWARE (line 45 and one per block), a literal. The tag is correct for the numbers as far as they came from a GPU run, but it is also attached to the libcufile entry, whose source record shows nvidia_fs_loaded 0 and compat_mode_flag 1: the 2.068 GB/s there is the library's compatibility path, which does not use direct GPU storage access, so the entry is a measurement of a fallback. The output keeps both flags (lines 90-91) and so a careful reader can see it; the tag does not. Judgment: the class names a source (hardware), not a claim about which path was timed.
+
+K-268. The output cannot be tied to a run. Neither source file has a commit, a timestamp or a date at its top level (the top-level scalar fields are device, compute capability and free VRAM), and the telemetry file adds none. The script reads whatever file exists: ensure_file runs the binary only when the file is absent (lines 23-27), so a stale file from an older build is summarised as "live-measured" with no check of age. The docstring's word "live" is true of the binary when it is run and not of the file when it is read. The binaries themselves are build artifacts that a fresh clone does not carry (Chapter 7 runbook), so in a fresh clone the committed JSON is what the script reads.
+
+K-269. The fallbacks are silent. next(..., default) picks the first or last row when the requested batch or B is missing (lines 35-37). In the committed data all requested rows exist (experiment 88 checked B=1, batch 1 and batch 4096), so no fallback was used; but if a rebuilt run omitted one, the output would carry another row's value under a name that says B=1 or batch 4096. The docstring's "replaces the prior hardcoded telemetry dictionary" refers to an earlier version of the file, which I did not inspect; the history shows two commits touching it.
+
+WHAT IS RIGHT
+The reporter uses committed measurements, names its source artifacts in the output (lines 46-49), keeps provenance flags for the cuFile path, and publishes the unfavourable GEMM comparison. Among Chapters 105 to 109 it is the one whose output was recomputed from its inputs and matched.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 88 recomputes 16 summary fields (listed in its output; the chunk and SO(4) fields were not compared) from the two source files and compares with the committed file (match: true). It checked the presence of the selected rows. Not verified: that the source files themselves were produced by the binaries named; Chapters 6 and 7 treat the DMA and benchmark-battery results.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-266: the compared fields equal a re-derivation from its sources; the 62.08x slowdown is kept.
+2. K-267: the MEASURED_HARDWARE tag is a literal on every block, including a compatibility-mode cuFile figure.
+3. K-268: no commit or timestamp anywhere in the chain; stale inputs are accepted as "live".
+4. K-269: silent first-or-last-row fallbacks, unused in the committed data.
+5. Credit: the most reproducible summary in this stretch.
+6. Limits: a comparison of files; no GPU run.
+
+REFERENCES
+scripts/benchmark_blackwell_suite.py lines 23-45, 90-91; benchmark_results/blackwell_sm120_telemetry_complete.json, forensic_cuda_kernels.json and forensic_dma_storage.json (commit d35ba31). Experiment 88 files.
+
+Next: Chapter 110 reads the autonomous RSI engine.

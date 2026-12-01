@@ -1,0 +1,28 @@
+# Vol IV exp114: benchmarks/legacy_benchmarks/benchmark_dimension_scaling.py, its model class and data lines (63-69, 81-105) re-run on CPU from a scratch directory (the script creates ./assets at import and calls torch.cuda unconditionally at lines 78-79). Reports validation loss and accuracy against the chance level, for D in {4,16} and both families, 150 steps as in the script, plus a labels-are-random check. Latency is CPU and not comparable with the script's GPU figures. Read-only.
+import sys,os,importlib.util,json,math,time,torch,torch.nn.functional as F
+sys.path[:0]=["/downloads/imf"]
+os.chdir("/tmp/run113")
+sp=importlib.util.spec_from_file_location("ds","/downloads/imf/benchmarks/legacy_benchmarks/benchmark_dimension_scaling.py");m=importlib.util.module_from_spec(sp)
+try: sp.loader.exec_module(m);imp="ok"
+except Exception as e: imp="import error: "+repr(e)[:150]
+res={"import":imp,"chance_loss_ln128":round(math.log(128),4),"chance_acc_pct":round(100/128,3)}
+if imp=="ok":
+    B,T,d,C,steps=128,64,256,128,150
+    torch.manual_seed(42)
+    X=torch.randn(B,T,d);y=torch.randint(0,C,(B,T));Xv=torch.randn(B//2,T,d);yv=torch.randint(0,C,(B//2,T))
+    res["labels_dependent_on_inputs"]="no: y_train and y_val are drawn with randint independent of X (script lines 66, 69)"
+    res["rows"]=[]
+    for fam in ("simplex","orthoplex"):
+        for D in (4,16):
+            torch.manual_seed(0)
+            mod=m.PolytopeEvalModel(d,D,fam,C);opt=torch.optim.AdamW(mod.parameters(),lr=3e-3,weight_decay=1e-4)
+            t0=time.perf_counter()
+            for _ in range(steps):
+                opt.zero_grad();lg=mod(X);l=F.cross_entropy(lg.view(-1,C),y.view(-1));l.backward();opt.step()
+            ms=(time.perf_counter()-t0)*1000/steps
+            mod.eval()
+            with torch.no_grad():
+                lv=mod(Xv);vl=F.cross_entropy(lv.view(-1,C),yv.view(-1)).item();va=(lv.argmax(-1)==yv).float().mean().item()*100
+                tr=(mod(X).argmax(-1)==y).float().mean().item()*100
+            res["rows"].append({"family":fam,"D":D,"vertices":mod.connector.num_vertices,"train_loss_final":round(l.item(),3),"train_acc":round(tr,1),"val_loss":round(vl,3),"val_acc":round(va,2),"cpu_ms_per_step":round(ms,1)})
+print(json.dumps(res))

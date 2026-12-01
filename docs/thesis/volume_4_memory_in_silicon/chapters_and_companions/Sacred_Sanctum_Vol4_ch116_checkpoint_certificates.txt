@@ -1,0 +1,38 @@
+Vol IV - Chapter 116: Certificates Written Into the Converter
+
+"A certificate is a statement by someone other than the party holding it."
+
+SCOPE
+This chapter reads scripts/upgrade_imf_checkpoints.py (153 lines) at repository commit d35ba31 and checks the proof certificates it embeds against the repository's Lean files (experiment 95, read-only, no Lean run). The converter itself was not run: the source checkpoints it converts are not tracked in the repository, and there is nothing to convert in the clone. The repository was not written (git status clean). Experiment 95's output is captured run output, not committed. The embedded dictionary asserts that proofs were kernel-verified; that is a claim made by repository text, and this chapter treats it as the author's claim to test, not as evidence.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-17) says the script upgrades v1 containers to a v2 format "with 128-byte headers, page-aligned tensor offsets, and formal Lean 4 verification certificates". Lines 40-68 define three certificates for three model names, each with a Lean module, a list of theorem names, "kernel_verified": True, "axioms_used": 0 and a SHA-256 digest. The writer stores the chosen certificate in the container metadata as formal_proof_certificate (imf_container.py line 218), and the reader exposes it (line 391).
+
+K-304. The named theorems are not in the repository (experiment 95). Of the 13 theorem names across the three certificates and the default certificate (five for the 1B entry, three each for the 7B and 70B entries, two for the default), none occurs in any of the Lean files of the clone (a whole-word search over every tracked and untracked .lean file under the repository root). The module names fare no better: IMF.MotivicIUTT and IMF.LeechLatticePolytope correspond to no file of that name; IMF.PolytopeSparsity has two same-named files (one under docs/thesis/volume_2_higher_dimensional_spaces/proofs/, one in lean_pilot/Pilot/), byte-identical (the same SHA-256), whose theorems concern expert-ratio and routing arithmetic, none of them with the certified names. Scoped to the inspected sources: not found.
+
+K-305. The digests match nothing. The 7B certificate's SHA-256 is 8a72b4...3a81 and the two same-named PolytopeSparsity files hash to fbfc2b...319a; the claimed digest equals neither. No file corresponds to the other two certificates' modules, so their digests cannot be compared. The third digest has a visible pattern: its last 24 hex characters repeat a six-character block (019283), which a real SHA-256 value would be extraordinarily unlikely to do (judgment, from the pattern; the probability is not computed here). The first two digests show no such pattern.
+
+K-306. The certificate is attached by a name table, not by what is converted. In the all-core path (lines 135-145), the 7B checkpoint gets the 7B certificate, the 100B Leech MoPE checkpoint gets the "70B PLQ" certificate (a different model name), and the 15M distilled drafter gets the "1B foundation" certificate, whose module is IMF.MotivicIUTT. No code connects a certificate to a checkpoint's weights; the converter copies tensors (lines 110-114) and passes a fixed dictionary to the writer. A tiny drafter therefore leaves the converter carrying a "kernel_verified" certificate for a theorem list about a different model. The default certificate (lines 91-96) is attached to any other conversion with the same two flags.
+
+K-307. The flags are constants. "kernel_verified": True and "axioms_used": 0 are literals in the source. No Lean kernel is called, no theorem is checked, the digest is not computed from a file (it is a string) and the reader of a converted container sees the flags as if a verifier had set them. The flags would be present with the same values if every named theorem were false. Theorem names such as sphere_packing_24d_optimal and mochizuki_log_volume_bound name results whose formal proof would be a major undertaking; a formal proof of either, with zero axioms beyond the standard three, would be an event, and the repository holds no file in which they could sit. I make no claim about the mathematics; I report that nothing in the clone can stand behind the names.
+
+K-308. A conversion that validates nothing. The reader is opened with verify_checksums=False and tensors are read with verify=False (lines 80 and 111), so a corrupt source would be converted and sealed without checking, and the result is reported as "successfully sealed" with its size and time (line 122). Encodings are passed through from the source metadata with a float16-scales default (line 113) and no conversion of values happens in this script despite the docstring's mention of ingesting raw weights into LittleBit-2 or E8 and Leech24 lattices; the encodings listed in the import are not used for conversion in this file. The three model names in the docstring (lines 14-16) are outputs that the clone does not contain.
+
+WHAT IS RIGHT
+The metadata path is a good design in principle: a container that carries a machine-readable link to its proofs, with a digest, is what a verifiable release would need. The converter records the source name and time (lines 83-84) and streams tensors with page alignment. The gap is that the link points at nothing the repository holds.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 95 parses the dictionary from the script text by syntax tree, searches all Lean files for each theorem name as a whole word, hashes the modules that share a name with a certificate and tests the digest tail for a repeat. Line numbers come from a numbered listing. Not done: converting anything, running Lean, reading other repository copies of the certificates (the same flags and the 7B digest also appear in scripts/export_omnilm_100_v2.py, which I did not read beyond the matching lines).
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-304: none of 13 certified theorem names occurs in any Lean file; two of the three modules have no file.
+2. K-305: the 7B digest matches neither same-named file; the third digest repeats a six-character block.
+3. K-306: certificates are attached by a name table; the 15M drafter gets the 1B certificate.
+4. K-307: kernel_verified and axioms_used are literals.
+5. K-308: checksums are off, no value conversion occurs, the target checkpoints are absent.
+6. Limits: static read; no conversion; the certificates are a claim of the repository.
+
+REFERENCES
+scripts/upgrade_imf_checkpoints.py lines 40-68, 80-122, 135-145; imf/imf_container.py lines 217-218, 390-391; lean_pilot/Pilot/PolytopeSparsity.lean. Experiment 95 files.
+
+Next: Chapter 117 reads the Mathlib upgrade engine.

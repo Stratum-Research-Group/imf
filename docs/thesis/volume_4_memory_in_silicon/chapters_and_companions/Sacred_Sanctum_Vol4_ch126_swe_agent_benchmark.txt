@@ -1,0 +1,38 @@
+Vol IV - Chapter 126: Three Bugs and Two Rewrite Rules
+
+"A repair tool that fixes the bugs it was built from is a lookup."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_swe_agent_multi_repo.py (92 lines) and the agent it runs, imf/multi_file_swe_agent.py (139 lines), at repository commit d35ba31. Experiment 106 runs the agent on the benchmark's three scenarios and on four control scenarios written for this chapter. The agent works in a temporary directory, so nothing was written to the repository (git status clean). The package import needs a GPU library absent here, so experiment 106 registers a bare package object and loads the two files by path. Output is captured run output, not committed. No committed result for this benchmark was found in benchmark_results (not found in inspected sources).
+
+CLAIMS UNDER TEST
+The benchmark docstring (lines 2-10) says it evaluates an agent "against a multi-module repository benchmark with injected defects across multiple coupled files" and tracks "multi-file trace diagnosis accuracy", "AST patch localization and repair" and "multi-turn regression closure rate". The agent class is named MultiFileSWEAgent and its method run_self_improving_loop.
+
+K-354. The "diagnosis" does not read the trace. The agent runs the test, stores the failure text (lines 57-63 of the agent), and never uses it again except to echo it in the result. The repair step (lines 76-116) parses every Python file in the project and applies two fixed rewrite rules: each subtraction node becomes an addition, and each not-equal comparison becomes an equal comparison (lines 90-110). It then writes the changed files and runs the test once more. There is no localisation: a file is patched if it contains either pattern, wherever the error is.
+
+K-355. The three scenarios are the two rules. The benchmark's defects (lines 18-49) are a subtraction that should be an addition (twice, in calc.py and geometry.py) and a not-equal that should be equal (validator.py). They are the only two defect kinds the agent can repair. Experiment 106 confirms it: the agent repaired all three, patching calc.py, validator.py and geometry.py respectively. The script's printed summary would read 3/3 passed (100.0%), which is a count of three instances of two rules the agent was written with. The benchmark's name for the second tracked item, "AST patch localization", names the rewrite, not a search.
+
+K-356. Controls show what the rules do outside the scenarios. In four scenarios written here (experiment 106), the agent repaired none. C1, a multiplication where an addition was needed: no patch applied, test still failing. C3, a less-than where a greater-than was needed: no patch. C4, a wrong constant (0.2 where 0.15 was needed): no patch. C2, a file with the same bug as Scenario 1 and also a correct subtraction elsewhere (a decrement by one): the agent patched the file, turning both subtractions into additions, and the test failed. So the one case where the rule fires on correct code leaves the project broken in a different way, which the single post-patch test run reports only as a failure. None of this is a flaw in the three scenarios; it is the limit of what they test.
+
+K-357. The third tracked item does not exist. "Multi-turn regression closure rate" (docstring line 9) has no code: each scenario runs one test, one patch pass and one re-test, with no second turn and no regression suite (benchmark lines 62-81). The agent's method name says "self-improving loop"; it never repeats the test-and-patch cycle (the code has a single sequence of run, patch, run; its only loop is over files).
+
+K-358. The benchmark can only return success on its own inputs. Because the benchmark builds each project and each test itself (lines 22-47) and the agent's rules match exactly those constructions, the result is determined by the choice of scenarios and does not vary with the agent's capability. That is true for any benchmark whose agent is a fixed rewrite, and the scenario descriptions (for example "calc.py has an erroneous Subtraction node") already name the node type the agent rewrites (judgment on design, supported by K-354 to K-356).
+
+WHAT IS RIGHT
+The test runs in a temporary directory in a subprocess, the repair is verified by running the test afterward rather than assumed, and it reports a failure honestly when the test still fails (C1 to C4 all report not repaired). The benchmark's printout is computed from the results.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 106 runs the agent on the benchmark's scenario list and on four controls and prints per scenario whether it repaired and which files it patched. It was run once; the agent has no random element (nothing in it is sampled). Line numbers come from numbered listings.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-354: no trace reading; two fixed rewrite rules applied to every file.
+2. K-355: the three scenarios are those two rules; 3 of 3 repaired.
+3. K-356: four controls: 0 of 4 repaired; one is broken by a rule firing on correct code.
+4. K-357: the multi-turn regression item and the loop have no code.
+5. K-358: the benchmark result follows from its scenario choice.
+6. Limits: one run; the agent is deterministic; controls are mine.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_swe_agent_multi_repo.py lines 2-10, 18-49, 52-87; imf/multi_file_swe_agent.py lines 40-139. Experiment 106 files.
+
+Next: Chapter 127 reads the symbolic reasoning benchmark.

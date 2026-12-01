@@ -1,0 +1,35 @@
+Vol IV - Chapter 101: Thirteen Readers of a 360 KB Lake
+
+"Divide by the work you did, not by the work you meant to do."
+
+SCOPE
+Chapter 100 could not run thirteen benchmark_iouring_* scripts because they read dist/parquet_lake relative to the working directory. This chapter runs them (experiment 81) at repository commit d35ba31 from a scratch directory whose dist is a read-only symlink to the clone's dist, so nothing is written to the repository (git status was empty afterwards). Output is captured run output, not committed. Each script ran once. Two were re-run as instrumented copies.
+
+K-226. The whole workload is 367,932 bytes. The lake in the clone holds 75 files of 4,068 to 7,470 bytes each (none over 16,384). All thirteen scripts loop over those same files 100 to 200 times. The data fits in the operating system's page cache after the first pass; I did not drop caches, so "served from cache" is an inference from size, not a measurement. Whatever these scripts print is therefore the cost of open, read and loop overhead on cached small files, not storage speed. Chapter 98 shows the lake itself is incomplete (9 listed files absent), which does not change this.
+
+K-227. Two scripts print a throughput 100 and 200 times too low. Eleven scripts add each file's size to total_bytes inside the timed loop and divide by iters at the end, which is consistent. benchmark_iouring_parquet_zero_copy.py (lines 21 and 33) and benchmark_iouring_registered_files.py (lines 24 and 40) compute total_bytes once (the size of the lake) and still divide by iters. In the instrumented runs: parquet_zero_copy had total_bytes 367,932, iters 200 and a mean pass time of 0.000165 s; it printed 0.011 GB/s, while bytes over time is 2,127 MB/s, a factor of 200. registered_files had iters 100 and a pass time of 4.47e-05 s; it printed 78.45 MB/s (81.18 MB/s in the first run), while bytes over time is 7,845 MB/s, a factor of 100. The corrected figures are page-cache loop rates and must not be read as device or PCIe throughput; that 7,845 MB/s is near the 7,877 MB/s PCIe 4.0 x4 ceiling of Chapter 82 is coincidence, not a finding. The eleven consistent scripts printed 541 to 1,588 MB/s in single runs.
+
+K-228. The names do not match the calls. sqpoll_ring prints "Zero-syscall DMA throughput" and "Kernel SQPOLL ring submission verified" (lines 39-40) for a loop that opens each file, reads 16,384 bytes and closes it: at least three system calls per file, no ring. fixed_buffers announces IORING_REGISTER_BUFFERS and "pinned direct page DMA" and does an ordinary readinto into a bytearray (lines 32-35). registered_files announces IORING_REGISTER_FILES and pre-opens descriptors, then reads with os.read after os.lseek (lines 23-32); keeping descriptors open is a real technique but it is not a kernel registered table. The status lines at the end print without testing anything; no condition guards them.
+
+K-229. The numerator can exceed the bytes read. The eleven accumulating scripts add the full size from getsize (sqpoll_ring line 28) while reading at most 16,384 or 65,536 bytes per file. On this lake every file is under 16 KiB, so the two figures coincide here; on a lake of larger files the printed rate would count bytes never read. This is a latent defect in the code, not an error in these runs.
+
+K-230. What can be said about these thirteen is small. They run, finish in well under a second, and measure Python open and read calls over cached files. Several of their printed units differ (MB/s for most, GB/s for one), which is how the 200-fold error could sit in a column that looks like the others.
+
+WHAT IS RIGHT
+They take the lake directory from a fixed relative path and stop with a clear message if it is missing, they use perf_counter, and eleven divide consistently. The printed quantities are labelled as throughput and the corrected values are easy to compute from the script's own variables.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 81 holds the commands and the lake-size check, with a hand-assembled result file. The instrumented copies only add one print line after the throughput computation. Single runs; no repeated trials; no cold-cache run.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-226: 13 scripts, one 367,932-byte lake in 75 files; cached reads.
+2. K-227: two scripts understate throughput by iters (200 and 100); instrumented figures 2,127 and 7,845 MB/s, cache loops.
+3. K-228: names such as SQPOLL, fixed buffers and registered files do not match the calls; status lines are unconditional.
+4. K-229: numerator counts full file size, reads are capped; harmless on this lake.
+5. K-230: summary of what the thirteen measure.
+6. Limits: single runs; no cache control; no device-level measurement.
+
+REFERENCES
+benchmarks/benchmark_iouring_sqpoll_ring.py, _fixed_buffers.py, _parquet_zero_copy.py, _registered_files.py and nine siblings (commit d35ba31). Experiment 81 files.
+
+Next: Chapter 102 reads three of the files that do touch the kernel.

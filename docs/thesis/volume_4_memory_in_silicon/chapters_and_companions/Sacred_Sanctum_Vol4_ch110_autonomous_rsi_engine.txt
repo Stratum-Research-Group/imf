@@ -1,0 +1,38 @@
+Vol IV - Chapter 110: Self-Improvement on Four Fixed Strings
+
+"A loop that grades its own homework needs homework it did not write."
+
+SCOPE
+This chapter reads scripts/autonomous_rsi_engine.py (150 lines) at repository commit d35ba31. The script was not run: it needs a GPU, the tokenizer, the foundation container checkpoints/imf_foundation_1b.imf (not tracked in the repository; the count of tracked paths containing that name is 0) and a Lean toolchain. Experiment 89 runs only the script's two oracle functions in a scratch directory, extracted from the file by syntax tree, with no model; its output is captured run output, not committed. The repository tree stayed unmodified (git status clean).
+
+CLAIMS UNDER TEST
+The docstring (lines 1-6) says the engine "continuously synthesizes candidate Lean 4 theorems and Python algorithmic solutions, runs formal verifier oracles ... and applies reward-conditioned policy updates into the zero-copy .imf container". Line 112 comments "policy gradient reinforcement on valid proofs", and the container is written with the alignment label "RSI-Autonomous-Compiler-Evolved" (line 142).
+
+K-270. Nothing is synthesized. The "candidates" are a list of four hand-written strings in the script (lines 88-93): two one-line Lean theorems about natural numbers closed by library lemmas, and two short Python functions with an assert. Every cycle iterates the same four. The model is never asked to generate anything: no sampling call, no decoding, no candidate comes from the network. The model sees the strings only as training text, tokenised and shifted by one position (lines 113-115). The docstring's "synthesizes" and the file's "evolution" and "generations" describe five repetitions of one fixed batch.
+
+K-271. The reward cannot vary. is_valid is computed from the curriculum text itself (line 105), which does not change, so the reward is the same in every cycle: in experiment 89 the per-prompt result was identical across two scorings (same_each_cycle true). The loss weight 1.0 + 0.5 x reward (line 119) therefore takes the fixed values 1.0 or 1.5 per prompt. There is no sampled action, no log-probability of a sampled sequence and no baseline, so this is a constant per-example weight on the ordinary next-token loss. Judgment: the comment "policy gradient reinforcement" names a technique the code does not implement; reward-weighted likelihood on fixed data is the accurate label, and the weights carry no information that was not typed into the script.
+
+K-272. A missing toolchain looks like a failed proof. verify_lean4 (lines 22-37) returns False on any exception, including the toolchain not being installed (lines 30-31), and on any stderr containing the text "error". In this machine's scratch run (experiment 89, no lake on the path) the two Lean prompts scored False and the two Python prompts True: 2 of 4 verified, printed by the script's format as 50%. With a working toolchain the same prompts would presumably score 4 of 4 and 100%; I did not test that, so it is a projection. The script cannot tell "the proof failed" from "Lean is not installed", and it prints "Oracle Verified" in both cases. The same function writes its temporary file into lean/IMF/ relative to the current directory (line 24) and removes it afterwards, so it writes inside the repository tree it runs from.
+
+K-273. The Python oracle checks only that code runs. verify_python compiles and executes the snippet and returns True if nothing raises (lines 39-47). The asserts inside the two snippets are the only functional test, and they are typed by the same author. A snippet with a failing assert returned False in experiment 89 (an assert that 1 + 1 equals 3), a garbage Lean string returned False, so both oracles do reject wrong input; the point is that nothing wrong is ever offered. The exec of arbitrary text in the engine's own process is harmless here only because the four strings are fixed; fed model output it would execute generated code with the process's permissions.
+
+K-274. The container is overwritten and the label is typed. After five optimizer steps (one step per cycle, line 125) the script writes checkpoints/imf_foundation_1b.imf in place (line 135) without a backup, labelling it "RSI-Autonomous-Compiler-Evolved" in the model config (line 142); the weights load with strict=False (line 73), so keys that do not match are skipped silently. The training signal is four sequences of fewer than 128 tokens (line 113), applied for five steps at a learning rate of 2e-5 (line 83). No held-out check, loss comparison before and after, or oracle rate on model output is computed, and the printed per-cycle loss is the weighted sum for the same four strings. I make no claim about what five such steps do to the weights. No log or result file of this script was found in the inspected sources (the strings "Oracle Verified" and "RSI Cycle" appear in this script and in imf/eth_lean_recursive_improver.py, and "RSI Cycle" appears in a table header in paper 54). Paper 54, section 5.2, tabulates a 1,000-cycle trajectory from a compilation pass rate of 51.2% to 98.2%; this script runs 5 cycles and records no pass rate over generated candidates, so I do not treat the table as output of it (the table's source was not located).
+
+WHAT IS RIGHT
+The oracle functions do reject wrong input, temporary files are cleaned in a finally block, the Lean check has a timeout, gradient clipping and a zero beta1 are explicit, and the generation loop at least names the cost of verification as a step. The idea of a verifier in the loop is sound; the loop does not yet close.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 89 ran verify_lean4 and verify_python from the repository file in a scratch directory with no toolchain and no model. Line numbers come from a numbered listing; the tracked-path count and the string search are over the repository at d35ba31. Not run: the model, the optimizer, the container write.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-270: the four candidates are fixed strings; nothing is generated.
+2. K-271: the reward is constant per prompt; the update is a fixed-weight likelihood loss, not a policy gradient.
+3. K-272: a missing Lean toolchain scores as a failed proof (2 of 4, 50% here); the oracle writes into the working tree.
+4. K-273: the Python oracle checks only that code runs; exec of generated text would be unsafe.
+5. K-274: the container is overwritten after five steps with a typed label; no result of the script was found.
+6. Limits: static read plus the two oracle functions; the training and write were not run.
+
+REFERENCES
+scripts/autonomous_rsi_engine.py lines 22-47, 59-93, 103-125, 133-146; papers/phase_1_core_architecture/54_autonomous_multi_domain_compiler_orchestration_and_polytope_coevolution.md section 5.2. Experiment 89 files.
+
+Next: Chapter 111 reads the Matryoshka scaling benchmark.

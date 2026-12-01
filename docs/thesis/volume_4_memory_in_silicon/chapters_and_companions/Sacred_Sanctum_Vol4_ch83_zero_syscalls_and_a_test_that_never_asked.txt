@@ -1,0 +1,34 @@
+Vol IV - Chapter 83: Zero Syscalls, and a Test That Never Asked
+
+"If the engine can fall back silently, the test must ask which path it took."
+
+83.1 Scope
+
+csrc/fused_iouring_sqpoll_engine.cpp (135 lines), its test test_iouring_sqpoll_roundtrip in tests/test_iouring_engines.py (lines 160-210), and paper 645, at commit d35ba31. Static read only. Nothing was compiled or run. Line numbers were checked by grep and sed.
+
+83.2 What the engine does
+
+init_sqpoll_engine (lines 24-61) opens the file with O_RDWR | O_CREAT, sets IORING_SETUP_SQPOLL with a 2,000 ms idle time, and tries to create the ring. If that fails it clears the parameters and creates a plain ring (lines 47-56), recording the outcome in is_sqpoll. is_sqpoll_active (lines 63-66) returns it. Submit functions prepare a write or read and call io_uring_submit; wait_sqpoll_completions waits with io_uring_wait_cqe and counts bytes only when the result is positive (lines 105-122). Error results are counted as completions with no bytes added.
+
+83.3 Finding K-166: the test never asks whether SQPOLL was active
+
+The test declares the argument and return types of is_sqpoll_active (lines 167-168) and then never calls it. A grep for the name over the repository finds it in the engine, in one other engine's own field, in a specification table, and in those two declaration lines of the test; the test makes no call. The test writes 1,600 bytes (32-character string repeated 50 times) at offset 0 of a 4,096-byte file of the character 0, submits a read, waits, and compares the bytes. This is a sound round-trip fidelity test. It passes identically on the fallback ring, so it cannot support a statement about SQPOLL. In an environment where SQPOLL setup fails, the engine falls back by design and the test still passes. Not found in inspected sources: any file that records whether the benchmark or test hosts had SQPOLL active.
+
+83.4 Finding K-167: paper 645's measurable claims have no measurement behind them
+
+The paper's status line reads "Empirically Measured Hardware Benchmark" and its verification level "Measured Linux 6.18 io_uring Kernel Thread Telemetry". These are the author's own labels; no system or user channel certifies them, and I treat them only as a claim. The paper's one result paragraph states "zero context switches and sub-100 microsecond completion times" across "4096-byte blocks". The test above measures neither time nor context switches, and writes 1,600 bytes, not 4,096-byte blocks. No telemetry file naming a kernel thread was found in the inspected sources. Also, several code spans in the paper's sections 2, 3 and the reference list have lost their content (visible as bare backslashes at lines 20, 23 and 35), so the paper cannot say which test or setting it means.
+
+A design point (judgment, from how liburing is documented to behave, not from a run): the wait path uses io_uring_wait_cqe, which enters the kernel when no completion is ready, and io_uring_submit enters the kernel to wake the polling thread after the idle time. "Zero syscalls" can describe the submission side while the thread is awake. It cannot describe a design that blocks in wait_cqe, which this engine does. Measuring it would take strace -c or a perf count, neither of which is in the repository for this engine.
+
+83.5 Verification and Reproducibility
+
+No script this chapter; the evidence is source lines. Reproduce: grep -rn is_sqpoll_active tests/ ; sed -n 160,210p tests/test_iouring_engines.py. A one-line assertion on is_sqpoll_active() and a recorded strace -c count would settle the status of the claim. (judgment)
+
+Chapter Summary and Formal Manifest
+1. K-166: the SQPOLL test never calls is_sqpoll_active and passes on the fallback ring.
+2. K-167: paper 645's "zero context switches" and "sub-100 us" have no measurement; test writes 1,600 bytes; the paper's code spans are blank.
+Negative result: the round-trip logic itself is correct.
+
+References: csrc/fused_iouring_sqpoll_engine.cpp; tests/test_iouring_engines.py; papers/phase_6_blackwell_kernels_and_dma_engines/paper_645_zero_syscall_iouring_sqpoll_dma_architecture.md.
+
+Chapter 84 reads the fixed-buffer engine.

@@ -1,0 +1,19 @@
+{
+ "lean_files": 447,
+ "template_files": 100,
+ "share_of_files": 0.224,
+ "distinct_normalised_template_bodies": 1,
+ "dirs": {
+  "lean": 100
+ },
+ "theorem_decls_all_files_col0": 1987,
+ "theorem_decls_in_template_files": 500,
+ "share_of_theorem_decls": 0.252,
+ "examples": [
+  "lean/ChromaticConvergenceProof.lean",
+  "lean/ContinuousCrossingBounds.lean",
+  "lean/DiscreteToContinuousBridge.lean",
+  "lean/GoerssHopkinsObstructionProof.lean",
+  "lean/GrossHopkinsDualityProof.lean"
+ ]
+}

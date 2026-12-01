@@ -1,0 +1,202 @@
+{
+ "n_python_tasks": 8,
+ "A_rewards": [
+  {
+   "prompt": "def add(a, b):",
+   "completion": "a + b",
+   "reward": 2.5
+  },
+  {
+   "prompt": "def add(a, b):",
+   "completion": "b + a",
+   "reward": 2.0
+  },
+  {
+   "prompt": "def add(a, b):",
+   "completion": "a - b",
+   "reward": 0.3
+  },
+  {
+   "prompt": "def add(a, b):",
+   "completion": "",
+   "reward": 0.3
+  },
+  {
+   "prompt": "def add(a, b):",
+   "completion": "5",
+   "reward": 0.3
+  },
+  {
+   "prompt": "def add(a, b):",
+   "completion": "a +",
+   "reward": -0.5
+  },
+  {
+   "prompt": "def square(x):",
+   "completion": "x * x",
+   "reward": 2.5
+  },
+  {
+   "prompt": "def square(x):",
+   "completion": "x ** 2",
+   "reward": 2.0
+  },
+  {
+   "prompt": "def square(x):",
+   "completion": "x",
+   "reward": 0.3
+  },
+  {
+   "prompt": "def square(x):",
+   "completion": "16",
+   "reward": 0.3
+  },
+  {
+   "prompt": "def is_even(n):",
+   "completion": "n % 2 == 0",
+   "reward": 2.5
+  },
+  {
+   "prompt": "def is_even(n):",
+   "completion": "not n % 2",
+   "reward": 2.0
+  },
+  {
+   "prompt": "def is_even(n):",
+   "completion": "True",
+   "reward": 0.3
+  },
+  {
+   "prompt": "def double(x):",
+   "completion": "x * 2",
+   "reward": 2.5
+  },
+  {
+   "prompt": "def double(x):",
+   "completion": "x + x",
+   "reward": 2.0
+  },
+  {
+   "prompt": "def double(x):",
+   "completion": "14",
+   "reward": 0.3
+  },
+  {
+   "prompt": "# Calculate 15 * 4",
+   "completion": "60",
+   "reward": 2.5
+  },
+  {
+   "prompt": "# Calculate 15 * 4",
+   "completion": "15 * 4",
+   "reward": 2.0
+  },
+  {
+   "prompt": "# Calculate 15 * 4",
+   "completion": "61",
+   "reward": 0.3
+  },
+  {
+   "prompt": "# Calculate 100 - 37",
+   "completion": "63",
+   "reward": 2.5
+  },
+  {
+   "prompt": "# Calculate 100 - 37",
+   "completion": "100 - 37",
+   "reward": 2.0
+  },
+  {
+   "prompt": "# Calculate 100 - 37",
+   "completion": "0",
+   "reward": 0.3
+  },
+  {
+   "prompt": "def identity(x):",
+   "completion": "x",
+   "reward": 2.5
+  },
+  {
+   "prompt": "def identity(x):",
+   "completion": "42",
+   "reward": 2.0
+  },
+  {
+   "prompt": "def negate(b):",
+   "completion": "not b",
+   "reward": 2.5
+  },
+  {
+   "prompt": "def negate(b):",
+   "completion": "b == False",
+   "reward": 2.0
+  },
+  {
+   "prompt": "def negate(b):",
+   "completion": "False",
+   "reward": 0.3
+  }
+ ],
+ "A_max_python_reward": 2.5,
+ "A_docstring_table": {
+  "unit_pass": 2.0,
+  "ast": 1.0,
+  "prefix": 0.5,
+  "syntax_or_runtime_error": -0.5,
+  "max_python_if_docstring_applied": 3.5
+ },
+ "A_code_values": {
+  "ast": 0.5,
+  "prefix": 0.5,
+  "test_pass": 1.5,
+  "test_fail": -0.2,
+  "syntax_error": -0.5,
+  "max_python": 2.5
+ },
+ "A_lean_stub_fail_reward": -0.5,
+ "A_lean_with_sorry_in_completion_stub_fail": -1.0,
+ "B_schedule": {
+  "n_tasks": 26,
+  "python_tasks": 8,
+  "lean_tasks": 18,
+  "steps_total": 40,
+  "python_steps": 16,
+  "lean_steps": 24,
+  "python_tasks_visits": {
+   "0": 2,
+   "1": 2,
+   "2": 2,
+   "3": 2,
+   "4": 2,
+   "5": 2,
+   "6": 2,
+   "7": 2
+  },
+  "lean_tasks_unvisited": 0,
+  "lean_tasks_visited_twice": 6
+ },
+ "C_policy_params_vocab8192_assumed": 111393892,
+ "D_adv_equal_rewards": [
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "D_adv_mixed": [
+  0.704,
+  0.704,
+  0.302,
+  -1.709
+ ],
+ "E_exit_call_in_completion": {
+  "stdout": "escaped: SystemExit",
+  "returncode": 0
+ },
+ "F_budget": {
+  "steps": 40,
+  "G": 4,
+  "gen_len": 12,
+  "completions": 160,
+  "sampled_tokens": 1920
+ }
+}

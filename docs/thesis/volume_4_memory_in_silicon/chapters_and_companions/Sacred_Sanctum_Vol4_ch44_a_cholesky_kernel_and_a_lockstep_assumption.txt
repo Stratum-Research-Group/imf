@@ -1,0 +1,104 @@
+Vol IV - Chapter 44: A Cholesky Kernel and a Lockstep Assumption
+
+Correct arithmetic, a dependency with no barrier, and a header with two words the file does not use.
+
+
+44.1  Scope
+-----------
+csrc/fused_blackwell_bit_cholesky_inv.cu at IMF @ d35ba310 (126 lines,
+read in full) and run record IVX-28, a CPU numpy port (DIM = 8) in
+float64 and float32. The kernel was not compiled or run. One schedule
+in the port is hypothetical and is labelled so below.
+
+44.2  Claims
+------------
+Lines 4-6: "Bitplane Tensor-Core Cholesky Inversion Kernel. Computes
+in-register Cholesky decomposition L * L^T = A and matrix inversion
+(A^-1) for small metric/covariance tensors (e.g. 8x8 or 16x16) directly
+within warp registers." One warp handles one matrix (line 25), and DIM
+is 8 (line 18).
+
+44.3  Check 1: the arithmetic (passes on the port)
+--------------------------------------------------
+Cholesky-Banachiewicz factorization (lines 51-75), inversion of the
+triangular factor (79-92) and Inv = (L^-1)^T L^-1 (95-110), applied in
+order. The port, on random symmetric positive-definite 8 x 8 matrices
+(100 per setting), compared with numpy's inverse. Largest relative
+difference:
+  condition 10:    7.8e-16 (float64)   3.9e-7 (float32)
+  condition 1e3:   6.2e-14             2.6e-5
+  condition 1e5:   5.2e-12             2.0e-3
+Largest |A Inv - I|: 1.1e-15 / 5.0e-7, 8.6e-14 / 4.6e-5, 7.0e-12 /
+4.3e-3. The error in float32 grows with the condition number, as it
+should. The upper triangle of the shared array still holds the input
+values after the factorization, and the final product does not read it
+(its k >= r and k >= c tests keep to the lower triangle).
+
+44.4  The dependency inside the inversion phase (K-57)
+------------------------------------------------------
+In lines 79-92, lane i computes row i of L^-1 in place. Entry (i, j)
+needs L^-1(k, j) for j <= k < i (line 87), which lane k writes at its
+own iteration j (line 89). The loop has no __syncwarp between lanes
+that write and lanes that read, and the loop trip counts differ per
+lane, so the lanes diverge. The first barrier after the loop is on line 93. The
+result is therefore correct only if every lower lane's write for column
+j becomes visible before a higher lane reads it. Hardware before
+compute capability 7.0 ran a warp's threads on one shared program
+counter, and Nvidia's documentation for Volta and later says that
+independent thread scheduling can break assumptions of warp
+synchronous execution (Volta tuning guide, section on independent thread
+scheduling; the programming guide's section on the same topic).
+Whether this kernel's compiled code on SM 12.0 orders the writes before the reads
+was not measured. Finding K-57 (static): a missing barrier, with
+unverified effect on the target.
+To show how much the result depends on this visibility, the port also runs
+a hypothetical schedule in which every lane reads the values as they stood
+at the start of the iteration. With condition 100 and float64, the
+largest relative error is 1.8e3, against 3.4e-15 for the sequential order.
+That schedule is a thought experiment, not an observation of the GPU.
+
+44.4a Non-positive-definite input (K-58)
+----------------------------------------
+Line 59 replaces a diagonal value at or below 1e-6 by 1e-3 and continues,
+with no flag. The threshold is absolute, so it also depends on the units
+of A. In the port, one random symmetric indefinite matrix (smallest
+eigenvalue -3.12) in float32 gave a non-finite output, after overflow in
+the following steps. One example only. Whatever comes back, a caller
+cannot tell a failed factorization from a good inverse except by
+checking the output.
+
+44.5  The header (K-59, static)
+-------------------------------
+"Bitplane" and "Tensor-Core": the file has no bitplane unpacking, no
+popcount and no tensor-core (mma or wmma) call; the tokens in the file
+are only in the banner. All arithmetic is float32 scalar code. "8x8 or
+16x16": DIM is fixed to 8 (line 18); the lane mapping (lines 32-35)
+covers 64 elements with 32 lanes at two each, and would not cover 256.
+These are statements about the file as read.
+
+44.6  Verification and Reproducibility
+--------------------------------------
+exp28_cholesky_inv_port.py (numpy, seed 28). Captured run output
+delivered as .txt, not committed to any repository. Sources for the
+scheduling note: https://docs.nvidia.com/cuda/volta-tuning-guide/ and
+https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html
+
+44.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. Arithmetic matches numpy on SPD input (float32 error follows the
+     condition number).
+2. K-57: no barrier between dependent lane writes and reads in the
+     L^-1 phase; effect on SM 12.0 not measured.
+3. K-58: a silent 1e-3 pivot replacement; an indefinite example gave a
+     non-finite output.
+4. K-59: "Bitplane", "Tensor-Core" and "16x16" are not in the code.
+5. Proposed: add a __syncwarp (or compute by columns across lanes) and
+     test on a device; return a status for a failed pivot.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_cholesky_inv.cu. Run record
+IVX-28. NVIDIA Volta tuning guide and CUDA programming guide (URLs in
+44.6). This volume, Ch. 31, 43.
+
+Chapter 45 turns to the QR and Hessenberg kernels.

@@ -1,0 +1,56 @@
+"""exp154: chat_imf.py at d35ba31. A) static facts by grep/hasattr: uses of the --cot flag; which of the repository's language-model classes offer the streaming methods the script tests for. B) the script's own main() executed from the repository root's copy in a scratch directory (/tmp/run175) with a SYNTHETIC small randomly initialised IMFMultiHeadLM (width 32, 2 heads, 2 layers, 13-character vocabulary) saved under the 'model_state' keys and 'chars' list the script reads, command line --prompt, 30 new tokens: captured output (generated text is from random weights). C) parity of the recurrent step path the script uses for generation against the parallel forward pass, on that random model (not done by the script). D) the same main() for an IMFOmniLM checkpoint, first with no vocabulary file present, then (D2) with a synthetic vocabulary: which branch and label print. Triton stubbed. Captured run output, not committed."""
+import sys,types,json,os,io,contextlib,re,torch
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf");sys.path.insert(0,"/downloads/imf/scripts/training")
+out={}
+src=open("/downloads/imf/chat_imf.py").read()
+out["A_args_cot_uses"]=len(re.findall(r"args\.cot",src));out["A_cot_flag_defined"]="--cot" in src
+import train_imf_corpus as T, train_omni_lm as O
+out["A_has_streaming_IMFMultiHeadLM"]=hasattr(T.IMFMultiHeadLM,"generate_step") and hasattr(T.IMFMultiHeadLM,"init_streaming_states")
+out["A_has_streaming_IMFOmniLM"]=hasattr(O.IMFOmniLM,"generate_step") and hasattr(O.IMFOmniLM,"init_streaming_states")
+out["A_banner_hardcoded_O1_line"]="Decoding Complexity   : O(1) constant state per step" in src
+chars=sorted(set("abc def.gh\n"))
+torch.manual_seed(0)
+m=T.IMFMultiHeadLM(vocab_size=len(chars),d_model=32,num_heads=2,n_layers=2)
+os.chdir("/tmp/run175")
+torch.save({"model_state":m.state_dict(),"vocab_size":len(chars),"d_model":32,"num_heads":2,"n_layers":2,"preset":"decayotton_orthoplex","chars":chars},"checkpoints/imf_model.pt")
+import importlib;sys.argv=["chat_imf.py","--prompt","abc d","--max_tokens","30"]
+sys.path.insert(0,"/downloads/imf");import chat_imf
+buf=io.StringIO();err=None
+try:
+    with contextlib.redirect_stdout(buf): torch.manual_seed(1);chat_imf.main()
+except Exception as e: err=f"{type(e).__name__}: {str(e)[:200]}"
+out["B_stdout"]=buf.getvalue().splitlines();out["B_error"]=err
+# C
+m.eval();x=torch.randint(0,len(chars),(1,24))
+with torch.no_grad():
+    par=m(x)[0];st=m.init_streaming_states(1,torch.device("cpu"));rows=[]
+    for t in range(24):
+        lg,st=m.generate_step(x[:,t],st);rows.append(lg.reshape(-1))
+    stm=torch.stack(rows)
+out["C_parity_max_abs_diff"]=(par-stm).abs().max().item();out["C_logit_scale"]=par.abs().max().item()
+out["C_argmax_agreement_positions"]=int((par.argmax(-1)==stm.argmax(-1)).sum().item())
+# D
+torch.manual_seed(0)
+mo=O.IMFOmniLM(vocab_size=len(chars),d_model=32,num_heads=2,n_layers=2,polytope_dim=10,conv_rank=32,conv_window=6,use_triton_ssm=False)
+torch.save({"model_state_dict":mo.state_dict(),"vocab_size":len(chars),"d_model":32,"num_heads":2,"n_layers":2},"checkpoints/omni.pt")
+sys.argv=["chat_imf.py","--checkpoint","checkpoints/omni.pt","--prompt","abc","--max_tokens","10"]
+buf=io.StringIO();err=None
+try:
+    with contextlib.redirect_stdout(buf): chat_imf.main()
+except Exception as e: err=f"{type(e).__name__}: {str(e)[:200]}"
+out["D_stdout"]=buf.getvalue().splitlines();out["D_error"]=err
+# D2) same Omni checkpoint with a synthetic BPE vocabulary present at data/tinystories_bpe.json
+from imf.bpe_tokenizer import BPETokenizer
+os.makedirs("data",exist_ok=True);tk=BPETokenizer();tk.train("abc def ghi abc def ghi. "*200,target_vocab_size=120,min_freq=2);tk.save("data/tinystories_bpe.json")
+mo2=O.IMFOmniLM(vocab_size=tk.vocab_size,d_model=32,num_heads=2,n_layers=2,polytope_dim=10,conv_rank=32,conv_window=6,use_triton_ssm=False)
+torch.save({"model_state_dict":mo2.state_dict(),"vocab_size":tk.vocab_size,"d_model":32,"num_heads":2,"n_layers":2},"checkpoints/omni2.pt")
+sys.argv=["chat_imf.py","--checkpoint","checkpoints/omni2.pt","--prompt","abc def","--max_tokens","10"]
+buf=io.StringIO();err=None
+try:
+    with contextlib.redirect_stdout(buf): chat_imf.main()
+except Exception as e: err=f"{type(e).__name__}: {str(e)[:200]}"
+out["D2_stdout"]=buf.getvalue().splitlines();out["D2_error"]=err
+json.dump(out,open("/tmp/mat/exp154_chat_cli.result.json","w"),indent=1)
+print({k:v for k,v in out.items() if k not in("B_stdout","D_stdout")});print("\n".join(out["B_stdout"][-6:]));print("\n".join(out["D_stdout"][-6:]))

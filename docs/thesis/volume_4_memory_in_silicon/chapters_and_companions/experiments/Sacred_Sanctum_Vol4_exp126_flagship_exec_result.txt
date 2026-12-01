@@ -1,0 +1,20 @@
+{
+ "unique_texts_in_25": {
+  "python": 3,
+  "rust": 2,
+  "lean4": 3,
+  "math": 25
+ },
+ "unique_python_templates_in_2000": 3,
+ "gold_python_pass": 25,
+ "math_gold_pass": 25,
+ "math_trivial_string_passes": true,
+ "math_wrong_answer_same_structure_passes": true,
+ "python_pass_of_trivial_predictors_out_of_25": {
+  "oracle_gold_next_token": 25,
+  "copy_previous_token": 25,
+  "random_token_each_position": 0,
+  "gold_with_20pct_tokens_randomised": 0
+ },
+ "bench_imports_trainer_by_bare_name": "from train_flagship_omnilm_mope import ... (file lives in scripts/training/)"
+}

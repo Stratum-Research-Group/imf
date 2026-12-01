@@ -1,0 +1,88 @@
+Vol IV - Chapter 35: Five Sweeps Is a Budget, Not a Guarantee
+
+A fixed iteration count is a promise about cost. Convergence is a separate promise.
+
+
+35.1  Scope
+-----------
+csrc/fused_blackwell_bit_polar_svd.cu at IMF @ d35ba310 (122 lines,
+read in full) and run record IVX-17, a CPU numpy port in float64 and
+float32 of the kernel body (lines 27-102). The kernel was not compiled
+or run.
+
+35.2  Claims
+------------
+Lines 2-4: "Production In-Register Hestenes-Stiefel Polar SVD
+Decomposition Kernel ... Computes Polar Decomposition A = U * H and
+Singular Value Decomposition of 16x16 Matrices entirely within Warp
+Registers." The file runs one-sided Jacobi (Hestenes) rotations for a
+fixed MAX_SVD_SWEEPS = 5 (line 14) and writes U, S and V.
+
+35.3  Check 1: the rotation (passes)
+------------------------------------
+Lines 56-60 compute zeta = (b - a) / (2c), t with the usual stable
+sign choice, cs = 1 / sqrt(1 + t^2) and sn = cs t. Columns of A and V
+are rotated with the same cs and sn (lines 65-77). In the port, the
+product U S V^T reproduces A to 1.5e-14 (float64) and 1.0e-5 (float32)
+at every sweep count tried, so the rotations are consistent.
+
+35.4  Check 2: convergence at five sweeps (does not hold in the worst case)
+--------------------------------------------------------------------------
+100 random Gaussian 16 x 16 matrices (seed 17). Worst case over the 100:
+
+  precision  sweeps  singular-value error   U orthogonality error
+  float64    3       0.41                   0.90
+  float64    5       0.019                  0.60
+  float64    8       2.9e-13                5.5e-6
+  float32    3       0.50                   0.93
+  float32    5       0.068                  1.00
+  float32    8       9.7e-6                 8.9e-6
+
+(The orthogonality errors are max |U^T U - I|; values near 1 mean
+at least one column pair is far from orthogonal.) Finding K-41: at the
+kernel's fixed five sweeps, at least one of 100 random matrices had
+not converged, in both precisions. There is no convergence test and
+no flag for non-convergence in the kernel; the only skip is a
+threshold on |c| (line 55). With eight sweeps all cases converge in
+this test. Medians were not recorded, so the share of matrices that
+fail at five sweeps is not stated; only the worst case. Random
+Gaussian matrices only.
+
+35.5  Check 3: rank deficiency
+------------------------------
+A rank-8 float32 matrix, five sweeps: 8 singular values below 1e-4,
+as expected. The corresponding U columns are zero (line 96), so U
+is not orthogonal (orthogonality error 0.86). This follows from the
+code; there is no completion of U to a full orthonormal basis.
+
+35.6  Polar decomposition is not formed
+----------------------------------------
+The banner says the kernel computes A = U H. The file outputs the left
+singular vectors, the singular values and V. The polar factors would be
+Q = U V^T and H = V S V^T; neither is computed in the file. Finding
+K-42 (static): the "Polar" in the name and banner describes a result
+that callers must assemble. Callers were not inspected.
+
+35.7  Verification and Reproducibility
+--------------------------------------
+exp17_polar_svd_port.py (numpy, seed 17). Captured run output delivered
+as .txt, not committed to any repository. The port agrees with the
+reading of the kernel; it is not evidence of CUDA behavior.
+
+35.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. Rotation and V accumulation are consistent (reconstruction
+     1.5e-14 / 1.0e-5).
+2. K-41: five sweeps did not converge for the worst of 100 random
+     matrices (sv error 0.019 / 0.068); eight sweeps did.
+3. Rank-deficient input yields zero U columns.
+4. K-42: no polar factor is produced.
+5. Proposed: add a convergence check or raise the sweep count, report
+     non-convergence, and rename or add the polar step.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_polar_svd.cu. Run record
+IVX-17. This volume, Ch. 31.
+
+Chapter 36 covers the remaining three bit kernels.

@@ -1,0 +1,38 @@
+Vol IV - Chapter 129: The Only Cell That Passed
+
+"The one hundred percent was the one coincidence."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_niah_matrix.py (180 lines) at repository commit d35ba31, runs its grid function on CPU for the two shortest context lengths (1,024 and 2,048; ten cells, both models), checks the whole 25-cell grid for a data coincidence without a model, and compares the results with the committed figure assets/niah_grid_heatmap.png (opened and viewed) and with the paper table in papers/phase_1_core_architecture/02_hdplc_higher_dimensional_polytope_connectors.md (section 5.2, lines 133-146). Experiments 109 and 109b are captured run output, not committed. The run used a scratch working directory so the script's output folder was not in the repository, which stayed unmodified. The cells at 4,096 tokens and above were not run with models (CPU time); that is a stated limit.
+
+CLAIMS UNDER TEST
+The benchmark docstring (lines 2-10) says it evaluates the full depth by length grid and "compares standard linear attention with IMF multi-head SAVG". The paper's section 5.2 shows a table in which standard linear attention scores 100% at every length from 1,024 to 8,192 tokens and "0.0% (collapsed)" at 16,384, while IMF multi-head SAVG scores 100% at every length from 1,024 to 16,384 and "100% retrieval across" the grid, with step latencies of a few milliseconds up to 43 ms.
+
+K-370. Each cell is one training sequence and one different test sequence. For each depth and length the script builds a training sequence and an evaluation sequence from different seeds (lines 82-83). The needle value is drawn independently, uniformly from 100 values (lines 50-51). The model trains for five steps on the single training sequence, whose label is its own needle value (lines 94-99), then is asked to predict the needle value of the evaluation sequence (lines 106-109). A model that has seen one example for five steps cannot have learned retrieval; the only answer it has to offer is the training label. Each cell is therefore a single trial that scores 100% only if the two random values coincide, with probability 1 in 100.
+
+K-371. The grid confirms it: one cell in twenty-five. Experiment 109b regenerates all 25 pairs of needle values with the script's own seeds and finds exactly one cell where the training value equals the evaluation value: length 4,096 at depth 10%. The committed heatmap (viewed) shows 0% in every other cell for the SAVG model, and 100% only in that one cell, 4,096 tokens at depth 10%. The baseline panel is the same: 0% everywhere except 100% in that same cell, and the 16,384 column is blank. The model, in both panels, returned the label it was trained on; it passes exactly where that label happens to be the right one. This is a reproduced result at the level of the committed figure and the generator, not a trained-model run for the cell at 4,096.
+
+K-372. A fresh run agrees on the cells I ran. Experiment 109 ran the script's grid function unchanged (source patched in memory only to shorten the list of lengths) for 1,024 and 2,048 tokens: SAVG recall 0% and linear attention 0% in all ten cells, and no cell has equal values. Step times were 200 to 246 ms at 1,024 tokens and 394 to 494 ms at 2,048 on this CPU, against the paper's 3.79 to 8.43 and 5.32 to 8.67 ms (different devices; the paper's figures are repository-reported on a GPU and not reproduced).
+
+K-373. The paper's table does not match the script's output. The paper reports 100% for both methods at 1,024 to 8,192 tokens, 100% for SAVG at 16,384, and "0.0% (collapsed)" for the baseline at 16,384. The script as written gives 0% in 24 of 25 cells for SAVG (committed heatmap and the ten cells I ran). At 16,384 it does not measure the baseline at all: lines 111-112 and 126-130 set the baseline to not-a-number and print "Unmeasured" for any length above 8,192, and the heatmap shows that cell blank. The paper's "collapsed to 0% retrieval" is a measurement the script does not make. The paper also links an image of the same name above its table (line 136, a relative link to ../assets/niah_grid_heatmap.png, which from the paper's folder resolves to papers/assets, where no such file exists; I take the repository-root assets copy I viewed to be the intended image, an assumption). That image contradicts the table next to it. The paper's numbers presumably came from another script version or setup (hypothesis, not examined; the clone's history holds one commit for this file, so no earlier version was available to read). The paper's explanation for the collapse, "numerical accumulation drift beyond 8k tokens", has no measurement behind it in this benchmark.
+
+K-374. What a valid version would need. A retrieval benchmark needs a training set of many sequences with varying needles, and a test set the model has not seen, with each cell scored on many trials. The one-sequence design cannot be rescued by a longer run; it would score well only by memorising. I did not build that version.
+
+WHAT IS RIGHT
+The script's honesty is better than the paper's: it prints "Unmeasured" for the baseline it did not run, and it uses disjoint seeds for training and evaluation, which is why it reports 0% instead of a memorised 100%. The generator is correct, and the heatmap is an honest picture of a run.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 109 patches the length list in memory, runs the grid on CPU in a scratch directory, and prints each cell. Experiment 109b reproduces only the needle-value generation. The committed figure was opened as an image and read cell by cell. The paper text was read at the cited lines. Cells for lengths 4,096 and above were not run with models; for 4,096 at depth 10% the explanation (equal values) comes from the generator check and the figure, and the model's output there was not observed.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-370: each cell is one training sequence and a different test sequence; 100% needs a 1-in-100 coincidence.
+2. K-371: exactly one cell of 25 has equal values; the committed heatmap passes only there, for both models.
+3. K-372: a fresh CPU run gives 0% in all ten cells at 1,024 and 2,048 tokens.
+4. K-373: the paper's table (100% everywhere, baseline "collapsed" at 16,384) contradicts the script and its own figure; the baseline at 16,384 is never run.
+5. K-374: a valid benchmark needs many training and test needles per cell.
+6. Limits: models not run at 4,096 and above; earlier script versions not available.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_niah_matrix.py lines 2-10, 45-59, 78-131; assets/niah_grid_heatmap.png; papers/phase_1_core_architecture/02_hdplc_higher_dimensional_polytope_connectors.md lines 133-146. Experiment 109 and 109b files.
+
+Next: Chapter 130 reads the three-hop stress script and corrects one statement of this chapter.

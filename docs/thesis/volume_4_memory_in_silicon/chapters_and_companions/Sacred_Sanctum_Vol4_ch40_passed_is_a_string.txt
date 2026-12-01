@@ -1,0 +1,99 @@
+Vol IV - Chapter 40: "PASSED" Is a String
+
+A status line is a claim. It is evidence only when a comparison sits between it and the work.
+
+
+40.1  Scope
+-----------
+Python files under scripts/ and benchmarks/ at IMF @ d35ba310 (590
+files), by three static run records: IVX-22 (print lines with
+result-like words and no variable), IVX-23 (PASSED lines in the two
+worked-example verifiers) and IVX-24 (byte accounting and call tokens for
+three io_uring-named benchmarks). Nothing was run except the scripts
+that read the checkout. The benchmarks themselves were not executed
+and no timing is quoted.
+
+40.2  A triage count, not a defect count (IVX-22)
+-------------------------------------------------
+129 print lines in 103 files contain a result-like phrase (100%, Zero,
+Stable, PASSED, Verified, SUCCESS, Exact) and no interpolated
+value. This is a pointer to where to read, not a count of false claims:
+a literal line can follow a real assertion. 16 of the hits are in the
+Volume I verifier, whose PASSED lines are examined in 40.3. The count is
+not broken down further here.
+
+40.3  PASSED lines with no check in their span (K-52)
+-----------------------------------------------------
+scripts/verify_vol1_worked_examples.py prints one "EX n.m: PASSED" line per
+worked example. IVX-23 takes each such line and looks at the text
+between the previous banner() call and the PASSED line for assert,
+isclose, allclose, raise or an if-test. Results:
+  Volume I verifier: 19 PASSED lines; 11 have an assert-like token in
+  their span; 8 do not. The 8 (by example, line): EX 2.1 (99), EX 2.2
+  (103), EX 3.3 (143), EX 3.4 (146), EX 4.2 (160), EX 4.4 (178),
+  EX 5.1 (181), EX 7.1 (189).
+  Volume II verifier (scripts/verify_vol2_worked_examples.py): 17 PASSED
+  lines; all 17 have an assert-like token in their span.
+Example, read by hand: the EX 2.1 banner is on line 98 and the PASSED line
+that says "Torsion vanishes identically in polar frame" is on line 99.
+Nothing is computed between them. EX 2.2 (lines 101-103) sets R = 2.0 and
+prints "Gaussian curvature K = 0.25 = 1/R^2, d Omega = 0". EX 4.2 prints
+"Undamped energy delta ~7e-15" and EX 4.4 prints "held for 100,000 /
+100,000 steps" as literal text: those digits are typed in the string;
+no step count appears in the span.
+Method limits. A check could sit outside the span (a helper called
+earlier, or a later test). The line "ALL VOLUME I WORKED EXAMPLES
+NUMERICALLY CONFIRMED AND PASSED" at the end of the file is therefore
+not supported by these 8 examples as read in the file; the other 11
+examples do carry assertions, which is not examined here for strength.
+The Volume I text of these examples was not recomputed in this chapter.
+
+40.4  Benchmarks named io_uring that do not call it (K-53)
+----------------------------------------------------------
+Three files in benchmarks/ name io_uring and zero-copy splice in their
+docstrings and printed headers: benchmark_iouring_double_buffering_ring.py,
+benchmark_iouring_bidirectional_splice.py and
+benchmark_iouring_mmap_splice_ring.py. IVX-24 searched their code,
+with docstrings, prints and comments removed. The words io_uring and
+liburing occur 0 times in each and splice 0 times; each uses os.pipe,
+os.write and os.read on 16384-byte chunks read with f.read or an mmap slice.
+Those calls copy data through user space into a pipe and back. So the
+"io_uring kernel zero-copy" description in the header and the printed
+"[✓] Status: ... verified" line (the last print, unconditional, no
+comparison before it) are not supported by the code. The duplex file
+prints "Testing concurrent duplex splice rings" (line 21) while its loop
+runs the forward and backward writes one after the other in one thread.
+Byte accounting (a hypothesis not borne out). The scripts add the whole
+file size to total_bytes while moving at most 16384 bytes. IVX-24 sums sizes
+for the 75 files of dist/parquet_lake in this checkout: 367,932 bytes in
+total, none larger than 16384, so bytes counted equal bytes moved
+(ratio 1.0) and the throughput numerators are not inflated here. For a
+lake with larger files they would be. Reported as a negative result for
+this checkout.
+
+40.5  Verification and Reproducibility
+--------------------------------------
+exp22_printed_literal_claims.py, exp23_passed_without_assert.py,
+exp24_pipe_benchmark_accounting.py. Their output is captured run output
+delivered as .txt, not committed to any repository. A first version of
+the IVX-23 pattern also matched two summary lines; it was corrected to
+example lines only before the numbers above were taken.
+
+40.6  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. IVX-22: 129 literal result-phrase prints in 103 files (triage).
+2. K-52: 8 of 19 Volume I PASSED lines have no assert-like token in
+     their span; Volume II has none of 17 (static, method limits above).
+3. K-53: three io_uring-named benchmarks contain no io_uring or splice
+     call and print an unconditional "verified" line.
+4. Negative result: bytes counted equal bytes moved for this lake.
+5. Proposed: put a comparison before each PASSED line, or print what
+     was checked; rename the three benchmarks or implement the ring.
+
+References
+----------
+IMF @ d35ba310: scripts/verify_vol1_worked_examples.py,
+scripts/verify_vol2_worked_examples.py, benchmarks/benchmark_iouring_*.py.
+Run records IVX-22, IVX-23, IVX-24. This volume, Ch. 18, 39.
+
+Chapter 41 continues with the remaining benchmark-style scripts.

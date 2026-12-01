@@ -1,0 +1,38 @@
+Vol IV - Chapter 177: The SAVG Adjoint: Exact Gradients, Not Low Memory
+
+"Two claims in one docstring. Test them apart."
+
+SCOPE
+This chapter reads and tests triton_savg_kernel.py (543 lines) at repository commit d35ba31. The file is unchanged at 03e899c0 and 22fd4f2f (empty diff). The machine used has no CUDA device and no Triton, so the Triton kernels were not run; the chapter tests only the pure-PyTorch parts: the reference scan (lines 247-273), the hand-written reverse pass analytic_savg_backward (lines 276-332) and the harness at the end of the file (lines 507-540). Chapter 170 noted that this file's reference scan is the Python loop a recorded speedup is divided by; this chapter tests the file's backward pass. Experiment 156 ran on CPU. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring of analytic_savg_backward (lines 277-280) says it is an "Exact O(B * d^2) memory reverse adjoint pass for SAVG scan" that "Eliminates O(B * T * d^2) intermediate autograd graph storage". The file header (lines 2-7) describes a Triton kernel, an autograd function "with backward pass (or pure PyTorch backward pass fallback)" and a verification harness.
+
+K-621. The hand-written backward is exact. Experiment 156 compared analytic_savg_backward with PyTorch autograd through the file's own reference scan, with a random grid modulation (not all ones) and a random output gradient. In float64 at B=2, T=12, D=5, over 20 seeds, the largest absolute difference was 7.1e-15 for the U gradient, 1.4e-14 for V, 0 for Q and 1.4e-14 for the grid-modulation gradient, against gradient magnitudes up to 88. In float32 at the harness size (B=4, T=64, D=32, 5 seeds) the largest differences were 6.9e-05, 7.6e-05, 0 and 1.8e-04 against magnitudes up to 796, about 2e-07 relative, which is float32 rounding. This is a correct result: the reverse recurrences for both decay rates and the gradient with respect to the modulation are right on the CPU path.
+
+K-622. The memory claim in the docstring is not what the code does. The function builds two Python lists, S_fwd and A_fwd, and appends the symmetric and antisymmetric state at every time step (lines 303-304), then reads them back in reverse (line 314). That holds 2 times T tensors of shape B by D by D. For the harness size this is 128 tensors of shape 4 by 32 by 32, 2,097,152 bytes in float32 (counted from the code, experiment 156 part C), against 32,768 bytes for the two running states a constant-memory reverse pass would need if it recomputed states instead of storing them. So the storage is proportional to B times T times d squared, the same order the docstring says is eliminated. What the function does remove is PyTorch's autograd graph over the scan (each step's intermediate products), which is a smaller constant, not a change of order. The Triton backward allocates its own state buffers of shape B by T by BLOCK_D by BLOCK_D for both states (lines 378-379), which has the same order. The word "exact" in the docstring is correct (K-621); the "O(B * d^2) memory" is not.
+
+K-623. The harness verifies the Triton kernel only when it can, and on a CPU it verifies gradient flow only. The numerical comparison with the reference runs only when Triton is present and the device is CUDA (lines 521-527); otherwise the harness prints "Triton not running on this device; running reference" and proceeds (measured on CPU, experiment 156 part D). The gradient check (lines 531-539) asserts that every layer parameter has a gradient that is not NaN. It does not compare any gradient with a reference, and it uses a modulation of all ones (line 517 builds mod as ones), so the modulation gradient is not exercised by the forward comparison either. A broken gradient that is finite would pass. That is the check that this chapter's K-621 supplies, and only for the PyTorch backward.
+
+K-624. The forward and the Triton backward are not tested here. Whether the Triton kernels agree with the reference at other sizes is repository-reported at one shape (maximum absolute difference 0 at B=8, T=64, D=32 in the committed forensic result, Chapter 170) and not reproduced. The backward kernel's agreement with K-621's exact result is not known (needs-measurement on a CUDA device).
+
+SUPERSEDED NOTE
+Chapter 170 noted that the reference scan is a Python loop of 64 steps and divided the recorded Triton time by it; K-621 shows the same loop's backward is correct. Neither chapter changes the other.
+
+WHAT IS RIGHT
+Both decay rates, the symmetric and antisymmetric split, the gradient of the modulation and the reverse accumulation of the adjoint are correct to float64 rounding. The file falls back to the PyTorch path when Triton or CUDA is absent, so training on CPU works.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 156 ran in under two seconds on CPU. Seeds 0-19 (float64) and 0-4 (float32) are fixed in the experiment. Not run: any Triton kernel, any GPU, the streaming step kernel, longer sequences.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-621: analytic backward matches autograd to 1.4e-14 in float64.
+2. K-622: it stores 2T states of size B by D by D (2.1 MB at harness size), so the O(B d^2) claim is wrong.
+3. K-623: on CPU the harness checks only that gradients are finite.
+4. K-624: Triton forward and backward not reproduced.
+5. Limits: CPU, PyTorch path only.
+
+REFERENCES
+triton_savg_kernel.py lines 2-7, 247-273, 276-332, 365-407, 507-540 (commit d35ba31, unchanged at 03e899c0 and 22fd4f2f). Experiment 156 files. Chapter 170.
+
+Next: Chapter 178 reads the thesis PDF generator.

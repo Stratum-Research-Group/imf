@@ -1,0 +1,41 @@
+Vol IV - Chapter 122: Twenty Million Tokens, Checked
+
+"Credit what reproduces, and say what the clone cannot show."
+
+SCOPE
+This chapter reads scripts/build_frontier_science_corpus.py (169 lines) at repository commit d35ba31 and checks its headline claim against the corpus file committed in the clone, data/frontier_corpus/frontier_technical_corpus.txt. The builder was not run. Experiments 101, 102 and 102b read files and encode text with the repository's own tokenizer, in memory, without writing anything. All output is captured run output, not committed. The repository stayed unmodified.
+
+CLAIMS UNDER TEST
+The docstring (lines 5-15) says the script "compiles >20,000,000 clean tokens across 7 core pillars", lists them (Lean libraries at about 28M characters locally, tool-calling workflows, science plugins at about 5.5M characters, security code, systems code, algorithmic Python, and "the 45 IMF research papers and C++ engine") and ends: "Zero children's story contamination. 100% technical, mathematical, and scientific tokens."
+
+K-334. The token claim reproduces. The committed corpus has 41,850,571 characters (42.5 MB on disk; the Python character count is smaller than the byte count because of multi-byte characters). Experiment 102b encoded all of it with the repository's 4K tokenizer (checkpoints/hybrid_bpe_tokenizer_4k.json, vocabulary 4,096): 26,107,974 tokens, 1.603 characters per token, 41 seconds. A five-slice estimate (experiment 102, 200 KB each) had projected 25.9M, close to the measured value. The ">20,000,000" holds for this file. This is a reproduced result for the committed file, not for the script's output on any other machine.
+
+K-335. The tokens are short. At 1.6 characters per token the 4K vocabulary splits text finely (it has 4,096 entries), so 26M tokens is about 42M characters, a modest corpus. The token count depends on the tokenizer, and the same text would be fewer tokens under a larger vocabulary. A token count is therefore a statement about a tokenizer and a text together (judgment on how to read the number, with the two measured values above).
+
+K-336. The script cannot rebuild the corpus from this clone. It reads absolute paths under /home/akarta for the Lean library and the plugin files (lines 93 and 108-111); that directory does not exist here. It reads four JSON files from data/expanded_corpus (CodeAlpaca, MBPP, HumanEval, GSM8K; lines 43-85) and the directory is not in the clone, so none of the four is present (experiment 101), and each is skipped silently by an exists-check. What remains reproducible from the clone: 446 Lean files (1.07M characters), four top-level paper files in papers/*.md (0.52M characters) and 277 entries of csrc/ (1.08M characters), about 2.67M characters in total, about 0.67M tokens at 4 characters per token (projected; at the measured 1.6 characters per token it would be about 1.7M). The "~28M characters" of Lean and "~5.5M characters" of science text in the docstring come from the author's machine and cannot be checked here.
+
+K-337. The "45 papers" are four. The compendium pillar (lines 125-136) globs papers/*.md at the top level only. The clone has four such files (experiment 101), because the corpus of papers lives in subdirectories (Chapter 120 counted 1,303 under papers/phase_*). So the glob does not read the papers it names; the docstring's 45 and the code's four disagree (the docstring may describe an earlier layout; not examined).
+
+K-338. What the committed corpus holds, by marker. 20,022 CodeAlpaca-style "### Instruction:" blocks (matching the "all 20,022 entries" comment on line 42), 339 "Domain Spec" sections, 2,204 "-- File:" Lean sections, and 58 "/* Source:" sections. In this clone, the code's own papers and csrc globs would produce 281 such sections, so the committed corpus was built from a tree with fewer such files, or by an earlier version of the script (not diagnosed). The Lean section count, 2,204, is about five times the clone's 446 files, which agrees with the author's local library files having been included.
+
+K-339. "Zero children's story contamination" is a statement of intent, checked narrowly. A case-insensitive search of the corpus for the phrase "once upon a time" finds 4 lines: one list item for a film title (line 229269), one inside a CodeAlpaca-style instruction whose response is the single word Storytelling (line 239524), and two in a markdown file that shows a generation prompt about a boy named Timmy and a model output (lines 1154793 and 1154795). The second is a story-style prompt inside the instruction block, so one story-opening sentence is part of the training text; none is a story corpus. The word "children" appears on 570 lines, which I did not read; in technical text it usually means tree nodes. Absence of a story corpus is established only for the phrase I searched. The claim "100% technical, mathematical and scientific tokens" is a label; the corpus also contains markdown prose and generated sample outputs from the repository's own documentation, which I did not classify by token.
+
+WHAT IS RIGHT
+The size claim holds under measurement, and the 20,022 count matches the comment on the code. The script skips missing files rather than fabricating them, and its token printout is computed, not typed.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 101 reproduces the globs and sizes the inputs available in the clone. Experiment 102 loads the tokenizer module by file path (the package import needs a GPU library absent here) and encodes five slices; 102b encodes the whole file. Marker counts are grep counts on the committed file. Line numbers for quoted text come from grep -n.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-334: the committed corpus encodes to 26,107,974 tokens (measured), above the 20M claim.
+2. K-335: 1.6 characters per token; a token count depends on the tokenizer.
+3. K-336: the script cannot rebuild the corpus here; about 2.67M characters of its inputs exist in the clone.
+4. K-337: the "45 papers" glob reads four files.
+5. K-338: marker counts show a corpus built from a larger Lean set and a smaller paper and source set than this clone.
+6. K-339: four "once upon a time" lines (one a story-style instruction); the contamination claim is checked for one phrase only.
+7. Limits: builder not run; categories not classified by token; the elapsed time was measured on one run.
+
+REFERENCES
+scripts/build_frontier_science_corpus.py lines 5-15, 42-85, 93, 108-111, 125-136, 141-165; data/frontier_corpus/frontier_technical_corpus.txt; checkpoints/hybrid_bpe_tokenizer_4k.json; Chapter 120. Experiment 101, 102 and 102b files.
+
+Next: Chapter 123 reads the Wilson loop benchmark.

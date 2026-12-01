@@ -1,0 +1,32 @@
+{
+ "verify_vol1_worked_examples.py": {
+  "PASSED_prints": 19,
+  "with_assert_like": 11,
+  "without_assert_like": [
+   99,
+   103,
+   143,
+   146,
+   160,
+   178,
+   181,
+   189
+  ],
+  "without_assert_and_no_call": [
+   99,
+   103,
+   143,
+   146,
+   160,
+   178,
+   181,
+   189
+  ]
+ },
+ "verify_vol2_worked_examples.py": {
+  "PASSED_prints": 17,
+  "with_assert_like": 17,
+  "without_assert_like": [],
+  "without_assert_and_no_call": []
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "corpus": {
+  "train": 1200,
+  "val": 200,
+  "unique_train": 319,
+  "unique_val": 67,
+  "val_texts_in_train": 141,
+  "domains": [
+   "formal_logic_lean4",
+   "symbolic_math",
+   "systems_code"
+  ]
+ },
+ "wall_s": 199.2,
+ "stdout": [
+  "[*] Initializing IMF-MoPE Multi-Domain Reasoning Training on cpu...",
+  "[*] Tokenizer vocabulary size: 1024",
+  "[*] Train batches: 501 | Val batches: 85",
+  "[*] Total IMF-MoPE Parameters: 2,453,642",
+  "Step  50/300 | Train CE: 1.1291 | Bal Loss: 0.0247 | Val Loss: 1.4200 (PPL: 4.14) | 34.0s",
+  "Step 100/300 | Train CE: 0.4488 | Bal Loss: 0.0250 | Val Loss: 0.6909 (PPL: 2.00) | 67.1s",
+  "Step 150/300 | Train CE: 0.3835 | Bal Loss: 0.0239 | Val Loss: 0.7303 (PPL: 2.08) | 100.2s",
+  "Step 200/300 | Train CE: 0.3060 | Bal Loss: 0.0225 | Val Loss: 0.6011 (PPL: 1.82) | 133.1s",
+  "Step 250/300 | Train CE: 0.3146 | Bal Loss: 0.0214 | Val Loss: 0.5636 (PPL: 1.76) | 165.4s",
+  "Step 300/300 | Train CE: 0.3452 | Bal Loss: 0.0216 | Val Loss: 0.6553 (PPL: 1.93) | 198.1s",
+  "[+] Saved fine-tuned MoPE reasoning checkpoint to checkpoints/imf_mope_reasoning.pt"
+ ]
+}

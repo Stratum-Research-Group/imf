@@ -1,0 +1,526 @@
+VOLUME IV: MEMORY IN SILICON
+Kernels, Cache Geometry, and the Hardware Foundations of Structured Memory
+
+
+CHAPTER 7: THE BENCHMARK BATTERY
+
+"An instrument that cannot confess its own error bars is not an instrument; it is a
+loudspeaker. Build the harness that audits itself before you trust the number it reads."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+The preceding six chapters built the physical ledger of this volume tier by tier: the
+memory wall (Chapter 1), the Triton and CUDA kernel paths (Chapters 2 and 3), the host
+SIMD path (Chapter 4), the rolling KV geometry (Chapter 5), and disk as a third memory
+(Chapter 6). Every one of those chapters rested its claims on committed result files, and
+every result file was produced by a harness. This chapter turns the instrumentation on
+the harness itself. We describe the unified forensic benchmark battery committed in the
+IMF repository - `scripts/bench_all.py` and the four suites it orchestrates - whose merged
+output carries an explicit four-class measurement taxonomy that separates physically
+measured hardware timings from compatibility-mode fallbacks, host simulations, and
+analytical extrapolations. We then walk the repository's own claims audit
+(`docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`, audited 2026-11-29 at baseline
+commit 0d17c9e), which found seven numbered defects inside the battery and its claim
+surface, and reconcile each defect against the source tree at this volume's pin
+(`d35ba310`). The battery is the load-bearing instrument of the entire volume: it is what
+makes "measured" a falsifiable word rather than a marketing adjective. We close with the
+one-command reproducibility runbook and the standing policy this volume extracts from the
+audit: a fix is not a result until its result file is regenerated.
+
+
+7.1 WHY A BATTERY, NOT A BENCHMARK
+
+A single benchmark is a photograph. It tells you what one kernel did on one shape on one
+afternoon, under one particular state of the machine, and it invites the oldest
+self-deception in performance work: presenting the photograph as the landscape.
+
+A battery is something else. It is an organized collection of instruments that share a
+common output format, a common classification scheme, and - the property that matters -
+a common audit surface, so that any number the collection produces can be traced back to
+the binary, the script, and the machine state that produced it. The analogy we will use
+throughout this chapter is the difference between a power meter and a laboratory. A power
+meter on the wall tells you the wattage right now. A laboratory tells you the wattage,
+the calibration certificate of the meter, the ambient temperature, the name of the
+person who read the dial, and the procedure by which a skeptic can read it again.
+
+The IMF repository's answer to this requirement is a single orchestrator:
+
+    scripts/bench_all.py  -  Unified Forensic Hardware Benchmark Harness
+
+    .venv/bin/python scripts/bench_all.py          # full rebuild/run of all 4 suites (~3 min)
+    .venv/bin/python scripts/bench_all.py --fast   # reuse heavy C++/CUDA JSONs; run Python/Triton/.so suites
+    .venv/bin/python scripts/bench_all.py --sweep  # multi-shape permutation sweeps + Atlas generation
+
+                    (committed source, scripts/bench_all.py, lines 1-14, commit d35ba310)
+
+The orchestrator's design is deliberately boring, and the boredom is the virtue. Each
+suite is a subprocess with a return code and a wall time; each suite writes its own JSON;
+the orchestrator merges the JSONs into one master file and stamps every block with a
+measurement class. There is no shared mutable state, no clever caching layer, no
+statistical post-processing that could smuggle a favorable aggregation past the reader.
+The merged output at the pin records, verbatim:
+
+    generated_at_utc : 2026-11-29T21:35:26Z      fast_mode : true
+    execution_status :
+      dma_storage_suite        rc=0  mode=reused_cached
+      cuda_headline_kernels    rc=0  mode=reused_cached
+      csrc_so_suite            rc=0  wall_s=11.14  mode=fresh_run
+      triton_and_engines       rc=0  wall_s=31.68  mode=fresh_run
+      blackwell_telemetry_sync rc=0  wall_s=0.02
+
+        (benchmark_results/forensic_master_benchmark.json, commit d35ba310)
+
+Two properties of this record deserve emphasis. First, the harness reports its own
+provenance: which suites were re-run and which reused cached JSONs, so a reader can tell
+a three-minute fresh measurement from a cached one. Second, the harness reports failures
+in the same channel as successes - `execution_status` carries a return code per suite,
+so a silent suite cannot masquerade as a passing one. These are small design choices, and
+they are exactly the choices that separate a battery from a pile of scripts.
+
+
+7.2 THE FOUR SUITES
+
+The battery composes four instrument suites and one telemetry synchronization step. Each
+suite owns one physical stratum of this volume:
+
+    +--------------------------------------------------------------+
+    |                 scripts/bench_all.py                         |
+    |             (orchestrator + JSON merger +                    |
+    |              measurement-class stamper)                      |
+    +-----+------------+-------------+-------------+---------------+
+          |            |             |             |
+          v            v             v             v
+   +------------+ +-----------+ +-----------+ +---------------------+
+   | forensic_  | | forensic_ | | forensic_ | | forensic_triton_    |
+   | dma_       | | cuda_     | | csrc_so_  | | and_engines.py      |
+   | storage_   | | kernels_  | | suite.py  | |  (195 @triton.jit   |
+   | suite.cu   | | bench.cu  | |  (156     | |   modules, native   |
+   |  (NVMe,    | |  (16      | |   .so     | |   C++/Rust engines, |
+   |  io_uring, | |  headline | |   ctypes  | |   live server       |
+   |  cuFile,   | |  kernels  | |   sweep   | |   probe)            |
+   |  PCIe DMA) | |  vs       | |  +verify) | |                     |
+   |            | |  cuBLAS/  | |           | |                     |
+   |            | |  PyTorch) | |           | |                     |
+   +-----+------+ +-----+-----+ +-----+-----+ +----------+----------+
+         |              |             |                |
+         v              v             v                v
+    forensic_     forensic_     forensic_        forensic_triton_
+    dma_storage   cuda_kernels  csrc_so_         and_engines.json
+    .json         .json         kernels.json
+         |              |             |                |
+         +--------------+------+------+----------------+
+                        v
+         benchmark_results/forensic_master_benchmark.json
+              (every block tagged measurement_class)
+
+    Figure 7.1 - Battery anatomy. Four instrument suites, one merger,
+    one master JSON. Source: scripts/bench_all.py and
+    benchmark_results/forensic_master_benchmark.json, commit d35ba310.
+
+The suite boundaries follow the physics. The storage suite
+(`benchmarks/forensic_dma_storage_suite.cu`) is a compiled C++/CUDA binary because the
+questions it answers - `O_DIRECT` `io_uring` submission at queue depth 8, registered
+pinned buffers, `libcufile` behavior with and without the `nvidia-fs` kernel module,
+4 KiB random IOPS scaling from QD=1 to QD=128 - cannot be asked from an interpreted
+language whose own allocator would become the measured system. The headline kernel bench
+(`benchmarks/forensic_cuda_kernels_bench.cu`) is likewise compiled, because its reference
+is `cublasHgemm` and its timing instrument is CUDA events, and both must live in the same
+process as the kernels under test. The `.so` suite (`benchmarks/forensic_csrc_so_suite.py`)
+and the Triton/engine suite (`benchmarks/forensic_triton_and_engines.py`) are Python,
+because what they measure is the dispatch and JIT layer itself: loading 156 compiled
+shared objects through `ctypes`, driving 195 `@triton.jit` modules through the Triton 3.9
+runtime, and probing the native engines and the live server on `127.0.0.1:8092`.
+
+This allocation - compiled instruments for the hardware floor, interpreted instruments
+for the dispatch ceiling - is itself a measurement decision, and Chapter 1's memory-wall
+ledger is what justifies it: the stratum being measured dictates the cheapest instrument
+that does not perturb it.
+
+
+7.3 THE MEASUREMENT TAXONOMY: FOUR LANES, NO PASSING
+
+The battery's single most important design element is a four-value enumeration stamped
+onto every block of the master JSON. Quoted verbatim from the committed output
+(`benchmark_results/forensic_master_benchmark.json`, key `measurement_taxonomy`, commit
+d35ba310):
+
+    MEASURED_HARDWARE          :: Direct physical GPU/NVMe/CPU timing with
+                                  numerical verification
+    MEASURED_COMPAT_MODE       :: Real API execution in software fallback mode
+                                  (e.g. libcufile without nvidia-fs)
+    HOST_SIMULATION            :: Host-memory / tmpfs loop or Python stub without
+                                  target DMA/io_uring I/O
+    ANALYTICAL_EXTRAPOLATION   :: Single-tile sample linearly extrapolated to
+                                  multi-quintillion/sextillion counts
+
+The taxonomy is the battery's conscience. Its force is easiest to see in the three
+non-obvious lanes, because each one is a named failure mode of performance literature:
+
+Lane two, MEASURED_COMPAT_MODE, exists because a real API can execute in a fallback mode
+that changes the physics while keeping the function signature. The committed example is
+GPUDirect Storage: with the `nvidia-fs` kernel module absent, `cuFileRead` still runs -
+in POSIX compatibility mode - and measures 1.999 GB/s for 256 MiB, slower than the
+repository's own `io_uring` path at 3.683 GB/s. A benchmark that reported "GDS: 1.999
+GB/s" without the compat-mode tag would be telling the truth and lying at the same time.
+The taxonomy makes the lie impossible to commit silently.
+
+Lane three, HOST_SIMULATION, exists because a script can have `io_uring` in its filename
+and zero `io_uring` in its system calls. The audit's census (Section 7.5) found that 78
+of 83 `benchmarks/benchmark_iouring_*` scripts are pure Python memory loops, and 55 of
+112 `csrc/*.cpp` modules are ring-setup or in-memory struct simulations rather than
+submitted SQEs. Before the taxonomy, those scripts produced numbers with units of GB/s.
+After it, they produce numbers tagged HOST_SIMULATION, which is the repository saying,
+in machine-readable form: this measures the host's memcpy, not the disk.
+
+Lane four, ANALYTICAL_EXTRAPOLATION, exists for the seductive case: a real measurement
+multiplied by a very large integer. The virtual streaming NTT benchmarks measure one
+240 MB tile of modular mul-add at ~51 GB/s (~205 tiles/s) and then extrapolate to
+"553 quintillion / 1.1 sextillion points" - multi-hundred-thousand-day totals. The tile
+measurement is honest; the extrapolation is arithmetic; the taxonomy requires that the
+two never share a row without a label. This volume adopts the same rule in prose, and it
+is the origin of the "projected" and "needs-measurement" labels used throughout these
+chapters.
+
+Formally, the taxonomy is a partition of the claim space. If C is the set of performance
+claims the repository makes, every c in C carries a tag tau(c) in
+
+    tau : C -> {H, K, S, E}
+
+    (H = MEASURED_HARDWARE, K = MEASURED_COMPAT_MODE,
+     S = HOST_SIMULATION, E = ANALYTICAL_EXTRAPOLATION)
+
+and the audit's reconciliation matrix (its Section 3) is precisely the function tau
+written out as a table. The rule the battery enforces is that tau is total - every claim
+gets a lane - and honest - no claim is promoted to a lane its measurement path does not
+support. What the taxonomy cannot enforce is honesty itself; that is what the audit is
+for.
+
+
+7.4 THE AUDIT AS AN INSTRUMENT: SEVEN NUMBERED DEFECTS
+
+On 2026-11-29, at baseline commit 0d17c9e (two commits before this volume's pin), the
+repository audited itself and committed the result:
+`docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`. The audit's scope line deserves
+quoting because it defines what "everything" means for this battery: all CUDA kernels
+(`csrc/*.cu`, `csrc/*.so`), all Triton 3.9 JIT modules, the storage/io_uring/Direct-DMA/
+GPUDirect stack, the native C++/Rust engines, the `.imf` checkpoints, the live serving
+API, the virtual NTT benchmarks, and the Sky130 RTL estimators.
+
+The audit found seven numbered defects. We walk each one, with its status at the pin
+`d35ba310` - because the status column is where a battery proves it is alive.
+
+F-01 - Matrix transpose warp-shuffle data corruption (P1, correctness).
+`fused_blackwell_transpose_plq_kernel` produced a 93.75% byte mismatch against a true
+matrix transpose: the warp-shuffle staging aliased shared-memory columns.
+Status at the pin: FIXED IN SOURCE. The kernel now stages through a padded 16x17 shared
+tile - the classic bank-conflict padding that removes the aliasing lane - and the fix is
+annotated in the committed source. The committed result file
+(`benchmark_results/forensic_cuda_kernels.json`) still records the pre-fix 93.75%
+mismatch; re-measurement is pending and is logged in Chapter 9.
+
+F-02 - Mathematical state corruption in the chunked Lie rolling KV kernel (P1,
+correctness). As Chapter 5 reported, the chunked kernel multiplied U[tid, m] by a
+thread-local register row reg_M[j] where the mathematics requires the cross-thread state
+row M[m, j]; the committed one-step divergence was 0.49989 at chunk length 1.
+Status at the pin: FIXED IN SOURCE (shared-memory staging `s_M`, indexed cross-thread,
+annotated); the result file still records the pre-fix number; re-measurement pending
+(Chapter 9).
+
+F-03 - Unsafe barrier and uninitialized lanes in `csrc/dma_nvme_direct_p2p.cu` (P1,
+correctness, already resolved at audit time). Three bugs - a barrier that did not cover
+all participating threads and lanes reading uninitialized staging - were fixed in the
+audit commit itself, and the kernel was re-measured after repair at 369.43 GB/s for
+32 MiB device-to-device staging. The audit also records the scope honesty that this
+volume repeats: the kernel stages device-to-device; it is not NVMe hardware
+peer-to-peer DMA, and the name is a claim the number does not make.
+Status at the pin: CLOSED, with the scope note standing.
+
+F-04 - Zero tensor-core SASS and sm_75 legacy binaries (P1, performance claims). The
+audit disassembled all 156 compiled `.so` binaries with `cuobjdump --dump-sass` and found
+zero tensor-core instructions (HMMA/MMA/QMMA); 55 binaries, including
+`fused_blackwell_plq_gemm.so`, were compiled for sm_75 (Turing), not the host's sm_120
+(Blackwell). The measured consequence: `plq_gemm` at 1.18 TFLOPS versus cuBLAS FP16's
+73.09 TFLOPS - 62.1x slower - and `fp4_plq` at 34.6 GFLOPS.
+Status at the pin: PARTIALLY ADDRESSED. The integrity census at the pin
+(`benchmark_results/cuda_kernel_integrity_report.json`) finds 88 SM 12.0 cubins and two
+binaries carrying tensor-core SASS - `plq_gemm` and `fp4_plq` themselves, the WMMA
+beachhead Chapter 3 described. The committed GEMM benchmark still records the pre-WMMA
+1.18 TFLOPS figure. Recompile present; re-measurement pending (Chapter 9).
+
+F-05 - so(8) geodesic flow truncation drift (P2, numerical). The geodesic kernel used a
+second-order Taylor truncation of the Cayley transform; |det(R) - 1| drifted from
+2.66e-8 at ||Omega|| = 1e-3 to 3.45e-2 at ||Omega|| = 0.5 - the group constraint
+silently leaving the manifold at large rotation magnitudes.
+Status at the pin: FIXED IN SOURCE (in-register Gauss-Jordan solve of the exact Cayley
+system, annotated); the committed drift table still records the Taylor version;
+re-measurement pending (Chapter 9).
+
+F-06 - Benchmark mislabeling, tmpfs confounding, and simulation proliferation (P2,
+methodology). The audit's census found: `benchmark_iouring_hardware.py` reading from
+`/tmp` - tmpfs, RAM - while reporting NVMe numbers, with a 4x size-division bug
+inflating the result further; `benchmark_vram_swapper_latency.py` measuring pageable
+H2D copies, not NVMe; one suite script that printed a hardcoded result dictionary
+(itself fixed in the audit commit); and the simulation census of Section 7.5.
+Status at the pin: STANDING POLICY. The corrective is not a single patch but the
+taxonomy of Section 7.3 plus the deep dive's census sections - the machinery this
+chapter is written around. The tmpfs-confounded script's honest replacement is the
+3.683 GB/s QD=8 `O_DIRECT` measurement of Chapter 6.
+
+F-07 - .imf checkpoint scope, engine version mismatch, and missing EDA tools (P2,
+scope). The `imf_foundation_100b_leech_mope_v2.imf` checkpoint (0.49 MB) stores three
+routing/codebook tensors (225,312 elements) - a router, not a 100B model - while
+`imf_70b_plq_architecture.imf` (4,518.50 MB, container v1) stores 2.58B elements across
+104 tensors; at the audit baseline the v2 format (`IMFMOD\x02\x00`) was rejected by the
+v1-only C++ engine (`bin/imf_inference_engine`); and the `rtl/` tree's 8 Verilog files
+have no simulator on the host (neither iverilog, verilator, nor yosys installed).
+Status at the pin: ENGINE HALF CLOSED, DOCUMENTATION HALF OPEN. The pin commit itself
+adds the dual v1/v2 container reader (`csrc/imf_reader.hpp`: both header layouts with
+size-asserted structs, magic dispatch, and per-version validation; the engine reports
+the loaded container version at startup), so at `d35ba310` both container formats load
+through one path - the v1-only limitation the audit recorded at baseline `0d17c9e` no
+longer stands. What remains open is the checkpoint-scope documentation (the 0.49 MB
+router checkpoint's name still overstates its contents) and the missing RTL simulators;
+Chapter 9 carries that remainder, and Volume V, Chapter 4 walks the dual reader field
+by field.
+
+Read as a ledger, the seven findings describe a project at a particular, honest stage of
+maturity: the storage stratum is measured and sound; the kernel stratum is measured and
+mostly sound, with two correctness defects found and fixed; the headline GEMM stratum is
+measured and known to be behind cuBLAS, with the architectural remedy (tensor cores) in
+its first commit; and the packaging stratum (checkpoints, engine formats) is where the
+research-code origins still show. The audit's own production-readiness verdict says the
+same thing in one sentence: a research and kernel-prototyping platform, not yet a
+monolithic inference stack - pending exactly the items this volume's Chapter 9 carries.
+
+
+7.5 THE CENSUS: COUNTING WHAT THE BATTERY ACTUALLY DRIVES
+
+A battery is only as honest as its denominator. The audit's most laborious contribution
+is a file-by-file census of the benchmark surface, and its numbers belong in this
+chapter because they define what the words "we benchmarked the storage stack" can mean:
+
+    csrc/*.cpp (112 files):
+      39   genuine liburing I/O (SQEs submitted, completions reaped)
+      29   ring-setup-fd only + memory loop (a ring exists; no I/O crosses it)
+      26   pure in-memory struct simulations
+      10   POSIX pread/mmap/splice
+       8   C++/CUDA binaries and engines
+
+    benchmarks/benchmark_iouring_* (83 files):
+       1   C (liburing)
+       1   Python ctypes .so
+       3   POSIX pread/fallback
+      78   pure Python memory loops
+
+    benchmarks/*mixed_radix* / *sextillion* (67 files):
+           one 240 MB tile measured at ~51 GB/s; totals extrapolated analytically
+
+        (FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md, finding F-06, baseline 0d17c9e)
+
+The census is the reason the taxonomy had to exist. One hundred and twelve C++ files with
+`iouring` in their orbit, of which thirty-nine submit I/O. Eighty-three benchmark
+scripts, of which five touch a storage API at all. Sixty-seven NTT scripts that are one
+measurement and one multiplication each. None of these files is dishonest in itself -
+a memory-loop prototype is a legitimate development artifact - but a repository that
+counts them as measurements has inflated its claim surface by an order of magnitude. The
+battery's merger tags each of them HOST_SIMULATION or ANALYTICAL_EXTRAPOLATION, and the
+master JSON thereby becomes smaller and truer than the directory listing that feeds it.
+
+There is a general lesson here that extends beyond this repository, and it is worth
+stating as plainly as the census states its counts: in any performance corpus, the file
+count and the measurement count are different numbers, and the ratio between them is a
+property of the corpus's discipline, not its ambition.
+
+
+7.6 THE SWEEP METHODOLOGY CAVEAT: WHAT THE SHAPE SWEEPS MEASURE
+
+Two of the battery's largest artifacts - the Triton shape-permutation sweep
+(`benchmark_results/triton_jit_shape_permutations.json`, used in Chapter 2) and the CUDA
+`.so` shape sweep (`benchmark_results/cuda_so_shape_permutations.json`, used in
+Chapter 3) - require a caveat this volume has already applied in place and now states
+formally.
+
+The Triton sweep drives one generic JIT operation per kernel family across the shape
+permutation grid. It does not load the named production kernels (`triton_savg_scan`,
+`triton_poincare_ssm`, and their siblings); it times the family's dispatch envelope -
+JIT specialization, launch, and a representative memory pattern - across shapes. The
+CUDA `.so` sweep likewise loads each of the 156 shared objects through `ctypes` and
+times a tensor-view no-op per shape; it measures loadability, symbol resolution, and
+dispatch overhead across the permutation grid, not the kernels' arithmetic. The
+per-kernel numbers in Chapters 2 and 3 - savg_scan at 225.1x exact, poincare_ssm at
+1,210x, the five-kernel beat-PyTorch table headed by polar_svd at 14.49x - come from the
+forensic suites (`forensic_triton_and_engines.json`, `forensic_csrc_so_kernels.json`),
+not from the sweeps.
+
+The sweeps are not thereby useless; they are the battery's dispatch thermometer. A shape
+at which a family's envelope degrades by an order of magnitude is a shape at which the
+JIT is re-specializing, a binary is falling off a fast path, or a dispatch invariant has
+broken - which is precisely the signal Chapter 8's Shape Atlas is built from. But a
+sweep row must never be quoted as a kernel's throughput, and the battery enforces the
+separation by keeping the two in different files with different schemas: sweep JSONs
+carry per-shape envelopes; forensic JSONs carry per-kernel verification blocks
+(numerical checks against references) alongside timings.
+
+This distinction - envelope versus kernel - is the battery's second taxonomy, parallel
+to the first. The four-lane tag says on what substrate a number was measured; the
+envelope/kernel distinction says what the number is about.
+
+
+7.7 WHAT THE BATTERY CERTIFIES: THE RECONCILIATION MATRIX IN PROSE
+
+The audit's Section 3 is a claim-by-claim reconciliation matrix - every published claim,
+the measured reality, and the lane tag. We do not reproduce it in full (it is committed,
+and Appendix A indexes it), but its verdict rows, taken together, define what the
+battery certifies at the pin, and this volume's chapters have each carried their share:
+
+- Storage (Chapter 6): cold NVMe `O_DIRECT` `io_uring` at QD=8 delivers 3.683 GB/s to
+  VRAM (72.88 +/- 0.04 ms for 256 MiB, zero corrupt blocks), beating synchronous
+  `O_DIRECT` pread (2.322 GB/s) by 1.59x and libcufile compat mode (1.999 GB/s) by
+  1.84x; 4 KiB random IOPS scale 14.9x from 13,516 (QD=1) to 202,406 (QD=128). Lane:
+  MEASURED_HARDWARE.
+
+- Triton kernels (Chapter 2): seven production JIT modules beat naive PyTorch by
+  2.3x to 1,214x with numerical verification, savg_scan at 217.3-225.1x and
+  poincare_ssm at 1,213.8x at the head. Lane: MEASURED_HARDWARE.
+
+- CUDA .so kernels (Chapter 3): five of sixteen forensically benchmarked kernels beat
+  PyTorch (polar_svd 14.53x, rope 5.30x, rmsnorm 2.37x, swiglu 2.07x, dequant_gemv
+  1.23x); eight do not (median 0.32x); all sixteen verify. Lane: MEASURED_HARDWARE,
+  with the counter-measurements in the same file.
+
+- Lie rolling KV (Chapter 5): 44.55 us full / 4.58 us SO(4)^8 at B=1, H=32, D=32;
+  1,000-step Frobenius drift 0.000011%. Lane: MEASURED_HARDWARE.
+
+- Headline GEMM (Chapter 3): plq_gemm 1.18 TFLOPS vs cuBLAS 73.09 TFLOPS (62.1x
+  slower); fp4_plq 34.6 GFLOPS. Lane: MEASURED_HARDWARE - the battery's hardest row,
+  committed without cosmetic.
+
+- Virtual NTT (not claimed in this volume): one 240 MB tile at ~51 GB/s; the
+  quintillion/sextillion totals are lane ANALYTICAL_EXTRAPOLATION and are labelled
+  projected wherever they appear.
+
+- GPUDirect Storage (Chapter 6): 1.999 GB/s, lane MEASURED_COMPAT_MODE - the API ran;
+  the hardware path did not.
+
+The matrix's deepest row is not any of these; it is the pattern they form. Every
+overstated claim the audit found was a lane error - a HOST_SIMULATION quoted as
+hardware, an extrapolation quoted as a measurement, a compat mode quoted as native -
+and every correction was a re-tagging or a re-measurement, not a retraction of the
+underlying work. A battery with a taxonomy does not eliminate error; it converts error
+into misfiled entries, which are findable, and finding them is what the audit was for.
+
+
+7.8 VERIFICATION AND REPRODUCIBILITY
+
+The battery's full reproduction, from the committed runbook
+(`docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`, Section 8, verbatim):
+
+    # Recompile & run C++/CUDA storage, io_uring, cuFile & headline kernel suites
+    /opt/cuda/bin/nvcc -O3 -arch=sm_120 benchmarks/forensic_dma_storage_suite.cu \
+        -I/opt/cuda/include -L/opt/cuda/lib64 -luring -lcufile -lcudart \
+        -o bin/forensic_dma_storage_suite
+    /opt/cuda/bin/nvcc -O3 -arch=sm_120 benchmarks/forensic_cuda_kernels_bench.cu \
+        -lcublas -lcudart -o bin/forensic_cuda_kernels_bench
+
+    # Run complete forensic master harness
+    # (--fast reuses C++/NVMe binaries if present; omit --fast for full run)
+    .venv/bin/python scripts/bench_all.py --fast
+    .venv/bin/python benchmarks/test_all_cuda_kernels.py
+
+    # Merged structured output:
+    #   benchmark_results/forensic_master_benchmark.json
+
+Environment at the pin (as recorded across the committed JSONs): Ryzen 5 7600X,
+RTX 5060 Ti 16 GB (compute capability 12.0) under live load (~2.4-2.6 GiB VRAM free at
+measurement time), kernel 7.2.15-1-omarchy, CUDA 13.5.37, PyTorch 2.15.0+cu132, Triton
+3.9.0. Every number in this chapter names its file: the master JSON and its four suite
+JSONs, the audit document, and the integrity census
+(`benchmark_results/cuda_kernel_integrity_report.json`) - all committed at or before
+`d35ba310`.
+
+The known staleness set - result files that predate their source fixes - is explicit:
+`forensic_cuda_kernels.json` (transpose_plq, chunked lie KV, geodesic drift table) and
+the plq_gemm/fp4_plq TFLOPS figures predate the pin's F-01/F-02/F-05 fixes and F-04
+recompile. Regenerating these files is a single run of the runbook above and is logged
+as an open item in Chapter 9.
+
+
+7.9 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **A battery is an audited collection, not a fast number.** The IMF battery is one
+   orchestrator (`scripts/bench_all.py`), four instrument suites (compiled storage,
+   compiled headline-kernel, interpreted .so, interpreted Triton/engine), and one merged
+   master JSON with per-suite return codes and fresh/cached provenance - so that no
+   number exists without a traceable instrument behind it.
+
+2. **The four-lane taxonomy is the battery's conscience.** Every claim is tagged
+   MEASURED_HARDWARE, MEASURED_COMPAT_MODE, HOST_SIMULATION, or
+   ANALYTICAL_EXTRAPOLATION; the taxonomy is total (no untagged claims) and the audit
+   enforces its honesty. Every overstatement the audit found was a lane error, not a
+   fabrication.
+
+3. **The audit found seven defects; the pin has moved on four.** F-01, F-02, and F-05
+   are fixed in annotated source at `d35ba310`; F-03 was fixed and re-measured at the
+   audit commit (369.43 GB/s, device-to-device, scope-noted); F-04 is partially
+   addressed (2 tensor-core binaries, 88 sm_120 cubins at the pin); F-06 is standing
+   policy; F-07's engine half is closed at the pin (dual v1/v2 reader), its
+   checkpoint-scope half open. Every pending fix awaits one thing: a
+   regenerated result file.
+
+4. **The census separates file count from measurement count.** Of 112 storage-adjacent
+   C++ files, 39 submit real I/O; of 83 io_uring benchmark scripts, 5 touch a storage
+   API; 67 NTT scripts are one measured tile and one extrapolation each. The master
+   JSON is smaller and truer than the directory listing that feeds it - by design.
+
+5. **A fix is not a result.** The standing policy this volume extracts: a corrected
+   source earns a number in prose only after its result file is regenerated; until
+   then, the fix is reported as source status and the old number carries a staleness
+   caveat. The runbook is one command; Chapter 9 schedules the run.
+
+
+REFERENCES
+
+[1] scripts/bench_all.py - Unified Forensic Hardware Benchmark Harness (orchestrator,
+    merger, taxonomy stamper). IMF repository, commit d35ba310.
+
+[2] benchmark_results/forensic_master_benchmark.json - merged master output with
+    execution_status and measurement_taxonomy blocks, generated 2026-11-29T21:35:26Z.
+    IMF repository, commit d35ba310.
+
+[3] docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md - forensic hardware benchmark
+    and claims audit, baseline commit 0d17c9e, audited 2026-11-29: executive verdict,
+    findings F-01..F-07, claim-vs-reality reconciliation matrix, reproducibility
+    runbook. IMF repository, commit d35ba310.
+
+[4] benchmarks/forensic_dma_storage_suite.cu and benchmark_results/
+    forensic_dma_storage.json - O_DIRECT io_uring QD=1..128, libcufile compat mode,
+    PCIe/pinned/pageable tiers, 4 KiB random IOPS scaling. IMF repository.
+
+[5] benchmarks/forensic_cuda_kernels_bench.cu and benchmark_results/
+    forensic_cuda_kernels.json - 16-kernel headline suite vs cuBLAS/PyTorch with CUDA
+    events; plq_gemm, fp4_plq, leech_mope, geodesic_flow, transpose_plq, lie_rolling_kv.
+    IMF repository.
+
+[6] benchmarks/forensic_csrc_so_suite.py, benchmarks/forensic_triton_and_engines.py,
+    benchmark_results/forensic_csrc_so_kernels.json, benchmark_results/
+    forensic_triton_and_engines.json - dispatch-layer suites. IMF repository.
+
+[7] benchmark_results/cuda_kernel_integrity_report.json - SASS census at the pin:
+    160 sources, 156 .so, 88 sm_120 cubins, 2 tensor-core binaries (plq_gemm, fp4_plq).
+    IMF repository, commit d35ba310.
+
+[8] benchmark_results/triton_jit_shape_permutations.json and
+    benchmark_results/cuda_so_shape_permutations.json - dispatch/shape envelope sweeps;
+    methodology caveat of Section 7.6 applies. IMF repository.
+
+[9] The Sacred Sanctum, Volumes I-III - the IMF Magnum Opus Trilogy; house style,
+    ledger format, and verification conventions this volume extends.
+
+
+The battery has told us what each kernel and each stratum does at the shapes the audits
+chose; the next chapter asks the complementary question - what happens to every family
+across the whole shape grid - and reads the committed Shape Atlas as the battery's
+dispatch map of the silicon.

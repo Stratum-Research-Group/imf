@@ -1,0 +1,94 @@
+Vol IV - Chapter 38: Submitting Without Reaping
+
+A queue you never drain is a counter that only goes up.
+
+
+38.1  Scope
+-----------
+The 91 files matching csrc/fused_iouring_*.cpp at IMF @ d35ba310, read by
+a token census (run record IVX-20) and, for two files, by reading the
+code. Static text search only. Nothing was compiled or run. Token
+absence below means "not found by this search in these files"; a pattern
+that misses raw-syscall or wrapper styles is a method limit, and
+two such cases are shown in 38.4.
+
+38.2  The census
+----------------
+Of 91 files: 68 call io_uring_queue_init or io_uring_setup (as in
+Chapter 24); 38 call io_uring_get_sqe; 39 contain io_uring_submit or
+io_uring_enter; 37 contain a completion-reaping call (wait_cqe,
+peek_cqe, cqe_seen or for_each_cqe). No file got an SQE without a submit
+token (0). Two files have a submit token without a reaping token. 30 of
+the 68 ring files never call io_uring_get_sqe, and 28 of those also have
+no IORING_OP_ token. So 28 files initialize a ring, by this search, and
+never name an operation to put on it. This agrees with Chapter 24's 27
+ring files without enter, submit or OP tokens, to within the changed
+pattern: here the search leaves out IORING_OP_ in the submit test, so the
+numbers are close but are not the same quantity. Both are triage counts, not
+defect counts.
+
+38.3  Fingerprint test (a negative result)
+------------------------------------------
+To test whether the files are one template with names changed, each file
+was normalized (comments and numbers removed, whitespace collapsed) and
+hashed. All 91 fingerprints are distinct; no pair of files is identical
+after normalization. This test does not support "copies of one file".
+It does not test structural similarity, which the hash is too strict to
+see. Reported as it stands.
+
+38.4  Two files read by hand
+----------------------------
+fused_iouring_memfd_secret_stream.cpp (136 lines). It defines a wrapper
+sys_io_uring_enter (lines 47-49). The wrapper name appears nowhere else in the
+file by grep, so the file as inspected does not call it, and the
+census token matched only the definition. The file sets
+IORING_SETUP_SQPOLL (line 91) and registers buffers (line 114, 125);
+no io_uring_prep call or submit call is found. Registering a ring and
+buffers is not the same as moving data through it. Finding K-47
+(static): in this file, the submit token in the census is a definition
+that is never used.
+fused_iouring_shm_ipc_ring.cpp. notify_shm_ipc_write gets an SQE, prepares
+a write to an eventfd, and submits (lines 74-86); it adds one to
+in_flight on success (line 87). The only other lines with in_flight are
+the declaration (21) and the reset to 0 (68). Nothing subtracts, and no
+reaping call appears in the file. So in_flight cannot go down, and
+completions of the eventfd writes are never read from the ring. With a
+finite ring this ends in a full submission queue; the file then calls
+io_uring_submit_and_wait (line 77) which waits for one completion
+but does not consume it from the completion ring in this file.
+Finding K-48 (static, not run): an unreaped completion path.
+Consequence is projected: it depends on ring size and call count, and
+was not measured.
+
+38.5  What this does and does not say
+-------------------------------------
+Of the 91 files, 37 contain a reaping token and 2 submit without one,
+one of them a definition-only match. These are the only two examined.
+The other 37 were not checked for correct reaping. "Never reaps" is
+not asserted for any file beyond the two named.
+
+38.6  Verification and Reproducibility
+--------------------------------------
+exp20_iouring_templates_and_reaping.py (static regex census; its output
+is captured run output delivered as .txt, not committed to any
+repository). Line numbers by sed and grep at the pinned commit.
+
+38.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. 91 files: 68 init a ring, 38 get SQEs, 39 submit or enter, 37 name
+     a reaping call; 28 ring files name no operation (triage).
+2. Fingerprint test: 91 distinct, no exact template (negative result).
+3. K-47: memfd_secret_stream defines an enter wrapper that is not
+     called (static).
+4. K-48: shm_ipc_ring increments in_flight and never reaps (static).
+5. Proposed: reap completions in a bounded loop and decrement the
+     counter, with a test that submits more than the ring size.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_iouring_*.cpp, in particular
+fused_iouring_memfd_secret_stream.cpp and
+fused_iouring_shm_ipc_ring.cpp. Run record IVX-20. This volume, Ch. 18,
+19, 24.
+
+Chapter 39 returns to the timing candidates.

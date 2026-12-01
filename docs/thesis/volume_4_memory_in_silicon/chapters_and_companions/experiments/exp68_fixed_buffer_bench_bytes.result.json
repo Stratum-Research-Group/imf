@@ -1,0 +1,9 @@
+{
+ "files": 75,
+ "total_bytes": 367932,
+ "min": 4068,
+ "max": 7470,
+ "files_over_64KiB": 0,
+ "bytes_read_per_pass": 367932,
+ "counted_over_read": 1.0
+}

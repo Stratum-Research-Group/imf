@@ -1,0 +1,122 @@
+Vol IV - Chapter 46: A Schur Form That Is Not One
+
+Reducing a matrix is a theorem; iterating it is a hope. Only one of the two was tested here.
+
+
+46.1  Scope
+-----------
+csrc/fused_blackwell_bit_hessenberg.cu (118 lines) and
+csrc/fused_blackwell_bit_shifted_qr.cu (127 lines) at IMF @ d35ba310, both
+read in full, and run record IVX-30: numpy ports of both kernels (16 x 16,
+float64 and float32, 100 random matrices per case). Neither kernel was
+compiled or run. Agreement of a port with theory is not CUDA correctness.
+
+46.2  Claims
+------------
+Hessenberg, lines 3-7: "exact orthogonal similarity transformation H = Q^T
+* A * Q reducing general 16x16 matrices to upper Hessenberg form ... using
+unrolled Givens rotations entirely within Blackwell warp registers and
+shared memory tiles."
+Shifted QR, lines 4-6: "exact real Schur forms and eigenvalue tracking
+for 16x16 upper Hessenberg matrices using Francis double-shift QR
+iterations evaluated in warp registers and shared memory."
+
+46.3  Check 1: the Hessenberg reduction (passes)
+------------------------------------------------
+For each column j the kernel zeroes entries i = 15 down to j + 2 with a
+rotation of rows (i - 1, i) (lines 49-61), applies it from the left
+(lines 70-73) and from the right (lines 80-83), and accumulates the right
+factor into Q (lines 86-89). Port results over 100 random matrices:
+
+                         float64      float32
+  |Q H Q^T - A|  max     4.9e-15      2.8e-6
+  |Q^T Q - I|    max     1.4e-15      6.2e-7
+  below-subdiag  max     4.6e-16      2.2e-7
+  eigenvalue diff max    3.6e-14      7.8e-5
+
+The reduction is a correct orthogonal similarity in the port. The same
+absolute skip threshold as Chapter 45 appears on line 57 (|b| > 1e-7).
+Whether it leaves entries below the subdiagonal at small input scale was
+not measured here (needs-measurement); by the Chapter 45 result it would
+be expected to, but that is a projection.
+
+46.4  Check 2: the shifted QR iteration (K-61, K-62)
+----------------------------------------------------
+Lines 47-97: 15 outer iterations; each runs m = 15 down to 1 and, for each
+m, forms a Wilkinson shift from the trailing 2 x 2 block (lines 52-55) and
+applies one pass of rotations k = 0..m-1 to the whole 16 x 16 matrix (the
+loops over lane < 16 on lines 77-93 touch every row and column, not only
+the leading block named in the comment on line 59). The output diagonal is
+written as the real eigenvalues, and the imaginary output is the constant
+0.0 (line 108).
+
+K-61. Symmetric tridiagonal inputs (real spectrum; 100 matrices, float64):
+no non-finite outputs, the subdiagonal falls to a median of 9.2e-8 (the
+size of the skip threshold), and the trace is preserved (max 2.8e-14), so
+the iteration is a similarity. But the strict upper triangle after 15
+iterations has a median largest entry of 0.19, so the output is not a
+triangular (Schur) form, and the median largest difference between the
+sorted diagonal and the reference eigenvalues is 0.040 (float64) and 0.051
+(float32). A symmetric input also stops being symmetric, which indicates
+the sweep is not an orthogonal QR step. In the port the diagonal is not the
+set of eigenvalues. Why the iteration departs from a QR step was not
+traced beyond this observation; the shift is subtracted only inside the
+rotation angle (line 65) and never added back, which is one candidate
+reason, stated as a hypothesis.
+
+K-62. General Hessenberg inputs (upper-triangular plus one subdiagonal,
+Gaussian entries; 100 matrices): in the port every output contains
+non-finite values, in float64 and in float32 (100 of 100 each). In 23 of
+100 matrices the square-root argument of the shift on line 55 is already
+negative at the first shift (m = 15), which happens when the trailing
+block has complex eigenvalues. For the other 77 the first cause of the
+non-finite values was not isolated. A single-step probe on one
+nonsymmetric tridiagonal matrix was already non-finite after one outer
+iteration. The kernel has no complex path: the imaginary output is always
+0.0, so a complex-eigenvalue input cannot be reported correctly in any
+case.
+
+46.5  Header and comments
+-------------------------
+(a) "Francis double-shift": the code forms one real shift per step (lines
+49-57) and does no bulge chase; this is a static reading, and the term is
+used loosely.
+(b) "exact real Schur forms": K-61 says the port output is not a Schur
+form for the tested inputs.
+(c) "Bitplane" and "warp registers": no bit operation is present in either
+file (grep for popc, mma: not found); the matrices live in shared arrays,
+and only the shift and the rotation pair are held in registers. Loose
+banner phrases are not counted as defects.
+(d) The Hessenberg header's claim of exact reduction is correct up to
+float rounding in the port (46.3).
+
+46.6  Verification and Reproducibility
+--------------------------------------
+Script exp30_hessenberg_shifted_qr_port (delivered as a .txt with its
+result). seed 30; input classes: Gaussian full, Gaussian Hessenberg,
+symmetric tridiagonal. Line numbers were checked against the checkout.
+The port copies the kernel arithmetic including the 1e-7 and 1e-8
+constants; float32 is emulated with numpy float32 scalars. Limits: no GPU
+run; one RNG seed; inputs chosen by me; the K-61 cause and the 77 other
+non-finite cases are open. The run output is captured run output, not a
+committed result.
+
+46.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. Hessenberg reduction: correct orthogonal similarity in the port
+   (errors in the table), CPU only.
+2. K-61: shifted QR port output is a similarity but not a Schur form on
+   symmetric tridiagonal inputs (upper triangle 0.19, diagonal off by
+   0.04 median).
+3. K-62: general Hessenberg inputs give non-finite output in 100 of 100
+   port runs; complex spectra cannot be reported (imag output is 0.0).
+4. The absolute threshold effect on Hessenberg is needs-measurement.
+5. "Francis double-shift" and "exact Schur" are not supported by the code
+   or the port.
+
+46.8  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_hessenberg.cu, csrc/
+fused_blackwell_bit_shifted_qr.cu. Run record IVX-30. Chapter 45 (K-60).
+
+Chapter 47 continues with the Jacobi SVD kernel.

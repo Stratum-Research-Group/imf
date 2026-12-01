@@ -1,0 +1,38 @@
+Vol IV - Chapter 172: The Pretraining Demo on Random Tokens: A Loop That Is Verified and Nothing That Is Learned
+
+"Verify the loop, and say that you verified the loop."
+
+SCOPE
+This chapter reads and runs pretrain_imf_lm.py (153 lines) at repository commit d35ba31. It is unchanged at 03e899c0 and 22fd4f2f (empty diff). Experiment 151 runs the script's own run_pretrain_demo() unchanged on CPU, with the Triton modules stubbed so the package imports, so the layer's non-Triton path is what executed. The script needs no data. Part C of the experiment adds a parity check that the script does not contain. Captured run output, not committed. The script sets no seed, so two runs differ; the saved result file holds the second run, and the first (loss 27.23 at step 1 and 17.92 at step 30) is reported here from the terminal only.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-4) calls the file a "Lightweight language modeling pretraining harness demonstrating end-to-end training of a sub-quadratic decoder ... on causal next-token prediction". The loop prints "Pretraining loop verified" (line 132) and the generation part prints "Generated 16 tokens via O(1) recurrent step" (line 150).
+
+K-598. The training data has no structure to learn. Each step draws a fresh batch of uniform random token ids (line 117) and the targets are the same tokens shifted by one (line 118), so the next token is independent of everything before it. The best achievable cross-entropy for a vocabulary of 1,000 is the natural log of 1,000, 6.9078, which experiment 151 computes. The recorded losses were 26.80 at step 1, 23.70 at step 10, 18.79 at step 20 and 16.17 at step 30 (second run; first run 27.23 to 17.92), all well above that floor. The fall therefore cannot be language learning. A likely cause is shrinkage of large initial logits (the output head is tied to an embedding table with unit-variance initialisation, line 65), the same mechanism proposed for Chapter 169; that cause was not tested here and is a hypothesis.
+
+K-599. "Pretraining loop verified" verifies that the loop runs. Forward, loss, backward, clipping and an optimiser step execute for 30 steps on 173,984 parameters (measured: 4.5 seconds in the saved run on 2 CPU cores, 150 ms per step). It does not show that the layer learns language, since no data with language structure is used and no held-out loss is computed. The word "pretraining" in the file name and the banner describes the harness shape, not a trained model (judgment).
+
+K-600. The generation line shows that a step function runs. The loop takes the argmax at each step (line 144) from an untrained model. The saved run generated the token 42 repeated and the terminal run generated a short repeating pattern (325 repeated, then 933). Repetition is what an argmax over an untrained model gives. The script does not compare the recurrent step to the parallel forward pass, so by itself the line does not support the "O(1)" label beyond the step having a fixed-size state.
+
+K-601. The recurrent path matches the parallel path in this check. Experiment 151, part C (not in the script): an untrained model of the demo's size (vocabulary 1,000, width 64, 2 layers, seed 0) processed a 16-token sequence once in parallel and once token by token through the streaming step. The largest absolute difference in logits at each of the 16 positions was between 1.0e-05 and 2.1e-05, against a logit magnitude up to 58.8. This is one seed, 16 positions, an untrained model and the CPU path; it is not a GPU or Triton parity result and not a statement about long sequences.
+
+SUPERSEDED NOTE
+Chapter 169 noted the same tied-embedding starting scale in a different script. Chapter 172 shows the effect again with data that cannot be learned, which separates scale shrinkage from learning in this case.
+
+WHAT IS RIGHT
+The harness is small, runs without data, and its streaming step agrees with the parallel pass to about 2e-05 in the check above; it masks the last target position with the ignore index (lines 118-119) and clips gradients.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 151 ran about seven seconds per run on CPU. Not run: GPU, Triton kernels, any real text, longer sequences. A different random seed would change every printed loss.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-598: random-token data; floor 6.9078; losses 16 to 27.
+2. K-599: the loop verified is the loop mechanics.
+3. K-600: argmax from an untrained model repeats; no parity check in the script.
+4. K-601: recurrent versus parallel logits within 2.1e-05 (CPU, one seed, untrained).
+5. Limits: CPU, unseeded, Triton stubbed.
+
+REFERENCES
+pretrain_imf_lm.py lines 2-4, 65, 95-132, 134-150 (commit d35ba31, unchanged at 03e899c0 and 22fd4f2f). Experiment 151 files. Chapters 169, 171.
+
+Next: Chapter 173 reads the MoPE routing inspector.

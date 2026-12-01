@@ -1,0 +1,53 @@
+{
+ "A_args_cot_uses": 0,
+ "A_cot_flag_defined": true,
+ "A_has_streaming_IMFMultiHeadLM": true,
+ "A_has_streaming_IMFOmniLM": false,
+ "A_banner_hardcoded_O1_line": true,
+ "B_stdout": [
+  "[*] Loading trained IMF checkpoint from checkpoints/imf_model.pt...",
+  "",
+  "=================================================================",
+  "   IMF (Interaction Model Foundations) Streaming Terminal",
+  "   Polytope Virtual Grid: 10D Hendecaxennon / Decayotton",
+  "   Decoding Complexity   : O(1) constant state per step",
+  "=================================================================",
+  "",
+  "[Prompt]: abc d",
+  "[Response]: abc ddddddddddddddddddddd..........",
+  "",
+  "[INFO] Generated 30 tokens in 0.014s (2080.7 tok/s, O(1) recurrent step)"
+ ],
+ "B_error": null,
+ "C_parity_max_abs_diff": 1.33514404296875e-05,
+ "C_logit_scale": 39.266258239746094,
+ "C_argmax_agreement_positions": 24,
+ "D_stdout": [
+  "[*] Loading trained IMF checkpoint from checkpoints/omni.pt...",
+  "",
+  "=================================================================",
+  "   IMF (Interaction Model Foundations) Streaming Terminal",
+  "   Polytope Virtual Grid: 10D Hendecaxennon / Decayotton",
+  "   Decoding Complexity   : O(1) constant state per step",
+  "=================================================================",
+  "",
+  "[Prompt]: abc",
+  "[Response]: "
+ ],
+ "D_error": "AttributeError: 'NoneType' object has no attribute 'char2idx'",
+ "D2_stdout": [
+  "[*] Loading trained IMF checkpoint from checkpoints/omni2.pt...",
+  "",
+  "=================================================================",
+  "   IMF (Interaction Model Foundations) Streaming Terminal",
+  "   Polytope Virtual Grid: 10D Hendecaxennon / Decayotton",
+  "   Decoding Complexity   : O(1) constant state per step",
+  "=================================================================",
+  "",
+  "[Prompt]: abc def",
+  "[Response]: abc defdefdefdefdefdefdefdefdefghi.ghi.",
+  "",
+  "[INFO] Generated 10 tokens in 0.026s (379.4 tok/s, IMF-OmniBlock forward)"
+ ],
+ "D2_error": null
+}

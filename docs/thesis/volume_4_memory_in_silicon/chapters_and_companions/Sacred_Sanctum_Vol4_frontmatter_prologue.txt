@@ -1,0 +1,60 @@
+# THE SACRED SANCTUM: FOUNDATIONS OF SOVEREIGN INTELLIGENCE
+## Volume IV: Memory in Silicon
+### Kernels, Cache Geometry, and the Hardware Foundations of Structured Memory
+
+**Series:** The Sacred Sanctum: Foundations of Sovereign Intelligence (Volumes IV-IX, extending the IMF Magnum Opus Trilogy)
+**Author:** Nicholas Charles Mynhardt
+**Organization:** Stratum Research Group (SRG)
+**Date:** November 30, 2026
+**Status:** Preprint, not independently reviewed
+**Formal Specification:** Algebraic pilot specifications under Lean 4 Mathlib (specified in Lean 4; formal axiom audit pending in CI)
+**Hardware Baseline:** Single-machine physical evaluation (AMD Ryzen 5 7600X 6C/12T, NVIDIA GeForce RTX 5060 Ti 16GB GDDR7, Blackwell SM 12.0)
+**Software Baseline:** Omarchy Linux (Kernel 7.2.15-1-omarchy), CUDA 13.5.37, PyTorch 2.15.0+cu132, Triton 3.9.0
+**Measurement Policy:** Every performance number in this volume names the script that produced it, the commit it was produced at, and the result file where it is committed. Kernels that did not compile are named as future work and are given no numbers. Numbers that have not been measured are labelled projected.
+
+---
+
+# Volume IV Prologue: The Machine That Remembers
+
+> *"The memory of a machine is not a library. It is a landscape, and the landscape is made of rock."*
+> — Stratum Research Group Systems Engineering Axiom
+
+The first three volumes of this series built a cathedral of geometry. Volume I laid the foundations in dimensions $d \le 4$: discrete exterior calculus, Cartan moving frames, quaternions, the Cayley transform, and the Lie-Algebraic Rolling KV Cache, closing with a bridge from $d \le 4$ to the $d = 32$ kernel dimension. Volume II climbed into the exceptional dimensions $4 < d \le 24$: $G_2$ holonomy, the $E_8$ root lattice, the Gosset polytope, the Leech lattice $\Lambda_{24}$, and the Polytope Mixture-of-Experts that routes tokens through Voronoi chambers. Volume III stood at the transfinite horizon: Frechet manifolds, loop groups, motivic homotopy, and the chromatic tower, asking what memory becomes when dimension itself is allowed to grow without bound.
+
+A reader who has followed that journey holds a complete blueprint. A blueprint is not a building.
+
+**Volume IV: Memory in Silicon** descends from the geometry into the rock. It asks one question, and answers it with measurements rather than promises: *what does this architecture cost the machine that must actually run it?* Every operator defined in Volumes I-III must eventually live as a stream of instructions on a physical processor, and every gram of memory those operators touch must be carried across physical buses by physical electrons. Between the mathematical object and the executed program stand four translators, and each one is a chapter of this volume: the Triton compiler that turns Python into GPU code, the CUDA toolchain that turns C++ into SM 12.0 machine code, the AVX-512 vector unit that turns the host CPU into a bitboard engine, and the Linux kernel's `io_uring` that turns an NVMe drive into a third tier of memory.
+
+The measurements in this volume were made on one deliberately ordinary machine: a workstation with an AMD Ryzen 5 7600X processor and an NVIDIA GeForce RTX 5060 Ti graphics card, running Omarchy Linux. This is the machine the architecture was built for, because the thesis of sovereign intelligence is that intelligence worth owning must run on hardware its owner can afford. Everything claimed here was measured on that machine, under its real working conditions, with its inference and distillation services running in the background exactly as they run in production.
+
+This volume establishes five things, each with committed evidence:
+
+1. **The Memory Wall Is the Only Wall That Matters.** On this workstation, the arithmetic units can outrun the memory system by two orders of magnitude. The measured cache and memory hierarchy of the host CPU spans 54.8 GB/s at L1 to 32.4 GB/s at DDR5, and the measured device ceilings span 381.85 GB/s of GDDR7 device-to-device aggregate bandwidth down to 14.22 GB/s of pinned PCIe host-to-device throughput. Bandwidth, not arithmetic, sets the speed of structured memory.
+2. **Two Roads to the GPU, Each Mapped.** The Triton 3.9 JIT path carries 18 core kernel families across 30 shape permutations each, with 27 of 30 passing and the remaining 3 guarded by explicit out-of-memory guards. The native CUDA path compiles 156 shared-object binaries from 160 kernel sources, of which 5 swept kernel targets are benchmarked across 14 shape permutations and 17 are honestly recorded as NOT_COMPILED future work.
+3. **The Host Is a Processor, Not a Waiting Room.** The AVX-512 units of the Zen 4 CPU run sub-bit matrix-vector products at 15.18 billion bit-operations per second while streaming at 0.95 GB/s, and in a controlled same-workload comparison the host outperformed the GPU path (10.56 GOPS, 273.1 us median) because the workload fit in cache and the GPU paid launch latency. The right processor for a memory-bound kernel is the one closest to the data.
+4. **Storage Is the Third Memory.** The `io_uring` shared-ring pipeline with direct I/O, registered buffers, and an SQPOLL kernel thread reads a 4 GiB pattern file at a verified 2.33 GB/s with zero corrupted blocks, while honest counter-measurements show where POSIX still wins: a 32 MiB chunked read favors `read()` at 6.74 GB/s against io_uring's 4.67 GB/s. This volume reports both directions.
+5. **A Benchmark Is a Claim, and Claims Need Receipts.** The repository carries a forensic benchmark battery - 199 audited Triton files, 160 CUDA kernel sources, 214 catalogued entry points, 88 SM 12.0 cubins - with an integrity report and a measurement taxonomy that separates MEASURED_HARDWARE from HOST_SIMULATION and ANALYTICAL_EXTRAPOLATION. Chapter 7 is the methodology chapter, and it governs every number in the book.
+
+The volumes that follow this one return to the architecture: Volume V compresses the weights, Volume VI teaches them, Volume VII proves what was claimed, Volume VIII argues why it must be owned, and Volume IX shows it deployed. But none of those volumes can be believed until this one is, because a memory layer is only as real as the silicon it runs on.
+
+Welcome to the rock.
+
+---
+
+
+## Table of Contents
+
+| Chapter | Title | Focus & Technical Deliverables |
+|---|---|---|
+| **1** | [Chapter 1: The Memory Wall](#chapter-1-the-memory-wall) | The roofline model for one workstation; measured cache, DDR5, PCIe, and GDDR7 ceilings; the sub-bit GEMV case study where the CPU beats the GPU. |
+| **2** | [Chapter 2: The Triton Path](#chapter-2-the-triton-path) | From Python to GPU code through Triton 3.9 JIT; the SAVG scan kernel and E8 quantizer; the committed 30-shape permutation sweep across 18 kernel families. |
+| **3** | [Chapter 3: The CUDA Path](#chapter-3-the-cuda-path) | The fused Blackwell SM120 kernel family in csrc/; 160 sources, 156 compiled binaries, 5 swept kernels with full shape tables; the 17 NOT_COMPILED targets named as future work. |
+| **4** | [Chapter 4: The Host SIMD Path](#chapter-4-the-host-simd-path) | AVX-512 on Zen 4: bitboard GEMV, VNNI, BF16, and sub-bit kernels; how in-register bitboards turn memory traffic into population counts. |
+| **5** | [Chapter 5: The KV Cache as a Rolling Geometry](#chapter-5-the-kv-cache-as-a-rolling-geometry) | Vol I's warp-level Lie rolling KV cache revisited as an engineering system: layout, update cost, 51.5 us launch latency, and Frobenius norm conservation over 1,000 steps. |
+| **6** | [Chapter 6: Disk as the Third Memory](#chapter-6-disk-as-the-third-memory) | io_uring shared rings, registered buffers, NVMe direct DMA; the 2.33 GB/s verified read and the honest counter-measurements where POSIX wins. |
+| **7** | [Chapter 7: The Benchmark Battery](#chapter-7-the-benchmark-battery) | The measurement methodology itself: shape permutation sweeps, forensic suites, the kernel integrity report, and how to read a result JSON. |
+| **8** | [Chapter 8: The Shape Atlas](#chapter-8-the-shape-atlas) | Which kernel wins at which shape, and why no single kernel is best everywhere; the atlas generator and the map it produces. |
+| **9** | [Chapter 9: Closing the Silicon Ledger](#chapter-9-closing-the-silicon-ledger) | What one workstation can and cannot do today, stated with its evidence; bridge to Volume V. |
+| **A** | [Appendix A: Kernel and Benchmark Index](#appendix-a-kernel-and-benchmark-index) | One line per committed kernel family, sweep script, and result file, with paths. |
+
+---

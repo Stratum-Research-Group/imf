@@ -1,0 +1,38 @@
+Vol IV - Chapter 168: The Hybrid Fluency Script: A Validation Tail That Is Mostly One Slice
+
+"A held-out set is only as general as the place you cut it."
+
+SCOPE
+This chapter reads scripts/training/train_hybrid_fluency_lm.py (156 lines) at repository commit d35ba31. The script and the model file it calls (imf/joint_recon_predictor.py) are unchanged at 03e899c0 and 22fd4f2f (empty diff). The token file the script loads is not committed. Experiment 148 therefore makes two measurements that do not need it: a parameter count of the script's model on the meta device, and the position of the script's 95/5 cut in the committed corpus text file, using characters as a proxy for tokens. The script itself was not run, and no training was run. Captured run output, not committed. Triton modules are stubbed for the experiment only.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-4) describes "the 3.46M-token hybrid corpus" and says the script upgrades IMF "to a fluent language and code generator". The comment at lines 46-47 says model parameters are "~ 45M". A staging script elsewhere in the repository lists a 5,000-step fluency checkpoint at 129.8M parameters with a "Macro-Average Domain Perplexity" of 10.32 (repository-reported; no checkpoint or evaluation output was found in inspected sources).
+
+K-577. The comment undercounts the model by about 2.9 times. With the tokenizer's measured vocabulary of 4,096 and the settings at lines 48-58 (d_model 384, 4 layers, 6 heads, 16 experts), the meta-device count is 129,772,972 parameters (experiment 148). That agrees with the 129.8M in the staging table and disagrees with the "~45M" comment at line 47. The script prints the true count at line 61, so a run reports the right figure. The docstring's 3.46M tokens also disagrees with the corpus builder, which describes more than 20 million tokens; the committed corpus text is 41,850,571 characters. Which token count the missing tensor holds is not known.
+
+K-578. The validation tail is not a mixture of the training domains. The script takes the last 5 percent of the token tensor as validation (lines 38-40). The corpus builder concatenates its sections in a fixed order and appends the 45 research papers and 13 C++ sources last. In the committed text, the 95 percent character mark falls at character 39,758,042. All 58 source markers lie after it, the first at 41,451,303, so the tail is the last 1,693,261 characters of the preceding section (4.05 percent of the text) followed by the 399,268-character compendium (0.95 percent). On this character proxy, validation draws only from the end of one technical section and from the project's own papers and sources, and training never sees the compendium. Token boundaries can differ from character boundaries, so the exact split is not known. Judgment: a validation perplexity from this script says how the model does on that slice, not on the corpus.
+
+K-579. Printed validation figures are one random batch. At steps 1 and every 100 the script draws a single batch of 16 windows from the tail (lines 89-94), takes loss_pred only, and prints its exponential. The training loss printed beside it is total_loss, which adds 0.2 times the reconstruction loss and the expert-balance loss (joint_recon_predictor.py line 156), so the two printed losses are not the same quantity. No seed is set anywhere in the file (zero matches for "seed"), so batches and the sampled completions change between runs. Throughput at line 98 includes the time spent in these validation passes.
+
+K-580. The saved artifact is the final state only. The script saves model.state_dict() at the last step (line 112) with no configuration, no optimizer, no vocabulary size and no best-validation selection. A loader has to repeat lines 48-58 exactly. The end-of-run generation (lines 115-152) uses temperature 0.7, top-k 40 and a 1.2 repetition penalty and prints two completions; it records no metric, and the repository holds no committed output of it in inspected sources.
+
+SUPERSEDED NOTE
+Chapter 156 and Chapter 145 cite this script only as the origin of the fluency checkpoint. Neither counted its parameters or located its validation cut; K-577 and K-578 add those.
+
+WHAT IS RIGHT
+A cosine schedule down to 10 percent of the peak rate, gradient clipping at 1.0, AdamW with 0.95 second-moment decay, a printed real parameter count, eval mode during validation and sampling, and a model size that matches the published table.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 148 ran in about two seconds on CPU. Not run: the training loop, the token file, the checkpoint, GPU. The 10.32 perplexity and the throughput are not reproduced.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-577: 129,772,972 parameters at vocabulary 4,096 against a "~45M" comment.
+2. K-578: the validation tail is, on a character proxy, one section's end plus all 58 compendium sources.
+3. K-579: one-batch validation, unseeded, losses not the same quantity.
+4. K-580: final-state weights only, no configuration saved.
+5. Limits: static read plus two measurements; no training run; character proxy.
+
+REFERENCES
+scripts/training/train_hybrid_fluency_lm.py lines 2-4, 38-40, 46-61, 89-112, 115-152; imf/joint_recon_predictor.py line 156; scripts/build_frontier_science_corpus.py lines 125-165; scripts/stage_hf_frontier_bundle.py lines 52-70 (commit d35ba31, unchanged at 03e899c0 and 22fd4f2f). Experiment 148 files. Chapters 145, 156, 167.
+
+Next: Chapter 169 reads the Transformer-versus-IMF corpus script.

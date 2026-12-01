@@ -1,0 +1,38 @@
+Vol IV - Chapter 104: Multimodal Streaming Without a Modality
+
+"A frame rate needs frames. Random numbers are not frames."
+
+SCOPE
+This chapter reads scripts/benchmark_streaming_multimodal_throughput.py (99 lines) and the committed benchmark_results/multimodal_streaming_throughput.json at repository commit d35ba31, plus the forward_ssm method it calls (imf/omni_block.py, line 197 onward). The benchmark was not run (it needs the GPU the result names). Experiment 83 is arithmetic on the committed JSON; its output is captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 3-8) says the script measures "end-to-end sustained streaming throughput and latency of IMF OmniBlock under continuous multimodal frame/packet ingestion" on an RTX 5060 Ti: frame rate, token throughput, per-frame latency and peak VRAM. The committed result reports 87.58 frames per second, 5,605.42 tokens per second, mean latency 11.4 ms, p95 12.91 ms, peak VRAM 37.84 MB and realtime_satisfied true.
+
+K-241. There is no multimodal input. Each "frame" is torch.randn(1, 64, 128) (line 49): 64 random tokens of 128 dimensions, drawn on the device. No image, audio or video is read or encoded, no encoder or tokenizer is imported, and the file's only project import is IMFOmniBlock. "Frame" and "packet" in the docstring name the shape of a random tensor. The block's weights are its initialised values; no checkpoint is loaded (lines 32-33). Judgment: this is a throughput test of one small recurrent layer on random data, and the words "multimodal" and "end-to-end" describe the intended use, not what is timed.
+
+K-242. The timed call is a part of the block, and the warm-up call is the whole block. The warm-up runs block(dummy) five times (lines 36-38). The timed loop calls block.forward_ssm(block.norm1(frame_input), initial_state=state, return_final_state=True) (line 55), which runs the SSM sub-path with state threading. So the warm-up warms one code path and the measurement times another. The method forward_ssm projects q, k and v, builds the rotator and runs the scan; whether the full block adds an MLP or expert stage is outside the timed region. The result's name "OmniBlock throughput" therefore refers to the SSM part. I did not read the block's remaining methods in this chapter, so I make no claim about how much of the block that leaves out.
+
+K-243. The configuration is small and the Triton path is off. The block is built with d_model 128, 4 heads and use_triton_ssm=False (lines 27-32), so the PyTorch path runs, not the fused kernel examined in earlier chapters. With 64 tokens per frame and a 128-dimension block, 11.4 ms per frame on a GPU is dominated by launch and Python overhead rather than arithmetic; I have no measurement to say how much, so that is stated as a likely reading, not a result. The reported peak VRAM of 37.84 MB is the peak allocation of this one small block and its activations, not the footprint of any deployed model.
+
+K-244. The "real-time" verdict compares against a chosen target. Line 72 prints "Target: >= 30 FPS for real-time" and line 90 sets realtime_satisfied to fps >= 30. The figure 87.58 is 2.92 times that target (experiment 83). The target is typed; a 64-token frame of random numbers has no link to any camera or audio rate, so the flag says that a small loop ran faster than 30 iterations per second.
+
+K-245. The committed numbers are internally consistent, and the recorded commit is absent. Tokens per second over frames per second is 64.003, matching 64 tokens per frame; total_tokens equals 150 x 64; wall time per frame from the frame rate is 11.42 ms against a timed mean of 11.4 ms, so the loop overhead outside the timed region is about 0.02 ms per frame (the random-frame generation is outside the timer but inside the wall clock). The p95 is read at index int(0.95 x 150) = 142 of the sorted list (line 68), a fair order statistic and honestly labelled. The result records git_commit 9ae6195042e9495911492428c7308da1478466f0, which is not a valid object in the pinned clone (same finding as Chapter 103).
+
+WHAT IS RIGHT
+The script synchronises the device around each frame, resets the peak-memory counter after warm-up, reports a standard deviation and an honest p95, records the commit and hardware, and threads state between frames, which is how a streaming recurrent layer should be timed. The arithmetic in the committed file holds.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 83 recomputes the ratios in the committed JSON. Line numbers come from numbered listings. Not reproduced: no latency was measured and the block's other methods were not read.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-241: no modality; frames are random tensors and weights are untrained.
+2. K-242: the timed call is the SSM sub-path; the warm-up ran the whole block.
+3. K-243: d128, 4 heads, Triton off; 37.84 MB is one small block's peak.
+4. K-244: "real-time" is a typed 30 FPS target.
+5. K-245: the arithmetic holds; the recorded commit is not in the clone.
+6. Limits: static read; no run.
+
+REFERENCES
+scripts/benchmark_streaming_multimodal_throughput.py lines 27-90; imf/omni_block.py line 197 onward; benchmark_results/multimodal_streaming_throughput.json (commit d35ba31). Experiment 83 files.
+
+Next: Chapter 105 reads the VRAM swapper benchmark.

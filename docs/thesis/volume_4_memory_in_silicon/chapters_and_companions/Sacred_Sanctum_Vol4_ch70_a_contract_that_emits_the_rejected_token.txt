@@ -1,0 +1,112 @@
+Vol IV - Chapter 70: A Contract That Emits the Rejected Token
+
+A verifier that returns the token it just refused has verified nothing.
+
+
+70.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_speculative_contract_verify.cu (110
+lines, read in full) and papers/phase_5_certified_scaling_lie_geometry_io/
+paper_495_fused_blackwell_bit_speculative_verification.md (read in full;
+status line "Evidence Included - Not Independently Reviewed"). No test or
+benchmark in tests/test_fused_blackwell_kernels.py or
+benchmarks/forensic_csrc_so_suite.py names the kernel (search for
+"specul": no match). Run record IVX-54: a Python port of the kernel,
+including its strided loop over 128 threads and the reduction that only
+warp 0 completes. CUDA not run. The 2-bit coding and the layout are read
+from the file's comments and indexing; where the comment and the indexing
+disagree this chapter says so.
+
+70.2  Claims
+------------
+Paper 495: target logits z_k = h_k W[:, x_k] over 2-bit weights, p =
+softmax(z); a token is accepted if u_k <= min(1, p/q); the first rejection
+emits a token from max(0, p - q); "the bonus target model token" is packed
+after the accepted tokens; K = 4, vocabulary 32,768, d = 4,096; 0.28 ms per
+step against 0.96 ms, "3.42x over baseline autoregressive decoding".
+
+70.3  Check 1: the bonus token is a draft token (K-131)
+-------------------------------------------------------
+Line 85 writes draft_tokens[min(accepted, 3)] after the accepted run and
+line 86 returns accepted + 1. Port: drafts [10, 11, 12, 13] with a
+rejection at position 1 give the output [10, 11] and count 2: token 11 was
+the rejected one. With all four accepted the output is [10, 11, 12, 13, 13]
+and count 5: the last draft token is emitted twice. The file never emits a
+token from the target model's distribution, so neither the "bonus token"
+nor the recovery token of the paper's section 1 exists in it.
+
+70.4  Check 2: the acceptance test (K-132)
+------------------------------------------
+Line 75 accepts when target_p >= draft_p or draft_p <= 0. target_p is the
+raw accumulated 2-bit logit (no softmax; magnitude up to 9,216 at d =
+4,096: 4,096 x 1.5 x 1.5) and draft_p is read from an array named
+draft_logits indexed by the token. The test compares an unnormalised
+quantity with a value that the paper calls a probability, uses no uniform
+sample (the kernel has no u input), and always accepts when the draft value
+is zero or negative: in the port, draft values of -1, -2, -3, -4 against
+target values of -9 accept all four. Logits are often negative, so for a
+draft value that is a log-probability this branch would accept everything
+(judgment; the array's meaning is not stated in the inspected sources).
+Neither the min(1, p/q) rule nor the adjusted distribution is in the file.
+
+70.5  Check 3: the target logit (K-133)
+---------------------------------------
+Lines 41-51. Three separate problems, each reproduced in the port:
+(a) The weight read is target_w_packed[hw x 256 + token/16], one word per
+hidden word hw, and the inner loop over the 16 hidden coordinates of hw
+multiplies each by the same weight code (shift w_bit, line 48). The
+declared layout is [hidden_dim, VOCAB_SIZE_WORDS] (line 16), which would
+need a separate weight per hidden coordinate. In the port the kernel's
+sum over all threads equals the sum over hidden words of (sum of the 16
+hidden values) x (one weight): a different quantity from the dot product,
+and only 1/16 of the declared weight rows are read.
+(b) The block has 128 threads, and each thread accumulates hw = tid, tid +
+128, ... but only warp 0's partial sums are combined by the shuffle (lines
+55-57) and tid 0 stores the result (line 59). Threads 32 to 127 contribute
+nothing. The hidden words covered: all of them at d = 512 (32 words), 50% at
+d = 1,024, 25% at d = 2,048 and at d = 4,096 (the paper's size). The same
+pattern as the single-warp reductions of earlier chapters.
+(c) VOCAB_SIZE_WORDS is 256 with 16 two-bit entries per word, i.e. 4,096
+vocabulary entries, and the index is taken modulo 256 (line 43). The paper's
+vocabulary is 32,768: 8 tokens share each weight code (token 0 and token
+4,096 read the same code in the port), and 2,048 words would be needed.
+On one random draw at d = 4,096 (an example, not a statistic) the kernel
+value for tid 0 was -5.5, the all-thread sum 32.5 and the intended dot
+product -67.5.
+
+70.6  Check 4: the table (K-134)
+--------------------------------
+0.28 ms against 0.96 ms is 3.43 x (printed 3.42). The paper's "3.42x over
+baseline autoregressive decoding" is a ratio of per-step verification
+times, not of decoding speed, and no model, draft model, acceptance rate or
+generated-token count is given. A per-step time ratio is not a decoding
+speedup unless a step produces the same number of tokens, which is not
+stated. No result file or script for the table was found in the
+inspected sources.
+
+70.7  Verification and Reproducibility
+--------------------------------------
+Script exp54_contract_verify_port (delivered as .txt with result; captured
+run output, not committed). Limits: port; random 2-bit data; the layout
+reading in (a) rests on the file's own comment and indexing, and the kernel
+may have been written for a layout the file does not describe; no GPU run.
+
+70.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-131: the emitted "bonus" token is draft_tokens[min(accepted, 3)]: the
+   rejected token after a rejection, a duplicate after full acceptance.
+2. K-132: acceptance compares a raw logit sum with a draft array value, no
+   softmax, no u, always accepts for draft values <= 0.
+3. K-133: the logit shares one weight code across 16 hidden coordinates,
+   keeps only warp 0 (25% of the hidden words at d = 4,096), and aliases
+   vocabulary beyond 4,096 (8-fold at 32,768).
+4. K-134: the 3.42x is a per-step time ratio with no stated configuration
+   behind it; no source for the table found.
+
+70.9  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_speculative_contract_verify.cu;
+paper_495; Leviathan, Kalman and Matias (2023); Chen et al. (2023),
+arXiv:2302.01318. Run record IVX-54. Chapter 69.
+
+Chapter 71 continues with the swiglu and dequantised-GEMV kernels.

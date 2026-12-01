@@ -1,0 +1,38 @@
+Vol IV - Chapter 97: The Autonomous Distillers and the Million-Dimensional Slice of 331,776
+
+"Say the dimension you have, then the dimension you wish you had."
+
+SCOPE
+This chapter reads two scripts at repository commit d35ba31: scripts/autonomous_knowledge_distiller.py (124 lines) and scripts/continuous_autonomous_hyper_distillation.py (185 lines). It is a static read. I attempted one run of the first on CPU outside the repository; the process ended with no captured output and no checkpoint, probably from the 1 GB memory limit, but I did not establish the cause, so I report no run result. No experiment is claimed.
+
+K-204. Neither script reads a teacher. Both define EXTERNAL_MODELS_DIR as /run/media/akarta/AI/models (line 23 and line 24 respectively). The only use is to list directory names (first script lines 41-45; second lines 80-86). No file there is opened, and no model is loaded. If the directory is absent the script prints that it is "relying on architecture-native synthesis" and continues. The docstrings name goedel-prover-32b-subbit, llama-3.3-70b and qwen-2.5-72b as teachers; they appear in docstrings and print text only. Scope: not found in inspected sources.
+
+K-205. The training data is random token ids and the targets are the same ids shifted by one. First script lines 84-85 and second script lines 128 and 141 draw torch.randint over a 32,000 vocabulary and roll the result by one position for the target. The comment at first-script line 83 says "Simulated verified teacher logits"; no logits from any source enter the loss. Cross entropy against a uniformly random next token has a floor of ln(32000) = 10.3735 nats (computed). A model cannot predict random next tokens better than that on fresh draws. Any printed loss near 10.37 is the floor, not a distillation result, and a loss under it on fresh random batches would indicate a defect, not learning. Judgment: the loop exercises forward, backward and the checkpoint path, which is a reasonable smoke test, but it is labelled as distillation.
+
+K-206. The "1,000,000D" slice is 331,776 values. The quantization step takes w_sample = ssm_layers[0].q_proj.weight, flattened. The layer is nn.Linear(d_model, d_model) (imf/continuous_lie_ssm.py line 50) with d_model 576, so it has 576 x 576 = 331,776 elements. First script lines 107-108 take dim = min(1,000,000, numel) = 331,776, and then print "Knowledge Vector Collapsed to 331,776D" using the computed value, which is accurate. The banner two lines earlier says "Testing 1,000,000D Knowledge Facet Projection". In the second script the orchestrator is built with high_dim 1,000,000 (line 129 region) and its docstring speaks of a 1,000,000D Coxeter chamber; the slice passed is sample_weight[:1000000], which again yields 331,776 values. The weights quantized are the ones just trained on random tokens. Those labels are narrative; the number that reaches the quantizer is arithmetic from the layer shape.
+
+K-207. The corpus synthesizer is created and, in the second script, called every cycle, but its output is never used. generate_corpus(num_samples=16) is assigned to samples at line 125 and the name does not appear again; in the first script the synthesizer object is created (line 73) and not called. So the "verified multi-domain reasoning batch" comment at line 124 describes a value that does not reach the model. The docstring's Lean 4 verification is not found in either file.
+
+K-208. The second script never stops and writes the same checkpoint name. It is a while True loop (line 119 region) that saves every 25 iterations to checkpoints/imf_hyper_distilled_latest.pt, overwriting. A sleep of 0.05 s sits at the loop end with the comment about GPU cooling. The loss line prints torch.cuda.memory_allocated, which I checked returns 0 on a CPU-only build, so the VRAM figure is 0 MB there rather than an error. On a CUDA machine the figure would be real; I did not measure one. The first script's file-size print (line 120) is computed from the saved file and is a real measurement when the script runs.
+
+K-209. The first script's checkpoint has no record of what it was trained on. It stores state dicts and "stats" from the quantizer (lines 113-119). No step count, seed, data description or loss goes into the file, and none of the repository's tracked files named imf_student_distilled or imf_hyper_distilled exist in the inspected clone (count 0 from a file listing). So there is nothing committed to check a claim against.
+
+WHAT IS RIGHT
+Both scripts build the stated 8-layer, d 576, 16-expert shape, clip gradients, skip a NaN loss in the loop script (a guard at its lines 144-145 region), and print the true dimension at the point the quantizer is called. The parameter count printed at first-script line 70 is computed from the modules rather than typed, which is the better pattern; I did not obtain its value.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers were taken from numbered listings; the second script's later lines were read through an offset, so the "region" wording marks lines I give to within a few. The 331,776 and 10.3735 values are arithmetic. Not reproduced: no run completed.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-204: no teacher is read; the model directory is listed only.
+2. K-205: random tokens and shifted targets; the loss floor is ln(32000) = 10.37.
+3. K-206: the "1,000,000D" slice is 331,776 values (576 x 576).
+4. K-207: synthesizer output is unused.
+5. K-208: endless loop, overwritten checkpoint, VRAM prints 0 on CPU.
+6. K-209: checkpoints carry no training record; none are tracked.
+7. Limits: static; one attempted run produced nothing.
+
+REFERENCES
+scripts/autonomous_knowledge_distiller.py, scripts/continuous_autonomous_hyper_distillation.py, imf/continuous_lie_ssm.py line 50 (commit d35ba31).
+
+Next: Chapter 98 reads the megagym pipeline and the council ideas export.

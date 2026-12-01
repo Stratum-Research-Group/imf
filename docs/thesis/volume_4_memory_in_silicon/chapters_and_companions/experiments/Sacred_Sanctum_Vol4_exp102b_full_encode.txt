@@ -1,0 +1,8 @@
+# Vol IV exp102b: full encode of the committed frontier corpus with the repo's 4K tokenizer (same loader as exp102). Read-only; no tensor saved.
+import importlib.util,json,time
+R="/downloads/imf"
+sp=importlib.util.spec_from_file_location("cbt",R+"/imf/code_bpe_tokenizer.py");m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
+tok=m.CodeBPETokenizer.load(R+"/checkpoints/hybrid_bpe_tokenizer_4k.json")
+t=open(R+"/data/frontier_corpus/frontier_technical_corpus.txt",encoding="utf-8").read()
+t0=time.perf_counter();k=len(tok.encode(t));dt=time.perf_counter()-t0
+print(json.dumps({"chars":len(t),"tokens":k,"chars_per_token":round(len(t)/k,3),"seconds":round(dt,1)}))

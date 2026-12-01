@@ -1,0 +1,53 @@
+{
+ "n_prompts": 10,
+ "n_new": 32,
+ "independent_random_drafter": {
+  "match_raw_baseline": 0,
+  "match_guarded_baseline": 10,
+  "first_diverge_raw": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "mean_acc": 0.0,
+  "time_base_s": 2.49,
+  "time_spec_s": 11.48
+ },
+ "drafter_is_copy_of_target": {
+  "match_raw_baseline": 0,
+  "match_guarded_baseline": 10,
+  "first_diverge_raw": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "mean_acc": 1.0,
+  "time_base_s": 2.47,
+  "time_spec_s": 2.68
+ },
+ "empty_state_dict_strict_false": {
+  "returned_without_error": true,
+  "missing_keys": 98,
+  "model_params_tensors": 98
+ },
+ "random_target_top1_minus_top2_margin_step0": {
+  "median": 0.20584571361541748,
+  "max": 0.35810768604278564,
+  "guard_penalty_per_prompt_token": 1.5
+ },
+ "torch": "2.14.1+cpu"
+}

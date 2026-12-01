@@ -1,0 +1,57 @@
+{
+ "gates_listed": 9,
+ "plus_lake_build": 1,
+ "rows": [
+  {
+   "gate": "Unit Test Regression Suite",
+   "target": null,
+   "exists_at_root": "pytest tests/ (dir)"
+  },
+  {
+   "gate": "Directional Recall & Phase Margin Test",
+   "target": "test_savg_directionality.py",
+   "exists_at_root": false
+  },
+  {
+   "gate": "Factual Reversal Curse Benchmark",
+   "target": "benchmark_reversal_curse.py",
+   "exists_at_root": false
+  },
+  {
+   "gate": "Chiral Enantiomer Discrimination Benchmark",
+   "target": "benchmark_chiral_discrimination.py",
+   "exists_at_root": false
+  },
+  {
+   "gate": "Extreme Multilinear Arity Benchmark",
+   "target": "benchmark_infinite_arity_scaling.py",
+   "exists_at_root": false
+  },
+  {
+   "gate": "Long-Context Sub-Quadratic MQAR Scaling",
+   "target": "benchmark_long_context_mqar.py",
+   "exists_at_root": false
+  },
+  {
+   "gate": "Needle-In-A-Haystack 8k Retrieval",
+   "target": "benchmark_needle_in_haystack.py",
+   "exists_at_root": false
+  },
+  {
+   "gate": "Polytope Geometric Ablation Benchmark",
+   "target": "benchmark_polytope_ablation.py",
+   "exists_at_root": false
+  },
+  {
+   "gate": "Polytope Barycentric Sparsity Dynamics",
+   "target": "visualize_polytope_sparsity.py",
+   "exists_at_root": false
+  }
+ ],
+ "py_targets": 8,
+ "py_targets_missing": 8,
+ "exit_code_for_missing_script": 2,
+ "venv_python_exists": true,
+ "docstring_gate_count": 7,
+ "committed_report_gate_rows": 8
+}

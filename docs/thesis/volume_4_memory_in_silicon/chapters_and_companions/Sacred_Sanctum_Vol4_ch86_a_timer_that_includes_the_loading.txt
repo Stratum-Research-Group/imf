@@ -1,0 +1,36 @@
+Vol IV - Chapter 86: A Timer That Includes the Loading
+
+"The first question about a timing is what is inside the stopwatch."
+
+86.1 Scope
+
+scripts/imf_foundation_fast_infer.py (83 lines) at commit d35ba31, with the repository's checkpoint inventory in docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md (line 221) and docs/manuals/IMF_BIBLE.md (lines 73 and 128). Static read. It was one of the GPU-executing Python files that use wall-clock timing and have no explicit synchronize or event call; the reason to read it was to see whether that absence matters. No inference was run.
+
+86.2 The missing synchronize does not matter here (negative result)
+
+The generation loop (lines 57-72) calls next_tok.item() at line 68 on every step. Reading a CUDA tensor to the host forces the device to finish, so each token's work is complete before the loop continues, and time.time() at line 81 sees finished work. The absence of torch.cuda.synchronize() is therefore not a measurement defect in this script. This is a reading of how PyTorch works, not a run; on CPU the question does not arise.
+
+86.3 Finding K-172: the printed time includes loading the model
+
+The script starts the clock at line 79 and then calls generate, whose first act is get_engine() (line 52). On a fresh process get_engine builds the tokenizer, constructs the 16-layer model, moves it to the device, loads the checkpoint, and calls eval (lines 25-49). All of that is inside the "Time taken" printed at line 83. For a 32-token run the number mixes one-off load time with generation. The script is a command-line tool, so a user may want the whole latency; but a rate such as tokens per second derived from the printed figure would be wrong. Any document that quotes this figure as generation speed, which I did not find evidence of in the inspected sources, would need the load and the first-call CUDA initialisation separated out. (judgment on use; the inclusion is read from the code)
+
+86.4 Finding K-173: load_state_dict(strict=False) with the result discarded
+
+Line 47 loads the checkpoint with strict=False and does not inspect the returned lists of missing and unexpected keys. A checkpoint whose names do not match the model would load nothing, and the script would generate from random weights with no message. The model's configuration is written as constants in the script (lines 34-43: width 576, 16 layers, 8 heads, 16 experts, top-2, maximum sequence 128), so a mismatch with the file is possible if either changes. I did not find the checkpoint in the pinned checkout (checkpoints/ holds the tokenizer and a release directory only; imf_foundation_1b.imf is absent), so whether the keys match is not checked here. The repository's audit lists that file at 4,354.10 MB with 1.14B elements, which is the file's inventory, repository-reported. I tried to count the parameters of the configuration in the script to compare with 1.14B; the package import needs a GPU-compiler module that is not installed in my environment, and my attempt to stub it did not complete, so the comparison is not made. Needs-measurement.
+
+86.5 A related limit
+
+At line 71 the context is cut to the last 128 tokens, which equals the configured maximum sequence length, so long outputs lose their earlier prompt text. That is a design limit, stated here so that any quality statement about long generations is read with it.
+
+86.6 Verification and Reproducibility
+
+No script this chapter. Reproduce: sed -n 47p, sed -n 68p and sed -n 79,83p of the file; ls checkpoints/. Not done: a run; a parameter count; a key-match check.
+
+Chapter Summary and Formal Manifest
+1. Negative result: the absent synchronize is harmless because .item() synchronises each token.
+2. K-172: the printed time includes model construction and checkpoint load.
+3. K-173: strict=False with the result ignored; the checkpoint is not in the checkout; the 1.14B figure is repository-reported and not reproduced.
+
+References: scripts/imf_foundation_fast_infer.py; docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md; docs/manuals/IMF_BIBLE.md.
+
+Chapter 87 reads the next small GPU-using script.

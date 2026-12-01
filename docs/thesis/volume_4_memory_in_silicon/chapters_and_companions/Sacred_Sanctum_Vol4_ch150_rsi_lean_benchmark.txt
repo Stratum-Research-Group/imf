@@ -1,0 +1,41 @@
+Vol IV - Chapter 150: A Verification Rate Needs a Verifier
+
+"The proof checker is the only part of a proof benchmark that can say no. Everything else in the loop is bookkeeping."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_eth_lean_recursive_improver.py (45 lines) and imf/eth_lean_recursive_improver.py (464 lines) at repository commit d35ba31. Both are unchanged at 03e899c0 (empty diff). Lean 4 is not installed in the environment used here, so no theorem in this chapter was checked by Lean, and nothing below states or denies that any of the repository's theorems is true. Experiment 129 (IVX-129) is captured run output, not committed. It runs the repository's class unmodified with a nonexistent Lean path, with stand-in executables that print canned text, and on the candidate generator alone. The stand-ins show what the surrounding code accepts, not what Lean accepts. Statements about what real Lean does with the strings in the control cases come from my reading of the language's semantics and are marked as unexecuted.
+
+CLAIMS UNDER TEST
+The benchmark's docstring (lines 1-10) lists four evaluations: multi-generational theorem proposing and proving, "formal rejection of ungrounded / hallucinated proof steps (0 sorry tolerance)", "incorporation of verified theorems into self-improving policy updates", and latency and verification throughput. It runs three generations (line 26), prints a rate, asserts it equals 1.0 (line 38) and prints that the benchmark "passed with 0 errors and zero sorry" (line 39). The class docstring (lines 25-29) calls Lean verification the "non-negotiable ground-truth oracle for self-directed policy evolution".
+
+K-473. Nothing proposes, nothing improves. The "candidates" are a fixed table of Lean strings written in the source (library, lines 122-373), indexed by generation number. Generations 1 to 10 return the table rows for that number (lines 375-376: two candidates for generations 1 to 7, one for 8 and 9, four for 10); generations beyond ten return two formula-generated theorems whose names and constants change only by the generation number (lines 379-399; experiment 129, for example hypersimplex_12d_cut_factorization for generation 11). No model, search or feedback chooses them. The verified list is appended to (line 437) and the history records counts (lines 441-447), but neither affects the next generation: the candidates for generation n do not depend on the results of earlier ones. In the benchmark's three generations the loop covers six fixed theorems (experiment 129). The word "self-improving" in the benchmark docstring's third item (line 8) has no corresponding code in either file: I found no policy, weight or parameter that is updated from the verified theorems in the inspected files.
+
+K-474. The 100% is the exit code of whatever executable is named lean. The success test is: the process exit code is zero and the words "sorry" or "sorryax" are absent from its output (lines 60-61). The class never checks the binary's identity or version, and the benchmark uses the default name (line 22) resolved through the search path. In experiment 129, with no Lean binary the same loop returned 0 of 6 verified (invocation error, line 66), and the benchmark's assertion would stop with the assertion message at line 38. With a stand-in executable that prints nothing and exits zero, the loop returned 6 of 6 verified and a rate of 1.0, and the benchmark would print its banner. The control is not an attack scenario; it shows that the figure reports the oracle's return code and that a reader of the printed banner learns nothing about the oracle's identity. On a machine with real Lean the six theorems may all be accepted; this chapter does not test that.
+
+K-475. The axiom check exists but the run never calls it. verify_axioms (lines 71-102) is the only place the code mentions standard axioms, but run_rsi_cycle verifies only through verify_lean_snippet (line 430), and a search of the repository's Python files finds no other caller of verify_axioms. The "zero sorryAx" and "type-checked proof terms" in the module docstring (line 10) are therefore not enforced beyond the substring filter and the output scan. Judgment: the oracle is described as zero-axiom gated, and the benchmark does not use the gate.
+
+K-476. The two gates, read as written, have gaps in both directions (experiment 129, parser and filter driven by canned text). (a) The axiom parser flags a token only if it contains a dot and is not on the allowed list (lines 97-99). Fed the output "depends on axioms: [badAxiom]" it returned success; fed "[My.badAxiom]" it returned failure; fed "[sorryAx]" it returned success (no dot). A theorem whose own name contains a dot (a namespaced theorem, "'Foo.t' depends on axioms: [propext]") was rejected although it uses only standard axioms. (b) The static filter rejects any text containing the substrings sorry, sorryAx, admit or unsafe, case-insensitively, anywhere, including comments and names (lines 43-45): "-- we do not use sorry here", "t_unsafe_free" and "admitted_not" were each rejected. In the other direction the filter has no rule against the axiom keyword: a candidate "axiom evil : False" followed by a theorem proved by it passed the filter with the stand-in. On real Lean I expect that candidate to compile with exit code zero and no sorry output, so it would be accepted by verify_lean_snippet; this was not executed here and is my reading, to be confirmed with Lean. The docstring of verify_lean_snippet itself says it enforces "strict Alpoge/Riemann-Lean style zero-axiom gating" (line 38); the function body contains the substring filter and the output scan only.
+
+K-477. The assertion is real, the banner is partly boilerplate. The assert (line 38) fails when the rate is below one, so a failed verification does not print the banner: this is the honest part. The banner text "0 errors and zero sorry" is a constant that restates the assert, and "Cumulative Run Latency ... per theorem" divides total time by the number of proposed theorems (line 35); each Lean call has a 15-second timeout (line 56), so a timeout counts as a failed theorem and adds up to 15 seconds to the average. No latency is reported for a run in this chapter because Lean was not run.
+
+SUPERSEDED NOTE
+This chapter supplements Chapter 110 on the autonomous RSI engine; it does not change it. It audits a separate file whose "recursive" label rests on a loop over a fixed list.
+
+WHAT IS RIGHT
+The idea is sound: a proof assistant is an oracle that cannot be argued with, and the author wrote a separate axiom validator and a timeout, both of which are better than a string match on the model's output. The assertion fails closed when the binary is missing. The fixed theorems are short, use only elementary natural number and integer lemmas, and are the kind of statements Lean can settle quickly if they are correct.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from numbered listings and the grep results shown in the experiment. Experiment 129 is deterministic, no network, about one second. Not run: Lean, any theorem, any timing. Whether the six benchmark theorems are accepted by Lean 4 is not established here.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-473: candidates are a fixed table; verification results do not influence later generations.
+2. K-474: with a stand-in exit-zero binary the loop reports 6 of 6 verified; with none, 0 of 6.
+3. K-475: verify_axioms is never called by the benchmark's loop.
+4. K-476: the axiom parser misses undotted names and rejects dotted theorem names; the text filter rejects comments and misses the axiom keyword (the last part unexecuted on real Lean).
+5. K-477: the assertion fails closed; the banner and latency line are boilerplate.
+6. Limits: no Lean, stand-in executables, parser tests on canned text.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_eth_lean_recursive_improver.py lines 1-10, 22, 26, 35, 38-39; imf/eth_lean_recursive_improver.py lines 25-29, 35-69, 71-102, 107-120, 122-399, 405-457 (commit d35ba31, identical at 03e899c0). Experiment 129 files.
+
+Next: Chapter 151 reads the scale verification script.

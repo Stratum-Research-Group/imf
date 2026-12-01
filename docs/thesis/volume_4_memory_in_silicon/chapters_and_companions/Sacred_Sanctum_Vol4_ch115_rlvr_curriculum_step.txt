@@ -1,0 +1,41 @@
+Vol IV - Chapter 115: Verifiable Rewards for a Fixed Answer Key
+
+"A reward is verifiable when the answer was not given in the question."
+
+SCOPE
+This chapter reads scripts/run_rlvr_curriculum_step.py (156 lines) at repository commit d35ba31 and compares it with the engine of Chapter 110. The script was not run (it needs a GPU, a tokenizer, the container checkpoints/imf_foundation_1b.imf, which is not tracked, and a Lean toolchain). Experiment 94 runs only the script's two reward functions in a scratch directory, extracted by syntax tree, with no model; its output is captured run output, not committed. The repository was not written (git status clean). No log or result of this script was found in the inspected sources (a search of tracked JSON files for the string RLVR returned nothing).
+
+CLAIMS UNDER TEST
+The docstring (lines 2-4) says the script "rolls out completions on Lean 4 and Python tasks, verifies correctness using real oracles (Python interpreter and Lean 4 compiler), and updates weights using GRPO-style policy gradients". Line 117 says "Teacher-guided reinforcement update weighted by reward" and line 124 "verifiable advantage". The output container is labelled "RLVR-Oracle-Aligned" (line 148).
+
+K-298. No completion is rolled out. The four "prompts" (lines 93-98) are finished solutions: two Python functions with an assert and two Lean theorems with their proofs. The model is never sampled. Each step tokenises the same four strings and takes a likelihood loss on them (lines 118-125). The word "prompt" is a misnomer for a complete answer key, and the "rollout steps" message (line 100) refers to 20 repetitions of one fixed batch. The oracles verify text that the author wrote, so the reward measures whether the author's four snippets run, not anything the model produced.
+
+K-299. It is not GRPO. Group-relative policy optimisation compares several sampled completions per prompt and uses the reward minus the group mean as an advantage on their log-probabilities. Here there is one fixed string per prompt, no group, no baseline subtraction, no log-probability of a sampled sequence. The "advantage" is 1.0 + 0.5 x reward used as a constant multiplier of the ordinary loss (line 125), the same device as Chapter 110's engine. Experiment 94 shows the weights are the same in every step: with the Lean toolchain absent here, rewards of 1.0, 1.0, 0.0, 0.0 and loss weights of 1.5, 1.5, 1.0 and 1.0 in both of two consecutive scorings. The label is a judgment about technique: reward-weighted likelihood on fixed data.
+
+K-300. The partial credits reward failures. verify_python returns 1.0 for success, 0.0 for a syntax error and 0.5 for any other exception (lines 21-31). In experiment 94 a snippet with a failing assert returned 0.5, as did a division by zero, and a syntax error returned 0.0. So a function whose own test fails is rewarded half as much as a correct one. In verify_lean4, a result is 1.0 only when the exit code is zero and no error text appears, but the next branch returns 0.2 when the error text contains "unknown identifier" (lines 40-43): a proof that names something that does not exist gets partial credit, while any other failing proof gets 0.0. These values are typed, and neither is tied to a standard of correctness. The Chapter 110 engine, by contrast, scores a snippet as pass or fail only; the two scripts' oracles differ in the same function name.
+
+K-301. The printed reward is a fixed number. The line "Avg Verifiable Reward" divides the running total by steps times four (line 134). With the same four strings every step, the average is the same at every step; in experiment 94 it is 0.50 here (Lean unavailable, so both Lean prompts score 0.0) and would presumably be 1.00 with a working toolchain (a projection; I did not test it). A reader who sees 0.50 in a log cannot tell whether half of the model's work was wrong or Lean is not installed: both give the same figure. The printed loss is the weighted sum of the same four likelihoods, so it can fall only because training on four strings lowers their loss.
+
+K-302. Two scripts share one container, and the label depends on order. This script loads imf_foundation_1b.imf ("updated SFT weights", line 76) and overwrites the same file (line 141) after writing the same-named imf_foundation_1b_sft.pt (line 139), exactly as the engine of Chapter 110 does, with the alignment string "RSI-Autonomous-Compiler-Evolved" there and "RLVR-Oracle-Aligned" here. Whichever runs last decides the label, with no stage history in the file, and the file named "sft" holds RLVR weights. Because both load with strict=False (line 78), tensors that do not match are skipped without a message, so a load that fails to match any key would also appear to succeed. The container is not tracked in the repository, so no run of either can be checked against a committed artifact.
+
+K-303. Safety and side effects. Like the engine, verify_python executes a snippet in the script's own process (lines 24-26), harmless on the four fixed strings and not on generated text; verify_lean4 writes its temporary file inside lean/IMF/ in the working tree (line 35) and returns 0.0 on any exception, including a missing toolchain.
+
+WHAT IS RIGHT
+The oracle functions exist and give different scores to syntax errors, runtime errors and success (experiment 94); the optimizer settings are explicit; and the file says in its message that it loads a prior checkpoint, so the intended pipeline order is visible. The design is a plausible scaffold for a real loop.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 94 ran verify_python and verify_lean4 from the repository file on three constructed Python snippets, one constructed Lean string and the four listed strings. Line numbers come from a numbered listing. Not run: the model, optimizer and container write.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-298: the "prompts" are finished solutions; nothing is sampled.
+2. K-299: not GRPO: no group, baseline or log-probability; a constant per-example multiplier.
+3. K-300: a failing assert earns 0.5 and an unknown-identifier proof 0.2.
+4. K-301: the printed average reward is a constant (0.50 here without Lean).
+5. K-302: this and the Chapter 110 engine overwrite the same container with different labels.
+6. K-303: exec in-process and a temporary file in the working tree.
+7. Limits: only the oracles were run.
+
+REFERENCES
+scripts/run_rlvr_curriculum_step.py lines 21-52, 76-78, 93-98, 104-153; scripts/autonomous_rsi_engine.py (Chapter 110). Experiment 94 files.
+
+Next: Chapter 116 reads the checkpoint upgrade certificates.

@@ -1,0 +1,55 @@
+{
+ "benchmark_stress_test": {
+  "diag": "anxious_frozen",
+  "fix": "Shrunk scope to atomic micro-step. Clarity restored to 9.",
+  "recovered_clarity": 9
+ },
+ "clarity_sweep_diag_and_clarity_after_fix": {
+  "1": [
+   "anxious_frozen",
+   9
+  ],
+  "2": [
+   "anxious_frozen",
+   9
+  ],
+  "3": [
+   "anxious_frozen",
+   9
+  ],
+  "4": [
+   "nominal",
+   4
+  ],
+  "5": [
+   "nominal",
+   5
+  ],
+  "6": [
+   "nominal",
+   6
+  ],
+  "7": [
+   "nominal",
+   7
+  ],
+  "8": [
+   "nominal",
+   8
+  ],
+  "9": [
+   "nominal",
+   9
+  ],
+  "10": [
+   "nominal",
+   10
+  ]
+ },
+ "svg_checks": {
+  "well_formed": true,
+  "unclosed_tag_with_viewBox_path": true,
+  "garbage_inside_with_viewBox_circle": true,
+  "no_viewBox_unclosed": false
+ }
+}

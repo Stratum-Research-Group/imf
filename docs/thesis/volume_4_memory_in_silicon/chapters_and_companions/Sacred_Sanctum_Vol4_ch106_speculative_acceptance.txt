@@ -1,0 +1,38 @@
+Vol IV - Chapter 106: An Acceptance Rate With No Model Behind It
+
+"If the draft and the verifier have both learned nothing, agreement is a property of the arithmetic."
+
+SCOPE
+This chapter reads scripts/benchmark_speculative_acceptance_real_text.py (187 lines) and the committed benchmark_results/speculative_acceptance_real_text.json at repository commit d35ba31, and the head of data/real_text_sample.txt. The script was not run (it needs the GPU the result names and a tokenizer download). Experiment 85 is a stand-in simulation on CPU, labelled as such below; its output is captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-10) says the script "evaluates end-to-end speculative acceptance rate (alpha) on genuine text ... using real vocabulary embeddings and projections", and measures alpha, mean accepted tokens per round, a speculative speedup factor and "output verification parity on real text sequences". The committed result reports, over 100 rounds with draft length 4, mean alpha 0.7199, acceptance rate 0.74, 2.96 accepted tokens per round and a "speculative_speedup_factor" of 2.96.
+
+K-251. No model in the loop has been trained. The embedding, the verifier language-model head and the draft head are freshly constructed nn.Embedding and nn.Linear modules (lines 37, 42, 45); the verifier is a two-layer PoincareMoPE14BModel built from its constructor, with E8 roots, codes and scales drawn from torch.randn, torch.randint and a constant (lines 49-52). No checkpoint is loaded anywhere in the file. The only external model is the Qwen2.5-0.5B tokenizer (line 146), which turns text into integer ids. "Real vocabulary embeddings and projections" therefore means a real vocabulary size with random vectors. The text supplies token ids and nothing else.
+
+K-252. The "draft tokens" are the true next tokens, not draft output. The candidate checked at each position is target_draft_tokens, a slice of the real text (line 81, 99). The draft head only produces a probability for that given token; it never proposes one. Speculative decoding as usually defined samples the candidate from the draft distribution and accepts it with probability min(1, p_verifier/p_draft); here the candidate is fixed by the corpus and the same ratio is applied, so the quantity is a ratio of two probabilities for a token neither model chose. Both heads also read the same input, the embeddings of the context tokens at positions pos to pos+3 (lines 85 and 91), with no earlier context, and the check at slot i compares probabilities for the token at pos+1+i using the embedding of the token at pos+i. Judgment: this is a measurement of how often two random heads assign similar probability to the next corpus token, not of draft quality.
+
+K-253. The first token is accepted by construction. Line 106 accepts when torch.rand(1) <= alpha or i == 0, so every round accepts at least one token. The acceptance rate cannot fall below 0.25 at K=4, and the mean accepted per round cannot fall below 1.0. The sampling is unseeded and uses the CPU generator (torch.rand(1) with no device), so the result file is one draw. The committed 296 of 400 is 0.74 exactly, and since each round advances by at least one token and all 100 rounds accepted at least one, the script consumed about 296 positions from the start of a 50,000-byte file whose opening lines are a dialogue between citizens (checked by reading the first lines). The tokens read are the first few hundred of the file, not a sample of it.
+
+K-254. What the stand-in shows. Experiment 85 replaces the models by two independent random linear heads over a 151,936-entry vocabulary, with default linear-layer initialisation on random inputs, a random "true next token" unrelated to either head, the same alpha rule and the same forced first token. It is a stand-in, not the repository's verifier (the E8 stack and soliton activation are not reproduced), and it ran 200 input rows. Its mean alpha was 0.781, acceptance rate 0.723 and 2.89 accepted tokens per round, against the committed 0.7199, 0.74 and 2.96. The numbers are close because near-uniform softmax over a large vocabulary makes the two probabilities of any given token similar, so the ratio sits near 1 and alpha near 0.7 to 0.8. This does not prove the repository's heads behave the same way; it shows that figures of this size are what untrained heads give in this setup, so the committed figures are no evidence about learned draft quality (needs-measurement with trained heads).
+
+K-255. The "speedup" is a token count and the parity check is absent. speculative_speedup_factor is mean_accepted_per_round divided by 1.0 (line 122), a count of tokens per round; it includes no draft cost, no verifier cost and no autoregressive baseline run. The 0.8885 s the script times (line 132) is stored and not used. The word "theoretical" in the variable name is accurate; the printed label "Speculative Speedup Factor: 2.96x" is not qualified. The docstring's fourth item, "output verification parity on real text sequences", has no code: nothing compares the speculative output with an autoregressive output. The denominator of the acceptance rate counts all K slots per round even when a rejection ends the round early (line 112), so 0.74 is accepted tokens over slots, while mean_alpha averages only the slots that were examined; the two are different quantities reported side by side. The script calls torch.cuda.synchronize unconditionally (lines 69, 116) although the device falls back to CPU, so it cannot run without a GPU as written. The committed result has a timestamp and hardware but no commit.
+
+WHAT IS RIGHT
+The real-text dataset and tokenizer are named, the acceptance ratio is computed from probabilities with a floor on the draft probability, and the output file records draft length and rounds. The result file reports raw counts (296 of 400) that allow these checks.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from a numbered listing; the committed JSON was read directly. Experiment 85 is a CPU stand-in with seed 0 and stated sizes (200 rows, 20,000 rounds). Not reproduced: the repository script, its verifier stack and any GPU timing.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-251: no trained model; the text provides token ids only.
+2. K-252: candidates are the true next tokens, not draft output; both heads read the same short context.
+3. K-253: the first token is forced; 296 positions from the file's start were used; one unseeded draw.
+4. K-254: random stand-in heads give 0.78 / 0.72 / 2.89, close to the committed figures.
+5. K-255: the speedup is a token count; the parity check is absent; the script needs a GPU.
+6. Limits: static read plus a labelled stand-in.
+
+REFERENCES
+scripts/benchmark_speculative_acceptance_real_text.py lines 37-52, 74-114, 122, 146; benchmark_results/speculative_acceptance_real_text.json (commit d35ba31); data/real_text_sample.txt. Experiment 85 files.
+
+Next: Chapter 107 reads the autonomous swarm benchmark.

@@ -1,0 +1,95 @@
+Vol IV - Chapter 75: A GELU That Is a Threshold
+
+If the output is a comparison with a constant, the nonlinearity inside it is decoration.
+
+
+75.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_activations.cu (40 lines, read in
+full) and papers/phase_5_certified_scaling_lie_geometry_io/
+paper_367_fused_blackwell_bit_packed_activations.md (read in full; status
+line "Theoretical Draft - No Machine Proof or Benchmark in Text", with a
+notice that no benchmark or kernel source is reported, and a section 2
+headed "Empirical Performance Metrics"). The file has no launcher (grep for
+launch_: 0 matches) and the integrity report entry has no exported
+symbol. A search of tests and benchmarks for "bit_activations" found
+no match. Run record IVX-59: float32 evaluation of the kernel's
+activation and thresholds on 2,000,001 points over [-10, 10], and
+bandwidth arithmetic. CUDA not run.
+
+75.2  Claims
+------------
+Paper 367: GELU followed by two ballot planes, magnitude > tau and sign,
+packing 32 values (128 bytes) into two words (8 bytes) "in a single clock
+cycle", 16x compression; 2.14e11 activations/s; 22 registers per thread;
+2.8 ns per 32-element tile. The tau of the formula is not given in the
+paper; the file uses 0.5 (line 28).
+
+75.3  Check 1: what the two planes encode (K-146)
+-------------------------------------------------
+Plane 1 is gelu > 0 (line 29) and plane 0 is |gelu| > 0.5 (line 28). On the
+grid, in float32:
+- plane 1 equals (x > 0) at every point (0 mismatches): GELU has the sign of
+  x, so the sign plane carries no GELU information;
+- plane 0 equals (x >= 0.66845) at every point (0 mismatches): the
+  magnitude test is a threshold on the input;
+- the minimum of GELU is -0.170, never beyond -0.5, so the code
+  (sign 0, magnitude 1) is unreachable: 0 of 2,000,001 points. Three of
+  the four 2-bit codes occur: 1,000,001 points (x <= 0) in code 0, 66,844
+  in code 2 (0 < x < 0.668) and 933,156 in code 3.
+So the "2-bit quantizer" distinguishes x <= 0, 0 < x < 0.668 and x >= 0.668.
+The tanh evaluation (line 23) can be replaced by comparing x with 0 and with
+0.66845 and gives identical planes on this grid. The header describes it as a "fast
+approximation" yet calls tanhf, the library function. No negative-side
+resolution exists at all: all of x <= 0 maps to one code. Whether that is
+a good quantization for a model is not examined here (judgment: it
+discards the negative lobe and every difference between negative inputs).
+
+75.4  Check 2: the tail and the packing
+----------------------------------------
+Every thread of a warp reaches the two ballots (no early return), and
+threads past N contribute 0 (line 20), so a partial last warp is
+handled: N = 70 gives 3 words per plane with the tail bits 0. The caller
+must size the planes to ceil(N / 32) words and use a block size that is a
+multiple of 32 (no launcher to enforce it). Packing is correct in the
+sense that bit i of a word is lane i's flag.
+
+75.5  Check 3: the figures (K-147)
+----------------------------------
+2.14e11 activations per second at 4 bytes per float input is 856 GB/s,
+1.91 times the card's 448 GB/s; counting the 0.25 byte per activation of
+output it is 910 GB/s, 2.03 times. At 448 GB/s the bound is 1.05e11
+activations per second, if the input streams from DRAM; no N or buffer
+size is given, so a cache-resident run is not excluded and not stated.
+The 16x is right as arithmetic: 128 bytes to 8 bytes. "Single clock cycle"
+cannot hold for code that evaluates tanhf and two ballots. The 2.8 ns per
+tile against a throughput of 6.69e9 tiles per second implies 18.7 tiles
+in flight, which is plausible for a GPU and is a consequence of the
+throughput claim, not a separate result. Registers (22) are unverifiable
+without a compile listing. The paper states no benchmark exists; the section
+2 numbers have no run behind them in the inspected sources.
+
+75.6  Verification and Reproducibility
+--------------------------------------
+Script exp59_activations_port (delivered as .txt with result; captured run
+output, not committed). Limits: numpy float32 tanh, which may differ from
+CUDA tanhf in the last bits, so the 0 mismatches are for numpy's function
+on this grid; CPU only; bandwidth arithmetic assumes DRAM streaming.
+
+75.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-146: the sign plane is x > 0 and the magnitude plane is x >= 0.668;
+   the (negative, large) code never occurs; the GELU evaluation does not
+   change either plane on the grid.
+2. Packing and tail handling work as written; no launcher.
+3. K-147: 2.14e11 activations/s is 1.91 times the DRAM-streaming input
+   bound; "single clock cycle" is not meaningful; a draft with no
+   benchmark prints "empirical" figures.
+
+75.8  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_activations.cu; paper_367;
+benchmark_results/cuda_kernel_integrity_report.json. Run record IVX-59.
+Chapter 74 for the same pattern in the bit-serial kernel.
+
+Chapter 76 continues with the convolution kernel.

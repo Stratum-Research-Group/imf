@@ -1,0 +1,125 @@
+Vol IV - Chapter 20: Telemetry Without Transfer
+
+A counter that counts bytes is only as good as the thing that moved them.
+
+
+20.1  Scope
+-----------
+Chapter 18 listed 12 io_uring-named files in csrc (IMF @ d35ba310)
+with none of the tokens io_uring_queue_init, io_uring_setup or
+IORING. Ten of them are covered here by a header-and-token read
+(includes, system calls, banner lines): bpf_memtrace_ring,
+direct_nvme_streaming, eventfd_notifier, fixed_files, hugepage_ring,
+socket_multiplexer, vectored_socket_splice_fifo, workstealing_multiring,
+zc_rx_ring and zero_copy_ring. bar_ipc and dmabuf_vram are in
+Ch. 18. Three of the ten were read in the bodies listed below
+(direct_nvme_streaming from line 60 to the end, eventfd_notifier
+from line 20, hugepage_ring lines 8-50). The other seven are
+described only by their includes and banners, and make no claim
+beyond those. Static; nothing compiled or run.
+
+20.2  Include and call census of the ten
+-----------------------------------------
+None of the ten includes liburing.h, linux/io_uring.h or
+sys/socket.h (grep). Calls found by
+grep: eventfd_notifier has one eventfd, one read and one write;
+fixed_files has one mmap and one read; hugepage_ring has two mmap
+and the MAP_HUGETLB flag; zero_copy_ring has one mmap. The other six
+(bpf_memtrace_ring, direct_nvme_streaming, socket_multiplexer,
+vectored_socket_splice_fifo, workstealing_multiring, zc_rx_ring)
+contain no system-call or library I/O call matching the pattern.
+Six of the ten carry "Production Linux 6.18" in the header.
+
+20.3  Case A, read: a streaming engine without a transfer
+---------------------------------------------------------
+direct_nvme_streaming.cpp, banner: "Production Linux 6.18 io_uring
+Direct NVMe Block Streaming Engine ... zero-copy asynchronous
+direct NVMe sector read/write streams, bypassing page cache via
+registered pinned fixed buffers". The register function stores the
+address and length in a slot record and sets a flag (lines 58-74).
+The submit function writes the offset, sector count and write flag
+into the slot, sets is_pending, and increments pending_count,
+total_ops and total_bytes by sector_count times sector_size (lines
+84-100). The reap function walks the slots and, for each pending
+slot, clears is_pending and increments a counter (lines 103-120).
+Neither the submit nor the reap path contains an I/O call, and the
+file includes no unistd, fcntl or io_uring header. The telemetry function
+then returns total_ops, total_bytes and queue_overflows.
+
+Finding K-20 (static; high confidence on the body read): the "bytes"
+the telemetry reports are the sum of requested sector counts times
+a sector size; no read or write of any device or file occurs in
+the code between submission and completion. A caller that reads
+total_bytes as bytes streamed would be reading a counter of
+requests. The scope: this is about this file. If a separate layer
+performs the I/O and calls this one for bookkeeping, the file is
+accurately a bookkeeping layer and its banner is the problem, not
+the code; the inspected text does not say.
+
+20.4  Case B, read: a notifier that does what it says
+-----------------------------------------------------
+eventfd_notifier.cpp creates an eventfd with EFD_NONBLOCK and
+EFD_CLOEXEC (line 19), signals with a write of a uint64_t, and
+polls with a read that returns 1 on EAGAIN (lines 32-46). That is a
+correct use of the eventfd API, on a read. The banner's "sub-
+microsecond non-blocking signaling between asynchronous DMA workers
+and CUDA streams" contains a latency figure, which is a claim no
+measurement in the inspected text supports, and the file has no
+CUDA code (no header, no stream call). The signaling primitive is
+real; the CUDA integration and the latency are not in this file and
+are labelled author-reported.
+
+20.5  Case C, read: a hugepage allocator with a fallback
+--------------------------------------------------------
+hugepage_ring.cpp attempts a MAP_HUGETLB anonymous mapping and
+falls back to a plain anonymous mapping, recording which succeeded
+(lines 25-35), with an accessor to read the flag (line 45) and a
+destroy that unmaps (line 52). This is a correct pattern for
+optional huge pages. Two scoped notes. The comment on the fallback
+says "standard pinned allocation", and a search of the file finds
+no mlock call, so the fallback mapping is not pinned by anything in
+this file. The banner cites "28 GB/s Direct-DMA", a throughput
+figure that is not derived or measured in the text read. It is
+author-reported and not tested here. A HugeTLB mapping also
+generally requires a size that is a multiple of the huge-page size;
+the function does not check that, and the failure then falls to the
+fallback path, so the caller would silently get ordinary pages.
+
+20.6  What can and cannot be said about the other seven
+-------------------------------------------------------
+For bpf_memtrace_ring, socket_multiplexer,
+vectored_socket_splice_fifo, workstealing_multiring, zc_rx_ring,
+fixed_files and zero_copy_ring, only the header and the token
+census were taken. The census is consistent with bookkeeping-only
+code for the first six of that list (no I/O call matches), and
+that is an inference to be tested by reading each, not a finding.
+The proposed next pass, labelled a proposal, reads those seven in
+full and records, for each, the banner, the operation and the
+counter semantics.
+
+20.7  Verification and Reproducibility
+--------------------------------------
+Token and include census: grep over the ten files for the patterns
+named in 20.2. Line numbers from cat -n or sed -n at the pinned
+commit. The no-mlock claim is a grep result for "mlock" in
+hugepage_ring.cpp (no match). No run record exists for this chapter.
+
+20.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. Of ten no-token files, none includes liburing.h or an io_uring
+     header; six contain no I/O call matching the pattern (grep).
+2. K-20: direct_nvme_streaming reports total_bytes from requested
+     sectors; no I/O call is in its submit or reap path.
+3. eventfd_notifier and hugepage_ring use their system APIs
+     correctly on a read; their latency and throughput figures
+     are author-reported and untested here, and the CUDA link
+     and pinning claims are not in the files.
+4. The seven unread bodies are proposed for the next pass.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_iouring_direct_nvme_streaming.cpp;
+csrc/fused_iouring_eventfd_notifier.cpp;
+csrc/fused_iouring_hugepage_ring.cpp. This volume, Ch. 18-19.
+
+Chapter 21 reads the seven remaining bodies.

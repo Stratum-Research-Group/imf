@@ -1,0 +1,32 @@
+{
+ "files": 91,
+ "get_sqe": 38,
+ "submit_or_enter": 39,
+ "reap_cqe": 37,
+ "get_sqe_without_submit": 0,
+ "submit_without_reap": 2,
+ "queue_init_or_setup": 68,
+ "queue_init_without_get_sqe": 30,
+ "queue_init_without_get_sqe_nor_IORING_OP": 28,
+ "submit_without_reap_files": [
+  "fused_iouring_memfd_secret_stream.cpp",
+  "fused_iouring_shm_ipc_ring.cpp"
+ ],
+ "distinct_fingerprints_comment_and_number_stripped": 91,
+ "largest_fingerprint_groups_sizes": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "files_in_groups_of_2_or_more": 0,
+ "example_largest_group": [
+  "fused_iouring_adams_novikov_splice_stream.cpp"
+ ]
+}

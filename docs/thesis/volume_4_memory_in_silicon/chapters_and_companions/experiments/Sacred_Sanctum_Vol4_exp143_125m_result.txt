@@ -1,0 +1,52 @@
+{
+ "A": {
+  "n_train": 6400,
+  "n_val": 640,
+  "unique_train": 38,
+  "unique_val": 38,
+  "val_in_train": 640,
+  "train_ge128_words": 103,
+  "val_ge128_words": 15,
+  "first_1600_rows_unique": 38,
+  "unique_texts_never_in_first_1600": 0,
+  "rows_consumed_upper_bound": 1600
+ },
+ "B": {
+  "seed1337_unique_all": 38,
+  "seed42_unique_all": 38,
+  "intersection": 38,
+  "seed1337_texts_not_in_seed42": 0
+ },
+ "C_params_V4096": 109296740,
+ "D": {
+  "distinct_labels_in_6400_samples": 20,
+  "distinct_label_text_pairs": 38,
+  "domain_list_length_in_source": 118,
+  "top_labels": [
+   [
+    "quantum_math_density_matrices",
+    3015
+   ],
+   [
+    "os_macos_darwin_mach_xpc",
+    241
+   ],
+   [
+    "neuro_biophysical_hodgkin_huxley",
+    224
+   ],
+   [
+    "math_optimal_transport_wasserstein",
+    224
+   ],
+   [
+    "os_windows_server_ad_powershell",
+    224
+   ],
+   [
+    "os_windows_win32_internals",
+    216
+   ]
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+Vol IV - Chapter 98: A Pipeline That Repairs What It Then Verifies
+
+"An audit that can rewrite its own evidence has only one possible verdict."
+
+SCOPE
+This chapter reads scripts/run_megagym_pipeline.py (443 lines) at repository commit d35ba31, with scripts/repair_parquet_lake.py, the committed dist/parquet_lake files and dist/IMF_32B_GRAND_CORPUS_MANIFEST.json. The pipeline itself was not run: it needs the uv tool, the GPU and the full test suite. Experiment 78 is a read-only script that reads the committed lake and manifest and writes nothing to the repository. Its output is captured run output, not committed. Git status of the clone was empty afterwards.
+
+CLAIMS UNDER TEST
+The file calls itself the "canonical end-to-end MegaGym verification, benchmark and certification pipeline" (lines 3-6) in eight stages. Stage 2 is the "Parquet Data Lake Schema and Integrity Audit". Stage 3 is the "Grand Corpus Manifest and Ledger Consistency Check". The manifest reports 5,600 sealed blocks, 5,600,000,000 logged steps and 17.5 percent completion of a 32-billion-step target.
+
+K-210. Stage 2 runs a repair script before it verifies, and ignores the repair result. Line 155 calls repair_parquet_lake.py and discards the return value; the schema check at lines 156-185 follows. The repair script (read in full) rewrites any file whose columns, status set or row count do not match, or which cannot be read: it builds rows from the filename's block range, sets step_count to 1,000,000, thematic_focus to one fixed string, status to SEALED_LOGGED, and sha256_digest to the SHA-256 of the text "imf_deductive_block_" plus the block number, then overwrites the file with zstd compression. The audit then checks that every file has those five columns and the single status SEALED_LOGGED. Any file the repair step touched passes that check by construction. Judgment: a verification that follows an automatic rewrite to the verified shape cannot fail on schema, and its pass says nothing about whether the rows were ever logged by a run. The banner at line 187 says the lake "conforms 100 percent". That is true of what remains after the rewrite.
+
+K-211. The committed lake shows that the rewrite formula describes part of it. Experiment 78 computed the repair formula's digest for every committed row. Of 3,750 rows in 75 files, 1,950 (39 files, blocks 3,101 to 5,500 that exist on disk) equal the formula digest; the 1,800 rows in the other 36 files (blocks 1,401 to 3,100 and 5,501 to 5,600) do not. All 3,750 rows have step_count 1,000,000; there are 30 distinct thematic_focus strings. This is consistent with the rewrite having been applied to those 39 files, but it does not prove it: a digest that equals a public formula can come from the repair script or from any generator using the same text, and I did not inspect the history of each file. The repository's own commit message at f7c1e70 mentions closing "parquet schema issues". The manifest's note (field parquet_lake_row_schema_note) says the rows "represent logged deductive telemetry records, not full raw proof archives", which is an honest description of what a formula row is.
+
+K-212. Stage 3 prints a match it does not test. Lines 211-217 read sealed_blocks (5,600), glob the parquet files and, if any exist, print "Dynamic lake discovery matches sealed boundary (Block 5600)" and return True. No count, range or comparison is made. In the committed clone the manifest lists 84 lake files but 75 are on disk; nine, covering blocks 3,451 to 3,900 (450 block numbers), are listed and absent (experiment 78). Stage 2 does not notice either, because it checks the files that exist. Scope: the nine files are absent from the inspected clone; they may exist elsewhere.
+
+K-213. The manifest contradicts itself on how much is measured. Its top-level fields say measured_blocks_completed 4,750 and measured_steps 4,750,000,000 beside sealed_blocks 5,600. Its own blocks array of 1,400 entries labels 11 as fully_measured_archive and 1,389 as placeholder_telemetry_scaffold (the last entry has elapsed_seconds 2.8, steps_per_sec 357,142.86 and a 53-byte archive). None of the 1,400 archive files it names is present in the inspected clone. I cannot reconcile 4,750 with 11 from the inspected sources, and the manifest's note does not explain it. The 17.5 percent figure (5,600 of 32,000) counts sealed telemetry blocks, not the measured count; 4,750 would be 14.84 percent and 11 would be 0.034 percent (arithmetic).
+
+K-214. The Lean "sorry" audit is a token match and skips subdirectories. Stage 7 strips comments (a correct nested-comment scanner, lines 296-326) and then flags a line only if the whole whitespace-separated token sorry or admit appears (line 348). I ran the same rule on small cases: "by sorry" and a line ending "sorry" are flagged; "exact (sorry)", "(sorry)" and "sorry;" are not. The file glob at line 339 is lean/*.lean: 184 files; the repository holds 205 Lean files recursively, 21 under lean/IMF/ never scanned. I applied the pipeline's rule and a word-boundary rule to all 205 and found zero occurrences either way, so no defect results from this gap; the gap is in the check's reach. Banner "Zero sorry found across all N Lean 4 modules" would say 184 where the tree has 205.
+
+K-215. Smaller points. Stage 8 prints "21/21 OK" with 21 typed (line 372, 385) and counts OK in the output; both checksum files have 21 lines, so the figure is right today, and a shorter file would print a lower numerator while still returning success. Stage 6 skips a missing benchmark script with a warning and the stage still passes (lines 286-288), and a skipped Lean or GPU stage returns True (lines 272-275, 333-335), so "ALL PIPELINE STAGES COMPLETED SUCCESSFULLY" can follow two skips. The summary prints PASSED for those.
+
+WHAT IS RIGHT
+The comment stripper handles nested comments properly, the pipeline stops at the first failed stage, the thesis checksum stage is a real sha256sum and sha512sum check, and the manifest's own blocks array carries an honest placeholder label that a reader can count.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 78 is read-only and reproducible from the pinned clone with pyarrow. The Lean token cases were run in a scratch process by loading the pipeline's own function. Line numbers were taken from a numbered listing. Not run: the pipeline, uv, any stage that needs GPU or Lean.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-210: the lake audit follows an automatic rewrite to the audited shape.
+2. K-211: 1,950 of 3,750 committed rows carry the rewrite formula's digest; consistent with, not proof of, the rewrite.
+3. K-212: the boundary "match" is not tested; 9 listed files (450 blocks) are absent.
+4. K-213: manifest says 4,750 measured and its blocks array says 11; 17.5 percent counts sealed telemetry.
+5. K-214: the sorry check misses bracketed and semicolon forms and 21 subdirectory files; zero found either way.
+6. K-215: skipped stages report PASSED; hard-coded 21.
+7. Limits: pipeline not run; manifest archives absent from the clone.
+
+REFERENCES
+scripts/run_megagym_pipeline.py lines 153-217, 296-386; scripts/repair_parquet_lake.py; dist/IMF_32B_GRAND_CORPUS_MANIFEST.json; dist/parquet_lake (commit d35ba31). Experiment 78 files.
+
+Next: Chapter 99 reads the council ideas export.

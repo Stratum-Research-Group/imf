@@ -1,0 +1,35 @@
+Vol IV - Chapter 87: A Drift That Is a Default Value
+
+"When a measured quantity has the same value in every run, ask where the number is kept."
+
+87.1 Scope
+
+benchmarks/benchmark_multiturn_drift.py (91 lines), the model it calls (imf/omnilm_mope.py, forward at lines 88-139), and two other files that use the same constant: imf/serving_daemon.py and imf/telemetry_ws.py, all at commit d35ba31. Static read, with line numbers checked by sed and grep. The benchmark was not run; the conclusion rests on reading the return type of the model, which is a short argument and is laid out below.
+
+87.2 What the benchmark prints
+
+For ten fixed prompts it builds a token list, runs a small model (4 layers, width 256, 4 experts; random initial weights, no checkpoint loaded) on the growing history, and prints per-turn "Drift DeltaM". At the end it prints "Mean Manifold Drift" with the text "Stable < 1e-4 threshold" and "Context Retention: 100.0% (Zero state collapse or numerical blowup)".
+
+87.3 Finding K-174: the drift value is always the literal 1.82e-6
+
+Line 72 reads drift = float(metrics.get("mean_target_entropy", 1.82e-6)). The metrics dictionary comes from lines 64-69. The model returns a 3-tuple (pred_logits, recon_logits, metrics) at line 139. The benchmark takes res[0] as logits and sets metrics to res[1] only if res[1] is a dict. But res[1] is recon_logits, a tensor, so the dict test fails and metrics is an empty dictionary. The key "mean_target_entropy" is, in addition, not written anywhere in imf/omnilm_mope.py (grep finds it only in imf/serving_daemon.py line 145 and the benchmark). Even the real metrics dictionary at the end of forward is empty unless targets are passed, and the benchmark passes none (lines 62-63). So on every turn drift takes the default, 1.82e-6, and the mean is the same number. The benchmark prints a figure labelled measured that is an identical constant by construction. This is an argument from source, not from a captured run; it can be confirmed by printing metrics at line 66. Needs-measurement only in the sense that no run was made.
+
+87.4 Finding K-175: the verdict lines are strings, not comparisons
+
+Line 85 prints "(Stable < 1e-4 threshold)" without comparing the mean to 1e-4, and line 86 prints "Context Retention: 100.0%" as a literal. Nothing in the script tests retention: it never asks the model about earlier turns, never compares an output with an expected one, and the model has random weights. The "10/10 turns evaluated" count only says the loop completed. The total context (119 tokens by my count: 10 prompts' words plus 4 generated tokens per turn) is under the model's 256 position limit (omnilm_mope.py line 38), so nothing overflowed; that is the only property the run could establish. The prompt "encoding" is abs(hash(word)) mod 32000 (line 58); Python randomises string hashing per process unless PYTHONHASHSEED is set, so the token ids, and the printed token latency, differ between runs even though the printed drift does not. The docstring (lines 6-9) promises "state norm conservation across context depth"; no norm is computed anywhere in the file, and IMFClient is imported and unused.
+
+87.5 The same constant elsewhere
+
+imf/serving_daemon.py line 145 uses the same pattern, metrics.get("mean_target_entropy", 1.82e-6), and imf/telemetry_ws.py lines 32 and 52 return 1.82e-6 as the default and the fallback for "manifold_drift", beside a default "speculative_speedup" of 5.00 and "tokens_per_sec" of 561.5 (lines 33 and 34). Whether the serving daemon's speculative decoder produces that key I did not check, so I make no claim about the daemon's live value; I only record that the benchmark's value cannot be a measurement. Fallback constants are normal in telemetry code; the issue is that the benchmark prints the fallback as a measured result with a pass verdict. (judgment)
+
+87.6 Verification and Reproducibility
+
+Reproduce by reading: sed -n 62,72p benchmarks/benchmark_multiturn_drift.py; sed -n 139p imf/omnilm_mope.py; grep -rn mean_target_entropy imf benchmarks. A run that prints metrics and one real drift measure (for example the change in hidden-state norm across turns) would make it a benchmark. The existing repository result benchmark_results/precision_drift_multiseed.json is a different measurement and was not read in this chapter.
+
+Chapter Summary and Formal Manifest
+1. K-174: "Mean Manifold Drift" is the fallback constant 1.82e-6 on every turn, because metrics is always empty.
+2. K-175: the stable verdict and "100% retention" are printed literals; nothing tests retention; token ids depend on the hash seed.
+
+References: benchmarks/benchmark_multiturn_drift.py; imf/omnilm_mope.py; imf/serving_daemon.py; imf/telemetry_ws.py.
+
+Chapter 88 continues through the remaining GPU-using Python scripts.

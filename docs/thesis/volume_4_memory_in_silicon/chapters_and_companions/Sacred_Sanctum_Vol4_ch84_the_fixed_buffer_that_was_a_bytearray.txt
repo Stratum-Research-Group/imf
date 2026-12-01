@@ -1,0 +1,39 @@
+Vol IV - Chapter 84: The Fixed Buffer That Was a bytearray
+
+"A registered buffer is a kernel object. A bytearray is a Python object. The name on the benchmark does not turn one into the other."
+
+84.1 Scope
+
+csrc/fused_iouring_fixed_buffers.cpp (144 lines), benchmarks/benchmark_iouring_fixed_buffers.py, and paper 427, at commit d35ba31. Experiments 67 and 68 are arithmetic and a size count (captured run output, not committed). The C++ engine was read, not compiled. No benchmark was run.
+
+84.2 What the engine does
+
+iouring_fixed_buffer_init (lines 23-69) creates a ring with flags 0, opens the file with O_DIRECT and falls back to a buffered open if that fails (lines 35-44), allocates one 4,096-aligned buffer, and registers it with io_uring_register_buffers (line 60). If registration fails it sets is_registered to false and carries on (lines 61-65). The write and read functions use the fixed opcodes when registered and the ordinary opcodes otherwise (lines 79-84, 104-109). Both submit with io_uring_submit_and_wait(1) and then call io_uring_wait_cqe again (lines 86-91, 111-116), one request in flight. Neither the registration state nor the direct-open state is exposed to the caller, so no test or benchmark can report which path ran. The same silent-fallback pattern appeared in Chapters 81 and 83. A forced-unregistered mode does not exist either, so the same engine cannot be used to compare registered against unregistered reads except by luck of an environment limit.
+
+84.3 Finding K-168: the repository's "fixed buffer" benchmark has no ring and no fixed buffer
+
+benchmarks/benchmark_iouring_fixed_buffers.py is documented as a "pre-registered fixed-buffer Direct-DMA reader (IORING_REGISTER_BUFFERS)" that "simulates zero-copy direct memory pinning". The code opens each Parquet file in dist/parquet_lake with buffering=0 and calls readinto on one 65,536-byte bytearray (lines 27-35). There is no io_uring, no ctypes, and no registration. It then prints "Zero-pinning fixed buffer DMA verified." The word "Simulates" in the docstring is accurate; the printed line is not a verification of anything. The script writes no result file, and none was found in the inspected sources.
+
+A check I made because the loop counts os.path.getsize while reading at most 65,536 bytes per file (exp 68): in this checkout the lake has 75 files of 4,068 to 7,470 bytes (367,932 bytes in all), none over 64 KiB, so counted bytes equal bytes read (ratio 1.00). The throughput it would print is therefore not inflated by that mismatch here. It would, however, be dominated by the cost of 75 file opens per pass, and the files are about 4.9 KB each, nothing like the 64 KB to 1 MB chunks of paper 427. A different lake could make the mismatch bite. Negative result.
+
+84.4 Finding K-169: paper 427's table does not hold together
+
+The paper's status line is more candid than most: "Evidence Included - Not Independently Reviewed", with a verification level that says "benchmark figures or kernel source reported". I take that as stated. Its table (measured, it says, on a Samsung 990 Pro, PCIe 4.0) reports unregistered and fixed-buffer latencies at 64 KB, 256 KB and 1 MB, and a "Sustained Bandwidth". Exp 67:
+
+- The percentage reductions recompute (39.44, 30.71, 24.44 percent).
+- A single request of that size completing in the stated fixed-buffer latency implies 7.62, 9.93 and 9.35 GB/s. The 256 KB and 1 MB values are 1.26 and 1.19 times the 7.88 GB/s PCIe 4.0 x4 ceiling (my arithmetic). The paper's own "sustained" figures (6.92, 7.18, 7.24) are lower than those rates in every row, which is the wrong direction if the sustained figure comes from queued requests.
+- The unregistered latencies imply 4.62, 6.88 and 7.06 GB/s, within the ceiling.
+
+Either the latencies are time-to-submit or cached reads, or the bandwidth column comes from a different run. The paper does not say, and no result file or script producing the table was found in the inspected sources. The engine above runs one request in flight and has no mode that would give a queued-bandwidth number. The statement that kernel CPU use "decreased from 18.4% to 2.1%" and that translation consumes "up to 22%" of CPU cycles have no source in the paper or the repository that I found. (the table is author-reported; the inconsistency is arithmetic)
+
+84.5 Verification and Reproducibility
+
+exp67 types the paper's table into a script and recomputes; exp68 counts file sizes in the pinned checkout. Not done: any I/O. The chapter does not claim that fixed buffers are slow or fast; it claims the repository has no committed measurement of them.
+
+Chapter Summary and Formal Manifest
+1. K-168: the "fixed buffer" benchmark is a Python readinto loop; no ring, no registration, no result file. Its bytes counter is correct for the 75 small files in this checkout (negative result).
+2. K-169: paper 427's latencies imply 1.19 to 1.26 times the link ceiling at 256 KB and 1 MB, and its sustained bandwidth contradicts them; no script or result found for the table.
+
+References: csrc/fused_iouring_fixed_buffers.cpp; benchmarks/benchmark_iouring_fixed_buffers.py; papers/phase_5_certified_scaling_lie_geometry_io/paper_427_kernel_bypass_iouring_fixed_buffer_dma.md.
+
+Chapter 85 continues through the remaining io_uring engines.

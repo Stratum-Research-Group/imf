@@ -1,0 +1,44 @@
+Vol IV - Chapter 141: Keep It or Toss It, Decided by a Coin and a Threshold
+
+"A verdict rule that passes when either condition holds will pass for a model that did nothing."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_joint_recon_ablation.py (151 lines), the model it trains (imf/joint_recon_predictor.py, lines 95-185) and runs the script's training and evaluation recipe on CPU, at repository commit d35ba31. The three files are unchanged between d35ba31 and 03e899c0 (an empty diff). Experiment 120 (IVX-120) is captured run output, not committed. It uses the repository's own model class and corpus generator, with the script's settings (two layers, width 128, 150 steps, batch 16, learning rate 1e-3, sequences of 64 tokens, 800 training and 150 validation samples) over three seeds. Two things differ from the script. First, the tokenizer file the script loads is not in the clone, so a byte-pair tokenizer with a target vocabulary of 500 was trained on the generated training text inside the experiment. Second, the CUDA-only kernel imports were replaced with stubs that the CPU path never calls. The pinned clone was not changed. I did not find a paper in the inspected sources that cites this script's output.
+
+CLAIMS UNDER TEST
+The docstring (lines 1-9) says the script compares pure next-token prediction with joint reconstruction plus prediction on training loss and convergence speed, representation-collapse metrics, and retrieval accuracy on code and formal logic. The printed verdict (lines 141-147) says "KEEP IT" if joint reconstruction "improved effective latent rank ... without hurting perplexity".
+
+K-431. The verdict rule passes if either condition holds. Line 144 reads: perplexity difference above zero, or rank gain above 5%. The message printed for a pass (line 145) always describes a rank improvement and "without hurting perplexity", whichever condition passed. A pass on the perplexity condition alone prints a rank claim, including when the rank gain is small or negative. In experiment 120 the rank gain of the joint model over the baseline was 3.5%, 3.4% and 4.7% across three seeds, all under the 5% line, and the verdict was KEEP IT in all three because the perplexity condition held.
+
+K-432. The perplexity condition is a coin flip when nothing changes. To measure that, experiment 120 trains a second baseline (reconstruction weight zero, a different random seed) and applies the script's rule to baseline against baseline. The rule printed KEEP IT for that null comparison in two of three seeds (perplexity differences of -0.0007, +0.0029 and +0.0103). A rule with no tolerance on a quantity that moves by a hundredth between identical models cannot tell an effect from noise, and in the script a single run of each model is compared.
+
+K-433. A small, consistent perplexity gain did appear in this run, and it is tiny. Mean validation perplexity over three seeds was 1.4323 for the baseline, 1.4160 for the joint model and 1.4281 for the null baseline; the joint model beat its paired baseline by 0.014, 0.017 and 0.018, and beat the null in each seed's comparison. The null's spread (-0.0007 to +0.0103) is not far below the joint model's gain, three seeds do not support a significance claim, and the whole range is perplexity 1.4 on templated synthetic text, where the model has little left to learn. My reading: weak evidence of a small benefit at this scale and nothing about code or logic ability. This is a judgment on three seeds.
+
+K-434. The reconstruction task is a copy task. The model reconstructs the input tokens from the latent at the same position (model lines 137-139 and 149-153), and the latent at a position is built on a residual stream that carries that position's own token embedding. In experiment 120 the joint models drove the reconstruction loss from about 6.2 (the untrained level in the baseline, which never trains that head) to about 0.05. Low reconstruction loss therefore shows the latent still contains its own token, which is not evidence of a useful representation.
+
+K-435. The "effective rank" is measured on 63 rows. The script evaluates one validation sequence at a time, so each rank is computed from the latents of 63 positions (lines 100-101 in the script; model lines 160-172), with the singular values themselves, not their squares, normalised and accumulated to 95%. The rank therefore cannot exceed 63, the mean rank here was about 45 for the baseline and 47 for the joint model, and the metric is not the usual spectral-energy rank. The model code sets a fallback of the full width when fewer than 16 rows exist or the decomposition fails, which silently reports a different quantity. The "anti-collapse" label for the variance column was not tested against a collapsed model.
+
+K-436. Two docstring items are not measured. The script reports neither training loss nor convergence speed (it times 150 steps but prints only the total runtime), and it has no retrieval or code or logic accuracy test: its accuracy line is next-token accuracy on held-out synthetic text. The docstring claim of "retrieval and long-context syntactic accuracy on code and formal logic" is not implemented in the file.
+
+SUPERSEDED NOTE
+This chapter does not change earlier findings. It is the first chapter on this script and model class.
+
+WHAT IS RIGHT
+The script puts both models on the same data and size and prints a plain table, the toss-it branch exists, and the effect found here was in the direction the authors expected.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from a numbered listing of the script and model file. Experiment 120 sets the seed before each model (seeds 0, 1, 2 for the paired runs and 1000 plus the seed for the null baseline), runs on CPU with two threads, and takes about 100 seconds per seed. Not run: the script as written (its tokenizer file is absent), any GPU, more than three seeds, any real corpus, any code or logic task.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-431: the verdict passes on either condition and always prints a rank claim; the measured rank gain was under the 5% threshold in all three seeds.
+2. K-432: applied to two identical-recipe baselines, the rule printed KEEP IT in two of three seeds.
+3. K-433: the joint model had a small consistent perplexity advantage (about 0.017) on templated text; three seeds, weak evidence.
+4. K-434: reconstruction is a same-position copy task; loss 0.05 is expected.
+5. K-435: the rank is computed from 63 rows with singular values rather than energies.
+6. K-436: training loss, convergence speed and retrieval or code accuracy are named and not measured.
+7. Limits: three seeds, a substitute tokenizer, CPU, templated corpus only.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_joint_recon_ablation.py lines 1-9, 100-101, 141-147; imf/joint_recon_predictor.py lines 95-185 (reconstruction 137-139, 149-153; rank 160-172) (commit d35ba31, identical at 03e899c0). Experiment 120 files.
+
+Next: Chapter 142 reads the long-context state-space stress test.

@@ -1,0 +1,33 @@
+"""exp149: scripts/training/train_imf_corpus.py at d35ba31. A) import and data-path checks against the repository layout (script imported from its committed location; load_dataset called there). B) parameter counts of both models at an ASSUMED character vocabulary of 65 (the usual TinyShakespeare size, not measured here because the corpus is not in the repository) and at the synthetic vocabulary. C) the script's own run_benchmark(train_steps=20) executed on CPU from a scratch copy whose data/ folder holds a SYNTHETIC generated text (vocab 14; no information about real text), summary and checkpoint branch captured. Triton stubbed for this experiment only. Captured run output, not committed."""
+import sys,types,io,contextlib,json,os,random,shutil,torch
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf");sys.path.insert(0,"/downloads/imf/scripts/training")
+out={}
+import train_imf_corpus as T
+try: T.load_dataset()
+except Exception as e: out["A_load_dataset_in_repo_location"]=f"{type(e).__name__}: {e}"
+out["A_script_dir_has_data"]=os.path.isdir("/downloads/imf/scripts/training/data")
+out["A_root_has_tinyshakespeare"]=os.path.exists("/downloads/imf/data/tinyshakespeare.txt")
+import subprocess
+r=subprocess.run([sys.executable,"-c","import sys;sys.path=[p for p in sys.path if 'scripts' not in p];sys.path.insert(0,'/downloads/imf');import types\nfor n,a in ((\"imf.triton_unitary_ssm_kernel\",\"fused_unitary_ssm_forward\"),(\"imf.kernels.triton_fused_poincare_discrete_camassa_holm\",\"triton_poincare_discrete_camassa_holm\")):\n m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m\nimport train_imf_corpus"],capture_output=True,text=True,cwd="/downloads/imf")
+out["A_root_import_chat_imf_style"]=(r.stderr.strip().splitlines() or ["ok"])[-1]
+for V in (65,30):
+    with torch.device("meta"):
+        b=T.BaselineTransformerLM(V);i=T.IMFMultiHeadLM(V)
+    out[f"B_params_V{V}"]={"baseline":sum(p.numel() for p in b.parameters()),"imf":sum(p.numel() for p in i.parameters())}
+words=["alpha","beta","gamma","delta","omega","sigma"];random.seed(0)
+open("/tmp/run169/data/tinyshakespeare.txt","w").write(" ".join(random.choice(words) for _ in range(40000)))
+shutil.copy("/downloads/imf/scripts/training/train_imf_corpus.py","/tmp/run169/train_imf_corpus.py")
+sys.path.insert(0,"/tmp/run169");sys.modules.pop("train_imf_corpus")
+import train_imf_corpus as S
+buf=io.StringIO()
+with contextlib.redirect_stdout(buf): S.run_benchmark(train_steps=20,save_checkpoint="/tmp/run169/ck/imf.pt")
+out["C_stdout"]=buf.getvalue().splitlines()
+ck=torch.load("/tmp/run169/ck/imf.pt",weights_only=False)
+out["C_ckpt_keys"]=sorted(ck.keys());out["C_tokenizer_meta"]=str({k:(None if v is None else type(v).__name__) for k,v in ck["tokenizer_meta"].items()})
+out["C_summary_header_hardcoded_150_steps"]=any("150 steps on 1.1M token corpus" in l for l in out["C_stdout"])
+json.dump(out,open("/tmp/mat/exp149_imfcorpus.result.json","w"),indent=1)
+for k,v in out.items():
+    if k!="C_stdout": print(k,v)
+print("\n".join(out["C_stdout"][-12:]))

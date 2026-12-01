@@ -1,0 +1,38 @@
+Vol IV - Chapter 134: A Frontier With No Quality Axis
+
+"A loss above chance is not a quality measure. It is a measure of how hard the model memorised."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_dimension_scaling.py (164 lines) at repository commit d35ba31, the paper section it feeds (papers/phase_1_core_architecture/02_hdplc_higher_dimensional_polytope_connectors.md, section 5.4, lines 160-176) and the committed figure assets/polytope_dimension_scaling_pareto.png (viewed). Experiment 114 (IVX-114) is captured run output, not committed. It re-runs the script's model class and its data and training lines on CPU for four of the fourteen configurations (D = 4 and 16 for both families), from a scratch directory; the script creates an assets folder in its working directory at import (lines 27-28) and calls CUDA memory functions unconditionally (lines 78-79). The other ten configurations, all GPU latency and all VRAM figures were not measured here. The repository stayed unmodified.
+
+CLAIMS UNDER TEST
+The docstring (lines 3-13) describes a throughput and memory benchmark over D = 4 to 16 for simplex and orthoplex polytope connectors and "synthetic token classification loss". Line 62 calls the task a "multi-class structured associative recall task" and line 65 "Ground truth nonlinear target". The paper (lines 160-176) presents a "Pareto Frontier", a table of validation loss, step latency and peak VRAM, and the finding that peak memory stays flat (68.8 to 71.7 MB) and step times stay "firmly sub-millisecond (0.54 to 0.96 ms)".
+
+K-395. The labels have no relation to the inputs. Training and validation inputs are standard normal tensors (lines 64 and 68) and the labels are drawn with randint, independently of the inputs (lines 66 and 69). There is no target function. The comments at lines 62 and 65 do not describe the code (judgment: a leftover from a planned task). Nothing in the model can learn a rule from this data; the best achievable validation loss is the chance level, ln 128 = 4.852, and chance accuracy is 0.78%.
+
+K-396. The reported validation loss is above chance and rises with the dimension, which is overfitting to random labels. In experiment 114 (seed 0 for the model, the script's seed 42 for the data), after the script's 150 steps the training accuracy reached 37.6% to 43.8% on 8,192 random labels, while validation loss was 7.70 to 8.15 (chance is 4.85) and validation accuracy 0.63% to 0.81%. The paper's values are 7.7620 to 8.1708 for the simplex rows and 7.7268 to 8.1973 for the orthoplex rows. My CPU run has the same level and the same upward trend (D = 4: 7.74 and 7.70; D = 16: 8.15 and 8.15 for simplex and orthoplex). The ordering "orthoplex better at D = 4", bolded in the paper (line 171), is a gap of 0.04 in my run (7.704 against 7.742) and 0.035 in the paper (7.7268 against 7.7620), from a single data draw and no seeds averaged. With random labels a larger gap would still say nothing about quality.
+
+K-397. A Pareto frontier needs a quality axis. The committed figure (viewed) plots only latency against dimension and VRAM against dimension; the loss is in the table but not plotted. The word "Pareto" in the file name and heading (paper line 160) does not describe a plot of a trade-off between quality and cost, because there is no quality to trade (judgment). The cost axes may still be informative on their own, which is the claim in K-398.
+
+K-398. The cost claims need care, and the paper's own table contradicts its sentence. The table's first row gives 3.04 ms for simplex D = 4 (paper line 167), while the finding sentence (line 176) says step times are "firmly sub-millisecond". The figure shows the same outlier at about 2.5 ms at D = 4 for simplex, and the figure's other points are close to 0.9 ms. The script times from the start of training for each model with no warm-up (lines 86-97), and the simplex D = 4 case is the first one run, so a start-up cost is a likely explanation (a hypothesis; I did not run the GPU). The table and the figure also disagree on that value (3.04 ms against roughly 2.5 ms), which means they come from different runs. Memory is flat because the inputs and logits dominate it; the connector parameters are small (in the simplex family the vertex table is K x d_model with d_model = 256, connector lines 79-80; the orthoplex path was not read). I did not measure that decomposition. My CPU step times were about 20 ms for all four configurations, so CPU shows no dimension effect either, within noise, at this small range; this is not a GPU result.
+
+K-399. The paper's image link has the same path problem as in Chapter 129. Line 163 links ../assets/polytope_dimension_scaling_pareto.png, which resolves to papers/assets/ and no such folder exists in this clone. The repository-root assets copy exists (204,354 bytes) and is the one the script writes.
+
+WHAT IS RIGHT
+The cost-only observation, that adding landmark vertices at a fixed width adds little, is plausible and the paper's VRAM column matches the figure (68.8 MB and 70.9 MB values agree with the plotted ends). The script prints a table with no unconditional conclusion block.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 114 loads the script by file path and runs its model class on the script's data lines for D = 4 and 16 in both families, 150 AdamW steps at the script's settings, then evaluates on the validation set, and prints training accuracy, validation loss and accuracy and CPU step time. Line numbers come from numbered listings; the figure was viewed. Single data draw, one initialisation per cell, no GPU.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-395: labels are random and independent of the inputs; the best possible validation loss is 4.852.
+2. K-396: validation loss is 7.7 to 8.2 (above chance) and grows with D, which reflects memorisation; my CPU run matches the paper's level and trend.
+3. K-397: the "Pareto frontier" figure has no quality axis (judgment).
+4. K-398: the table's 3.04 ms row contradicts "firmly sub-millisecond"; a first-run start-up cost is a hypothesis; memory flatness decomposition not measured.
+5. K-399: the paper's figure link resolves to a missing folder.
+6. Limits: CPU, four of fourteen configurations, one seed, no GPU.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_dimension_scaling.py lines 3-14, 27-28, 62-69, 78-79, 86-97; papers/phase_1_core_architecture/02_hdplc_higher_dimensional_polytope_connectors.md lines 160-176; polytope_connector.py lines 79-80; assets/polytope_dimension_scaling_pareto.png. Experiment 114 files.
+
+Next: Chapter 135 reads the hyperbolic tree embedding benchmark.

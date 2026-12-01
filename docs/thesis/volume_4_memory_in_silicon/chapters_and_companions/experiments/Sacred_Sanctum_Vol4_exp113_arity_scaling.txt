@@ -1,0 +1,24 @@
+# Vol IV exp113: benchmarks/legacy_benchmarks/benchmark_arity_scaling.py, its module class loaded by file path (run on CPU). The script's run_benchmark calls torch.cuda unconditionally; here only its class and its measurement logic (lines 86-108) are used on CPU, over 5 seeds. Latency is CPU and is not comparable with the script's GPU figures. Read-only.
+import importlib.util,json,statistics as st,time,torch
+sp=importlib.util.spec_from_file_location("ar","/downloads/imf/benchmarks/legacy_benchmarks/benchmark_arity_scaling.py");m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
+res={}
+cpu_cuda=None
+try:
+    import subprocess,sys
+    p=subprocess.run([sys.executable,"/downloads/imf/benchmarks/legacy_benchmarks/benchmark_arity_scaling.py"],capture_output=True,text=True,timeout=60,cwd="/tmp")
+    cpu_cuda=(p.stderr.strip().splitlines() or ["(no stderr)"])[-1][:160]
+except Exception as e: cpu_cuda=repr(e)[:100]
+res["script_as_shipped_on_cpu"]=cpu_cuda
+for mm in (2,3,4,10,20,50,100):
+    for mode in (["standard_hadamard","geometric_mean"] if mm>=10 else ["standard_hadamard"]):
+        on=[];g0=[];gl=[];nz=0
+        for seed in range(5):
+            torch.manual_seed(seed)
+            mod=m.CPFactorizedArityBinding(256,mm,16,mode)
+            toks=[torch.randn(2,128,256,requires_grad=True) for _ in range(mm)]
+            out=mod(toks);on.append(out.norm().item());out.sum().backward()
+            g0.append(toks[0].grad.norm().item());gl.append(toks[-1].grad.norm().item())
+        pc=sum(p.numel() for p in mod.parameters())
+        f=lambda v:{"min":float(f"{min(v):.3g}"),"median":float(f"{st.median(v):.3g}"),"max":float(f"{max(v):.3g}")}
+        res[f"m{mm}_{mode}"]={"params":pc,"out_norm":f(on),"grad_tok0":f(g0),"grad_tok_last":f(gl)}
+print(json.dumps(res))

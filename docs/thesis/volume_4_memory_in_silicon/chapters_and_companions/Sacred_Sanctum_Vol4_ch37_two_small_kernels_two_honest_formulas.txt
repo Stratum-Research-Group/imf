@@ -1,0 +1,92 @@
+Vol IV - Chapter 37: Two Small Kernels, Two Right Formulas, Two Loose Banners
+
+Both formulas are right. Both headers promise more than the formulas hold.
+
+
+37.1  Scope
+-----------
+csrc/fused_blackwell_bit_berry_phase.cu (96 lines) and
+csrc/fused_blackwell_bit_lorentz_add.cu (76 lines) at IMF @ d35ba310,
+each read in full, and run record IVX-19, a CPU numpy port of both
+computations (float64, with one float32 test). Neither kernel was
+compiled or run.
+
+37.2  Berry phase kernel
+------------------------
+Claim (lines 2-4): "Evaluates adiabatic geometric phase holonomy gamma =
+oint A . dR across cyclic loops in 16D Spinor Manifolds. Computes
+gauge connection curvature and Pancharatnam geometric phases." The code
+multiplies the overlaps <psi_n | psi_(n+1)> around the loop with
+wraparound (lines 48-72) and outputs -arg of the product (line 75).
+
+Check 1, value. States on a Bloch-sphere loop at polar angle theta
+(first two of 16 components), N nodes. The expected magnitude is
+pi (1 - cos theta), the half solid angle, modulo 2 pi:
+  theta 1.2: -1.950 (N = 8), -2.002 (N = 64), -2.0032 (N = 512);
+             expected 2.0032 in magnitude;
+  theta 0.6: -0.5063, -0.5481, -0.54871; expected 0.54872;
+  theta 2.0: +1.776, +1.833, +1.834; the expected value is -4.449, which
+             is +1.834 modulo 2 pi.
+So the formula converges to the right geometric phase, with sign -pi(1 -
+cos theta) for this loop orientation, as the loop is refined.
+Check 2, invariances. Random per-node phase changes: change in output
+4.4e-16. Random per-node rescaling: 8.9e-16. So the output is gauge
+invariant and does not need normalized states, because only the argument
+is used.
+Finding K-44 (static): "gauge connection curvature" and the line
+integral A . dR are not computed; the kernel is the discrete Pancharatnam
+product, which is a legitimate way to get the phase but is not that
+computation. "Adiabatic" is an assumption about how the caller made the
+path, not tested. A path with an overlap near zero makes the phase
+ill-defined; no guard exists. Not tested numerically.
+
+37.3  Lorentz add kernel
+------------------------
+Claim (lines 2-5): "Hyperbolic Poincare-Ball Lorentz Velocity Addition
+... Mobius gyrovector velocity addition ... within warp registers with
+Blackwell FP4/FP8 packed vector instructions." The code (lines 28-57)
+computes ((1 + 2<u,v> + |v|^2) u + (1 - |u|^2) v) / (1 + 2<u,v> + |u|^2
+|v|^2), the standard Mobius addition with curvature -1.
+
+Check 3, properties on the port (2,000 random pairs in 16 dimensions,
+norms below 0.95, float64): the result stays in the ball (largest
+norm 0.9965); (-u) + u is zero to 3.6e-17; u + v differs from v + u,
+by up to 0.998, as gyrocommutativity predicts for this operation.
+The formula is the right one for a Poincare ball with c = 1.
+Check 4, float32 at the boundary: with both inputs at norm 0.99999, 1239
+of 2,000 float32 outputs had norm at or above 1 (computed in float64
+from the float32 outputs). Check 5, outside the domain: inputs of norm
+1.5 give an output of norm 0.83 with no warning.
+Findings. K-45 (static): "FP4/FP8 packed vector instructions" is not
+found in the file; all arithmetic is float32 (lines 25-56). K-46
+(judgment): the name Lorentz velocity addition and the Mobius
+operation are related by a model change but are different operations;
+the file implements the latter. There is no domain check on |u| and
+|v|, and results near the boundary can leave the ball in float32.
+
+37.4  Verification and Reproducibility
+--------------------------------------
+exp19_berry_mobius_port.py (numpy, seed 19). Captured run output
+delivered as .txt, not committed to any repository. These are CPU
+ports; they test the formulas, not CUDA behavior.
+
+37.5  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. Berry kernel: correct discrete Pancharatnam phase; converges to
+     -pi(1 - cos theta) mod 2 pi on the Bloch test; gauge invariant.
+2. K-44: the curvature and line integral named in the banner are not
+     in the file.
+3. Lorentz kernel: the formula is standard Mobius addition; results
+     are in the ball for norms below 0.95.
+4. K-45: FP4/FP8 not found. K-46: name differs from the operation.
+5. No domain guard; float32 boundary results can leave the ball
+     (1239 of 2,000 in the stress test).
+6. Proposed: rename or caption both files and add input checks.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_berry_phase.cu,
+csrc/fused_blackwell_bit_lorentz_add.cu. Run record IVX-19. This
+volume, Ch. 36.
+
+Chapter 38 returns to the timing candidates from Chapter 29.

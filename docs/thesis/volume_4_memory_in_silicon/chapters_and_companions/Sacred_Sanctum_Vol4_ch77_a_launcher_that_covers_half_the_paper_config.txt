@@ -1,0 +1,96 @@
+Vol IV - Chapter 77: A Launcher That Covers Half the Paper's Configuration
+
+A kernel and its launcher are one claim. Check them at the size the paper reports.
+
+
+77.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_cross_layer_mixer.cu (73 lines, read
+in full) and papers/phase_5_certified_scaling_lie_geometry_io/
+paper_505_fused_blackwell_bit_cross_layer_mixer.md (read in full; status
+line "Evidence Included - Not Independently Reviewed"). A search of tests
+and benchmarks for "cross_layer" found no match. Run record IVX-61: a numpy
+evaluation of the gate polynomial, a mixed-output sweep, a launcher-coverage
+calculation and bandwidth arithmetic. CUDA not run.
+
+77.2  Claims
+------------
+Paper 505: y = alpha x_curr + (1 - alpha) x_skip with "alpha in [0, 1]", a
+"learned convex combination", alpha from the cubic 0.5 + 0.197 z - 0.004 z^3
+("5th-degree minimax", though the printed polynomial is cubic); one CUDA
+thread per 16 dimensions; hidden dimension 4,096, batch 64 tokens, 1.42 us
+per forward pass, 2.8x DRAM traffic reduction.
+
+77.3  Check 1: the launcher does not cover the paper's size (K-150)
+-------------------------------------------------------------------
+The kernel handles one 32-bit word (16 dimensions) per thread, with no loop
+(lines 26-30), and the launcher uses block = min(128, hidden_dim / 16)
+threads (line 67) with one block per token. At hidden_dim = 4,096 there are 256
+words per token and 128 threads: words 128 to 255 of every token are never
+processed and the output words are never written. The fraction of each
+token's output written is 1.0 at hidden_dim 1,024 and 2,048, 0.5 at
+4,096 (the paper's size) and 0.25 at 8,192 (computed from the launcher's
+formula; the CUDA launch was not run). Either the paper's measured
+configuration did not use this launcher, or half of its output was left
+as whatever the buffer held; the paper does not say, and no result file was
+found. A timing taken with this launcher at d = 4,096 would also measure half
+the work.
+
+77.4  Check 2: the "convex" gate (K-151)
+----------------------------------------
+The cubic is not confined to [0, 1]: over the real line it peaks at
+1.0321 at z = 4.05 and bottoms at -0.0321 at z = -4.05; alpha > 1 for z in
+(3.21, 4.84) and alpha < 0 for z in (-4.84, -3.21), and it saturates at 0.818
+and 0.182 for |z| >= 6 (clamp, line 11). So for |z| in 3.2 to 4.8 the mixing
+is not convex, and for large |z| the gate never reaches 0 or 1. Over the 4
+x 4 x 1,601 sweep of input codes and z in [-8, 8], the mixed value left
+[-1.5, 1.5] in 1,956 of 25,616 cases. The effect on the stored 2-bit
+output is nil in this sweep: replacing alpha by its clamp to [0, 1] changes
+the quantised output in 0 of 25,616 cases, because the clamp at line 48
+and the rounding absorb a 3% overshoot. So this is a mismatch of the
+description with the arithmetic, with no observed effect on the stored
+codes. The gate input is curr_v x w + b, a function of the current layer's
+code only (4 values per channel), so for a fixed channel the gate takes
+at most four values; whether that is a useful gate is a modelling question
+not examined here.
+
+77.5  Check 3: the figures (K-152)
+----------------------------------
+Unique bytes per forward pass at the paper's configuration: 64 tokens x 256
+words x 4 bytes x 3 arrays = 196,608 bytes, plus the two gate vectors read
+once from DRAM, 32,768 bytes: 229,376 bytes. In 1.42 us that is 161.5 GB/s,
+36% of 448 GB/s, so bandwidth does not exclude it (if the gate vectors
+are served from cache for the 64 blocks). The time itself sits below the
+repository's own logged times for a tiny elementwise kernel, 2.38 to
+2.58 us for the rotor slerp (Chapter 68, repository-reported); that is a
+comparison across two different kernels and is suggestive, not
+conclusive. The paper does not say how the 1.42 us was timed (one launch, or
+an average over back-to-back launches), which decides whether launch
+overhead is in it. The "2.8x DRAM traffic reduction" has no stated
+baseline. No run record was found.
+
+77.6  Verification and Reproducibility
+--------------------------------------
+Script exp61_cross_layer_mixer_port (delivered as .txt with result; captured
+run output, not committed). Limits: float32 numpy for the gate; sweep over
+code values with a uniform z grid, not a trained distribution; launcher
+coverage from the launcher's formula; no GPU run.
+
+77.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-150: with the shipped launcher, half of each token's words are not
+   processed at hidden_dim 4,096 (the paper's size); full coverage only up
+   to 2,048.
+2. K-151: the gate is not confined to [0, 1] (range -0.032 to 1.032, and
+   0.182 to 0.818 beyond |z| = 6); no effect on the stored 2-bit codes in
+   the sweep.
+3. K-152: 1.42 us is not excluded by bandwidth (161.5 GB/s unique bytes) but
+   is below the repository's logged floor for a similar small kernel; no run
+   record found; the "5th-degree" label does not match the printed cubic.
+
+77.8  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_cross_layer_mixer.cu; paper_505.
+Run record IVX-61. Chapters 67, 68, 71.
+
+Chapter 78 continues with the remaining feed-forward kernel.

@@ -1,0 +1,18 @@
+# Vol IV exp105: run benchmarks/legacy_benchmarks/benchmark_reversal_curse.py unchanged (CPU, loaded by file path) for seeds 0-9 via torch.manual_seed, parse its table.
+import importlib.util,io,contextlib,re,json,torch,statistics as st
+sp=importlib.util.spec_from_file_location("rc","/downloads/imf/benchmarks/legacy_benchmarks/benchmark_reversal_curse.py");m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
+rows={}
+for seed in range(10):
+    torch.manual_seed(seed);b=io.StringIO()
+    with contextlib.redirect_stdout(b): m.run_reversal_curse_benchmark()
+    for l in b.getvalue().splitlines():
+        if "|" in l and "%" in l and "Model" not in l:
+            p=[x.strip() for x in l.split("|")]
+            rows.setdefault(p[0],[]).append({"fwd_acc":float(p[1].rstrip('%')),"fwd_cos":float(p[2]),"rev_false":float(p[3].rstrip('%')),"rev_cos":float(p[4]),"sep":float(p[5])})
+out={}
+for k,v in rows.items():
+    out[k]={f:{"min":round(min(r[f] for r in v),3),"mean":round(st.mean(r[f] for r in v),3),"max":round(max(r[f] for r in v),3)} for f in v[0]}
+print(json.dumps(out))
+# per-seed paired rev_false values for the two models
+ks=list(rows)
+print(json.dumps({"per_seed_rev_false":[[a["rev_false"],b["rev_false"]] for a,b in zip(rows[ks[0]],rows[ks[1]])]}))

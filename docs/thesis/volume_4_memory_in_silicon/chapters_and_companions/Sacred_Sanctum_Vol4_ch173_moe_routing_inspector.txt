@@ -1,0 +1,38 @@
+Vol IV - Chapter 173: The MoPE Routing Inspector: A Tool That Describes a Different Model
+
+"An inspector must be built to the same drawing as the thing it inspects."
+
+SCOPE
+This chapter reads and tests inspect_mope_routing.py (68 lines) at repository commit d35ba31, together with the model file imf/omnilm_mope.py and the training script scripts/training/train_flagship_omnilm_mope.py that writes the checkpoint it loads. All three are unchanged at 03e899c0 and 22fd4f2f (empty diff for the inspector). The checkpoint (checkpoints/imf_omnilm_mope_flagship.pt) and the tokenizer file the inspector names (checkpoints/code_bpe_tokenizer.json) are not in the checkout, so no real routing table is shown or claimed. Experiment 152 uses random-weight models on CPU with the Triton modules stubbed; it says nothing about a trained model. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-6) says that for any prompt the script "visualizes which domain expert is selected by the Poincare hyperbolic router and displays the geodesic gating probability mass". It builds the model at lines 22-32 and loads the flagship checkpoint at line 33.
+
+K-602. The inspector builds a different model from the one the training script saves, so the load fails. The inspector uses 4 experts and polytope dimension 3 (lines 27-28). The training script that writes the same checkpoint path (its lines 53-63 and 104-105) builds 32 experts and polytope dimension 5. In experiment 152, both configurations were built at vocabulary 4,096: 3,585,162 parameters for the inspector's and 14,603,050 for the training script's. Loading the larger model's weights into the inspector's model with the strict default raised RuntimeError, listing unexpected expert keys (for example experts 4 and 5 of layer 0) and 8 size-mismatch lines (experiment 152, part A). Unless the saved checkpoint has the inspector's configuration, which would not be the training script's configuration, the inspector stops at the load line before printing anything.
+
+K-603. The script cannot be imported from the repository root. It imports IMFOmniLMMoPE from the module train_flagship_omnilm_mope (line 13), which lives in scripts/training/. Importing the inspector from the root raised ModuleNotFoundError for that module (part D). The class itself is defined in imf/omnilm_mope.py, so the import path is the only problem; the same pattern appeared in Chapter 169.
+
+K-604. For layers after the first, the inspector's hidden state is not the model's. In the model's forward pass (imf/omnilm_mope.py), each layer applies the block and then adds the mixture-of-experts output to the stream (x = x + moe_out). The inspector computes the block and calls the MoE layer but discards its output (lines 43-45), so its second-layer routing probabilities come from a stream missing the first layer's MoE contribution. On a random-weight model of the inspector's configuration, the largest absolute difference in routing probability between the inspector's recipe and the real forward pass was 0.0 for layer 0 and 0.00116 for layer 1 (part C). The layer-1 difference is small at random initialisation; its size for trained weights is not known (needs-measurement). The layer-0 table is exact.
+
+K-605. The aux keys it needs exist. The MoE layer's returned dictionary contains routing_probs and expert_domains (part B, keys: expert_dispatch_fraction, expert_domains, load_balance_loss, routing_probs, topk_indices, topk_weights), so the printing code at lines 46-47 has its inputs. The table prints at most 15 tokens per layer (lines 55-61) and each cell is a percentage of a softmax over all experts before top-k selection, so the "gating probability mass" is the pre-selection mass, not the weights applied (judgment from the aux layout).
+
+SUPERSEDED NOTE
+Chapters 136 and 147 read the flagship training script and benchmark; neither read this inspector. K-602 uses their 32-expert configuration.
+
+WHAT IS RIGHT
+Layer-0 routing is reproduced exactly by the inspector's recipe; the aux keys it reads are present; it loads weights with weights_only=True, switches to eval mode and uses no gradient.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 152 ran in about four seconds on CPU with seed 0. Not run: the inspector end to end (checkpoint and tokenizer absent), GPU, trained weights.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-602: inspector config (4 experts, dim 3) differs from the training config (32, dim 5); strict load fails (measured).
+2. K-603: root import fails (measured).
+3. K-604: layer-1 routing omits the first MoE residual; random-weight difference 0.00116.
+4. K-605: aux keys exist; displayed mass is pre-selection.
+5. Limits: random weights; no checkpoint.
+
+REFERENCES
+inspect_mope_routing.py lines 2-6, 13, 22-33, 43-61; imf/omnilm_mope.py lines 23-110 (forward pass); scripts/training/train_flagship_omnilm_mope.py lines 37-38, 53-63, 104-105 (commit d35ba31, unchanged at 03e899c0 and 22fd4f2f). Experiment 152 files. Chapters 136, 147, 169.
+
+Next: Chapter 174 reads the symbolic GSM fine-tuning script.

@@ -1,0 +1,133 @@
+Vol IV - Chapter 28: A Bandwidth Denominator
+
+When the numerator is bytes read and the denominator is time, the bytes should be the ones that were read.
+
+
+28.1  Scope
+-----------
+Three committed io_uring result files and the script behind two of
+them, at IMF @ d35ba310: docs/benchmarks/reproducible_iouring_hardware_benchmark.json
+(1,296 bytes), docs/benchmarks/iouring_stress_test_report.json,
+scripts/benchmark_iouring_hardware.py (125 lines, read in full) and
+scripts/stress_test_iouring_dma.py (63 lines; lines 1-45 read). Two
+result files from benchmark_results/ are read for contrast. Run
+record IVX-10 is CPU arithmetic over the committed JSON. No benchmark
+was executed here: the repository's measurements are not
+reproduced, and no figure below is a measurement of mine.
+
+28.2  A result file that is honest, and one that is
+---------------------------------------------------
+benchmark_results/iouring_dma_benchmark.json records, for a 32 MB
+file with 64 KB chunks, a POSIX read at 6,740.5 MB/s and an io_uring
+read at 4,672.5 MB/s, with speedup_factor 0.693. The io_uring path
+is slower and the file says so as a number. The contrast file
+benchmark_results/iouring_direct_read.json has a kernel string, one
+empty cpu field, 4,096 blocks of 1 MiB, a note on cache handling
+(fsync and posix_fadvise DONTNEED before each read), and per row both
+the requested flags and the flags found active, a return code, the
+count of verified blocks and a corrupt count. One row records a
+failed configuration (rc and err -2, zero bytes) and keeps it. These
+two files keep a negative result and a failed row in the table
+instead of dropping them. Both are author-reported results that this
+chapter did not reproduce.
+
+28.3  The committed file with a gap between script and number
+-------------------------------------------------------------
+reproducible_iouring_hardware_benchmark.json has two sections. The
+script that writes it (lines 114-123) labels it "Linux 6.18+ NVMe
+io_uring zero-copy DMA".
+(a) Units. The field is named bandwidth_mb_per_sec; the script
+divides bytes by 1,048,576 (line 46) or counts MiB directly (line
+105). The figures are MiB per second.
+(b) The rollback rows. The loop (lines 75-111) writes a file of
+size_mb MiB, then reads min(size_mb MiB, 16 MiB) from offset 0 in each
+iteration (line 97), then computes bandwidth as size_mb divided by
+the mean time (line 105). For 1, 4 and 16 MiB the two quantities
+agree. For the 64 MB row the file is 64 MiB, the read is capped at
+16 MiB, and the formula divides 64, not 16, by the time.
+IVX-10 recomputes each row from its latency_us with the script's
+formula and with the requested byte count. Captured run output (not
+committed to any repository):
+  1MB:  reported 39,228.45 MiB/s;  requested-bytes figure 39,231.07;  ratio 1.000
+  4MB:  reported 34,498.67;        requested-bytes figure 34,497.63;  ratio 1.000
+  16MB: reported 13,530.20;        requested-bytes figure 13,530.20;  ratio 1.000
+  64MB: reported 43,159.37;        requested-bytes figure 10,789.81;  ratio 4.000
+All four gather/scatter rows also recompute to within 0.01 MiB/s.
+Finding K-32 (arithmetic executed on the committed numbers;
+script read for the formula): the 64 MB row's bandwidth is the
+requested-bytes figure multiplied by 4. If the 16 MiB read
+completed in full, the transfer rate implied by the row's own
+latency is 10,790 MiB/s, not 43,159. The caveat: the script does
+not check the return value of the read or the completion, so
+whether the read returned 16 MiB, fewer, or an error is not
+recorded; the correction rests on the request size.
+(c) Cache state. The rollback files are written with a Python
+write and flush, with no fsync and no cache drop (lines 78-83);
+the engine opens its file without O_DIRECT (checkpoint_rollback.cpp,
+line 25); the same file is read once as a warmup and then 20 times.
+The comment at script line 77 says "true NVMe measurement".
+Nothing in the script evicts the page cache. Rates of 13,000 to 39,000
+MiB/s are of the order of memory copy rather than one NVMe device,
+which is a judgment from the magnitude and not a measurement; the
+device, filesystem and cache state are not in the result file.
+(d) Counters. total_restored_bytes in the engine adds the request
+length at submit time (line 67 of the same file), so it follows
+the pattern of K-23.
+(e) Gather/scatter. This engine attempts O_DIRECT with a fallback
+(gather_scatter.cpp lines 44-46) and the script passes a null
+destination (line 35, 40), so no copy-out is timed. The result file
+does not record whether the O_DIRECT open succeeded.
+
+28.4  The stress report
+-----------------------
+iouring_stress_test_report.json: 2,000 iterations of 64 KiB, p50
+8.04 us, p95 8.50, p99 10.34, max 56.77. The script writes a 64 KiB
+file into the system temporary directory (default tempfile), reads it
+2,000 times through the same engine, and does not check return
+values. A 64 KiB read in 8.04 us is 7,773 MiB/s, again of the order
+of a memory copy. Whether the temporary directory is on tmpfs, disk or
+an overlay is not stated. This is a latency distribution of re-reads
+of one cached-looking file on an unrecorded filesystem; it does not
+describe cold NVMe access, and the report does not claim it does
+beyond the file's subsystem label in the other benchmark.
+
+28.5  What follows
+------------------
+Established by the committed text and arithmetic: the 64 MB row is
+overstated by a factor of 4 relative to its own requested bytes, the
+units are MiB, and the scripts do not control cache state or check
+returns. Not established: the true throughput of any engine here, the
+device, or whether any row is wrong beyond the 64 MB figure. The
+proposal, as a proposal: change the 64 MB row to use the bytes read,
+record the return value, drop the cache (or use O_DIRECT) and note the
+device and filesystem in the file. Needs measurement: a rerun on the
+stated hardware.
+
+28.6  Verification and Reproducibility
+--------------------------------------
+python3 exp10_recompute_iouring_bandwidth.py <path to the committed
+JSON> reproduces 28.3 (b). Script line numbers from cat -n at the
+pinned commit. Nothing was executed against a device.
+
+28.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. Two benchmark_results files keep a negative result and a failed
+     row in the table (author-reported, not reproduced).
+2. K-32: the committed 64 MB rollback bandwidth is 4 times the
+     figure implied by the bytes requested (IVX-10).
+3. Units are MiB per second, labelled MB.
+4. Cache state, device and filesystem are not controlled or
+     recorded, so the committed rates describe a host-specific
+     re-read, and the "NVMe" label is not supported by the script.
+
+References
+----------
+IMF @ d35ba310: docs/benchmarks/reproducible_iouring_hardware_benchmark.json;
+docs/benchmarks/iouring_stress_test_report.json;
+scripts/benchmark_iouring_hardware.py; scripts/stress_test_iouring_dma.py;
+csrc/fused_iouring_checkpoint_rollback.cpp;
+csrc/fused_iouring_gather_scatter.cpp; benchmark_results/iouring_dma_benchmark.json;
+benchmark_results/iouring_direct_read.json. Run record IVX-10.
+This volume, Ch. 13 and 18-24.
+
+Chapter 29 returns to the remaining result files in benchmark_results.

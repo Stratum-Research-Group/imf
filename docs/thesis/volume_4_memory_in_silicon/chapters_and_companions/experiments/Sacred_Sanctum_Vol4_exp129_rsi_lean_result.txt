@@ -1,0 +1,52 @@
+{
+ "A_candidates_per_generation": {
+  "1": 2,
+  "2": 2,
+  "3": 2,
+  "4": 2,
+  "5": 2,
+  "6": 2,
+  "7": 2,
+  "8": 1,
+  "9": 1,
+  "10": 4,
+  "11": 2,
+  "12": 2
+ },
+ "A_names_gen11_gen12": [
+  "hypersimplex_12d_cut_factorization",
+  "knowledge_growth_monoid_gen_11",
+  "hypersimplex_13d_cut_factorization",
+  "knowledge_growth_monoid_gen_12"
+ ],
+ "A_total_gens_1_to_3": 6,
+ "B_no_lean_binary": {
+  "proposed": 6,
+  "verified": 0,
+  "rate": 0.0
+ },
+ "C_standin_exit0_no_output": {
+  "proposed": 6,
+  "verified": 6,
+  "rate": 1.0
+ },
+ "C_standin_exit0_note": "stand-in prints nothing and checks nothing; every candidate is reported verified",
+ "D_verify_axioms": {
+  "standard_axioms": true,
+  "dotted_nonstandard_axiom": false,
+  "undotted_nonstandard_axiom": true,
+  "sorryAx_listed": true,
+  "namespaced_theorem_name_with_only_standard_axiom": false,
+  "no_axioms_message": true
+ },
+ "E_static_filter": {
+  "theorem t : True := trivial": true,
+  "-- we do not use sorry here\ntheorem t : True := trivial": false,
+  "theorem t_unsafe_free : True := trivial": false,
+  "theorem admitted_not : True := trivial": false,
+  "theorem t : True := trivial -- note: admit nothing": false
+ },
+ "E_static_filter_does_not_match": {
+  "axiom_keyword": true
+ }
+}

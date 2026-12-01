@@ -1,0 +1,35 @@
+Vol IV - Chapter 131: A Question Answered by Looking
+
+"Before asking whether a model can reason, ask whether the question needs reasoning."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_multihop_logic_chains.py (243 lines) at repository commit d35ba31, computes a model-free baseline on its own data generator, and trains its standard-attention model on CPU. Experiment 111 (IVX-111) is captured run output, not committed. The repository stayed unmodified. The SAVG and simplex models were not run to completion (a CPU run of all three did not finish within the time limit) and the IMF-OmniBlock model was not run (its module needs a GPU kernel library, replaced by a stub only so the file imports). Not found in inspected sources: a committed result file or paper table that reports this benchmark (a search of the repository's markdown files for the script name returned nothing).
+
+CLAIMS UNDER TEST
+The docstring (lines 2-25) describes "Deductive Reasoning" over chains A_0 -> A_1 ... A_{k-1} -> A_k, with the query "Does A_0 entail A_k?" labelled true and "Does A_0 entail Distractor_k?" labelled false, for k = 3, 5, 8 and 12 hops, and says standard attention suffers "O(k) composition degradation".
+
+K-380. The labels can be computed without any chain following. Each sample lists k premises as token triples (lines 127-128) and then a query triple (line 142). A positive sample's target is the last node of the chain (line 133), so it appears in the premises. A negative sample's target is drawn from predicates not in the chain at all (lines 136-139), so it never appears in the premises. The rule "label 1 if the target token occurs among the premise tokens" is therefore exact, and it needs no hops, no order and no composition. On the script's own generator (2,000 samples per k, experiment 111) it scores 100.0% at k = 3, 5, 8 and 12. The positive rate was 52.0%, 50.1%, 47.9% and 48.7%, so the 50/50 split (line 131) holds approximately.
+
+K-381. The distractor is never a near miss. A hard negative would be a node that is in the chain but not at its end, or a node reachable from a different chain. The generator offers none of those (line 137 excludes every chain node from the pool). So the benchmark cannot distinguish a model that follows implications from one that checks membership. That is a design property shown by the model-free score, not a statement about any architecture's ability.
+
+K-382. The standard-attention model did not learn it in the script's own budget. With 300 steps of batch 64 (lines 149-180, call at line 208), seeds 0 and 1 on CPU, the standard-attention model scored 55.8% and 57.6% at k = 3 and 53.4% and 50.6% at k = 12 on 500 held-out samples. That is near the 50% chance level, and far below the 100% that membership lookup gives. This is a result for one architecture, two seeds, at the script's step count; it says the model had not found the membership shortcut in 300 steps, not that it cannot. I did not run longer training.
+
+K-383. Unseeded script. The script sets no random seed (a search for seed calls in the file found none), so the printed table changes from run to run, and the four-model comparison in a single run has one sample set per k and one model initialisation. Differences of a few points between models at 500 test samples (one sample is 0.2 points; the 95% interval at 50% accuracy is about 4.4 points either side, a standard calculation) would not be distinguishable.
+
+WHAT IS RIGHT
+The script avoids a label leak through the query: the target is a token in the query, as intended, and no label bit is given in the input. The weakness is in what the task asks, not in the plumbing. It has no unconditional summary line, and it prints per-model results.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 111 loads the script by file path with a stubbed package for the omni block, calls its generator and computes the membership rule on the token lists (excluding the three query tokens), then trains its standard-attention model with the script's own training function for two seeds at k = 3 and 12. Line numbers come from a numbered listing. The other hop counts (5 and 8) were not trained, and the other three models were not run.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-380: a model-free membership rule scores 100.0% at every hop count on the script's data.
+2. K-381: negatives are never near misses, so the task does not require following the chain (design property).
+3. K-382: the standard-attention model was near 50% after 300 steps on CPU (two seeds).
+4. K-383: no seed in the script; small gaps between models would not be distinguishable at 500 test samples.
+5. Limits: CPU, two seeds, one of four models run, no committed or paper result found for this script.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_multihop_logic_chains.py lines 2-25, 127-142, 149-180, 208. Experiment 111 files.
+
+Next: Chapter 132 reads the long-range associative retrieval benchmark.

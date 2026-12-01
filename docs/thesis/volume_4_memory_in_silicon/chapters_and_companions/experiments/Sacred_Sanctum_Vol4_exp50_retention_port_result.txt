@@ -1,0 +1,9 @@
+{
+ "max_abs_diff_kernel_vs_recurrent": 3.814697265625e-05,
+ "T_checked": 64,
+ "key_steps_per_query_avg_T2048": 1024.5,
+ "kv_bytes_per_query_MB": 0.524544,
+ "implied_kv_traffic_TBps": 6.6354816,
+ "issue_budget_warp_instr_per_key_step_model": 28.559367496339675,
+ "steps_total_ratio_T2048_vs_linear": 1024.5
+}

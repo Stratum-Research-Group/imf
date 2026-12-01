@@ -1,0 +1,25 @@
+{
+ "4KB": {
+  "red": 61.36,
+  "paper": 61.4,
+  "gb_s_polled": 1.2,
+  "gb_s_irq": 0.47,
+  "polled_over_pcie4x4": 0.15
+ },
+ "16KB": {
+  "red": 57.02,
+  "paper": 57.0,
+  "gb_s_polled": 3.34,
+  "gb_s_irq": 1.44,
+  "polled_over_pcie4x4": 0.42
+ },
+ "64KB": {
+  "red": 55.49,
+  "paper": 55.5,
+  "gb_s_polled": 8.09,
+  "gb_s_irq": 3.6,
+  "polled_over_pcie4x4": 1.03
+ },
+ "manual_qd1_odirect_us": 73.6,
+ "paper_4KB_polled_vs_manual_qd1": 21.6
+}

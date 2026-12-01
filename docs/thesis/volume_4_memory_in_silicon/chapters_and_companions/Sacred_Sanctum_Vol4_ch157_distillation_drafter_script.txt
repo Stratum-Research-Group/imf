@@ -1,0 +1,44 @@
+Vol IV - Chapter 157: Distilling a Drafter From a Corpus of Thirty-Eight Texts
+
+"A student that is graded on its own homework has learned the homework."
+
+SCOPE
+This chapter reads scripts/training/train_distillation_drafter.py (143 lines) at repository commit d35ba31. It is unchanged at 03e899c0 and 22fd4f2f (empty diff). The teacher checkpoint (checkpoints/imf_scaled_125m_omni118.pt) and tokenizer (checkpoints/code_bpe_tokenizer.json) are absent, so the loop was not run. Experiment 138 is captured run output, not committed. It counts the script's parameters on the meta device, measures the script's KL expression on random logits, and calls the script's own corpus generator (Omni118MasterSynthesizer, seed 1337, 3,200 then 320 samples) to inspect its text. It says nothing about a trained drafter.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-3) says the script distils the "IMF-107.7M Flagship into 4.35M Ultra-Fast Drafter" using teacher logits and latent representations. A comment (line 50) says the student is "~4.35M". The output name is imf_drafter_distilled_15m.pt (line 137).
+
+K-517. The corpus is 38 distinct texts. The training set is 3,200 samples from the synthesizer (line 67) and the validation set is 320 more from the same object (line 68). Experiment 138 part C: the 3,200 training texts contain 38 unique strings, and all 320 validation texts are exact copies of training texts. The validation perplexity printed at lines 122-127 therefore measures recall of training strings, not generalisation. The synthesizer seed is fixed at 1337 (line 66), so this is reproducible by the stated call. Not found in inspected sources: any held-out text for this script.
+
+K-518. Few samples may survive the length filter, and the loop does not guard the count. encode keeps a sample only if it has at least 128 token ids (lines 74-75), then batches are counted as len(train_data) // 32 (line 87) and indexed by modulo (line 93). With the real tokenizer absent, I used a stand-in: whitespace words. 51 of 3,200 training texts have 128 or more words, and 9 of 320 validation texts; the median text has 54 words. A BPE tokenizer usually produces at least as many tokens as words, so more texts would pass than the stand-in shows; by how much is not known. If fewer than 32 survive, num_batches is 0 and line 93 raises a division error before the first update. That outcome is a consequence of the code and the unknown count, not an observed failure.
+
+K-519. The KL term is about 127 times the per-token KL. F.kl_div with reduction "batchmean" divides by the batch dimension only (lines 109-111). Inputs have shape [32, 127, V], so the sum over 127 positions is not averaged. Experiment 138 part B on random logits: the script's expression gives 126.5 at V=512 and 127.0 at V=4,096, against a per-token mean near 1.0; the ratio is exactly 127. The mixing weights 0.6 for KL and 0.4 for cross-entropy (lines 83-84, 113) therefore weight KL at about 76 per unit of per-token cross-entropy, assuming loss_pred is a per-token mean as the sibling scripts use it (not verified in this chapter's run). Whether that helps or harms the student is not measured. It does mean the stated 0.6/0.4 split is not the effective split.
+
+K-520. The size claim does not match the configuration at any vocabulary the file implies. The student (d_model 128, 2 layers, 8 experts, top-2) measures 5,143,338 parameters at vocabulary 4,096 and 6,191,914 at 8,192, rising by 256 per vocabulary entry; the teacher measures 109,296,740 and 111,393,892. The docstring's 4.35M would need a vocabulary near 1,000, and the 107.7M teacher figure needs about the same (Chapter 155, K-509). Both docstring numbers are therefore consistent with a vocabulary of about 1,000, which suggests a tokenizer of that size existed when they were written. That is an inference from arithmetic; the tokenizer file is absent. The checkpoint name says "15m", a third figure.
+
+K-521. "Latent representations" are not distilled. The docstring says the script distils logits and latents (line 3). The loss uses student cross-entropy and a logit KL only; the teacher's second and third outputs are discarded (line 100) and the student's are unused apart from metrics (line 105). Not found in inspected sources: a latent matching term.
+
+K-522. No drafter-quality measurement. The script prints validation perplexity on the first 32 validation rows (lines 120-127), for the student only. There is no teacher perplexity, no acceptance rate against the teacher, which is what a drafter is for, and no speed measurement. Docstring "Ultra-Fast" is unmeasured here. Training is 100 steps of 32 rows (lines 86-88), a single pass over at most 100 batches. The autocast calls name "cuda" (lines 99, 104, 124); an effect on CPU is not claimed.
+
+SUPERSEDED NOTE
+None. Chapters on the serving path that mention this drafter by name repeat its docstring figure; this chapter measures the configuration only.
+
+WHAT IS RIGHT
+The teacher is frozen and run under no_grad, the temperature-squared scaling is the standard form, gradients are clipped, and the student shares the teacher's tokenizer so logits align per position.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from a numbered listing. Experiment 138 is deterministic and ran in seconds on CPU. Not run: the loop, the teacher, the tokenizer.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-517: 38 unique texts in 3,200; validation fully contained in training.
+2. K-518: stand-in count 51 of 3,200 pass 128 words; zero-batch hazard if under 32 pass.
+3. K-519: KL is 127 times the per-token value (measured); 0.6/0.4 is not the effective split.
+4. K-520: student 5.14M and teacher 109.3M at vocabulary 4,096; docstring figures fit a vocabulary near 1,000 (inference).
+5. K-521: no latent loss term.
+6. K-522: no teacher baseline, acceptance rate or speed.
+7. Limits: no checkpoint, tokenizer or GPU.
+
+REFERENCES
+scripts/training/train_distillation_drafter.py lines 2-3, 50, 66-68, 74-76, 83-88, 93, 99-113, 120-127, 137 (commit d35ba31, identical at 03e899c0 and 22fd4f2f). Experiment 138 files.
+
+Next: Chapter 158 reads the instruction-tuning script.

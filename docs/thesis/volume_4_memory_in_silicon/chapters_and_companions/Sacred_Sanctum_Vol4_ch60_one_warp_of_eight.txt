@@ -1,0 +1,130 @@
+Vol IV - Chapter 60: One Warp of Eight
+
+A block-wide statistic computed with a warp-wide reduction is right at exactly one size.
+
+
+60.1  Scope
+-----------
+csrc/fused_blackwell_bit_gated_rmsnorm.cu at IMF @ d35ba310 (99 lines,
+read in full); papers/phase_6_blackwell_kernels_and_dma_engines/
+paper_498_fused_blackwell_bit_gated_rmsnorm.md (read in full); and run
+record IVX-44, a numpy port of the normalization, the gate and the
+quantizer, with arithmetic on the paper's figures. The kernel was not run.
+Grep of tests and benchmarks for the kernel name found nothing;
+benchmark_results/cuda_kernel_integrity_report.json lists it (kernel,
+symbols, binary) without a result. No run behind the paper's figures was
+found in the inspected sources. Card figures as in Chapter 51.
+
+60.2  Claims
+------------
+Source lines 6-8: residual add, RMS normalization, a learned geometric
+gate and 2-bit requantization in registers. Paper 498 (author-reported,
+not reproduced): the sum of squares "is accumulated and reduced across all
+32 threads in the warp" (section 2, step 2); d = 4,096, 64 tokens, 1.92
+microseconds per pass (section 3), a "3.2x reduction in DRAM traffic" and,
+in the abstract, 15.4 TFLOPS sustained.
+
+60.3  Check 1: the reduction covers one warp, the block has several
+(K-102)
+-------------------------------------------------------------------
+The launcher sets the block to max(hidden_dim / 16, 32) threads (line 93),
+one thread per 16 channels. For hidden_dim 4,096 that is 256 threads, 8
+warps. The reduction at lines 53-56 uses __shfl_down_sync and a broadcast
+from lane 0, which combine the 32 lanes of one warp only; there is no
+shared memory and no __syncthreads. So each warp's total_sum_sq is the sum
+of squares of its own 32 words (512 channels), and line 58 divides it by
+hidden_dim (4,096), not by 512. Every warp therefore uses a scale larger
+than the correct one by about sqrt(8).
+Port (random 2-bit x and residual, gamma 1, bias 0, 300 rows each):
+  hidden_dim   warps   scale used / correct   output codes that differ
+  256          1       1.00                    0.0%
+  512          1       1.00                    0.0%
+  1,024        2       1.41                    12.5%
+  4,096        8       2.83 (sqrt(8) = 2.83)   43.8%
+For hidden_dim up to 512 the kernel agrees with the correct computation in
+the port; above that it does not. The paper's benchmark is d = 4,096 (the
+8-warp case), so the paper's figure is for a configuration in which the
+kernel, as written, normalizes with the wrong scale. The paper's own text
+says the reduction is across "all 32 threads in the warp", which is
+accurate for the code and not for the block. A launch with
+hidden_dim / 16 above 1,024 would also exceed the block size limit
+(hidden_dim above 16,384); the launcher does not check the result of the
+launch (static).
+
+60.4  Check 2: the gate polynomial outside its range (K-103)
+------------------------------------------------------------
+Line 14 is the cubic of Chapter 55, here applied to a continuous argument
+(the normalized value plus the bias) rather than to four fixed levels. The
+cubic has zero slope at |z| = 4.05; beyond it the function turns back.
+Port over [-6, 6] (the clamp, line 13):
+- maximum absolute difference from the logistic function 0.180, at the
+  clamp (z = 6: 0.818 against 0.9975);
+- value below 0 for z in (-4.84, -3.21), minimum -0.032;
+- value above 1 for z in (3.21, 4.84), maximum 1.032;
+- difference at |z| = 3: 0.030.
+So the "sigmoid" gate is negative on part of its range and the gate of a
+strongly negative input is 0.18 at the clamp, not near 0. Whether inputs
+reach |z| above 3 depends on gamma and bias; for gamma 1 the normalized
+values have unit rms and are rarely there. The paper calls the
+polynomial a "minimax polynomial sigmoid gate" (section 2, step 4); the
+interval over which it was fitted is not stated (not found in the paper).
+
+60.5  Check 3: which output levels are reachable (K-104)
+--------------------------------------------------------
+Output = clamp(round(norm x gate + 1.5), 0, 3) (line 72). Level 0 needs
+norm x gate below -1. Port: over z in (-5, 6] the minimum of z x gate(z)
+is -0.329, at z = -1.37; the product falls below -1 only for z below -5.94,
+at the edge of the clamp. In the port at d = 512, gamma 1, bias 0, the
+output level fractions are 0.0, 0.375, 0.558, 0.067 for levels 0 to 3. The
+gate suppresses negative values the way SiLU does (the minimum of
+x sigmoid(x) is -0.278 for the logistic), so the output uses three of the
+four codes unless gamma or bias is large. Given the quantizer's rounding,
+which is a design choice, this is a property to know before using the kernel
+for a signed activation (judgment on use).
+
+60.6  Check 4: the paper's figures (K-105)
+------------------------------------------
+Memory: 64 x 256 words x (2 reads + 1 write) x 4 bytes = 196.6 KB, plus
+gamma and bias 32.8 KB: 0.51 microsecond at 448 GB/s, so 1.92
+microseconds is not contradicted by the memory bound (assuming the
+parameters are read once from DRAM and then from cache). Throughput: 15.4
+TFLOPS x 1.92 microseconds = 29.6 megaflops over 262,144 elements is 113
+flops per element. My rough count of arithmetic per element in the kernel
+(unpack, add, square, scale, gamma, cubic gate, product, rounding and
+clamping) is on the order of 25, an estimate and not a compiled count.
+The two figures differ by about 4 times, so the two printed numbers
+(1.92 microseconds and 15.4 TFLOPS) are not both explained by this
+kernel's arithmetic unless the flop convention counts something else; the
+paper gives no flop count. The "3.2x DRAM traffic" has no stated baseline
+byte count (not found in the paper).
+These bounds do not use the wrong scale of Check 1; that is a separate
+matter: whatever time was measured was measured for a computation that
+differs from the paper's formula.
+
+60.7  Verification and Reproducibility
+--------------------------------------
+Script exp44_gated_rmsnorm_port (delivered as .txt with its result;
+captured run output, not committed). Line numbers checked against the
+checkout. Limits: CPU port with random 2-bit data; float64; no GPU run;
+no benchmark script found; the flop count is my estimate.
+
+60.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-102: the sum of squares is reduced per warp and divided by the whole
+   hidden_dim; the scale is wrong by sqrt(warps) above 512 channels; at
+   the paper's d = 4,096 the port's codes differ in 44% of positions.
+2. K-103: the cubic gate is negative on (-4.84, -3.21), above 1 on (3.21,
+   4.84), and 0.18 away from the logistic at the clamp.
+3. K-104: the gated output reaches level 0 only below z = -5.94; in the
+   port three of four codes are used.
+4. K-105: 1.92 microseconds passes the memory bound (0.51); 15.4 TFLOPS
+   implies 113 flops per element against an estimated 25.
+
+60.9  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_gated_rmsnorm.cu; papers/
+phase_6_blackwell_kernels_and_dma_engines/paper_498;
+benchmark_results/cuda_kernel_integrity_report.json. Run record IVX-44.
+Chapters 51 and 55.
+
+Chapter 61 continues with the quantizing residual normalization kernel.

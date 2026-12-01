@@ -1,0 +1,41 @@
+Vol IV - Chapter 167: The TinyStories OmniLM Script: Validation That Can Throw Away a Run
+
+"Evaluate after you save, not before."
+
+SCOPE
+This chapter reads and runs scripts/training/train_omni_lm.py (191 lines) at repository commit d35ba31. It is unchanged at 03e899c0 and 22fd4f2f (empty diff). Its TinyStories inputs are absent. Experiment 147 therefore runs the script's own train_omni_lm() on CPU in a scratch directory on SYNTHETIC inputs: a generated word stream tokenised by the repository's BPE class (vocabulary 91). The synthetic text carries no information about real data, so no loss in the run says anything about training quality; the experiment tests logic and timing only. To fit the tool time limit the runs used d_model 128, 4 heads and 2 layers, smaller than the script's default (256, 8 heads, 4 layers); parameter counts for the default model come from the meta device. Triton modules were stubbed with None for the experiment only. Chapter 165 audited the DDP harness that imports this model class.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-4) says the script pretrains a "Multi-Layer IMF-OmniLM on TinyStories" with OmniBlock layers. The save message (line 168) calls the output a "production checkpoint".
+
+K-572. The default model is 5.4M parameters. The default configuration (d_model 256, 4 layers, 8 heads, polytope 10, conv rank 32, window 6) measures 5,360,816 parameters at vocabulary 1,024, 6,147,248 at 4,096 and 7,195,824 at 8,192 (experiment 147, part B, meta device), rising by 256 per vocabulary entry from the tied embedding (line 51). The script prints the real count at line 108. The scaled TinyStories script (Chapter 161, K-541) measured 5,407,584 at 1,024 for a different block class; the two are within 1 percent of each other. The printed memory figure, parameters times 4 bytes (line 108), is the float32 weight size only.
+
+K-573. Validation runs after training and before the save, and can discard the run. The 5 percent validation carve-out (line 91, capped at 50,000 tokens) must be longer than the sequence length plus one for get_batch to sample (line 61). Experiment 147, case C: a 300-token corpus gives 285 train tokens and 15 validation tokens; training completed, then the validation loop (lines 143-152) raised "random_ expects 'from' to be less than 'to'" and the script stopped before the save (lines 156-168). No checkpoint was written for that run. The threshold is a corpus of about 2,580 tokens at the default sequence length of 128, since 5 percent of it must exceed 129 (arithmetic). For a real corpus this does not arise; it is the order of operations that makes a failed evaluation cost the whole run.
+
+K-574. Progress figures are one-batch figures. The printed training loss and perplexity every 100 steps come from that step's batch (lines 134-137). The ETA multiplies the remaining steps by the last single step's time (line 136); in experiment 147 the one-step time at step 20 was 509 ms against a run average of 527 ms. The validation figure, in contrast, averages 30 batches of 16 windows (lines 147-153), which is a sound estimate of the window-level loss. The run starts from a fixed learning rate of 8e-4 with no warmup and no schedule (line 110). A variable named best_val_loss is set (line 113) and never used (searched; only the definition appears), so no best-checkpoint selection exists despite the name.
+
+K-575. The split is correct here. The training data excludes the last n_val tokens and the validation windows are drawn from those tokens only (lines 91-93, 148). In experiment 147 case A, 120,000 tokens gave 114,000 training and 6,000 validation, as the 5 percent rule reads. Whether the real token file contains duplicated stories across the boundary is not known.
+
+K-576. The checkpoint records enough to rebuild the model, up to the model's own defaults. The saved dictionary holds step, model state, d_model, num_heads, n_layers, vocab_size, val_loss and val_ppl (experiment 147 keys). It omits polytope_dim, conv_rank and conv_window, which the script fixes at 10, 32 and 6 (lines 101-103) and which a loader must repeat and which the DDP harness (Chapter 165) also fixes to the same values in its own constructor call. The word "production" has no criterion in the script.
+
+SUPERSEDED NOTE
+Chapter 165 counted 664,528 parameters for the harness's default config at a synthetic vocabulary of 91; this chapter's run at the same size agrees (664,528 parameters printed at line 108 in experiment 147), which confirms that the two scripts build the same model class.
+
+WHAT IS RIGHT
+Weights-only load of the token file, a clean train and validation split, a 30-batch validation average, gradient clipping, tied embeddings, and a printed true parameter count.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 147 ran in under 30 seconds on 2 CPU cores with synthetic data and a reduced model. An earlier attempt at 100 steps with the same reduced settings was cut off by the tool time limit before it finished and left no output; it is not reported. Not run: the default-size model, real data, GPU.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-572: 5,360,816 parameters at vocabulary 1,024 (default config).
+2. K-573: evaluation precedes the save; a short corpus loses the run (measured with 300 tokens).
+3. K-574: one-batch progress figures; ETA from the last step; unused best_val_loss; constant learning rate.
+4. K-575: clean split (6,000 of 120,000 held out).
+5. K-576: polytope and convolution settings are not saved.
+6. Limits: synthetic data, reduced model, CPU.
+
+REFERENCES
+scripts/training/train_omni_lm.py lines 2-4, 49-51, 61, 87-110, 113, 121-137, 143-168 (commit d35ba31, identical at 03e899c0 and 22fd4f2f). Experiment 147 files. Chapters 161, 165.
+
+Next: Chapter 168 reads the hybrid fluency script.

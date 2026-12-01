@@ -1,0 +1,38 @@
+{
+ "script_lines": 650,
+ "imports": [
+  "os",
+  "json",
+  "shutil",
+  "time"
+ ],
+ "model_or_network_calls_found": 0,
+ "hard_coded_output_root": "/home/akarta/Projects/0.WiP/IMF (script lines 628-631); unmodified run fails with FileNotFoundError on this machine",
+ "captured_run_elapsed_ms": 0.72,
+ "council_status_literal": "UNANIMOUS_CONSENSUS_REACHED (script line 560)",
+ "fleet_members_listed": 11,
+ "ideas": 50,
+ "ide_ideas": 25,
+ "project_ideas": 25,
+ "strategic_directions": 10,
+ "pros_total": 40,
+ "cons_total": 30,
+ "vote_or_dissent_fields_found": 0,
+ "proposer_counts": {
+  "WEFT2 Tool GRPO Sub-Bit": 7,
+  "IMF Foundation 7B Gosset": 6,
+  "IMF 70B PLQ Architecture": 5,
+  "Lean 4 Prover Fleet": 5,
+  "Qwen 2.5 72B Reasoning Core": 5,
+  "IMF Foundation 1.14B Coprocessor": 4,
+  "IMF 100B Leech24 MoPE Lattice": 4,
+  "IMF CouncilModel": 4,
+  "WEFT2 Extended RLVR Sub-Bit": 3,
+  "LLaMA 3.3 70B Reasoning Core": 3,
+  "WEFT2 SFT 15k Foundation Sub-Bit": 2,
+  "IMF CouncilModel & Lean 4 Prover Fleet": 1,
+  "All 10 Models (Unified Council Consensus)": 1
+ },
+ "ideas_with_numeric_perf_like_text": 6,
+ "note": "counts from the captured run's JSON output; hand-assembled result"
+}

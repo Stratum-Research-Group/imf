@@ -1,0 +1,18 @@
+# Vol IV exp107: run generate_gsm_symbolic_dataset of benchmarks/legacy_benchmarks/benchmark_symbolic_reasoning.py (loaded via ast so its model imports are not needed)
+# and compute model-free baselines for its 200-instance, 4-step set, over 20 random draws (the script sets no seed). Read-only.
+import ast,random,json,statistics as st,collections
+src=open("/downloads/imf/benchmarks/legacy_benchmarks/benchmark_symbolic_reasoning.py").read()
+fn=[n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name=="generate_gsm_symbolic_dataset"][0]
+ns={"random":random};exec(compile(ast.Module([fn],[]),"g","exec"),ns)
+rows=[]
+for seed in range(20):
+    random.seed(seed);S,A=ns["generate_gsm_symbolic_dataset"](200,4)
+    first=[a[0] for a in A]                      # the script scores only the FIRST token of the answer; with a digit-level or number-level tokenizer this is at most the first digit/number
+    start=[int(s.split(" has ")[1].split(" ")[0]) for s in S]
+    c=collections.Counter(A).most_common(1)[0][1]/200*100
+    cf=collections.Counter(first).most_common(1)[0][1]/200*100
+    rows.append({"best_constant_full_answer_pct":c,"best_constant_first_char_pct":cf,"answer_equals_start_value_pct":sum(int(a)==s for a,s in zip(A,start))/200*100,
+                 "answers_with_2plus_digits_pct":sum(len(a)>1 for a in A)/200*100,"distinct_answers":len(set(A))})
+f=lambda k:{"min":round(min(r[k] for r in rows),1),"mean":round(st.mean(r[k] for r in rows),1),"max":round(max(r[k] for r in rows),1)}
+random.seed(0);S,A=ns["generate_gsm_symbolic_dataset"](200,4)
+print(json.dumps({"draws":20,**{k:f(k) for k in rows[0]},"example":S[0],"example_answer":A[0]}))

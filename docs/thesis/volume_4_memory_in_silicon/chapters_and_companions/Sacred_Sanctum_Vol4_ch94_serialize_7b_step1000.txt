@@ -1,0 +1,35 @@
+Vol IV - Chapter 94: The 7B Serializer That Writes One Layer 32 Times
+
+"A file that is called a model is a claim about its contents; the contents are the evidence."
+
+SCOPE
+This chapter audits scripts/serialize_7b_distilled_step1000_to_imf.py at repository commit d35ba31 (118 lines). It is a static read plus one captured run of a copy outside the repository (experiment 76). Run output below is captured run output, not committed. The run used a 512 x 512 stand-in layer because the 4096 x 4096 layer was killed for memory in the 1 GB environment I used. Values for 4096 are analytic from tensor dtypes, and are labelled so.
+
+CLAIMS UNDER TEST
+The module docstring and the manifest (lines 39-57) describe a "Step 1,000 distilled 7B" model: 7,240,000,000 parameters, 32 layers, 2.5 effective bits per parameter, final_loss 1.4231, loss_reduction_pct 52.4, "zero_axiom_verified": True. The script ends by printing "100% PASS".
+
+K-191. The script contains one layer of weights, not a 7B model. Line 36 builds one SubByteE8Linear (4096 x 4096) from a freshly constructed module; lines 61-62 quantize that layer's initial weight; lines 79-82 write the same three tensors (indices, scales, bias) under 31 further layer names. Line 76 itself calls the result a "synthetic full 32-layer container layout". No checkpoint is loaded anywhere in the file; there is no torch.load, no state_dict and no reference to a distillation run. The words "distilled" and "Step1000" are therefore in the file name, the manifest and the printed banner only. Judgment: the container is a layout demonstration. Nothing in the script ties it to step 1,000 of any training run.
+
+K-192. The manifest numbers are typed constants. total_parameters (7,240,000,000), final_loss (1.4231), loss_reduction_pct (52.4), effective_bits_per_param (2.5) and zero_axiom_verified (True) are literals at lines 43-56; none is computed from the written tensors. Measured from the captured run (512 x 512 stand-in, exp76): 32 layers x 512 x 512 = 8,388,608 weights written, and the file is 3,198,368 bytes, 3.05 bits per weight including the codebook, bias and header. From dtypes the stored cost per weight is exactly 3.0 bits: one uint8 index per 8 weights (8 bits) plus one fp16 scale per 8 weights (16 bits) gives 24 bits per 8 weights. That is 3.0, not the 2.5 the manifest states. In the analytic 4096 case, 32 layers x 4096 x 4096 = 536,870,912 weights, or 7.42% of the manifest's 7.24 billion; this is a calculation, not a run.
+
+K-193. The compression ratio and the cold-start line do not test what they say. Line 92 divides a hard-coded 14.48 (GB, which is 7.24e9 x 2 bytes, so FP16 of the claimed full model) by the size of the file written. In the captured stand-in run it printed 4861.16x, because the file is 3.05 MB. For the analytic 4096 case the file would be about 201.6 MB (0.1877 GiB) and the printed ratio about 77x. Either figure compares a full-model baseline with a one-layer-repeated file. Line 98 times only the IMFReader constructor; the captured run printed 3.689 ms against its own "Target: < 1.0 ms" text, and the script still ends with "100% PASS": the final banner at line 113 is an unconditional print and no check feeds it. The line "Memory Paged: 0.00 MB copied" (line 105) is a literal string, not a measurement.
+
+K-194. The script writes a file into the repository tree. Line 110 writes docs/release_manifest_v1.2.0.json relative to the working directory, and the container goes to checkpoints/. I ran from a scratch directory so no repository file was touched. In the inspected clone, checkpoints/ holds only a model card directory and docs/release_manifest_v1.2.0.json is absent, so no such artifact was found in inspected sources. A reader of the manifest would see "zero_axiom_verified": True beside a model file that was never produced by a verification step.
+
+WHAT IS RIGHT
+The container code itself did what it should in the captured run: the written file reopened, and the tensor read back as uint8 with shape [32768], matching 512 x 512 / 8. The 64-byte alignment and the IMF1 magic are described in the docstring and I did not test them separately here. The script's own comment at line 76 is honest about the layout being synthetic; the problem is the banner and manifest around it.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 76 copies the script, adds a two-line package stub to skip the package initialiser, and changes 4096 to 512. The result file is hand-assembled from the printed output plus dtype arithmetic and says so. Line numbers were checked against the file.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-191: one layer, written 32 times; no checkpoint is loaded.
+2. K-192: manifest figures are literals; stored cost is 3.0 bits per weight from dtypes, against the stated 2.5.
+3. K-193: the ratio compares a full-model baseline with a repeated-layer file; the PASS banner is unconditional and a printed target was missed in the captured run.
+4. K-194: the script writes into the working tree; the manifest it would produce was not found in the inspected clone.
+5. Limits: stand-in size; 4096 figures analytic; the quantizer's reconstruction quality is covered in the earlier sub-bit chapters, not here.
+
+REFERENCES
+scripts/serialize_7b_distilled_step1000_to_imf.py, lines 29-113 (commit d35ba31). Experiment 76 files.
+
+Next: Chapter 95 reads the SFT training scripts.

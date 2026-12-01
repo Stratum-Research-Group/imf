@@ -1,0 +1,41 @@
+Vol IV - Chapter 142: One Hundred Percent of a Norm That Nothing Wrote To
+
+"A rotation preserves length. It does not remember anything."
+
+SCOPE
+This chapter reads and runs benchmarks/legacy_benchmarks/benchmark_long_context_ssm_stress.py (121 lines) with the module it imports (imf/continuous_lie_ssm.py, the rotator at lines 55-80), at repository commit d35ba31. The script and the imported module are unchanged between d35ba31 and 03e899c0 (an empty diff for both files). Experiment 121 (IVX-121) is captured run output, not committed. It runs the script unmodified through its entry point on CPU, for two seeds, with stubs for two CUDA-only kernel imports that the CPU path never calls. It then runs controls: the same norm measure with a random orthogonal matrix in place of the learned rotator, an undecayed scalar recurrence, a check of the closed-form decay against the step-by-step recurrence, and a small simulation with distractor writes that the script does not contain. The simulation is mine, uses a single head of width 16, unit-norm random writes and one seed, and is not a run of any IMF model. The pinned clone was not changed.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-15) says the script evaluates memory retention for needle-at-token-0 retrieval at 1,024 to 65,536 tokens, comparing a scalar-decay recurrence with a Lie group state-space model with "ZERO norm decay", and measures state-norm retention, retrieval cosine similarity and forward latency per token. The printed conclusion (lines 115-117) is headed "Scientific Breakthrough" and says the scalar model "collapses" and the Lie model "retains EXACTLY 100.00% of memory norm at N=65,536".
+
+K-437. The printed table is reproduced, and both columns are arithmetic. Run twice on CPU, the script printed scalar retention of 59.95%, 12.90%, 0.03% and 0.00% and Lie retention of 100.00% at all four lengths, with the same numbers for both seeds (experiment 121). The scalar column is the closed form 0.9995 raised to the power N-1 (script lines 54-58): no recurrence is run, and my check that stepping the recurrence 4,095 times gives the closed form to 1e-12 held. The result is independent of the random inputs. The 0.00% at 65,536 is 5.8e-13 of a percent, printed to two decimals.
+
+K-438. The Lie column is a property of orthogonal matrices, not of the model's memory. The script rotates one stored matrix by the learned rotator and divides the norm after by the norm before (lines 104-109). Conjugation by an orthogonal matrix preserves the Frobenius norm for any orthogonal matrix and any exponent. In experiment 121 a random orthogonal matrix gave a ratio within 3e-12 of 1.0 at exponents 0, 499, 1,000 and 16,383, with no model involved. The script also raises the rotator to the power (N-1) modulo 500 (line 106), not N-1, so the lengths 16,384 and 65,536 are rotated by 383 and 35 steps (16,383 and 65,535 modulo 500). Since the norm result does not depend on the exponent the printed numbers are unaffected, and the mismatch shows that the exponent was never what the test measured.
+
+K-439. The scalar side is a straw comparison with no inputs on either side. The scalar model has one fixed gate, 0.9995, and the same measurement with a gate of 1.0 gives 100% at every length (experiment 121). A recurrence that does not decay "retains" its norm in this metric exactly as the rotation does. The script does not insert distractor tokens on either side (no state update happens after token 0), does not use input-dependent gates of the kind the docstring names (Mamba and RWKV-style models gate by input), and the status label "ZERO DECAY LOSSLESS" is assigned by a threshold on a ratio that equals 1 by construction (line 111).
+
+K-440. Norm retention is not retrieval, and with writes the metric changes meaning. The docstring's retrieval cosine and latency are not computed; the scalar branch calculates a readout and the script discards it (line 93). In my simulation each step adds a random unit-norm outer product after rotating or decaying the state, for 1,024, 4,096 and 16,384 steps. The state norm relative to the needle's initial norm then grew to about 31, 63 and 131 for the rotation with no decay (about 33, 69 and 134 for an undecayed scalar) and stayed near 26 to 33 for the 0.9995 scalar. The cosine between the final state and the needle's rotated copy was between about -0.11 and +0.04 for all three variants, which is noise level at this width. So a rotation that keeps the needle's norm intact does not keep it findable when other content is written, and norm growth, which "retention" would count as a gain, is the distractors piling up. This is a small simulation, one seed, width 16, not a measurement of the repository's model.
+
+K-441. The conclusion lines print regardless of results. Lines 114-117 are unconditional print statements, and the heading "Scientific Breakthrough" is a label, not an outcome of a comparison. A benchmark whose conclusion is printed whatever the numbers are is a demonstration, and should be read as one. Judgment on presentation; the lines are readable in the file.
+
+SUPERSEDED NOTE
+This chapter does not change earlier findings. It is the first chapter on this script and on continuous_lie_ssm.py.
+
+WHAT IS RIGHT
+The rotator is a correct construction of an orthogonal matrix (a skew-symmetric exponential, lines 62-76), and the scalar decay arithmetic is accurate. The decay of a fixed-gate recurrence at 0.9995 over long contexts is a true and useful reason to want other designs.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from a numbered listing of the script. Experiment 121 seeds torch before each script run, then uses float64 and fixed seeds in the controls, on CPU, in about 3 seconds. Not run: any trained model, any input-dependent gate, any retrieval task on the repository's own SSM class, any GPU or CUDA kernel, any run in the repository's tests of the rotator.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-437: the table reproduces; scalar retention is a closed-form power and independent of inputs.
+2. K-438: Lie retention of 100% holds for any orthogonal matrix and any exponent; the script's exponent is N-1 modulo 500.
+3. K-439: a gate of 1.0 also gives 100% in this metric; no distractors, no input-dependent gates.
+4. K-440: with distractor writes, norm growth is not retention and the needle is not recoverable at width 16 in any variant (simulation).
+5. K-441: the conclusion is printed unconditionally.
+6. Limits: no trained model, one-head simulation, one seed, CPU, stubs for CUDA-only imports.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_long_context_ssm_stress.py lines 2-15, 54-58, 93, 104-117; imf/continuous_lie_ssm.py lines 55-80 (commit d35ba31). Experiment 121 files.
+
+Next: Chapter 143 reads the speculative decoding parity check.

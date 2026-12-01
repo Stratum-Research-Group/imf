@@ -1,0 +1,63 @@
+{
+ "head_dim_512_words32_one_full_warp": {
+  "max_abs_score_diff": 1.1102230246251565e-16,
+  "max_abs_normalized_output_diff": 1.1102230246251565e-16,
+  "fraction_of_2bit_output_symbols_changed": 0.0
+ },
+ "head_dim_128_words8_inactive_lanes_read_as_0.0_(best case)": {
+  "max_abs_score_diff": 2.220446049250313e-16,
+  "max_abs_normalized_output_diff": 2.220446049250313e-16,
+  "fraction_of_2bit_output_symbols_changed": 0.0
+ },
+ "head_dim_128_words8_inactive_lanes_hold_1.0_(arbitrary stale value)": {
+  "max_abs_score_diff": 2.121320343559643,
+  "max_abs_normalized_output_diff": 2.220446049250313e-16,
+  "fraction_of_2bit_output_symbols_changed": 0.0
+ },
+ "head_dim_64_words4_inactive_lanes_hold_1.0": {
+  "max_abs_score_diff": 3.5,
+  "max_abs_normalized_output_diff": 0.0,
+  "fraction_of_2bit_output_symbols_changed": 0.0
+ },
+ "head_dim_1024_words64_two_warps_each_reducing_only_own_lanes": {
+  "max_abs_score_diff": 1.4375,
+  "max_abs_normalized_output_diff": 0.349247106973539,
+  "fraction_of_2bit_output_symbols_changed": 0.111328125
+ },
+ "output_symbol_distribution_T1_(symbols_0..3)": [
+  0.2486328125,
+  0.24884765625,
+  0.25150390625,
+  0.251015625
+ ],
+ "output_symbol_distribution_T16": [
+  0.01255859375,
+  0.485224609375,
+  0.48935546875,
+  0.012861328125
+ ],
+ "output_symbol_distribution_T256": [
+  0.0,
+  0.498837890625,
+  0.501162109375,
+  0.0
+ ],
+ "paper_shape": {
+  "Hq": 32,
+  "S": 32768,
+  "d": 128,
+  "batch_assumed": 1
+ },
+ "causal_attention_flops_Hq32_S32768_d128_B1": 8796361457664,
+ "paper_latency_s": 0.00084,
+ "paper_tflops": 14.8,
+ "flops_implied_by_paper_latency_x_tflops": 12432000000.0,
+ "algorithmic_flops_over_flops_implied_by_paper": 707.5580323088803,
+ "flops_per_s_implied_by_algorithmic_flops_and_paper_latency_TFLOPS": 10471.858878171428,
+ "card_fp32_peak_TFLOPS_(TechPowerUp_16GB_page)": 23.7,
+ "lower_bound_seconds_at_card_fp32_peak": 0.37115449188455696,
+ "lower_bound_over_paper_latency": 441.8505855768535,
+ "serial_iterations_in_longest_block": 32768,
+ "paper_latency_per_iteration_ns_if_longest_block_must_finish_inside_it": 25.634765625,
+ "clocks_per_iteration_at_2.572GHz": 65.9326171875
+}

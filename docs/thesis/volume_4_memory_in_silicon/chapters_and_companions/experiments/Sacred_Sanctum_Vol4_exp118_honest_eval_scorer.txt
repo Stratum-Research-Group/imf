@@ -1,0 +1,34 @@
+"""exp118: run the repo's own evaluate_model_on_suite (benchmark_honest_generative_eval.py @03e899c0 == d35ba31 for this file) with a scripted fake tokenizer and model, to measure what the scorer accepts."""
+import sys, types, json, io, contextlib, importlib.util, torch
+for n in ("imf","imf.code_bpe_tokenizer","train_flagship_omnilm_mope"):
+    sys.modules[n]=types.ModuleType(n)
+sys.modules["imf.code_bpe_tokenizer"].CodeBPETokenizer=object
+sys.modules["train_flagship_omnilm_mope"].IMFOmniLMMoPE=object
+sp=importlib.util.spec_from_file_location("hg","/tmp/imf_new/benchmarks/legacy_benchmarks/benchmark_honest_generative_eval.py");hg=importlib.util.module_from_spec(sp);sp.loader.exec_module(hg)
+S=hg.BENCHMARK_SUITE
+class Tok:
+    def __init__(s,outs): s.outs=outs;s.i=0
+    def encode(s,p): return [1,2]
+    def decode(s,ids): o=s.outs[s.i];s.i+=1;return o
+class Model(torch.nn.Module):
+    def forward(s,x): return torch.zeros(x.shape[0],x.shape[1],5),None,None
+def score(policy):
+    outs=[policy(it) for it in S];buf=io.StringIO()
+    with contextlib.redirect_stdout(buf), torch.autocast("cpu",enabled=False):
+        # autocast("cuda") on a CPU-only torch warns and disables itself
+        r=hg.evaluate_model_on_suite(Model(),Tok(outs),"cpu")
+    return {"he":r["he_counts"],"gsm":r["gsm_counts"]}
+exp=lambda it: it.get("expected") if it["type"]=="humaneval" else str(it["expected_num"])
+P={
+ "empty_output": lambda it:"",
+ "noise_word": lambda it:"hello",
+ "correct_answer": lambda it: exp(it),
+ "correct_prefixed_by_wrong_math (expected + ' + 999' for code, expected+'0' for numbers)": lambda it: (it["expected"]+" + 999") if it["type"]=="humaneval" else exp(it)+"0",
+ "wrong_code_that_contains_expected_text (expected + ' and None' / '1'+expected)": lambda it:(it["expected"]+" and None") if it["type"]=="humaneval" else "1"+exp(it),
+ "echo_first_number_in_prompt": lambda it:"" if it["type"]=="humaneval" else [w for w in it["prompt"].replace("?"," ").split() if w.isdigit()][0],
+}
+R={k:score(v) for k,v in P.items()}
+R["suite_size"]={"humaneval":sum(i["type"]=="humaneval" for i in S),"gsm8k":sum(i["type"]=="gsm8k" for i in S)}
+R["gsm8k_test_field_used_by_scorer"]=False
+R["torch"]=torch.__version__
+json.dump(R,open("/tmp/mat/exp118_honest_eval_scorer.result.json","w"),indent=1);print(json.dumps(R,indent=1))

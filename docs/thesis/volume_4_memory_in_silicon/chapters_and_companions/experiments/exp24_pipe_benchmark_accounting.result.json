@@ -1,0 +1,23 @@
+{
+ "parquet_files": 75,
+ "sum_getsize_bytes": 367932,
+ "sum_bytes_moved_per_pass": 367932,
+ "counted_over_moved_single": 1.0,
+ "counted_over_moved_duplex_script_if_one_direction_moved": 2.0,
+ "files_larger_than_16384": 0,
+ "benchmark_iouring_double_buffering_ring.py": {
+  "io_uring_in_code": 0,
+  "splice_in_code": 0,
+  "uses_os_pipe_write_read": true
+ },
+ "benchmark_iouring_bidirectional_splice.py": {
+  "io_uring_in_code": 0,
+  "splice_in_code": 0,
+  "uses_os_pipe_write_read": true
+ },
+ "benchmark_iouring_mmap_splice_ring.py": {
+  "io_uring_in_code": 0,
+  "splice_in_code": 0,
+  "uses_os_pipe_write_read": true
+ }
+}

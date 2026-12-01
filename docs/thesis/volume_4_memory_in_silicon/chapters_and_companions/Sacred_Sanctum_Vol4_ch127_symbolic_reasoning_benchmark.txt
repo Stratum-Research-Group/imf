@@ -1,0 +1,41 @@
+Vol IV - Chapter 127: A Conclusion Without a Baseline
+
+"Before the model scores, the chance level has to be known."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_symbolic_reasoning.py (209 lines) at repository commit d35ba31. The benchmark was not run: its tokenizer (data/tinystories_bpe.json), checkpoints (checkpoints/imf_omni_lm.pt and imf_tinystories_higher_arity.pt), data sample and two training modules are not in the clone (checked by ls and by the file lists of earlier chapters; not found in inspected sources), and no committed result for it was found in benchmark_results. Experiment 107 runs only the benchmark's own problem generator, extracted from the file by its syntax tree, and computes baselines that need no model. Output is captured run output, not committed. The repository stayed unmodified.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-17) says the benchmark compares "Base Pairwise Multi-Head Attention", "Multi-Head SAVG Attention" and "IMF-OmniLM" on arithmetic tracking ("GSM8k-Symbolic") and "Lambada-style context word completion". The closing text (lines 201-206) prints: "IMF-OmniLM establishes strong zero-shot numerical and long-range syntactic tracking, leveraging the unitary SO(d_h) Hamiltonian scan for state persistence across long narratives."
+
+K-359. The conclusion is a literal. The three lines at the end are print calls with fixed text. The functions that measure accuracy return numbers (the first returns two; the second returns none), the first call's return is discarded, and nothing compares any figure with anything before the sentence is printed. The sentence names a mechanism, the "Hamiltonian scan", whose contribution the benchmark never isolates: no run removes it.
+
+K-360. Two of the three promised models are absent. The code builds the IMF-OmniLM and, if a second checkpoint exists, an "Arity-3 simplex" model (lines 67-103). The "Base Pairwise Multi-Head Attention" and "Multi-Head SAVG Attention" named in the docstring are never built or scored (checked by reading the whole file). The comparison the docstring describes is not in the code.
+
+K-361. No chance level is reported, and it is not small. The generator (lines 31-64) produces a story of four steps and an integer answer. Experiment 107 drew 200 problems 20 times (the script sets no seed, so a real run draws a different set each time) and measured baselines without a model. A single constant guess of the most common full answer is right on 8.0% to 17.5% of the problems (mean 13.8%); the answer is the starting value in 1.0% to 6.0%; there are only 34 to 39 distinct answers among the 200. About 63% of answers have two digits (58.0% to 69.5%). So a model that has learned only the range of likely answers scores in the low teens by always saying one number, and the benchmark prints no such reference line.
+
+K-362. The scoring uses the first token of the answer only. The code takes the first token of the encoded answer (line 140) as the single target and counts a hit when it is the top-1 or in the top-5 prediction (lines 146-150). For an answer of two digits, a tokenizer that splits digits gives credit for the first digit alone; a tokenizer with whole-number tokens does not. Which one applies cannot be determined here, because the tokenizer file is absent (needs-measurement). If digits are split, the baseline for guessing the most common first digit with no reasoning is 40.5% to 54.5% (mean 47.4%, experiment 107) on these problems, and a top-5 count would be higher, so reported accuracies below that mean nothing about arithmetic. The benchmark's name, "Top-5 Accuracy", over a vocabulary where only about ten tokens are digits, adds to this.
+
+K-363. The second test is next-token prediction, not the named task. "Lambada long-range final word prediction (300 narrative contexts)" (line 163) takes 128-token chunks from the last 50,000 tokens of a sample (line 170) and scores the next token (lines 173-195). LAMBADA is a test where the final word of a passage can be guessed only from a long context; arbitrary chunk boundaries do not have that property. The heading says 300 contexts and the code evaluates at most 200 (n_eval = 200, line 171), and the chunks come from the tail of the same sample file the quantization benchmark (Chapter 124) uses for validation; whether that tail was held out of training cannot be checked here.
+
+K-364. The model description is unverified. The first print says "10,000-step pretrained" for both checkpoints (code comments, lines 78 and 98); the clone contains neither checkpoint, so the step counts are claims.
+
+WHAT IS RIGHT
+The generator guards its subtraction so the running count stays positive (line 56), the answers are exact, and the script exits with a message when a checkpoint is missing (line 81) rather than printing made-up results.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 107 extracts generate_gsm_symbolic_dataset from the file by syntax tree, runs it for seeds 0 to 19 with 200 samples and 4 steps, and counts constant-guess and structural baselines. Line numbers come from a numbered reading of the file. No model was loaded.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-359: the conclusion sentence is fixed text and names an unisolated mechanism.
+2. K-360: two of the three promised models are never built.
+3. K-361: a constant guess scores 8.0% to 17.5% (mean 13.8%) on full answers; no baseline is printed.
+4. K-362: only the first answer token is scored; a first-digit guess may score 47% on average if digits are split (tokenizer unavailable).
+5. K-363: the second test is next-token prediction over chunk tails, 200 not 300.
+6. K-364: step counts of the checkpoints are claims.
+7. Limits: no model run; baselines are for the generator only; tokenizer behaviour unknown.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_symbolic_reasoning.py lines 2-17, 31-64, 67-103, 129-171, 173-195, 201-206; Chapter 124. Experiment 107 files.
+
+Next: Chapter 128 is not yet written.

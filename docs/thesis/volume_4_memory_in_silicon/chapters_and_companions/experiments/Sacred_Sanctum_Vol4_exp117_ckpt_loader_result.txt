@@ -1,0 +1,32 @@
+{
+ "clean_strict": {
+  "result": "ok"
+ },
+ "unexpected_key_strict_true": {
+  "result": "RuntimeError"
+ },
+ "unexpected_key_strict_false": {
+  "result": "ok"
+ },
+ "missing_key_strict_false": {
+  "result": "ok"
+ },
+ "shape_mismatch_strict_false": {
+  "result": "RuntimeError"
+ },
+ "pos_embed_len16_into_8": {
+  "result": "ok"
+ },
+ "different_weights_same_shapes": {
+  "result": "ok"
+ },
+ "loaded_differs_from_src": true,
+ "pickle_side_effect_file_created_on_load": true,
+ "pickle_load_via_ckpt": {
+  "result": "ok"
+ },
+ "file_missing": {
+  "result": "FileNotFoundError"
+ },
+ "torch": "2.14.1+cpu"
+}

@@ -1,0 +1,78 @@
+{
+ "pattern": "fused_blackwell_bit_*.cu",
+ "kernels": 64,
+ "kernels_with_unused_param": 8,
+ "total_unused_params": 14,
+ "rows": [
+  {
+   "file": "fused_blackwell_bit_adjoint_neural_ode.cu",
+   "kernel": "fused_blackwell_bit_adjoint_neural_ode_kernel",
+   "params": 7,
+   "unused": [
+    "X_traj"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_chunked_sliding_attn.cu",
+   "kernel": "fused_blackwell_bit_chunked_sliding_attn_kernel",
+   "params": 10,
+   "unused": [
+    "base_theta",
+    "scale_factor",
+    "num_heads"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_dynamic_rope.cu",
+   "kernel": "fused_blackwell_bit_dynamic_rope_kernel",
+   "params": 11,
+   "unused": [
+    "stride_seq",
+    "stride_head"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_flash_decoding.cu",
+   "kernel": "fused_blackwell_bit_flash_decoding_kernel",
+   "params": 11,
+   "unused": [
+    "paged_v_packed",
+    "partial_out",
+    "num_heads"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_flash_sigmoid_attn.cu",
+   "kernel": "fused_blackwell_bit_flash_sigmoid_attn_kernel",
+   "params": 9,
+   "unused": [
+    "bias"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_linear_retention.cu",
+   "kernel": "fused_blackwell_bit_linear_retention_kernel",
+   "params": 8,
+   "unused": [
+    "num_heads"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_mla_absorb.cu",
+   "kernel": "fused_blackwell_bit_mla_absorb_kernel",
+   "params": 7,
+   "unused": [
+    "w_uk_absorbed",
+    "batch_size"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_rope_attention.cu",
+   "kernel": "fused_blackwell_bit_rope_attention_kernel",
+   "params": 11,
+   "unused": [
+    "rope_base"
+   ]
+  }
+ ]
+}

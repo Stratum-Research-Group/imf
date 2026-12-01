@@ -1,0 +1,41 @@
+Vol IV - Chapter 164: Which Tensors the "Lie-Riemannian" Optimiser Actually Rotates
+
+"A partition rule is a claim about the model; check it against the model."
+
+SCOPE
+This chapter reads scripts/training/train_235m_lie_riemannian.py (160 lines) and the optimiser it uses, imf/lie_riemannian_adamw.py (167 lines), at repository commit d35ba31. Both files, and the three model files cited below (continuous_lie_ssm.py, polytope_connector.py, omni_block.py), are unchanged at 03e899c0 and 22fd4f2f (empty diff, checked with git diff against origin/main). The data, tokenizer and starting checkpoint are absent, so the 235M loop was not run and no loss is claimed. Experiment 144 is captured run output, not committed. It builds the script's model on the meta device and classifies every parameter by the script's rule and by the optimiser's rule; it then builds a small real copy of the same model class (d_model 64, 2 layers, 4 experts) on CPU and runs three optimiser steps with random gradients under the script's group setup. The Triton and 8-bit kernel modules were stubbed with None for the experiment, so only the optimiser's CPU path ran; the CUDA kernel path was not exercised. Chapter 151 (K-481) found this optimiser imported and unused in a memory-check script; this is the first chapter where it is applied.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-8) says the script applies (1) "Lie algebra matrix-rotations along SO(d) geodesics via Cayley transform for continuous SSM rotators", (2) "Formally verified 8-bit quantized Cut-RSI optimization for non-rotator weights" (an author label, content only), (3) activation checkpointing, and (4) pretraining on the "15.33M-token hybrid corpus".
+
+K-557. The script and the optimiser decide "rotator" by different rules, and the optimiser ignores the script's flag. The script puts a tensor in its rotator group if its name contains raw_generator, or if it is a square 2D tensor of side 64 or less (lines 86-95). On the model it builds (d_model 384, 6 layers, 20 experts, top-2) that gives 12 rotator tensors and 545 general ones (experiment 144, part A, meta device). The 12 are six raw_generator tensors of shape [6, 64, 64] and six polytope-connector grid weights of shape [9, 9]. The optimiser does not read the group flag is_rotator (zero mentions in the optimiser file); it applies its own rule per tensor, square 2D with side 64 or less (line 78). That rule matches only the six [9, 9] tensors. The six [6, 64, 64] raw_generator tensors are 3D, fail the optimiser's rule, and take its 8-bit AdamW branch.
+
+K-558. That mismatch is lucky for raw_generator. raw_generator is a Lie algebra element, not a rotation: the model projects it to a skew matrix, normalises it and exponentiates it to build the rotation (continuous_lie_ssm.py lines 44 and 58-72, read, not run). A group-element update such as U to R U, which the optimiser's rotator branch applies (line 110), would be the wrong update for an algebra parameter. The branch it actually receives, an ordinary AdamW step on the stored tensor, is the correct kind for an algebra element. So the docstring's item (1), "geodesics via Cayley transform for continuous SSM rotators", does not describe what happens to the SSM rotator parameters in this model: they get the 8-bit AdamW update. This is a reading of the code plus the classification measured in K-557.
+
+K-559. The only tensors that receive the Cayley update here are not rotations, and the update cannot change their singular values. The six [9, 9] grid weights are initialised as 0.02 times a normal draw (polytope_connector.py lines 87 and 102), so they are not orthogonal, and the model uses them in a quadratic form, not as a rotation. The update multiplies the tensor by an orthogonal matrix (line 110), which preserves its singular values exactly. In experiment 144, part B, over three steps on the small copy, the largest change in any of three tested singular-value sets was 1.2e-06, with a [9, 9] tensor changing by 1.7e-08 (float32 rounding level). So for these tensors the optimiser can rotate the matrix but never change its scale or conditioning. That property follows from the update's form for any non-orthogonal tensor it touches; whether it helps or hurts learning is not measured here. In the small copy, 20 square tensors of side 64 or less match the rule, including d_model-by-d_model projection weights (because d_model is 64 there); at the real d_model of 384 only the grid weights do, which is why the small copy cannot stand in for the real model's count.
+
+K-560. On CPU the "8-bit" state is allocated and then not used, and the total is larger than plain AdamW. In the small copy after three steps, 77 tensors had int8 and uint8 state with scales (2.063 bytes per parameter) and also the float32 fallback state m_cpu and v_cpu (8.0 bytes per parameter), 565,040 parameters in total. The optimiser creates the quantised state on first step for every non-rotator tensor (line 118) and then, when the CUDA kernel is not used (CPU, or the kernel raising and caught by a bare except at line 150), runs a float32 update from separate state created at line 155. That is about 10.06 bytes per parameter of optimiser state on the CPU path against 8 for a plain AdamW. On the GPU path the quantised state is the one used and the float state is not created; that path was not run here, and its memory or accuracy was not measured. A silent fall-through to the CPU-style update on any exception inside the kernel call would also keep training going without the 8-bit state doing anything, with no printed notice.
+
+K-561. The checkpoint chain and the data size. The script reads and overwrites imf_scaled_235m_fluency.pt (lines 28-29), which is the path the 250M scaling script writes (Chapter 162, K-547); a missing file means training from random initialisation without a message (lines 71-73), and the load is strict. The "15.33M-token" figure in the docstring appears also in the 1B foundation script's docstring; the base corpus is 11.6M tokens by other repository text (Chapter 160, K-536), which leaves about 3.7M for the code file if the figures are additive. That sum was not measured. Activation checkpointing is applied by setting a flag on each layer (lines 75-77), and the block reads that flag in its forward (omni_block.py lines 405-407, read), only in training mode and without carried state.
+
+SUPERSEDED NOTE
+Chapter 151, K-481, says this optimiser is imported and unused in the memory-check script. That remains true for that script. This chapter reads the one in the tree that uses it.
+
+WHAT IS RIGHT
+The Cayley transform of a skew matrix is orthogonal, the tangent projection G U^T minus U G^T is the standard form, the skew-symmetrising step is present, the input and output stages share one chain of checkpoint paths, and the model's own algebra-to-rotation map keeps the SSM rotation exactly orthogonal regardless of what the optimiser does to the algebra element.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 144 is deterministic except for random draws (seed 0 for the model; gradients random). Not run: the 235M loop, the CUDA kernel path, the real data, memory on a GPU.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-557: 12 script rotators versus 6 matched by the optimiser; the flag is ignored.
+2. K-558: raw_generator takes the 8-bit AdamW branch, the right kind for an algebra element; the docstring's Cayley claim does not describe it.
+3. K-559: the six [9, 9] grid weights get a norm-preserving update; singular values do not move (1.2e-06 at most in the small copy).
+4. K-560: CPU path holds both int8 and float state, about 10.06 bytes per parameter; GPU path not run.
+5. K-561: checkpoint chain from Chapter 162; strict load; 15.33M unmeasured.
+6. Limits: meta-device classification, small CPU copy, stubbed kernels.
+
+REFERENCES
+scripts/training/train_235m_lie_riemannian.py lines 2-8, 28-29, 59-80, 83-105 (commit d35ba31); imf/lie_riemannian_adamw.py lines 78, 110, 118, 150, 155; imf/continuous_lie_ssm.py lines 44, 58-72; polytope_connector.py lines 87 and 102; imf/omni_block.py lines 405-407. Experiment 144 files. Chapters 151, 160, 162.
+
+Next: Chapter 165 reads the distributed training harness.

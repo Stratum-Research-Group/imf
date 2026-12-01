@@ -1,0 +1,1 @@
+{"files_globbed": 239, "nodes": 156, "links": 142, "layers": {"Volume III: Transfinite & Chromatic": 137, "Volume I: Differential Geometry": 8, "Volume II: Polytope Hyperspace": 3, "Volume I: Lie Systems": 8}, "real_import_edges_between_nodes": 12, "links_matching_a_real_import": 0, "nodes_with_any_real_import_edge": 15}

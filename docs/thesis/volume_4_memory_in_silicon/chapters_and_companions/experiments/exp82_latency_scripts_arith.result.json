@@ -1,0 +1,24 @@
+{
+ "c1": {
+  "requests": 2,
+  "p95_is": "max"
+ },
+ "c4": {
+  "requests": 8,
+  "p95_is": "max"
+ },
+ "c8": {
+  "requests": 16,
+  "p95_is": "max"
+ },
+ "c16": {
+  "requests": 32,
+  "p95_is": "quantile"
+ },
+ "ratio_recomputed": 44.41,
+ "ratio_in_file": 44.41,
+ "cold_samples": 1,
+ "warm_samples": 20,
+ "model_id": "Qwen/Qwen2.5-0.5B",
+ "recorded_commit_in_clone": false
+}

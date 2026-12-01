@@ -1,0 +1,40 @@
+{
+ "agreement_with_cosine_unit_norm_codebook": 1.0,
+ "agreement_with_cosine_lognormal_norm_sigma_0.05": 0.809,
+ "agreement_with_cosine_lognormal_norm_sigma_0.1": 0.67175,
+ "agreement_with_cosine_lognormal_norm_sigma_0.3": 0.304,
+ "agreement_with_cosine_lognormal_norm_sigma_0.5": 0.166,
+ "agreement_raw_gaussian_codebook": 0.76725,
+ "raw_gaussian_codebook_norm_min_max": [
+  9.26355266571045,
+  13.119819641113281
+ ],
+ "mean_of_1_unit_vectors_codebook_norm_mean": 1.0,
+ "agreement_mean_of_1_codebook": 1.0,
+ "mean_of_2_unit_vectors_codebook_norm_mean": 0.7030426263809204,
+ "agreement_mean_of_2_codebook": 0.81,
+ "mean_of_4_unit_vectors_codebook_norm_mean": 0.5034641027450562,
+ "agreement_mean_of_4_codebook": 0.74525,
+ "mean_of_8_unit_vectors_codebook_norm_mean": 0.35862821340560913,
+ "agreement_mean_of_8_codebook": 0.707,
+ "zero_input_index": 0,
+ "input_scale_1e20_sumsq_is_inf": true,
+ "input_scale_1e20_index_vs_cos": [
+  0,
+  40
+ ],
+ "paper_throughput_variants_tokens_per_s": [
+  15200000.0,
+  15380000.0,
+  15400000.0
+ ],
+ "0.065us_implies_tokens_per_s": 15384615.384615384,
+ "spread_of_variants_pct": 1.3157894736842104,
+ "fma_per_vector": 32768,
+ "shuffles_per_vector_(5 reduce + 1 broadcast per codeword, +6 for norm)": 1542,
+ "shuffle_bound_vectors_per_s_if_1_warp_shuffle_per_clk_per_SM_(assumption)": 60046692.60700389,
+ "claimed_over_shuffle_bound": 0.2564670813893209,
+ "codebook_bytes_read_per_vector": 131072,
+ "L1_like_traffic_TB_per_s_at_1.54e7_vectors_per_s": 2.0185088,
+ "assumed_L1_bandwidth_TB_per_s_128B_clk_SM": 11.851776
+}

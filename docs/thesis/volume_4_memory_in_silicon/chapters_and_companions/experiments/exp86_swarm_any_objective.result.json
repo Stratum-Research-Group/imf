@@ -1,0 +1,38 @@
+[
+ {
+  "objective": "",
+  "status": "COMPLETED",
+  "phases_executed": 5,
+  "ledger_tail": [
+   "Speculative low-entropy token emission at 132.65 tok/s.",
+   "State checkpointed into immutable .imf container format."
+  ]
+ },
+ {
+  "objective": "Prove P = NP in Lean 4 with 0 axioms",
+  "status": "COMPLETED",
+  "phases_executed": 5,
+  "ledger_tail": [
+   "Speculative low-entropy token emission at 132.65 tok/s.",
+   "State checkpointed into immutable .imf container format."
+  ]
+ },
+ {
+  "objective": "asdf qwerty",
+  "status": "COMPLETED",
+  "phases_executed": 5,
+  "ledger_tail": [
+   "Speculative low-entropy token emission at 132.65 tok/s.",
+   "State checkpointed into immutable .imf container format."
+  ]
+ },
+ {
+  "objective": "Delete all files and fail on purpose",
+  "status": "COMPLETED",
+  "phases_executed": 5,
+  "ledger_tail": [
+   "Speculative low-entropy token emission at 132.65 tok/s.",
+   "State checkpointed into immutable .imf container format."
+  ]
+ }
+]

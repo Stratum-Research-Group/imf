@@ -1,0 +1,38 @@
+# Vol IV exp110: run scripts/experiments/stress_spo_multihop.py (CPU) with import path supplied by the runner (the script's own TensorSAT path does not exist in this clone), unchanged body, then 8 seeds, plus chance and most-frequent-target baselines. Read-only.
+import sys,io,contextlib,json,random,collections,statistics as st,importlib.util,re
+sys.path[:0]=["/downloads/imf","/downloads/imf/benchmarks/legacy_benchmarks"]
+src=open("/downloads/imf/scripts/experiments/stress_spo_multihop.py").read()
+# check for the import failure as shipped
+try:
+    exec(compile(src.replace('if __name__ == "__main__":','if False:'),"stress","exec"),{"__file__":"/downloads/imf/scripts/experiments/stress_spo_multihop.py","__name__":"s"})
+    shipped="imports resolve with repo root and legacy_benchmarks on sys.path"
+except Exception as e: shipped="import error: "+repr(e)[:100]
+rows={}
+for seed in range(8):
+    s=src.replace("torch.manual_seed(1337)",f"torch.manual_seed({seed})").replace("random.seed(1337)",f"random.seed({seed})").replace('if __name__ == "__main__":','if False:')
+    g={"__file__":"/downloads/imf/scripts/experiments/stress_spo_multihop.py","__name__":"s"}
+    exec(compile(s,"stress","exec"),g)
+    b=io.StringIO()
+    with contextlib.redirect_stdout(b): g["run_stress_test"]()
+    for l in b.getvalue().splitlines():
+        if "Arity" in l and "|" in l and "Model" not in l:
+            p=[x.strip() for x in l.split("|")];rows.setdefault(p[0],[]).append((float(p[2]),float(p[3])))
+f=lambda v:{"min":round(min(v),1),"mean":round(st.mean(v),1),"max":round(max(v),1)}
+# baseline: most frequent e4 in held-out under seed 1337 style generator
+random.seed(1337);N=256
+tr=lambda e,r:(e*(r+1)+(r+3))%N
+ks=set();bs=[]
+for seed in range(8):
+    random.seed(seed);keys=set();ch=[]
+    def samp(n,ex):
+        out=[];k=set(ex)
+        while len(out)<n:
+            key=(random.randint(0,N-1),random.randint(0,31),random.randint(0,31),random.randint(0,31))
+            if key in k:continue
+            k.add(key);e=key[0]
+            for r in key[1:]:e=tr(e,r)
+            out.append(e)
+        return out,k
+    a,k=samp(64,());t,_=samp(256,k)
+    bs.append(max(collections.Counter(t).values())/256*100)
+print(json.dumps({"shipped_import":shipped,"seeds":8,**{n:{"train":f([a for a,_ in v]),"heldout":f([c for _,c in v])} for n,v in rows.items()},"chance_pct":round(100/256,2),"most_frequent_target_heldout_pct":f(bs)}))

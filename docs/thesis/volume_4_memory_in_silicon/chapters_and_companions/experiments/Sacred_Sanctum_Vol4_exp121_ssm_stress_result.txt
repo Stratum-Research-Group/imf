@@ -1,0 +1,81 @@
+{
+ "script_output_seed0": [
+  "1,024                | 59.95                  % | 100.00                       % | ZERO DECAY LOSSLESS [\u2713]",
+  "4,096                | 12.90                  % | 100.00                       % | ZERO DECAY LOSSLESS [\u2713]",
+  "16,384               | 0.03                   % | 100.00                       % | ZERO DECAY LOSSLESS [\u2713]",
+  "65,536               | 0.00                   % | 100.00                       % | ZERO DECAY LOSSLESS [\u2713]",
+  "1. Scalar Exponential Decay Collapses: At N=65,536, scalar SSM retains only 0.00% of memory signal.",
+  "2. Unitary Lie Group Conservation: Continuous Lie SSM retains EXACTLY 100.00% of memory norm at N=65,536."
+ ],
+ "script_output_seed1": [
+  "1,024                | 59.95                  % | 100.00                       % | ZERO DECAY LOSSLESS [\u2713]",
+  "4,096                | 12.90                  % | 100.00                       % | ZERO DECAY LOSSLESS [\u2713]",
+  "16,384               | 0.03                   % | 100.00                       % | ZERO DECAY LOSSLESS [\u2713]",
+  "65,536               | 0.00                   % | 100.00                       % | ZERO DECAY LOSSLESS [\u2713]",
+  "1. Scalar Exponential Decay Collapses: At N=65,536, scalar SSM retains only 0.00% of memory signal.",
+  "2. Unitary Lie Group Conservation: Continuous Lie SSM retains EXACTLY 100.00% of memory norm at N=65,536."
+ ],
+ "scalar_alpha_0.9995_closed_form_pct": {
+  "1024": 59.9518816726041,
+  "4096": 12.899107724078874,
+  "16384": 0.02764312095857507,
+  "65536": 5.830377725707475e-13
+ },
+ "scalar_alpha_1.0_pct": {
+  "1024": 100.0,
+  "4096": 100.0,
+  "16384": 100.0,
+  "65536": 100.0
+ },
+ "recurrence_matches_closed_form_N4096": true,
+ "random_orthogonal_retention": {
+  "exp_0": 1.0,
+  "exp_499": 1.0000000000000857,
+  "exp_1000": 1.0000000000001708,
+  "exp_16383": 1.000000000002811
+ },
+ "distractor_writes": {
+  "1024": {
+   "rotation_no_decay": {
+    "norm_ratio": 30.905288582291714,
+    "needle_cos": -0.041041186991346124
+   },
+   "scalar_decay_0.9995": {
+    "norm_ratio": 25.9269591247303,
+    "needle_cos": 0.028885192734663456
+   },
+   "scalar_no_decay": {
+    "norm_ratio": 32.70844577029585,
+    "needle_cos": 0.030888823630854125
+   }
+  },
+  "4096": {
+   "rotation_no_decay": {
+    "norm_ratio": 63.424233584078934,
+    "needle_cos": 0.03504024515627431
+   },
+   "scalar_decay_0.9995": {
+    "norm_ratio": 32.88406053597403,
+    "needle_cos": -0.04539934971765957
+   },
+   "scalar_no_decay": {
+    "norm_ratio": 68.76778145474664,
+    "needle_cos": -0.039481737122675824
+   }
+  },
+  "16384": {
+   "rotation_no_decay": {
+    "norm_ratio": 131.38099635416162,
+    "needle_cos": -0.11434356775776504
+   },
+   "scalar_decay_0.9995": {
+    "norm_ratio": 32.65875547170337,
+    "needle_cos": -0.045610096613123444
+   },
+   "scalar_no_decay": {
+    "norm_ratio": 133.82140307336536,
+    "needle_cos": -0.0381395867947418
+   }
+  }
+ }
+}

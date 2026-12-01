@@ -1,0 +1,172 @@
+Vol IV - Chapter 11: The Working Set, Kernel by Kernel
+
+Four kernels. Four banners. Four readings.
+
+
+11.1  The method, applied
+-------------------------
+Chapter 10 set the expansion's order of operations: read the
+source, compare the banner, model the loads under stated
+assumptions, reproduce on CPU what can be reproduced, label every
+number. This chapter applies it to four transformer-working-set
+kernels in csrc/ at IMF @ d35ba310: RMSNorm, RoPE, SwiGLU FFN,
+and the dequantizing GEMV. Two banners survive inspection. Two do
+not - and one of the failures is not a matter of wording but of
+dead inputs.
+
+11.2  RMSNorm: a block reduction in warp clothing
+-------------------------------------------------
+csrc/fused_blackwell_bit_rmsnorm.cu (92 lines) banners "Fuses
+in-place residual addition x' = x + r, warp-level reciprocal RMS
+normalization, and affine gamma scaling into a single register
+pass". The body launches one block per row, accumulates squared
+values thread-locally, then reduces through SHARED MEMORY:
+
+    extern __shared__ float s_sq_sum[];
+    s_sq_sum[threadIdx.x] = local_sum_sq;
+    __syncthreads();
+    for (int stride = blockDim.x / 2; stride > 0; stride >>= 1) {
+        if (threadIdx.x < stride)
+            s_sq_sum[threadIdx.x] += s_sq_sum[threadIdx.x + stride];
+        __syncthreads();
+    }
+
+That is a block-level tree reduction, not a warp-level one - no
+warp shuffle appears - and the row's data passes through the
+kernel twice (summed in step 1, read again or recomputed for the
+normalize in step 2), so "single register pass" describes the
+accumulator, not the data. Finding K-02 (static): banner/structure
+mismatch, wording severity. The algorithm itself is standard
+gated RMSNorm with a residual write-back, and its structure is
+the ordinary, respectable way to write this kernel; the finding
+is that the banner advertises a different kernel.
+
+11.3  RoPE: the banner that tells the truth
+-------------------------------------------
+csrc/fused_blackwell_bit_rope.cu (78 lines) banners "Applies
+in-register 2D complex rotations across attention Query / Key
+projections". The body does exactly that: one thread per complex
+pair, deconstructs the index, computes theta = base^(-2i/d),
+loads two values, rotates, stores two values:
+
+    QK_out[idx0] = v0 * cos_val - v1 * sin_val;
+    QK_out[idx1] = v0 * sin_val + v1 * cos_val;
+
+Source-level load count under the chapter's standing no-reuse
+assumption: 8 bytes in, 8 bytes out per pair - the compulsory
+minimum for an out-of-place rotation, and the index math keeps
+adjacent threads on adjacent pairs. One honest inefficiency: each
+thread calls powf, cosf, sinf for its pair, transcendental work
+that a precomputed frequency table would remove; at 16 bytes of
+traffic per pair, the instruction stream may cost more than the
+data stream - a source-level observation, not a measured one.
+This kernel is the chapter's control case: an accurate banner
+over a clean streaming kernel.
+
+11.4  SwiGLU FFN: dead inputs and a polynomial
+----------------------------------------------
+csrc/fused_blackwell_bit_swiglu_ffn.cu (101 lines) banners a
+fused Gate/Up/Down contraction over 2-bit packed values with an
+"in-register minimax polynomial Swish". Two findings, one of each
+kind.
+
+Finding K-03 (static, corroborated by execution; high for
+correctness claims). The gate/up contraction loop is hardcoded:
+
+    #pragma unroll
+    for (int hw = 0; hw < 4; ++hw) {
+        uint32_t xw = x_packed[token_idx * hidden_words + (hw % hidden_words)];
+        uint32_t gw = w_gate_packed[hw * inter_words + iw];
+        ...
+
+Four hidden words: 64 activation values, whatever hidden_dim is.
+For any hidden dimension above 64, activation words beyond the
+first four are dead inputs - and gate/up weight rows beyond the
+fourth are never read. Run record IVX-2 demonstrates this in a
+faithful CPU port of the kernel's per-token math: with
+hidden_words = 8, flipping every bit of activation word 5 changes
+the output by exactly 0.0, while the same flip in word 1 changes
+it by 0.685. Scope: the loop bound is a static fact of the
+source; the executable demonstration covers the ported math, not
+the compiled CUDA kernel (untested, per this expansion's standing
+scope). Whether the fleet's serving path calls this kernel at
+hidden sizes above 64 is not established by the inspected
+sources; the finding is that the kernel as written cannot
+contract more than 64 activation values.
+
+Finding K-04 (executed; medium). The banner's "minimax
+polynomial" sigmoid is 0.5 + 0.197z - 0.004z^3, clamped to
+|z| <= 6. IVX-2 measured its error against exact sigmoid over
+[-6, 6] on a 120,001-point float64 grid: max absolute error
+0.1795, at the clamp boundary z = 6 (poly 0.818, exact 0.9975).
+A least-squares best-fit cubic of the SAME form over the same
+grid (coefficients 0.18061, -0.003092) reaches max error 0.0818.
+So the kernel's polynomial carries more than twice the error the
+form allows, and the "minimax" label is unsupported by this
+measurement - a true minimax cubic would distribute its error in
+equal ripples, which neither polynomial does at the boundary.
+Measured claim, bounded to the tested grid and form.
+
+11.5  Dequant GEMV: where the loads actually go
+-----------------------------------------------
+csrc/fused_blackwell_bit_dequant_gemv.cu (69 lines) dequantizes
+packed 4-bit weights in registers, one thread per output row:
+per row, K/2 weight bytes (compulsory for the format) and K
+fp32 activation values read from global. Source-level load model,
+no-reuse assumption, M rows of K: weight loads M*K/2 bytes,
+activation loads 4*M*K bytes - the activation stream is eight
+times the weight stream. Finding K-05 (static, model-labeled):
+the kernel's source-level loads are dominated by re-reading the
+activation vector per row, not by the quantized weights; whether
+caches absorb that on any real device is unmeasured here, but the
+source structure is the opposite of what weight-only bandwidth
+arithmetic would predict, and any sizing done from weight bytes
+alone misses the larger stream. The kernel's math is
+straightforward and matches its banner ("dequantizes packed 4-bit
+... accumulates inner products").
+
+11.6  Verification and Reproducibility
+--------------------------------------
+All four kernels quoted from csrc/ at IMF @ d35ba310, line counts
+by wc -l. Run record IVX-2:
+expansion/experiments/exp2_swiglu_sigmoid_truncation.py
+(delivered as .txt), CPU-only test environment, torch 2.14.1+cpu;
+captured run output delivered alongside (not committed to any
+repository). Sigmoid error measured over 120,001 float64 points
+on [-6, 6]; best-fit cubic by least squares over the same grid,
+same functional form. Truncation demonstration: hidden_words=8,
+inter_words=4, fixed seed; mutation XOR 0xAAAAAAAA. Load models
+are source-level counts under the stated no-reuse assumption, not
+measured traffic. CUDA compilation and device behavior of all
+four kernels are untested by this review.
+
+11.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. Two banners of four survive inspection: RoPE (accurate,
+     streaming-minimal) and dequant GEMV (accurate math). RMSNorm
+     is a block-level shared-memory reduction labeled warp-level
+     single-pass (K-02).
+2. The SwiGLU kernel contracts at most 64 activation values
+     whatever the hidden dimension (K-03; static loop bound,
+     corroborated in a CPU port: dead input words change the
+     output by exactly 0.0), and its "minimax" sigmoid polynomial
+     carries 0.1795 max error where the same form allows 0.0818
+     (K-04; measured).
+3. The dequant GEMV's source-level loads are dominated eight to
+     one by activation re-reads over quantized weights (K-05;
+     model, no-reuse assumption) - sizing from weight bytes alone
+     misses the larger stream.
+4. Kernel-by-kernel pays: the working set's two real defects were
+     invisible from the file listing and the result files alike.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_rmsnorm.cu;
+csrc/fused_blackwell_bit_rope.cu; csrc/fused_blackwell_bit_swiglu_ffn.cu;
+csrc/fused_blackwell_bit_dequant_gemv.cu. Run records IVX-1, IVX-2
+with scripts and captured outputs. This volume, Ch. 10 (census
+and method).
+
+Chapter 12 leaves the transformer block for the mathematics-named
+fleet: what a warp-level Hecke eigenvalue kernel actually
+contains.

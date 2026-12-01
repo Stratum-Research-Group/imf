@@ -1,0 +1,46 @@
+{
+ "A_n_samples_kept": 4,
+ "A_rows": [
+  {
+   "prompt_tokens": 5,
+   "labelled_positions": 20,
+   "first_label_pos": 5,
+   "labelled_positions_inside_prompt": 0
+  },
+  {
+   "prompt_tokens": 206,
+   "labelled_positions": 1,
+   "first_label_pos": 127,
+   "labelled_positions_inside_prompt": 1
+  },
+  {
+   "prompt_tokens": 5,
+   "labelled_positions": 123,
+   "first_label_pos": 5,
+   "labelled_positions_inside_prompt": 0
+  },
+  {
+   "prompt_tokens": 127,
+   "labelled_positions": 1,
+   "first_label_pos": 127,
+   "labelled_positions_inside_prompt": 0
+  }
+ ],
+ "B": {
+  "rows_if_all_5000_kept": 5000,
+  "train_rows": 4500,
+  "val_rows": 500,
+  "samples_drawn": 9600,
+  "expected_epochs_over_train": 2.1333333333333333,
+  "val_batch_rows_per_check": 16,
+  "val_checks": [
+   1,
+   100,
+   200,
+   300,
+   400,
+   500,
+   600
+  ]
+ }
+}

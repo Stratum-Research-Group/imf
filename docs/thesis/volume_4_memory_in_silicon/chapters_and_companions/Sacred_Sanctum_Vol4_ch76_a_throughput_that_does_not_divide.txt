@@ -1,0 +1,89 @@
+Vol IV - Chapter 76: A Throughput That Does Not Divide
+
+Multiply the throughput by the time. The product must be the work.
+
+
+76.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_conv.cu (38 lines, read in full) and
+papers/phase_5_certified_scaling_lie_geometry_io/
+paper_374_fused_blackwell_bit_level_convolution.md (read in full; status line
+"Theoretical Draft - No Machine Proof or Benchmark in Text", with the notice
+that no benchmark or kernel source is reported, and a section 2 headed
+"Empirical Performance Metrics"). The file has no launcher (grep for launch_:
+0 matches). A search of tests and benchmarks for "bit_conv" found no match.
+Run record IVX-60: a Python port against a bit-level reference, and
+arithmetic on the paper's size, time and rate. CUDA not run.
+
+76.2  Claims
+------------
+Paper 374: a 1-D bitwise convolution using __funnelshift_r, XNOR and popcount;
+C_k = 2 popcount(NOT(S_k XOR F_k)) - 32; "0.14 ms for N = 1,048,576 elements
+across K = 16 filter lengths"; 1.42e13 bit-convolutions per second; 20
+registers per thread.
+
+76.3  Check 1: the arithmetic is correct inside its limit (negative result)
+---------------------------------------------------------------------------
+Port against a bit-level reference (window of 32 bits at offset k, matches
+count +1 and mismatches -1, filter word k): equal in 3 of 3 cases (N, K) =
+(8, 4), (40, 16), (10, 31), including the last word, where the next word is
+taken as 0. The kernel is correct as defined, which is a different object
+from a convolution (Check 2). Limit: __funnelshift_r uses the shift modulo
+32, so for K_words above 32 the shifts wrap; with K = 40 the port and the
+bit-level reference disagree (a window past the next word is not reachable
+with a two-word funnel). The file does not guard K_words; the paper's K =
+16 is inside the limit.
+
+76.4  Check 2: what is computed (K-148)
+---------------------------------------
+Each thread produces one int per input word (out_accum is [N_words]): the
+sum over k of the signed agreement between the 32-bit window at offset k and
+filter word k. Filter word k is used only at shift k: the filter is a bank
+of K_words masks, one per shift, not one K-bit filter slid over every bit
+position. The paper's "convolution" and "32 temporal ... windows" are a
+description of a correlation score per word, with no output per bit
+position. This is a definition, not a defect, but a reader expecting a bit-by-bit convolution
+output (one value per position) would not get it. Header line 6 says
+"1-bit packed binary state words", consistent with this reading.
+
+76.5  Check 3: the paper's numbers against themselves (K-149)
+-------------------------------------------------------------
+1.42e13 per second x 0.14 ms = 1.99e9 operations in the run. The work at
+the stated size: if N is words, N x K = 16.8 million word correlations, or
+537 million bit comparisons (each of 32 bits); if N is bits, N/32 words give
+16.8 million bit comparisons. The claim is 118 times the word-correlation
+count, 3.70 times the bit-comparison count for N words, and 118 times the
+bit-comparison count for N bits. No reading of "element" or "bit-convolution"
+reproduces 1.99e9. At the stated time the most generous reading (N words, bit
+comparisons) gives 3.83e12 per second, 3.7 times below the printed rate.
+The time itself is not implausible: with N words the run reads 4.2 MB (60
+GB/s counting input and output) and, in my instruction model of about 8 thread
+instructions per iteration, needs about 11 us of issue on 144 scheduler
+slots (my division of cores by 128 and 4), well under 0.14 ms. So the
+time is plausible and the rate is not derived from it. 20 registers and
+100% occupancy are unverifiable without a compile listing. No run was found
+behind section 2 of a paper that states it has none.
+
+76.6  Verification and Reproducibility
+--------------------------------------
+Script exp60_bit_conv_port (delivered as .txt with result; captured run
+output, not committed). Limits: port; small sizes; arithmetic on printed
+figures; the instruction model is mine; no GPU run.
+
+76.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The kernel agrees with a bit-level reference for K_words up to 32 (3 of
+   3); above 32 the funnel shift wraps and it does not. Negative result for
+   K up to 32.
+2. K-148: the output is one correlation score per word with one filter word
+   per shift, not a per-position convolution.
+3. K-149: 1.42e13 x 0.14 ms is 1.99e9, which is 118 times or 3.70 times the
+   work at the stated size depending on the unit, and no reading matches; the
+   time is plausible, the rate is not derived from it.
+
+76.8  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_conv.cu; paper_374. Run record
+IVX-60. Chapter 75.
+
+Chapter 77 continues with the remaining feed-forward and cross-layer mixer kernels.

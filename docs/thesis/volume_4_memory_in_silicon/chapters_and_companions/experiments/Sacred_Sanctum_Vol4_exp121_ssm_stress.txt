@@ -1,0 +1,37 @@
+"""exp121: run benchmark_long_context_ssm_stress.py (d35ba31 == 03e899c0 content) on CPU, then controls: random orthogonal U, exact exponent, undecayed scalar, recurrence check, and a distractor-write test the script does not contain."""
+import sys,types,io,json,contextlib,runpy,math,torch
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m  # CUDA-only kernels, never called on CPU
+sys.path.insert(0,"/downloads/imf");R={}
+P="/downloads/imf/benchmarks/legacy_benchmarks/benchmark_long_context_ssm_stress.py"
+for seed in (0,1):
+    torch.manual_seed(seed);b=io.StringIO()
+    with contextlib.redirect_stdout(b): runpy.run_path(P,run_name="__main__")
+    R[f"script_output_seed{seed}"]=[l for l in b.getvalue().splitlines() if l.strip()[:1].isdigit()]
+Ns=[1024,4096,16384,65536]
+R["scalar_alpha_0.9995_closed_form_pct"]={N:100*0.9995**(N-1) for N in Ns}
+R["scalar_alpha_1.0_pct"]={N:100*1.0**(N-1) for N in Ns}
+# recurrence check of closed form
+M=1.0;alpha=0.9995
+for t in range(4095): M*=alpha
+R["recurrence_matches_closed_form_N4096"]=abs(M-0.9995**4095)<1e-12
+# random orthogonal U, exact exponent vs script's (N-1)%500
+torch.manual_seed(5);d=16
+Q,_=torch.linalg.qr(torch.randn(d,d,dtype=torch.float64));M0=torch.randn(d,d,dtype=torch.float64);M0=M0-M0.T
+def conj(U,M,k): Uk=torch.linalg.matrix_power(U,k);return Uk@M@Uk.T
+R["random_orthogonal_retention"]={f"exp_{k}":(conj(Q,M0,k).norm()/M0.norm()).item() for k in (0,499,1000,16383)}
+# distractor-write test: M_t = U M U^T + v k^T (unit v,k), needle fraction and norm ratio
+def sim(U,alpha,N,seed):
+    g=torch.Generator().manual_seed(seed);d=U.shape[0]
+    v=torch.randn(d,dtype=torch.float64,generator=g);k=torch.randn(d,dtype=torch.float64,generator=g);v/=v.norm();k/=k.norm()
+    M=torch.outer(v,k);Rn=M.clone();n0=M.norm()
+    for t in range(N-1):
+        v=torch.randn(d,dtype=torch.float64,generator=g);k=torch.randn(d,dtype=torch.float64,generator=g);v/=v.norm();k/=k.norm()
+        M=alpha*(U@M@U.T)+torch.outer(v,k);Rn=alpha*(U@Rn@U.T)
+    return {"norm_ratio":(M.norm()/n0).item(),"needle_cos":((M*Rn).sum()/(M.norm()*Rn.norm()+1e-300)).item()}
+A=torch.randn(d,d,dtype=torch.float64);Uskew=torch.linalg.matrix_exp(0.5*(A-A.T)/ (A-A.T).norm())
+Ident=torch.eye(d,dtype=torch.float64)
+R["distractor_writes"]={}
+for N in (1024,4096,16384):
+    R["distractor_writes"][N]={"rotation_no_decay":sim(Uskew,1.0,N,1),"scalar_decay_0.9995":sim(Ident,0.9995,N,1),"scalar_no_decay":sim(Ident,1.0,N,1)}
+json.dump(R,open("/tmp/mat/exp121_ssm_stress.result.json","w"),indent=1,default=str);print(json.dumps(R,indent=1,default=str))

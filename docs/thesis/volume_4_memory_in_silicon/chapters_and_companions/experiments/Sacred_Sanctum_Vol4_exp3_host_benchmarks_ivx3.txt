@@ -1,0 +1,43 @@
+Vol IV - Run record IVX-3: host benchmark build and run
+=======================================================
+Environment: CPU-only test environment, g++ (C++20), pip libtorch torch 2.14.1+cpu.
+Source: IMF @ d35ba310, csrc/benchmark_subbit_kernel.cpp, csrc/benchmark_leech24_kernel.cpp
+(headers imf_subbit_kernel.hpp, imf_leech24_kernel.hpp).
+
+Build commands (verbatim):
+  TORCH=/home/sandbox/.local/lib/python3.10/site-packages/torch
+  g++ -O2 -std=c++20 -D_GLIBCXX_USE_CXX11_ABI=1 -I$TORCH/include \
+      -I$TORCH/include/torch/csrc/api/include benchmark_leech24_kernel.cpp \
+      -o /tmp/bench_leech -L$TORCH/lib -ltorch -ltorch_cpu -lc10 -Wl,-rpath,$TORCH/lib
+  g++ -O2 -std=c++20 -D_GLIBCXX_USE_CXX11_ABI=1 -I$TORCH/include \
+      -I$TORCH/include/torch/csrc/api/include benchmark_subbit_kernel.cpp \
+      -o /tmp/bench_subbit -L$TORCH/lib -ltorch -ltorch_cpu -lc10 -Wl,-rpath,$TORCH/lib
+
+Captured run output (verbatim):
+
+$ /tmp/bench_leech
+===================================================================
+  IMF 24D Leech Lattice (Lambda_24) C++ Sub-Bit Kernel Benchmark
+===================================================================
+[*] Execution Device: CPU
+[*] Layer Shape: [8160, 8160] (~66.58M params)
+
+--- Benchmark Results ---
+  [Dense FP16 Baseline] Latency: 36502.8 us | Memory: 127.002 MB
+  [Leech 24D Sub-Bit  ] Latency: 486244 us | Memory: 13.2294 MB
+  Compression Ratio:   9.6x
+  Speedup / Parity:    0.0750709x
+===================================================================
+
+$ /tmp/bench_subbit
+==========================================================
+  IMF Native C++ Sub-Bit Kernel POPCOUNT Benchmark
+==========================================================
+[*] Device: CPU
+[OK] Forward output shape: [1, 16, 576]
+[OK] Sub-bit dual-path forward pass latency: 124.029 microseconds per call
+[OK] LittleBit-2 C++ kernel successfully validated!
+
+Caveats: CPU-only; the CPU fp16 matmul path differs from any GPU's;
+latencies compare the two paths as run in this environment only.
+Captured run output, not committed to any repository.

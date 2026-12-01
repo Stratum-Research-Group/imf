@@ -1,0 +1,100 @@
+Vol IV - Chapter 73: A Latency That Is a Throughput
+
+Divide the time by the rate before you call it a time.
+
+
+73.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_syrk.cu (109 lines, read in full)
+and papers/phase_5_certified_scaling_lie_geometry_io/
+paper_544_fused_blackwell_bit_syrk.md (read in full; status line "Evidence
+Included - Not Independently Reviewed"). A search of tests and benchmarks
+for "syrk" found no match in tests/*.py or benchmarks/*.py. Run record
+IVX-57: a Python port of the kernel, a triangular-index check, an
+instruction model (labelled model) and traffic arithmetic. CUDA not run.
+Card figures as in Chapter 51 (2.572 GHz boost); the 144 scheduler slots
+used below are my own division of 4,608 cores by 128, times 4, not a sourced
+count.
+
+73.2  Claims
+------------
+Paper 544: C <- alpha A A^T + beta C for N = 16, A unpacked from 2-bit
+codes by a 4-entry LUT; 136 lower-triangle coordinates "map cleanly onto the
+32 threads of a warp"; a 1.94x memory-traffic reduction against ssyrk;
+N = 16, K = 64; "latency per 16 x 16 rank-k update 0.071 us", throughput
+14.28 million updates per second (abstract: 1.42e7); 28 registers per
+thread, no spills.
+
+73.3  Check 1: the kernel is correct (negative result)
+-------------------------------------------------------
+Port against alpha A A^T + beta C at K = 64: maximum absolute error 0 for
+beta = 0 (alpha 1 and 0.5) and 1.4e-14 and 7.1e-15 with beta = 1 and with
+alpha 0.5 beta 0.25; the result is exactly symmetric. The linear-to-
+triangular index loop (lines 68-73) visits 136 distinct pairs, all with
+c <= r, and each pair is updated by exactly one lane, so the two
+shared-memory writes (lines 75 and 77) do not collide. A non-symmetric
+input C with beta = 1 is preserved (both triangles carry beta C and
+receive the same update). No arithmetic defect found. Limits that are not
+defects: K is processed in chunks of 4 (line 49), so K = 62 would drop the
+last 2 columns (60 processed); the kernel does not check this.
+
+73.4  Check 2: 0.071 us is not a latency (K-142)
+------------------------------------------------
+0.071 us is about the reciprocal of 1.42e7 updates per second (0.0704 us), so the paper's
+"latency" is a throughput quotient. As the time for one update it is 183
+cycles at 2.572 GHz, for K = 64 serial rank-1 steps: 2.85 cycles per step.
+Each step in the source (lines 52-81) reads 16 bytes, shifts, masks and
+looks up 16 LUT entries, runs a five-iteration triangular loop in which the
+index-mapping while loop alone takes 10 iterations per index on average (1,360
+over the 136 indices; port), makes two shared-memory read-modify-writes, and
+ends with a __syncwarp. My model counts about 240 warp instructions per
+step, 15,600 per update. A warp issues at most one instruction per cycle
+per scheduler (an architectural assumption; not looked up here), so one
+update on one warp takes at least about 15,600 cycles, 6.1 us, not 0.071
+us. Even if the model overcounts five-fold, the bound stays above 1 us.
+As a throughput it is not excluded: 144 slots x 2.572 GHz / 15,600 = 2.4e7
+updates per second as an upper bound at full occupancy, and the claim is
+1.43e7, 60% of that. The paper gives no batch size, so it is not
+established, and no result file was found. (needs-measurement)
+
+73.5  Check 3: the traffic ratio and the registers (K-143)
+-----------------------------------------------------------
+Source-level counts per update at N = 16, K = 64: input 256 bytes
+(2-bit) against 4,096 bytes (float32); output C 1,024 bytes. Input only:
+16.0x. With beta = 0 (read A, write C): 1,280 against 5,120 bytes, 4.0x. With
+beta nonzero (also read C): 2,304 against 6,144, 2.67x. None of these is
+1.94x; the paper does not define its count. These are source-level counts,
+not measured traffic. At 1.43e7 updates per second the claimed
+rate is 3.7 GB/s of input and 18 GB/s counting C, a rate at which a
+memory-bandwidth argument (the paper's "traffic reduction") does not bind
+on a 448 GB/s card. The 28-register figure is unverifiable without a
+compile listing.
+The paper's statement that the 136 coordinates "map cleanly onto 32 threads"
+does not hold as a division: 136/32 = 4.25, so lanes do 4 or 5 iterations
+(lines 66-79); the code handles the remainder with the strided loop.
+
+73.6  Verification and Reproducibility
+--------------------------------------
+Script exp57_syrk_port (delivered as .txt with result; captured run
+output, not committed). Limits: port in float64 (the kernel is float32:
+differences of that size are not measured here); instruction counts are my
+model; no GPU run; the batch size behind the paper's rate is not given.
+
+73.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The syrk arithmetic is correct in the port (0 to 1.4e-14 in float64).
+   Negative result.
+2. K-142: "latency 0.071 us" is the reciprocal of the throughput. As a
+   single-update latency it is 2.85 cycles per rank-1 step against a
+   modelled 240 instructions per step; as a throughput it is not
+   excluded by the issue model (60% of the model bound) and not supported
+   by any result file found.
+3. K-143: the 1.94x traffic ratio matches none of the source-level counts
+   (16.0x, 4.0x, 2.67x); the claimed rate needs 3.7 to 18 GB/s.
+
+73.8  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_syrk.cu; paper_544. Run record
+IVX-57. Chapter 51 for the card.
+
+Chapter 74 continues with the bit-serial MMA kernel.

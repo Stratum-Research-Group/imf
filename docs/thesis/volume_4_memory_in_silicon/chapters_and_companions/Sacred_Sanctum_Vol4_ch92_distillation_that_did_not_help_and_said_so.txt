@@ -1,0 +1,40 @@
+Vol IV - Chapter 92: Distillation That Did Not Help, and Said So
+
+"A control arm is the cheapest way to be honest with yourself."
+
+92.1 Scope
+
+scripts/run_distillation_heldout_benchmark.py (178 lines) and its committed result benchmark_results/distill_heldout.json, at commit d35ba31. Exp 74 is my CPU re-run of the script, copied outside the repository with only the output path changed, and for two more runs the student seed changed from 42 to 1337 and 2026 (captured run output, not committed). Nothing was written into the repository; a git status afterwards was clean. The result file's timestamp is 2026-11-25 14:47:16 UTC.
+
+92.2 The design
+
+A 3-layer, width-96 teacher (273,760 parameters) is trained 200 steps on the first 80 percent of a 50,000-byte text sample. Two students of one layer and width 48 (43,792 parameters) are trained from the same seed: one with cross-entropy only (the control), one with 0.5 times cross-entropy plus 0.5 times a temperature-2 KL term scaled by 4 (lines 111-125). Held-out loss is measured on the last 20 percent, which is 4 batches (the same arithmetic as Chapter 89). The control arm is the feature that makes this a real test, and the verdict rule at lines 136-141 has an explicit branch for "CE-only control outperformed distillation".
+
+92.3 What the repository found
+
+Held-out loss: teacher 2.399, student at initialisation 5.703, CE-only student 2.434, distilled student 2.480. The distillation gain over the control is -1.90 percent: the control wins, and the verdict string says so. The same JSON also records a "held_out_loss_reduction_pct" of 56.5, which compares the distilled student with its random initialisation; that number is large because any training reduces loss from 5.7, so it says nothing about distillation (the control arm reaches about the same). The honest figure is the -1.90, and the file carries it with the right verdict.
+
+92.4 Finding K-186: the negative result reproduces across student seeds
+
+Exp 74 ran the script on CPU. Student seed 42 gave CE 2.432, distilled 2.487, a delta of -2.28 percent (committed: -1.90). I then ran student seeds 1337 and 2026: CE 2.444 against distilled 2.489 (-1.85 percent) and CE 2.432 against distilled 2.482 (-2.02 percent). All three seeds favour the control, by 1.85 to 2.28 percent. The committed run used one seed; the CPU re-run agrees in sign and size, and the sign holds in 3 of 3 student seeds. The teacher seed is fixed at 100 in all runs, so this varies only the student initialisation; teacher variation was not tested. The values are rounded to three decimals as printed.
+
+92.5 Finding K-187: the teacher has little to teach (inference, labelled)
+
+The teacher's held-out loss is 2.399 against the control student's 2.434, a gap of 0.035 nats (1.4 percent). After 200 steps the 6.3-times larger teacher is barely better than the small student that trains on the labels alone. Distillation transfers what the teacher knows beyond the labels; here the teacher knows little more, and the KL term at temperature 2 with weight 0.5 asks the student to match a teacher that is itself almost as uncertain as the student. The measured loss being slightly worse with distillation fits that reading. I did not test it with a stronger teacher, so it is an inference. A useful test would train the teacher for many more steps first and check that its held-out loss is far below the control student's before drawing any conclusion about distillation as a method.
+
+92.6 Limits
+
+Four held-out batches. One text sample of 50,000 bytes whose content I did not examine, labelled in the result as "TinyShakespeare / ASCII" (the label is the script's own claim). The student CE and KD arms differ in loss weighting (0.5 on cross-entropy), so the KD arm gets half the cross-entropy gradient; a version that adds the KL term to a full-weight cross-entropy loss is the usual comparison and was not run. The "duration_seconds" field times only the distilled arm (lines 109-127), 0.41 s in the committed file against about 36 s for the whole script on my CPU; it is not a cost of distillation relative to the control. The recorded commit is not in the clone (Chapter 89, K-180), but this script reproduces on the pinned version, which is the stronger check.
+
+92.7 Verification and Reproducibility
+
+exp74_distill_seed_rerun.py describes the three runs and would extract their results; I did not execute that wrapper as written. The three runs were executed directly from copies of the repository script, and the result file was assembled by hand from their printed output, rounded to three decimals. The script is deterministic given the seeds on a given device; CPU and GPU digits differ. Not done: teacher seed variation, longer teacher training, a full-weight cross-entropy variant.
+
+Chapter Summary and Formal Manifest
+1. Negative result by the repository, reproduced: the distilled student is worse than the CE-only control (committed -1.90 percent; CPU re-runs -2.28, -1.85, -2.02 percent).
+2. K-186: the sign holds in 3 of 3 student seeds; K-187: the teacher is only 1.4 percent better than the control student, so there is little to distil (inference).
+3. The headline "56.5 percent reduction" in the result is relative to random initialisation and is not a distillation effect.
+
+References: scripts/run_distillation_heldout_benchmark.py; benchmark_results/distill_heldout.json.
+
+Chapter 93 reads the next script in the group.

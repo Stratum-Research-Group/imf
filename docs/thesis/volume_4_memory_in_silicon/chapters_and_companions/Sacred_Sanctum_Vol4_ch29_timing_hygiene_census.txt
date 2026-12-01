@@ -1,0 +1,109 @@
+Vol IV - Chapter 29: A Timing-Hygiene Census
+
+A stopwatch around asynchronous work measures the launch, not the work, unless something waits.
+
+
+29.1  Scope
+-----------
+Run record IVX-11 at IMF @ d35ba310: a static text census of every
+Python file under scripts/ and benchmarks/ (590 files). One
+benchmark was then read in part:
+benchmarks/legacy_benchmarks/benchmark_4k_speculative.py (lines
+55-100) together with the timing lines of
+imf/speculative_polytope_decoder.py. No code was run. No timing
+number is given and none is measured; conclusions about whether a
+reported speed is right are conditional on a CUDA device being used.
+
+29.2  Method and limits
+-----------------------
+Script: expansion/experiments/exp11_timing_hygiene_census.py
+(delivered as .txt). Python 3 standard library, CPU only. A file
+"times" if it contains perf_counter, time.time( or timeit; "touches
+CUDA" if it contains "cuda" (any case) or CDLL; "syncs" if it
+contains synchronize or a CUDA event; "warms" if it contains "warm".
+Limits are large. The pattern "cuda" also matches device selection
+in accuracy evaluations, where the timer is incidental. A file may
+synchronize through an imported helper. A token present is not
+correct use. The numbers below are a triage list, not defect counts.
+Captured run output (delivered as .txt; not committed to any
+repository):
+  Python files                                    590
+  contain a timer                                 360
+  timer and a CUDA mention                        244
+  of those, no synchronize/event token             54
+  of those, no "warm" token                        68
+  of those, neither                                50
+  files using ctypes CDLL                          11
+  files that write a JSON result                  107
+A narrower hand-filter of the 54 (timer, no sync token, mentions
+tok/s, latency, throughput, speedup or ms, and moves tensors to
+CUDA) leaves 46 files. Of the 46, 10 are under legacy_benchmarks.
+The accuracy-evaluation share of the 46 was not separated.
+
+29.3  One read: the speculative-decoding benchmark
+--------------------------------------------------
+The script (lines 63-87) times 32 steps of greedy autoregressive
+decoding of the target model on the device, with no synchronize
+before the second timestamp, then times the speculative decoder's
+generate call, and prints speedup as the decoder's own reported
+throughput divided by 32 over the baseline time.
+(a) Asymmetry. In the baseline loop, the argmax result stays a
+tensor on the device and is concatenated for the next step; the
+loop never reads a value back to the host. In the decoder
+(speculative_polytope_decoder.py, lines 120, 131, 146 and 191; the benchmark uses temperature 0.0, whose path includes line 120) the
+code reads values with tolist and item inside its loop, and its
+clock runs from line 103 to line 217. A read-back waits for the
+device; so on CUDA the decoder's clock includes device work, and the
+baseline clock may stop while work is queued. In that case the
+baseline time is too small, base tok/s too large and the printed
+speedup too low, so the bias would work against the speculative
+path. This is a conditional static inference. If the device is the
+CPU, neither clock has the issue.
+(b) Warm-up. The file has no "warm" token. The first prompt's baseline
+is the first model call in the process, so one-time costs fall into
+the first baseline only. With three prompts and one run each, the
+printed results are single samples.
+(c) Output scope. The script prints. Whether any committed result
+file stores its output was not checked here.
+Finding K-33 (static, conditional on CUDA): in this benchmark, the
+two compared times are not taken under the same waiting rule,
+which can bias the reported speedup, and there is no warm-up and
+no repetition. The direction and size are unmeasured and need a
+rerun with a synchronize before each timestamp.
+
+29.4  What this adds to Chapter 28
+----------------------------------
+Chapter 28 found a denominator error in one committed file by
+arithmetic. This chapter's census is weaker evidence: it lists where
+the same class of problem could occur and does not show that it did,
+except in the one script read. The list is the useful artifact: 46
+candidate files, which can be read one by one. The proposal, labelled
+as a proposal, is to add one helper that synchronizes, warms up and
+repeats, and to use it in all timing code; and that each result file
+record the device and the number of repetitions.
+
+29.5  Verification and Reproducibility
+--------------------------------------
+python3 exp11_timing_hygiene_census.py <repo root> reproduces 29.2
+(the file list appears in the result under files_time_cuda_no_sync,
+truncated to 40 names). The narrower filter in 29.2 was a one-off
+Python check over the same files; its count of 46 is not in the
+delivered result file. Line numbers from sed and grep at the pinned
+commit.
+
+29.6  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. 360 of 590 Python files contain a timer; 244 also mention CUDA;
+     54 of those have no synchronize or event token (static triage).
+2. One benchmark read: the baseline and speculative timings do not
+     share a waiting rule, and there is no warm-up (K-33, static,
+     conditional on CUDA).
+3. The census is a list of candidates and not a count of defects.
+
+References
+----------
+IMF @ d35ba310: benchmarks/legacy_benchmarks/benchmark_4k_speculative.py;
+imf/speculative_polytope_decoder.py. Run record IVX-11. This volume,
+Ch. 13 and 28.
+
+Chapter 30 reads further files from the 46 candidates.

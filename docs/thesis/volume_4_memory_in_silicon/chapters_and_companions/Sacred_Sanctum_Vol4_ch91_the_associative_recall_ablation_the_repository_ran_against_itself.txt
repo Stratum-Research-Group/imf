@@ -1,0 +1,48 @@
+Vol IV - Chapter 91: The Associative Recall Ablation the Repository Ran Against Itself
+
+"The most useful result in a repository is the one that went against its author."
+
+91.1 Scope
+
+scripts/run_architecture_ablations.py (257 lines) and its committed result benchmark_results/architecture_ablations.json, at commit d35ba31. Experiment 73 is my CPU re-run of the four non-IMF arms of the script, seed 42, 250 steps (captured run output, not committed). The IMF arm (IMFOmniBlock) needs the repository's Triton-dependent import and was not re-run; its figures are repository-reported.
+
+91.2 The task and the arms
+
+The task is multi-query associative recall (MQAR) at its smallest: each sequence stores 4 key-value pairs, then a delimiter, then 2 keys; the model must output the matching value at each query position (script lines 13-45). Keys are unique within a sequence, values are drawn from 30 tokens, and each training step draws a fresh random batch, so the evaluation (25 fresh batches) tests the same distribution without memorisation of a fixed set. Five models are compared at about 98.9k parameters: a standard 2-layer transformer, plain linear attention, a symmetric 2-tensor binding branch, a skew-symmetric (wedge) branch, and the full IMFOmniBlock.
+
+91.3 What the repository found
+
+The committed aggregate (three seeds; accuracy as mean, standard deviation population-style as the script computes it):
+
+standard transformer: 99.5 percent (std 0.4), loss 0.026
+plain linear attention: 29.7 percent, loss 1.773
+symmetric 2-tensor: 29.6 percent, loss 1.881
+wedge 2-tensor: 30.6 percent, loss 1.847
+full IMF omni block: 28.8 percent (std 0.1), loss 1.853
+
+The IMF block does not beat the plain linear-attention baseline; it is 0.95 points below it and 70.7 points below the transformer. The repository publishes this table without comment in the result file. This is a negative result by the repository against its own architecture on this task, which I credit.
+
+91.4 Finding K-184: the four non-IMF arms reproduce on CPU
+
+Exp 73 re-ran the transformer and the three linear-family arms on CPU with seed 42. Parameter counts match the committed ones exactly (98,920; 98,920; 98,924; 98,924). Accuracies were 99.6, 28.7, 29.3 and 29.5 percent against the committed seed-42 values 98.9, 29.6, 30.0 and 30.0 percent. CPU and GPU random streams differ, so the match is of level and ordering, not of digits: the gap between the transformer and the other three, about 70 points, reproduces. The repository's parameter-matching statement (about 98.9k, within 0.5 percent) is correct for these four arms. The IMF arm's 98,920 parameters I did not count.
+
+91.5 Finding K-185: what 29 percent means (inference, labelled)
+
+A model that has learned which four values are stored in the sequence but not which belongs to which key would choose among 4 values and be right 25 percent of the time. All four non-transformer arms land at 28.7 to 30.6 percent, a few points above that. The pattern fits models that retrieve the set of stored values without binding keys to values; the chance level for a model that knows nothing is 1 in 30, 3.3 percent, which they clearly exceed. I did not test this reading with a probe, so it stays an inference. The task needs content-addressed lookup, and the cumulative outer-product branches without softmax or a delta rule did not learn it in 250 steps. The transformer solved it in the same budget.
+
+91.6 Limits of the benchmark (judgments)
+
+The step budget is fixed at 250 for all models. A failure at 250 steps is not proof of failure at 2,500: linear-family models sometimes need more training to bind. The learning rate (3e-3) is the same for all and not tuned per model. The task has 4 pairs and 2 queries over a 20-token sequence; small memory sizes are a weak test of capacity. The conclusion the data supports is narrow: on this task at this budget, the IMF block performs like plain linear attention and far below a transformer. It does not show the block cannot do recall, and it does not show any quality for other tasks (compare Chapter 89's byte-language-model ablation, which found no effect from the soliton activations). The result file records commit 28520b0, which is not in the pinned clone (Chapter 89, K-180), so the committed IMF-arm numbers cannot be tied to the block code at d35ba31.
+
+91.7 Verification and Reproducibility
+
+exp73_mqar_baselines_cpu.py imports the repository script as a module and runs the four arms; it printed the four result lines quoted above, with run times of 8.7 s for the transformer and about 23 to 25 s for each linear arm on CPU. Not done: the IMF arm re-run; seeds 1337 and 2026; longer training; a probe of what the 29 percent models retrieve.
+
+Chapter Summary and Formal Manifest
+1. Negative result by the repository: the IMF block scores 28.8 percent on 4-pair MQAR against 99.5 percent for a parameter-matched transformer and about 30 percent for plain linear attention.
+2. K-184: the four non-IMF arms reproduce on CPU (parameter counts exact; accuracy ordering and gap match).
+3. K-185: about 29 percent is close to the 25 percent a value-set-without-binding model gets (inference).
+
+References: scripts/run_architecture_ablations.py; benchmark_results/architecture_ablations.json; imf/omni_block.py.
+
+Chapter 92 reads the next script.

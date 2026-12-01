@@ -1,0 +1,38 @@
+Vol IV - Chapter 136: An Ablation That Cannot Start
+
+"If the input file is not in the repository, the result in the paper is not reproducible from it."
+
+SCOPE
+This chapter is a static read of benchmarks/legacy_benchmarks/benchmark_polytope_k_ablation.py (122 lines) at repository commit d35ba31, with the model class it calls (imf/omnilm_mope.py) and its expert layer (imf/polytope_moe.py) read only at the lines cited. Nothing was run: the script cannot start from this clone (K-405), and the model needs a GPU kernel library that this machine lacks. All statements are about the code. Two arithmetic checks were computed with a calculator-style script; they are not model runs and are labelled as such. Not found in inspected sources: a committed result file or a paper table for this script (a search of the repository's markdown and JSON files for the script name returned nothing). The repository stayed unmodified.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-9) says the script ablates the number of active experts k in {1, 2, 4, 6} on a 100-domain data set and measures convergence loss and perplexity, "latent representation entropy (measuring polyhedral expressivity vs redundancy)" and GPU throughput.
+
+K-405. The script cannot start from the repository as cloned. Line 26 loads checkpoints/code_bpe_tokenizer.json. The clone's checkpoints folder holds a different tokenizer file (hybrid_bpe_tokenizer_4k.json) and a release folder, and the repository's ignore rules list the checkpoints folder (line 46 of .gitignore), so a trained tokenizer is not expected in version control. Line 18 imports train_flagship_omnilm_mope as a top-level module; the file is in scripts/training/, not on the script's path, so that import also fails from the benchmark's own folder. These are reproducibility defects in what is committed, not a statement about the author's machine.
+
+K-406. The entropy column cannot show what the docstring says it shows. The model's expert layer (imf/polytope_moe.py, class PolytopeMixtureOfExperts, line 52) takes a softmax over experts, keeps the top k and divides them by their sum (lines 144-148), returning them as topk_weights (line 178), so each row of weights sums to one over k entries, and the script measures their entropy (lines 99-101). The largest possible value is ln k: 0 for k = 1, 0.6931 for k = 2, 1.3863 for k = 4 and 1.7918 for k = 6 (arithmetic). At k = 1 the value is exactly zero for every possible model. So the column grows with k by construction, and a reading of it as "polyhedral expressivity" would come mostly from how many entries are averaged, not from the geometry. Only the gap from the ln k ceiling could say anything about routing, and the script does not print that gap. This is a design observation, with the arithmetic checked, and no run behind it.
+
+K-407. The training budget is very small and is not the same amount of data for each k. Each k trains 60 steps of 16 sequences (lines 73-85), which is 960 sequences, about six passes over the 160 training sequences (arithmetic: 60 times 16 divided by 160). Validation uses the 40 remaining sequences. The seed is reset for each k (line 52), which keeps initialisations comparable, but the training set is the same sequences each time, so k is the only intended variable. The perplexity differences across k at this scale, from one seed, would be hard to separate from run-to-run noise; the script does not repeat runs (judgment, no measurement).
+
+K-408. The throughput number mixes training with start-up cost and ignores routing cost. It divides 60 x 16 x 127 token positions (121,920, arithmetic) by wall time of the training loop (lines 84-85), with no warm-up and no synchronisation call for GPU timing, so the first kernel launches and queued GPU work can distort it. On a GPU, loop times end when the last launch is queued, not when it completes, unless a later call forces a wait; the backward and optimiser calls usually do force one, so the effect may be small (a statement about general GPU behaviour, not measured here).
+
+K-409. The validation loss and the training loss are different quantities. The script trains on total_loss (prediction plus 0.3 times reconstruction plus a balance term; omnilm_mope.py line 130) and reports validation loss_pred only (line 91). That is a fair choice for comparing prediction quality, but the weight of the reconstruction and balance terms changes with k, so equal step counts do not mean equal prediction-loss training signal (a reading of the code, not measured).
+
+WHAT IS RIGHT
+The script fixes the data and the seed per k, uses a held-out slice and prints a plain table with no unconditional conclusion block.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from numbered listings and a search of the files named. The two arithmetic checks (logarithms, 60 x 16 / 160, 60 x 16 x 127) were computed directly. No model, tokenizer or data file was loaded. A reproduction would need the tokenizer file and a GPU.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-405: the script cannot start from this clone (missing tokenizer file, wrong import path).
+2. K-406: the entropy column is bounded by ln k and is exactly zero at k = 1.
+3. K-407: 60 steps, about six passes over 160 sequences, one seed per k.
+4. K-408: throughput timing has no warm-up or explicit synchronisation.
+5. K-409: the training objective and the reported validation loss differ.
+6. Limits: static read only, no run, no committed result found.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_polytope_k_ablation.py lines 2-9, 18, 26, 52, 73-85, 91, 99-101; imf/omnilm_mope.py lines 60-67 and 130; imf/polytope_moe.py lines 144-148 and 178; .gitignore line 46.
+
+Next: Chapter 137 reads fifteen new kernels at a later commit (03e899c0).

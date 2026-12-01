@@ -1,0 +1,26 @@
+{
+ "lake_on_path": false,
+ "rewards_step1": [
+  1.0,
+  1.0,
+  0.0,
+  0.0
+ ],
+ "rewards_step2": [
+  1.0,
+  1.0,
+  0.0,
+  0.0
+ ],
+ "avg_reward_printed_each_step": 0.5,
+ "loss_weights": [
+  1.5,
+  1.5,
+  1.0,
+  1.0
+ ],
+ "failing_assert_python": 0.5,
+ "syntax_error_python": 0.0,
+ "runtime_error_python": 0.5,
+ "garbage_lean": 0.0
+}

@@ -1,0 +1,22 @@
+{
+ "files": 444,
+ "declarations_regex": 2210,
+ "theorem": 1984,
+ "def": 226,
+ "lemma": 0,
+ "files_with_sorry_or_admit_outside_comments": 0,
+ "axiom_declarations_outside_comments": 0,
+ "files_with_axiom_decl": [],
+ "native_decide_uses": 0,
+ "files_with_native_decide": 0,
+ "opaque": 0,
+ "unsafe_tokens": 0,
+ "implemented_by": 0,
+ "extern_attrs": 0,
+ "other_keyword_lines_not_counted_by_regex": 92,
+ "committed_report": {
+  "files": 444,
+  "declarations": 2210,
+  "sorry": 0
+ }
+}

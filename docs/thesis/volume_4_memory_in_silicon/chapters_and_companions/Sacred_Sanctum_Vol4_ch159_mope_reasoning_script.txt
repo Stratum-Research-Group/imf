@@ -1,0 +1,46 @@
+Vol IV - Chapter 159: The Small MoPE Reasoning Run, Executed
+
+"A loss curve is a measurement of the corpus before it is a measurement of the model."
+
+SCOPE
+This chapter reads and runs scripts/training/train_mope_reasoning.py (174 lines) at repository commit d35ba31. It is unchanged at 03e899c0 and 22fd4f2f (empty diff). Unlike the neighbouring scripts, this one needs no external checkpoint or data: its corpus comes from a synthesizer in the repository and its tokenizer trains on the fly. Experiment 140 is captured run output, not committed. It imports the script unmodified and calls its own train_mope_reasoning function on CPU, 2 cores, in a scratch directory (the script writes a tokenizer and a checkpoint to a relative checkpoints/ path; nothing was written into the repository). The two Triton kernel modules are stubbed with empty stand-ins for this experiment only, so any CUDA kernel path was not exercised. torch seed 0 was set before the call. One seed, one run: the numbers below are not a distribution.
+
+A caveat on provenance: the first attempt at the run timed out before finishing but had already trained and saved the tokenizer. The run reported here loaded that saved tokenizer (the script's own cache branch, lines 93-94) instead of training a new one. The tokenizer is trained on the same 1,200 training texts and the same seed either way; I did not verify that two tokenizer trainings produce identical files.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-8) says the script trains "IMF-MoPE" with a unitary Lie-group SSM, multilinear simplex convolutions, hyperbolic polytope routing and a "Multi-Domain synthetic corpus: Python, Rust, Lean 4 tactics, and GSM8k CoT reasoning". A comment (line 133) calls 300 steps "demonstration & convergence check".
+
+K-529. The run completes and the loss falls. On CPU, 300 steps took 198.1 s of loop time, 199.2 s wall (experiment 140). Reported train cross-entropy: 1.1291 at step 50, 0.4488 at 100, 0.3452 at 300. Reported validation loss: 1.4200, 0.6909, 0.7303, 0.6011, 0.5636, 0.6553, with perplexity 4.14 falling to 1.93 at the end. The model has 2,453,642 parameters (vocabulary 1,024, d_model 128, 2 layers, 4 experts).. It is one seed on one machine; the step-to-step spread is not measured.
+
+K-530. The corpus is mostly repeats, and validation is mostly training text. The 1,200 training samples hold 319 unique strings. Of the 200 validation samples, 67 are unique and 141 are exact copies of a training text (70.5 percent). The perplexities in K-529 therefore mix recall of seen strings with prediction of unseen ones; how the loss splits between them is not measured here and needs a run on the 59 non-overlapping validation samples. The 1.93 final perplexity on a vocabulary of 1,024 is a statement about this synthetic distribution, not about reasoning.
+
+K-531. The domains in the docstring are not what the generator labels. The synthesizer's samples carry three domain labels in this run: formal_logic_lean4, symbolic_math and systems_code. Python, Rust and "GSM8k CoT" are not among the labels. Whether symbolic_math or systems_code samples contain Python, Rust or chain-of-thought text was not examined; the label set is what the code returns. "GSM8k" names a public benchmark, and nothing in this run touches it.
+
+K-532. The validation figure is one random batch. Each check (line 154-165) draws 16 of the 85 validation rows and reports one cross-entropy. The final value, 0.6553, is above the best seen, 0.5636, at step 250; the difference is within what one batch of 16 could produce, and the script prints no interval. The training figure printed is the last batch's loss, not an average.
+
+K-533. The balance loss is small and unweighted. The load-balance term is added with weight 1 (line 147) and prints 0.0247 at step 50 and 0.0216 at step 300, about 6 percent of the cross-entropy at the end. No per-expert usage is printed, so whether routing is balanced is not measured. The model class (lines 25-79) does not use its own max_seq_len beyond the position table, and the routing curvature is fixed at 1.0 (line 57).
+
+K-534. The script's tokenizer is trained on training text only and is cached under a fixed name. When checkpoints/bpe_tokenizer_reasoning.pt exists it is loaded regardless of the corpus (lines 93-94). A later change to the synthesizer would silently keep an old tokenizer. This is a design note from reading the branch; the run in this chapter exercised the cached branch only.
+
+SUPERSEDED NOTE
+None.
+
+WHAT IS RIGHT
+The script runs end to end from a clean state, the next-token shift is correct, embedding and head are tied, gradients are clipped, and its comment calls the run a demonstration, which is accurate.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 140 was run once after a first, interrupted attempt (see SCOPE). Repeating it needs the repository at d35ba31, torch on CPU, the two Triton imports stubbed, and about 200 seconds. Not run: GPU, other seeds, a held-out evaluation, kernel paths behind the stubs.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-529: 300 steps, 2,453,642 parameters, train CE 1.1291 to 0.3452, validation perplexity 4.14 to 1.93 (one seed).
+2. K-530: 319 unique training strings in 1,200; 141 of 200 validation texts appear in training.
+3. K-531: labels are three domains, not the four named in the docstring.
+4. K-532: validation is one 16-row batch; no interval.
+5. K-533: balance loss about 0.02, no usage print.
+6. K-534: cached tokenizer is loaded regardless of corpus.
+7. Limits: CPU, stubbed kernels, one seed.
+
+REFERENCES
+scripts/training/train_mope_reasoning.py lines 2-8, 25-79, 87-103, 106-116, 119-129, 131-170 (commit d35ba31, identical at 03e899c0 and 22fd4f2f). Experiment 140 files.
+
+Next: Chapter 160 reads the high-density code pretraining script.

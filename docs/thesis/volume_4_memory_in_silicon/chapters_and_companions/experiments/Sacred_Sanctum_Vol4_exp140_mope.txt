@@ -1,0 +1,15 @@
+"""exp140: scripts/training/train_mope_reasoning.py at d35ba31 run end to end on CPU in a scratch directory (cwd /tmp/run159; the script writes checkpoints/ there, not in the repository). The script is imported unmodified; the repo is on sys.path. Triton kernel imports are stubbed per this experiment. Added measurements: unique texts in the corpus, train/validation text overlap, token-stream sizes, and the loss curve of the script's own loop (seed set externally to 0 for torch). Captured run output, not committed."""
+import sys,types,json,io,contextlib,time,torch
+sys.path.insert(0,"/downloads/imf");sys.path.insert(0,"/downloads/imf/scripts/training")
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+torch.manual_seed(0)
+from imf.synthetic_reasoning_corpus import MultiDomainCorpusSynthesizer
+s=MultiDomainCorpusSynthesizer(seed=1337);tr=s.generate_corpus(num_samples=1200);va=s.generate_corpus(num_samples=200)
+trt=[x[0] for x in tr];vat=[x[0] for x in va];st=set(trt)
+R={"corpus":{"train":len(trt),"val":len(vat),"unique_train":len(st),"unique_val":len(set(vat)),"val_texts_in_train":sum(1 for x in vat if x in st),"domains":sorted({x[1] for x in tr})[:12]}}
+import train_mope_reasoning as T
+buf=io.StringIO();t0=time.time()
+with contextlib.redirect_stdout(buf): T.train_mope_reasoning()
+R["wall_s"]=round(time.time()-t0,1);R["stdout"]=buf.getvalue().splitlines()
+json.dump(R,open("/tmp/mat/exp140_mope.result.json","w"),indent=1);print(json.dumps(R,indent=1))

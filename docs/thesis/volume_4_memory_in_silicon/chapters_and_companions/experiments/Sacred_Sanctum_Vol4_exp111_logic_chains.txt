@@ -1,0 +1,31 @@
+# Vol IV exp111: (imf.omni_block replaced by a stub so the module imports; the Omni model is not run) benchmarks/legacy_benchmarks/benchmark_multihop_logic_chains.py, CPU. (a) model-free shortcut: label = 1 iff the query target token appears among the premise tokens; (b) the script's own dataset generator and its StandardAttentionModel and SAVGModel/SimplexModel when importable, 300 steps, 2 seeds. Read-only.
+import sys,importlib.util,json,random,statistics as st
+sys.path[:0]=["/downloads/imf","/downloads/imf/benchmarks/legacy_benchmarks"]
+import types
+st_=types.ModuleType("imf");st_.__path__=[];ob=types.ModuleType("imf.omni_block");ob.IMFOmniBlock=object;sys.modules["imf"]=st_;sys.modules["imf.omni_block"]=ob
+sp=importlib.util.spec_from_file_location("lc","/downloads/imf/benchmarks/legacy_benchmarks/benchmark_multihop_logic_chains.py")
+m=importlib.util.module_from_spec(sp)
+imp="ok"
+try: sp.loader.exec_module(m)
+except Exception as e: imp="import error: "+repr(e)[:150]
+print("import:",imp,file=sys.stderr)
+import torch
+out={"import":imp,"shortcut":{},"models":{}}
+if imp=="ok":
+    for k in (3,5,8,12):
+        random.seed(0);x,y=m.generate_logic_dataset(2000,k)
+        pred=[(1 if t[-1] in t[:-3] else 0) for t in x.tolist()]
+        out["shortcut"][k]=round(100*sum(int(p==l) for p,l in zip(pred,y.tolist()))/len(pred),2)
+        out["shortcut"][f"pos_rate_k{k}"]=round(y.float().mean().item()*100,1)
+    for name,mk in (("standard",lambda:m.StandardAttentionModel(300,128,4)),):
+        for k in (3,12):
+            accs=[]
+            for seed in range(2):
+                try:
+                    random.seed(seed);torch.manual_seed(seed)
+                    tx,ty=m.generate_logic_dataset(2000,k);vx,vy=m.generate_logic_dataset(500,k)
+                    a,_=m.train_and_eval(mk(),tx,ty,vx,vy,steps=300,device="cpu");accs.append(round(a,1))
+                except Exception as e:
+                    accs=["error: "+repr(e)[:100]];break
+            out["models"][f"{name}_k{k}"]=accs
+print(json.dumps(out))

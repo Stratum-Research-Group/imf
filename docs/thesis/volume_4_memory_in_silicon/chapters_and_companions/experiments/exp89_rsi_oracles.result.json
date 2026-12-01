@@ -1,0 +1,26 @@
+{
+ "lake_on_path": false,
+ "per_prompt_valid_cycle1": [
+  false,
+  false,
+  true,
+  true
+ ],
+ "per_prompt_valid_cycle2": [
+  false,
+  false,
+  true,
+  true
+ ],
+ "verified_count": 2,
+ "printed_percent": 50,
+ "wrong_python_snippet_valid": false,
+ "garbage_lean_valid": false,
+ "same_each_cycle": true,
+ "reward_loss_weights": [
+  1.0,
+  1.0,
+  1.5,
+  1.5
+ ]
+}

@@ -1,0 +1,186 @@
+Vol IV - Chapter 10: The Kernel Census
+
+Count the kernels. Then count the kernels with a measurement.
+
+
+10.1  Why a census
+------------------
+Chapters 2 and 3 followed two paths a kernel can take to the
+silicon - the interpreter's and the master translator's. This
+chapter steps back and counts what exists to travel either path:
+the kernel sources in the repository, what their header banners
+claim, and which of them have a committed hardware measurement
+behind them in the inspected tree. The count is the finding. A
+kernel is source code; a measured kernel is evidence; and the
+distance between the two lists is the shape of this review's
+evidence base at IMF @ d35ba310.
+
+10.2  The inventory, with its counting method named
+---------------------------------------------------
+Direct enumeration of the pinned tree (commands in 10.6). These
+are file and pattern counts, not a semantic audit of every
+declaration:
+
+  csrc/ files (maxdepth 1):                            277
+    named fused_blackwell_bit_* (transformer ops):      63
+    named fused_blackwell_* (mathematics-named):        73
+    named io_uring fleet (kernel-bypass I/O):           91
+    other (loaders, engines, headers, benchmarks):      50
+  .cu files containing at least one __global__:        160
+  __global__ occurrences across csrc/*.cu:             165
+  benchmarks/ files:                                   261
+    (plus one subdirectory, legacy_benchmarks)
+
+The groups are filename-prefix groupings; the mathematics-named
+group's banners (for example "Modularity of Abelian Surfaces
+over Q") describe ambitions this chapter does not assess. The
+bit_* group includes the standard transformer operations -
+attention, RMSNorm, RoPE, SwiGLU FFN, dequantizing GEMV, and
+variants - and is this expansion's working set in the literal
+sense: the set this review works through, kernel by kernel.
+
+10.3  The committed hardware evidence in inspected sources
+----------------------------------------------------------
+The inspected tree holds one committed kernel-hardware result
+file: docs/benchmarks/reproducible_kernel_hardware_benchmark.json
+(repository-reported, NVIDIA GeForce RTX 5060 Ti), naming three
+kernels with latencies and throughputs:
+
+  polar_svd    128 -> 4096:      487.41 -> 690.95 us
+  berry_phase  256 -> 16384:      25.47 -> 103.51 us
+  rotor_slerp  1024 -> 65536:      2.49 ->   2.40 us
+
+All three names have matching sources in csrc/. Against the 165
+__global__ occurrences (or the 160 files containing them, or the
+277 source files - the comparison depends on which denominator
+counts), the precise statement is: of the device kernels named in
+the inspected tree, three appear in a committed hardware result
+file, and no per-kernel hardware results for the others were
+found in the inspected sources. That scopes this review's
+evidence base; it is not a claim that no other measurements
+exist anywhere. A second committed file,
+docs/benchmarks/SUBBIT_QUANTIZATION_FIDELITY_REPORT.json,
+measures quantization fidelity (loss and perplexity deltas), not
+kernel performance. benchmarks/results/ is empty in the pinned
+tree.
+
+10.4  Anatomy versus banner: the attention kernel
+-------------------------------------------------
+csrc/fused_blackwell_bit_attention.cu (97 lines, quoted in part)
+banners itself "Production Fused Blackwell SM 12.0 ... Warp-Level
+Parallelism & In-Register Softmax Scaling". The body:
+
+    int b = blockIdx.y;
+    int q_idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (b >= batch_size || q_idx >= seq_len) return;
+    ...
+    for (int k_idx = 0; k_idx <= q_idx; ++k_idx) { ... max ... }
+    for (int k_idx = 0; k_idx <= q_idx; ++k_idx) { ... exp, accumulate ... }
+
+One thread per query token. The body contains no warp-level
+cooperation: no __shfl_sync, no warp reduce, no shared-memory
+tiling of K or V, and the two passes each recompute every score,
+reading K from global memory twice per query and V once. Finding
+K-01 (static, first kernel inspected in the census): the banner
+claims warp-level parallelism and a fused structure; the code
+contains neither. What the code's algorithm IS - textbook causal
+masked softmax attention - is established for its CPU port only
+(run record IVX-1 below); the CUDA kernel's indexing under all
+grid shapes, its compilation, races, bounds, and device numerical
+behavior are untested by this review.
+
+10.5  Run record IVX-1: the algorithm's agreement and its load
+    counts, each labeled for what it is
+--------------------------------------------------------------
+Experiment: expansion/experiments/exp1_attention_reproduction.py
+(delivered as .txt), executed in the CPU-only test environment
+(torch 2.14.1+cpu); captured run output delivered alongside as
+.txt. The script ports the kernel's two-pass algorithm
+line-for-line to float32 CPU code, checks it against a reference
+masked-softmax attention on three cases, and counts the source
+level's loads and stores.
+
+  CPU port vs reference (max |diff|, three tested cases):
+    seq 64:  3.3e-07     seq 128: 3.6e-07     seq 256: 5.4e-07
+  Scope: the ported ALGORITHM agrees with the reference on these
+  cases, at float32 rounding noise. This says nothing about the
+  CUDA kernel as compiled and run.
+
+  Source-level load/store model - NOT measured traffic. Counts
+  every load and store the source text issues for Q, K, V and
+  Out under an explicit no-reuse assumption: no cache, no
+  register or compiler reuse, no occupancy or instruction-mix
+  effects. HEAD_DIM=32, fp32 (4 bytes), batch=1:
+    per query q: Q row d loads; K rows (q+1)*d loads TWICE (two
+    passes); V rows (q+1)*d loads once; Out row d stores.
+    seq     512:   50,561,024 bytes,  25,214,976 FLOP
+    seq   2,048:  806,223,872 bytes, 402,849,792 FLOP
+    seq   8,192: 12,888,571,904 bytes, 6.44e9 FLOP
+    seq 32,768: 206,173,110,272 bytes, 1.03e11 FLOP
+    source-level FLOP per byte: 0.5 at every length
+
+  What this establishes: IF nothing were reused, the algorithm's
+  loads grow quadratically while its arithmetic grows at the same
+  rate - the source issues about two loads per FLOP. What it
+  does not establish: any measured bottleneck, any achieved
+  bandwidth, any speedup from restructuring. Real hardware
+  caches K and V across the block's threads to a degree this
+  model deliberately ignores; the gap between this count and
+  true HBM traffic is exactly what cache behavior decides.
+  Qualitatively, this is Chapter 1's memory wall in source form:
+  the two-pass structure asks for more data movement than a
+  single-pass tiled structure would, and tiled flash-style
+  kernels exist precisely to exploit that reuse (Dao et al.,
+  2022) - but no quantitative restructured-traffic comparison is
+  made here, because a valid one needs block sizes and cache
+  behavior this review did not model or measure.
+
+10.6  Verification and Reproducibility
+--------------------------------------
+Counts: find csrc -maxdepth 1 -type f | wc -l (277);
+find benchmarks -maxdepth 1 -type f | wc -l (261, plus
+legacy_benchmarks/ subdirectory); filename-prefix grouping by
+ls/awk; grep -l "__global__" csrc/*.cu | wc -l (160 files);
+grep -o "__global__" csrc/*.cu | wc -l (165 occurrences). All at
+IMF @ d35ba310. Committed repository artifacts:
+docs/benchmarks/reproducible_kernel_hardware_benchmark.json and
+SUBBIT_QUANTIZATION_FIDELITY_REPORT.json, values quoted as
+committed. Kernel source quoted verbatim from
+csrc/fused_blackwell_bit_attention.cu. Run record IVX-1: script
+and captured run output under expansion/experiments/, delivered
+as .txt files; the output is captured from this review's run and
+is not committed to any repository. The load model's assumptions
+are stated in 10.5 and in the script.
+
+10.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The pinned tree holds 277 kernel-source files, 160 .cu files
+     with 165 __global__ occurrences, and 261 benchmark-driver
+     files; the inspected sources hold one committed
+     kernel-hardware result file naming three kernels
+     (repository-reported). No other per-kernel hardware results
+     were found in the inspected sources.
+2. The attention kernel's banner claims warp-level parallelism
+     and fusion its body does not contain (K-01). Its algorithm,
+     as a CPU port, agrees with reference attention on three
+     tested cases (IVX-1); the CUDA kernel itself is untested by
+     this review.
+3. The source-level load model counts two loads per FLOP under a
+     stated no-reuse assumption; it establishes structure, not
+     bottlenecks. The expansion's method follows: kernel by
+     kernel - source anatomy first, labeled models second, CPU
+     reproduction where feasible, and every number labeled
+     measured, repository-reported, projected, or model.
+
+References
+----------
+IMF @ d35ba310: csrc/ (inventory); csrc/fused_blackwell_bit_attention.cu;
+docs/benchmarks/reproducible_kernel_hardware_benchmark.json;
+docs/benchmarks/SUBBIT_QUANTIZATION_FIDELITY_REPORT.json.
+This volume, Ch. 1 (memory wall), Ch. 2-3 (kernel paths), Ch. 6
+(io_uring fleet). Run record IVX-1 with script and captured
+output. Dao et al., FlashAttention, 2022 (qualitative tiling and
+reuse reference only).
+
+The census names the working set. Chapter 11 takes it kernel by
+kernel: the normalizers, the rotators, and the feed-forward core.

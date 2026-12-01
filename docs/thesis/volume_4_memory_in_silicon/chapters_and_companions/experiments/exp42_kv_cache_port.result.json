@@ -1,0 +1,42 @@
+{
+ "minus_zero_bit": true,
+ "nan_bit": false,
+ "gauss_relative_mse_per_vector_scale": 0.3606788400712548,
+ "gauss_cosine_per_vector_scale": 0.7995756123899385,
+ "theory_rel_mse_1-2/pi": 0.3633802276324186,
+ "theory_cosine_sqrt(2/pi)": 0.7978845608028654,
+ "gauss_relative_mse_global_scale_0.5_(sigma=1)": 0.45214601172827545,
+ "gauss_relative_mse_global_scale_1.0_(sigma=1)": 0.40436118234965707,
+ "gauss_relative_mse_global_scale_2.0_(sigma=1)": 1.808999000271741,
+ "student_t3_relative_mse_per_vector_scale": 0.5980735938886567,
+ "attn_rel_err_keys_quantised_only": 0.5534303216244066,
+ "attn_rel_err_values_quantised_only": 0.60803591700733,
+ "attn_rel_err_both": 0.7563058664511079,
+ "attn_top1_key_agreement_keys_quantised": 0.23828125,
+ "attn_note": "random Gaussian q,k,v: attention is nearly flat, which makes this a weak test; not a statement about a trained model",
+ "fp16_kv_bytes_per_kv_head_at_N131072_D128_L32": 2147483648,
+ "heads_implied_by_16.38GB": 7.627531886100769,
+ "bytes_at_8_heads_GB": 17.179869184,
+ "table_ratios_(fp8,int4,1bit)_over_fp16": [
+  0.5,
+  0.2503052503052503,
+  0.06227106227106228
+ ],
+ "packed_bytes_per_128d_vector": 16,
+ "fp16_bytes_per_128d_vector": 256,
+ "compression_if_one_fp16_scale_per_vector_stored": 14.222222222222221,
+ "dequant_bw_claims_GB_s": {
+  "fp8": 840,
+  "int4": 1240,
+  "1bit": 2410
+ },
+ "card_memory_bandwidth_GB_s": 448,
+ "claims_over_card_bandwidth": {
+  "fp8": 1.875,
+  "int4": 2.767857142857143,
+  "1bit": 5.379464285714286
+ },
+ "fp16_output_bytes_per_packed_byte_(line_61)": 16,
+ "if_2410_counts_packed_bytes_read_output_write_GB_s": 38560,
+ "tokens_at_which_token_idx*head_dim_overflows_int32_(D=128)": 16777216
+}

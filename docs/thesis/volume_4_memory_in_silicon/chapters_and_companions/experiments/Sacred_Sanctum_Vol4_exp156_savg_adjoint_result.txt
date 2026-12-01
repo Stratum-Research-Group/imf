@@ -1,0 +1,49 @@
+{
+ "HAS_TRITON": false,
+ "A_float64_small_random_gridmod": {
+  "max_abs_diff_U_V_Q_gridmod": [
+   7.105427357601002e-15,
+   1.4210854715202004e-14,
+   0,
+   1.4210854715202004e-14
+  ],
+  "max_grad_scale": [
+   39.91933330650211,
+   58.12059714021342,
+   43.78358737095554,
+   88.40086669237697
+  ]
+ },
+ "B_float32_harness_size_random_gridmod": {
+  "max_abs_diff_U_V_Q_gridmod": [
+   6.866455078125e-05,
+   7.62939453125e-05,
+   0,
+   0.00018310546875
+  ],
+  "max_grad_scale": [
+   243.6445770263672,
+   228.93931579589844,
+   189.98204040527344,
+   795.7343139648438
+  ]
+ },
+ "C_states_stored_by_adjoint": {
+  "count_tensors": 128,
+  "each_shape": [
+   4,
+   32,
+   32
+  ],
+  "bytes_float32": 2097152,
+  "state_bytes_if_only_two_BDD_were_kept": 32768
+ },
+ "D_stdout": [
+  "",
+  "================================================================================",
+  "VERIFICATION: Triton Fused SAVG Scan vs PyTorch Reference on cpu",
+  "================================================================================",
+  "[*] Triton not running on this device; running reference.",
+  "\u2713 Full backward gradient flow confirmed for all layer parameters."
+ ]
+}

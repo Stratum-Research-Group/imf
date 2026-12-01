@@ -1,0 +1,21 @@
+{
+ "paired_diff": [
+  0.00081,
+  -0.00061,
+  0.00168
+ ],
+ "mean_diff": 0.00063,
+ "sd_diff": 0.00115,
+ "t_paired": 0.939,
+ "t_crit_two_sided_0.05_df2": 4.303,
+ "sd_across_seeds_with": 0.01634,
+ "sd_across_seeds_without": 0.01533,
+ "mean_delta_pct_recomputed": 0.0269,
+ "seeds_where_soliton_lower": 2,
+ "train_tokens": 40000,
+ "held_tokens": 10000,
+ "train_batches": 19,
+ "held_batches": 4,
+ "held_tokens_evaluated": 8192,
+ "epochs_200_steps": 10.53
+}

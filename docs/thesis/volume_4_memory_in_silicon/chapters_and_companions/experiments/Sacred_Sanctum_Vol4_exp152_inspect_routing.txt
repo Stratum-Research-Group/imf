@@ -1,0 +1,37 @@
+"""exp152: inspect_mope_routing.py at d35ba31, with the checkpoint and tokenizer it names ABSENT from the checkout, so no real routing is shown. A) configuration of the inspector versus the training script's configuration: build both on CPU (random init, vocab 4096) and try inspector_model.load_state_dict(training_model.state_dict()) strictly; record the error type and the number of mismatched keys. B) the keys of the aux dict the MoE layer returns and whether the inspector's two keys exist. C) on a random-init model with the inspector's own configuration, compare the inspector's per-layer hidden-state recipe (h = omni(h), MoE output discarded) with the model's real forward (x = x + moe_out) for layer-1 routing probabilities: max abs difference. SYNTHETIC random weights; says nothing about a trained model. D) importing inspect_mope_routing from the repository root (subprocess). Triton stubbed. Captured run output, not committed."""
+import sys,types,json,os,torch
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf")
+from imf.omnilm_mope import IMFOmniLMMoPE
+out={}
+V=4096
+insp=dict(d_model=128,num_layers=2,num_heads=4,polytope_dim=3,num_experts=4,top_k=2,max_seq_len=256,alpha_recon=0.3)
+trn=dict(d_model=128,num_layers=2,num_heads=4,polytope_dim=5,num_experts=32,top_k=2,max_seq_len=256,alpha_recon=0.3)
+torch.manual_seed(0)
+mi=IMFOmniLMMoPE(vocab_size=V,**insp).eval();mt=IMFOmniLMMoPE(vocab_size=V,**trn).eval()
+out["A_params_inspector_cfg"]=sum(p.numel() for p in mi.parameters());out["A_params_training_cfg"]=sum(p.numel() for p in mt.parameters())
+try:
+    mi.load_state_dict(mt.state_dict());out["A_load"]="ok"
+except Exception as e:
+    msg=str(e);out["A_load"]=type(e).__name__;out["A_size_mismatch_lines"]=msg.count("size mismatch");out["A_first"]=msg.splitlines()[1][:200] if len(msg.splitlines())>1 else msg[:200]
+x=torch.randint(0,V,(1,12))
+with torch.no_grad():
+    h=mi.tok_embed(x)+mi.pos_embed[:,:12,:]
+    h=mi.layers[0](h);mo,aux=mi.moe_layers[0](h)
+    out["B_aux_keys"]=sorted(aux.keys());out["B_has_routing_probs"]="routing_probs" in aux;out["B_has_expert_domains"]="expert_domains" in aux
+    # C
+    hi=mi.tok_embed(x)+mi.pos_embed[:,:12,:];hr=hi.clone();res={}
+    for l,(om,mo_) in enumerate(zip(mi.layers,mi.moe_layers)):
+        hi=om(hi);_,ai=mo_(hi)
+        hr=om(hr);mo_out,ar=mo_(hr);hr=hr+mo_out
+        if "routing_probs" in ai and "routing_probs" in ar:
+            res[l]=(ai["routing_probs"]-ar["routing_probs"]).abs().max().item()
+    out["C_max_abs_routing_prob_diff_by_layer"]=res
+json.dump(out,open("/tmp/mat/exp152_inspect_routing.result.json","w"),indent=1,default=str);print(json.dumps(out,default=str))
+
+import subprocess
+code="import sys,types\nfor n,a in (('imf.triton_unitary_ssm_kernel','fused_unitary_ssm_forward'),('imf.kernels.triton_fused_poincare_discrete_camassa_holm','triton_poincare_discrete_camassa_holm')):\n m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m\nimport inspect_mope_routing"
+r=subprocess.run([sys.executable,"-c",code],capture_output=True,text=True,cwd="/downloads/imf")
+out["D_root_import"]=(r.stderr.strip().splitlines() or ["ok"])[-1]
+json.dump(out,open("/tmp/mat/exp152_inspect_routing.result.json","w"),indent=1,default=str);print(out["D_root_import"])

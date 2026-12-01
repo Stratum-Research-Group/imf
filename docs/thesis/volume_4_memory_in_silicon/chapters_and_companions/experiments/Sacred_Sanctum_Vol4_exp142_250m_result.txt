@@ -1,0 +1,42 @@
+{
+ "code_config_V4096": {
+  "total": 235242306,
+  "expert_named_params": 212336640,
+  "expert_share": 0.9026,
+  "active_est": 44139330
+ },
+ "docstring_config_V4096": {
+  "total": 855679848,
+  "expert_named_params": 805306368,
+  "expert_share": 0.9411,
+  "active_est": 100705128
+ },
+ "code_config_V8192": {
+  "total": 238388034,
+  "expert_named_params": 212336640,
+  "expert_share": 0.8907,
+  "active_est": 47285058
+ },
+ "docstring_config_V8192": {
+  "total": 859874152,
+  "expert_named_params": 805306368,
+  "expert_share": 0.9365,
+  "active_est": 104899432
+ },
+ "sample_param_names": [
+  "pos_embed",
+  "tok_embed.weight",
+  "layers.0.polytope_connector.corners",
+  "layers.0.polytope_connector.grid_weight",
+  "layers.0.ssm.raw_generator",
+  "layers.0.ssm.log_delta",
+  "layers.0.ssm.q_proj.weight",
+  "layers.0.ssm.k_proj.weight",
+  "layers.0.ssm.v_proj.weight",
+  "layers.0.ssm.out_proj.weight",
+  "layers.0.simplex_conv.core_weight",
+  "layers.0.simplex_conv.in_proj.weight",
+  "layers.0.simplex_conv.out_proj.weight",
+  "layers.0.gauge_complex.edge_algebra"
+ ]
+}

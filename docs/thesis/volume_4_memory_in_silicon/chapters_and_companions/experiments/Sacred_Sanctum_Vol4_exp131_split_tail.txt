@@ -1,0 +1,41 @@
+"""exp131: what text is in the validation tails of the 1.14B training scripts. The token file (frontier_technical_tokens_4k.pt) is not in the clone; it is built by scripts/build_frontier_science_corpus.py from the corpus text with the hybrid 4k tokenizer. Here the corpus text file in the clone is tokenized in ~200 KB line-aligned chunks (an approximation of whole-text encoding: BPE merges across chunk edges are not reproduced) to get a char-to-token map; the last 5% (pretraining val) and last 2% (curriculum-deepening val) of the tokens are located in the text and their source markers listed. Also arithmetic on the stage budgets."""
+import importlib.util,json,re,time,collections
+R="/downloads/imf"
+sp=importlib.util.spec_from_file_location("cbt",R+"/imf/code_bpe_tokenizer.py");m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
+tok=m.CodeBPETokenizer.load(R+"/checkpoints/hybrid_bpe_tokenizer_4k.json")
+text=open(R+"/data/frontier_corpus/frontier_technical_corpus.txt",encoding="utf-8",errors="ignore").read()
+lines=text.split("\n");chunks=[];cur=[];n=0;offs=[];pos=0
+for L in lines:
+    cur.append(L);n+=len(L)+1
+    if n>=200000:
+        chunks.append("\n".join(cur));cur=[];n=0
+if cur:chunks.append("\n".join(cur))
+cum=[];ctok=0;cchar=0;t0=time.perf_counter()
+for c in chunks:
+    ctok+=len(tok.encode(c));cchar+=len(c)+1;cum.append((cchar,ctok))
+N=ctok
+def char_at_token(t):
+    prev=(0,0)
+    for cc,ct in cum:
+        if ct>=t:
+            f=(t-prev[1])/max(ct-prev[1],1);return int(prev[0]+f*(cc-prev[0]))
+        prev=(cc,ct)
+    return len(text)
+R_={"corpus_chars":len(text),"approx_total_tokens_chunked":N,"encode_seconds":round(time.perf_counter()-t0,1)}
+marks=[(mm.start(),mm.group(1)) for mm in re.finditer(r"/\* Source: ([^*]+?) \*/",text)]
+R_["n_source_markers"]=len(marks)
+for name,frac in (("pretrain_val_last_5pct",0.95),("curriculum_val_last_2pct",0.98)):
+    c0=char_at_token(int(frac*N));tail=text[c0:]
+    ms=[nm for p,nm in marks if p>=c0]
+    ext=collections.Counter(nm.rsplit(".",1)[-1] if "." in nm else "none" for nm in ms)
+    first=[nm for p,nm in marks if p<c0][-1:] 
+    R_[name]={"starts_at_char":c0,"fraction_of_chars":round(1-c0/len(text),4),"tail_chars":len(tail),"markers_fully_inside":len(ms),"marker_extensions":dict(ext.most_common(8)),"first_5_markers":ms[:5],"last_3_markers":ms[-3:],"marker_open_at_start":first}
+# stage budgets
+V=4096
+R_["budgets"]={"pretrain":{"steps":500,"batch":4,"seq":128,"tokens_seen":500*4*128},
+ "sft":{"steps":150,"batch":1*8,"seq":128,"tokens_seen":150*8*128},
+ "curriculum_deepening":{"steps":600,"batch":1*8,"seq":128,"tokens_seen":600*8*128}}
+tot=sum(b["tokens_seen"] for b in R_["budgets"].values());R_["total_tokens_seen_all_three_stages"]=tot
+R_["tokens_seen_per_parameter_1139005584"]=round(tot/1139005584,6)
+R_["fraction_of_corpus_seen_if_26M"]=round(tot/N,4)
+json.dump(R_,open("/tmp/mat/exp131_split_tail.result.json","w"),indent=1);print(json.dumps(R_,indent=1))

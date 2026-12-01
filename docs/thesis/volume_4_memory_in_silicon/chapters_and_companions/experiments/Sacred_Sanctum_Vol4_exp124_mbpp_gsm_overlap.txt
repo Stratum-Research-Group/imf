@@ -1,0 +1,25 @@
+"""exp124: where the first 100 MBPP and GSM8K items that benchmark_mbpp_gsm8k.py scores sit inside the corpus text built by build_frontier_science_corpus.py (corpus file present in clone), vs the 95% train/val split point of train_hybrid_fluency_lm.py; plus token lengths of the reconstructed eval texts vs the script's 128-token cut. Reconstruction of eval text from corpus sections is approximate (formatting prefixes differ), the json files are absent."""
+import sys,re,json,types,statistics as st
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf")
+from imf.code_bpe_tokenizer import CodeBPETokenizer
+t=open("/downloads/imf/data/frontier_corpus/frontier_technical_corpus.txt",encoding="utf-8",errors="ignore").read();n=len(t)
+tk=[m.start() for m in re.finditer(r'^# Task: ',t,re.M)]
+gs=[m.start() for m in re.finditer(r'^Problem: [^\n]*\nStep-by-step Deductive Solution:',t,re.M)]
+R={"corpus_chars":n,"mbpp_sections":len(tk),"gsm8k_sections":len(gs),
+"mbpp_first100_frac":[round(tk[0]/n,4),round(tk[99]/n,4)],"gsm8k_first100_frac":[round(gs[0]/n,4),round(gs[99]/n,4)],"split_frac":0.95}
+tok=CodeBPETokenizer.load("/downloads/imf/checkpoints/hybrid_bpe_tokenizer_4k.json")
+def sec(pos,end_pat):
+    e=t.find(end_pat,pos);return t[pos:e]
+mb=[]
+for p in tk[:100]:
+    s=sec(p,"\n\n# Verification Tests:");mb.append("# "+s[len("# Task: "):]+"\n")
+gm=[]
+for p in gs[:100]:
+    s=sec(p,"\n\n");m=re.match(r'Problem: ([^\n]*)\nStep-by-step Deductive Solution:\n?(.*)',s,re.S)
+    if m: gm.append(f"Question: {m.group(1)}\nThought: {m.group(2)}\n")
+for name,L in (("mbpp",mb),("gsm8k",gm)):
+    lens=[len(tok.encode(x)) for x in L]
+    R[name+"_eval_texts"]=len(L);R[name+"_tokens_median"]=st.median(lens);R[name+"_frac_over_128_tokens"]=round(sum(l>128 for l in lens)/len(lens),3);R[name+"_frac_under_10"]=round(sum(l<10 for l in lens)/len(lens),3)
+json.dump(R,open("/tmp/mat/exp124_mbpp_gsm_overlap.result.json","w"),indent=1);print(json.dumps(R,indent=1))

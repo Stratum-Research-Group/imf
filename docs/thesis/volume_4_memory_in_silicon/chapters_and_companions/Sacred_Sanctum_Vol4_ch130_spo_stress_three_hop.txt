@@ -1,0 +1,42 @@
+Vol IV - Chapter 130: The Missing Sixty Steps
+
+"When a claim has no home in one script, look in its sibling before you call it unsupported."
+
+SCOPE
+This chapter reads scripts/experiments/stress_spo_multihop.py (122 lines) at repository commit d35ba31 and compares it with the 3-hop rows and the findings sentence of papers/phase_1_core_architecture/02_hdplc_higher_dimensional_polytope_connectors.md (lines 128-131). Experiment 110 (IVX-110) is captured run output, not committed. The repository stayed unmodified. It also corrects one statement in Chapter 128.
+
+CORRECTION TO CHAPTER 128
+Chapter 128, finding K-369, said the paper's "within 60 steps" is not something the benchmark script shows and "not found in inspected sources". That scope was too wide: the 60 comes from the stress script read here, which sets num_steps = 60 (line 40). Chapter 128 had examined only the 2-hop benchmark script and had said the stress script was not run. K-369 stands for the 2-hop script, which trains for 150 steps; the paper's sentence mixes the two scripts. The chapter wording is left as printed and this correction is the record.
+
+CLAIMS UNDER TEST
+The paper (lines 128-129) reports for the 3-hop stress test: pairwise attention, train loss 0.0000, train accuracy 100.0%, held-out 0.4%, 13.49 ms; simplex hyperface, 0.0000, 100.0%, 0.8%, 1.86 ms. The findings sentence (line 131) says the simplex module is substantially faster (1.86 ms against 13.49 ms for 3-hop) and reaches zero training loss "within 60 steps".
+
+K-375. The script is a sound leakage-free design for what it states. It builds 64 training chains and 256 test chains over 256 entities and 32 relations from the same modular rule used in Chapter 128 (line 46), rejects any test chain whose (start, r1, r2, r3) key appears in training (lines 59-61, 69), and uses the target only in the loss (lines 97-98). Seeds are set at lines 25-26 (1337).
+
+K-376. The script as shipped does not import from its own location. Line 18 builds a path to a TensorSAT folder two levels up inside scripts/ (scripts/TensorSAT), which does not exist in this clone, and lines 22-23 import higher_arity_simplex and benchmark_spo_multihop, which sit at the repository root and in benchmarks/legacy_benchmarks/. Run directly from scripts/experiments, it stops with "No module named higher_arity_simplex" (experiment 110). With the repository root and the legacy benchmark folder added to the import path by the runner, it runs. This reads as a script written before a folder move (judgment); it is a reproducibility defect, not a correctness one.
+
+K-377. The query is a lossy summary of the chain. The relation input is r1 + 0.5 r2 + 0.25 r3 (line 74), one vector for three relations, and the start entity is a separate input. The comment calls this "ordered composition", but the weights give a fixed linear blend, and with random unit relation vectors the three weighted terms are distinguishable only approximately. The model is not given the relations as a sequence (a design observation, not a measured result). Since the held-out result is at chance, nothing here depends on that detail.
+
+K-378. The unchanged-seed run (seed 1337, CPU) reproduces the shape of the paper's table. Both models reach train loss 0.0000 and 100.0% train accuracy, which supports "zero training loss within 60 steps" for this script. Held-out accuracy was 0.0% (pairwise) and 0.4% (simplex). Over eight seeds with the script's own generator, training accuracy is 100.0% for both on every seed, and held-out accuracy is 0.0% to 0.8% for each (means 0.4% pairwise and 0.6% simplex). Chance is 1 in 256, or 0.39%. A most-frequent-target constant scores 2.0% to 2.7% (mean 2.3%). Both models are at chance and below the constant, as in Chapter 128. The paper's 0.4% and 0.8% lie inside the measured ranges.
+
+K-379. The latency column does not reproduce, and is not comparable. On this CPU the unchanged run printed 1.46 ms (pairwise) and 1.84 ms (simplex), the opposite order from the paper's 13.49 and 1.86 ms. The script's timer covers 60 full training steps divided by 60 (lines 93-105), CPU here and presumably GPU for the author. One run on one machine neither confirms nor refutes a GPU figure. The paper's speed claim for 3-hop is repository-reported only; the ratio of about 7 is not something I could check. It also rests on a pairwise baseline whose implementation I did not read for efficiency, so the ratio compares two implementations, not two ideas (judgment).
+
+WHAT IS RIGHT
+The paper states the null result in plain words, and the stress script is the more compact of the two multi-hop experiments. The training-loss and 60-step claims hold.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 110 executes the script's source with the import path supplied by the runner and the entry point disabled, captures its printed rows at seed 1337, then repeats with seeds 0 to 7 by replacing the two seed lines, and recomputes the most-frequent-target baseline with a re-implementation of the generator. Line numbers come from a numbered listing. The scripts were not edited. No GPU run was made.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. Correction: the paper's 60 steps comes from the stress script (line 40); Chapter 128's K-369 is limited to the 2-hop script.
+2. K-375: leakage-free design with seeded generators.
+3. K-376: the script cannot import its dependencies as shipped.
+4. K-377: the three relations are blended into one vector (design observation).
+5. K-378: zero training loss and 100% train accuracy reproduce; held-out is 0.0% to 0.8% over eight seeds, at chance (0.39%), below a constant (2.3%).
+6. K-379: CPU latency does not reproduce the paper's ratio; the GPU figures are repository-reported only.
+7. Limits: CPU, eight seeds, no GPU.
+
+REFERENCES
+scripts/experiments/stress_spo_multihop.py lines 18, 22-23, 25-26, 40, 46, 59-61, 69, 74, 93-105; papers/phase_1_core_architecture/02_hdplc_higher_dimensional_polytope_connectors.md lines 128-131. Experiment 110 files. Chapter 128.
+
+Next: Chapter 131 reads the multi-hop logic-chain benchmark.

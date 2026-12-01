@@ -1,0 +1,126 @@
+Vol IV - Chapter 13: The Host Benchmarks, Compiled and Run
+
+Two benchmarks need no GPU. So this machine ran them.
+
+
+13.1  What could actually be executed
+-------------------------------------
+The census's 261 benchmark drivers are mostly CUDA or io_uring
+programs this CPU-only test environment cannot run. Two are
+host-side C++ against libtorch: csrc/benchmark_subbit_kernel.cpp
+and csrc/benchmark_leech24_kernel.cpp, with their kernels living
+in headers (imf_subbit_kernel.hpp, 95 lines;
+imf_leech24_kernel.hpp, 86 lines - both fully read). pip's
+libtorch (torch 2.14.1+cpu, C++20, cxx11 ABI) compiles them
+unchanged. Run record IVX-3 is the result: both benchmarks,
+built and run on this machine, with the repository's own harness
+printing its own numbers. No GPU ran; every latency below is
+CPU latency in this environment, and the CPU fp16 matmul path
+differs from any GPU's - the numbers compare the two paths AS
+RUN HERE, not as they would run on the RTX 5060 Ti the committed
+result files name.
+
+13.2  The Leech kernel materializes what it compresses
+------------------------------------------------------
+imf_leech24_kernel.hpp's forward pass, fully read: decode the
+18-bit root indices through the codebook into
+[d_out * (d_in/24), 24] roots, reshape, apply block scales, and
+reshape into W - a full dense fp32 [d_out, d_in] weight matrix -
+then torch::matmul(x_flat, W.t()). The 0.75-bits-per-weight
+representation exists in STORAGE only; every forward pass
+materializes the dense matrix and runs a dense GEMM on it.
+Finding K-07 (static structure, executed corroboration; high):
+the "24D Leech Lattice Sub-Bit Kernel" performs dense fp32 GEMM
+on a freshly materialized matrix each call; its sub-bit property
+is a storage property, not a runtime one. The benchmark harness
+compares this path's latency against dense fp16 GEMM while its
+"Memory" lines report the PACKED byte counts - and to its credit,
+it prints the resulting speedup figure plainly, whatever it is.
+
+13.3  Run record IVX-3: both benchmarks, this machine
+-----------------------------------------------------
+Build (verbatim): g++ -O2 -std=c++20 -D_GLIBCXX_USE_CXX11_ABI=1
+against pip libtorch's include/lib, -ltorch -ltorch_cpu -lc10.
+Environment: CPU-only test environment, torch 2.14.1+cpu, IMF
+@ d35ba310. Captured harness output (delivered as .txt with the
+build/run commands):
+
+  Leech benchmark, layer [8160, 8160], 50 runs after 5 warmup:
+    Dense FP16 baseline:  36,502.8 us   (memory line: 127.0 MB)
+    Leech sub-bit path:  486,244   us   (memory line:  13.2 MB)
+    harness "Compression Ratio":   9.6x
+    harness "Speedup / Parity":    0.0751x
+
+  SubBit benchmark, [1, 16, 576] x 576->576, rank 32, 100 iters:
+    124.03 us per call; harness prints "LittleBit-2 C++ kernel
+    successfully validated!"
+
+The Leech number is the chapter's anchor: the sub-bit path is
+13.3x SLOWER than the dense fp16 baseline as run here, because it
+materializes and multiplies a 266 MB fp32 matrix (8160 x 8160 x 4
+bytes, the chapter's arithmetic from the header's reshape) on
+every call. The harness's own printed "Speedup / Parity: 0.075x"
+says the same thing - the repository's instrument works; what
+needs review is any document that quotes its compression ratio
+without its speedup. The memory lines deserve their own reading:
+13.2 MB is the packed storage, but the pass allocates and streams
+the 266 MB fp32 matrix, so runtime traffic is roughly twice the
+dense fp16 baseline's (127 MB) - model arithmetic from the
+header's shapes, with the measured latency as its corroboration.
+
+13.4  The SubBit kernel, and a word about "validated"
+-----------------------------------------------------
+imf_subbit_kernel.hpp is the honest contrast: it unpacks packed
+bitboards to bipolar low-rank factors U_b [d_out, rank], V_b
+[d_in, rank] and runs two small GEMMs per path - it never
+materializes the d_out x d_in matrix, and its banner's "without
+dense matrix materialization" is accurate at full-matrix level
+(the low-rank factors ARE materialized, as floats). Two
+smaller findings. Finding K-08 (static, wording): the benchmark
+banners itself "POPCOUNT Benchmark", but neither the header nor
+the driver contains a popcount instruction - the kernel's math
+is floating-point GEMM on unpacked values; the name describes an
+implementation this code does not contain. And the harness's
+closing line - "successfully validated!" - follows a run whose
+only check is that a forward pass returned a tensor of the
+expected shape: liveness, not validation, the S-13 defect class
+in a single printf.
+
+13.5  Verification and Reproducibility
+--------------------------------------
+Fully read: csrc/imf_subbit_kernel.hpp, csrc/imf_leech24_kernel.hpp,
+csrc/benchmark_subbit_kernel.cpp, csrc/benchmark_leech24_kernel.cpp
+(IMF @ d35ba310; quotes verbatim). Run record IVX-3: build and
+run commands plus captured output delivered as .txt; binaries
+compiled and executed in the CPU-only test environment (g++,
+-O2, C++20, cxx11 ABI, pip libtorch 2.14.1+cpu). Latencies are
+measured in this environment with the harness's own iteration
+counts; the fp16-CPU-path caveat of 13.1 applies to the
+comparison. The 266 MB and 127 MB figures are shape arithmetic;
+the 13.3x slowdown is the harness's measured ratio.
+
+13.6  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The Leech sub-bit kernel stores at 0.75 bits per weight and
+     computes dense fp32: every forward materializes the full
+     matrix (K-07). Measured on this machine: 13.3x slower than
+     the dense fp16 baseline, 0.075x in the harness's own print.
+2. The SubBit kernel honors its no-materialization banner at
+     full-matrix level, but its harness banners a POPCOUNT that
+     the code does not contain (K-08) and declares "validated"
+     from a shape check.
+3. Two host benchmarks compiled and ran unmodified (IVX-3); the
+     repository's instruments report their own contradictions
+     plainly - reading them whole is the discipline.
+
+References
+----------
+IMF @ d35ba310: csrc/benchmark_subbit_kernel.cpp;
+csrc/benchmark_leech24_kernel.cpp; csrc/imf_subbit_kernel.hpp;
+csrc/imf_leech24_kernel.hpp. Run record IVX-3 with build commands
+and captured output. Volume VIII, Ch. 6 (S-13, status-reporting
+defect class). This volume, Ch. 10-12.
+
+The host benchmarks are run. Chapter 14 assembles the expansion's
+evidence tables: every finding, every run record, every kernel,
+one ledger.

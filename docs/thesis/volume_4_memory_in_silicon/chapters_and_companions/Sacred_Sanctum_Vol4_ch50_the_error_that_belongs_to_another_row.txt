@@ -1,0 +1,109 @@
+Vol IV - Chapter 50: The Error That Belongs to Another Row
+
+An outer product pairs the right element of one vector with the right element of the other. Pair the wrong ones and it is a different product.
+
+
+50.1  Scope
+-----------
+csrc/fused_blackwell_bit_gated_delta_net.cu at IMF @ d35ba310 (108 lines,
+read in full); papers/phase_6_blackwell_kernels_and_dma_engines/
+paper_554_fused_blackwell_bit_gated_delta_net.md (56 lines) and the table
+row in paper_556; benchmark_results/cuda_kernel_integrity_report.json; and
+run record IVX-34, a lane-level numpy port of the update loop. The kernel
+was not compiled or run. No test, benchmark script or caller for this
+kernel was found in the inspected sources (a grep of tests, benchmarks and
+scripts for its name returned nothing), so the paper's timings cannot be
+traced to a run.
+
+50.2  Claims
+------------
+Source lines 5-7: "fast in-register associative Delta-rule updates:
+S_t = S_{t-1} + beta_t * (v_t - S_{t-1} * k_t) (x) k_t^T". Paper 554:
+exact associative recall ("if k_t is repeatedly presented, memory readout
+converges to v_t", line 20), 1.19e7 steps per second, 0.084 microseconds per
+step, 26 registers per thread, sequence length 2048 (author-reported, not
+reproduced here). The paper prints the update loop as the implementation
+(lines 39-43).
+
+50.3  What the update does (K-71)
+---------------------------------
+Each of lanes 0 to 15 holds the error for one row of the state: lane r
+computes pred_r from row r (lines 65-70) and err_r = v - pred_r (line 74).
+Lanes 16 to 31 set err_r to 0. The state update then loops idx = lane,
+lane + 32, ... over the 256 cells (lines 77-81), with row r = idx / 16 and
+column c = idx mod 16, and adds beta * err_r * k[c]. The err_r in that line
+is the register of the executing lane, not the error of row r. For lane l,
+the cells it handles are rows 2i + (l / 16), i = 0..7. So:
+  lanes 0-15 write the even rows, and use their own error, which is the
+  error of row l, not of the row they write (row 2i);
+  lanes 16-31 write the odd rows and use an error of exactly zero.
+Port result (64 steps, random keys with norm 1, beta 0.5, 16 x 16):
+  the odd rows of S stay exactly 0 (the reference delta rule: up to 1.7);
+  the readout of every odd output lane is exactly 0 at every step;
+  max absolute output difference to the delta rule: 2.9; state: 2.5.
+Repeated association (the same key and value for 30 steps): the reference
+rule drives the readout error from 4.94 to 9e-9; the kernel's port leaves
+it at 5.04. With the update indexed by the row (use the error of row r:
+one shuffle of err from lane r), the port equals the reference exactly (0
+difference in output and state). The defect is in the indexing on line 80
+as read; the CUDA kernel was not run to confirm. The paper's listing
+(lines 40-43) has the same indexing, so the paper's description of exact
+recall does not describe this code.
+
+50.4  Further static points
+---------------------------
+(a) "Gated": there is no gate in the code besides beta, which is an input.
+The header and paper title use the name of a family that has a separate
+decay gate; none appears here (judgment on naming).
+(b) Stability of the rule itself: the delta rule needs beta times |k|^2 below
+2 (a property of the rule, shown in the port with the reference
+implementation: at beta |k|^2 = 8 the readout reaches 7.4e11 in 64 steps,
+at 0.5 it stays near 1.2). The paper says beta is in (0, 1) and does not
+state the scale of the key table, so whether the lookup table keeps
+|k|^2 small depends on the caller, which was not found.
+(c) The key unpacking on line 48 uses seq_len / 4 as the row stride; for
+seq_len not a multiple of 4 it misaligns, as in Chapter 48 (K-67).
+(d) "Avoids global memory traffic": every step reads 16 key bytes, 16 floats
+of V and one beta from global memory and writes 16 floats (lines 53, 59,
+60, 86). What stays out of global memory is the state (static).
+(e) The recorded output is the pre-update prediction S_{t-1} k_t, not a
+readout of S_t; that matches the paper's y_t but not a typical attention
+readout (a design choice, not a defect).
+(f) 1.19e7 steps per second and 0.084 microseconds per step agree with each
+other (1 / 0.084 microseconds = 1.19e7); whether the figure is per sequence
+or aggregate over a batch is not stated. The 26 registers per thread are
+needs-measurement; the binary scan in the integrity report lists 21
+floating point and 264 total instructions and records no tensor core
+operations.
+
+50.5  Verification and Reproducibility
+--------------------------------------
+Script exp34_gated_delta_net_port (delivered as .txt with its result;
+captured run output, not committed). The port copies the lane arithmetic
+of lines 77-81 literally: the err vector has 32 entries, 16 of them zero.
+Line numbers checked against the checkout. Limits: CPU port in float64,
+one seed, a key table chosen by me to give |k|^2 = 1, no GPU run, no
+callers found. The conclusion rests on reading a per-thread variable in
+a loop over cell indices; I treat it as established for the code as
+written, and as unconfirmed on hardware.
+
+50.6  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-71: the update pairs each cell with the executing lane's error, not
+   the row's error; odd rows never update, even rows use the wrong
+   error; readout does not converge in the port (error 5.04 vs 9e-9 for
+   the delta rule). A one-line index fix makes the port match.
+2. The paper's listing contains the same indexing; "exact associative
+   recall" is not supported by this code.
+3. No test, benchmark or caller found; timings not traceable.
+4. The rule needs beta |k|^2 < 2; the caller's table scale is unknown.
+5. The "gated" name has no gate in the code besides beta.
+
+50.7  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_gated_delta_net.cu; papers/
+phase_6_blackwell_kernels_and_dma_engines/paper_554 and paper_556;
+benchmark_results/cuda_kernel_integrity_report.json. Run record IVX-34.
+Chapter 48 (K-67).
+
+Chapter 51 continues with the multi-query attention kernel.

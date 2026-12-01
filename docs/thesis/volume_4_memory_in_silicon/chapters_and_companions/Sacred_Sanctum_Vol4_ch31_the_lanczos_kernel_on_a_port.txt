@@ -1,0 +1,91 @@
+Vol IV - Chapter 31: The Lanczos Kernel on a Port
+
+A recurrence that is right can still be sold as more than it delivers.
+
+
+31.1  Scope
+-----------
+csrc/fused_blackwell_bit_lanczos.cu at IMF @ d35ba310 (152 lines, read
+in full) and run record IVX-13, a CPU-only numpy port of the kernel
+body (lines 24-131) in float64 and float32. The port tests the
+arithmetic. The kernel was not compiled or run on a device.
+
+31.2  Claims
+------------
+Lines 2-4: "Production In-Register Lanczos Tridiagonalization &
+Extreme Eigenvalue Solver ... dimension N = 16 entirely within Warp
+Registers with Full Reorthogonalization." The kernel runs one thread
+per batch element (line 24), copies a 16 x 16 matrix into a local
+array (lines 28-35), and writes alpha and beta for up to 8 steps
+(MAX_LANCZOS_STEPS, line 14; lines 126-131).
+
+31.3  Check 1: the recurrence (passes on symmetric input)
+---------------------------------------------------------
+200 random symmetric 16 x 16 matrices, random start vectors, 8
+steps. Maximum departure of the 8 basis vectors from orthonormality:
+4.4e-16 (float64) and 2.1e-7 (float32). Maximum |V^T A V - T|: 1.8e-15
+and 7.2e-7. So the recurrence with the single reorthogonalization
+pass (lines 89-101) behaves as a Lanczos recurrence on symmetric
+input, in the port.
+
+31.4  Check 2: "Extreme Eigenvalue Solver" (limited by step count)
+-----------------------------------------------------------------
+With 8 steps on a 16-dimensional matrix, the extreme eigenvalues of the
+tridiagonal T are estimates, not the eigenvalues. Against numpy
+eigvalsh of A, the median absolute error of the largest eigenvalue
+was 3.9e-3 (float64) and 6.0e-3 (float32); of the smallest, 3.2e-3
+and 4.1e-3. The worst case over the 200 matrices for the largest
+eigenvalue was 1.85 (float64) and 1.36 (float32). Finding K-36:
+the kernel outputs alpha and beta only; the eigenvalue step is not in
+the file, and with this step budget the estimates can be far off
+for some inputs. This is a property of a short Krylov space on random
+matrices, not a bug, but "Extreme Eigenvalue Solver" in the banner
+describes more than the file computes. Only random Gaussian
+symmetric matrices were tested.
+
+31.5  Check 3: inputs outside the assumption
+--------------------------------------------
+(a) The kernel does not check symmetry. On one random non-symmetric
+matrix, |V^T A V - T| reached 6.5, so T is not a faithful
+projection there. Callers' inputs were not inspected.
+(b) A zero start vector gives norm 0, replaced by 1 (line 51), so
+all alpha and beta are 0 with no error flag.
+(c) For A = I (invariant subspace after one step) beta falls to
+3e-17, below the 1e-7 guard (line 113), and the remaining basis
+vectors are set to zero. This is handled. The later beta entries
+are still written, as 0 or tiny values, and no flag marks the
+breakdown; a caller must read beta to see it.
+
+31.6  Static note: "in registers" (needs-measurement)
+-----------------------------------------------------
+Per thread the kernel declares 256 (A) + 144 (V) + 16 (w) + 16
+(alpha, beta) floats, 432 array elements, plus scalars. Whether
+these stay in registers is the compiler's choice. Whether this
+count causes spill to local memory is unmeasured: ptxas -v output
+was not produced, and no vendor register limit is cited here. Needs-measurement. "Warp Registers" is, as in
+other chapters, a loose phrase and is not counted as a defect.
+
+31.7  Verification and Reproducibility
+--------------------------------------
+exp13_lanczos_port.py (numpy, seed 13). Captured run output delivered
+as .txt, not committed to any repository.
+
+31.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. Recurrence and reorthogonalization behave correctly on symmetric
+     input in the port (orthogonality 4.4e-16 / 2.1e-7).
+2. K-36: no eigenvalue is computed in the file, and 8 steps give
+     estimates with median error near 4e-3 and worst case near 1.9
+     on random 16 x 16 input.
+3. No symmetry check; non-symmetric input gives a wrong T.
+4. 432 array elements per thread: register residency is
+     unmeasured.
+5. Proposed: describe the file as a tridiagonalization, document
+     the symmetry precondition, and measure with ptxas -v.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_lanczos.cu. Run record
+IVX-13. This volume, Ch. 30.
+
+Chapter 32 turns to the other solver kernels.

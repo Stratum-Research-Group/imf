@@ -1,0 +1,47 @@
+"""exp127: benchmark_1b_tree_speculative.py's two decoders on RANDOM-weight small CPU models (no checkpoints in clone). Questions: (a) tree decoder output vs raw greedy and vs guarded greedy; linear decoder vs both; (b) tree_depth parameter effect; (c) generated count vs max_new_tokens (benchmark divides by max_new_tokens). usage: n_prompts"""
+import sys,types,json,time,torch
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf");torch.set_num_threads(2)
+from imf.joint_recon_predictor import IMFJointReconPredictorLM as LM
+from imf.speculative_polytope_decoder import SpeculativePolytopeDecoder, guard_against_greedy_collapse
+from imf.polytope_tree_speculative import PolytopeTreeSpeculativeDecoder
+V=4096
+def mk(seed,d,L,h,pd,ne):
+    torch.manual_seed(seed);return LM(vocab_size=V,d_model=d,num_layers=L,num_heads=h,polytope_dim=pd,num_experts=ne,top_k=2,max_seq_len=128,alpha_recon=0.1).eval()
+T=mk(11,64,2,4,3,4);import copy
+Dind=mk(22,32,2,4,3,4);Dsame=copy.deepcopy(T)
+def logits(m,ids):
+    o=m(ids);return o[0] if isinstance(o,(tuple,list)) else o
+@torch.no_grad()
+def base(ids,n,guard):
+    c=ids.clone()
+    for _ in range(n):
+        l=logits(T,c)[0,-1].clone()
+        if guard:l=guard_against_greedy_collapse(l,c[0].tolist())
+        c=torch.cat([c,l.argmax().view(1,1)],1)
+    return c
+N=int(sys.argv[1]);NEW=16;R={"n_prompts":N,"max_new_tokens":NEW}
+for name,D in (("independent_random_drafter",Dind),("drafter_is_copy_of_target",Dsame)):
+    lin=SpeculativePolytopeDecoder(T,D,gamma=4,temperature=0.0)
+    t2=PolytopeTreeSpeculativeDecoder(T,D,tree_depth=2,branch_factor=2)
+    t3=PolytopeTreeSpeculativeDecoder(T,D,tree_depth=3,branch_factor=2)
+    r={k:0 for k in("tree_eq_raw","tree_eq_guarded","lin_eq_raw","lin_eq_guarded","tree_eq_lin","tree_depth2_eq_depth3_output","tree_depth2_eq_depth3_steps")}
+    over=[];steps2=[];steps3=[];stepslin=[]
+    with torch.no_grad():
+        for s in range(N):
+            torch.manual_seed(100+s);p=torch.randint(10,4000,(1,16))
+            raw=base(p,NEW,False)[:,:16+NEW];gd=base(p,NEW,True)[:,:16+NEW]
+            a,ma=t2.generate(p,max_new_tokens=NEW);b,mb=t3.generate(p,max_new_tokens=NEW);l,ml=lin.generate_speculative(p,max_new_tokens=NEW)
+            over.append(a.shape[1]-16-NEW)
+            at=a[:,:16+NEW];lt=l[:,:16+NEW]
+            r["tree_eq_raw"]+=int((at==raw).all());r["tree_eq_guarded"]+=int((at==gd).all())
+            r["lin_eq_raw"]+=int((lt==raw).all());r["lin_eq_guarded"]+=int((lt==gd).all())
+            r["tree_eq_lin"]+=int((at==lt).all())
+            r["tree_depth2_eq_depth3_output"]+=int(a.shape==b.shape and bool((a==b).all()));r["tree_depth2_eq_depth3_steps"]+=int(ma["steps"]==mb["steps"])
+            steps2.append(ma["steps"]);steps3.append(mb["steps"]);stepslin.append(ml["speculative_steps"])
+    r["tree_tokens_over_max_new_tokens_counts"]={str(k):over.count(k) for k in sorted(set(over))}
+    r["mean_steps_tree_d2"]=sum(steps2)/N;r["mean_steps_tree_d3_arg"]=sum(steps3)/N;r["mean_steps_linear"]=sum(stepslin)/N
+    R[name]=r;print(name,r,flush=True)
+R["torch"]=torch.__version__
+json.dump(R,open("/tmp/mat/exp127_tree_spec.result.json","w"),indent=1)

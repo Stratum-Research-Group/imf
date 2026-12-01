@@ -1,0 +1,20 @@
+"""exp142: scripts/training/train_imf_250m.py at d35ba31. Parameter counts on the meta device of IMFJointReconPredictorLM for (A) the configuration the code instantiates (d384, 6 layers, 6 heads, polytope 8, 20 experts, top-2), (B) the configuration its docstring lists (d512, 8 layers, 8 heads, polytope 12, 32 experts; top-k taken as 2), at vocabulary 4096 and 8192, with the share of parameters inside expert modules and an active-parameter estimate (non-expert plus top_k/num_experts of expert parameters). Captured run output, not committed. The training loop, data and tokenizer are absent; nothing was trained."""
+import sys,types,json,torch
+sys.path.insert(0,"/downloads/imf")
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+from imf.joint_recon_predictor import IMFJointReconPredictorLM as M
+def stats(V,d,L,H,P,E,k):
+    with torch.device("meta"):
+        m=M(vocab_size=V,d_model=d,num_layers=L,num_heads=H,polytope_dim=P,num_experts=E,top_k=k,max_seq_len=128,alpha_recon=0.2)
+    tot=sum(p.numel() for p in m.parameters())
+    ex=sum(p.numel() for n,p in m.named_parameters() if "expert" in n.lower())
+    return {"total":tot,"expert_named_params":ex,"expert_share":round(ex/tot,4),"active_est":int(tot-ex+ex*k/E)}
+R={}
+for V in (4096,8192):
+    R[f"code_config_V{V}"]=stats(V,384,6,6,8,20,2)
+    R[f"docstring_config_V{V}"]=stats(V,512,8,8,12,32,2)
+with torch.device("meta"):
+    m=M(vocab_size=4096,d_model=384,num_layers=6,num_heads=6,polytope_dim=8,num_experts=20,top_k=2,max_seq_len=128,alpha_recon=0.2)
+R["sample_param_names"]=[n for n,_ in m.named_parameters()][:14]
+json.dump(R,open("/tmp/mat/exp142_250m.result.json","w"),indent=1);print(json.dumps(R,indent=1))

@@ -1,0 +1,84 @@
+{
+ "ck_1MB": {
+  "reported_mb_s": 39228.45,
+  "recomputed_from_size": 39231.07,
+  "bytes_actually_read_mib": 1,
+  "corrected_mib_s": 39231.1,
+  "overstatement": 1.0
+ },
+ "ck_4MB": {
+  "reported_mb_s": 34498.67,
+  "recomputed_from_size": 34497.63,
+  "bytes_actually_read_mib": 4,
+  "corrected_mib_s": 34497.6,
+  "overstatement": 1.0
+ },
+ "ck_16MB": {
+  "reported_mb_s": 13530.2,
+  "recomputed_from_size": 13530.2,
+  "bytes_actually_read_mib": 16,
+  "corrected_mib_s": 13530.2,
+  "overstatement": 1.0
+ },
+ "ck_64MB": {
+  "reported_mb_s": 43159.37,
+  "recomputed_from_size": 43159.26,
+  "bytes_actually_read_mib": 16,
+  "corrected_mib_s": 10789.8,
+  "overstatement": 4.0
+ },
+ "paper597_1MB": {
+  "latency_us": 98.79,
+  "reported": 10122.61,
+  "size_over_latency": 10122.48,
+  "committed_latency_us": 25.49,
+  "ratio_paper_to_committed": 3.88
+ },
+ "paper597_4MB": {
+  "latency_us": 192.1,
+  "reported": 20822.62,
+  "size_over_latency": 20822.49,
+  "committed_latency_us": 115.95,
+  "ratio_paper_to_committed": 1.66
+ },
+ "paper597_16MB": {
+  "latency_us": 2846.24,
+  "reported": 5621.46,
+  "size_over_latency": 5621.45,
+  "committed_latency_us": 1182.54,
+  "ratio_paper_to_committed": 2.41
+ },
+ "paper597_64MB": {
+  "latency_us": 2254.13,
+  "reported": 28392.35,
+  "size_over_latency": 28392.33,
+  "committed_latency_us": 1482.88,
+  "ratio_paper_to_committed": 1.52
+ },
+ "gs_16": {
+  "recomputed_mib_s": 273.43,
+  "reported": 273.42,
+  "gb_s_decimal": 0.287
+ },
+ "gs_64": {
+  "recomputed_mib_s": 612.29,
+  "reported": 612.29,
+  "gb_s_decimal": 0.642
+ },
+ "gs_256": {
+  "recomputed_mib_s": 669.84,
+  "reported": 669.84,
+  "gb_s_decimal": 0.702
+ },
+ "gs_1024": {
+  "recomputed_mib_s": 1179.11,
+  "reported": 1179.11,
+  "gb_s_decimal": 1.236
+ },
+ "pcie4_x4_ceiling_gb_s": 7.877,
+ "paper594_claim_gb_s": 10.6,
+ "paper594_over_ceiling": 1.35,
+ "paper594_over_committed_max": 8.58,
+ "direct_read_max_gb_s": 2.33,
+ "direct_read_bytes_check": 2.135
+}

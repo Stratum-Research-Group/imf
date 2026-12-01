@@ -1,0 +1,41 @@
+Vol IV - Chapter 108: A Quantizer That Reports Its Own Damage
+
+"The error of a codebook is a property of the codebook before it is a property of the model."
+
+SCOPE
+This chapter reads scripts/benchmark_real_model_quantization.py (201 lines), the quantizer in imf/scaffold_7b_gosset_architecture.py (lines 28-92) and the committed benchmark_results/real_model_quantization.json at repository commit d35ba31. The script was not run (it needs the Qwen2.5-0.5B checkpoint and a GPU). Experiment 87 is a CPU simulation of the quantizer's logic on Gaussian vectors; it uses no model weights and is labelled as a stand-in. Its output is captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-9) says the script quantizes real weights of Qwen/Qwen2.5-0.5B with the E8 Gosset lattice quantizer and measures layer-wise Frobenius error, angular cosine preservation, compression ratio and pre- and post-quantization perplexity. The committed result reports, over 35 projections, mean cosine 0.8499, mean relative Frobenius error 0.5479, a compression ratio of 5.33 (149.09 MB to 27.96 MB), and perplexity 40.3 before and 174.07 after.
+
+This benchmark deserves credit first: it publishes a result that is bad. A cosine of 0.85 and a relative error of 0.55 are not flattering, and a perplexity that rises 4.32 times (loss 3.6964 to 5.1595, an increase of 1.4631) is printed and committed with no softening. The findings below are about what the numbers mean, not about concealment.
+
+K-261. The error is set by the codebook, not by Qwen's weights (experiment 87). The quantizer sets the scale of each 8-vector to its norm divided by the square root of 2 (the norm of an E8 root), then picks the nearest of 240 roots by dot product (scaffold lines 80-90). The reconstruction therefore has the same norm as the original, and the relative error is exactly sqrt(2 - 2 cos). The committed pair agrees: sqrt(2 - 2 x 0.8499) = 0.5479, the reported mean error. I applied the same logic to 200,000 Gaussian 8-vectors with no model at all: global cosine 0.8495, relative error 0.5486. Real Qwen weights gave 0.8499 and 0.5479. The agreement to three digits means that, under this metric, the real matrices are indistinguishable from random Gaussian ones, and the same figures would be obtained for any weights of that statistical kind. The 35 near-identical per-matrix cosines in the file (for example 0.8511, 0.8494 and 0.8500 for three different projections in layer 0) show the same thing. Judgment: "cosine preservation on real layers" is a statement about a 240-direction codebook in 8 dimensions.
+
+K-262. The compression ratio is the format, not a measurement. quant_bytes is one byte per 8 weights for the index plus two bytes for the scale (line 46), which is 3 bytes per 8 weights, 3 bits per weight, so the ratio against FP16 is 16/3 = 5.333 for every matrix whatever its content; the committed per-matrix ratio is 5.3333 throughout and the aggregate 5.33. It excludes the 240-entry codebook (a fixed cost) and is computed only over the 35 sampled projections, not over the whole model: embeddings, norm layers and the 19 unsampled layers are outside it, so 149.09 MB is a sample, not a model size.
+
+K-263. The perplexity run is a different quantizer from the error run. The per-matrix metrics come from quantize_weights_e8 (script line 32), while the perplexity run swaps in weights from quantize_and_reconstruct_obc (line 148), a different routine, and its message says "with OBC Compensation". The cosine and error figures therefore do not describe the weights that produced the 174.07. I did not read the second routine in this chapter, so I make no claim about its error. Its Hessian argument is col_norms, the norm of each weight column (line 147), while the comment on line 146 calls it an "activation diagonal variance as proxy for curvature". A weight column norm is not an activation statistic: no activations are collected anywhere in the file. The label "Hessian" or "OBC" is applied to a weight-only heuristic.
+
+K-264. The perplexity comparison is narrow. Only layers 0, 6, 12, 18 and 23 are quantized (line 81), so 5 of the 24 layers and 35 of that model's projections in those layers; the 4.32x perplexity increase is the effect of damaging about a fifth of the layers, with the rest at FP16. Because the damage is largest when applied everywhere, a full-model figure is projected to be worse; I did not measure it (needs-measurement). The evaluation text is the first 2,048 characters of data/real_text_sample.txt (line 120), the same short Shakespeare dialogue other scripts use, one pass, no held-out set and no second text; the script calls it "validation text". Its token count is not recorded in the result. The baseline perplexity of 40.3 is only the unquantized model on that one passage.
+
+K-265. Reporting limits. The aggregate means are means of per-matrix values, so small and large matrices weigh the same (k_proj 128 x 896 against q_proj 896 x 896). The file keeps only the first 10 of the 35 layer records (line 193), which cover layer 0 and part of layer 6, so the later layers' figures are not in the committed file even though they enter the means. The result records a timestamp and hardware but no commit. The restore step (lines 156-159) selects the module by a name test that works for the seven names used here; the run does not check that the weights were restored, and perplexity after restoration is not measured.
+
+WHAT IS RIGHT
+Real weights are used, the baseline is measured on the same text before the swap, the weights are restored afterwards, and the figures are printed whether they flatter the method or not. The byte accounting is explicit in the source (lines 45-47) and the ratio is arithmetically right for that format.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 87 uses seed 0, 200,000 vectors, the 240 roots built as in the scaffold file and the same scale rule, with the scale rounded to FP16. Line numbers come from numbered listings; the committed JSON was read directly. Not reproduced: the repository script, the second quantizer, any perplexity.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-261: cosine 0.85 and error 0.55 are what a Gaussian input gives (0.8495, 0.5486); the real-weight figures are the same to three digits.
+2. K-262: 5.33x is the format (3 bits per weight), computed over a 35-matrix sample.
+3. K-263: the perplexity run uses a different routine; its "Hessian" is a weight column norm.
+4. K-264: perplexity rose 40.3 to 174.07 with 5 of 24 layers quantized, on 2,048 characters; the whole-model figure is unmeasured.
+5. K-265: unweighted means, 10 of 35 records kept, no commit in the file.
+6. Credit: the bad result is published as it stands.
+7. Limits: static read plus a Gaussian stand-in.
+
+REFERENCES
+scripts/benchmark_real_model_quantization.py lines 40-47, 81, 120, 146-148, 193; imf/scaffold_7b_gosset_architecture.py lines 28-92; benchmark_results/real_model_quantization.json (commit d35ba31). Experiment 87 files.
+
+Next: Chapter 109 reads the Blackwell suite reporter.

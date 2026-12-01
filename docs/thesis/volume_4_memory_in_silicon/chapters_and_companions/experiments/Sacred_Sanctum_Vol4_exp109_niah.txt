@@ -1,0 +1,16 @@
+# Vol IV exp109: run benchmark_niah_matrix.py's evaluate_grid on CPU for the context lengths 1024 and 2048 only (source text patched in memory; the 16384 cell is too heavy for CPU here), cwd = a scratch dir so its output folder is not in the repository.
+# Also report, per cell, whether the training needle value equals the evaluation needle value (a memorised answer would then be right by coincidence).
+import sys,types,io,contextlib,json,re,random
+sys.path[:0]=["/downloads/imf","/downloads/imf/benchmarks/legacy_benchmarks"]
+import multihead_savg
+pk=types.ModuleType("imf");pk.__path__=["/downloads/imf/imf"];pk.MultiHeadSAVGLayer=multihead_savg.MultiHeadSAVGLayer;sys.modules["imf"]=pk
+src=open("/downloads/imf/benchmarks/legacy_benchmarks/benchmark_niah_matrix.py").read().replace("[1024, 2048, 4096, 8192, 16384]","[1024, 2048]")
+ns={"__name__":"niah"};exec(compile(src,"niah","exec"),ns)
+b=io.StringIO()
+with contextlib.redirect_stdout(b): ns["evaluate_grid"]()
+cells=[l.strip() for l in b.getvalue().splitlines() if l.strip().startswith("Depth")]
+same=0;tot=0
+for N in (1024,2048):
+    for d in (0.10,0.25,0.50,0.75,0.90):
+        _,t,_=ns["generate_niah_sequence"](N,d,1000,seed=1000*N+int(d*100));_,e,_=ns["generate_niah_sequence"](N,d,1000,seed=5000*N+int(d*100));tot+=1;same+=(t==e)
+print(json.dumps({"cells":cells,"cells_where_train_value_equals_eval_value":same,"of":tot}))

@@ -1,0 +1,12 @@
+# Vol IV exp102: measure chars per token of the repo's own 4K BPE tokenizer on slices of the committed frontier corpus, to test the ">20M tokens" claim.
+# Loads imf/code_bpe_tokenizer.py by file path (package import needs triton, absent here). Read-only. Slices: 5 x 200 KB at evenly spaced offsets.
+import importlib.util,json,time,sys
+R="/downloads/imf"
+sp=importlib.util.spec_from_file_location("cbt",R+"/imf/code_bpe_tokenizer.py");m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
+tok=m.CodeBPETokenizer.load(R+"/checkpoints/hybrid_bpe_tokenizer_4k.json")
+t=open(R+"/data/frontier_corpus/frontier_technical_corpus.txt",encoding="utf-8").read()
+N=len(t);res=[]
+for i in range(5):
+    s=t[(N//5)*i:(N//5)*i+200_000];t0=time.perf_counter();k=len(tok.encode(s));res.append({"offset":(N//5)*i,"chars":len(s),"tokens":k,"chars_per_token":round(len(s)/k,3),"sec":round(time.perf_counter()-t0,1)})
+cpt=sum(r["chars"] for r in res)/sum(r["tokens"] for r in res)
+print(json.dumps({"corpus_chars":N,"vocab":len(tok.vocab),"slices":res,"mean_chars_per_token":round(cpt,3),"projected_total_tokens_needs_full_run":int(N/cpt)}))

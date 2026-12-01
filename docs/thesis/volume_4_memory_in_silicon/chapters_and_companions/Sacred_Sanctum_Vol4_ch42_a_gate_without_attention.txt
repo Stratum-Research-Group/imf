@@ -1,0 +1,86 @@
+Vol IV - Chapter 42: A Gate Without Attention
+
+The header describes an equation. The file computes a different, smaller one.
+
+
+42.1  Scope
+-----------
+csrc/fused_blackwell_bit_cross_attention_gate.cu at IMF @ d35ba310 (85
+lines, read in full) and run record IVX-26, a CPU float64 numpy port of
+its gate arithmetic (lines 11-15, 36-62). The kernel was not compiled
+or run. This file has no "Production" banner; its header is a
+comment of lines 6 to 9.
+
+42.2  Claims
+------------
+Lines 8-9: "Gate equation: g = sigmoid(Q * W_gate). Output: Out = g *
+CrossAttention(Q, K, V) + (1 - g) * SelfRepresentation." Line 12:
+"5th degree minimax polynomial approximation for 1 / (1 + exp(-x))".
+The kernel input comments (lines 18-19) describe the cross-modal
+tensor as [batch, heads, seq_kv, dim / 16].
+
+42.3  What the code computes
+----------------------------
+(a) The gate (lines 36-47). It sums the 16 two-bit values of one packed
+word of Q (each mapped to value - 1.5), multiplies by 0.1, adds a
+per-head bias, and applies a polynomial. There is no W_gate matrix
+in the parameter list; the only gate parameter is gate_bias[heads].
+(b) The "cross attention" (lines 33-34, 52-57). The cross-modal word is read at
+the same index idx as the query word, and the 16 values are combined
+element by element: gate * kv + (1 - gate) * q. There is no score
+between a query and several keys, no softmax, no weighted sum over
+seq_kv. The seq_kv dimension in the comment does not appear in the
+index arithmetic, and seq_len is the only length used (line 27).
+There is also no batch term in total_words (line 27) although the
+comments name a batch dimension.
+(c) The output (lines 49-64). Each combined value is rounded back to
+2 bits (0 to 3), so the output is a mix of the two inputs quantized to
+four levels.
+Finding K-54 (static): the file is a gated elementwise blend of two
+packed tensors. It does not compute cross-attention, and the equation in
+its header is not what lines 36-64 implement.
+
+42.4  The polynomial (K-55)
+---------------------------
+Line 14 is 0.5 + 0.197 z - 0.004 z^3 with z clamped to [-6, 6]. It has
+terms of degree 0, 1 and 3, so it is a cubic, not the "5th degree" of
+line 12. IVX-26 compares it to the logistic function on [-12, 12] in
+float64: the largest absolute error is 0.182 (at the ends), with the
+polynomial giving 0.818 at x = 6 where the logistic gives 0.9975.
+On [-2, 2] the largest error is 0.039. Because the clamp holds the
+polynomial at 0.818 for x above 6, it never saturates near 1. So the
+approximation is only close to sigmoid for small arguments, and
+"minimax" is not tested here for the interval chosen. With the input
+scale of line 46, q_accum * 0.1 lies in [-2.4, 2.4] before the bias,
+where the polynomial's range is 0.082 to 0.918, so the clamp is
+unreached unless the bias is large. This is a numerical note on the
+polynomial, and does not change K-54.
+
+42.5  A side note on the quantized output
+-----------------------------------------
+In 20,000 random trials (random 2-bit words, random bias in [-1, 1])
+the 16-value output equaled the query word in 140 cases and the
+cross-modal word in 122 cases. Both are small shares, so the blend
+usually produces a third word. This was computed on the port with
+uniform random inputs; actual data is not uniform.
+
+42.6  Verification and Reproducibility
+--------------------------------------
+exp26_cross_attention_gate_port.py (numpy, seed 26). Captured run
+output delivered as .txt, not committed to any repository.
+
+42.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-54: the file blends two packed tensors elementwise; no
+     cross-attention, no W_gate, no seq_kv indexing.
+2. K-55: the polynomial is cubic, not 5th degree; max error 0.182
+     on [-12, 12], 0.039 on [-2, 2].
+3. Proposed: rename the kernel (a gated blend) or implement the
+     attention, and correct the comment on line 12.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_cross_attention_gate.cu. Run
+record IVX-26. This volume, Ch. 41.
+
+Chapter 43 continues with the remaining unread files.

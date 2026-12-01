@@ -1,0 +1,19 @@
+# Vol IV exp96: count Lean files in the pinned clone (d35ba31) whose set of theorem names equals the five generic theorems that
+# scripts/auto_upgrade_imf_mathlib.py writes into every file it "upgrades". Read-only; cwd = repository root. The script itself is NOT run.
+import glob,re,hashlib,json,collections,os
+fs=sorted(glob.glob("**/*.lean",recursive=True))
+T=("commutator_trace_zero","convex_interval_preservation","lyapunov_energy_dissipation","matrix_transposition_involution","skew_symmetric_anticomm")
+tm=[];bh=collections.Counter();total_thm=0
+for f in fs:
+    t=open(f,errors="ignore").read()
+    total_thm+=len(re.findall(r"^theorem\s",t,re.M))
+    if tuple(sorted(re.findall(r"^theorem\s+([A-Za-z0-9_']+)",t,re.M)))==T:
+        tm.append(f)
+        n=re.sub(r"namespace IMF\.\S+","namespace X",t); n=re.sub(r"end IMF\.\S+","end X",n)
+        i=n.find("theorem commutator_trace_zero"); j=n.find("#print axioms")
+        bh[hashlib.sha256(n[i:j].encode()).hexdigest()[:8]]+=1
+out={"lean_files":len(fs),"template_files":len(tm),"share_of_files":round(len(tm)/len(fs),3),
+ "distinct_normalised_template_bodies":len(bh),"dirs":dict(collections.Counter(os.path.dirname(f) for f in tm)),
+ "theorem_decls_all_files_col0":total_thm,"theorem_decls_in_template_files":5*len(tm),"share_of_theorem_decls":round(5*len(tm)/total_thm,3),
+ "examples":tm[:5]}
+print(json.dumps(out,indent=1))

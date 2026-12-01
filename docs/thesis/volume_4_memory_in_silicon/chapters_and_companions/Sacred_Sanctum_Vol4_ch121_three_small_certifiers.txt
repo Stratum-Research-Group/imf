@@ -1,0 +1,38 @@
+Vol IV - Chapter 121: Three Small Certifiers
+
+"A certificate that cannot fail is a print statement."
+
+SCOPE
+This chapter reads three short scripts at repository commit d35ba31: verify_cross_volume_citations.py (50 lines), verify_dual_push_sync.py (36 lines) and verify_corpus_sample.py (37 lines). The first was run read-only in the clone and then in a scratch tree outside it (experiment 100); the other two were not run (the second needs network access to two remotes, the third needs a file the clone does not hold). Outputs are captured run output, not committed. The repository stayed unmodified (git status clean after the runs).
+
+CLAIMS UNDER TEST
+The first script's docstring (lines 3-6) says it "validates cross-volume equations, definitions, theorems, citation keys and ... development streams across all 25 chapters and 100+ streams", and it ends by printing "Certification: 100% internal reference consistency confirmed" (line 46).
+
+K-329. The citation certifier compares nothing. Pass 1 (lines 21-35) collects every string that follows the words DEFINITION or THEOREM, and every number in parentheses, into three sets, and prints their sizes. Pass 2 (lines 37-44) opens each stream file and increments a counter. No line tests whether a cited item exists; the sets are never read after printing, and the three prints at lines 45-46 are unconditional. The function returns True on every path.
+
+K-330. The control confirms it. On the real tree the run printed 25 chapters, 183 streams, 20 definitions, 30 theorems and 90 equations, then the certification line. In a scratch tree (experiment 100) whose one chapter cites a theorem 99.9, a definition 77.7 and an equation 88.8 that are defined nowhere, and whose one stream cites a theorem 55.5 that does not exist, the script printed the same certification line. It also counted 99.9 as a cataloged theorem, because a mention and a definition are the same pattern to it: a citation to a missing theorem enlarges the catalog instead of raising an error. The "100%" is a constant.
+
+K-331. Scale of what it covers. In the real tree, 30 distinct theorem numbers and 20 definition numbers are found across 25 chapters, by that pattern. The pattern requires capitalised words and dotted numbers, so a chapter that writes "Theorem 3.2" in another case is not seen (a property of the regex; I did not count how many chapters do). The docstring's "100+ streams" is 183 in this clone.
+
+K-332. The dual-push script is a real check, with narrow meaning. It reads the local HEAD and the heads of refs/heads/main on the remotes named origin and github with git ls-remote, prints the three, and prints "Dual-Push Parity Certified: 100% in lockstep across both remotes" only if all three are equal (lines 68-83); otherwise it prints a discrepancy and returns 1. Of the three, it is the only one whose certification can fail. Its limits: a failed ls-remote returns None for that remote and makes the comparison false, so an unreachable remote reads as a discrepancy, which is the safe direction; it compares one branch's tip, not file content or tags; and it cannot say anything about the work tree. I did not run it, since it needs the user's remotes.
+
+K-333. The corpus-sample verifier checks a column. It opens one parquet sample, counts rows, takes the minimum and maximum of a loss column, and counts rows where a column named axioms_count is not zero, and asserts that count is zero (lines 108-117) before printing "100% Zero-Axiom Lean 4 Compliance Confirmed". The statement depends on a stored column; the script never opens a Lean file or any proof. Whether the column holds a measured value or a constant written by the pipeline was not examined here (needs-measurement); Chapter 116 found literal flags of the same kind in a converter. The sample path, dist/parquet_lake_samples/sample_block_00001.parquet (line 96), is not tracked in the clone (git ls-files shows the lake under dist/parquet_lake, with no samples directory), so the script returns False at its first branch on this clone (by reading, not by running). The module docstring promises checks of "theorem schema, zero-axiom constraints, and sha256 checksums"; the code has no schema check and no checksum.
+
+WHAT IS RIGHT
+The dual-push check can fail and fails safe. The sample verifier asserts on a real predicate and reports a missing file honestly.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 100 is the scratch-tree control for the first script. Line numbers come from a numbered listing of the three files. The clone's tracked-file list was searched for the sample path.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-329: the citation certifier compares nothing; the certification is unconditional.
+2. K-330: a tree citing missing items gets the same certificate; mentions enlarge the catalog.
+3. K-331: 30 theorem and 20 definition numbers found by a case-sensitive pattern; 183 streams.
+4. K-332: the dual-push check can fail, and covers one branch tip only.
+5. K-333: the sample verifier checks a stored column, not Lean, and its input file is not in the clone.
+6. Limits: two scripts not run; nothing about the remotes known.
+
+REFERENCES
+scripts/verify_cross_volume_citations.py lines 3-6, 21-47; scripts/verify_dual_push_sync.py lines 61-83; scripts/verify_corpus_sample.py lines 96-118; Chapter 116. Experiment 100 files.
+
+Next: Chapter 122 checks the frontier corpus builder.

@@ -1,0 +1,44 @@
+Vol IV - Chapter 81: One readv and a Careful Benchmark
+
+"The same repository can hold the loosest measurement and the tightest one. Read both before you read the paper."
+
+81.1 Scope
+
+Two io_uring files and one paper at commit d35ba31: csrc/fused_iouring_gather_scatter.cpp (118 lines) with paper 594 and the committed gather-scatter results; and the repository's own direct-read benchmark (run_iouring_direct_read_benchmark in csrc/fused_iouring_weight_streamer.cpp, lines 200-306, driven by scripts/bench_iouring_direct.py, result benchmark_results/iouring_direct_read.json). Nothing was run on a disk. Exp 64 (Chapter 80) and exp 65 are arithmetic over committed results, captured run output, not committed.
+
+81.2 The gather-scatter engine issues one contiguous readv
+
+iouring_gather_scatter_read (lines 71-104) prepares one readv with the full iovec array and a single file offset, then waits. The iovecs point to separate memory buffers but the kernel fills them from one contiguous file range starting at file_offset. Nothing in the engine reads fragmented disk locations. Paper 594's introduction describes weight matrices "fragmented across disparate disk blocks"; the engine gathers into scattered memory, not from scattered storage. This is a design reading, not a defect: scatter into memory is a legitimate use. Other facts from the source: the queue depth parameter (64 in the benchmark) never matters, because only one request is ever in flight; the ring is created with flags 0 at line 38, so SQPOLL is not enabled although paper 594 says the engine uses "kernel-bypass polling rings (IORING_SETUP_SQPOLL)"; no fixed or registered buffers are used although the paper's table says "Vector Fixed Ring"; and O_DIRECT falls back silently to a buffered open (lines 44-46) with no flag reporting which was used.
+
+81.3 Finding K-160: paper 594's 10.6 GB/s has no counterpart in the committed results
+
+Committed gather-scatter results (reproducible_iouring_hardware_benchmark.json) run from 273 MiB/s (16 vectors of 4 KiB) to 1,179 MiB/s (1,024 vectors, 4 MiB), which is 0.287 to 1.236 GB/s. Paper 594 states 10.6 GB/s for the engine, 8.58 times the best committed row, on a drive it names as a PCIe 4.0 NVMe. A PCIe 4.0 x4 link carries 7.88 GB/s at most (my arithmetic), so 10.6 GB/s is 1.35 times the link, whichever drive is used. The paper's 2.4 and 5.1 GB/s baselines for read and readv also have no result file in the inspected sources. The repository's own direct-read benchmark reaches a best of 2.33 GB/s, so the paper figure is 4.55 times higher than anything committed for a plain 1 MiB read stream. The paper's status line says "Empirically Measured Hardware Benchmark"; on this evidence the table is author-reported.
+
+81.4 Finding K-161: the gather-scatter benchmark cannot say what it measured
+
+The script (scripts/benchmark_iouring_hardware.py, lines 22-44) writes random bytes with write and flush, with no fsync and no cache drop, and creates the file in the current directory, whose filesystem is not recorded. It ignores the readv return value and passes dst_buffers as None, so no copy to a destination ever happens. Whether the read was direct or buffered is unknown, since the engine does not say and the fallback is silent. The measured latencies are for a read of 64 KiB to 4 MiB from a recently written file; the 16-vector row costs 228.58 us. Without a cache state, these are not storage figures. Compare Chapter 80: the same script writes the other file the same way.
+
+81.5 The direct-read benchmark is the careful one
+
+The weight-streamer benchmark does what the others do not. It writes incompressible pseudo-random blocks (a splitmix64 pattern), calls fsync, then posix_fadvise DONTNEED; opens with O_DIRECT if asked; reports whether direct, fixed-buffer and SQPOLL modes were actually active; checks each completed read length; and verifies content. Its committed result has six rows of 4 GiB (4,096 blocks of 1 MiB): buffered qd 8 at 2.135 GB/s; direct qd 1 at 0.903; direct qd 8 failed; direct fixed qd 8 at 1.719; direct fixed SQPOLL qd 8 at 2.330; and the last row at 1.816. Recomputing bytes over seconds reproduces every figure (exp 65). Two details limit it.
+
+Finding K-162: row 3 failed and was not re-run. Its return code and error are -2 (ENOENT), no bytes were read, and the file's records show no retry. The comparison "direct qd 8 without fixed buffers" is the one that would isolate the fixed-buffer gain; it is missing, so row 4 versus row 5 is the only fixed-buffer comparison, and it is confounded with SQPOLL. I do not know why ENOENT occurred; the source creates the file with O_CREAT at line 226 before opening it, so a cause I can name from reading alone would be speculation.
+
+Finding K-163: row 6 is labelled fixed and SQPOLL at qd 32, but fixed_active is 0. The source registers qd buffers of 1 MiB (32 MiB at qd 32) and silently runs unregistered if registration fails (line 261). A locked-memory limit is one possible cause (hypothesis, limit not recorded). Row 6 therefore compares SQPOLL without fixed buffers at qd 32 against row 5; its drop from 2.33 to 1.816 GB/s is not a qd 32 versus qd 8 result for fixed-buffer SQPOLL.
+
+Verification is by sampling: every 509th byte is compared, 2,061 of 1,048,576 bytes per block (0.197 percent). Corrupt-block counts of zero show the sampled bytes were right and that lengths were full; they do not show every byte was.
+
+81.6 Verification and Reproducibility
+
+Scripts exp64 and exp65, with results, over the committed JSON at d35ba31. Not done: a run on storage; strace of the open flags; a check that the compiled .so matches the source; the drive model and limit. The 7.88 GB/s figure is a protocol ceiling by arithmetic, not a drive spec.
+
+Chapter Summary and Formal Manifest
+1. K-160: paper 594's 10.6 GB/s is 8.58 times the best committed gather-scatter row, 4.55 times the repository's best direct read, and 1.35 times a PCIe 4.0 x4 link.
+2. K-161: the gather-scatter benchmark has no cache control, no direct-open flag, and ignores the read result.
+3. K-162: the direct-read benchmark's row 3 failed (ENOENT) and was not re-run.
+4. K-163: row 6 reports fixed buffers requested but not active.
+Negative result: the direct-read benchmark's own throughput arithmetic is correct, and its design is the best of the io_uring benchmarks read so far.
+
+References: csrc/fused_iouring_gather_scatter.cpp; csrc/fused_iouring_weight_streamer.cpp; scripts/bench_iouring_direct.py; scripts/benchmark_iouring_hardware.py; benchmark_results/iouring_direct_read.json; docs/benchmarks/reproducible_iouring_hardware_benchmark.json; papers/phase_6_blackwell_kernels_and_dma_engines/paper_594_fused_iouring_gather_scatter_engine.md.
+
+Chapter 82 turns to the next group of io_uring engines with no benchmark of their own.

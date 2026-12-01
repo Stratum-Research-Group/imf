@@ -1,0 +1,41 @@
+Vol IV - Chapter 175: The Chat CLI: An O(1) Banner Over Two Generation Paths
+
+"A banner is a claim. Check it against the branch that ran."
+
+SCOPE
+This chapter reads and runs chat_imf.py (252 lines) at repository commit d35ba31. It is unchanged at 03e899c0 and 22fd4f2f (empty diff). No trained checkpoint, vocabulary or corpus it names is in the checkout. Experiment 154 runs the script's own main() on CPU from a scratch directory with SYNTHETIC checkpoints: a small randomly initialised multi-head model (width 32, 2 layers, 13-character vocabulary) and a small randomly initialised IMFOmniLM (width 32, 2 layers), each saved under the keys the script reads. The generated text is from random weights and carries no information about a trained model. Captured run output, not committed. Triton stubbed.
+
+CLAIMS UNDER TEST
+The banner (lines 213-217) prints "Decoding Complexity : O(1) constant state per step" and "Polytope Virtual Grid: 10D Hendecaxennon / Decayotton". The option help (line 130) describes --cot as "Enable Bidirectional Chain-of-Thought (CoT) cut reasoning mode". The docstring (line 33) says the script supports "both recurrent O(1) step generation and autoregressive sequence forward passes"; the comment at line 89 names IMFOmniLM as the forward-path case, so the script itself knows which branch that model takes.
+
+K-611. The --cot option does nothing. The flag is defined at line 130 and the name args.cot occurs nowhere else in the file (zero matches by search). A user who passes it gets the same generation as without it. No cut-reasoning code path exists in this script.
+
+K-612. The O(1) banner is printed for both paths and is true for one. The script chooses recurrent generation only when the model has both init_streaming_states and generate_step (lines 48-50). The multi-head model has them; the IMFOmniLM class that Chapters 167 and 174 train and save does not (experiment 154, part A). For an OmniLM checkpoint the script takes the other branch, which feeds the whole growing token sequence through the model for every new token (lines 94-114), so total work for a response grows with the square of its length in the usual way for an uncached forward pass (judgment from the code; not timed over lengths here). The per-run label differs: the recurrent branch printed "O(1) recurrent step" and the OmniLM branch printed "IMF-OmniBlock forward" (parts B and D2), while the banner above both said O(1). The tokens-per-second figure printed after generation includes whatever branch ran, so it is not comparable across the two.
+
+K-613. A missing vocabulary file ends in an unrelated error. When the Omni branch looks for data/tinystories_bpe.json and the file is absent, the tokenizer variable is set to None (line 161; line 192 does the same for the character branch). The script goes on to load and print the banner and then fails inside generation with AttributeError: 'NoneType' object has no attribute 'char2idx' (experiment 154, part D, measured). There is no message that a vocabulary is missing.
+
+K-614. The recurrent step agrees with the parallel pass for the multi-head model. In part C (not in the script), the random-weight multi-head model processed 24 characters once in parallel and once through the streaming step; the largest absolute logit difference was 1.3e-05 at logit magnitudes up to 39.3, and the argmax agreed at 24 of 24 positions. One seed, random weights, CPU; no trained-model or long-sequence claim. This supports using the recurrent branch for this model class.
+
+K-615. Calibration branch. If the checkpoint path does not exist the script trains a fresh model for 80 steps on TinyShakespeare and then chats with it (lines 193-211), after printing "Scaffolding pretrained weights". Eighty steps is a warm-up, not pretraining (judgment on the wording). That branch imports load_dataset from the corpus script, whose data folder is absent from the checkout (Chapter 169, K-581), so it was not run. The checkpoint load at line 140 omits weights_only, unlike the sibling scripts; the effect depends on the installed torch default and was not tested.
+
+SUPERSEDED NOTE
+Chapter 169 noted the missing TinyShakespeare data; K-615 applies it to this script's fallback branch.
+
+WHAT IS RIGHT
+Top-k filtering and temperature are applied before sampling in both branches; the end-of-sequence id is honoured when the tokenizer has one; the recurrent branch warms its state with the prompt before sampling; the script accepts three checkpoint layouts by their keys.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 154 ran in about two seconds on CPU. Not run: any trained checkpoint, the calibration branch, GPU, interactive mode. Random weights generated repeated characters, which is expected and is not a finding.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-611: the --cot flag is defined and never used.
+2. K-612: O(1) banner is shown for both paths; OmniLM checkpoints use an uncached forward pass.
+3. K-613: a missing vocabulary file produces an AttributeError.
+4. K-614: recurrent and parallel logits agree within 1.3e-05 (random weights).
+5. K-615: the 80-step "pretrained" branch depends on absent data.
+6. Limits: random weights; synthetic checkpoints.
+
+REFERENCES
+chat_imf.py lines 33, 48-50, 89-122, 130, 140, 160-161, 188-211, 213-217 (commit d35ba31, unchanged at 03e899c0 and 22fd4f2f). Experiment 154 files. Chapters 167, 169, 174.
+
+Next: Chapter 176 reads the self-correction REPL.

@@ -1,0 +1,43 @@
+{
+ "scripts_run": 13,
+ "exit0": 13,
+ "lake": {
+  "files": 75,
+  "bytes": 367932,
+  "min_bytes": 4068,
+  "max_bytes": 7470,
+  "files_over_16384": 0
+ },
+ "printed_MBps_or_GBps": {
+  "bidirectional_splice": "1481.39 MB/s",
+  "direct_splice_ring": "1027.39",
+  "direct_splice_v2": "729.86",
+  "double_buffering_ring": "751.07",
+  "fixed_buffers": "1588.05",
+  "mmap_splice_ring": "541.20",
+  "multishot_read": "1270.39",
+  "registered_splice": "882.63",
+  "splice_pipe": "898.03",
+  "sqpoll_ring": "1548.13",
+  "vectored_reader": "860.25",
+  "parquet_zero_copy": "0.011 GB/s",
+  "registered_files": "81.18 MB/s (78.45 in the instrumented rerun)"
+ },
+ "instrumented": {
+  "parquet_zero_copy": {
+   "total_bytes": 367932,
+   "iters": 200,
+   "elapsed_s": 0.000165,
+   "bytes_over_elapsed_MBps": 2126.6
+  },
+  "registered_files": {
+   "total_bytes": 367932,
+   "iters": 100,
+   "elapsed_s": 4.4728e-05,
+   "bytes_over_elapsed_MBps": 7845.0
+  }
+ },
+ "accumulating_scripts": 11,
+ "divide_once_scripts": 2,
+ "note": "single runs; hand-assembled from captured output; page-cache reads, not device measurements"
+}

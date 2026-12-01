@@ -1,0 +1,38 @@
+Vol IV - Chapter 148: Two Decoders, Two Targets, One Throughput Table
+
+"A speed comparison between programs that print different text is a comparison of two jobs."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_1b_speculative.py (123 lines), benchmarks/legacy_benchmarks/benchmark_1b_tree_speculative.py (72 lines), imf/polytope_tree_speculative.py (the tree decoder, 133 lines in the inspected copy) and, for contrast, imf/speculative_polytope_decoder.py, at repository commit d35ba31. All four files are unchanged at 03e899c0 (empty diff). The two benchmarks load a 1.14B target and a 5M drafter from container files that are not in the clone, so neither script was run and no throughput for the repository's models is reproduced. The CUDA tree-verification kernel (imf/kernels/triton_speculative_tree.py) was not read or run; every statement about the tree decoder here concerns its non-CUDA fallback path (lines 91-119), and CPU agreement is not CUDA correctness. Experiment 127 (IVX-127) is captured run output, not committed. It runs the repository's two decoder classes unmodified on small random-weight models on CPU (target d_model 64, two layers; drafters of d_model 32 with a different seed, and an exact copy of the target), 20 random prompts of 16 tokens, 16 new tokens. These are toy substitute models, not the repository's 1.14B and 5M models, and they say nothing about acceptance rates of the trained pair.
+
+CLAIMS UNDER TEST
+The tree benchmark's docstring (lines 1-5) promises a "direct comparison" of linear speculative decoding (gamma 4) against tree drafting (branch 2, depth 2). It prints "Comparison Complete" and the two throughputs (lines 67-69). The linear benchmark prints "[PASS] Exact distribution match" if its output equals a baseline loop (line 120), and prints GPU memory against a fixed "16.0 GB" with the words "Comfortably inside RTX 5060 Ti budget" (line 73).
+
+K-464. The two decoders in the comparison do not generate the same text. The linear decoder passes target and drafter logits through a repetition guard (guard_against_greedy_collapse, speculative_polytope_decoder.py lines 24 and 120, 132); the tree decoder contains no guard (no reference to it in polytope_tree_speculative.py) and verifies by raw argmax (lines 100 and 113). In experiment 127, on 20 of 20 prompts the linear decoder output equalled the guarded greedy baseline and not the raw greedy baseline; on 20 of 20 the tree decoder output equalled the raw greedy baseline and not the guarded one; tree and linear outputs differed on all 20, with both the random drafter and the exact-copy drafter. The measured gap is the guard's effect on a random-weight target and need not equal its effect on the trained model. The point stands independent of that size: lines 68-69 divide the same token budget by two different runtimes of programs that decode under different rules.
+
+K-465. The tree benchmark has no correctness check at all. Unlike the linear benchmark it never compares either output to a baseline, and the completion banner at line 67 is unconditional. Combined with K-464, a reader who sees the banner cannot learn from the script whether the faster decoder produced the text the slower one would have. The linear benchmark's own parity check compares against a raw baseline (lines 83-89, 119), the mismatch already measured in Chapter 143 on a toy pair; on the same toy, the check would report divergence for a correct decoder.
+
+K-466. The depth parameter does nothing. PolytopeTreeSpeculativeDecoder takes tree_depth (default 3, line 32) and stores it (line 37), but the draft loop always drafts exactly two levels (lines 59-72) and verification fixes depth = 2 (line 82). In experiment 127, tree_depth=3 and tree_depth=2 gave identical outputs and identical step counts on 20 of 20 prompts, for both drafters. The benchmark passes depth 2 (line 58), so its own run is not affected; any ablation over depth using this class would measure nothing. Branch factor is used. Separately, the class docstring (lines 22-27) says all B^D leaves are evaluated, while the code evaluates B paths of length 2 (a greedy second level for each of the top-B first tokens), not B^2.
+
+K-467. Throughput arithmetic and timing are loose. Both benchmarks compute tokens per second as the requested token count divided by wall time (linear line 112, tree lines 53 and 64), not the count generated. The tree decoder appends up to two accepted tokens per step and does not trim: with the independent random drafter, 12 of 20 runs ended one token over the 16 requested (8 of 20 exact), and with the exact-copy drafter 20 of 20 exact. The error is at most one token in this setting and is small against a 16 or 24 token budget; it is not corrected in the script. There is no warm-up run, so the first decoder timed (linear, in the tree benchmark) pays one-time costs that the second does not; the order favours the tree decoder if anything is cold. There is one random prompt (fresh each run, not seeded), so no run can be repeated or averaged. Random prompt tokens are drawn uniformly from 10-3999, which are not text, so any acceptance rate on them describes the models on noise. The printed "16.0 GB" and the budget wording are constants, not queries of the device.
+
+SUPERSEDED NOTE
+This chapter does not change Chapter 143; it extends the same guard finding to the second decoder and adds a separate tree decoder finding.
+
+WHAT IS RIGHT
+Greedy tree verification itself is sound in the fallback path: in experiment 127 the tree decoder reproduced the raw greedy baseline exactly on 20 of 20 prompts for both drafters, so on these toy models the tree algorithm does what greedy verification promises. The linear decoder reproduced its own guarded baseline exactly on 20 of 20. Each decoder is internally consistent; the comparison between them is what is unsound. The same experiment's step counts also behave as designed: with a perfect drafter the linear decoder used 4 steps for 16 tokens and the tree decoder 8.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from numbered listings. Experiment 127 uses model seeds 11 and 22, prompt seeds 100-119, torch on CPU with 2 threads, about 40 seconds. Not run: either benchmark script, the 1.14B and 5M models, the CUDA tree kernel, any timing comparison (toy timings are not reported because they say nothing about the repository's models).
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-464: linear output equals guarded greedy, tree output equals raw greedy; they differ on 20 of 20 toy prompts.
+2. K-465: the tree benchmark has no parity check and an unconditional completion banner.
+3. K-466: tree_depth is ignored; depth 2 and 3 are identical in 20 of 20.
+4. K-467: throughput uses the requested count, no warm-up, one unseeded noise prompt, constant memory text.
+5. Limits: toy random-weight models, CPU fallback path only, scripts not run.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_1b_speculative.py lines 22-23, 54, 68, 73, 76, 83-89, 112, 119-120; benchmarks/legacy_benchmarks/benchmark_1b_tree_speculative.py lines 42-69; imf/polytope_tree_speculative.py lines 32-37, 59-82, 91-119; imf/speculative_polytope_decoder.py lines 24, 120, 132 (commit d35ba31, identical at 03e899c0). Experiment 127 files.
+
+Next: Chapter 149 reads the multi-domain evaluation script.

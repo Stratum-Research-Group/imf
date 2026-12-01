@@ -1,0 +1,27 @@
+# Vol IV exp98: reproduce the node/link construction of scripts/generate_lean_dag_visualizer.py (lines 10-51) without writing files,
+# and compare its links with real `import` edges among the same modules. Read-only, cwd=repo root.
+import os,glob,re,json
+lf=sorted(glob.glob("docs/thesis/volume_*/proofs/*.lean"))+sorted(glob.glob("lean_pilot/Pilot/*.lean"))
+seen=set();nodes=[];path={}
+for f in lf:
+    b=os.path.basename(f)[:-5]
+    if b in seen: continue
+    seen.add(b);nodes.append(b);path[b]=f
+links=[(nodes[i],nodes[i+1]) for i in range(len(nodes)-1) if True]  # layer test needs classifier; computed below
+src=open("scripts/generate_lean_dag_visualizer.py").read()
+# rerun the script's real node/link code in a sandbox namespace with output suppressed
+code=src.split("html = f")[0]
+ns={}
+exec(compile(code,"dag","exec"),ns)
+N=ns["nodes"];L=ns["links"]
+ids={n["id"] for n in N}
+imp=set()
+for n in N:
+    t=open(path[n["id"]],errors="ignore").read()
+    for m in re.findall(r"^import\s+(\S+)",t,re.M):
+        last=m.split(".")[-1]
+        if last in ids and last!=n["id"]: imp.add((n["id"],last))
+linkset={(l["source"],l["target"]) for l in L}
+inter={(a,b) for a,b in linkset if (a,b) in imp or (b,a) in imp}
+print(json.dumps({"files_globbed":len(lf),"nodes":len(N),"links":len(L),"layers":{k:sum(1 for n in N if n["layer"]==k) for k in {n["layer"] for n in N}},
+ "real_import_edges_between_nodes":len(imp),"links_matching_a_real_import":len(inter),"nodes_with_any_real_import_edge":len({a for e in imp for a in e})}))

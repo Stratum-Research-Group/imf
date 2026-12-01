@@ -1,0 +1,39 @@
+{
+ "stdout": [
+  "",
+  "================================================================================",
+  "IMF LANGUAGE MODEL PRETRAINING & GENERATION DEMO on cpu",
+  "================================================================================",
+  "[*] Training model (173,984 parameters)...",
+  "  Step  1/30 | Loss: 26.8041",
+  "  Step 10/30 | Loss: 23.7026",
+  "  Step 20/30 | Loss: 18.7897",
+  "  Step 30/30 | Loss: 16.1705",
+  "[+] Pretraining loop verified (4508.8 ms total, 150.29 ms/step)",
+  "",
+  "[*] Testing O(1) Streaming Autoregressive Generation...",
+  "\u2713 Generated 16 tokens via O(1) recurrent step: [42, 42, 42, 42, 42, 42, 42, 42]...",
+  "================================================================================"
+ ],
+ "error": null,
+ "ln_1000": 6.907755278982137,
+ "C_parity_max_abs_diff_per_position": [
+  1e-05,
+  1.3e-05,
+  1.4e-05,
+  1.2e-05,
+  1e-05,
+  1.7e-05,
+  1.1e-05,
+  1.2e-05,
+  1.3e-05,
+  1.2e-05,
+  1.6e-05,
+  1.4e-05,
+  1e-05,
+  1.1e-05,
+  2.1e-05,
+  1.9e-05
+ ],
+ "C_logit_scale_max_abs": 58.8083
+}

@@ -1,0 +1,103 @@
+Vol IV - Chapter 67: A GELU That Is Wrong Between the Clamps
+
+A fit is a claim about an interval. Evaluate the interval.
+
+
+67.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_polynomial_act.cu (76 lines, read
+in full) and papers/phase_5_certified_scaling_lie_geometry_io/
+paper_470_fused_blackwell_polynomial_activations.md (read in full; status
+line "Evidence Included - Not Independently Reviewed"). The repository's
+integrity report lists a built sm_120 object exporting
+launch_fused_blackwell_bit_polynomial_act. A search of tests and
+benchmarks for the kernel name found no match. Run record IVX-51 evaluates
+the kernel's activation function, copied from lines 13-26, on a grid of
+24,001 points on [-6, 6] in float64 against the exact GELU (erf form). This
+tests the function on the CPU; the CUDA kernel was not run.
+
+67.2  Claims
+------------
+Paper 470: a degree-5 minimax polynomial P5(x) = c1 x + c2 x^2 + c3 x^3 + c4
+x^5 (0.5, 0.398942, -0.06649, 0.005541) approximates GELU "over the
+interval [-3.0, 3.0]"; outside it GELU is x for x > 3 and 0 for x < -3;
+maximum absolute error 0.0031; "zero downstream perplexity degradation";
+0.019 ms against 0.098 ms for torch.nn.GELU at hidden dimension 4,096
+(14.82 against 2.89 TFLOPS, 5.12x). The kernel also writes a bitplane whose
+bit is set when the activation is positive (line 52).
+
+67.3  Check 1: the fit (K-122)
+------------------------------
+Exact GELU(x) = x Phi(x). In the port (the tanh form used as the paper's
+reference differs from the erf form by at most 4.7e-4 on the grid):
+- error at selected x, polynomial against exact GELU: x = -3: 2.54;
+  -2.5: 1.76; -2: 1.00; -1: 0.159; 0: 0; 0.5: 0.0041; 1: 0.0034; 2: 0.287;
+  2.9: 1.43; 3: 1.65.
+- maximum absolute error on [-3, 3]: 2.54, at x = -3 (the polynomial gives
+  2.54 where GELU is -0.0040). This is 820 times the reported 0.0031.
+- the fraction of grid points in [-3, 3] with error at most 0.0031: 9.1%.
+- the polynomial at x = 3 is 4.64; the code returns x = 3 just above 3: a
+  jump of 1.64 at the switch (line 25).
+- outside [-3, 3] the code's error is at most 0.0040 (the true value
+  at |x| = 3 is not exactly x or 0).
+The first two coefficients (c1 = 0.5, c2 = 0.3989 = 1/sqrt(2 pi)) are the
+leading terms of GELU's series at zero (my reading), which fits the
+accurate band near zero (0 to about 1.1 on the grid) and not the stated
+interval. The claim is about this function as written, evaluated in
+float64; float32 rounding does not change a 2.5 error.
+
+67.4  Check 2: the negative clamp and the bitplane (K-123)
+-----------------------------------------------------------
+The code takes fmaxf(0, poly) (line 25). GELU has a negative lobe, minimum
+-0.170 at x = -0.752; the port's output never goes below 0 (0 negative
+values on the grid), so the negative lobe is cut to 0: the value at x = -1
+is 0 against -0.159, and at -0.5 is 0 against -0.154. The paper's diagram
+(section 1) calls the final step clamp(poly, 0, x); the file does
+fmaxf(0, poly) only.
+The bitplane bit (act > 0) should equal (x > 0) for exact GELU. For the
+kernel function the bit disagrees on 3,844 of 24,001 grid points (16.0%),
+all with x < 0, between x = -3 and x = -1.08: there the polynomial is
+positive where GELU is negative. The half output (line 51) carries the
+same values. No test in the inspected sources compares either output.
+
+67.5  Check 3: the benchmark table (K-124)
+------------------------------------------
+Paper 470's table reports max L1 error 0.0031 for this kernel: not
+reproduced; the port gives 2.54 on the stated interval. Throughput: 14.82
+TFLOPS x 0.019 ms = 2.8e8 floating-point operations for a 4,096-wide
+layer, about 69,000 operations per element; the table states no token
+count. The 2.89 TFLOPS torch row gives the same 2.8e8 (0.098 ms),
+so both rows share a work count that the paper never defines. The unfused
+CUDA row has a 2.4x ratio, and the 5.12x is a throughput ratio (14.82/2.89)
+where the latency ratio is 5.16. The "4 clock cycles" and "fmaf Horner"
+statements (section 2): the code writes the powers out (lines 20-24) and
+has no fmaf call (grep: 0); cycle figures are needs-measurement. The "zero
+downstream perplexity degradation" claim is an author statement with no
+model or dataset named in this paper.
+
+67.6  Verification and Reproducibility
+--------------------------------------
+Script exp51_polynomial_gelu_port (delivered as .txt with result; captured
+run output, not committed). The port copies the activation from lines
+13-26. Limits: CPU, float64; 24,001-point grid; no GPU run; hidden-state
+distributions of any network not examined (so impact on a trained model
+is not measured here, and a model whose activations sit within the
+accurate band would see less of this).
+
+67.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-122: the kernel's activation, as written, has maximum error 2.54 on
+   [-3, 3] against the reported 0.0031; 9.1% of the interval meets 0.0031;
+   a 1.64 jump at x = 3.
+2. K-123: the negative lobe is clamped to 0 and the sign bit disagrees with
+   x > 0 on 16.0% of the grid (all at x between -3 and -1.08).
+3. K-124: the benchmark table's error figure is not reproduced and its
+   work count is undefined; the "perplexity" and "cycles" statements are
+   unsupported.
+
+67.8  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_polynomial_act.cu; paper_470;
+benchmark_results/cuda_kernel_integrity_report.json. Run record IVX-51.
+
+Chapter 68 continues with the rotor slerp kernel.

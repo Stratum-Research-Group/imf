@@ -1,0 +1,38 @@
+Vol IV - Chapter 103: A Cold-Start Ratio From One Sample, and a P95 That Is a Maximum
+
+"Name the model you measured. It is the only model you measured."
+
+SCOPE
+This chapter reads scripts/benchmark_first_token_cold_start.py (85 lines), the committed result benchmark_results/first_token_cold_start.json, and scripts/benchmark_concurrent_api.py (84 lines) at repository commit d35ba31. Neither script was run: the first needs a GPU and a model download, the second needs a server on port 8085. Experiment 82 is arithmetic on the committed JSON and on the second script's percentile rule; its output is captured run output, not committed. Not reproduced: any latency.
+
+K-235. The "IMF" cold-start benchmark times a different model. The banner on line 22 reads "IMF FIRST-TOKEN COLD START & WARM TTFT BENCHMARK". The model loaded on lines 26-28 is Qwen/Qwen2.5-0.5B in float16 through the Hugging Face loader, and the committed result records that model_id. No IMF code is imported. The word IMF appears in the file once, in the banner (a search of the file). The docstring's "genuine silicon execution latencies" is accurate for the card the author ran on and says nothing about the IMF runtime. Scope: for this file as inspected.
+
+K-236. The cold figure is one sample. The committed result gives cold_start_ttft_ms 429.88 against warm_mean_ttft_ms 9.68 (standard deviation 0.24 over 20 iterations) and cold_to_warm_ratio 44.41. I recomputed 429.88 / 9.68 = 44.41 (experiment 82), so the arithmetic is right. The numerator comes from a single forward pass (lines 37-43), so its spread is unknown and the ratio carries no error bar, while the denominator has 20 samples. A cold pass in the script is the first forward after loading, so it includes lazy initialisation and kernel selection, which is what the author says it measures; it excludes weight loading and tokenisation. The warm loop reuses the same prompt, so every warm pass has identical shapes. Judgment: a single cold sample is a normal way to measure a one-time event, but it should be stated as n = 1, and repeated process starts would be needed for a distribution.
+
+K-237. The recorded commit is not in the pinned clone. The result names git_commit 9ae6195042e9495911492428c7308da1478466f0; git in the clone reports that object as not valid (checked with a type query), the same situation as Chapters 89 and 91. The file itself is committed at a different revision in the clone.
+
+K-238. The concurrency benchmark does not measure first-token time. Its docstring lists "Time to First Token (TTFT)" first (line 5). The request sets stream to false (line 25) and times the whole response (lines 35-38), so what it reports is total latency per request, and tokens per second is completion tokens over elapsed time for the request or the batch. There is no streaming read and no TTFT field.
+
+K-239. The "P95" is the maximum at three of four levels. Line 71 uses the 95th-percentile estimate only when there are at least 20 latencies, otherwise the maximum. Requests per level are twice the concurrency: 2, 8, 16 and 32. Only the last (concurrency 16) reaches 20; for 1, 4 and 8 the printed "P95" is the maximum of 2, 8 and 16 values (experiment 82). Even at 32 samples a 95th percentile rests on the top one or two values. The mean latency at those levels is a mean of 2 to 32 numbers per run.
+
+K-240. The closing banner is a constant. Line 80 prints "ALL CONCURRENCY LEVELS TIMED OUT 0 ERRORS". The words are an unconditional print. An exception from a failed request would stop the script through fut.result() before the banner, so "no errors" holds for a run that finishes, and "timed out" in the sentence reads as a defect to a first-time reader. The script also depends on a local server (127.0.0.1:8085) that the clone does not include a result for; no committed concurrency result was found in benchmark_results.
+
+WHAT IS RIGHT
+The cold-start script synchronises before and after each timed pass, as it should on CUDA, reports a standard deviation for the warm figure, and writes its commit and hardware into the result. The ratio arithmetic is correct. The concurrency script sends distinct prompts (an index suffix) so a cache could not answer all requests from one entry, and its request count scales with concurrency.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 82 recomputes the ratio, counts samples and applies the percentile rule. Line numbers were taken from numbered listings. Not reproduced: no latency was measured.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-235: the IMF-labelled benchmark loads Qwen2.5-0.5B.
+2. K-236: cold start is one sample; the 44.41x ratio is arithmetically right but has no error bar.
+3. K-237: the recorded commit is not in the clone.
+4. K-238: the concurrency script reports total latency, not TTFT.
+5. K-239: "P95" is the maximum at concurrency 1, 4 and 8.
+6. K-240: a constant closing banner; no committed concurrency result found.
+7. Limits: nothing run on hardware.
+
+REFERENCES
+scripts/benchmark_first_token_cold_start.py lines 22-82; scripts/benchmark_concurrent_api.py lines 5, 25, 35-38, 57, 71, 80; benchmark_results/first_token_cold_start.json (commit d35ba31). Experiment 82 files.
+
+Next: Chapter 104 reads the streaming throughput benchmark.

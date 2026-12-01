@@ -1,0 +1,35 @@
+Vol IV - Chapter 123: A Loop That Cannot Tell Its Direction
+
+"A test that passes by identity has measured the identity."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_wilson_loop_invariance.py (79 lines) and the module it uses, imf/gauge_polytope_complex.py (lines 21-60), at repository commit d35ba31. Experiment 103 re-runs the benchmark's computation on CPU for 20 random initialisations, loading the module by file path. Output is captured run output, not committed. No committed result file for this benchmark was found in benchmark_results (not found in inspected sources). The repository stayed unmodified.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-14) says the benchmark evaluates "topological invariance of the SU(2) gauge-equivariant simplicial complex under syntactic word-order permutations". The closing summary (lines 73-75) states: "1. Gauge Cyclical Holonomy: Re(U_ij U_jk U_ki) = Re(U_jk U_ki U_ij) is exact within 1e-6 tolerance. 2. Topological Parity Detection: Loop orientation inversion flips holonomy conjugate, discriminating causal order."
+
+K-340. The cyclic invariance is a theorem about traces, not a result about the model. The real part of a product of unit quaternions equals half the trace of the matrix product, and the trace is unchanged by moving the first factor to the end. Any three unit quaternions, trained or random, give the same real part for the original loop and its two cyclic shifts. Experiment 103 shows it: over 20 random initialisations the largest difference between a loop and its cyclic shifts is 1.8e-7, which is float32 rounding (below both the 1e-5 pass tolerance on line 64 and the 1e-6 stated in the summary, so that sentence holds as written). The benchmark's "EXACT CYCLIC INVARIANCE" would hold for any parameters, so it cannot fail and says nothing about word-order handling by the model. It also applies to the three vertices (1, 4, 8) fixed on line 35, and no sentence is permuted: the docstring's "syntactic word-order permutations" refers to no input.
+
+K-341. The orientation test cannot detect orientation. The connections are built from the skew-symmetrised edge parameters (lines 46-60 of the module), so the transport from j to i is the exact inverse, that is the conjugate, of the transport from i to j. Reversing the loop therefore gives the conjugate of the original quaternion. The benchmark prints only the real part (line 58, w[0]), and a conjugate has the same real part. Experiment 103 shows both: for the first seed the original loop quaternion is (0.982055, 0.089373, -0.074802, -0.148276) and the reversed one is (0.982055, -0.089373, 0.074802, 0.148276); the largest real-part difference over 20 seeds is 1.8e-7. The vector part does flip sign, so a test of orientation would need to read it; this one does not.
+
+K-342. The printed status is assigned by name. For the reversed loop the code does not compare against a threshold. It labels any row whose name lacks the word "Cyclic" as "ORIENTATION SENSITIVE (Δ = ...)" (lines 66-68) and prints the difference, which will read 0.0000. The line is a label followed by a number that contradicts it. Summary point 2, "discriminating causal order", is not supported by the printed value; an orientation signal exists in the sign of the vector part, which is real, but the benchmark does not measure it (judgment on what the printed lines support).
+
+K-343. The loop values are near the identity. The edge parameters start at a standard deviation of 0.05 (module line 43), so each connection is a rotation by a small angle; the real parts printed are about 0.98 to 0.997 (the first five seeds, experiment 103). A holonomy near 1 is a loop that barely turns. Invariance of such a value to tolerance 1e-5 would be a weaker statement than invariance for large rotations, although K-340 makes either case true. Whether trained connections, which the benchmark does not load (it builds a fresh model on line 31), behave differently was not tested.
+
+WHAT IS RIGHT
+The gauge-theory construction is consistent: skew-symmetry gives inverse transport and the quaternion product is correct. The summary's first sentence is true as arithmetic. The benchmark labels its claim as topological, and the identity it uses is a real property of loops.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 103 builds the module from its file, draws 20 initialisations with torch.manual_seed 0 to 19 on CPU, and computes the three cyclic loops and the reversed loop with the module's own quaternion product. It does not run the benchmark script itself (its package import needs a GPU library). Line numbers come from numbered listings.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-340: cyclic invariance of the real part is the trace property; max difference 1.8e-7 over 20 seeds.
+2. K-341: reversing the loop gives the conjugate; the real part is the same, so the check cannot see orientation.
+3. K-342: the "orientation sensitive" label is by name; its printed delta is about zero.
+4. K-343: untrained connections are near the identity; trained ones not tested.
+5. Limits: CPU, untrained models, the benchmark script not run as written.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_wilson_loop_invariance.py lines 2-14, 29-35, 45-70, 73-75; imf/gauge_polytope_complex.py lines 21-60. Experiment 103 files.
+
+Next: Chapter 124 reads the quantization resilience benchmark.

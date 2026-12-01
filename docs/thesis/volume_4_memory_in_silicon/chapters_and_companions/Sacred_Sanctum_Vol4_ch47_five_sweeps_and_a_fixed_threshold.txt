@@ -1,0 +1,111 @@
+Vol IV - Chapter 47: Five Sweeps and a Fixed Threshold
+
+An algorithm that stops after a fixed count has not converged; it has run out of count.
+
+
+47.1  Scope
+-----------
+csrc/fused_blackwell_bit_jacobi_svd.cu at IMF @ d35ba310 (135 lines, read
+in full) and run record IVX-31, a CPU numpy port (16 x 16, float64 and
+float32, 100 matrices per case, seed 31). The kernel was not compiled or
+run.
+
+47.2  Claims
+------------
+Lines 4-6: "Bitplane Jacobi SVD Decomposition Kernel. Computes exact
+singular value decomposition (A = U * Sigma * V^T) for 16x16
+representation matrices using two-sided cyclic Jacobi plane rotations and
+hardware hypotf primitives."
+
+47.3  What the code does
+------------------------
+The comment on line 48 and the code say one-sided Jacobi: pairs of columns
+(p, q) of A are rotated until they are orthogonal (lines 49-100), with the
+rotation accumulated into V. The header says two-sided; the code is
+one-sided (static reading). MAX_SWEEPS is 5 (line 19) with no convergence
+test. Singular values are the column norms (line 109) and U is the
+normalized columns (line 114). A pair is rotated only if |a_p . a_q| >
+1e-6 (line 77), an absolute test on a squared quantity.
+
+47.4  Check 1: the factorization (passes)
+-----------------------------------------
+Port, Gaussian 16 x 16: |U S V^T - A| at most 1.0e-14 (float64), 4.4e-6
+(float32); |V^T V - I| at most 3.3e-15 and 1.8e-6. The identity holds
+because the final columns are exactly scaled by their norms and V
+accumulates orthogonal rotations. It does not need convergence.
+
+47.5  Check 2: after five sweeps (K-63)
+---------------------------------------
+Largest off-diagonal of A^T A after the sweeps, relative to the largest
+diagonal entry: 6.6e-4 (float64), 2.4e-3 (float32). Largest relative
+singular value error against a reference SVD: 8.7e-4 and 3.2e-3. With 10
+sweeps in float64 (a diagnostic, not what the kernel does) these become
+2.3e-8 and 7.9e-12.
+The effect on U is larger. U is formed by dividing each column by its own
+norm, so a column belonging to a small singular value inherits the
+absolute leftover coupling, which is relative to the largest singular
+value, divided by a small norm. Port, float64, max |U^T U - I|:
+  5 sweeps (kernel):  median 1.4e-3, max 0.97; 54 of 100 matrices above 1e-3
+  10 sweeps (diag.):  median 1.8e-6, max 6.2e-4; none above 1e-3
+  15 sweeps (diag.):  median 1.5e-6, max 6.8e-5; none above 1e-3
+So in the port U is not orthogonal to 1e-3 in more than half of the random
+Gaussian matrices the kernel's five sweeps process. The "exact SVD" claim
+holds for the product, not for U as an orthogonal factor, in this input
+class. Whether the callers use U was not inspected. Random Gaussian 16 x 16
+is a chosen input class; structured inputs may converge faster.
+Conditioned inputs (float32, singular values 1 to 1e-2, 1e-4, 1e-6) show
+relative off-diagonals 3.8e-4, 3.6e-5, 1.0e-6, so convergence of the
+leading values is not hurt by conditioning here; the U orthogonality for
+the small values was not measured for these.
+
+47.6  Check 3: the absolute threshold (K-64)
+--------------------------------------------
+Line 77 compares a dot product, which scales with the square of the data
+scale, to 1e-6. Port, float32, Gaussian scaled:
+  scale 1e-2: relative off-diagonal 8.4e-4, singular value error 3.9e-3
+  scale 1e-3: relative off-diagonal 2.3e-2, singular value error 0.13
+  scale 1e-4: relative off-diagonal 0.68, singular value error 0.47
+              (|V^T V - I| is 0: no rotation is applied at all)
+Chapter 45 reports the same pattern, an absolute skip test in a
+rotation kernel. Here the singular values come out wrong, not only the
+orthogonality. Line 112 has a second absolute test (sigma > 1e-6) that
+zeroes the column of U for small values; an input with a zero column gives
+sigma 0 and a zero column in U (port), which is the intended guard but
+means U is then not orthogonal.
+
+47.7  Header and comments
+-------------------------
+(a) "two-sided" versus one-sided: header wording, not counted as a defect.
+(b) "exact": see 47.5; the product is exact to rounding, the factors are
+not guaranteed.
+(c) The singular values are not sorted: in the port example the output
+was not in descending order (single example). A caller that expects
+sorted values would need to sort.
+(d) "Bitplane": no bit operation in the file (grep for popc, mma: not
+found in this file).
+
+47.8  Verification and Reproducibility
+--------------------------------------
+Script exp31_jacobi_svd_port delivered as .txt with its result (run
+output captured, not committed). Reference SVD is numpy's. Line numbers
+were checked against the checkout. Limits: CPU port, float32 emulated with
+numpy float32 scalars, one seed, input classes chosen by me, the kernel's
+parallel reduction order not reproduced (the port sums in numpy order),
+no CUDA run.
+
+47.9  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The factorization identity holds in the port (1.0e-14 f64).
+2. K-63: five sweeps leave U non-orthogonal (above 1e-3 in 54 of 100
+   Gaussian matrices, max 0.97); ten sweeps do not (diagnostic).
+3. K-64: the absolute 1e-6 test on a squared quantity breaks the SVD at
+   small scale (error 0.13 at 1e-3, no rotation at 1e-4).
+4. Header says two-sided; code is one-sided; values unsorted.
+5. CPU port only.
+
+47.10  References
+-----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_jacobi_svd.cu. Run record IVX-31.
+Chapter 45 (K-60).
+
+Chapter 48 continues with the associative scan kernel.

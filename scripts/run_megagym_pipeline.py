@@ -253,6 +253,13 @@ def stage_worked_examples() -> bool:
     if not v3_ok:
         return False
 
+    v4_ok, _, _ = run_subcommand(
+        ["uv", "run", "python", "scripts/verify_vol4_worked_examples.py"],
+        "Volume IV Worked Examples (Memory in Silicon: Roofline & NVMe->VRAM)"
+    )
+    if not v4_ok:
+        return False
+
     links_ok, _, _ = run_subcommand(
         ["uv", "run", "python", "scripts/verify_monograph_links.py"],
         "Monograph Lean 4 Cross-Reference Integrity"

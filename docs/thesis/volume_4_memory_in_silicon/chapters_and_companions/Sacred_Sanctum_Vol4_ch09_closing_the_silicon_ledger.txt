@@ -1,0 +1,246 @@
+VOLUME IV: MEMORY IN SILICON
+Kernels, Cache Geometry, and the Hardware Foundations of Structured Memory
+
+
+CHAPTER 9: CLOSING THE SILICON LEDGER
+
+"Close the books the way you opened them: every asset verified, every liability named,
+every pending entry carried forward in ink. A ledger that hides its open items has not
+been balanced; it has been abandoned."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+Every volume of this series closes its account. This chapter balances Volume IV's: what
+the silicon proved, across the memory wall, the three kernel paths, the rolling
+geometry, and the third memory; what the silicon refused, in the counter-measurements
+this volume committed alongside its victories; and what remains open, in a measurement
+register that names every pending entry, its blocking condition, and its owning file.
+The chapter then sets the bridge to Volume V - The Weight of a Bit - where the question
+shifts from how fast memory moves to how little of it a weight may occupy. The closing
+argument of Volume IV is that the two questions are the same question asked at two
+scales: the memory wall is a bandwidth ledger, and quantization is the same ledger
+denominated in bits. The silicon ledger closes, in other words, exactly where the bit
+ledger opens.
+
+
+9.1 WHAT THE SILICON PROVED
+
+The volume opened with a wall and ends with a ledger. Stratum by stratum, the verified
+assets:
+
+The memory wall (Chapter 1). The hierarchy is measured, not assumed: on the reference
+host, the Zen 4 cache tiers step 54.84, 112.12, 171.45 GB/s down to DDR5 at 32.37 GB/s;
+on the device, GDDR7 delivers 381.85 GB/s device-to-device (corroborated by the audit's
+STREAM figures at 337.8-391.9 GB/s); PCIe Gen4 x8 pinned transfers run 14.22 GB/s; and
+cold NVMe enters the hierarchy at 2.33 GB/s end-to-end for a verified 4 GiB read. Every
+subsequent chapter's arithmetic was denominated in these numbers. Lane:
+MEASURED_HARDWARE, every row.
+
+The Triton path (Chapter 2). Eighteen core JIT families carry the production geometry,
+and the forensic suite verified speedups of 2.3x to 1,213.8x over naive PyTorch with
+numerical checks: the Poincare fused operators at 3.49x to 10.50x (380+ GB/s), the
+soliton and symplectic steps at 5.35x, savg_scan at 217-225x exact, and poincare_ssm at
+1,213.8x. Lane: MEASURED_HARDWARE.
+
+The CUDA path (Chapter 3). One hundred and sixty sources, 156 compiled binaries, 88
+SM 12.0 cubins, 214 cataloged entry points at the pin. Sixteen kernels forensically
+benchmarked against PyTorch: all sixteen numerically verified, five faster (polar_svd
+14.53x, rope 5.30x, rmsnorm 2.37x, swiglu 2.07x, dequant_gemv 1.23x), eight slower
+(median 0.32x), the slow rows committed in the same file as the fast ones. Lane:
+MEASURED_HARDWARE, including the losses.
+
+The host SIMD path (Chapter 4). AVX-512 BITALG computes a 4,096-bit population-count dot
+in 47 cycles; the host path sustains 15.18 GOPS against the GPU's 10.56 on the
+sub-bit problem where PCIe toll dominates; the Zen 4 cache-tiling and roofline sweeps
+are committed as JSON. Lane: MEASURED_HARDWARE.
+
+The rolling geometry (Chapter 5). The Lie rolling KV update runs 44.55 us full and
+4.58 us under the SO(4)^8 block-diagonal factorization (B=1, H=32, D=32) - a 9.7x
+kernel-level win from Volume I's mathematics - with 1,000-step Frobenius drift of
+0.000011%. The launch-bound diagnosis (0.82 us arithmetic bound beneath a 44-52 us
+driver-dominated launch) is committed with its remedy (CUDA Graphs) named. Lane:
+MEASURED_HARDWARE.
+
+The third memory (Chapter 6). Cold `O_DIRECT` io_uring at queue depth 8 delivers
+3.683 GB/s from NVMe to VRAM - 1.59x over synchronous pread, 1.84x over libcufile's
+compatibility mode - with 4 KiB random IOPS scaling 14.9x from 13,516 (QD=1) to
+202,406 (QD=128), and zero corrupt blocks across every tier. Lane: MEASURED_HARDWARE,
+with the compat-mode and tmpfs-confounded predecessors re-laned and retired.
+
+The system, end to end (this chapter). Above every kernel sits the serving process the
+whole stack exists for, and the audit probed it live: `127.0.0.1:8092`, engine
+`sub-bit-fleet-cuda`, 69 models resident, healthy throughout, GPU telemetry at probe
+time showing 13,625 of 16,311 MiB occupied by the fleet with 2,278 MiB free - the
+live-load condition every chapter measured under. The committed chat probes record
+**1.22-1.86 tokens per second** across `imf-drafter-15m-v2`, `imf-foundation-1.14b`,
+and `imf-70b-plq` (`/v1/chat/completions`, max_tokens=24, ~4.85-4.91 s wall;
+`benchmark_results/forensic_triton_and_engines.json`, Section C, probe rows at
+1.39-1.62 tok/s). This volume makes no effort to dress that number: 1.2-1.9 tok/s is a
+research fleet's honest decode rate under a full-residency regime, and it is the single
+most important number in the volume, because it is the one every other number must
+eventually serve. The kernels above it are fast; the path between them is where the
+seconds go; Chapter 9's register carries the end-to-end profiling that follows from
+that fact.
+
+
+9.2 WHAT THE SILICON REFUSED
+
+A ledger balances because it carries liabilities with the same ink as assets. The
+volume's refusals, committed:
+
+The headline GEMM is behind, and the number says how far. `plq_gemm` at 1.18 TFLOPS
+against cuBLAS FP16's 73.09 TFLOPS is 62.1x slower; `fp4_plq` runs 34.6 GFLOPS with a
+spot max-abs-diff up to 0.3125 against reference. The F-04 remedy - tensor-core
+recompilation - is present at the pin (both binaries now carry WMMA SASS, 2 ops each),
+and its measured effect is pending, not claimed (Section 9.3).
+
+Sub-bit compute pays for its memory. The GPU sub-bit GEMV runs at 0.168x of its FP16
+equivalent; the C++ Leech24 kernel compresses physical memory 9.6x (13.229 MB against
+127.002 MB dense) at 0.111x compute speed (6,994.12 us against 777.86 us dense on the
+8,160-square probe). These are the numbers Volume V exists to move, and this volume
+commits them unmoved.
+
+Half the .so suite loses to PyTorch. Eight of sixteen forensically benchmarked CUDA
+kernels are slower than the framework they intend to replace, median 0.32x. They are
+reference implementations; their rows say so; the ledger keeps them.
+
+The software fallbacks are labelled. GPUDirect Storage ran in POSIX compatibility mode
+at 1.999 GB/s because `nvidia-fs` was absent - real API, wrong lane, committed as
+MEASURED_COMPAT_MODE. The legacy swapper and io_uring scripts measured host memory,
+committed as HOST_SIMULATION. The NTT headline counts are one measured tile times a
+very large integer, committed as ANALYTICAL_EXTRAPOLATION.
+
+The geometry has a launch problem. The rolling KV update's arithmetic bound is 0.82 us;
+its measured step is 44.55 us; the difference is the driver, and no kernel change inside
+the kernel removes it. The remedy is architectural (graphs, fusion), not arithmetic.
+
+Two correctness defects were found and fixed inside the volume's own writing window.
+F-01 (transpose_plq, 93.75% corruption) and F-02 (chunked KV state indexing, diff
+0.49989) stand fixed in annotated source at the pin - and their result files still
+record the pre-fix numbers, which is why they appear in Section 9.3 as well as here:
+the source is repaired, the ledger entry awaits its regenerated figure.
+
+
+9.3 THE OPEN MEASUREMENT REGISTER
+
+Every entry the volume leaves open, in one table. Each names its blocking condition and
+the file that will carry the resolved figure. Nothing in this register is claimed
+anywhere in the volume; everything claimed in the volume is outside it.
+
+| # | Open item | Blocking condition | Owning artifact |
+|---|---|---|---|
+| R-1 | Re-measure `transpose_plq` post-F-01-fix (padded tile) | One run of `forensic_cuda_kernels_bench` on the reference machine | `benchmark_results/forensic_cuda_kernels.json` |
+| R-2 | Re-measure chunked Lie KV parity post-F-02-fix (`s_M` staging) | Same run | Same file |
+| R-3 | Re-measure geodesic drift table post-F-05-fix (Gauss-Jordan Cayley) | Same run | Same file |
+| R-4 | Re-measure `plq_gemm` / `fp4_plq` post-WMMA (F-04) | Same run; expect movement from 1.18 TFLOPS / 34.6 GFLOPS - magnitude **projected**, not quoted | Same file + integrity re-census |
+| R-5 | Full 70B end-to-end decode profile: per-stage latency attribution under the 1.22-1.86 tok/s regime | Reference machine under controlled load; requires the profiling pass this volume only schedules | New result file, TBD |
+| R-6 | Sustained multi-session tok/s (concurrency curve) for the live fleet | R-5's harness extended to concurrent sessions; figure **projected** | Same new file |
+| R-7 | CUDA Graphs capture for the rolling KV step: expected collapse of the 44.55 us launch toward the arithmetic bound | Implementation + measurement; bound 0.82 us is measured, outcome **projected** | `benchmark_results/lie_kv.json` successor |
+| R-8 | Per-token energy ledger for the full stack (kernel-level profiles exist; end-to-end J/token does not) | Power-instrumented run on the reference machine | New result file, TBD |
+| R-9 | Checkpoint scope documentation (the F-07 remainder: the 0.49 MB "100b" router checkpoint's naming; engine half closed at the pin by the dual v1/v2 reader, `csrc/imf_reader.hpp`) and RTL simulator availability | Documentation pass over `checkpoints/`; install or formally note iverilog/verilator/yosys | `checkpoints/`, `rtl/` |
+| R-10 | Atlas generator column tightening: relabel the CUDA sweep's dispatch-rate column (Section 8.3) | One-line generator change + regeneration | `scripts/generate_kernel_shape_atlas.py` |
+| R-11 | The four uncompiled sources (`fused_leech24_dequant`, `fused_leech24_gemv`, `fused_plq_dequant`, `fused_plq_gemv`) | Build + integrity re-census | `benchmark_results/cuda_kernel_integrity_report.json` |
+
+Three properties of this register matter more than any row. First, it is short: eleven
+items, of which four (R-1 through R-4) are a single benchmark run. Second, every row is
+owned - each names the file whose regeneration closes it, so "closed" is checkable by
+diff. Third, the register is the volume's honesty made durable: the difference between
+a research platform and a claim surface is whether the open items are written down.
+
+
+9.4 THE BRIDGE: FROM BANDWIDTH TO BITS
+
+Volume IV asked how fast memory moves. The answer, in one line of the ledger: the
+silicon hierarchy falls three orders of magnitude from registers to NVMe, and every
+architectural decision in the series is a negotiation with that gradient.
+
+But look at the ledger's most instructive rows - the refusals. Leech24 trades 9.6x of
+memory for 0.111x of compute and the trade is sometimes worth making. The sub-bit GEMV
+loses on compute and wins whenever the PCIe toll dominates. The host SIMD path beats the
+GPU precisely when the problem is small enough that the bus, not the arithmetic, is the
+bill. Every one of these rows is the same theorem wearing different numbers: below a
+certain arithmetic intensity, the model is its memory footprint. The weights are the
+bill.
+
+That observation has a quantitative form the reader can now verify rather than trust.
+From Chapter 1's ledger, a parameter read from GDDR7 costs its share of 381.85 GB/s; the
+same parameter at 4 bits instead of 16 costs one quarter of that share; the entire
+sub-bit program is the attempt to push the denominator below one bit per parameter
+without surrendering the geometry the parameters encode. Whether that program can
+succeed - what a lattice code buys, what a 4-bit matryoshka preserves, what the WEFT
+standard commits - is the subject of the next volume.
+
+**Volume V: The Weight of a Bit - Sub-Bit Quantization, Lattice Codes, and the WEFT
+Standard** opens exactly here: with E8 and Leech lattice quantizers (committed
+implementations, benchmarked), the matryoshka cross-polytope and its honestly-reported
+fidelity gap, and the WEFT container format whose microkernel numbers this volume's
+Chapter 4 already sampled from the host side. The silicon ledger is closed. The bit
+ledger opens.
+
+
+9.5 CLOSING MANIFEST OF VOLUME IV
+
+1. **The hierarchy is measured, and everything else follows.** Cache to DRAM to PCIe to
+   NVMe, host and device, every tier this volume used was measured on the reference
+   machine under live load and committed with its file. The wall is not a metaphor; it
+   is a table.
+
+2. **The kernel fleet is real, verified, and honestly partial.** 160 sources, 156
+   binaries, 16 forensic benchmarks with all losses committed, 18 Triton families with
+   speedups up to 1,213.8x - and a headline GEMM 62.1x behind cuBLAS, committed in the
+   same ledger without cosmetic.
+
+3. **The battery audits itself.** A four-lane taxonomy (hardware, compat mode,
+   simulation, extrapolation), a seven-finding defect audit with fixes verified in
+   source, and a census that separates file count from measurement count. The
+   instrument confessed its own error bars; that is what makes it an instrument.
+
+4. **The system's end-to-end number is the volume's center of gravity.** 1.22-1.86
+   tok/s across a 69-model resident fleet - fast kernels, an honest total, and an
+   open register (R-1 through R-11) that says exactly where the gap lives and what
+   closes it.
+
+5. **A fix is not a result; a map is not the territory; a ledger is not the trade.**
+   Fixes earn numbers when their files regenerate. The atlas certifies envelopes, not
+   kernels. And the ledger's deepest entry is a question the silicon cannot answer
+   alone: how small may a bit be? Volume V takes the floor from here.
+
+
+REFERENCES
+
+[1] benchmark_results/forensic_master_benchmark.json and the four suite JSONs
+    (dma_storage, cuda_kernels, csrc_so_kernels, triton_and_engines) - the verified
+    asset ledger of Section 9.1. IMF repository, commit d35ba310.
+
+[2] docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md - refusals and lane
+    corrections of Section 9.2; live-server probes; findings F-01..F-07. IMF
+    repository.
+
+[3] benchmark_results/forensic_triton_and_engines.json - Section C: engine timings
+    (sub-bit dual-path 186.50 us; Leech24 9.6x memory at 0.111x compute; LibTorch v1
+    mmap; Rust FFI cayley steps), checkpoint inventory, live server health and chat
+    probes (1.39-1.62 tok/s rows; audit range 1.22-1.86 tok/s). IMF repository.
+
+[4] benchmark_results/cuda_kernel_integrity_report.json - pin census behind Sections
+    9.1 and 9.3 (R-4, R-11). IMF repository, commit d35ba310.
+
+[5] WEFT repository (commit 04a2771): results/zen4_cache_tiling.json,
+    avx512_zen4_roofline.json, hardware_roofline_comparison.json,
+    blackwell_subbit_gemv_benchmark.json, weft_microkernel_latest_benchmark.txt -
+    host-path and sub-bit evidence of Chapters 4 and 9.2.
+
+[6] Sacred_Sanctum_Vol5_chapter_outline - Volume V: The Weight of a Bit; the bridge
+    of Section 9.4.
+
+[7] The Sacred Sanctum, Volumes I-III - the IMF Magnum Opus Trilogy; the geometry
+    (Volumes I-II) and systems context (Volume III) this volume's silicon carries.
+
+
+                    *       *       *
+
+Here ends Volume IV: Memory in Silicon. The strata are measured, the kernels are
+enveloped, the defects are ledgered, and the open register is in ink. The sanctum's
+foundation is poured in silicon; its walls rise in bits.

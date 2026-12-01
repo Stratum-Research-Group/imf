@@ -1,0 +1,41 @@
+Vol IV - Chapter 140: Seven Polytopes, One Training Batch
+
+"A loss measured on the batch you trained on is a memory, and a held-out score at chance is the measurement."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_polytopes.py (171 lines), and runs a reduced version of it, at repository commit d35ba31 (the file is not among the files changed between that commit and 03e899c0, which Chapter 137 describes). It depends on the sibling TensorSAT repository (pinned commit b2e2ea3) and on polytope_connector.py and benchmark_mqar.py from the IMF clone. Experiment 119 (IVX-119) is captured run output, not committed. The script's own configuration (sequence length 512, 100 steps, seven polytope presets) was started on this CPU-only two-core machine and did not print its first result row in 110 seconds, so the script as written was not completed here and no result for its stated configuration is claimed. Experiment 119 instead drives the repository's own model class and task generator at a smaller scale (sequence length 128, 60 steps, batch 16, 16 key-value pairs, 4 queries) for three seeds and four configurations: three of the seven presets and a control without the connector. The pinned clones were not changed.
+
+CLAIMS UNDER TEST
+The script's header says it compares polytope connector configurations (a 3D tetrahedron, and simplex versus orthoplex connectors at 9, 10 and 11 dimensions) "on Multi-Query Associative Recall (MQAR) task on CUDA". I did not find a paper or document in the inspected sources that cites this script's output, so the claim under test is the implied one: that the printed table, loss, held-out percentage and latency per preset, shows which connector is better.
+
+K-426. Dependency path: the script cannot find its own dependency without help. It looks for TensorSAT at a path one level above the benchmark folder (lines 18-21), which does not exist in the clone, and it imports polytope_connector and benchmark_mqar by bare name (lines 30-31). Run from the repository root with no environment changes it stopped with a module-not-found error on polytope_connector. With the three directories added to the Python path it ran. If TensorSAT is missing the script prints clone instructions and skips (lines 67-72), which is honest. The legacy folder move appears to have broken the path logic; that is a judgment from the traceback.
+
+K-427. The script's "Final Loss" is the loss on the training batch, which is reused every step. Lines 91-101 build one training batch and one test batch; the loop (lines 148-155) trains for 100 steps on the same training batch and records the last loss. That number measures how well a model fits one fixed batch of 16 sequences. The held-out percentage (lines 161-165) uses a second batch with a different seed but the same embedding table. In experiment 119 the mean training loss after 60 steps was 3.26 for the control with no connector, 2.14 for the tetrahedron, 1.95 for the nine-dimensional simplex and 2.02 for the nine-dimensional orthoplex, so the connectors fit the single batch better. The direction held in every run: the control's loss was 3.15, 3.17 and 3.48 in the three seeds, and every connector run ended between 1.82 and 2.38. That is a result about fitting, not about recall.
+
+K-428. Held-out accuracy is at chance for every configuration. The target is one of 64 values, so chance is 1.56%. With 128 test queries per run (each query is 0.78 points) the held-out means over three seeds were 2.08 for the control, 2.08 for the tetrahedron, 2.34 for the simplex and 1.56 for the orthoplex, with individual runs from 0.78 to 3.91. All are within a few queries of chance, and the differences are smaller than the spread between seeds of one configuration (tetrahedron: 0.78, 1.56, 3.91). So at this reduced scale the experiment cannot rank the connectors, and cannot show that any of them learns the task. At the script's own scale (sequence 512, 100 steps) I have no result.
+
+K-429. The latency column measures CPU cost differences that the CUDA claim does not cover. In experiment 119, a connector run took about 11 seconds for 60 steps against 1.5 seconds for the control, roughly seven times longer on CPU. The cause in the source is the per-token outer product of size embedding-dimension squared (lines 58-60: batch x length x 64 x 64) followed by a running sum; that cost is a property of the class, and its size on GPU was not measured. The script prints a latency per step on whatever device it finds (lines 159, 167), including CPU, while its header says CUDA.
+
+K-430. The comparison has no baseline. The class adds a gated polytope readout to a base hybrid attention, and the gate starts at zero (line 47), so at initialisation each connector model equals the base model. The script never trains the base hybrid alone, so a table of seven connector rows cannot say whether any connector helps. The control in experiment 119 supplies that missing row: at this scale it matched the connectors on held-out accuracy and was worse on training loss. Judgment: the design of a control is simple, and its absence is the main gap in this benchmark.
+
+SUPERSEDED NOTE
+This chapter does not change earlier findings. Chapters 129, 133 and 135 read other scripts in the same legacy folder that share the same MQAR generator; the generator was not re-audited here.
+
+WHAT IS RIGHT
+The script skips with instructions when its dependency is missing instead of failing silently or fabricating a table, it uses separate seeds for the training and test batches, and its connector class is a real implementation with a zero-initialised gate.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from a numbered listing of the script. Experiment 119 uses the repository's PolytopeAugmentedHybrid, MQARModelWrapper and generate_mqar_batch unmodified, three seeds (0, 1, 2), CPU with two threads, and writes per-seed JSON. Not run: the script as written, the other four presets (decayotton and hendecaxennon), any GPU, any sequence length above 128, more than 60 steps.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-426: the script needs the Python path set by hand; it stops with a module error from the repository root.
+2. K-427: "Final Loss" is training loss on one reused batch; connectors fit it better than a control in all three seeds.
+3. K-428: held-out accuracy is at chance (1.56%) for all four configurations at the reduced scale; the spread across seeds exceeds the differences.
+4. K-429: CPU cost is about seven times the control; GPU cost unmeasured.
+5. K-430: no base-model baseline in the script; the control row supplies it.
+6. Limits: reduced scale, three seeds, three of seven presets, CPU only, script not completed as written.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_polytopes.py lines 18-31, 47, 58-60, 67-72, 91-101, 148-167 (commit d35ba31); benchmark_mqar.py lines 34-92 (generate_mqar_batch); TensorSAT (commit b2e2ea3). Experiment 119 files.
+
+Next: Chapter 141 reads the joint reconstruction ablation.

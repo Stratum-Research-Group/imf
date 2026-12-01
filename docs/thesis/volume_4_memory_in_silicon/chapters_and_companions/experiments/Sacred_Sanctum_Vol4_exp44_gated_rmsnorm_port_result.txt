@@ -1,0 +1,43 @@
+{
+ "d_256_fraction_of_output_codes_differing_from_correct": 0.0,
+ "d_256_mean_scale_used_over_correct_scale": 1.0,
+ "d_256_warps_in_block": 1,
+ "d_512_fraction_of_output_codes_differing_from_correct": 0.0,
+ "d_512_mean_scale_used_over_correct_scale": 1.0,
+ "d_512_warps_in_block": 1,
+ "d_1024_fraction_of_output_codes_differing_from_correct": 0.125029296875,
+ "d_1024_mean_scale_used_over_correct_scale": 1.414779762679656,
+ "d_1024_warps_in_block": 2,
+ "d_4096_fraction_of_output_codes_differing_from_correct": 0.43752685546875,
+ "d_4096_mean_scale_used_over_correct_scale": 2.8309013002849226,
+ "d_4096_warps_in_block": 8,
+ "theory_scale_ratio_for_d4096_(8 warps)_sqrt(8)": 2.8284271247461903,
+ "poly_max_abs_error_vs_logistic_on_[-6,6]": 0.1795273768433654,
+ "argmax_z": 6.0,
+ "poly_min_value_on_[-6,6]": -0.03212964852634803,
+ "poly_max_value_on_[-6,6]": 1.032129648526348,
+ "interval_where_poly_negative": [
+  -4.8395,
+  -3.2092
+ ],
+ "interval_where_poly_above_1": [
+  3.209200000000001,
+  4.839500000000001
+ ],
+ "poly_error_at_|z|=3": 0.03042587317756662,
+ "derivative_zero_at_|z|": 4.051748593714406,
+ "min_of_z*gate_for_z>-5": -0.32934476681000685,
+ "z_at_that_min": -1.3744799999999993,
+ "largest_z_where_z*gate_below_-1_(level_0_needs_this)": -5.94076,
+ "output_level_fractions_d512_gamma1_bias0": [
+  0.0,
+  0.3749462890625,
+  0.5582763671875,
+  0.06677734375
+ ],
+ "packed_bytes_in_out_for_B64_d4096": 196608,
+ "gamma_bias_bytes": 32768,
+ "min_time_us_at_448GBps_incl_params_once": 0.512,
+ "paper_latency_us": 1.92,
+ "elements": 262144
+}

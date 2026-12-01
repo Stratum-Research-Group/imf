@@ -1,0 +1,114 @@
+Vol IV - Chapter 21: Counters That Count Requests
+
+If the data pointer is only ever tested for null, no data was sent.
+
+
+21.1  Scope
+-----------
+Chapter 20 left seven no-token io_uring-named files unread in csrc at
+IMF @ d35ba310. This chapter reads five of them in the stated
+ranges: fixed_files (lines 8-64, whole body), zero_copy_ring (lines
+8-56, whole body), vectored_socket_splice_fifo (the splice function,
+lines 92-107), socket_multiplexer (route and broadcast, lines
+89-129) and workstealing_multiring (submit and balance, lines
+83-157). bpf_memtrace_ring and zc_rx_ring were not read beyond their
+function lists, and are carried to the next chapter. Static;
+nothing was compiled or run.
+
+21.2  fixed_files: a memory-mapped file read, not fixed files
+-------------------------------------------------------------
+Banner: "Direct-DMA Zero-Copy Paging with Fixed-File / Fixed-Buffer
+Registration. Simulates / Implements high-throughput parameter
+streaming interface." The body opens a file, calls ftruncate to the
+requested buffer size, maps it with MAP_SHARED (lines 22-34), and
+the read function is a memcpy from the mapping (line 48, whose
+comment says "simulating completion from direct registered kernel
+buffers"). The file registers no files or buffers with any ring.
+The read path is the page-cache path of an ordinary mmap.
+One conditional hazard, K-21: the open uses O_CREAT without
+O_TRUNC, and the code then calls ftruncate(fd, buffer_size). If the
+path names an existing file larger than buffer_size, the file is
+cut to buffer_size. Whether any caller passes such a path was not
+checked. Separately, malloc's return value at line 36 is not tested
+before the fields are written.
+
+21.3  zero_copy_ring: a poll that cannot complete
+-------------------------------------------------
+The struct holds head and tail as volatile uint32_t. A search for
+"tail" in the file finds the declaration (line 18), the
+initialization to 0 (line 27) and the comparison in the poll
+function (line 40). No statement in the file assigns tail another
+value. The poll function returns 0 only when head != tail
+and otherwise returns 1 ("Pending", line 44). Within this file,
+with head initialized to 0 and incremented only inside that
+branch, the branch is never entered, so the poll always returns
+pending unless another file writes the tail field through a pointer.
+The parameter expected_tag is unused, the mapped ring_buffer is
+never read or written after creation, and no io_uring header is
+included. Finding K-22 (static, scoped to this file): the
+completion poll as written cannot report a completion.
+
+21.4  Three counters, one pattern
+---------------------------------
+vectored_socket_splice_fifo, line 102: the splice function assigns
+spliced = bytes, adds it to total_spliced, writes it to the out
+parameter and returns 0. The file descriptor arguments are not used
+(the comment says "Simulate zero-copy direct socket splicing").
+socket_multiplexer, lines 97-103 and 116-124: route and broadcast
+increment packets_sent, bytes_sent and the global totals by len.
+The data pointer is tested against null and not dereferenced, and
+no socket call appears in the file. The comment at line 99 says
+"Simulated vector ring transmission". workstealing_multiring: the
+submit function enqueues a job record and adds bytes to
+total_bytes (lines 93-104); the balance function moves records
+between in-memory rings (lines 125-152). No I/O takes place in
+either.
+With direct_nvme_streaming from Ch. 20, this makes four files in
+which a bytes counter follows requests and not transfers. Finding
+K-23 (static): in these four files, the reported byte totals are
+sums of requested lengths. Read as measurements of data moved, the
+numbers would be wrong. Read as scheduler or protocol bookkeeping,
+the code is orderly. The labelling is the matter, and the proposed
+practice is a name for such counters that says "requested".
+The workstealing file's banner names NUMA nodes, io_uring queues
+and BPF-directed stealing. A case-insensitive search of the file
+finds NUMA and BPF only in banner lines 4-5; the body has no NUMA,
+BPF or io_uring call. The balance function is a single-threaded
+loop over in-memory records, with no atomics or locks in the file
+(grep). As a data-structure exercise the steal logic reads as
+orderly; it is not what the banner names.
+
+21.5  What this does not establish
+----------------------------------
+The files may be intended as models for tests, as the "simulat"
+comments suggest, and the repository may say so elsewhere. The
+inspected files, as read, do not state that in their headers, while
+several state "Production" (Ch. 19, K-19). Nothing here says how
+the files are built or called.
+
+21.6  Verification and Reproducibility
+--------------------------------------
+Line numbers from sed -n and grep -n at the pinned commit. The
+"tail" search in 21.3 is grep -n "tail" on zero_copy_ring.cpp,
+whose matches are the lines named. No run record exists for this
+chapter.
+
+21.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. fixed_files is an mmap read with no ring registration; its
+     ftruncate can shorten an existing file (K-21, conditional).
+2. zero_copy_ring's poll cannot return a completion within the
+     file (K-22, static, file-scoped).
+3. Four files in total (Ch. 20-21) report byte totals that are
+     sums of requested lengths (K-23, static).
+4. bpf_memtrace_ring and zc_rx_ring remain unread.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_iouring_fixed_files.cpp;
+csrc/fused_iouring_zero_copy_ring.cpp;
+csrc/fused_iouring_vectored_socket_splice_fifo.cpp;
+csrc/fused_iouring_socket_multiplexer.cpp;
+csrc/fused_iouring_workstealing_multiring.cpp. This volume, Ch. 18-20.
+
+Chapter 22 reads the last two and closes the io_uring census.

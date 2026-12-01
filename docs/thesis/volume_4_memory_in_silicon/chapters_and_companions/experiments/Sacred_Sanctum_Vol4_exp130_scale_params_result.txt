@@ -1,0 +1,47 @@
+{
+ "A_layers_16": {
+  "params": 1139005584,
+  "billions": 1.139,
+  "top_groups": {
+   "moe_layers": 1029980176,
+   "layers.ssm": 21897344,
+   "layers.gate_proj": 15952896,
+   "layers.branch_fusion": 15925248,
+   "layers.ffn_w1": 14155776,
+   "layers.ffn_w2": 14155776
+  },
+  "n_param_tensors": 1275
+ },
+ "B_static_bytes": {
+  "fp32_GiB": 4.243,
+  "bf16_GiB": 2.122,
+  "model_param_dtypes": [
+   "torch.float32"
+  ]
+ },
+ "D_kronecker_state": {
+  "bytes": 11362116,
+  "MiB": 10.84,
+  "factorized_tensors": 1093,
+  "unfactorized_tensors": 182,
+  "fraction_of_fp32_param_bytes": 0.00249,
+  "beta1_zero_no_momentum_buffer": true
+ },
+ "A_layers_15": {
+  "params": 1068200451,
+  "billions": 1.0682,
+  "top_groups": {
+   "moe_layers": 965606415,
+   "layers.ssm": 20528760,
+   "layers.gate_proj": 14955840,
+   "layers.branch_fusion": 14929920,
+   "layers.ffn_w1": 13271040,
+   "layers.ffn_w2": 13271040
+  },
+  "n_param_tensors": 1196
+ },
+ "C_cuda_call_on_cpu_only_torch": "AttributeError: module 'torch._C' has no attribute '_cuda_resetPeakMemoryStats'",
+ "E_hardcoded_margin_constant_MB": 16311,
+ "E_script_counts_peak_before_optimizer_step": true,
+ "torch": "2.14.1+cpu"
+}

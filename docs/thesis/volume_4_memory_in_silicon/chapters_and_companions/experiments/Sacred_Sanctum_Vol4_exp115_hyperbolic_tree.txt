@@ -1,0 +1,42 @@
+# Vol IV exp115: (the imf package __init__ is bypassed with an empty package object, because it needs a GPU kernel library; the two submodules imported are plain torch) benchmarks/legacy_benchmarks/benchmark_hyperbolic_tree_embeddings.py on CPU. The script's own training function and tree generator are used; for depth 5 the script's pure-Python Floyd-Warshall (lines 61-65, N^3 tensor-index steps) is replaced by an equivalent BFS distance matrix, which is a substitution. Five seeds. Reports Euclidean and Poincare distortion and the reduction, against the script's printed conclusion (">30%"). Read-only.
+import sys,importlib.util,json,types,statistics as st,time,collections,torch
+sys.path[:0]=["/downloads/imf"]
+_p=types.ModuleType("imf");_p.__path__=["/downloads/imf/imf"];sys.modules["imf"]=_p
+sp=importlib.util.spec_from_file_location("hy","/downloads/imf/benchmarks/legacy_benchmarks/benchmark_hyperbolic_tree_embeddings.py");m=importlib.util.module_from_spec(sp)
+try: sp.loader.exec_module(m);imp="ok"
+except Exception as e: imp="import error: "+repr(e)[:160]
+res={"import":imp}
+def bfs(depth,b=3):
+    par={};nodes=[0];cur=[0];nid=1
+    for d in range(depth):
+        nxt=[]
+        for p in cur:
+            for _ in range(b): par[nid]=p;nxt.append(nid);nid+=1
+        cur=nxt
+    N=nid;adj=collections.defaultdict(list)
+    for c,p in par.items(): adj[c].append(p);adj[p].append(c)
+    D=torch.zeros(N,N)
+    for s in range(N):
+        seen={s:0};q=collections.deque([s])
+        while q:
+            u=q.popleft()
+            for w in adj[u]:
+                if w not in seen: seen[w]=seen[u]+1;q.append(w)
+        for t,dv in seen.items(): D[s,t]=dv
+    return N,D
+if imp=="ok":
+    # check BFS equals script's Floyd-Warshall at depth 3
+    _,_,fw=m.generate_synthetic_hierarchy(3,3);N3,bd=bfs(3)
+    res["bfs_equals_script_floyd_warshall_depth3"]=bool(torch.equal(fw,bd))
+    res["rows"]={}
+    for depth in (3,4,5):
+        N,D=bfs(depth);e=[];h=[]
+        for seed in range(5):
+            torch.manual_seed(seed)
+            e.append(m.train_hierarchy_embeddings(D,"euclidean",32,300,device="cpu"))
+            torch.manual_seed(seed)
+            h.append(m.train_hierarchy_embeddings(D,"hyperbolic",32,300,device="cpu"))
+        red=[(a-b)/a*100 for a,b in zip(e,h)]
+        f=lambda v:{"min":round(min(v),3),"mean":round(st.mean(v),3),"max":round(max(v),3)}
+        res["rows"][depth]={"N":N,"euclid":f(e),"poincare":f(h),"reduction_pct":{"min":round(min(red),1),"mean":round(st.mean(red),1),"max":round(max(red),1)}}
+print(json.dumps(res))

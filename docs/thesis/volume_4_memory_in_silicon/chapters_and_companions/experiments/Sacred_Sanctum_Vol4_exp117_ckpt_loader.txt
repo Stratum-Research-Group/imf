@@ -1,0 +1,44 @@
+"""exp117: behaviour of imf/ckpt.py load_checkpoint @03e899c0 on a tiny CPU model. Loads module by file path."""
+import importlib.util, io, json, os, sys, tempfile, contextlib, torch, torch.nn as nn
+spec=importlib.util.spec_from_file_location("ckpt","/tmp/imf_new/imf/ckpt.py");ck=importlib.util.module_from_spec(spec);spec.loader.exec_module(ck)
+class M(nn.Module):
+    def __init__(s,L=8,d=4):
+        super().__init__();s.lin=nn.Linear(d,d);s.pos_embed=nn.Parameter(torch.zeros(1,L,d))
+def run(path,model,**kw):
+    out={};buf=io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf): ck.load_checkpoint(path,model,**kw)
+        out["result"]="ok"
+    except SystemExit as e: out["result"]="SystemExit(%s)"%e.code
+    except BaseException as e: out["result"]=type(e).__name__
+    return out
+R={};d=tempfile.mkdtemp();torch.manual_seed(0)
+src=M();p=d+"/a.pt";torch.save(src.state_dict(),p)
+R["clean_strict"]=run(p,M())
+# extra unexpected key, strict=False
+sd=src.state_dict();sd["bogus.weight"]=torch.zeros(2);p2=d+"/b.pt";torch.save(sd,p2)
+m=M();R["unexpected_key_strict_true"]=run(p2,m,strict=True)
+m=M();R["unexpected_key_strict_false"]=run(p2,m,strict=False)
+# missing key strict=False
+sd=src.state_dict();del sd["lin.bias"];p3=d+"/c.pt";torch.save(sd,p3)
+m=M();R["missing_key_strict_false"]=run(p3,m,strict=False)
+# shape mismatch lin, strict False
+sd=src.state_dict();sd["lin.weight"]=torch.zeros(3,3);p4=d+"/d.pt";torch.save(sd,p4)
+R["shape_mismatch_strict_false"]=run(p4,M(),strict=False)
+# pos_embed length differs: silently interpolated
+src2=M(L=16);p5=d+"/e.pt";torch.save(src2.state_dict(),p5)
+m=M(L=8);R["pos_embed_len16_into_8"]=run(p5,m,strict=True)
+# digest not verified: flip trailing byte of a valid file copy -> still loads or fails by pickle, check size-preserving tensor edit
+sd=src.state_dict();sd["lin.weight"]=sd["lin.weight"]+1.0;p6=d+"/f.pt";torch.save(sd,p6)
+m=M();R["different_weights_same_shapes"]=run(p6,m,strict=True)
+R["loaded_differs_from_src"]=bool((m.lin.weight-src.lin.weight).abs().max()>0.5)
+# pickle execution marker (benign: touches a temp file)
+mark=d+"/marker"
+class Evil:
+    def __reduce__(self): return (open,(mark,"w"))
+torch.save({"model_state":src.state_dict(),"x":Evil()},d+"/g.pt")
+R["pickle_side_effect_file_created_on_load"]=None
+R["pickle_load_via_ckpt"]=run(d+"/g.pt",M(),strict=True);R["pickle_side_effect_file_created_on_load"]=os.path.exists(mark)
+R["file_missing"]=run(d+"/nope.pt",M())
+R["torch"]=torch.__version__
+json.dump(R,open("/tmp/mat/exp117_ckpt_loader.result.json","w"),indent=1);print(json.dumps(R,indent=1))

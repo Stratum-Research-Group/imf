@@ -1,0 +1,78 @@
+Vol IV - Chapter 34: One Draw, Many Steps
+
+A random number used twice is a constant.
+
+
+34.1  Scope
+-----------
+csrc/fused_blackwell_bit_caputo_sde.cu at IMF @ d35ba310 (98 lines, read
+in full) and run record IVX-16, a CPU float64 numpy port of the update
+(lines 44-69) with W = 0 so that only the noise term acts. The kernel
+was not compiled or run.
+
+34.2  Claims
+------------
+Lines 2-4: a "Fractional-Order Caputo-Fabrizio SDE Filter Kernel"
+modelling D_t^alpha y = W tanh(y) + sigma dW_t, with the exponential
+memory kernel "directly within GPU Warp Registers." The noise input
+is noise[batch_size, CAPUTO_DIM] (line 18).
+
+34.3  The noise finding (K-40)
+------------------------------
+The noise array holds one value per batch element and dimension. Line
+66 reads noise[b * CAPUTO_DIM + d] inside the step loop (line 48),
+without an index on step. So the same draw is added at every one of
+num_steps steps. A Wiener increment needs a fresh independent draw of
+variance dt per step; the total variance after N steps is then N dt.
+With one draw repeated N times of scale sqrt(dt), the total is
+N sqrt(dt) times that draw, with variance N^2 dt.
+
+Port result (W = 0, y0 = 0, alpha = 0.5, 20,000 trials, T = 1):
+  N = 100, dt = 0.01:    fixed draw variance 98.1, fresh draws 1.001
+  N = 400, dt = 0.0025:  fixed draw variance 398.3, fresh draws 0.992
+Expected N^2 dt are 100 and 400; expected N dt is 1 in both. The
+spread grows with the number of steps at fixed T, instead of
+converging, so the kernel's noise does not approach a Brownian limit
+as dt shrinks, if it is called with num_steps above 1 and one noise
+array. Caveat: a caller might invoke the kernel with num_steps = 1 and
+fresh noise each call; callers and host code were not inspected.
+
+34.4  Other static notes
+------------------------
+(a) Shared memory staging: line 29 loads s_W with threadIdx.x < 256
+(CAPUTO_DIM squared) but the launcher uses 128 threads per block (line
+91), so by this reading only 128 of the 256 entries are written before
+use. The early return at line 26 comes before the barrier at line 32,
+which has the same hazard as Chapter 30 for a partial last block.
+Same pattern as the Yoshida kernel; static, not run.
+(b) The update (line 67) adds (1 - alpha) f dt plus alpha times a
+running average of f times dt (line 65). In a slowly varying
+regime the average follows f, so the drift is near f dt for any alpha.
+Whether this is a faithful Caputo-Fabrizio discretization was not
+checked against a reference scheme; labelled needs-measurement. The
+comment at line 62 mentions a sigma term, but no sigma parameter
+exists; the scale of noise is whatever the caller supplies.
+(c) beta = alpha / (1 - alpha + 1e-6) (line 45) avoids division by zero
+at alpha = 1 but gives beta near 1e6 there; accepted behavior,
+undocumented.
+
+34.5  Verification and Reproducibility
+--------------------------------------
+exp16_caputo_noise_port.py (numpy, seed 16). Captured run output
+delivered as .txt, not committed to any repository.
+
+34.6  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-40: one noise draw per trajectory is reused at every step;
+     variance grows as N^2 dt (port: 98.1 and 398.3 versus about 1).
+2. Same half-loaded shared-array pattern as Chapter 30 (static).
+3. Fidelity to Caputo-Fabrizio is unchecked (needs-measurement).
+4. Proposed: index noise by step, or document that the input is a
+     per-step stream; add a variance test.
+
+References
+----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_caputo_sde.cu. Run record
+IVX-16. This volume, Ch. 30.
+
+Chapter 35 continues with the remaining math kernels.

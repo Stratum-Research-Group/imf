@@ -1,0 +1,47 @@
+{
+ "A_val_stories_identical_to_a_train_story": {
+  "min": 1,
+  "max": 8,
+  "mean": 4.15
+ },
+ "A_majority_answer_pct_of_val": {
+  "min": 12.5,
+  "max": 19.0,
+  "mean": 15.1
+ },
+ "A_majority_first_char_pct_of_val": {
+  "min": 40.5,
+  "max": 52.0,
+  "mean": 46.1
+ },
+ "A_distinct_train_answers_mean": 43.4,
+ "B_import_without_legacy_path": "ModuleNotFoundError: No module named 'benchmark_symbolic_reasoning'",
+ "B_stdout": [
+  "===========================================================================",
+  "Instruction Fine-Tuning: IMF-OmniLM on GSM8k-Symbolic Word Reasoning",
+  "Device: cpu (CPU)",
+  "===========================================================================",
+  "[*] Training on 1000 GSM8k arithmetic reasoning chains for 80 steps...",
+  "  Step   80/80 | Fine-Tuning Loss: 2.3366",
+  "[\u2713] Fine-tuning completed in 6.83s",
+  "",
+  "===========================================================================",
+  "GSM8K-SYMBOLIC FINE-TUNED REASONING ACCURACY:",
+  "  Post-Fine-Tuning Top-1 Accuracy:  34.00% (up from 0.00% zero-shot)",
+  "  Post-Fine-Tuning Top-5 Accuracy:  61.50% (up from 0.00% zero-shot)",
+  "===========================================================================",
+  "[\u2713] Saved fine-tuned checkpoint to checkpoints/imf_omni_lm_gsm_finetuned.pt"
+ ],
+ "B_error": null,
+ "B_vocab_size": 131,
+ "C_prior_only_top1_pct_mean_min_max": [
+  18.1,
+  14.0,
+  24.0
+ ],
+ "C_prior_only_top5_pct_mean_min_max": [
+  47.5,
+  43.0,
+  54.5
+ ]
+}

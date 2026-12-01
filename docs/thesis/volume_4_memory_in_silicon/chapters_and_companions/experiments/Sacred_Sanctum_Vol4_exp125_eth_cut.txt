@@ -1,0 +1,45 @@
+"""exp125: benchmark_eth_cut_deduction.py (d35ba31; unchanged at 03e899c0), run as written (seeds 0-2, 100 trials) with the repo's untrained BidirectionalCutReasoning; then matched controls using the same data generator and 0.40 threshold. CUDA stubs not needed (only eth_cut_reasoning imported)."""
+import sys,types,json,importlib.util,torch,torch.nn as nn,torch.nn.functional as F
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf");sys.path.insert(0,"/downloads/imf/benchmarks/legacy_benchmarks")
+import benchmark_eth_cut_deduction as B
+from imf.eth_cut_reasoning import BidirectionalCutReasoning
+import io,contextlib
+R={"as_written":{},"controls":{}}
+for seed in (0,1,2):
+    torch.manual_seed(seed);b=io.StringIO()
+    with contextlib.redirect_stdout(b): res=B.DeductionChainBenchmark().run_benchmark(num_trials=100)
+    R["as_written"][seed]={k:{"unidir":v["unidir"],"cut":v["cut"]} for k,v in res.items()}
+# controls: same generator, 100 trials per k, seeds 0-2
+d=64;cos=lambda a,b:F.cosine_similarity(a.squeeze(),b.squeeze(),dim=-1).item()
+for seed in (0,1,2):
+    torch.manual_seed(seed)
+    step=nn.Linear(d,d,bias=False);nn.init.orthogonal_(step.weight);cut=BidirectionalCutReasoning(d_model=d,num_cuts=4)
+    out={}
+    for k in (4,8,12,16):
+        c={"unidir_end":0,"unidir_mid_vs_true_mid":0,"cut_layer":0,"fwd_mid_only_no_cut_layer":0,"bwd_mid_only":0,"cut_layer_bwd_zeros":0}
+        for _ in range(100):
+            with torch.no_grad():
+                p=F.normalize(torch.randn(1,1,d),dim=-1);cur=p;tr=[cur]
+                for _ in range(k): cur=F.normalize(step(cur)+torch.randn_like(cur)*0.08,dim=-1);tr.append(cur)
+                tgt=tr[-1];mid=k//2;tm=tr[mid]
+                u=p
+                for _ in range(k): u=F.normalize(step(u),dim=-1)
+                c["unidir_end"]+=cos(u,tgt)>0.4
+                f=p
+                for _ in range(mid): f=F.normalize(step(f),dim=-1)
+                c["unidir_mid_vs_true_mid"]+=cos(f,tm)>0.4
+                bw=tgt
+                for _ in range(k-mid): bw=F.normalize(torch.matmul(bw,step.weight),dim=-1)
+                v,_=cut(f,bw);c["cut_layer"]+=cos(v,tm)>0.4
+                c["fwd_mid_only_no_cut_layer"]+=cos(f,tm)>0.4
+                c["bwd_mid_only"]+=cos(bw,tm)>0.4
+                v0,_=cut(f,torch.zeros_like(bw));c["cut_layer_bwd_zeros"]+=cos(v0,tm)>0.4
+        out[k]=c
+    R["controls"][seed]=out
+json.dump(R,open("/tmp/mat/exp125_eth_cut.result.json","w"),indent=1);
+import statistics as st
+for k in (4,8,12,16):
+    print(k,"as_written unidir/cut",[ (R["as_written"][s][k]["unidir"],R["as_written"][s][k]["cut"]) for s in (0,1,2)])
+    print("  ctrl",{n:[R["controls"][s][k][n] for s in (0,1,2)] for n in R["controls"][0][k]})

@@ -1,0 +1,120 @@
+{
+ "A_params": {
+  "code_10L_16E": 564849410,
+  "docstring_16L_32E": 1706009296,
+  "docstring_claim": 1098907648,
+  "checkpoint_name_says": "565m"
+ },
+ "B1_spike_then_zero_grad": [
+  {
+   "t": 1,
+   "v_kernel": 0.012917674617606695,
+   "v_exact_fp64": 0.012500000000000011
+  },
+  {
+   "t": 2,
+   "v_kernel": 0.012917674617606695,
+   "v_exact_fp64": 0.01187500000000001
+  },
+  {
+   "t": 5,
+   "v_kernel": 0.012917674617606695,
+   "v_exact_fp64": 0.010181328125000009
+  },
+  {
+   "t": 10,
+   "v_kernel": 0.012917674617606695,
+   "v_exact_fp64": 0.007878117621557622
+  },
+  {
+   "t": 50,
+   "v_kernel": 0.012917674617606695,
+   "v_exact_fp64": 0.0010124338852199111
+  },
+  {
+   "t": 100,
+   "v_kernel": 0.012917674617606695,
+   "v_exact_fp64": 7.79017002675527e-05
+  },
+  {
+   "t": 200,
+   "v_kernel": 0.012917674617606695,
+   "v_exact_fp64": 4.612192927477467e-07
+  }
+ ],
+ "B2_saturation_floor": [
+  {
+   "g": 0.5,
+   "v_kernel_final": 0.12671048754033537,
+   "v_exact_final": 0.24999999969282763,
+   "v_max_representable": 1.0
+  },
+  {
+   "g": 1.0,
+   "v_kernel_final": 0.5208080053252906,
+   "v_exact_final": 0.9999999987713105,
+   "v_max_representable": 1.0
+  },
+  {
+   "g": 2.0,
+   "v_kernel_final": 1.0,
+   "v_exact_final": 3.999999995085242,
+   "v_max_representable": 1.0
+  },
+  {
+   "g": 10.0,
+   "v_kernel_final": 1.0,
+   "v_exact_final": 99.99999987713096,
+   "v_max_representable": 1.0
+  },
+  {
+   "g": 100.0,
+   "v_kernel_final": 1.0,
+   "v_exact_final": 9999.9999877131,
+   "v_max_representable": 1.0
+  },
+  {
+   "g": 1e-05,
+   "v_kernel_final": 5.081063916385589e-11,
+   "v_exact_final": 9.999999987713113e-11,
+   "v_min_representable": 1.0139593980843013e-12
+  },
+  {
+   "g": 1e-06,
+   "v_kernel_final": 1.0139593980843013e-12,
+   "v_exact_final": 9.999999987713094e-13,
+   "v_min_representable": 1.0139593980843013e-12
+  },
+  {
+   "g": 1e-07,
+   "v_kernel_final": 1.0139593980843013e-12,
+   "v_exact_final": 9.999999987713117e-15,
+   "v_min_representable": 1.0139593980843013e-12
+  }
+ ],
+ "B3_repo_test_problem": {
+  "port": {
+   "loss": 3.2001185190915744,
+   "max_abs_err_to_target": 0.3162336220606716
+  },
+  "exact_adamw_fp64": {
+   "loss": 0.06426886466245471,
+   "max_abs_err_to_target": 0.04481519854582494
+  },
+  "test_asserts": "loss<1.0 and allclose(atol=0.25)"
+ },
+ "B4_heterogeneous_noisy_stream_3000_steps": {
+  "n_elements": 4096,
+  "relative_diff_norm": 0.7168166870135373,
+  "cosine": 0.7894429176876347,
+  "low_scale_elements(<1e-3)_relative_diff": 0.9502797815871745,
+  "high_scale_elements_relative_diff": 0.6183318539613899,
+  "note": "m is quantized with one scale per 128-element block; elements far below the block maximum are rounded toward zero"
+ },
+ "C_bytes_per_param": {
+  "m_q+v_q": 2,
+  "scales_per_128": 0.0625,
+  "total": 2.0625,
+  "adamw_fp32": 8
+ }
+}

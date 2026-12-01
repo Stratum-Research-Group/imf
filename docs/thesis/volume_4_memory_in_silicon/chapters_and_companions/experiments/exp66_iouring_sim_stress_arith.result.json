@@ -1,0 +1,19 @@
+{
+ "posix_ms": 4.7473907470703125,
+ "ring_arm_ms": 6.848573684692383,
+ "speedup_recomputed": 0.6932,
+ "posix_mib_s_recomputed": 6740.5,
+ "posix_calls": 512,
+ "ring_arm_calls": 8,
+ "posix_us_per_call": 9.27,
+ "ring_arm_us_per_call": 856.1,
+ "ring_arm_bytes_per_call_mib": 4,
+ "stress_p50_us_gb_s_if_64KiB": 8.15,
+ "stress_p95_us_gb_s_if_64KiB": 7.71,
+ "stress_p99_us_gb_s_if_64KiB": 6.34,
+ "stress_max_us_gb_s_if_64KiB": 1.15,
+ "pcie4_x4_ceiling_gb_s": 7.877,
+ "stress_p50_over_ceiling": 1.03,
+ "stress_max_over_p50": 7.06,
+ "stress_distinct_file_bytes": 65536
+}

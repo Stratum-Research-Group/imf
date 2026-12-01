@@ -1,0 +1,22 @@
+{
+ "corpus_chars": 41850571,
+ "mbpp_sections": 974,
+ "gsm8k_sections": 1319,
+ "mbpp_first100_frac": [
+  0.1599,
+  0.161
+ ],
+ "gsm8k_first100_frac": [
+  0.1754,
+  0.1767
+ ],
+ "split_frac": 0.95,
+ "mbpp_eval_texts": 100,
+ "mbpp_tokens_median": 130.5,
+ "mbpp_frac_over_128_tokens": 0.5,
+ "mbpp_frac_under_10": 0.0,
+ "gsm8k_eval_texts": 100,
+ "gsm8k_tokens_median": 298.0,
+ "gsm8k_frac_over_128_tokens": 1.0,
+ "gsm8k_frac_under_10": 0.0
+}

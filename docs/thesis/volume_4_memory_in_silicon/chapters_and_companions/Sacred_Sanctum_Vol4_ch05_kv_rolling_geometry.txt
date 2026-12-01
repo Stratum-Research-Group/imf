@@ -1,0 +1,145 @@
+# Chapter 5: The KV Cache as a Rolling Geometry
+
+> *"A cache that grows is a debt that compounds. A state that rotates is a stone that turns in the hand."*
+> — Stratum Research Group Systems Engineering Axiom
+
+---
+
+## Abstract
+
+Volume I, Chapter 5 introduced the Lie-Algebraic Rolling KV Cache as mathematics: a fixed $32 \times 32$ state matrix per head, rotated by an orthogonal similarity transform and advanced by an antisymmetric commutator innovation, with proofs of trace preservation, Frobenius isometry, and discrete Lyapunov stability. This chapter revisits the same object as an *engineering system*: where the state physically lives across the memory hierarchy of Chapter 1, what one update costs in bytes and cycles, why the committed latency measurement (51.53 us per launch) is a story about the driver rather than the kernel, and what the committed stability measurement (Frobenius drift $5.44 \times 10^{-5}$ over 1,000 rotations) does and does not establish. The analysis is grounded in the three committed kernels of `csrc/fused_blackwell_lie_rolling_kv.cu` - single-token, chunked, and block-diagonal SO(4) - and in the committed measurement files `lie_kv.json` and `lie_kv_issue_bound.txt`. The chapter's central engineering finding is that the rolling cache converts the state side of decode from a streaming workload into a resident one, and that its remaining cost is launch overhead, which is an integration problem with a known remedy (CUDA Graphs) whose measurement is honestly marked as outstanding.
+
+---
+
+## 1. Introduction & Pedagogical Motivation: The Ledger That Fits in Your Hand
+
+Return to the office of Chapter 1. The conventional Transformer keeps its memory the way a hoarder keeps records: every transaction on its own sheet of paper, filed in order, never discarded. To write line one million, the savant needs the librarian to fetch nine hundred ninety-nine thousand nine hundred ninety-nine sheets from the warehouse, spread them across the desk, compare the new line against every one of them, and then file the millionth sheet on top. The desk overflowed long ago; the hallway is full; the warehouse rents annexes. The work of remembering has become the work of fetching.
+
+The rolling cache is a different bookkeeping philosophy: **keep one ledger, and let it turn**. The ledger has 32 by 32 ruled cells - 1,024 numbers, 4 KiB in single precision. When a new event arrives, the bookkeeper does not file a new sheet. She rotates the whole ledger by a fixed, perfectly reversible angle - nothing is erased, everything is re-angled - and then stamps the new event into the cells as a skew pattern that adds energy in the direction of the new fact without inflating the book. To ask the ledger a question, she shines the query through it and reads the shadow. The ledger never grows. It fits in her hand. She has not visited the warehouse in years.
+
+Volume I proved that this bookkeeping is sound: the rotation preserves the ledger's total energy exactly (Frobenius isometry), the stamp adds no net bias (zero trace), and a gentle damping makes the whole system contractive (discrete Lyapunov stability). This chapter asks the engineer's questions instead: How much does the ledger weigh, in bytes, against the hoarder's filing system? How many bytes must move to stamp one event, and from which floor of the building? Why does the committed measurement say one stamp takes 51.53 microseconds when the arithmetic says it should take less than one? And what, precisely, has been verified in silicon about the ledger's long-term behavior? These are the questions a serving engineer asks before trusting the mechanism at 3 a.m., and they all have committed answers.
+
+---
+
+## 2. The Engineering Envelope: Where the State Lives
+
+The first virtue of the rolling cache is not speed but *address*. A state small enough to live anywhere can be placed deliberately, and placement, per Chapter 1, is destiny.
+
+Volume I's Table 5.3 states the footprint comparison, and it is reproduced here because it is the chapter's premise (B=1, H=32, d=32, fp32):
+
+| Context Length | Standard KV Cache (K+V) | IMF Lie Rolling Cache |
+|---|---|---|
+| 1,024 tokens | 8.39 MB | 131.07 KB |
+| 65,536 tokens | 536.87 MB | 131.07 KB |
+| 1,048,576 tokens | 8.59 GB | 131.07 KB |
+| 8,388,608 tokens | 68.72 GB | 131.07 KB |
+
+The right column is constant by construction: $H \times d \times d \times 4$ bytes $= 32 \times 32 \times 32 \times 4 = 131{,}072$ bytes for 32 heads. (If only the 496 skew-symmetric degrees of freedom per head are stored, the state compresses to 62.0 KB, as Volume I notes.) Now place 131 KB on the measured hierarchy of Chapter 1. On the GPU, 131 KB per layer fits in a single SM's 256 KB shared memory budget, and across the whole card it is noise against 15,901 MiB of GDDR7. On the host, it fits in a fraction of the 32 MB L3. The state of a conversation - however long the conversation - is a permanent resident of the building's top floors. **The hoarder's cache is a streaming workload; the rolling cache is a resident.** Every property that follows is a consequence of that sentence.
+
+For a full model the accounting multiplies by layers, and the honest arithmetic is worth doing once: at $L = 80$ layers (a 70B-class depth), the state is $80 \times 131.07\ \text{KB} \approx 10.5\ \text{MB}$ - one-third of the Zen 4's L3, one-eightieth of the GPU's framebuffer, and exactly zero bytes of growth from the first token to the eight-millionth. The conventional cache at that scale is the 549.76 GB impossibility Volume I computed. The state side of the memory wall is not mitigated by this design; it is removed.
+
+---
+
+## 3. The Update as a Traffic Problem
+
+Placement settled, the remaining cost of the mechanism is the update itself: the bytes and operations of one step. Price it from the committed kernel of Chapter 3 (`fused_blackwell_lie_rolling_kv_kernel`): per token, per head, the kernel reads the $d \times d$ state and the $d \times d$ rotation from global memory, reads the three $d$-vectors $q, k, v$, performs two $d \times d$ matrix products (the similarity transform) and one rank-2 commutator, and writes the new state back. At $d = 32$ in fp32, the state traffic is
+
+$$\text{bytes/step/head} = \underbrace{2 \times 32^2 \times 4}_{\text{state read + write}} + \underbrace{32^2 \times 4}_{U} + \underbrace{3 \times 32 \times 4}_{q,k,v} = 8{,}192 + 4{,}096 + 384 = 12.67\ \text{KB}$$
+
+and the arithmetic is $2 \times 2 \times 32^3 = 131{,}072$ FLOPs per head, as the issue-bound analysis of `lie_kv_issue_bound.txt` records. Two observations turn this arithmetic into engineering.
+
+**First, the update is compute-flavored, not fetch-flavored.** 131,072 FLOPs against 12.67 KB of traffic is an arithmetic intensity of ~10 FLOP/byte - ten times decode's wall-bound 1.0, and higher for the chunked kernel below. The rotation machinery *pays back* its bytes in arithmetic, which is the opposite of the attention cache it replaces.
+
+**Second, the chunked kernel changes the dominant term.** The committed `fused_blackwell_chunked_lie_rolling_kv_kernel` loads the state **once per chunk**, processes $C$ tokens against the resident state, and stores it once: per-token state traffic falls from 12.67 KB to $384\ \text{B} + 24.67\ \text{KB}/C$. At the modest chunk $C = 64$, that is 770 bytes per token - a 16.4x traffic reduction, at the cost of holding the state in shared memory across the chunk (4-8 KB, trivially affordable). This is the same latency-kernel-versus-throughput-kernel split as prefill versus decode everywhere else in the stack, and the committed file carries both.
+
+The third kernel, `fused_blackwell_block_diagonal_so4_kernel`, attacks the arithmetic term instead: it exploits Volume I, Chapter 8's factorization of the 32-dimensional rotation into eight independent 4-dimensional $\mathrm{SO}(4)$ blocks, replacing the $O(d^3)$ similarity transform by eight $O(4^3)$ problems - the 8x arithmetic reduction of the dimensional ledger, committed as machine code (and measured in Section 4 at 9.7x end-to-end for this kernel pair).
+
+A status note the record requires: the repository's own claims audit (Chapter 7, Section 4) found a state-indexing defect in the chunked kernel at an earlier commit (finding F-02: a thread-local row used in place of the cross-thread row, max deviation 0.49989 against the single-token kernel at chunk length 1). The committed source at this volume's pin carries the fix - the state is staged into shared memory (`s_M`) and the transform indexes cross-thread rows `s_M[m][j]`, with the fix annotated in the source - and the committed result file still records the pre-fix measurement. Re-measurement of the fixed kernel is pending and is logged in Chapter 9; until it lands, the chunked kernel's parity claim rests on the source fix, not on a regenerated result file.
+
+---
+
+## 4. The Launch-Bound Reality: Reading 51.53 Microseconds Correctly
+
+The committed measurement (`benchmark_results/lie_kv.json`, produced by `scripts/bench_lie_kv.py`, on the reference GPU) is:
+
+| Configuration | Median Host Latency | Committed Statistics |
+|---|---|---|
+| B=1, H=1, d=32 | **51.53 us** | IQR 51.41-51.68, min 50.89, max 53.12 (N=5,000 after 200 warmup) |
+| B=1, H=32, d=32 | **51.46 us** | IQR 51.35-51.58 |
+| B=8, H=32, d=32 | **180.55 us** | - |
+
+The naïve reading - "the kernel takes 51.53 microseconds" - is false, and Volume I already contained the correction; this chapter sharpens it into engineering guidance. The companion analysis file (`benchmark_results/lie_kv_issue_bound.txt`) decomposes the number:
+
+```
+Driver Launch Latency (PCIe ring submission, measured):     51.25 us
+Instruction Count per Recurrence Step:                      2,048 instrs
+Warp Issue Width (single warp):                             1 instr / cycle
+Target SM Clock Frequency:                                  2.54 GHz
+Theoretical Arithmetic Pipeline Lower Bound:                0.82 us (806.3 ns)
+```
+
+The kernel's own arithmetic - 2,048 instructions issued by a single warp at 2.54 GHz - is lower-bounded at 0.82 microseconds. The measured 51.53 is **98.4% host-side driver dispatch**: PCIe command-ring submission, ioctl processing, and launch-parameter marshaling, paid once per isolated invocation. Two features of the measurement confirm the decomposition: the latency is *flat* from H=1 to H=32 heads (51.53 vs 51.46 us - thirty-two times the state, the same time, because the cost is the launch, not the work), and it scales sub-linearly to batch 8 (180.55 us), where real work finally begins to show above the fixed floor.
+
+A second committed measurement sharpens the picture from the GPU side. The forensic kernel bench (`benchmark_results/forensic_cuda_kernels.json`, same commit) times the three kernels with CUDA events at B=1, H=32, D=32: the full single-token kernel at **44.55 us GPU time** (44.65 us host), the block-diagonal SO(4)^8 kernel at **4.58 us** - a 9.7x speedup from the Volume I, Chapter 8 factorization, the largest single kernel-level win committed in this volume - and the chunked kernel at 2,672.16 us per 64-token chunk (41.75 us/token), matching the full kernel per-token at this small batch as expected. At B=32 the full kernel reaches 546.83 us and the SO(4)^8 kernel 54.96 us. The same file records `drift_1000steps_pct` of 1.1e-5 percent at B=1 and 0.0 at B=8 and B=32 - the isometry measurement of Section 5 corroborated from a second harness.
+
+The remedy for the launch-bound residue is standard and known: persistent **CUDA Graphs** (`cudaGraphLaunch`), which record the launch sequence once and replay it without re-entering the driver, or fusing the update into the surrounding multi-layer forward pass so the launch cost is amortized across the model. The issue-bound file states this, and this volume states its limits equally plainly: **the CUDA-Graph-fused latency has not been measured and committed yet.** What exists today is (a) the measured launch-dominated number, (b) the analytically derived 0.82 us arithmetic floor, and (c) the engineering certainty that the truth lies between them. Chapter 9 carries "measure the graphed decode step" as an open item with an owner: the serving stack. Until then, no sub-microsecond claim appears in this book - the floor is an analytic bound, labelled as such, not a measurement.
+
+It is worth one paragraph on why the launch bound matters less in production than the isolated number suggests. A decode step is never one kernel launch; it is one launch *per layer per token*, dozens of launches in a row, which is precisely the pattern CUDA Graphs exist to absorb, and precisely the pattern the isolated benchmark does not exercise. The 51.53 us figure is the worst case of the worst packaging, committed so that the packaging work can be sized. Sizing it: eliminating the overhead recovers up to 62x on the state-update component of decode - worth doing, worth measuring, not yet done.
+
+---
+
+## 5. The Isometry Measurement: A Thousand Rotations in Silicon
+
+The second committed measurement in `lie_kv.json` answers the question every fixed-point recurrence must answer: does the arithmetic drift? A random state $M_0$ with $\|M_0\|_F = 31.06939697265625$ was rotated 1,000 times by the kernel's similarity transform, without innovation injection, and the final norm read out:
+
+$$\|M_{1000}\|_F = 31.067705154418945, \qquad \Delta_{\text{rel}} = 5.44 \times 10^{-5}$$
+
+Against the fp32 accumulation estimate $\epsilon_{\text{FP32}} \times 1000 \approx 1.19 \times 10^{-4}$, the observed drift is half the statistical expectation: the orthogonal rotation is doing in silicon what the mathematics says it must, and Volume I's Lean pilot (`Pilot.LieRollingCacheStability`) specifies the same property deductively. The scope boundary, carried verbatim from Volume I because it is the difference between a claim and an overclaim: **the measurement covers the innovation-free rotation only.** With active innovation $W_t = v_t k_t^\top - k_t v_t^\top$ at every step, the state energy is deliberately *not* conserved - new facts inject energy - and stability is then the job of the contractive damping ceiling $\lambda \in [0.95, 0.99]$ of Volume I, Chapter 4, not of isometry. The kernel exposes `lambda_dissipation` as a first-class parameter (default 1.0, undamped) for exactly this reason. An isometry-with-innovation long-horizon drift study - measuring the damped energy trajectory over $10^5$-$10^6$ steps with active innovations - is a concrete, runnable extension of the committed protocol, and it is logged as an open item.
+
+---
+
+## 6. Integration Checklist: The Rolling Cache as a Serving Component
+
+The engineering picture assembled, the chapter closes its technical half with the checklist a serving engineer actually executes - the co-design list of Volume I updated to this volume's evidence:
+
+1. **Residency:** pin the state for the active conversation in device memory; 10.5 MB per 80-layer model (Section 2) never justifies eviction. For multi-tenant serving, states page through the io_uring tier of Chapter 6 at NVMe rates.
+2. **Kernel selection:** single-token kernel for decode; chunked kernel ($C \ge 64$) for prefill, worth 16.4x on state traffic; block-diagonal SO(4) kernel where the factorized rotation is admissible, worth 8x on arithmetic (Volume I, Chapter 8 bounds the approximation).
+3. **Damping policy:** run $\lambda = 1.0$ only where isometry is being verified; production decode uses $\lambda \in [0.95, 0.99]$ per the Lyapunov contractivity bound, with the damped-drift study of Section 5 as the calibration protocol.
+4. **Launch packaging:** wrap the per-layer updates in a CUDA Graph before measuring or claiming decode latency; the isolated-launch figure (51.53 us) is packaging overhead, not kernel cost (98.4% driver, per `lie_kv_issue_bound.txt`).
+5. **Precision:** the committed measurements are fp32; the drift budget at bf16/fp16 state precision is unmeasured and is an open item, flagged because Volume V's sub-bit program will pressure exactly this choice.
+
+---
+
+## 7. Verification and Reproducibility
+
+1. **Latency:** `scripts/bench_lie_kv.py` -> `benchmark_results/lie_kv.json`, commit `d35ba310`; CUDA-event timing, 5,000 timed runs after 200 warmup; medians 51.53 / 51.46 / 180.55 us for the three committed configurations.
+2. **Issue bound:** `benchmark_results/lie_kv_issue_bound.txt`, commit `d35ba310`: 2,048 instructions/step, 1 instr/cycle single-warp issue, 2.54 GHz, lower bound 0.82 us; launch decomposition stated.
+3. **Isometry:** same JSON: Frobenius 31.06939697265625 -> 31.067705154418945 over 1,000 innovation-free rotations; relative drift $5.44 \times 10^{-5}$; scope boundary (innovation-free) stated in Volume I and carried here.
+4. **Kernels:** `csrc/fused_blackwell_lie_rolling_kv.cu` (350 lines): `fused_blackwell_lie_rolling_kv_kernel`, `fused_blackwell_chunked_lie_rolling_kv_kernel`, `fused_blackwell_block_diagonal_so4_kernel`, with `extern "C"` launchers; the single-token target is one of the five loadable binaries of Chapter 3's sweep.
+5. **Formal specification:** `Pilot.LieRollingCacheStability` (Lean 4, Volume I, Chapter 7) specifies trace preservation and rotational isometry; formal axiom audit pending in CI, as the front matter records.
+6. **Open measurements** (logged in Chapter 9): CUDA-Graph-fused decode latency; damped long-horizon drift with active innovation; bf16/fp16 state precision drift.
+
+---
+
+## 8. Chapter Summary and Formal Manifest
+
+This chapter has rebuilt Volume I's rotating ledger as an engineering system:
+
+1. **Residency, Not Speed, Is the Mechanism.** The rolling state is 131.07 KB for 32 heads, constant in $T$ against the conventional cache's 68.72 GB at 8M tokens; at 80 layers it is 10.5 MB - a permanent top-floor resident, never a streaming workload.
+2. **The Update Pays Its Bytes Back.** ~131k FLOPs against 12.67 KB per head-step (~10 FLOP/byte), improved 16.4x by the committed chunked kernel and 8x by the committed block-diagonal SO(4) kernel.
+3. **The 51.53 us Is the Driver, Not the Kernel.** 98.4% launch overhead, flat across 32x state scaling; the arithmetic floor is 0.82 us (2,048 instructions at 2.54 GHz); the CUDA-Graph-fused number is unmeasured and claimed as such.
+4. **A Thousand Rotations Drift by $5.44 \times 10^{-5}$.** Silicon corroborates Frobenius isometry within fp32 expectations, for the innovation-free rotation measured; active-innovation stability is the damping ceiling's job, and its long-horizon study is an open item.
+5. **The Component Is Ready for Integration, and the Integration Is Scheduled.** Residency, kernel selection, damping policy, launch packaging, and precision each carry a committed status and a named next measurement.
+
+In Chapter 6, we descend to the building's ground floor and make it a partner: the `io_uring` shared-ring architecture, registered buffers, and NVMe direct DMA that turn storage into the third memory of the sovereign workstation.
+
+---
+
+## References
+
+1. N. C. Mynhardt, "The Sacred Sanctum, Volume I, Chapter 5: Warp-Level Blackwell SM 12.0 Lie Rolling KV Cache," Stratum Research Group, 2026 (this series).
+2. N. C. Mynhardt, "The Sacred Sanctum, Volume I, Chapter 4: The Cayley Transform and Discrete Lyapunov Stability," 2026 (this series).
+3. NVIDIA Corporation, *CUDA Graphs: Stream Capture and Graph Instantiation*, CUDA Programming Guide, 2026.
+4. A. Vaswani et al., "Attention Is All You Need," *NeurIPS*, 2017 (the KV cache this chapter replaces).
+5. IMF Repository, `csrc/fused_blackwell_lie_rolling_kv.cu`, `scripts/bench_lie_kv.py`, commit `d35ba310`, Stratum Research Group, 2026.
+6. IMF Repository, `benchmark_results/lie_kv.json`, `benchmark_results/lie_kv_issue_bound.txt`, commit `d35ba310`, Stratum Research Group, 2026.

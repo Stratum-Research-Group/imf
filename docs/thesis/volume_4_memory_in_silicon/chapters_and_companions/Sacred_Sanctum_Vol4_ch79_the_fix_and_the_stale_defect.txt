@@ -1,0 +1,42 @@
+Vol IV - Chapter 79: The Fix and the Stale Defect
+
+"A defect list is a photograph. The code keeps moving after the shutter."
+
+79.1 Scope
+
+This chapter reads one small kernel, csrc/fused_blackwell_transpose_plq.cu (57 lines at the pinned commit d35ba31), and two documents that describe an older version of it. The kernel transposes a byte matrix of shape [rows_bytes, cols] with 16 x 16 shared-memory tiles padded to 16 x 17. Nothing here ran on a GPU. The one experiment is a CPU port of the current kernel's index arithmetic.
+
+79.2 What the repository reports
+
+Two documents (docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md, line 20, and docs/manuals/MEGAGYM_BIBLE.md, line 576) list defect F-01: this kernel "scrambles 93.75% of bytes" against a true transpose. benchmark_results/forensic_cuda_kernels.json records two runs, 1024 x 1024 at 28.91 us (72.54 GB/s) and 4096 x 4096 at 466.65 us (71.90 GB/s), each with exact_transpose_mismatch_pct 93.75. These are repository-reported figures. I did not reproduce them.
+
+79.3 What the source at the pinned commit says
+
+Commit f7c1e70 (the forensic commit) holds a different kernel. It reads in_packed[r * cols + c] and runs __shfl_sync with a source lane of (threadIdx.x & 0x18) | (threadIdx.y & 0x07), then writes out_transposed[c * rows_bytes + r] with the shuffled byte. A lane shuffle inside a warp cannot move data across tiles, and it permutes the byte that is written to a fixed address. That is a plausible mechanism for a mismatch near 15/16. I judge this from reading; the mismatch rate itself I did not compute for that version.
+
+The version at d35ba31 (the pinned HEAD) is a different kernel. The file header says it "fixes warp-shuffle lane aliasing (F-01)". It loads a tile as tile[ty][tx] = in[(by*16+ty) * cols + bx*16+tx], synchronises, then writes out[(bx*16+ty) * rows_bytes + by*16+tx] = tile[tx][ty]. By hand: the output element at (bx*16+ty, by*16+tx) should be the input element at (by*16+tx, bx*16+ty), which is tile[tx][ty]. The indices agree. Both guards (r < rows_bytes and c < cols, then r_out < cols and c_out < rows_bytes) match the two shapes.
+
+79.4 Experiment 63 (captured run output, not committed)
+
+The port runs the tile and block loops in numpy on random uint8 matrices of shapes 16x16, 32x48, 37x53, 5x70 and 64x64, shapes that include sizes not divisible by 16. Mismatch fraction against matrix.T was 0.0 in all five. This shows the index arithmetic of the HEAD kernel is a true transpose in those shapes. It does not show the compiled .so is correct, that the launcher's block dimension is honoured on the device, or anything about speed. CPU port agreement is not CUDA correctness.
+
+79.5 Finding K-155: the F-01 defect text is stale against the pinned source
+
+The audit documents and the forensic JSON describe a kernel that is no longer in the file. At HEAD the defect is, by my port, not present in the index arithmetic. I found no result file in the inspected sources recording the mismatch check on the new kernel. benchmark_results/cuda_so_shape_permutations.json has an entry for the kernel with status BENCHMARKED and per-shape "PASS" entries (for example 1024 bytes at 0.0079 ms, 0.242 GB/s); I did not establish what PASS tests for this kernel, so I do not treat it as a correctness check. Judgment: the repository should either re-run the exact-transpose comparison on the new kernel and record it, or mark F-01 as fixed-pending-measurement in both documents. Until then the 72 GB/s figures belong to the old kernel and should not be cited for the current one.
+
+79.6 Finding K-156 (projected, needs-measurement): size of the possible gain
+
+The old figures imply 2 x 16.8 MB in 466.65 us. A 16 x 17 padded byte tile avoids bank conflicts but moves one byte per thread, so each global access is a 16-byte row segment. I make no speed claim for the new kernel; it needs a run.
+
+79.7 Verification and Reproducibility
+
+Script: exp63_transpose_plq_port.py, captured run output, not committed. Repo pin: d35ba31 for the kernel, f7c1e70 for the old kernel text. Limits: no GPU run, no inspection of the compiled .so, and the old kernel's mismatch figure is repository-reported.
+
+Chapter Summary and Formal Manifest
+1. K-155: the F-01 defect text in two documents and one JSON describes the pre-fix kernel; the current index arithmetic is a correct transpose in the CPU port (5 shapes, 0.0 mismatch).
+2. K-156: no speed or correctness measurement exists for the current kernel in the inspected sources.
+Negative result: the fix is correct on the CPU port.
+
+References: csrc/fused_blackwell_transpose_plq.cu; docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md; docs/manuals/MEGAGYM_BIBLE.md; benchmark_results/forensic_cuda_kernels.json; benchmark_results/cuda_so_shape_permutations.json.
+
+Next, Chapter 80 turns to the io_uring files, which the previous chapters have not read.

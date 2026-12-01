@@ -1,0 +1,36 @@
+{
+ "n_prompts": 20,
+ "max_new_tokens": 16,
+ "independent_random_drafter": {
+  "tree_eq_raw": 20,
+  "tree_eq_guarded": 0,
+  "lin_eq_raw": 0,
+  "lin_eq_guarded": 20,
+  "tree_eq_lin": 0,
+  "tree_depth2_eq_depth3_output": 20,
+  "tree_depth2_eq_depth3_steps": 20,
+  "tree_tokens_over_max_new_tokens_counts": {
+   "0": 8,
+   "1": 12
+  },
+  "mean_steps_tree_d2": 11.8,
+  "mean_steps_tree_d3_arg": 11.8,
+  "mean_steps_linear": 16.0
+ },
+ "drafter_is_copy_of_target": {
+  "tree_eq_raw": 20,
+  "tree_eq_guarded": 0,
+  "lin_eq_raw": 0,
+  "lin_eq_guarded": 20,
+  "tree_eq_lin": 0,
+  "tree_depth2_eq_depth3_output": 20,
+  "tree_depth2_eq_depth3_steps": 20,
+  "tree_tokens_over_max_new_tokens_counts": {
+   "0": 20
+  },
+  "mean_steps_tree_d2": 8.0,
+  "mean_steps_tree_d3_arg": 8.0,
+  "mean_steps_linear": 4.0
+ },
+ "torch": "2.14.1+cpu"
+}

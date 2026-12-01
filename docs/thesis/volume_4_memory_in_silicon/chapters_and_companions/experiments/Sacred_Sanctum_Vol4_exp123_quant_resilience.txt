@@ -1,0 +1,65 @@
+"""exp123: benchmark_quantization_resilience.py (d35ba31; unchanged at 03e899c0). Checkpoints/data absent, so: (A) the script's unitarity measure on rotators from the repo's ContinuousLieGroupSSM at initial values (NOT trained weights), (B) the script's quantize_int8 and eval_ppl logic on a small model I train 150 steps (repo joint-recon LM, synthetic corpus), measuring the noise of its unmatched random batches against the INT8 effect."""
+import sys,types,json,math,importlib.util,torch,torch.nn as nn,statistics as st
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf");torch.set_num_threads(2)
+# load the script's own quantizers by exec of the two function defs
+src=open("/downloads/imf/benchmarks/legacy_benchmarks/benchmark_quantization_resilience.py").read()
+a=src.index("def quantize_int8");b=src.index("def benchmark_quantization")
+ns={"torch":torch};exec(src[a:b],ns);q8,q4=ns["quantize_int8"],ns["quantize_int4"]
+from imf.continuous_lie_ssm import ContinuousLieGroupSSM
+R={"A_unitarity":{}}
+for d_model,heads in ((64,4),(128,8),(256,16)):
+    torch.manual_seed(0);U=ContinuousLieGroupSSM(d_model=d_model,num_heads=heads).get_orthogonal_rotator().detach().float()
+    H,D,_=U.shape;I=torch.eye(D).unsqueeze(0).expand(H,D,D)
+    f=lambda V:(torch.norm(V.transpose(-1,-2)@V-I)).item()
+    perhead=lambda V:(torch.linalg.matrix_norm(V.transpose(-1,-2)@V-I)).mean().item()
+    row={}
+    for nm,V in (("fp32",U),("fp16",U.half().float()),("bf16",U.bfloat16().float()),("int8",q8(U)),("int4",q4(U))):
+        row[nm]={"script_measure":f(V)/H,"mean_per_head_frobenius":perhead(V)}
+    R["A_unitarity"][f"H{H}_D{D}"]=row
+# B: eval design
+from imf.joint_recon_predictor import IMFJointReconPredictorLM as LM
+from imf.bpe_tokenizer import BPETokenizer
+from imf.synthetic_reasoning_corpus import MultiDomainCorpusSynthesizer
+syn=MultiDomainCorpusSynthesizer(seed=2026);tr=syn.generate_corpus(800);va=syn.generate_corpus(300)
+tok=BPETokenizer();tok.train("\n".join(t for t,_ in tr),target_vocab_size=500);V=len(tok.vocab)
+def flat(S):
+    f=[];[f.extend(tok.encode(t)) for t,_ in S];return torch.tensor(f)
+TRn=flat(tr);VAL=flat(va)
+torch.manual_seed(0);m=LM(vocab_size=V,d_model=128,num_layers=2,num_heads=4,polytope_dim=3,num_experts=4,top_k=2,max_seq_len=64,alpha_recon=0.1)
+o=torch.optim.AdamW(m.parameters(),lr=1e-3);m.train();L=64
+for _ in range(150):
+    ix=torch.randint(0,len(TRn)-L-1,(16,));x=torch.stack([TRn[i:i+L] for i in ix]);y=torch.stack([TRn[i+1:i+L+1] for i in ix])
+    _,_,me=m(x,targets=y);o.zero_grad();me["total_loss"].backward();torch.nn.utils.clip_grad_norm_(m.parameters(),1.0);o.step()
+m.eval();crit=nn.CrossEntropyLoss()
+def eval_ppl(model,g=None,matched_ix=None):
+    ls=[]
+    with torch.no_grad():
+        for k in range(25):
+            ix=torch.randint(0,len(VAL)-L-1,(16,)) if matched_ix is None else matched_ix[k]
+            vx=torch.stack([VAL[i:i+L] for i in ix]);vy=torch.stack([VAL[i+1:i+L+1] for i in ix])
+            lg=model(vx)[0];ls.append(crit(lg.reshape(-1,V),vy.reshape(-1)).item())
+    return math.exp(sum(ls)/len(ls))
+fp=[eval_ppl(m) for _ in range(12)]  # same fp32 model, script's unseeded batches
+R["B_fp32_repeats_ppl"]={"values":[round(x,4) for x in fp],"range":round(max(fp)-min(fp),4)}
+orig={k:v.clone() for k,v in m.named_parameters()}
+with torch.no_grad():
+    for p in m.parameters(): p.copy_(q8(p))
+i8=[eval_ppl(m) for _ in range(12)]
+R["B_int8_repeats_ppl"]={"values":[round(x,4) for x in i8],"range":round(max(i8)-min(i8),4)}
+# matched batches
+torch.manual_seed(7);mix=[torch.randint(0,len(VAL)-L-1,(16,)) for _ in range(25)]
+with torch.no_grad():
+    for k,p in m.named_parameters(): p.copy_(orig[k])
+pf=eval_ppl(m,matched_ix=mix)
+with torch.no_grad():
+    for p in m.parameters(): p.copy_(q8(p))
+pi=eval_ppl(m,matched_ix=mix)
+R["B_matched_batches"]={"fp32":round(pf,4),"int8":round(pi,4),"diff":round(pi-pf,4)}
+with torch.no_grad():
+    for k,p in m.named_parameters(): p.copy_(orig[k])
+    for p in m.parameters(): p.copy_(q4(p))
+R["B_int4_matched"]=round(eval_ppl(m,matched_ix=mix),4)
+R["params_quantized"]=sum(p.numel() for p in m.parameters())
+json.dump(R,open("/tmp/mat/exp123_quant_resilience.result.json","w"),indent=1);print(json.dumps(R,indent=1))

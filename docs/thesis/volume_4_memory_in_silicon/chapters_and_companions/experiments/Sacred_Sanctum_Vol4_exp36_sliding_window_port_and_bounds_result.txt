@@ -1,0 +1,71 @@
+{
+ "port_vs_reference_win3_max_abs_diff": 0.0009629981895358242,
+ "port_vs_reference_win10_max_abs_diff": 0.0007150082765003951,
+ "port_vs_reference_win100_max_abs_diff": 0.0007150082765003951,
+ "keys_attended_for_window_size_512_(interior_query)": 513,
+ "paper_table_checks": [
+  {
+   "N": 16384,
+   "speedup_recomputed": 10.11,
+   "speedup_paper": 10.11,
+   "pass3_items_per_head": 1075838976,
+   "strict_bound_ms_(1 peak FMA slot/item)": 0.09077449455676516,
+   "paper_bit_ms": 0.18,
+   "paper_over_strict_bound": 1.982935855263158,
+   "fraction_of_peak_FMA_rate_implied_(1 slot/item)": 0.5043027475375842,
+   "latency_ratio_to_previous_N": null
+  },
+  {
+   "N": 65536,
+   "speedup_recomputed": 10.78,
+   "speedup_paper": 10.78,
+   "pass3_items_per_head": 4303355904,
+   "strict_bound_ms_(1 peak FMA slot/item)": 0.36309797822706064,
+   "paper_bit_ms": 0.69,
+   "paper_over_strict_bound": 1.9003135279605263,
+   "fraction_of_peak_FMA_rate_implied_(1 slot/item)": 0.5262289539522619,
+   "latency_ratio_to_previous_N": 3.833333333333333
+  },
+  {
+   "N": 262144,
+   "speedup_recomputed": 10.99,
+   "speedup_paper": 10.99,
+   "pass3_items_per_head": 17213423616,
+   "strict_bound_ms_(1 peak FMA slot/item)": 1.4523919129082425,
+   "paper_bit_ms": 2.74,
+   "paper_over_strict_bound": 1.8865431400767547,
+   "fraction_of_peak_FMA_rate_implied_(1 slot/item)": 0.5300700412073878,
+   "latency_ratio_to_previous_N": 3.971014492753624
+  },
+  {
+   "N": 1048576,
+   "speedup_recomputed": 11.41,
+   "speedup_paper": 11.41,
+   "pass3_items_per_head": 68853694464,
+   "strict_bound_ms_(1 peak FMA slot/item)": 5.80956765163297,
+   "paper_bit_ms": 10.92,
+   "paper_over_strict_bound": 1.8796579461348686,
+   "fraction_of_peak_FMA_rate_implied_(1 slot/item)": 0.5320116897099789,
+   "latency_ratio_to_previous_N": 3.9854014598540144
+  }
+ ],
+ "source_ops_per_pass3_item_(4 xor,4 popc,4 load,expf,div,fma,half cvt,load v)": ">= 12 distinct instructions on the stated W=4",
+ "int32_overflow_thresholds_head_dim128_hidden_words4": {
+  "16384": {
+   "V_and_out_offset_overflows_int32_when_bh_>=": 1024,
+   "K_offset_overflows_when_bh_>=": 32768
+  },
+  "65536": {
+   "V_and_out_offset_overflows_int32_when_bh_>=": 256,
+   "K_offset_overflows_when_bh_>=": 8192
+  },
+  "262144": {
+   "V_and_out_offset_overflows_int32_when_bh_>=": 64,
+   "K_offset_overflows_when_bh_>=": 2048
+  },
+  "1048576": {
+   "V_and_out_offset_overflows_int32_when_bh_>=": 16,
+   "K_offset_overflows_when_bh_>=": 512
+  }
+ }
+}

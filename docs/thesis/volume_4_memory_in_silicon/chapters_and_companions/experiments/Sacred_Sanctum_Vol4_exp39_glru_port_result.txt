@@ -1,0 +1,95 @@
+{
+ "gate_values_reachable": [
+  -1.5,
+  -0.5,
+  0.5,
+  1.5
+ ],
+ "sigmoid_poly_at_reachable_gates": [
+  0.21800000000000003,
+  0.40199999999999997,
+  0.5980000000000001,
+  0.782
+ ],
+ "true_sigmoid_at_reachable_gates": [
+  0.18242552380635635,
+  0.3775406687981454,
+  0.6224593312018546,
+  0.8175744761936437
+ ],
+ "polynomial_degree_in_source": 3,
+ "by_lambda": {
+  "0.5": {
+   "var_u": 0.3683161296758188,
+   "var_h_measured": 0.12267588586442886,
+   "var_h_theory_(1-|l|)^2/(1-l^2)*var_u": 0.12277204322527292,
+   "ratio_h_over_u": 0.33307226043128935,
+   "output_level_fractions": [
+    0.0003841145833333333,
+    0.49913671875,
+    0.5000481770833334,
+    0.00043098958333333335
+   ],
+   "h_min": -1.1348864209501817,
+   "h_max": 1.1434100386138653
+  },
+  "0.9": {
+   "var_u": 0.3683161296758188,
+   "var_h_measured": 0.019339928680093717,
+   "var_h_theory_(1-|l|)^2/(1-l^2)*var_u": 0.01938505945662204,
+   "ratio_h_over_u": 0.05250904622916233,
+   "output_level_fractions": [
+    0.0,
+    0.499109375,
+    0.500890625,
+    0.0
+   ],
+   "h_min": -0.6298171623231253,
+   "h_max": 0.6335055469160626
+  },
+  "0.99": {
+   "var_u": 0.3683161296758188,
+   "var_h_measured": 0.0018580732361366398,
+   "var_h_theory_(1-|l|)^2/(1-l^2)*var_u": 0.0018508348224915523,
+   "ratio_h_over_u": 0.0050447783478069835,
+   "output_level_fractions": [
+    0.0,
+    0.49469878472222223,
+    0.5053012152777778,
+    0.0
+   ],
+   "h_min": -0.2017589936299237,
+   "h_max": 0.19857819302705282
+  },
+  "-0.9": {
+   "var_u": 0.3683161296758188,
+   "var_h_measured": 0.019443776007275166,
+   "var_h_theory_(1-|l|)^2/(1-l^2)*var_u": 0.01938505945662204,
+   "ratio_h_over_u": 0.05279099784304591,
+   "output_level_fractions": [
+    0.0,
+    0.49952821180555557,
+    0.5004717881944445,
+    0.0
+   ],
+   "h_min": -0.6536281960488062,
+   "h_max": 0.6592535511653401
+  }
+ },
+ "lambda_-0.9_lag1_autocorr_of_h": -0.9049977887920851,
+ "variance_preserving_scale_sqrt(1-l^2)_vs_(1-|l|)_at_lam_0.9": [
+  0.4358898943540673,
+  0.1
+ ],
+ "block_threads": 8,
+ "max_lane_fraction_of_a_warp": 0.25,
+ "fp32_peak_TFLOPS_card": 23.7,
+ "bound_TFLOPS_if_every_warp_is_one_8_thread_block": 5.925,
+ "paper_TFLOPS": 15.24,
+ "paper_over_bound": 2.572151898734177,
+ "implied_flops_per_step_at_0.11us_and_15.24TFLOPS": 1676400.0,
+ "batch_at_which_b*(seq*8)_exceeds_2^31_for_seq_65536": 4096,
+ "seq_at_which_t*8_alone_exceeds_2^31": 268435456,
+ "lambda_loads_per_thread_per_step_in_source": 16,
+ "distinct_gate_factor_values": 4
+}

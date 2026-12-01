@@ -1,0 +1,51 @@
+{
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "scale": "seq 128, 60 steps, batch 16, 16 pairs, 4 queries, CPU 2 threads",
+ "chance_pct": 1.56,
+ "test_samples": 128,
+ "control_no_connector": {
+  "loss_mean": 3.263,
+  "heldout_mean": 2.08,
+  "heldout_each": [
+   2.34,
+   1.56,
+   2.34
+  ],
+  "sec_mean": 1.5
+ },
+ "tetrahedron": {
+  "loss_mean": 2.135,
+  "heldout_mean": 2.08,
+  "heldout_each": [
+   0.78,
+   1.56,
+   3.91
+  ],
+  "sec_mean": 11.0
+ },
+ "enneazetton_simplex": {
+  "loss_mean": 1.949,
+  "heldout_mean": 2.34,
+  "heldout_each": [
+   3.12,
+   2.34,
+   1.56
+  ],
+  "sec_mean": 10.9
+ },
+ "enneazetton_orthoplex": {
+  "loss_mean": 2.024,
+  "heldout_mean": 1.56,
+  "heldout_each": [
+   2.34,
+   0.78,
+   1.56
+  ],
+  "sec_mean": 10.6
+ },
+ "full_script_cpu_attempt": "ran 110 s with no preset row printed (header only); not completed"
+}

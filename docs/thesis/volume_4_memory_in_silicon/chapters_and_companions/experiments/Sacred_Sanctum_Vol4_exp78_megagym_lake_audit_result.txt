@@ -1,0 +1,40 @@
+{
+ "files_on_disk": 75,
+ "rows": 3750,
+ "digest_equals_repair_formula": 1950,
+ "step_count_values": [
+  1000000
+ ],
+ "distinct_thematic_focus": 30,
+ "missing_ids_in_1401_5600": 450,
+ "digest_formula_by_file_run": [
+  [
+   "blocks_1401_1450.parquet",
+   "blocks_3051_3100.parquet",
+   "none"
+  ],
+  [
+   "blocks_3101_3150.parquet",
+   "blocks_5451_5500.parquet",
+   "all"
+  ],
+  [
+   "blocks_5501_5550.parquet",
+   "blocks_5551_5600.parquet",
+   "none"
+  ]
+ ],
+ "manifest_block_status_counts": {
+  "fully_measured_archive": 11,
+  "placeholder_telemetry_scaffold": 1389
+ },
+ "manifest_archive_files_present_in_clone": 0,
+ "manifest_lake_files_listed": 84,
+ "manifest_fields": {
+  "sealed_blocks": 5600,
+  "total_logged_steps": 5600000000,
+  "measured_blocks_completed": 4750,
+  "measured_steps": 4750000000,
+  "completion_percentage": 17.5
+ }
+}

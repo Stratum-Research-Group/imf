@@ -1,0 +1,28 @@
+{
+ "max_abs_err_vs_float64_B8_I64_O32": 1.6395542346003822e-06,
+ "max_abs_value": 23.107908846242555,
+ "max_abs_err_vs_float64_B2_I2048_O64_(subset of suite shape)": 1.303390023110751e-05,
+ "max_abs_value_2048": 128.79950501864903,
+ "codes_mapping_to_zero": [
+  0,
+  2
+ ],
+ "fraction_of_random_codes_that_are_zero": 0.5,
+ "p722_bytes_B8_I64_O32_(w+x+res+y+scales)": 4736,
+ "p722_GBps_at_7.8us": 0.6071794871794872,
+ "p722_bytes_needed_for_2.1TBps_at_7.8us": 16380000.0,
+ "p722_claimed_over_card_bandwidth_448": 4.6875,
+ "suite_unique_bytes": 1843200,
+ "suite_GBps_at_190.47us": 9.67711450622145,
+ "suite_min_time_us_at_448": 4.114285714285715,
+ "suite_x_bytes_re-read_by_every_output_row": 536870912,
+ "suite_x_reread_TBps_at_190.47us": 2.8186638945765736,
+ "suite_flops": 268435456,
+ "suite_gflops_recomputed": 1409.3319472882868,
+ "ref_gflops_recomputed": 4361.967110822229,
+ "suite_kernel_over_torch_time": 3.0950601234969124,
+ "suite_speedup_recomputed": 0.3230955006037696,
+ "p722_claim_speedup_over_unfused_baseline": 3.64,
+ "blocks_launched_suite": 16384,
+ "threads_per_block": 128
+}

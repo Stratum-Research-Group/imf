@@ -1,0 +1,122 @@
+Vol IV - Chapter 63: The Speedup That Was a Slowdown
+
+A speedup is a ratio at a shape. Change the shape and the ratio can cross one.
+
+
+63.1  Scope
+-----------
+csrc/fused_blackwell_bit_linear_residual.cu at IMF @ d35ba310 (92 lines,
+read in full); papers/phase_6_blackwell_kernels_and_dma_engines/
+paper_722_fused_blackwell_bit_linear_residual_projection_kernel.md (read
+in full) and its line in paper_730 (line 60); tests/
+test_fused_blackwell_kernels.py, test_bit_linear_residual_correctness
+(lines 585-632); benchmarks/forensic_csrc_so_suite.py (the section 9
+entry, from line 201) and its result in benchmark_results/
+forensic_csrc_so_kernels.json; and run record IVX-47, a float32 numpy port
+and arithmetic on the paper's and the repository's figures. I did not run
+the kernel. Card figures (448 GB/s) as in Chapter 51.
+
+63.2  Claims
+------------
+Paper 722 (author-reported, not reproduced): "over 2.1 TB/s effective
+memory throughput" and "7.8 microseconds" (abstract); in section 3: 7.8
+microseconds "for batch size 8 with dimension D = 64", a "3.64x" speedup
+"over unfused baseline", and a maximum error below 1e-5 against float32
+references. Paper 730: "in under 8 microseconds".
+
+63.3  Check 1: the kernel is correct as written
+-----------------------------------------------
+Lines 25-62: one 32-thread row per output element and batch item (block 32
+x 4, grid ceil(out/4) x batch); each thread accumulates over packed bytes
+with stride 32, reduces by shuffle, and lane 0 writes acc x scale +
+residual. Rows past out_dim exit as whole 32-lane groups, so the full-mask
+shuffles are safe. The launcher checks null pointers, sizes and that in_dim
+is a multiple of 4 (lines 76-81) and returns the error code. In the
+repository's test (8 x 64 x 32, random bytes, reference built by unpacking
+with the same map) the assertion is a maximum absolute difference below
+1e-4. The code map is 0 to 0, 1 to +1, 2 to 0, 3 to -1 (line 47): two of
+four codes are zero, so a random byte is half zeros; the test's comment
+says codes are {0, 1, 3}, the kernel accepts 2 as a second zero (static).
+Port (float32, the same per-lane partial sums and tree): maximum difference
+to float64 of 1.6e-6 at 8 x 64 x 32, which agrees with the paper's "below
+1e-5" at that shape; 1.3e-5 at in_dim 2,048 (values up to 129), which is
+above 1e-5 and below the test's 1e-4. No correctness defect found in the
+inspected sources; that is a negative result.
+
+63.4  Check 2: the abstract's bandwidth against the body's shape (K-113)
+-----------------------------------------------------------------------
+Section 3's configuration is batch 8, D = 64. Taking out_dim as the
+test's 32, the traffic is 4.7 KB (packed weights 512 B, x 2 KB, residual
+1 KB, output 1 KB, scales 128 B); at 7.8 microseconds that is 0.61 GB/s.
+The abstract's 2.1 TB/s over 7.8 microseconds would be 16.4 MB, 3,500
+times that traffic, and 4.7 times the card's 448 GB/s. The abstract
+and the body do not describe the same run, or "effective" counts something
+the paper does not define (not found in the paper). The out_dim is my
+assumption from the repository's test; for any out_dim of a few thousand,
+the 7.8 microsecond shape is a different one.
+
+63.5  Check 3: the repository's own measurement (K-114)
+-------------------------------------------------------
+Repository-reported (forensic_csrc_so_kernels.json, RTX 5060 Ti, batch 32,
+in 2,048, out 2,048): the kernel takes 190.47 microseconds, the PyTorch
+reference (fp32 matmul, scale and residual) 61.54, and the file's own
+"speedup_vs_pytorch" is 0.323. Recomputed: 190.47 / 61.54 = 3.10, so the
+kernel is 3.1 times slower than its reference at that shape; GFLOP/s
+1,409 against 4,362 (suite's flop count 2 x B x in x out = 268 million).
+The suite lists the accuracy column as "verified_in_pytest", not a
+number.
+The paper's 3.64x is at a different shape (8 x 64) and against an
+"unfused baseline" that is not defined (not found in the paper). The two
+results do not conflict as arithmetic: at the tiny shape both sides
+are launch-bound, where a single launch against several launches can give a
+large ratio; at a larger shape the dense fp32 library routine wins. They
+do conflict as a headline: "over 2.1 TB/s" and "3.64x" are the
+paper's, and the repository's own run at a larger shape is a slowdown.
+Why (inference, not profiled): unique traffic at the suite shape is 1.84
+MB, 4.1 microseconds at 448 GB/s, so the kernel is at 2% of the memory
+bound. Every one of the 16,384 blocks re-reads its batch row of x
+(2,048 x 4 bytes), so total x reads through the caches are 32 x 2,048 x
+2,048 x 4 = 537 MB, 2.8 TB/s at 190.47 microseconds; weights are read as
+single bytes (line 41). I did not measure whether L1 traffic or the byte
+loads limit it.
+
+63.6  Smaller notes (static)
+----------------------------
+(a) "Eliminates intermediate SRAM round-trips" (abstract): the kernel
+accumulates in registers and writes once; the paper's alternative (compute
+Wx, write, add) is a design the repository's reference does not use
+(its reference is a single matmul plus elementwise operations).
+(b) Header (line 3) calls the kernel a "Polytope Projection"; the
+implemented operation is a ternary matrix-vector product with a per-row
+scale and a residual.
+(c) "Ternary/sub-bit" (line 4): the weights are 2 bits per value with one
+redundant code; that is 2 bits, not sub-bit.
+
+63.7  Verification and Reproducibility
+--------------------------------------
+Script exp47_linear_residual_port (delivered as .txt with its result;
+captured run output, not committed). Line numbers checked against the
+checkout. The 190.47 and 61.54 microsecond figures are repository-reported
+and were not re-run. Limits: CPU port; out_dim of the paper's shape
+assumed from the test; L1 limit inferred.
+
+63.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The kernel matches its reference in the port and in the test
+   design; no correctness defect found.
+2. K-113: paper 722's 2.1 TB/s is 3,500 times the traffic of its own
+   configuration and 4.7 times the card's bandwidth.
+3. K-114: the repository's measurement at 32 x 2,048 x 2,048 is a 3.1x
+   slowdown against PyTorch (repository-reported), against the paper's
+   3.64x speedup at 8 x 64; the kernel runs at about 2% of the memory
+   bound there.
+
+63.9  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_linear_residual.cu; papers/
+phase_6_blackwell_kernels_and_dma_engines/paper_722 and paper_730;
+tests/test_fused_blackwell_kernels.py; benchmarks/
+forensic_csrc_so_suite.py; benchmark_results/forensic_csrc_so_kernels.json.
+Run record IVX-47. Chapters 51 and 59.
+
+Chapter 64 continues with the max-pool and transpose kernels.

@@ -1,0 +1,159 @@
+Vol IV - Chapter 59: A Kernel That Is Right and a Test That Is Loose
+
+When one kernel in the set is correct, say so, and then look at what was used to say it.
+
+
+59.1  Scope
+-----------
+Two kernels at IMF @ d35ba310: csrc/fused_blackwell_bit_rmsnorm.cu (92
+lines) and csrc/fused_blackwell_bit_residual_rmsnorm.cu (54 lines), both
+read in full; papers/phase_6_blackwell_kernels_and_dma_engines/
+paper_652_fused_blackwell_bit_rmsnorm_silicon_validation.md and
+papers/phase_5_certified_scaling_lie_geometry_io/
+paper_402_fused_blackwell_bit_level_residual_rmsnorm.md (both read in
+full); tests/test_fused_blackwell_kernels.py (test_rmsnorm_residual_
+correctness, lines 257-295); benchmarks/forensic_csrc_so_suite.py (lines
+213-225) and its result in benchmark_results/forensic_csrc_so_kernels.json
+(kernels[9]); and run record IVX-43, numpy ports of both kernels, the
+test's tolerance and arithmetic on the repository's and the papers'
+figures. No kernel was run by me. The card figures (448 GB/s) are as in
+Chapter 51.
+
+59.2  Claims
+------------
+Paper 652 (author-reported, not reproduced): the kernel "reproduces
+PyTorch native references within |y - y_ref| < 1e-4 and |x' - x'_ref| <
+1e-5" at 32 rows and d = 128 (line 27), uses "warp-level shared memory
+sum of squares" and writes the updated residual "without re-reading
+global DRAM" (line 24). Paper 402: a bit-level variant, 4096 x 4096,
+14.2 microseconds against 178.4 for PyTorch (12.56x), DRAM bandwidth 0.44
+against 5.8 GB/s (13.18x), 18 against 42 registers, discrepancy below
+1.2e-7 (table in section 2, lines 48-53).
+
+59.3  Check 1: the float rmsnorm is correct
+-------------------------------------------
+Reading lines 22-62: one block per row; each thread accumulates a strided
+partial sum of (x + r)^2, writes the updated residual, a shared-memory
+tree reduction over a power-of-two block (256 or 512, lines 80-81), the
+reciprocal RMS from the mean, and a second pass that scales by gamma.
+Aliasing is safe: every thread reads and writes only its own indices in
+both passes, so Out or Updated_Residual may alias X or Residual. The
+launcher checks null X and Out and non-positive sizes (line 76) and
+returns the CUDA error code.
+Port (float32, the same partial-sum and tree-reduction order; 32 x 128 and
+64 x 4,096): maximum difference to a float64 reference 6.9e-7 and 1.3e-6
+for the output, 2.4e-7 for the updated residual. The repository's own
+measurement (repository-reported, benchmark_results/forensic_csrc_so_
+kernels.json, RTX 5060 Ti, R = H = 4,096, random inputs and gamma): max
+absolute difference to PyTorch 2e-6. The two agree in size. I find no
+correctness defect in this kernel in the inspected sources. That is a
+negative result and is recorded as such. Reproduced here: the algorithm
+(CPU port). Not reproduced: the GPU run.
+
+59.4  Check 2: the test's tolerance (K-99)
+------------------------------------------
+Lines 291-295 of the test compute diff = norm(a - b) / (num_rows x hidden_dim) and
+assert diff_res < 1e-5 and diff_out < 1e-4. The norm is the Frobenius
+norm of the whole matrix error, divided by the element count (4,096),
+not by its square root. The thresholds on the Frobenius norm are 0.041 and
+0.41, which is a root-mean-square error per element of 6.4e-4 for the
+residual and 6.4e-3 for the output (arithmetic). Paper 652 states
+elementwise bounds of 1e-5 and 1e-4, so the test accepts errors 64 times
+larger than the paper's wording in the rms sense.
+Port, to show the consequence: the correct output multiplied by 1 + d.
+d = 0.001, 0.003, 0.005 pass the test (diff 1.6e-5, 4.9e-5, 8.2e-5), with
+the largest element error 0.0068, 0.020, 0.034; d = 0.01 fails. A kernel
+with a 0.5 percent scale error would pass while its largest element is off
+by 0.034, 340 times the paper's 1e-4. Nothing in the repository's tests
+shows the kernel has such an error; the finding is about the sensitivity
+of the test. The same test also covers one shape (32 x 128) and passes
+non-null Residual, Gamma and Updated_Residual only, so the null-pointer
+branches (lines 29, 36, 59, 60) are not exercised by it (inspected: the
+single test for this kernel).
+
+59.5  Check 3: the benchmark's bandwidth (K-100)
+------------------------------------------------
+Repository-reported: 736.55 microseconds for R = H = 4,096, 364.45 GB/s,
+PyTorch 1,746.19 microseconds, speedup 2.371. Recomputed: the suite
+counts R x H x 4 x 4 = 268.4 MB (four arrays: two reads, two writes), and
+that over 736.55 microseconds is 364.4 GB/s, which is 81% of 448 GB/s. The
+minimum time for four arrays at 448 GB/s is 599 microseconds, so the
+kernel runs at 1.23 times that.
+The kernel reads the updated residual again in its second pass (line 59),
+a fifth array of traffic if it came from DRAM: 335.5 MB would need 455.6
+GB/s at 736.55 microseconds, above the card's 448 GB/s, and its minimum
+time would be 749 microseconds, above the measured time. So at least part
+of the second-pass read was served from cache (inference from the
+bounds, no counters read). That supports the paper's "without re-reading
+global DRAM" in the sense of DRAM, and not in the sense of the kernel's
+loads (line 59 loads from global memory addresses).
+The suite uses the same four-array byte count for the PyTorch reference
+(153.7 GB/s), but the reference makes several passes (add, square, mean,
+rsqrt, two multiplies) and moves more bytes; its gbps figure is not a
+bandwidth, and the 2.37x speedup is the comparison that stands. Header
+wording: line 2 calls the kernel "Gated RMSNorm"; no gate is applied
+(static). The paper's "warp-level" (line 22) describes a block-wide
+shared-memory tree.
+
+59.6  Check 4: the bit-level residual kernel (K-101)
+----------------------------------------------------
+fused_blackwell_bit_residual_rmsnorm.cu is a different file: one warp per
+row (line 33), one 32-bit word per lane, each word reduced to
+popcount - 16 (lines 41-43); the residual word is treated the same way and
+the two integers are added.
+(a) Capacity. Only lanes below words_per_row take part and there is one
+warp, so words_per_row above 32 leaves words 32 and up unread and unwritten
+(no loop). Port: words_per_row 32, 128 and 4,096 write 32 outputs each.
+Paper 402's table is for 4,096 x 4,096; whether rows or columns, a row of
+that shape is outside what the kernel handles.
+(b) Information. The value is an integer from -32 to 32 (65 levels); the
+paper's "ternary activation level" (paper 402 line 19) does not describe
+that. A
+popcount discards which bits were set, so a 32-bit word contributes at
+most log2(33) = 5.04 bits of information (arithmetic for one word taken
+alone; the sum with the residual has 65 levels).
+(c) Not callable as built. The file has a __global__ kernel and no
+launcher; the integrity report (benchmark_results/
+cuda_kernel_integrity_report.json, line 1310) lists exported_symbols as
+empty. The test and the forensic suite call only the other file (grep for
+this kernel's name in tests and benchmarks: no matches). Not found in the
+inspected sources: any harness that runs this kernel.
+(d) The table. 0.44 GB/s over 14.2 microseconds is 6.2 KB. For 4,096 rows
+of 32 words each, with two reads and one write per word, the traffic would
+be 1.57 MB, 111 GB/s at 14.2 microseconds; the printed figure is 250 times
+lower than that minimum. The two ratios 12.56x and 13.18x recompute from
+their rows. "Float exact" is a statement about an integer pipeline and
+says nothing about the floating-point part (judgment). The register counts
+(18 against 42) were not checkable.
+
+59.7  Verification and Reproducibility
+--------------------------------------
+Script exp43_rmsnorm_port (delivered as .txt with its result; captured
+run output, not committed). Line numbers checked against the checkout.
+Limits: CPU ports; the repository's GPU numbers are repository-reported;
+the cache inference rests on the 448 GB/s specification; the error model
+in 59.4 is one deliberate fault chosen by me, a scale error.
+
+59.8  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The float rmsnorm kernel is correct in the port (error about 1e-6) and
+   in the repository's measurement (2e-6); no defect found.
+2. K-99: the test divides the Frobenius error by the element count; it
+   accepts a 0.5 percent output scale error (largest element 0.034)
+   against the paper's stated 1e-4 elementwise bound.
+3. K-100: the repository's 364 GB/s is 81% of the card's bandwidth for
+   four arrays; the kernel's fifth array must be partly cache-served,
+   since five arrays would need 456 GB/s.
+4. K-101: the bit-level residual kernel handles at most 32 words per row,
+   has no launcher and no exported symbol, and paper 402's bandwidth
+   figure is 250 times below the minimum traffic for 32-word rows.
+
+59.9  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_rmsnorm.cu;
+csrc/fused_blackwell_bit_residual_rmsnorm.cu; papers 652 and 402;
+tests/test_fused_blackwell_kernels.py; benchmarks/
+forensic_csrc_so_suite.py; benchmark_results/forensic_csrc_so_kernels.json
+and cuda_kernel_integrity_report.json. Run record IVX-43. Chapter 51.
+
+Chapter 60 continues with the gated and quantizing normalization kernels.

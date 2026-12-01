@@ -1,0 +1,30 @@
+"""exp155: repl_self_correction_imf.py at d35ba31. The script's own main() executed on CPU with scripted input lines (builtins.input replaced by a list; harmless inputs only): Python mode with a valid line, a syntax error, a runtime error and a line that prints; DNA mode with a bad base. Captures stdout to count duplicate verdict prints and to see what the 'self-correction' step produces. Also: A) static counts (modes in docstring versus handled in code; engine variable use); B) the engine's candidate generator for python/rust/lean/c/dna as called by the repair step (does it depend on the input?). Triton stubbed. Captured run output, not committed."""
+import sys,types,json,io,contextlib,builtins,re
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf")
+src=open("/downloads/imf/repl_self_correction_imf.py").read();out={}
+doc=src.split('"""')[1]
+out["A_doc_modes"]=sorted(set(re.findall(r"^- (:\w+)",doc,re.M)));out["A_handled_modes"]=sorted(set(re.findall(r'line_strip == "(:\w+)"',src)))
+out["A_engine_var_line22_used_before_reassign"]=len(re.findall(r"\bengine\b",src))
+import repl_self_correction_imf as R
+lines=[":py","print(1)","x = (1+","print(undefined_name)",":dna","ACGX","ACGT",":quit"]
+it=iter(lines);builtins.input=lambda p="":next(it)
+buf=io.StringIO()
+with contextlib.redirect_stdout(buf): R.main()
+txt=buf.getvalue();out["B_stdout"]=txt.splitlines()
+out["B_count_PASS_lines"]=len(re.findall(r"\[✓ PASS\]",txt));out["B_count_FAIL_lines"]=len(re.findall(r"\[✗ FAIL\]",txt));out["B_count_REPAIRED"]=txt.count("REPAIRED");out["B_count_triggering"]=txt.count("Triggering")
+from imf.frontier_mcts_cut_engine import FrontierMCTSCutEngine
+e=FrontierMCTSCutEngine(branching_factor=4,max_depth=6)
+out["C_candidates_independent_of_input"]={l:e._generate_candidate_steps("anything-1",l,True)==e._generate_candidate_steps("totally different",l,True) for l in ("python","rust","lean4","c","dna")}
+out["C_python_candidates"]=e._generate_candidate_steps("x","python",True)
+# D) incomplete def whose body the canned python templates happen to complete, and a variant with a different parameter name
+res={}
+for code in ("def f(items):","def f(values):"):
+    it2=iter([":py",code,":quit"]);builtins.input=lambda p="":next(it2)
+    b2=io.StringIO()
+    with contextlib.redirect_stdout(b2): R.main()
+    t=b2.getvalue();res[code]={"REPAIRED":"REPAIRED" in t,"tail":[l for l in t.splitlines() if "REPAIRED" in l or "Requires" in l or "    " in l and "total" in l][:6]}
+out["D_templates_repair"]=res
+json.dump(out,open("/tmp/mat/exp155_repl.result.json","w"),indent=1,ensure_ascii=False)
+print({k:v for k,v in out.items() if k!="B_stdout"});print(txt[-1800:])

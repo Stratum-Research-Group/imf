@@ -1,0 +1,41 @@
+Vol IV - Chapter 117: One Template, One Hundred Theorems
+
+"Upgrading a statement is not the same as replacing it."
+
+SCOPE
+This chapter reads scripts/auto_upgrade_imf_mathlib.py (196 lines) at repository commit d35ba31 and counts its effect in the pinned clone (experiment 96, read-only). The script was not run. It rewrites files in the repository, commits and pushes to two remotes, and none of that is something this review does. Experiment 96's output is captured run output, not committed; the repository stayed unmodified (git status clean).
+
+CLAIMS UNDER TEST
+The docstring (lines 2-11) calls the script an "autonomous background worker to systematically upgrade all remaining Lean 4 scaffolds in lean/*.lean to genuine constructive Mathlib proofs", which "eliminates trivial Nat scaffolding in favor of genuine real-valued / group / ring objects", "strictly enforces 0 sorry, 0 custom axioms", verifies compilation, and "commits and pushes progress in batches".
+
+K-309. Every "upgrade" writes the same five theorems. upgrade_scaffold (lines 70-158) builds one text from a fixed template (lines 87-147): a header, a namespace named from the file stem, and five theorems: trace of a commutator is zero, double transpose is the identity, a skew-symmetric matrix plus its transpose is zero, a convex combination of two numbers of absolute value at most one has absolute value at most one, and E - eta <= E for a non-negative eta. The topic enters only through the namespace and the stem. The theorems do not depend on the topic, so a file named after any conjecture receives the same content. Experiment 96 counts the result in the clone: 100 of the 447 Lean files (22.4%), all in lean/ (100 of its 184 top-level files, 54%), have exactly this set of five theorem names, and after replacing the namespace line their text is identical (one distinct body among the 100).
+
+K-310. The headline theorem counts include them. The 1,987 theorem declarations at the start of a line across the 447 files include 500 from these 100 files (25.2%). Chapter 113 counted 1,984 theorems in 444 files with a different file list (the 3-file gap is not examined); the 100 files are in its scan, and its status FORMAL_SPEC_OK applies to each of the 100. The repetition is also why the count of distinct theorem statements is much smaller than the count of declarations: removing the 495 repeated copies of the same five leaves about 1,490 declarations (my arithmetic: 1,987 - 500 + 5), before any other duplication I did not test for.
+
+K-311. The files say what they are; the names say more. The template header (lines 89-95) states that the file "does not state or prove the open conjecture itself", that the theorems "establish deductive properties of this specific formal model only", and the committed files carry a similar note (for example lean/VerlindeFormulaProof.lean, whose header lists "trace commutativity, involution, skew-symmetry, interval convex preservation, and energy dissipation" and states it does not claim to prove the named result). That is an honest label, and it is the strongest point in the design. But the label sits under a file name and namespace (IMF.VerlindeFormula) that read as a formalization of the topic, and the word "model" refers to nothing in the file: there is no model of the Verlinde formula in it (the word Verlinde occurs twice in the 57 lines, in the file's name and namespace). The docstring's "genuine real-valued / group / ring objects" describes real matrices and real numbers used in general lemmas.
+
+K-312. The labels in the template do not match the lemmas. "Invariant 5: Quadratic Lyapunov energy dissipation under non-negative friction" is the statement E - eta <= E (lines 135-138), which has no quadratic term and no dynamics; it follows from eta >= 0 by linear arithmetic. "Invariant 3: Skew-symmetric Lie algebra generator property" proves Omega + Omega^T = 0 by rewriting the hypothesis that Omega^T = -Omega (lines 119-122), the definition of skew-symmetry. These are correct, small statements under larger names (judgment on naming; I did not run Lean, so that they compile is also unverified here).
+
+K-313. The verification step discards its axiom check. verify_file (lines 27-34) compiles the file with lake and returns False on a non-zero exit code; then it runs a second command, "lake env lean --run -" with no input, stores the result in res_axioms and never reads it, and returns True (lines 33-34). The template contains print-axioms commands, whose output the script does not look at. So the docstring's "strictly enforces 0 sorry, 0 custom axioms" has no check in the code beyond what the template text contains, and the file is accepted when it compiles.
+
+K-314. Other effects of running it. normalize_scaffolds (lines 37-68) overwrites any file in lean/ that lacks an import of Mathlib or the keep-core marker with a stub that defines one string, after printing a warning (line 63); the original content is lost unless version control has it. upgrade_scaffold writes the template over the file and restores the original only if compilation fails (lines 149-158). The main routine then runs git add, commit and push to the remotes named origin and github after each batch of 10 and at the end (lines 178-191), with fixed commit messages that say "autonomous upgrade of N scaffolds to Mathlib proofs". A single run can therefore change tracked files and publish them to two remotes without a human reading the result. I did not run the script and recommend nothing about it; I report what the code does.
+
+WHAT IS RIGHT
+The scope note is honest, the five lemmas are real Mathlib statements of the kind that compile, the revert-on-failure branch protects the original, and the committed Lean tree does contain many files that are not template copies (the other 347 files, which Chapters 113 and 114 count).
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 96 compares the theorem-name set of each of the 447 Lean files with the template's five names and hashes the normalised bodies. Line numbers come from a numbered listing. The script was not executed and no Lean was compiled.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-309: the upgrade writes the same five theorems into every file; 100 of 447 Lean files are identical template copies.
+2. K-310: they are 500 of 1,987 theorem declarations (25.2%); about 1,490 remain after removing the repeats.
+3. K-311: the scope note is honest; the file names and namespaces suggest topical content that is absent.
+4. K-312: two of the five invariant labels are larger than their statements.
+5. K-313: the axiom check result is discarded.
+6. K-314: the script overwrites files and pushes to two remotes.
+7. Limits: not run; Lean not run.
+
+REFERENCES
+scripts/auto_upgrade_imf_mathlib.py lines 27-34, 37-68, 70-158, 160-191; lean/VerlindeFormulaProof.lean; Chapters 113 and 114. Experiment 96 files.
+
+Next: Chapter 118 reads the Lean documentation portal.

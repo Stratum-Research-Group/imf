@@ -1,0 +1,38 @@
+Vol IV - Chapter 143: The Parity Check Compares Two Different Targets
+
+"Matching the wrong baseline exactly is still a mismatch."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_imf_speculative.py (121 lines) and the decoder it drives (imf/speculative_polytope_decoder.py, lines 1-153) at repository commit d35ba31. Both files are unchanged at 03e899c0 (an empty diff). Experiment 122 (IVX-122) is captured run output, not committed. The script needs two .imf checkpoint containers that are not in the clone, so it exits at its missing-file check (lines 25-27) and was not run as written, and no speed or acceptance number from the repository is reproduced or claimed. Experiment 122 instead builds small random-weight models with the repository's own model class (target: width 64, two layers; drafter: width 32 or a copy of the target), with the vocabulary of 4,096 the script uses, and runs the repository's own decoder in its greedy mode over 10 random prompts of 16 tokens for 32 new tokens, as the script does. Random weights give nearly flat logits, which matters for K-443 and is stated there. CUDA-only kernel imports were stubbed; the greedy verification function has a CPU path. The pinned clone was not changed.
+
+CLAIMS UNDER TEST
+The script's last lines (116-118) compare the speculative output with its own baseline generation and print "[PASS] Exact distribution match" if the generated tokens are equal. The paper (papers/phase_1_core_architecture/14_empirical_distillation_grpo_and_polytope_reasoning.md, line 127) says "exact mathematical match with target generation is maintained in 100% of cases", and its summary list (line 21) speaks of "zero statistical deviation" between standard and speculative decoding. These are repository-reported statements; the table they rest on (paper line 118 onward) was not reproduced.
+
+K-442. The script cannot run in the clone, and it hides a missing weight load. It checks that the two container files exist and returns with a one-line message if not (lines 25-27). If they exist, it loads each state dictionary with strict=False (lines 53 and 68). In experiment 122 an empty state dictionary loaded into the target model with strict=False raised no error and reported 98 missing keys out of 98, so a container whose key names do not match would leave both models at random initialisation, and the script would still print a speedup and a parity result. This is the same behaviour Chapter 138 found in the shared loader. The script does not inspect the returned key lists.
+
+K-443. The baseline and the decoder use different next-token rules, so the parity check fails by construction. The decoder passes the logits through an anti-repetition function before choosing a token (decoder lines 120 and 132: consecutive-repeat mask, two- and three-gram cycle masks, and a frequency penalty of 1.5 times the count of each token in the last 32 tokens, function defined at lines 23-66). The script's baseline (lines 87-93) takes the raw argmax of the target's logits with no such step. The two are different decoding rules for the same model, and the script's label "Exact distribution match" is applied to the equality of greedy tokens, which is not a distribution test. In experiment 122, with random-weight models, the decoder's output differed from the script's raw baseline in all 10 of 10 prompts with the first difference at the first generated token every time, whether the drafter was an independent random model or an exact copy of the target. Caveat: random weights give flat logits (the median gap between the top two logits at the first step was 0.21 and the largest 0.36, against a penalty of 1.5 per occurrence of a token in the 16-token prompt), so the guard changes the choice far more often than it would for a trained model with a sharp distribution. How often it matters for the repository's trained models is not known from this run. The point holds regardless of magnitude: on the benchmark's own comparison, parity depends on the guard never firing.
+
+K-444. Against a baseline that applies the same guard, the decoder is exact in this run. When the baseline applies the same function (experiment 122 adds that), the decoder's 32-token output matched in 10 of 10 prompts for the independent drafter (acceptance 0.0%) and 10 of 10 for the copy drafter (acceptance 100%). So the verification logic, including the rejection path (every draft token is rejected for the independent drafter) and the accept-all path, produced the guarded target's tokens exactly in this sample. Credit to the decoder; the sample is small, covers greedy mode only, and uses random-weight models. The stochastic path (temperature above zero, from decoder line 155 on) was not read here and the paper's phrase about statistical deviation concerns it.
+
+K-445. The timing design cannot support a speedup claim as written. The script times one generation of 32 tokens for each method, with no warmup and no repetition (lines 82-110), with a random 16-token prompt of arbitrary token ids (line 79) rather than text. A first call includes one-time costs, and a random prompt gives a drafter no structure to predict. On CPU with my small random models, the copy drafter (acceptance 100%) ran in 2.68 s against 2.47 s for the baseline (a ratio of 0.92) and the independent drafter in 11.5 s against 2.5 s (0.22), both over ten prompts; these say that when acceptance is low the draft work is pure overhead (consistent with the paper's own point at line 127 that low acceptance loses), and nothing about GPU speed for trained models. The docstring names a "1.14B" target and a "15M" drafter (lines 4-5), the printed labels say 235M and 5M (lines 34, 39), and the code comment says 5.0M; the three descriptions do not agree.
+
+SUPERSEDED NOTE
+This chapter does not change earlier findings. It is the first chapter on this script, and it extends Chapter 138's finding on strict=False to a second call site.
+
+WHAT IS RIGHT
+The decoder reproduces its guarded target exactly under both extremes of acceptance, the script checks for missing files, and the paper states the low-acceptance cost openly.
+
+VERIFICATION AND REPRODUCIBILITY
+Line numbers come from numbered listings. Experiment 122 uses seeds 11 and 22 for model weights and 100 plus the prompt index for prompts, CPU with two threads, and takes about 25 seconds. Not run: the script as written, any checkpoint, the stochastic path, any GPU, any trained model.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-442: the script exits without its checkpoints; its strict=False loads would hide a failed load (98 of 98 keys missing demonstrated).
+2. K-443: the baseline is raw argmax and the decoder is guarded argmax; the parity check differed in 10 of 10 random-weight prompts, an effect exaggerated by flat logits.
+3. K-444: against a guarded baseline the decoder matched in 10 of 10 for both acceptance extremes.
+4. K-445: one unwarmed run, random-id prompt, inconsistent size labels; CPU ratios are overhead facts only.
+5. Limits: random-weight models, greedy path, CPU, ten prompts, no checkpoints.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_imf_speculative.py lines 4-5, 25-27, 34, 39, 53, 68, 79, 82-118; imf/speculative_polytope_decoder.py lines 23-66, 112-153; papers/phase_1_core_architecture/14_empirical_distillation_grpo_and_polytope_reasoning.md lines 21, 118, 127 (commit d35ba31, identical at 03e899c0). Experiment 122 files.
+
+Next: Chapter 144 reads the quantization resilience benchmark.

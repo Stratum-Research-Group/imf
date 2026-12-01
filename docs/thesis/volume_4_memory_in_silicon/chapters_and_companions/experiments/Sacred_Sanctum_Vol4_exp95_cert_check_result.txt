@@ -1,0 +1,64 @@
+{
+ "imf_foundation_1b_v2": {
+  "module": "IMF.MotivicIUTT",
+  "module_files_found": [],
+  "theorems_found_in_any_lean_file": {
+   "hodge_theater_dimension_pos": 0,
+   "log_link_degree_invariant": 0,
+   "theta_link_scaling_bound": 0,
+   "multiradial_indeterminacy_valid": 0,
+   "mochizuki_log_volume_bound": 0
+  },
+  "claimed_sha256": "ccbccff69a63318260a9f5d142079075ce86f2b2db872ae3e29f8f2e2be6b6fc",
+  "sha_matches_a_module_file": false,
+  "module_file_hashes": {},
+  "last24_hex_period6_repeat": false,
+  "kernel_verified": true,
+  "axioms_used": 0
+ },
+ "imf_foundation_7b_gosset_v2": {
+  "module": "IMF.PolytopeSparsity",
+  "module_files_found": [
+   "docs/thesis/volume_2_higher_dimensional_spaces/proofs/PolytopeSparsity.lean",
+   "lean_pilot/Pilot/PolytopeSparsity.lean"
+  ],
+  "theorems_found_in_any_lean_file": {
+   "e8_gosset_root_norm_two": 0,
+   "e8_kissing_number_240": 0,
+   "e8_voronoi_parity_closure": 0
+  },
+  "claimed_sha256": "8a72b4c19ef024d983214a1c5d9e80231b40283f9827361549e83719028a3f81",
+  "sha_matches_a_module_file": false,
+  "module_file_hashes": {
+   "docs/thesis/volume_2_higher_dimensional_spaces/proofs/PolytopeSparsity.lean": "fbfc2b6bf68c51598926e971bc7317ae2cc2ea6932aa8065badd12d36f94319a",
+   "lean_pilot/Pilot/PolytopeSparsity.lean": "fbfc2b6bf68c51598926e971bc7317ae2cc2ea6932aa8065badd12d36f94319a"
+  },
+  "last24_hex_period6_repeat": false,
+  "kernel_verified": true,
+  "axioms_used": 0
+ },
+ "imf_70b_plq_v2": {
+  "module": "IMF.LeechLatticePolytope",
+  "module_files_found": [],
+  "theorems_found_in_any_lean_file": {
+   "leech_conway_co1_invariance": 0,
+   "leech_minimal_norm_four": 0,
+   "sphere_packing_24d_optimal": 0
+  },
+  "claimed_sha256": "9b1836c01289fe20183204981273abcf01928340192830192830192830192830",
+  "sha_matches_a_module_file": false,
+  "module_file_hashes": {},
+  "last24_hex_period6_repeat": true,
+  "kernel_verified": true,
+  "axioms_used": 0
+ },
+ "all_core_mapping_checkpoint_to_certificate_key": {
+  "checkpoints/imf_foundation_7b_gosset.imf": "imf_foundation_7b_gosset_v2",
+  "checkpoints/imf_foundation_100b_leech_mope.imf": "imf_70b_plq_v2",
+  "checkpoints/imf_drafter_distilled_15m.imf": "imf_foundation_1b_v2"
+ },
+ "default_certificate_theorems_found": {
+  "dual_path_littlebit_bounded": 0,
+  "polytope_lattice_invariants": 0
+ }
+}

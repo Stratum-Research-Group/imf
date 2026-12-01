@@ -1,0 +1,91 @@
+Vol IV - Chapter 66: Retention That Rescans Its Past
+
+A recurrence earns its name by not looking back.
+
+
+66.1  Scope
+-----------
+IMF @ d35ba310: csrc/fused_blackwell_bit_multihead_retention.cu (99 lines,
+read in full) and papers/phase_5_certified_scaling_lie_geometry_io/
+paper_547_fused_blackwell_bit_multihead_retention.md (read in full; its
+status line reads "Evidence Included - Not Independently Reviewed"). Run
+record IVX-50: a Python port, a recurrent-form reference, and arithmetic on
+the paper's figures. CUDA not run. A search of tests and benchmarks for the
+kernel name found no match. Card figures as in Chapter 51 (448 GB/s, 2.572
+GHz boost, 4,608 cores).
+
+66.2  Claims
+------------
+Paper 547: chunkwise multi-head retention with decay gamma^(i-j); "exact
+dual representation ... O(1) constant-memory recurrence during inference";
+"linear computational complexity in recurrent mode"; 0.079 us per query
+token, 1.265e7 tokens/s at head dimension 64, 8 heads, sequence 2,048;
+26 registers per thread, zero spills.
+
+66.3  Check 1: the math is right (negative result)
+---------------------------------------------------
+Port against the recurrent form S_t = gamma S_(t-1) + K_t^T V_t, O_t = Q_t
+S_t, 2 heads, T = 64, D = 64, gamma 0.9 and 0.99: maximum absolute
+difference 3.8e-5 (float32 against float64). The kernel's arithmetic (lines
+54-75) computes the retention sum correctly in the port.
+
+66.4  Check 2: the kernel is not the recurrence (K-120)
+-------------------------------------------------------
+Each warp handles one query and loops j = 0..t (line 54), reading K_j and
+V_j from global memory and recomputing powf(gamma, t - j) (line 67). No
+state is carried between queries. Work per sequence is quadratic: the
+average loop length at T = 2,048 is 1,024.5 steps per query, 1,024.5 times
+the cost of a constant-per-token recurrence. The paper's "O(1)" and "linear
+complexity" statements describe the mathematical form; the file implements
+the parallel form, in the quadratic way. The kernel also has no chunking
+despite "chunkwise" in the title (line 5), and its inputs are float arrays,
+with no 2-bit unpacking despite "2-bit unpacked inputs" (line 7). The
+paper's code excerpt also differs from the file: the excerpt multiplies
+full_dot * decay_weight * v inline; the file forms ret_score first. The
+value is the same; the excerpt is not a copy.
+
+66.5  Check 3: the throughput claim (K-121)
+-------------------------------------------
+0.079 us per token is the reciprocal of 1.265e7 tokens/s (consistent). At
+T = 2,048 each query touches on average 1,024.5 K rows and V rows of 64
+floats: 0.52 MB per query. At 1.265e7 queries per second that is 6.6 TB/s
+of K and V reads, about 15 times the card's 448 GB/s. The reads can come
+from cache, since K and V per head are 2,048 x 64 x 4 B = 0.5 MB each, but
+the paper reports no cache analysis and no total sequence count. Issue
+bound (model): 144 scheduler slots (my division of cores by 128, times 4)
+at 2.572 GHz allow 28.6 warp instructions per key step if one query
+takes 0.079 us. A count from the source of the loop body, not SASS: four
+loads, two multiply-adds for the partial dot, five shuffles and five
+adds, one broadcast shuffle, an integer-to-float conversion, the powf
+call, one multiply and two multiply-adds, plus loop and address work, is
+about 28 instructions before the cost of powf, which is a library call of
+several to many more. Under this model the claim sits at or beyond the
+issue limit. This is a model: instruction counts, powf cost and the scheduler count
+are all assumptions (needs-measurement). The point is that the paper's
+figure needs a measurement behind it, and none was found.
+The register figure (26, zero spills) is unverifiable without a compile
+listing; the compile line is at file line 10.
+
+66.6  Verification and Reproducibility
+--------------------------------------
+Script exp50_retention_port (delivered as .txt with result; captured run
+output, not committed). Limits: T = 64 for the numeric check; cost figures
+are arithmetic at the paper's configuration; no GPU run.
+
+66.7  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. The retention arithmetic is correct in the port (3.8e-5 against the
+   recurrent form). Negative result.
+2. K-120: the kernel is the quadratic parallel form (1,024.5 steps per
+   query at T = 2,048), not the O(1) recurrence the paper describes; no
+   chunking and no 2-bit unpacking in the file.
+3. K-121: 1.265e7 tokens/s implies 6.6 TB/s of K and V reads and, under
+   an assumed instruction model, about 28.6 warp instructions per key
+   step against a counted 28 plus powf; unmeasured, no result file found.
+
+66.8  References
+----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_multihead_retention.cu; paper_547.
+Sun et al. 2023, arXiv:2307.08621 (cited by the paper). Run record IVX-50.
+
+Chapter 67 continues with the polynomial activation and rotor slerp kernels.

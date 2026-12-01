@@ -1,0 +1,38 @@
+Vol IV - Chapter 89: The Ablation That Reports No Effect
+
+"Credit the benchmark that says nothing happened, and then check that it could have said otherwise."
+
+89.1 Scope
+
+scripts/benchmark_soliton_downstream.py (122 lines) and its committed result benchmark_results/soliton_downstream_metric.json, at commit d35ba31. The result file was last changed in commit 157cc73. Exp 71 recomputes statistics from the committed result and counts batches from the data file size (captured run output, not committed). I did not re-run the training.
+
+89.2 What the script does
+
+It trains a small byte-level language model (embedding of width 64, one IMFOmniBlock with 4 heads, layer norm, linear head) for 200 steps on 80 percent of data/real_text_sample.txt, evaluates next-token loss on the other 20 percent, for three seeds, with and without the soliton activations. The "without" arm replaces the two attributes branch_soliton_act and soliton_activation with identity modules (lines 33-35). Both attributes exist in imf/omni_block.py (lines 192-193) and are used in the forward passes (lines 307, 318, 378, 386), so the ablation does change the computation. That check matters: setting an attribute the block does not use would make both arms identical, and I looked for it before trusting the comparison. Negative result: the ablation is wired correctly.
+
+89.3 What the result says
+
+With soliton: mean held-out loss 2.3309; without: 2.3315; relative improvement 0.0269 percent (recomputed from the means). The script's own verdict string reads "No effect shown ... within noise". Exp 71: the paired per-seed differences (without minus with) are +0.00081, -0.00061 and +0.00168; the mean paired difference is 0.00063 with a standard deviation of 0.00115, a paired t of 0.94 against a two-sided 5 percent critical value of 4.30 for two degrees of freedom (a standard table value, not computed here). The seed-to-seed spread of the loss itself is about 0.016, 25 times the mean difference. The soliton arm is lower in 2 of 3 seeds. The script's verdict is the right one, and its threshold logic (lines 89-94) reports it without spin. This is the most self-restrained benchmark I read in the Python files.
+
+89.4 Finding K-179: the design cannot detect small effects
+
+The effect it can resolve is limited by size. The data file is 50,000 bytes, so training has 40,000 tokens (19 batches of 16 by 128, so the 200 steps are 10.5 passes over a small set) and held-out has 10,000 tokens of which only 4 batches, 8,192 tokens, are evaluated, since the batch builder drops the remainder (lines 21-26). Three seeds give two degrees of freedom. The test can say that an effect of the order of the seed spread (0.016 nats, 0.7 percent) is not seen; it cannot say much about effects smaller than that. "No effect shown" is accurate; "no effect exists" would not be. The script's task label calls the work "Multi-Epoch" language modelling, which is accurate for 10.5 passes, and also says "real text"; the content of the sample is not examined here.
+
+89.5 Finding K-180: the result's recorded commit is not in the pinned checkout
+
+The result file records git_commit 28520b03c9e37fb458638c3e8725aebc135b9132 and a timestamp of 2026-11-25. In the checkout at d35ba31, git cat-file cannot find that object. The result may come from a history that the clone does not contain, so I cannot check which version of the model code produced it; the block code at d35ba31 may differ. This is a reproducibility limit, not a doubt about the numbers.
+
+A second limit: I did not check that the block's attention is causal. The module header (imf/omni_block.py line 5) describes a "causal layer", and a non-causal block would make next-token loss artificially low; a loss of 2.33 nats per byte is not near zero, so gross leakage is unlikely, but I did not test it with a prefix-invariance check. (needs-measurement)
+
+89.6 Verification and Reproducibility
+
+exp71 reads the committed JSON and the file-size arithmetic. To reproduce the training, run the script on the pinned commit with data/real_text_sample.txt in place. Not done: a re-run; a causal check; a comparison at more seeds.
+
+Chapter Summary and Formal Manifest
+1. Negative result: the ablation is wired correctly; its verdict (no effect, +0.027 percent) is honest; paired t is 0.94.
+2. K-179: 3 seeds, 40,000 training tokens and 8,192 evaluated held-out tokens: it can rule out effects near 0.7 percent, not smaller ones.
+3. K-180: the recorded commit is absent from the pinned clone; causality of the block was not tested here.
+
+References: scripts/benchmark_soliton_downstream.py; benchmark_results/soliton_downstream_metric.json; imf/omni_block.py.
+
+Chapter 90 reads the next script in this group.

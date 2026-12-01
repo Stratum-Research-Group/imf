@@ -1,0 +1,38 @@
+Vol IV - Chapter 120: Headers With Defaults
+
+"A default is a claim made on behalf of every file that did not make its own."
+
+SCOPE
+This chapter reads scripts/audit_and_consolidate_papers.py (758 lines) at repository commit d35ba31, mostly its first function (lines 23-194), and counts the state of the paper corpus in the clone with the script's own regexes (experiment 99). The script was not run: it rewrites paper files in place, which a read-only review must not do. Experiment 99 is captured run output, not committed. The repository stayed unmodified.
+
+CLAIMS UNDER TEST
+The docstring (lines 3-8) describes a "scientific audit, header standardization, batch consolidation and metric chart generator" that "scans all 1,301+ papers", "enforces uniform scientific metadata" and writes a consolidation report.
+
+K-324. Missing fields are filled with claims. When a paper has no status line, the script writes the status "Certified Formal Treatise — Machine-Verified in Lean 4" (line 97). When it has no hardware line, it writes "NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / 16GB) + AMD Ryzen 5 7600X" (line 77); with no series it writes the phase name plus "High-Dimensional Continuous Foundations" (line 83); with no type it writes "Scientific Monograph & Hardware Report" (line 91). The values are not derived from the paper. The status default asserts machine verification for a paper that said nothing about it, and the hardware default asserts a measurement platform for a paper that may have no measurement at all.
+
+K-325. The rewrite is unconditional on missing fields, and it writes to the source file. If any of four header markers is absent, or the file starts with frontmatter, the function removes the first heading and existing metadata lines and rewrites the file with the five-line header (lines 131-176). The original is not kept by the script. The paper number is taken from the file name, and a number that cannot be found makes the function skip the file (lines 31-38).
+
+K-326. The clone is already standardized, so the defaults cannot be separated from authored text by looking at the files. Applying the script's own status regex to the 1,303 papers it would index (glob papers/phase_*/*.md, 1,307 files before the exclusions and the number test) found zero papers with no status line (experiment 99). That is what one expects after a run. It also means that a status line in the tree cannot be told apart from an injected default without the history, which I did not examine. A check of the exact default phrase against the status lines found no line equal to it after trimming (zero), although 50 files contain the words "Certified Formal Treatise" somewhere; the difference may be punctuation or added text (not diagnosed).
+
+K-327. Certified status without a Lean reference. By the script's own Lean regex (a path under lean_pilot/Pilot or a Pilot module name), 1,212 of the 1,303 papers cite no Lean module at all (93%). Among the 502 papers whose status line contains the word "Certified", 424 (84%) cite none. Citing a module is not proof that a proof exists, and not citing one is not proof that it does not; the regex is narrow (it does not match other lean paths such as lean/ or docs/thesis). The count is therefore an upper bound on the unreferenced set under that regex, which I label needs-measurement for a wider pattern. What the pair of numbers does show is that the word "Certified" is not tied to a visible pointer in most papers that carry it.
+
+K-328. The hardware line is mostly one platform. By grep over the same glob, 1304 lines carry a Hardware Target field and 1266 of them name the RTX 5060 platform (the rest name something else). Whether each paper was measured on that platform is a question about its content, which this chapter did not test.
+
+WHAT IS RIGHT
+The idea of a uniform header is sensible, the script reads the paper's own fields first and defaults only when absent, and the chart and report generators write to docs, away from the sources.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 99 reuses the script's regexes and file glob in read-only form and never calls the function that writes. Line numbers come from a numbered listing. No papers were opened beyond header fields, and no paper content was assessed.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-324: absent fields get default claims, including machine verification.
+2. K-325: the script rewrites the source file in place.
+3. K-326: all 1,303 papers have status lines now; defaults and authored text are indistinguishable without history.
+4. K-327: 1,212 of 1,303 papers cite no Pilot module by the script's regex; 424 of 502 "Certified" ones do not.
+5. K-328: 1266 of 1304 hardware lines name the RTX 5060 platform.
+6. Limits: script not run; narrow regex; history not read.
+
+REFERENCES
+scripts/audit_and_consolidate_papers.py lines 3-8, 23-194, 694-712; papers/phase_*. Experiment 99 files.
+
+Next: Chapter 121 reads three small certifier scripts.

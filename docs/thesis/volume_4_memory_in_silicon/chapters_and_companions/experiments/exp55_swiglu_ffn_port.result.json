@@ -1,0 +1,36 @@
+{
+ "out_same_when_x_words_ge4_change": true,
+ "out_same_when_x_codes_8to15_change": true,
+ "out_same_when_gate_up_rows_ge4_zeroed": true,
+ "down_rows_total": 512,
+ "down_rows_read": 32,
+ "codes_equal_fraction_vs_intended": 0.0546875,
+ "intended_code_hist": [
+  118,
+  4,
+  2,
+  132
+ ],
+ "kernel_code_hist": [
+  9,
+  117,
+  120,
+  10
+ ],
+ "intended_pre_quant_std": 33.7078263825616,
+ "sigmoid_poly_max_err": 0.1795273768433654,
+ "sigmoid_poly_err_at": 6.0,
+ "poly_at_6": 0.818,
+ "sigmoid_at_6": 0.9975273768433653,
+ "poly_max_value": 1.032129645568,
+ "poly_argmax_z": 4.052,
+ "poly_monotone_on_pm6": false,
+ "true_flops_per_token": 352321536,
+ "implied_TFLOPS_at_128p4us": 2.7439371962616823,
+ "paper_flops_at_15p2TF": 1951680000.0,
+ "ratio_paper_flops_to_true": 5.539485386439732,
+ "kernel_MACs_per_token": 18350080,
+ "true_MACs_per_token": 176160768,
+ "kernel_fraction_of_true_work": 0.10416666666666667,
+ "gate_up_MACs_redundancy_across_threads": 256
+}

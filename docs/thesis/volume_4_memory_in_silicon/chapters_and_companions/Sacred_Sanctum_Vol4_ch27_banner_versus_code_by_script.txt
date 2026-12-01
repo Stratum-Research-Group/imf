@@ -1,0 +1,111 @@
+Vol IV - Chapter 27: Banner Versus Code, by Script
+
+Reading 160 files by hand is the long way to learn which of them to read.
+
+
+27.1  Scope
+-----------
+Run record IVX-9 at IMF @ d35ba310: a static text analysis over all
+.cu files in csrc (160 files; 63 of them named fused_blackwell_bit_*).
+It pairs six claim phrases in a file's leading comment with a code
+token the claim implies, after removing all comments from the code.
+Nothing was compiled or run. Four of the flagged files were
+checked by grep and a short read, as described in 27.3.
+
+27.2  The method and its limits
+-------------------------------
+Script: expansion/experiments/exp9_banner_vs_code_tokens.py
+(delivered as .txt). Python 3 standard library, CPU only. Banner =
+the first block comment or the leading run of // lines. Claim pairs:
+"shared memory" (smem, shared tile) with __shared__; "warp-level"
+(warp shuffle, warp register, "in warp") with __shfl, __syncwarp,
+__ballot or __activemask; "popcount" (or hamming) with __popc; "tensor
+core / MMA" with mma, wmma, wgmma or tcgen05; "async copy / TMA"
+with cp.async or similar; "atomics" with an atomic call.
+Limits. A phrase can be used loosely: "in warp registers" can mean
+only that values live in the registers of the threads of a warp, and
+the check then flags a file that has no cross-lane instruction, which
+is a judgment call and not a defect by itself. A token could be in
+an included header; absence means "not found in the file text". The
+check tests presence, not correct use.
+Captured run output for *.cu (delivered as .txt; not committed to any
+repository):
+  files                                  160
+  files with a claim not found            24
+  shared memory:  11 files claim, 5 have no __shared__
+  warp-level:     35 files claim, 18 have no cross-lane primitive
+  popcount:        3 files claim, 1 has no popcount token
+  tensor core / MMA, async copy / TMA, atomics: 0 files claim
+For the 63 bit_* files alone: 15 with a claim not found; shared
+memory 9 claim, 4 absent; warp-level 25 claim, 11 absent; popcount 1
+claim, 0 absent.
+The zero in three rows is itself a result: in the inspected
+banners, no file names tensor cores, asynchronous copies or atomics
+as a mechanism. Whether the kernels use those features without
+naming them in the banner was not tested.
+
+27.3  Spot checks of flagged files
+----------------------------------
+glru (82 lines): the banner says "packed 2-bit tensors in registers
+and shared memory"; grep finds no __shared__, no shuffle. The
+file is flagged for "shared memory" and the flag is accurate.
+linear_residual (92 lines): the banner says "directly inside warp
+registers and shared memory"; the body has a shuffle-based warp
+reduction (line 54) and no __shared__, so the warp claim holds and
+the shared-memory claim does not.
+lanczos (152 lines) and berry_phase (96 lines): the banners say
+"entirely within Warp Registers" and "directly in GPU Warp
+Registers"; grep finds neither a shuffle nor a shared array. If
+"warp registers" is read as a thread's own registers, the claim
+is consistent with the body, and the check's flag is a looseness
+in wording, not a proven mismatch. This is the reading under which
+the 18 "warp-level" flags overstate, and the chapter does not
+count them as findings.
+Chunked_sliding_attn and flash_sigmoid_attn (Ch. 16 and 25) were
+flagged for "shared memory" in this run and were already known
+from hand reads to have no shared array.
+fused_plq_gemv (80 lines, the fifth shared-memory flag, outside the
+bit_* set): its banner says it "decodes the 8D root vector in GPU
+shared memory / register tiles", and grep finds no __shared__. The
+phrase offers register tiles as an alternative, so a register-only
+body would satisfy it; this one is not counted as a mismatch.
+
+27.4  What to claim
+-------------------
+Established by the script, as a text search: 5 of 11 shared-memory
+claims in .cu banners have no __shared__ anywhere in the file, and
+1 of 3 popcount claims has no popcount token. By hand, 4 of those 5
+shared-memory claims are unambiguous (glru, linear_residual,
+chunked_sliding_attn, flash_sigmoid_attn: each says shared memory
+as a mechanism alongside registers), and the fifth (plq_gemv) is
+disjunctive. Not established: any of the 18 warp-level flags as a
+mismatch, correctness of any kernel, anything about speed. Finding
+K-31 (static): 4 files that say "shared memory" in their banners as
+a mechanism contain no shared-memory declaration.
+
+27.5  Verification and Reproducibility
+--------------------------------------
+python3 exp9_banner_vs_code_tokens.py <csrc> '*.cu' reproduces
+27.2 (and with 'fused_blackwell_bit_*.cu' the 63-file figures). The
+spot checks are grep -c on __shared__ and the shuffle names plus
+sed reads of the lines named. Neither script nor greps execute
+repository code.
+
+27.6  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. IVX-9 over 160 .cu files: 24 have a banner claim whose
+     implied token is not found (static, with stated limits).
+2. K-31: 4 files claim shared memory as a mechanism and have no
+     __shared__ (5 of 11 by text search; the fifth is disjunctive).
+3. The 18 warp-level flags are reported but not counted as
+     findings, because the phrase is loose.
+4. No banner in the inspected files names tensor cores, async
+     copies or atomics.
+
+References
+----------
+IMF @ d35ba310: csrc/*.cu (banner and token search). Run record
+IVX-9. This volume, Ch. 25-26.
+
+Chapter 28 turns from banners to the benchmark and result files the
+kernels are said to be backed by.

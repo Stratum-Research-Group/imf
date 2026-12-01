@@ -1,0 +1,68 @@
+{
+ "empty_output": {
+  "he": [
+   0,
+   5
+  ],
+  "gsm": [
+   0,
+   5
+  ]
+ },
+ "noise_word": {
+  "he": [
+   0,
+   5
+  ],
+  "gsm": [
+   0,
+   5
+  ]
+ },
+ "correct_answer": {
+  "he": [
+   5,
+   5
+  ],
+  "gsm": [
+   5,
+   5
+  ]
+ },
+ "correct_prefixed_by_wrong_math (expected + ' + 999' for code, expected+'0' for numbers)": {
+  "he": [
+   5,
+   5
+  ],
+  "gsm": [
+   5,
+   5
+  ]
+ },
+ "wrong_code_that_contains_expected_text (expected + ' and None' / '1'+expected)": {
+  "he": [
+   5,
+   5
+  ],
+  "gsm": [
+   5,
+   5
+  ]
+ },
+ "echo_first_number_in_prompt": {
+  "he": [
+   0,
+   5
+  ],
+  "gsm": [
+   1,
+   5
+  ]
+ },
+ "suite_size": {
+  "humaneval": 5,
+  "gsm8k": 5
+ },
+ "gsm8k_test_field_used_by_scorer": false,
+ "torch": "2.14.1+cpu"
+}

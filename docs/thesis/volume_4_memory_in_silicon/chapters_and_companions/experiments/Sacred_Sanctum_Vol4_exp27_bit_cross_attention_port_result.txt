@@ -1,0 +1,15 @@
+{
+ "max_abs_diff_vs_reference_softmax": 8.409849483470566e-10,
+ "counters_one_query": {
+  "popc_words": 6336,
+  "expf": 3120
+ },
+ "seq_kv": 48,
+ "head_dim": 64,
+ "hidden_words": 2,
+ "expf_per_query_ratio_to_minimal_seq_kv": 65.0,
+ "popc_words_ratio_to_minimal": 66.0,
+ "max_weight_scale_1.0000": 0.9947166682006143,
+ "max_weight_scale_0.1250": 0.15801015936010365,
+ "max_weight_scale_0.0156": 0.028018544111784744
+}

@@ -1,0 +1,40 @@
+"""exp145: scripts/training/train_distributed_imf.py at d35ba31, executed through its own main() on CPU in a scratch directory (/tmp/run165; the script reads data/ and writes checkpoints/ relative to cwd). Inputs are SYNTHETIC: a generated word stream, a tokenizer trained on it by the repository's BPETokenizer, and encoded token tensors of chosen length; they stand in for the absent TinyStories files and carry no information about real data. Cases: (1) corpus of 40,000 tokens; (2) 50,320 tokens with --steps 1000, so the script's 50,000-token validation carve-out leaves 320 training tokens; (3) 120,000 tokens, --steps 30. Also: (4) setup_ddp with RANK/WORLD_SIZE/LOCAL_RANK set on a machine without CUDA; (5) parameter count of the default model. Triton kernel modules stubbed with None for this experiment only. Captured run output, not committed."""
+import sys,types,io,contextlib,json,os,runpy,random,torch,importlib
+sys.path.insert(0,"/downloads/imf");sys.path.insert(0,"/downloads/imf/scripts/training")
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+os.makedirs("data",exist_ok=True);os.makedirs("checkpoints",exist_ok=True)
+from imf.bpe_tokenizer import BPETokenizer
+random.seed(0);words=[f"w{i}" for i in range(60)]
+text=" ".join(random.choice(words) for _ in range(40000))
+tk=BPETokenizer();tk.train(text,target_vocab_size=300,min_freq=2);tk.save("data/tinystories_bpe.json")
+ids=tk.encode(text*5)
+R={"vocab":tk.vocab_size,"synthetic_tokens_available":len(ids)}
+import train_distributed_imf as D
+def run(ntok,steps):
+    torch.save(torch.tensor(ids[:ntok],dtype=torch.long),"data/tinystories_sample.pt")
+    if os.path.exists("checkpoints/imf_omni_lm_ddp.pt"): os.remove("checkpoints/imf_omni_lm_ddp.pt")
+    sys.argv=["x","--steps",str(steps),"--batch-size","8"]
+    buf=io.StringIO();err=None
+    try:
+        with contextlib.redirect_stdout(buf): D.main()
+    except Exception as e: err=repr(e)[:200]
+    ck=None
+    if os.path.exists("checkpoints/imf_omni_lm_ddp.pt"):
+        c=torch.load("checkpoints/imf_omni_lm_ddp.pt",weights_only=False);ck={"saved_step_field":c["step"]}
+    return {"ntok":ntok,"requested_steps":steps,"error":err,"stdout":[l[:150] for l in buf.getvalue().splitlines()][-5:],"checkpoint":ck}
+if len(ids)<120000:
+    R["note"]="ids shorter than needed"
+R["case1_40000"]=run(40000,30)
+R["case2_50320"]=run(50320,1000)
+R["case3_120000"]=run(min(len(ids),120000),30)
+# 4 setup_ddp
+os.environ.update({"RANK":"0","WORLD_SIZE":"2","LOCAL_RANK":"0"})
+try: D.setup_ddp();R["case4"]="no error"
+except Exception as e: R["case4"]=repr(e)[:200]
+for k in ("RANK","WORLD_SIZE","LOCAL_RANK"): os.environ.pop(k)
+from train_omni_lm import IMFOmniLM
+with torch.device("meta"):
+    mm=IMFOmniLM(vocab_size=tk.vocab_size,d_model=128,num_heads=4,n_layers=2,polytope_dim=10,conv_rank=32,conv_window=6,use_triton_ssm=False)
+R["case5_params_default_config"]=sum(p.numel() for p in mm.parameters())
+json.dump(R,open("/tmp/mat/exp145_ddp.result.json","w"),indent=1);print(json.dumps(R,indent=1))

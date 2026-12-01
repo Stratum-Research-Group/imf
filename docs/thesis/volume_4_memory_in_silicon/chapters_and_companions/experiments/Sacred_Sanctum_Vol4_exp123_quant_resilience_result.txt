@@ -1,0 +1,111 @@
+{
+ "A_unitarity": {
+  "H4_D16": {
+   "fp32": {
+    "script_measure": 1.8937397783247434e-07,
+    "mean_per_head_frobenius": 3.779328494601941e-07
+   },
+   "fp16": {
+    "script_measure": 0.0005828189896419644,
+    "mean_per_head_frobenius": 0.0011641632299870253
+   },
+   "bf16": {
+    "script_measure": 0.004882090259343386,
+    "mean_per_head_frobenius": 0.00967966578900814
+   },
+   "int8": {
+    "script_measure": 0.026092922315001488,
+    "mean_per_head_frobenius": 0.05211948603391647
+   },
+   "int4": {
+    "script_measure": 0.11419744044542313,
+    "mean_per_head_frobenius": 0.1830170452594757
+   }
+  },
+  "H8_D16": {
+   "fp32": {
+    "script_measure": 1.2711996077996446e-07,
+    "mean_per_head_frobenius": 3.5853631175086775e-07
+   },
+   "fp16": {
+    "script_measure": 0.00039482637657783926,
+    "mean_per_head_frobenius": 0.0011131709907203913
+   },
+   "bf16": {
+    "script_measure": 0.0033738368656486273,
+    "mean_per_head_frobenius": 0.009482105262577534
+   },
+   "int8": {
+    "script_measure": 0.018403129652142525,
+    "mean_per_head_frobenius": 0.051989395171403885
+   },
+   "int4": {
+    "script_measure": 0.07716914266347885,
+    "mean_per_head_frobenius": 0.18964353203773499
+   }
+  },
+  "H16_D16": {
+   "fp32": {
+    "script_measure": 8.970717146894458e-08,
+    "mean_per_head_frobenius": 3.571300624116702e-07
+   },
+   "fp16": {
+    "script_measure": 0.0002926741144619882,
+    "mean_per_head_frobenius": 0.0011664608027786016
+   },
+   "bf16": {
+    "script_measure": 0.0022724620066583157,
+    "mean_per_head_frobenius": 0.009037341922521591
+   },
+   "int8": {
+    "script_measure": 0.01308516412973404,
+    "mean_per_head_frobenius": 0.05225405842065811
+   },
+   "int4": {
+    "script_measure": 0.05130227282643318,
+    "mean_per_head_frobenius": 0.17311128973960876
+   }
+  }
+ },
+ "B_fp32_repeats_ppl": {
+  "values": [
+   1.3895,
+   1.3834,
+   1.4082,
+   1.3936,
+   1.3777,
+   1.3955,
+   1.3949,
+   1.4128,
+   1.3935,
+   1.3708,
+   1.4209,
+   1.3919
+  ],
+  "range": 0.0501
+ },
+ "B_int8_repeats_ppl": {
+  "values": [
+   1.4183,
+   1.3953,
+   1.3977,
+   1.4224,
+   1.4147,
+   1.3837,
+   1.3894,
+   1.3769,
+   1.3835,
+   1.4201,
+   1.3992,
+   1.4181
+  ],
+  "range": 0.0455
+ },
+ "B_matched_batches": {
+  "fp32": 1.3946,
+  "int8": 1.3948,
+  "diff": 0.0001
+ },
+ "B_int4_matched": 1.432,
+ "params_quantized": 2509578
+}

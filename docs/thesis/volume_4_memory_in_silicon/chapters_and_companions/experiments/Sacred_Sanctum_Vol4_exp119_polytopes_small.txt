@@ -1,0 +1,25 @@
+"""exp119: repo's PolytopeAugmentedHybrid + MQAR generator, reduced scale (seq 128, 60 steps), adds a no-connector control (base hybrid only). usage: seed"""
+import sys,json,time,torch,torch.nn as nn,torch.nn.functional as F
+import benchmark_polytopes as bp
+from benchmark_mqar import generate_mqar_batch, MQARModelWrapper
+seed=int(sys.argv[1]);torch.set_num_threads(2)
+V,D,H,B,N,NQ,NP,STEPS=256,64,4,16,128,4,16,60
+class Base(nn.Module):
+    def __init__(s):
+        super().__init__();s.base_hybrid=bp.HybridSingletAttention(embed_dim=D,num_heads=H,window_size=64,num_singlets=16,use_triton=False,chunk_size=128)
+    def forward(s,x): return s.base_hybrid(x)[0]
+out={}
+for label,preset in [("control_no_connector",None),("tetrahedron","tetrahedron"),("enneazetton_simplex","enneazetton_simplex"),("enneazetton_orthoplex","enneazetton_orthoplex")]:
+    torch.manual_seed(seed)
+    emb=nn.Embedding(V,D);nn.init.normal_(emb.weight,std=0.02)
+    xt,tt,qi=generate_mqar_batch(B,N,NP,NQ,V,D,torch.device("cpu"),seed=seed,shared_embed=emb)
+    xe,te,_=generate_mqar_batch(B*2,N,NP,NQ,V,D,torch.device("cpu"),seed=1000+seed,shared_embed=emb)
+    torch.manual_seed(seed)
+    m=MQARModelWrapper(Base() if preset is None else bp.PolytopeAugmentedHybrid(D,H,preset),D,V)
+    opt=torch.optim.Adam(m.parameters(),lr=0.008);t0=time.time()
+    for s in range(STEPS):
+        opt.zero_grad();lg=m(xt)[:,qi,:];loss=F.cross_entropy(lg.reshape(-1,V),tt.reshape(-1));loss.backward();opt.step()
+    with torch.no_grad(): acc=(m(xe)[:,qi,:].argmax(-1)==te).float().mean().item()*100
+    out[label]={"final_loss":round(loss.item(),4),"heldout_pct":round(acc,2),"sec":round(time.time()-t0,1)}
+    print(seed,label,out[label],flush=True)
+json.dump(out,open(f"/tmp/mat/exp119_polytopes_small_seed{seed}.json","w"),indent=1)

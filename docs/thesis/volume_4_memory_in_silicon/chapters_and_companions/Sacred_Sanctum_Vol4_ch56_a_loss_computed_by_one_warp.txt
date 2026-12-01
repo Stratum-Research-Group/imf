@@ -1,0 +1,140 @@
+Vol IV - Chapter 56: A Loss Computed by One Warp
+
+A reduction that stops at the warp has answered for a quarter of the block.
+
+
+56.1  Scope
+-----------
+csrc/fused_blackwell_bit_cross_entropy.cu at IMF @ d35ba310 (102 lines,
+read in full); papers/phase_6_blackwell_kernels_and_dma_engines/
+paper_512_fused_blackwell_bit_cross_entropy.md (40 lines) and its list
+entry in paper_514 (line 25); and run record IVX-40, a CPU numpy port of
+the per-thread dot product, the online log-sum-exp and the warp
+reduction, with arithmetic on the paper's figures. The kernel was not
+compiled or run. Grep of tests and benchmarks for the kernel name found
+nothing; benchmark_results/cuda_kernel_integrity_report.json (line 526)
+lists the kernel with warp_shuffle true and syncthreads false. No run
+behind the paper's figures was found in the inspected sources. The card
+peak (FP32 23.70 TFLOPS, 4,608 cores, 2.572 GHz boost) is from the sources
+used in Chapter 51.
+
+56.2  Claims
+------------
+Source lines 6-8: a fused cross-entropy that evaluates vocabulary dot
+products, an online log-sum-exp and "cross-entropy gradient accumulation"
+without materializing logits. Paper 512 (author-reported, not
+reproduced): one block per token (line 24); "Warp all-reduce instructions
+compute the global LogSumExp" (line 29); at V = 32,768, d = 4,096, 1,024
+tokens, 0.48 ms, and "12.8 GB intermediate logit buffer completely
+avoided" (lines 33-36).
+
+56.3  Check 1: the dot product (K-89)
+-------------------------------------
+Each token has a 128-coordinate hidden state in 8 words (HEAD_DIM 128,
+line 11). Lines 30-36 load one word per thread into local_h[16], for
+threads 0 to 7 only. In the vocabulary loop, lines 47-52, for each of the
+8 words of vocabulary row v the inner loop multiplies local_h[b] by
+coordinate b of that word, so thread t computes, for coordinate b, the
+sum over all 8 vocabulary words, times coordinate b of hidden word t. A
+correct dot product pairs hidden word i with vocabulary word i. The
+kernel's value is a different quantity.
+Port (1,024 vocabulary rows, random 2-bit values): the correlation
+between the kernel's per-row value for thread 0 and the correct logit is
+0.059, that is, no usable relationship. Static reading plus the port.
+
+56.4  Check 2: uninitialized registers (K-90)
+---------------------------------------------
+The block is 128 threads (line 96) and local_h is filled only when
+tid < 8 (line 30). Threads 8 to 127 enter the vocabulary loop with
+local_h uninitialized (line 29 declares it with no initializer). The
+loop at line 43 runs for all 128 threads, each over its own vocabulary
+slice. Whatever those registers hold, the threads' dots, running maxima,
+sums and target logits are built on it. In the port the uninitialized
+values are modelled once as zeros and once as random numbers in [-1.5,
+1.5]; the two give loss errors of the same size (below), so the size of
+the error does not depend on that choice, but its value does not
+describe the paper's loss under either.
+
+56.5  Check 3: the reduction covers one warp (K-91)
+---------------------------------------------------
+Lines 67-78 reduce with __shfl_down_sync over offsets 16 to 1, which
+combines the 32 lanes of one warp. The block has 4 warps, no
+shared-memory exchange and no __syncthreads (grep: 0 matches). Thread 0
+writes the loss (line 80), so the result is the log-sum-exp over the
+vocabulary rows v with v mod 128 below 32, a quarter of the vocabulary,
+minus a target logit that is nonzero only when the target row falls in
+that quarter. For the other three quarters the target logit is added as
+zero and the loss is the log-sum-exp of the partial set (the port says:
+12 of 40 random targets fell in the first quarter; the expected share is
+0.25 and the sample is small).
+Combined with Checks 1 and 2, the port gives a mean absolute error of 17.9
+(uninitialized as zeros) and 17.7 (as random) between kernel loss and
+correct loss, on a correct mean of 49.0 (random weights, 40 tokens,
+V = 1,024; the three effects are not separated in these numbers). Fixing
+only this check would still leave Checks 1 and 2.
+
+56.6  Check 4: paper 512's figures (K-92)
+-----------------------------------------
+Logit buffer: 1,024 tokens x 32,768 x 4 bytes (fp32) is 134 MB, not
+12.8 GB; 12.8 GB is 95 times that, and corresponds to about 97,656 tokens
+at that V in fp32. The paper's batch and the paper's saving disagree
+(arithmetic on the paper's numbers; the paper does not state the dtype or
+a sequence length, so another shape could give 12.8 GB).
+Dimension: the paper uses d = 4,096; the kernel is fixed at HEAD_DIM 128
+(line 11) and reads 8 words per row (line 25), so it cannot compute d =
+4,096 as written.
+Time: at d = 4,096 the work is 2 x 1,024 x 32,768 x 4,096 = 2.75e11 flops;
+at 0.48 ms that is 573 TFLOPS against a card peak of 23.7 TFLOPS; the
+peak-rate time is 11.6 ms. At the kernel's own d = 128 the work is 8.6e9
+flops, 0.362 ms at peak; the kernel needs 4.29e9 coordinate products,
+each with at least a bit extract, an integer-to-float convert and an FMA
+(3 instructions, my assumption of a lower bound); at 4,608 lanes and
+2.572 GHz that is at least 1.09 ms, 2.3 times the paper's 0.48 ms
+(4 instructions per coordinate: 1.45 ms). Under either shape the printed
+latency is not consistent with the source. The instruction count per
+coordinate was not taken from compiled output.
+
+56.7  Header and constants
+--------------------------
+(a) Line 7 says "gradient accumulation"; the kernel writes the loss only
+(line 82) and no gradient appears anywhere in it (grep: the word occurs
+once, in the comment).
+(b) VOCAB_SIZE_TILES (line 10) is defined and not used (grep: one
+match).
+(c) Target ids are not range-checked (line 26); an id outside [0, V)
+leaves the target logit at 0.
+(d) A thread with no vocabulary rows keeps running_max = -1e20 and sum 0;
+the combine at lines 73-75 handles it (static).
+(e) "Warp all-reduce" in the paper (line 29): the kernel is a
+shuffle-down reduction, which leaves the result in lane 0 only. Not a
+defect; a naming note.
+
+56.8  Verification and Reproducibility
+--------------------------------------
+Script exp40_cross_entropy_port (delivered as .txt with its result;
+captured run output, not committed). Line numbers and the two grep counts
+checked against the checkout. Limits: CPU port; random 2-bit inputs; 40
+tokens and V = 1,024; shuffle semantics modelled for lane 0 only; no GPU
+run; the 3-instruction bound is an assumption.
+
+56.9  Chapter Summary and Formal Manifest
+-----------------------------------------
+1. K-89: the dot product pairs each thread's hidden word with every
+   vocabulary word; the port's correlation with the correct logit is 0.059.
+2. K-90: 120 of 128 threads use uninitialized local_h.
+3. K-91: the reduction covers one warp of four; the loss uses a quarter
+   of the vocabulary and, for three quarters of targets, a zero target
+   logit. Port mean absolute loss error about 17.9 on a mean of 49.0.
+4. K-92: the paper's 12.8 GB saving is 95 times the fp32 logits for its
+   own batch; d = 4,096 is not computable by a HEAD_DIM 128 kernel; 0.48 ms
+   is below the peak-rate time at d = 4,096 and below a 3-instruction
+   bound at d = 128.
+
+56.10  References
+-----------------
+IMF @ d35ba310: csrc/fused_blackwell_bit_cross_entropy.cu; papers/
+phase_6_blackwell_kernels_and_dma_engines/paper_512 and paper_514;
+benchmark_results/cuda_kernel_integrity_report.json (line 526). Run
+record IVX-40. Chapters 30, 34, 51 and 55.
+
+Chapter 57 continues with the hyperspherical vector-quantization kernel.

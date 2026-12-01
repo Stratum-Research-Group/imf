@@ -1,0 +1,123 @@
+{
+ "pattern": "fused_blackwell_bit_*.cu",
+ "files": 63,
+ "files_with_a_claim_not_found": 15,
+ "by_claim": {
+  "shared memory": {
+   "files_claiming": 9,
+   "claimed_not_found_in_code": 4
+  },
+  "warp-level": {
+   "files_claiming": 25,
+   "claimed_not_found_in_code": 11
+  },
+  "popcount": {
+   "files_claiming": 1,
+   "claimed_not_found_in_code": 0
+  },
+  "tensor core / MMA": {
+   "files_claiming": 0,
+   "claimed_not_found_in_code": 0
+  },
+  "async copy / TMA": {
+   "files_claiming": 0,
+   "claimed_not_found_in_code": 0
+  },
+  "atomics": {
+   "files_claiming": 0,
+   "claimed_not_found_in_code": 0
+  }
+ },
+ "rows": [
+  {
+   "file": "fused_blackwell_bit_attention.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_berry_phase.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_caputo_sde.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_chunked_sliding_attn.cu",
+   "claimed_but_not_found": [
+    "shared memory"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_clifford_fft.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_flash_sigmoid_attn.cu",
+   "claimed_but_not_found": [
+    "shared memory"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_glru.cu",
+   "claimed_but_not_found": [
+    "shared memory"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_krylov_schur.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_lanczos.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_linear_residual.cu",
+   "claimed_but_not_found": [
+    "shared memory"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_lorentz_add.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_polar_svd.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_rmsnorm.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_ssm_ode_solver.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  },
+  {
+   "file": "fused_blackwell_bit_yoshida6.cu",
+   "claimed_but_not_found": [
+    "warp-level"
+   ]
+  }
+ ]
+}

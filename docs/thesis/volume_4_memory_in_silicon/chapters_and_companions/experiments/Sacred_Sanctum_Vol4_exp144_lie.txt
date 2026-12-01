@@ -1,0 +1,52 @@
+"""exp144: scripts/training/train_235m_lie_riemannian.py at d35ba31 with imf/lie_riemannian_adamw.py. A) on the meta device, the model the script builds (d384, 6 layers, 20 experts, top-2): the script's partition rule (lines 86-95) versus the optimiser's own per-tensor rule (square 2D, size <= 64): which tensors fall into each, with shapes and counts. B) on CPU with a small real copy of the same class (d64, 2 layers, 4 experts), 3 optimiser steps of the script's group setup on random grads: whether the optimiser's int8/uint8 state tensors and the float fallback state both exist after a step, bytes per parameter of optimiser state, and whether singular values of a square <=64 tensor stay constant under the geodesic update. C) is_rotator group flag use: grep of the optimiser file. Captured run output, not committed. Triton kernel modules and the 8-bit kernel module are stubbed with None (CPU path only); the CUDA kernel path was not exercised. The 235M loop, data and tokenizer are absent."""
+import sys,types,json,torch,re
+sys.path.insert(0,"/downloads/imf")
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+m=types.ModuleType("imf.cut_rsi_8bit_adamw");m.dequantize_and_step_kernel=None;sys.modules["imf.cut_rsi_8bit_adamw"]=m
+from imf.joint_recon_predictor import IMFJointReconPredictorLM as M
+def classify(m):
+    script_rot=[];script_gen=[];opt_rot=[]
+    for name,p in m.named_parameters():
+        if "raw_generator" in name or ("corners" in name and p.dim()==2 and p.size(0)==p.size(1)): script_rot.append((name,tuple(p.shape)))
+        elif p.dim()==2 and p.size(0)==p.size(1) and p.size(0)<=64: script_rot.append((name,tuple(p.shape)))
+        else: script_gen.append(name)
+        if p.ndim==2 and p.size(0)==p.size(1) and p.size(0)<=64: opt_rot.append((name,tuple(p.shape)))
+    return script_rot,script_gen,opt_rot
+R={}
+with torch.device("meta"):
+    m=M(vocab_size=4096,d_model=384,num_layers=6,num_heads=6,polytope_dim=8,num_experts=20,top_k=2,max_seq_len=128,alpha_recon=0.2)
+sr,sg,orr=classify(m)
+R["A"]={"script_rotator_tensors":len(sr),"script_general_tensors":len(sg),"optimizer_rule_matches_tensors":len(orr),
+"script_rotators_not_matched_by_optimizer_rule":[x for x in sr if x not in orr][:6],"n_script_rotators_not_matched":len([x for x in sr if x not in orr]),
+"optimizer_matches_not_in_script_rotators":[x for x in orr if x not in sr][:6],
+"script_rotator_shapes":sorted({s for _,s in sr}),"optimizer_match_names_sample":orr[:6]}
+# B small real
+torch.manual_seed(0)
+sm=M(vocab_size=256,d_model=64,num_layers=2,num_heads=4,polytope_dim=8,num_experts=4,top_k=2,max_seq_len=32,alpha_recon=0.2)
+from imf.lie_riemannian_adamw import LieRiemannianAdamW
+rot=[];gen=[]
+for name,p in sm.named_parameters():
+    if "raw_generator" in name or ("corners" in name and p.dim()==2 and p.size(0)==p.size(1)): rot.append(p)
+    elif p.dim()==2 and p.size(0)==p.size(1) and p.size(0)<=64: rot.append(p)
+    else: gen.append(p)
+opt=LieRiemannianAdamW([{"params":rot,"is_rotator":True,"lr":1e-3,"weight_decay":0.0},{"params":gen,"is_rotator":False,"lr":1e-3,"weight_decay":0.01}],betas=(0.9,0.95))
+sq=[p for p in sm.parameters() if p.ndim==2 and p.size(0)==p.size(1) and p.size(0)<=64]
+sv0=[torch.linalg.svdvals(p.detach().double()) for p in sq[:3]]
+for _ in range(3):
+    opt.zero_grad()
+    for p in sm.parameters(): p.grad=torch.randn_like(p)*0.1
+    opt.step()
+sv1=[torch.linalg.svdvals(p.detach().double()) for p in sq[:3]]
+R["B"]={"n_square_le64_tensors_in_small_model":len(sq),"max_abs_sv_change_over_3_steps":[float((a-b).abs().max()) for a,b in zip(sv0,sv1)],"shapes":[tuple(p.shape) for p in sq[:3]]}
+nb=lambda t:t.numel()*t.element_size()
+q=f=0;both=0;nparam=0
+for p in sm.parameters():
+    s=opt.state.get(p,{})
+    if "m_q" in s:
+        nparam+=p.numel();q+=sum(nb(s[k]) for k in("m_q","m_scales","v_q","v_scales"))
+        if "m_cpu" in s: both+=1;f+=nb(s["m_cpu"])+nb(s["v_cpu"])
+R["B"].update({"tensors_with_int8_state":sum(1 for p in sm.parameters() if "m_q" in opt.state.get(p,{})),"tensors_with_int8_and_float_fallback_state":both,"params_in_those_tensors":nparam,"int8_state_bytes_per_param":round(q/max(nparam,1),3),"float_fallback_state_bytes_per_param":round(f/max(nparam,1),3)})
+src=open("/downloads/imf/imf/lie_riemannian_adamw.py").read()
+R["C"]={"is_rotator_mentions_in_optimizer_file":len(re.findall("is_rotator",src))}
+json.dump(R,open("/tmp/mat/exp144_lie.result.json","w"),indent=1);print(json.dumps(R,indent=1))

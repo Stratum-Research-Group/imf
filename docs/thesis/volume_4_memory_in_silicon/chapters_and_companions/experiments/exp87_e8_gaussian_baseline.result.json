@@ -1,0 +1,13 @@
+{
+ "n_vectors": 200000,
+ "cosine_global": 0.8495,
+ "rel_frobenius": 0.5486,
+ "sqrt_2_minus_2cos": 0.5486,
+ "bytes_per_weight": 0.375,
+ "ratio_fp16": 5.333,
+ "repo_committed_real_qwen": {
+  "mean_cosine": 0.8499,
+  "mean_rel_frob": 0.5479,
+  "ratio": 5.33
+ }
+}

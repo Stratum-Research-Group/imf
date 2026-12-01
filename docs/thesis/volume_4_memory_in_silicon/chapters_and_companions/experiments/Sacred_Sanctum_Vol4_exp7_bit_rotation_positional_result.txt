@@ -1,0 +1,8 @@
+{
+ "environment": "CPU-only, Python",
+ "seed": 7,
+ "trials": 20000,
+ "score_equals_popcount_q_xor_rot_k_by_(j-i)": 20000,
+ "score_unchanged_when_both_positions_shift": 20000,
+ "score_unchanged_when_j_moves_by_32": 20000
+}

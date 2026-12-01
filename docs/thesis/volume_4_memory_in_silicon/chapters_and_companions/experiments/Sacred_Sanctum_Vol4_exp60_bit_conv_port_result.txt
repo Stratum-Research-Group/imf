@@ -1,0 +1,19 @@
+{
+ "N8_K4_equal_to_bit_reference": true,
+ "N40_K16_equal_to_bit_reference": true,
+ "N10_K31_equal_to_bit_reference": true,
+ "K40_equals_bit_reference": false,
+ "outputs_per_word": 1,
+ "claim_ops_in_run": 1987999999.9999998,
+ "NxK": 16777216,
+ "ratio_claim_to_NxK": 118.49403381347655,
+ "bitcomparisons_if_N_words": 536870912,
+ "ratio_claim_to_bitcmp_words": 3.702938556671142,
+ "bitcomparisons_if_N_bits": 16777216,
+ "ratio_claim_to_bitcmp_bits": 118.49403381347655,
+ "actual_rate_words_reading_bitcmp_per_s": 3834792228571.4287,
+ "bytes_in_if_words_MB": 4.194304,
+ "GBps_if_words": 59.91862857142857,
+ "model_warp_instr_if_words": 4194304.0,
+ "model_us_issue_bound": 11.324693278036978
+}

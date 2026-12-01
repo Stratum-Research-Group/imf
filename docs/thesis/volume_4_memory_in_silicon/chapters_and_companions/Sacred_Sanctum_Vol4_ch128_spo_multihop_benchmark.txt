@@ -1,0 +1,38 @@
+Vol IV - Chapter 128: Memorising Sixty-Four Chains
+
+"A held-out column at chance is a result. Publish it as one."
+
+SCOPE
+This chapter reads benchmarks/legacy_benchmarks/benchmark_spo_multihop.py (184 lines) at repository commit d35ba31, runs it unchanged on CPU, repeats its training loop for eight seeds, and compares the outcome with the table printed in papers/phase_1_core_architecture/02_hdplc_higher_dimensional_polytope_connectors.md (lines 118-132). Experiment 108 is captured run output, not committed. The repository stayed unmodified. The related stress script (scripts/experiments/stress_spo_multihop.py, 122 lines) was not run here; Chapter 130 reads and runs it and corrects K-369 on the 60-step claim.
+
+CLAIMS UNDER TEST
+The benchmark docstring (lines 2-11) says: the target entity is "NOT passed as input to the model", and "evaluation is performed on HELD-OUT test chains unseen during training". The paper section 5.1 reports for the two models "Train Acc 100.0%" and held-out accuracies of 2.0% and 0.8% (2-hop), with a step-latency table, and concludes that "true zero-shot relational composition on held-out chains requires extensive multi-task pretraining beyond small-batch toy optimization".
+
+K-365. The no-leakage and held-out claims hold in the code. The dataset (lines 72-119) draws 64 training chains and 256 test chains over 128 entities and 16 relations from a fixed arithmetic rule, e_next = (e x (r + 1) + (r + 3)) mod 128 (line 87), and rejects any test chain whose (start, relation, relation) key was in the training set (lines 98-108). The model inputs are the start entity and a combination of the two relations, the target is used only in the loss (lines 111-114, 157-159). The script seeds the random generators (lines 28-29, 80-81). This is one of the better-formed legacy benchmarks read in this volume (judgment): no unconditional conclusion block, a held-out set, a fixed seed.
+
+K-366. The unchanged run reproduces the paper's pattern. Both models reach 100.0% training accuracy and 0.0000 loss, and 0.8% held-out accuracy in the run (experiment 108; 0.8% is 2 of 256). Across eight seeds (dataset and model initialisation both varied), training accuracy is 100.0% for both on every seed; held-out accuracy is 0.4% to 2.0% (mean 1.1%) for the pairwise model and 0.0% to 1.6% (mean 0.8%) for the simplex model. Chance is 1 in 128, or 0.78%. The paper's table values (2.0% and 0.8%) lie inside these ranges.
+
+K-367. Neither model learned the rule, and a constant beats both. With 64 training chains, the models fit the training set exactly and are at chance on unseen chains. Always predicting the most frequent target in the held-out set scores 2.7% to 4.3% (mean 3.5%, experiment 108), above both models' means, because the modular rule sends many chains to the same entities. So the held-out columns do not distinguish the architectures (their ranges overlap) and do not show any generalisation. The paper says the second half in words ("requires extensive multi-task pretraining beyond small-batch toy optimisation"), which is an accurate description of its own table; that sentence is a good example of reporting a null result as one.
+
+K-368. What the benchmark can and cannot test. Learning a modular rule over 128 entities from 64 examples, through random fixed embeddings, is a task with no structure for the network to exploit except memorisation: the embeddings are random unit vectors (lines 83-84), so nothing in them reflects the arithmetic, and a mapping from a pair of random vectors to the result of a modular formula is not smooth. A benchmark whose every plausible model sits at chance cannot rank models; its value is the check that no model cheats through leakage. This is a judgment about the design, not a measured property of either model; a version with more training chains or structured embeddings would be a different experiment, which I did not run.
+
+K-369. Latency and step-count statements differ from the script. The paper's findings sentence says the simplex model reaches zero training loss "within 60 steps"; the script trains for 150 steps (line 133) and prints only the final loss, so the 60-step claim is not something this benchmark shows (it may come from another run; not found in inspected sources). The paper's latency table gives 5.95 ms (pairwise) against 1.76 ms (simplex), about 3.4 times. In the unchanged CPU run of experiment 108 the printed step times were 2.20 ms and 1.58 ms, a ratio of 1.4. Those are single timings on a different device and a CPU, so they neither confirm nor contradict the author's GPU figures; I report them as the only latencies I measured. The paper's "substantially faster" sentence is repository-reported for its own hardware.
+
+WHAT IS RIGHT
+This is a clean null result with honest wording in the paper, a leakage-free design and a script that can be rerun in seconds. The bolding of the simplex rows in the paper's table (lines 126-132) emphasises the lower latency; the held-out column is printed without comment next to it, and the text under the table states the limitation.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 108 loads the benchmark by file path (adding the repository root to the import path for its simplex-binding module), runs its function unchanged and captures the two table rows, then repeats the training loop for seeds 0 to 7 using the script's own generator and model classes, and computes the most-frequent-target baseline on each held-out set. Line numbers come from a numbered listing. The stress script and the three-hop rows of the paper's table were not reproduced.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-365: no leakage, a real held-out set, fixed seeds.
+2. K-366: both models memorise the 64 chains; held-out accuracy 0.0% to 2.0% over eight seeds against 0.78% chance.
+3. K-367: a most-frequent-target constant scores 3.5% on average, above both models.
+4. K-368: the task gives no ranking power at this scale (judgment).
+5. K-369: "60 steps" is not in the script; CPU step times 2.20 and 1.58 ms against the paper's 5.95 and 1.76 ms.
+6. Limits: CPU, eight seeds, the 3-hop stress run not reproduced.
+
+REFERENCES
+benchmarks/legacy_benchmarks/benchmark_spo_multihop.py lines 2-11, 28-29, 72-119, 122-180; papers/phase_1_core_architecture/02_hdplc_higher_dimensional_polytope_connectors.md lines 118-132. Experiment 108 files.
+
+Next: Chapter 129 reads the needle-in-a-haystack grid benchmark.

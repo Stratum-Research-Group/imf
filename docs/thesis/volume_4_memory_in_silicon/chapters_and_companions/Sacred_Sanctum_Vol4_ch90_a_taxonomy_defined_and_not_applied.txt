@@ -1,0 +1,40 @@
+Vol IV - Chapter 90: A Taxonomy Defined and Not Applied
+
+"A label scheme is only as good as the places it is allowed to say no."
+
+90.1 Scope
+
+scripts/bench_all.py (148 lines), which merges the repository's benchmark suites into benchmark_results/forensic_master_benchmark.json, and that committed file, at commit d35ba31. Exp 72 reads the committed JSON (captured run output, not committed). I did not run the harness.
+
+90.2 What the harness defines
+
+The script declares four measurement classes (lines 107-112): MEASURED_HARDWARE ("Direct physical GPU/NVMe/CPU timing with numerical verification"), MEASURED_COMPAT_MODE, HOST_SIMULATION ("Host-memory / tmpfs loop or Python stub without target DMA/io_uring I/O") and ANALYTICAL_EXTRAPOLATION. The idea is sound, and it is the right instrument for the problem Chapters 80 to 85 describe: it has a class for exactly the cached, simulated I/O those chapters found. This chapter asks how the classes are used.
+
+90.3 Finding K-181: the classes that would say no are never assigned
+
+Exp 72 counts the classes in the committed master file. Six sections or checks carry MEASURED_HARDWARE; one carries a compound label "MEASURED_HARDWARE (TierE libcufile: MEASURED_COMPAT_MODE)"; one carries SAMPLE_MEASURED_TOTAL_EXTRAPOLATED. Three taxonomy classes are never assigned to anything: MEASURED_COMPAT_MODE (except inside the compound label), HOST_SIMULATION and ANALYTICAL_EXTRAPOLATION. Two labels in use are not in the taxonomy: the compound one and SAMPLE_MEASURED_TOTAL_EXTRAPOLATED (the script's own label for the NTT check at line 92, where the taxonomy's name is ANALYTICAL_EXTRAPOLATION). Labels are written by hand at lines 90-92, 114, 118, 122, 126 and 130 as constants. None is derived from what a step did. The section labels are therefore a statement by the author of the harness, applied per section, not a property tested per measurement. (judgment on the design; the counts are from the file)
+
+90.4 Finding K-182: one label covers a section that fails its own definition
+
+The class MEASURED_HARDWARE is defined as timing "with numerical verification". The section cuda_headline_kernels carries it as a whole, and its data includes the transpose kernel with exact_transpose_mismatch_pct 93.75 in both rows and the rolling-KV kernel with a one-step chunk difference of 0.49989 (the repository's defects F-01 and F-02, discussed in Chapter 79). Those rows are measured, but the numerical verification in them failed. A reader who sees the section label and not the rows would take the verification as passed. The labelling is by section, and the verification outcome sits inside the data. Nothing in the file is false; the label is coarser than the definition it quotes. The isa_and_binary_audit section also carries MEASURED_HARDWARE although its name describes a static binary audit; I did not inspect how that file is produced in this chapter, so I record only the name.
+
+90.5 Finding K-183: the --fast option reuses results without checking that they are fresh
+
+The usage text (line 11) says --fast "reuses heavy C++/CUDA JSONs if fresh". The code at lines 53 and 62 tests only that the JSON and the binary exist; no age or hash is checked. The committed master file was produced with fast_mode true, and two suites (dma_storage_suite and cuda_headline_kernels) show mode "reused_cached". The merged file's single generated_at_utc, 2026-11-29T21:35:26Z, is the time of merging and not of those two suites' measurements. The cuda_headline_kernels JSON is the one that holds the pre-fix transpose measurements of Chapter 79: the kernel source changed and the cached results survived a harness run because freshness is not tested. This is consistent with Chapter 79's finding, and I have not shown that the cached file predates the source change by timestamp; the evidence is that the file still reports the old mismatch against a source that, by my port, no longer has it. (inference, labelled)
+
+90.6 What the harness does well
+
+It exits on the first failing step (lines 58-59, 67-68 and so on), records return codes and wall times, keeps the suite outputs as separate files, and carries an explicit extrapolation label for the NTT sample, which is more than most scripts in the repository do. The remedy is cheap: derive each label from the data (a HOST_SIMULATION tag for any benchmark whose source has no device call, a verification flag per row), and refuse to reuse a result older than its source. (judgment)
+
+90.7 Verification and Reproducibility
+
+exp72_master_benchmark_classes.py reads the committed master JSON and prints the class counts, the unassigned classes, the cached suites and the mismatch rows. Not done: a re-run of the harness, a timestamp comparison between the cached JSON and the kernel source change.
+
+Chapter Summary and Formal Manifest
+1. K-181: three of four taxonomy classes are never assigned; two labels in use are outside it; labels are hand-written constants.
+2. K-182: a MEASURED_HARDWARE section holds rows that failed numerical verification (93.75 percent and 0.49989).
+3. K-183: --fast tests existence, not freshness; two suites were reused in the committed master file.
+
+References: scripts/bench_all.py; benchmark_results/forensic_master_benchmark.json; benchmark_results/forensic_cuda_kernels.json.
+
+Chapter 91 reads the next script.

@@ -1,0 +1,38 @@
+Vol IV - Chapter 111: Four Regimes on Synthetic Blocks
+
+"A rate that is not counted in bits is a name."
+
+SCOPE
+This chapter reads and re-runs scripts/bench_matryoshka_4bit_scaling.py (180 lines, NumPy only) and compares the run with the committed benchmark_results/matryoshka_4bit_scaling.json at repository commit d35ba31. The run was made in a scratch directory with bytecode writing off; the repository stayed unmodified (git status clean). Experiment 90 imports the script's own functions for controls. Outputs are captured run output, not committed. The data are synthetic Gaussian 8-vectors; the file says so (status field, line 136) and no model weights are involved.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-13) says the script measures reconstruction cosine fidelity across four regimes named PLQ-1.58, PLQ-1.00, PLQ-0.75 and PLQ-0.58 over 10,000 synthetic Gaussian blocks, each pairing a 4-bit radial shell with a directional codebook (an E8 lattice quantizer, the 240 E8 roots, 64 "pruned" roots, 16 "orthant sectors"), and includes a "non-circularity test verifying that the real lattice quantizer diverges from a uniform random baseline". The committed mean cosines are 0.98457, 0.8496, 0.74481 and 0.61357.
+
+K-275. The committed result reproduces exactly. Running the script from a scratch directory produced a JSON file identical to the committed one after key-sorted normalisation (every field, all four regimes, seed 42). The NumPy version used for the committed file is not recorded, so the match is for this machine's version.
+
+K-276. The 1.58 regime is not a 1.58-bit codebook. It scales each block to norm 4, finds the nearest point of the E8 lattice with the Conway-Sloane routine (lines 91-95) and normalises it, so the "codebook" is the set of all lattice directions at that scale, not a fixed table. In experiment 90, 10,000 blocks produced 9,915 distinct unit directions, which is about 13.3 bits just to tell those apart with a fixed-length index (a lower bound from the sample; the full set is larger). Adding the 4-bit radial index gives at least about 17.3 bits per 8 weights, about 2.2 bits per weight by my arithmetic, against the 1.58 in the name. The file does not say how 1.58 was derived. Its mean cosine of 0.98457 is therefore the fidelity of a much larger codebook than the other three regimes, and the regimes are not equal-rate points on one curve (judgment, from the arithmetic above).
+
+K-277. The other three names do not count the radial bits, and one does not match its directional bits. The directional index is 8, 6 and 4 bits per 8-block (lines 9-11), which is 1.00, 0.75 and 0.50 bits per weight; the third is named 0.58, not 0.50. With the 4-bit radial index included, the totals are 1.50, 1.25 and 1.00 bits per weight (experiment 90). The names are labels, not computed rates. The 240-root result of 0.8496 agrees with the Gaussian figure 0.8495 of Chapter 108 (same codebook, same source distribution), which is a consistency check on both.
+
+K-278. The codebook advantage over random is small except for the lattice. Experiment 90 gives mean cosine (over 10,000 fresh Gaussian blocks, direction only) of 0.8503 for the 240 roots against 0.8285 for random unit codebooks of the same size (mean of 5), 0.7454 for the first 64 roots against 0.7417 for random 64-direction codebooks, and 0.6136 committed for the 16 orthants against 0.5969 for random 16. At 64 the structured choice is worth 0.004 in mean cosine. The "pruned 64" are simply the first 64 roots in generation order (line 67): all are of the two-non-zero kind and involve a pair whose lower coordinate is 0, 1 or 2, 16 pairs in all, so most coordinate pairs never appear. Randomly chosen 64-subsets of the 240 roots gave a mean of 0.7487 (range 0.7447 to 0.7510), so for Gaussian input this lopsided choice costs about 0.003; I did not compare minimum cosine or non-Gaussian data. The 16 orthants are drawn at random from the 256 sign vectors (line 71) after the seed is set, so the choice depends on the order of random calls in the script.
+
+K-279. The non-circularity test is weak. It compares the lattice regime's mean cosine (0.98473 on 1,000 blocks) with the cosine between two unrelated random vectors (mean -0.0047) and passes if the gap exceeds 0.5 (lines 149-165); the printed delta was 0.9895. Any quantizer that picks the nearest of a set of directions beats a random vector by that margin, including a random codebook (experiment 90: 0.83 at 240 directions). The test would pass if the E8 structure were replaced by random unit vectors. A control that discriminates the lattice from a same-size random codebook is the one in K-278. Cosine does not depend on the radial level (the radial level only scales the reconstruction), so the mean_relative_norm_error field, which does, is the only place where the 4-bit radial shell enters the results.
+
+WHAT IS RIGHT
+The data are labelled synthetic in the result itself, the seed is fixed and recorded, the result reproduces, the weak regimes (0.61 mean cosine, minimum 0.17) are published, and the Conway-Sloane nearest-point routine follows the published algorithm (it was not tested here against brute force).
+
+VERIFICATION AND REPRODUCIBILITY
+The script was run once; its JSON equals the committed file. Experiment 90 uses fresh random blocks (seed 1) for the controls. Numbers come from the saved run files. Not done: brute-force check of the lattice routine, non-Gaussian inputs, real weight matrices.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-275: the committed JSON reproduces exactly.
+2. K-276: the lattice regime used 9,915 distinct directions in 10,000 blocks, about 13.3 bits; about 2.2 bits per weight with radial bits, not 1.58.
+3. K-277: names omit the radial bits; the 0.58 name does not match 4/8; totals are 1.5, 1.25 and 1.0 bits per weight.
+4. K-278: structured codebooks beat same-size random ones by 0.02 at 240, 0.004 at 64 and 0.017 at 16; the first-64 choice is lopsided but nearly equal in mean.
+5. K-279: the non-circularity test is passed by any nearest-direction quantizer.
+6. Limits: synthetic Gaussian data only; one run.
+
+REFERENCES
+scripts/bench_matryoshka_4bit_scaling.py lines 9-11, 22-42, 59-119, 147-165; benchmark_results/matryoshka_4bit_scaling.json (commit d35ba31). Chapters 108 and 109. Experiment 90 files and the saved run of the script.
+
+Next: Chapter 112 reads the release verification suite.

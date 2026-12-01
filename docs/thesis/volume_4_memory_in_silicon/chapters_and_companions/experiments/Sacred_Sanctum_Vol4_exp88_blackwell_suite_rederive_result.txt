@@ -1,0 +1,46 @@
+{
+ "match": true,
+ "derived": {
+  "lie": {
+   "gpu_us": 44.55,
+   "host_us": 44.65,
+   "drift": 1.1e-05
+  },
+  "mope": {
+   "b1": 17.83,
+   "b4096": 18.91,
+   "mismatch": 0
+  },
+  "plq": {
+   "gflops": 1177.35,
+   "cublas": 73.09,
+   "slow": 62.08,
+   "fp4": 34.6
+  },
+  "dma": {
+   "iour": 3.663,
+   "pread": 2.342,
+   "warm": 13.891,
+   "cufile": 2.068,
+   "nvfs": 0,
+   "compat": 1
+  }
+ },
+ "committed": "same",
+ "tags": [
+  "MEASURED_HARDWARE"
+ ],
+ "B1_present": true,
+ "batch1_present": true,
+ "batch4096_present": true,
+ "plq_last_is_2048x4096x2048": {
+  "M": 2048,
+  "N": 4096,
+  "K": 2048
+ },
+ "fp4_last": {
+  "M": 2048,
+  "N": 4096,
+  "K": 2048
+ }
+}

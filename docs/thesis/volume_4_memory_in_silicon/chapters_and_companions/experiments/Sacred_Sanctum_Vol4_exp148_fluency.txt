@@ -1,0 +1,18 @@
+"""exp148: scripts/training/train_hybrid_fluency_lm.py at d35ba31, static read plus two measurements: (A) parameter count of the script's model on the meta device at the tokenizer's vocab size; (B) character-proportional position of the 95/5 split in the committed corpus text file and which source markers fall after it (character proxy, token tensor not committed). Triton stubbed for this experiment only. Captured run output, not committed."""
+import torch,json,sys,types
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf")
+from imf.joint_recon_predictor import IMFJointReconPredictorLM
+out={}
+from imf.code_bpe_tokenizer import CodeBPETokenizer
+tk=CodeBPETokenizer.load("/downloads/imf/checkpoints/hybrid_bpe_tokenizer_4k.json");out["tok_vocab"]=len(tk.vocab)
+for V in (len(tk.vocab),):
+    with torch.device("meta"):
+        m=IMFJointReconPredictorLM(vocab_size=V,d_model=384,num_layers=4,num_heads=6,polytope_dim=8,num_experts=16,top_k=2,max_seq_len=128,alpha_recon=0.2)
+    out[f"params_V{V}"]=sum(p.numel() for p in m.parameters())
+import re
+t=open("/downloads/imf/data/frontier_corpus/frontier_technical_corpus.txt",encoding="utf-8").read();N=len(t)
+ms=[m.start() for m in re.finditer(r"/\* Source: ",t)]
+out.update(chars=N,markers=len(ms),first_marker_frac=ms[0]/N,cut_char=int(.95*N),markers_after_cut=sum(p>=int(.95*N) for p in ms),compendium_share=(N-ms[0])/N)
+json.dump(out,open("/tmp/mat/exp148_fluency.result.json","w"),indent=1);print(out)

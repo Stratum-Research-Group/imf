@@ -1,0 +1,40 @@
+Vol IV - Chapter 80: The Rollback That Read Sixteen Megabytes
+
+"A rate is a division. Check what was put on top and what was put underneath."
+
+80.1 Scope
+
+This chapter reads csrc/fused_iouring_checkpoint_rollback.cpp (the first of the io_uring files I had not read), its benchmark in scripts/benchmark_iouring_hardware.py, the committed result docs/benchmarks/reproducible_iouring_hardware_benchmark.json, and paper 597, all at commit d35ba31. Nothing here touched a disk. Exp 64 is arithmetic on committed numbers (captured run output, not committed). Source line numbers were checked by grep.
+
+80.2 What the source does
+
+submit_checkpoint_rollback_read (lines 46-70) queues one io_uring read of `length` bytes at `checkpoint_offset` into the caller's buffer and submits it. reap_checkpoint_rollback_completions (lines 72-98) waits for min_complete completions. The file is opened with open(path, O_RDWR) at line 25. The string O_DIRECT does not appear in the file (grep count 0). The ring is created with default parameters at lines 32-35: no registered files, no SQPOLL.
+
+80.3 Finding K-157: "direct DMA" and "fixed file descriptors" are not in the source
+
+Paper 597's table is headed "Direct DMA Latency", and its architecture list names io_uring_register_files() fixed descriptors. In the inspected source the read goes through an ordinary buffered file descriptor, and no register call is present. The benchmark also writes its file with a normal Python write and flush, with no fsync and no cache drop, then reads it straight away. A buffered read of a file just written is by default served from the page cache; this is my reading of how Linux behaves, not a measurement here. The committed 1 MB row supports that reading: 25.49 us for 1 MB is 39,231 MiB/s, far above any single NVMe drive's link. For reference, a PCIe 4.0 x4 link carries at most 7.88 GB/s (16 GT/s x 4 lanes x 128/130, my arithmetic, not a measured drive limit). The label "direct DMA to NVMe" is therefore not supported by this benchmark; "buffered read from a recently written file" is the reading the evidence fits. (judgment)
+
+80.4 Finding K-158: the 64 MB row divides by bytes that were never read
+
+The benchmark computes bandwidth as size_mb divided by time (line 105), but each iteration reads min(size_mb, 16) MB (lines 91 and 97), because the buffer is 16 MB. For 1, 4 and 16 MB the two agree. For 64 MB the loop reads 16 MB in 1,482.88 us. The committed figure is 43,159 MB/s; the work done gives 16 / 0.00148288 = 10,790 MiB/s. The reported rate is 4.00 times too high, and the 64 MB row is the one paper 597 highlights as ">28 GB/s sustained". The row's file is also 64 MB while only its first 16 MB is touched on every iteration, so the measurement never touches the other 48 MB. Note too that "MB" in these rows is MiB: size_mb is a multiple of 1,048,576 bytes.
+
+80.5 Finding K-159: paper 597's table is not the committed result
+
+The paper says its table comes from scripts/benchmark_iouring_hardware.py over 20 iterations. The committed JSON from the same script has different latencies: 25.49, 115.95, 1,182.54 and 1,482.88 us against the paper's 98.79, 192.10, 2,846.24 and 2,254.13 us (ratios 3.88, 1.66, 2.41, 1.52). The paper's rates are exactly size divided by its own latency, so it inherits the 64 MB error (its 64 MB row also read 16 MB if the same script ran). I found no result file in the inspected sources that matches the paper's table. Either another run exists that I did not find, or the table is not from a recorded run. Both are possible; I cannot choose between them. The paper's status line reads "Empirically Measured Hardware Benchmark"; the numbers are, on the inspected evidence, author-reported.
+
+80.6 Smaller observations
+
+The reap function peeks completions without checking cqe->res, so a failed or short read counts as success; the benchmark ignores both the submit return and the reap count. A read result is never compared with the bytes written (the file is 0xAA throughout, so a content check would be trivial). Warm-up and measured iterations all read the same offset 0. None of these invalidate the committed 1/4/16 MB timings as page-cache timings; they limit what the numbers can be called.
+
+80.7 Verification and Reproducibility
+
+Script: exp64_iouring_bench_arith.py with its result, over the committed JSON at d35ba31. Not done: a run on storage, a check of the compiled .so, strace to see the open flags. A one-line fix to the benchmark (divide by read_len) and an O_DIRECT open with an aligned buffer would make the figures mean what the paper says. (judgment)
+
+Chapter Summary and Formal Manifest
+1. K-157: no O_DIRECT, no registered files in the source; "direct DMA" is not what the committed benchmark can show; 1 MB at 39 GB/s points to cache.
+2. K-158: 64 MB bandwidth is 4.00 times overstated; the work done gives 10,790 MiB/s.
+3. K-159: paper 597's latencies differ from the committed result by 1.5 to 3.9 times; no matching record found.
+
+References: csrc/fused_iouring_checkpoint_rollback.cpp; scripts/benchmark_iouring_hardware.py; docs/benchmarks/reproducible_iouring_hardware_benchmark.json; papers/phase_6_blackwell_kernels_and_dma_engines/paper_597_fused_iouring_checkpoint_rollback_engine.md.
+
+Chapter 81 reads the gather-scatter engine next to it and the repository's own direct-read benchmark.

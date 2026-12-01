@@ -1,0 +1,38 @@
+{
+ "port_vs_reference_max_abs_diff_(fp16_output)": 0.000935420663998876,
+ "reference_output_rms": 0.4521544355480619,
+ "counts_at_paper_shape_B1_H32_N4096_D128": {
+  "score_evaluations_pass1_per_(b,h)_sum_over_positions": 8390656,
+  "score_evaluations_pass2": 8390656,
+  "score_evaluations_pass3_(each_of_head_dim_threads_recomputes)": 1074003968,
+  "total_expf_calls_(pass2+pass3)_B1": 34636627968,
+  "pass3_fma_calls_(accum+=p*v)_B1": 34368126976,
+  "pass3_popc_calls_B1": 137472507904,
+  "ideal_expf_calls_once_per_score_B1": 268500992,
+  "redundancy_factor_pass3_vs_once": 128,
+  "blocks_launched_B1_(seq_len*H)": 131072
+ },
+ "peak_fp32_fma_per_s_(4608 cores x 2.572 GHz)": 11851776000000.0,
+ "lower_bound_seconds_if_each_pass3_fma_costs_one_peak_slot": 0.002899829272507344,
+ "paper_latency_seconds": 6.2e-05,
+ "lower_bound_over_paper_latency": 46.771439879150705,
+ "if_only_final_position_is_computed_lower_bound_seconds": 1.4155866597546223e-06,
+ "bytes_fp16_K_plus_V_one_head": 2097152,
+ "bytes_MHA_fp16_KV_32_heads": 67108864,
+ "bytes_MQA_fp16_KV_one_shared_head": 2097152,
+ "bytes_bit_mqa_K_bitplane": 65536,
+ "bytes_bit_mqa_V_fp16_(source_dtype_half)": 1048576,
+ "bytes_bit_mqa_K_plus_V": 1114112,
+ "paper_table_traffic_bytes": {
+  "MHA": 1048576,
+  "MQA": 32768,
+  "bit_MQA": 2048
+ },
+ "ratios_computed_over_paper": {
+  "MHA": 64.0,
+  "MQA": 64.0,
+  "bit_MQA": 544.0
+ },
+ "paper_arith_intensity_ratio_bit_over_MQA_row": 16.0,
+ "paper_traffic_ratio_MQA_over_bit": 16.0
+}

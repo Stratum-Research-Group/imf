@@ -1,0 +1,38 @@
+Vol IV - Chapter 99: A Council of Eleven That Is One Dictionary
+
+"Consensus is a measurement of disagreement. Count the disagreements first."
+
+SCOPE
+This chapter reads scripts/generate_council_ideas_export.py (650 lines) at repository commit d35ba31. It is a static read plus one captured run of a copy outside the repository (experiment 79). The run output is captured run output, not committed. The copy changes only the four output paths, because the script as committed writes to an absolute path under another user's home directory and stops with a file-not-found error on this machine.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-26) says the script "executes a full Sub-Bit Fleet Council Deliberation session convened across all 10 specialized models" plus a Lean 4 prover fleet, and generates 50 ideas and 10 strategic directions with "exhaustive PROS and CONS". The exported JSON carries council_status UNANIMOUS_CONSENSUS_REACHED, and the markdown says "10/10 Models + Lean 4 Prover Fleet" (line 591).
+
+K-216. No model is called. The file imports os, json, shutil and time (lines 28-31) and nothing else. Searching for torch, the package, subprocess and network libraries finds none. The whole report is Python literals: dictionaries for the ideas (starting at line 36) and the directions, written out with json.dump and a string builder. The captured run took 0.72 ms to "deliberate" and export (the script's own printed elapsed time, line 643-644). Judgment: the label "executes a deliberation session" does not describe the code; the file is a document template with a timestamp.
+
+K-217. The consensus is a literal. Line 560 assigns "UNANIMOUS_CONSENSUS_REACHED" as a constant, and line 591 prints the 10/10 text as a constant. In the captured JSON there are no vote, dissent, ranking, objection or per-model response fields (a search of the key names in the captured JSON found none), and no code path could produce any status but this one. The export lists 11 fleet members; the ideas name 13 distinct proposer strings, including "IMF CouncilModel & Lean 4 Prover Fleet" and "All 10 Models (Unified Council Consensus)" (one idea each). Counts by proposer range from 7 (WEFT2 Tool GRPO Sub-Bit) to 2 (WEFT2 SFT 15k Foundation Sub-Bit). These are assignments typed by the author. Whether the models named exist as checkpoints is outside this chapter and was not checked here.
+
+K-218. "Exhaustive" pros and cons are 4 and 3 per direction. The 10 directions carry 40 pros and 30 cons in total (captured JSON), each direction with the same shape. I make no judgment on the quality of the ideas, which are design proposals; the point is that a list of constant length is not an exhaustive analysis, and that a deliberation that produced no objection to any of 50 proposals would be a notable result if it were real.
+
+K-219. Some ideas carry numbers that read like results. Six of the 50 descriptions contain a figure with a unit. Idea 39 (proposer WEFT2 Tool GRPO Sub-Bit) proposes streaming weights from NVMe to GPU "achieving peak bus speed of 14.8 GB/s on PCIe 5.0". By arithmetic the PCIe 5.0 x4 ceiling is 32 GT/s x 4 lanes x 128/130 / 8 = 15.75 GB/s, so 14.8 is 94 percent of that ceiling; as a design target on a x4 link it is not impossible, and nothing in the file measures it. Idea 45 proposes saving "75% power" by dropping from 4,096 to 64 chambers; the 64/4,096 ratio is 1.6 percent of the chambers, but power is not shown to scale with chamber count, and no measurement is given. Treat all six as projected, needs-measurement. I did not search the repository's committed benchmark results for a 14.8 GB/s figure for this chapter.
+
+K-220. The script writes to the home directory of one machine. Lines 628-631 hard-code /home/akarta/Projects/0.WiP/IMF/dist/... for four outputs. Run elsewhere it fails at the first open (captured). In the pinned clone no council export file is among the tracked files under dist (checked with a tracked-file listing), so the report its docstring promises is not found in inspected sources.
+
+WHAT IS RIGHT
+The ideas file is, read as a brainstorm, internally tidy: 25 ideas for the editor and 25 for the runtime and mathematics, 10 directions each with a name, description and lists. Calling it a brainstorm would be accurate. It is only the words "deliberation", "convened" and "unanimous" that claim more than the code does.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 79 holds the modified copy and a hand-assembled result of counts from the generated JSON. Line numbers come from numbered listings and a text search. The arithmetic is shown above.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-216: no model is called; the run takes 0.72 ms.
+2. K-217: the unanimity status and the 10/10 text are constants; no vote data exist.
+3. K-218: pros and cons are 4 and 3 per direction.
+4. K-219: six ideas carry unmeasured figures; 14.8 GB/s is 94 percent of the PCIe 5.0 x4 ceiling (arithmetic).
+5. K-220: absolute output paths; no tracked export found.
+6. Limits: static read; one captured run of a modified copy.
+
+REFERENCES
+scripts/generate_council_ideas_export.py, lines 28-44, 556-562, 591, 628-650 (commit d35ba31). Experiment 79 files.
+
+Next: Chapter 100 sweeps all of the io_uring-named benchmark files.

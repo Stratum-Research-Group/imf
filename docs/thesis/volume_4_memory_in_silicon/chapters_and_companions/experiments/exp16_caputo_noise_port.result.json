@@ -1,0 +1,16 @@
+{
+ "N=100,dt=0.01": {
+  "T": 1.0,
+  "var_kernel_fixed_noise": 98.09604274623182,
+  "var_fresh_noise_each_step": 1.0008474395919067,
+  "expected_fixed_N2dt": 100.0,
+  "expected_fresh_Ndt": 1.0
+ },
+ "N=400,dt=0.0025": {
+  "T": 1.0,
+  "var_kernel_fixed_noise": 398.33883233253744,
+  "var_fresh_noise_each_step": 0.9918586174458301,
+  "expected_fixed_N2dt": 400.0,
+  "expected_fresh_Ndt": 1.0
+ }
+}
