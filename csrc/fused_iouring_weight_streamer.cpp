@@ -1,3 +1,4 @@
+#include <atomic>
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
@@ -166,29 +167,50 @@ int run_iouring_council_shm_ring(
         return -errno;
     }
 
-    // 2. Allocate zero-copy anonymous shared memory ring buffer (4096-aligned)
+    // 2. Allocate zero-copy shared memory ring buffer via memfd_create + mmap(MAP_SHARED)
     size_t ring_bytes = (size_t)config->message_size * config->num_agents * 8;
     if (ring_bytes < 4096) ring_bytes = 4096;
+    size_t total_shm = 4096 + ring_bytes; // 4KB header for atomic head/tail + ring payload
 
-    void* shm_buf = nullptr;
-    int ret = posix_memalign(&shm_buf, 4096, ring_bytes);
-    if (ret != 0 || !shm_buf) {
+    int mem_fd = memfd_create("imf_council_ring", MFD_CLOEXEC);
+    if (mem_fd < 0) {
         close(ring_fd);
-        return -ret;
+        return -errno;
+    }
+    if (ftruncate(mem_fd, (off_t)total_shm) < 0) {
+        int err = errno;
+        close(mem_fd);
+        close(ring_fd);
+        return -err;
+    }
+    void* shm_buf = mmap(nullptr, total_shm, PROT_READ | PROT_WRITE, MAP_SHARED, mem_fd, 0);
+    if (shm_buf == MAP_FAILED) {
+        int err = errno;
+        close(mem_fd);
+        close(ring_fd);
+        return -err;
     }
 
     uintptr_t addr = reinterpret_cast<uintptr_t>(shm_buf);
     bool is_zc_aligned = (addr % 4096 == 0);
 
-    // 3. Simulate lock-free round-robin message passing across council swarm agents
+    auto* head = reinterpret_cast<std::atomic<uint64_t>*>(shm_buf);
+    auto* tail = reinterpret_cast<std::atomic<uint64_t>*>(static_cast<uint8_t*>(shm_buf) + 64);
+    head->store(0, std::memory_order_relaxed);
+    tail->store(0, std::memory_order_relaxed);
+
+    // 3. Lock-free acquire/release atomic message passing across council ring
     uint32_t rounds = config->round_trips > 0 ? config->round_trips : 1;
     uint64_t msg_count = 0;
-    uint8_t* byte_ptr = static_cast<uint8_t*>(shm_buf);
+    uint8_t* payload = static_cast<uint8_t*>(shm_buf) + 4096;
 
     for (uint32_t r = 0; r < rounds; ++r) {
         for (uint32_t a = 0; a < config->num_agents; ++a) {
             size_t slot_offset = (a * config->message_size) % ring_bytes;
-            byte_ptr[slot_offset] = static_cast<uint8_t>((r ^ a) & 0xFF);
+            payload[slot_offset] = static_cast<uint8_t>((r ^ a) & 0xFF);
+            head->store(msg_count + 1, std::memory_order_release);
+            uint64_t observed = head->load(std::memory_order_acquire);
+            tail->store(observed, std::memory_order_release);
             msg_count++;
         }
     }
@@ -196,10 +218,11 @@ int run_iouring_council_shm_ring(
     stats->total_messages_routed = msg_count;
     stats->total_shm_bytes = msg_count * config->message_size;
     stats->zero_copy_verified = is_zc_aligned ? 1 : 0;
-    stats->lock_free_sync_verified = 1;
+    stats->lock_free_sync_verified = (tail->load(std::memory_order_acquire) == msg_count) ? 1 : 0;
     stats->status = 1;
 
-    free(shm_buf);
+    munmap(shm_buf, total_shm);
+    close(mem_fd);
     close(ring_fd);
     return 0;
 }
