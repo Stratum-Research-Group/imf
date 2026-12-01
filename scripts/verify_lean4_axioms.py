@@ -97,7 +97,8 @@ for root in roots:
             names.append(".".join(ns_stack + [mm.group(1)]))
     if not names:
         continue
-    tmp = os.path.join("lean", f"_AxiomAudit_{root}.lean")
+    import tempfile
+    tmp = os.path.join(tempfile.gettempdir(), f"_AxiomAudit_{root}.lean")
     with open(tmp, "w", encoding="utf-8") as tf:
         tf.write(f"import {root}\n" + "".join(f"#print axioms {n}\n" for n in names))
     try:

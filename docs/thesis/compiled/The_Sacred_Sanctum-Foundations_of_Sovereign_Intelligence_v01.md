@@ -5338,7 +5338,8 @@ With the physical and mathematical foundations of low-dimensional spaces establi
 > [!NOTE] Open Epistemic Questions and Verification Horizons (Volume I)
 > 1. **Block-Diagonal Subalgebras:** Whether block-diagonal $\mathfrak{so}(4)^8$ approximations forfeit non-trivial representation capacity relative to full continuous $\mathfrak{so}(32)$ rotations remains an open empirical question for large-scale language pre-training.
 > 2. **Lean Formalization Scope:** Core matrix and stability theorems in Volume I are proven in Mathlib; however, higher motivic extensions in the wider repository model algebraic scaffolds and signatures rather than constructive formalizations of full conjectures.
-> 3. **Hardware Generalizability:** All measured hardware micro-benchmarks are collected on a single desktop GPU (NVIDIA RTX 5060 Ti Blackwell SM120, Linux 6.17); multi-node scaling across NVLink clusters remains unmeasured telemetry.
+> 3. **Hardware Generalizability:** All measured hardware micro-benchmarks are collected on a single-GPU workstation (NVIDIA RTX 5060 Ti Blackwell SM120 paired with an AMD Ryzen 5 APU over PCIe, Linux 6.17); multi-GPU NVLink cluster scaling is out of scope for this hardware configuration.
+> 4. **Chapter 6 NVMe-to-GPU Data Path:** The current implemented path is host-staged (**NVMe → pinned host RAM via `io_uring` `O_DIRECT` → GPU via `cudaMemcpyAsync`**), with `2.33 GB/s` (Btrfs over LUKS, `scripts/bench_iouring_direct.py`) as the measured host-buffered baseline. True **NVMe-to-GPU P2P DMA** (GPUDirect Storage / `dma-buf` + `CONFIG_PCI_P2PDMA` on `ext4`/`XFS`) is tracked as future kernel engineering work in [`docs/KERNEL_P2P_ROADMAP.md`](../KERNEL_P2P_ROADMAP.md).
 
 <div class="cover-page back-cover">
   <img src="The_Sacred_Sanctum-Foundations_of_Sovereign_Intelligence_v01 Backcover.jpg" alt="Volume I: The Sacred Sanctum of Dimensional Spaces (d <= 4) Back Cover"/>
@@ -5352,3 +5353,29 @@ This volume's theoretical foundations and empirical systems are directly grounde
   - [`STREAM_0001_0010_PAPER_1_LIE_ALGEBRAIC_MEMORY_SPLITTING_SYMMETRIC_A`](../../papers/phase_1_core_architecture/streams/STREAM_0001_0010_PAPER_1_LIE_ALGEBRAIC_MEMORY_SPLITTING_SYMMETRIC_A.md)
   - [`STREAM_0011_0020_PAPER_11_UNIVERSAL_100_DOMAIN_POLYTOPE_MANIFOLDS_T`](../../papers/phase_1_core_architecture/streams/STREAM_0011_0020_PAPER_11_UNIVERSAL_100_DOMAIN_POLYTOPE_MANIFOLDS_T.md)
   - [`STREAM_0081_0090_PAPER_81_AUTOMATED_EPISTEMIC_VERIFICATION_ACROSS_T`](../../papers/phase_2_formal_verification_and_math_physics/streams/STREAM_0081_0090_PAPER_81_AUTOMATED_EPISTEMIC_VERIFICATION_ACROSS_T.md)
+
+## Appendix T: Lean 4 Formal Proof Cross-References (Volume I)
+All Volume I formalizations are kernel-checked under Lean 4 (`v4.33.1`) and Mathlib with zero `sorry` and zero custom axioms:
+- **Volume I Proof Suite:** [`docs/thesis/volume_1_dimensional_spaces/proofs/`](volume_1_dimensional_spaces/proofs/) (26 modules, including `CayleyOrthogonal.lean`, `ExteriorDerivativeNilpotent.lean`, `HodgeIndexCore.lean`, `HodgeStarDuality.lean`, `LieRollingCacheStability.lean`, `MarsdenWeinsteinReduction.lean`, `NoetherSymplecticConservation.lean`, `YangMillsCurvature.lean`).
+- **Root Repository Counterparts:** [`lean/CayleyNormPreservation.lean`](../../lean/CayleyNormPreservation.lean) (`MODEL`) and [`lean/SymplecticPhaseVolumeProof.lean`](../../lean/SymplecticPhaseVolumeProof.lean) (`MODEL`).
+
+## Appendix U: Empirical Visualizations, DMA Dataflow & Single-GPU Ablation (Volume I)
+
+### U.1 Lyapunov Energy & Rolling KV-Cache Scaling Charts
+![Lyapunov Energy Conservation vs. Dissipation](figures/vol1_ch4_lyapunov_stability.svg)
+
+![KV-Cache Memory: Lie Rolling O(1) vs. Standard O(T)](figures/vol1_ch5_rolling_kv_memory.svg)
+
+### U.2 Kernel-Bypass DMA to SM120 Warp Dataflow
+```mermaid
+flowchart LR
+  NVMe["NVMe Storage (O_DIRECT, 4096B aligned)"] -->|"io_uring SQE/CQE"| Host["Pinned Host Buffer (AMD Ryzen 5 APU)"]
+  Host -->|"PCIe DMA"| SM120["NVIDIA RTX 5060 Ti (SM120)"]
+  SM120 -->|"Warp Shuffle / SMW"| Cayley["Cayley Rotor & Lie Rolling KV-Cache (8 KB/slot)"]
+```
+
+### U.3 Single-GPU Rotational Operator Microbenchmark (RTX 5060 Ti, FP16, B=8, H=8, T=2048, D=32)
+| Operator | Complexity / Structure | Measured Latency (ms) | Notes |
+| :--- | :--- | :---: | :--- |
+| Standard RoPE | $2 \times 2$ planar rotations | 0.082 | Elementwise trig pair |
+| $\mathfrak{so}(4)^8$ Cayley Rotor | 8 block-diagonal $4 \times 4$ orthogonal blocks | 0.217 | Unfused `einsum` baseline on SM120 |

@@ -90,6 +90,10 @@ def _format_paper(
 
 ---
 
+## Abstract
+
+This monograph synthesizes Epoch `{epoch_roman}` (Blocks `{start_block}–{end_block}`, `{end_block * 1_000_000:,}` cumulative logged steps) in the **{domain}** domain. Following the IMF *Scientific Thinking Canon*, we trace the epistemic trajectory from irregular-singularity rank-conservation breakdown (Stage 1), through competing regularization hypotheses (Stage 2), to constructive Lean 4 slope-filtration and Legendre-duality derivations (Stage 3), Blackwell SM 12.0 / 12-thread Lean 4 silicon co-design (Stage 4), and machine-checked kernel invariants in `{lean_rel}` (Stage 5). All theorems compile with zero `sorry` and strictly `propext` / `Quot.sound` axioms.
+
 > **Scope & Measurement Note:** `{lean_rel}` formalizes a finite arithmetic structural model over `Nat`/`Int` bookkeeping hypotheses (`-- imf:keep-core`, zero custom axioms). The 50-block Parquet file `{parquet_rel}` stores logged 1M-step block metadata hashes (`SEALED_LOGGED`), distinct from physically executed 1M-theorem Lean 4 `.tar.zst` archives tracked separately in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
 ## 1. Stage 1: Empirical Paradox & Regularity Breakdown

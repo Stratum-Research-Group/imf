@@ -184,15 +184,31 @@ def run_single_training_run(
 def main():
     ap = argparse.ArgumentParser(description="IMF Next-Gen Polytope LM Trainer & Ablation")
     ap.add_argument("--tokens", default="data/expanded_corpus/sft_1b_tokens.pt")
-    ap.add_argument("--tokenizer", default="checkpoints/hybrid_bpe_tokenizer_4k.json")
+    ap.add_argument("--tokenizer", default="checkpoints/code_bpe_tokenizer_v2.json" if os.path.exists("checkpoints/code_bpe_tokenizer_v2.json") else "checkpoints/hybrid_bpe_tokenizer_4k.json")
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--ablate", action="store_true")
+    ap.add_argument("--stream-mix", action="store_true", help="Blend multi-domain prose, instructions, Lean 4, and Python into a packed token stream")
     ap.add_argument("--save-prefix", default="")
     args = ap.parse_args()
 
     tok = CodeBPETokenizer.load(args.tokenizer)
     vocab_size = len(tok.vocab)
-    tokens = _load_corpus_tokens(args.tokens)
+    if args.stream_mix:
+        import glob
+        from pathlib import Path
+        chunks = []
+        for pattern in ("README.md", "docs/**/*.md", "papers/phase_6_blackwell_kernels_and_dma_engines/*.md", "imf/*.py", "lean/*.lean"):
+            for p in sorted(glob.glob(pattern, recursive=True))[:40]:
+                txt = Path(p).read_text(encoding="utf-8", errors="ignore")[:4000]
+                if txt:
+                    chunks.extend(tok.encode(txt))
+                if len(chunks) >= 500_000:
+                    break
+            if len(chunks) >= 500_000:
+                break
+        tokens = torch.tensor(chunks[:500_000], dtype=torch.long)
+    else:
+        tokens = _load_corpus_tokens(args.tokens)
     split = int(tokens.size(0) * 0.9)
     train_tokens, val_tokens = tokens[:split], tokens[split:]
 

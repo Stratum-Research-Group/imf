@@ -9,6 +9,10 @@
 
 ---
 
+## Abstract
+
+This stream monograph synthesizes the formal algebraic, geometric, and Blackwell SM 12.0 silicon co-design invariants for this epoch in accordance with the IMF *Scientific Thinking Canon* (Abstract followed by Stages 1–5).
+
 > **Scope & Measurement Note:** `lean/MotivicKatzGaloisDifferentialProof.lean` formalizes a finite arithmetic structural model over `Nat`/`Int` bookkeeping hypotheses (`-- imf:keep-core`, zero custom axioms). The 50-block Parquet file `dist/parquet_lake/blocks_5751_5800.parquet` stores logged 1M-step block metadata hashes (`SEALED_LOGGED`), distinct from physically executed 1M-theorem Lean 4 `.tar.zst` archives tracked separately in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
 ## 1. Stage 1: Empirical Paradox & Regularity Breakdown

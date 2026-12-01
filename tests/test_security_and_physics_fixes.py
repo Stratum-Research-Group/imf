@@ -753,3 +753,26 @@ def test_round8_item8_halbach_segmentation_convergence():
     br16, _ = halbach_segmented_field_rz(r, z, n_segments=16)
     br32, _ = halbach_segmented_field_rz(r, z, n_segments=32)
     assert float(br8.item()) < float(br16.item()) < float(br32.item())
+
+
+def test_round9_item1_stream_mix_flag():
+    src = Path("train_nextgen_polytope_lm.py").read_text(encoding="utf-8")
+    assert "--stream-mix" in src
+
+
+def test_round9_item8_coprocessor_speculative_generation():
+    from imf.coprocessor_bridge import IMFCoprocessorBridge
+
+    bridge = IMFCoprocessorBridge(device="cpu")
+    out = bridge.generate_speculative("def add(a, b):", max_tokens=8)
+    assert isinstance(out, dict)
+    assert len(out) > 0
+
+
+def test_round9_item8_halbach_off_midplane_decay():
+    from imf.physics.ring_magnet_magneto_optics import halbach_segmented_field_rz
+
+    r = torch.tensor([0.002, 0.025], dtype=torch.float64)
+    z = torch.tensor([0.0, 0.02], dtype=torch.float64)
+    br, _ = halbach_segmented_field_rz(r, z, n_segments=8)
+    assert float(br[0].item()) > float(br[1].item())

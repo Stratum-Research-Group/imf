@@ -4761,3 +4761,13 @@ In **Volume III: Transfinite, Non-Archimedean, and Ultra-Dimensional Geometries*
 <div class="cover-page back-cover">
   <img src="The_Sacred_Sanctum-Foundations_of_Sovereign_Intelligence_v02 Backcover.jpg" alt="Volume II: The Sacred Sanctum of Higher-Dimensional Spaces (4 < d <= 24) Back Cover"/>
 </div>
+
+## Appendix T: Lean 4 Formal Proof Cross-References (Volume II)
+All Volume II formalizations are kernel-checked under Lean 4 (`v4.33.1`) and Mathlib with zero `sorry` and zero custom axioms:
+- **Volume II Proof Suite:** [`docs/thesis/volume_2_higher_dimensional_spaces/proofs/`](volume_2_higher_dimensional_spaces/proofs/) (9 modules: `AdelicProductFormula.lean`, `BruhatTitsInvariance.lean`, `CoxeterReflectionInvariance.lean`, `E8RootNormInvariants.lean`, `GroupInvariants.lean`, `PolytopeSparsity.lean`, `SpinningManifoldConservation.lean`, `UltrametricStrongTriangle.lean`, `WelchOrthogonalityBound.lean`).
+- **Root Repository Counterparts:** [`lean/OrthoplexVolumeConservationProof.lean`](../../lean/OrthoplexVolumeConservationProof.lean) (`MODEL`).
+
+## Appendix U: Empirical Visualizations (Volume II)
+![Hyperspherical Inner-Product Concentration](figures/vol2_ch2_concentration.svg)
+
+![Polytope Lattice Quantization: Bits per Weight](figures/vol2_ch5_plq_bpw.svg)

@@ -4346,3 +4346,11 @@ This volume's theoretical foundations and empirical systems are directly grounde
   - [`STREAM_0286_0290_PAPER_286_POINCAR_DISCRETE_BOITI_LEON_PEMPINELLI_B`](../../papers/phase_5_certified_scaling_lie_geometry_io/streams/STREAM_0286_0290_PAPER_286_POINCAR_DISCRETE_BOITI_LEON_PEMPINELLI_B.md)
   - [`STREAM_1291_1300_PAPER_1291_NINE_HUNDRED_SEVENTY_MILLION_STEPS_MOTIVIC_GOERSS`](../../papers/phase_6_blackwell_kernels_and_dma_engines/streams/STREAM_1291_1300_PAPER_1291_NINE_HUNDRED_SEVENTY_MILLION_STEPS_MOTIVIC_GOERSS.md)
   - [`STREAM_1281_1290_PAPER_1281_NINE_HUNDRED_SIXTY_MILLION_STEPS_THE_MOTIVIC_GROS`](../../papers/phase_6_blackwell_kernels_and_dma_engines/streams/STREAM_1281_1290_PAPER_1281_NINE_HUNDRED_SIXTY_MILLION_STEPS_THE_MOTIVIC_GROS.md)
+
+## Appendix T: Lean 4 Formal Proof Cross-References (Volume III)
+All Volume III formalizations are kernel-checked under Lean 4 (`v4.33.1`) and Mathlib with zero `sorry` and zero custom axioms:
+- **Volume III Proof Suite:** [`docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/`](volume_3_transfinite_ultra_dimensional_spaces/proofs/) (50 Mathlib-certified modules).
+- **Worked Examples:** [`docs/thesis/WORKED_EXAMPLES_VOL3.md`](WORKED_EXAMPLES_VOL3.md) verified via `scripts/verify_vol3_worked_examples.py`.
+
+## Appendix U: Empirical Visualizations (Volume III)
+![Chromatic Tower Geometric Convergence](figures/vol3_chromatic_tower_truncation.svg)
