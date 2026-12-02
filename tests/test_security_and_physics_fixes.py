@@ -842,3 +842,8 @@ def test_round16_molt_kv_memory_reuse():
         mem.push(torch.randn(1, 4, 8, 16), torch.randn(1, 4, 8, 16))
     k, v = mem.read_fused()
     assert k.shape == (1, 4, 16, 16) and v.shape == (1, 4, 16, 16)
+
+
+def test_round17_use_molt_kv_flag():
+    src = Path("imf/nextgen_polytope_lm.py").read_text(encoding="utf-8")
+    assert "use_molt_kv: bool = False" in src
