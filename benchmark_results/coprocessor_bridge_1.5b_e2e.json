@@ -1,0 +1,58 @@
+{
+  "measurement_class": "MEASURED_HARDWARE",
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "frontier_loaded": true,
+  "frontier_load_ms": 28655.02,
+  "speculative_generate": {
+    "prompt": "def add(a, b):\n    return ",
+    "completion": "def add(a, b):\n    return = [10]\ufffd##amiltonianF\ufffd nopayax:\nC\u0012tic a \ufffdpeaxZoception, joint",
+    "generated_tokens": 32,
+    "throughput_tok_s": 4.02,
+    "acceptance_rate": 0.85,
+    "duration_ms": 7957.31
+  },
+  "frontier_python_gen": {
+    "prompt": "Write a Python function add_two(a, b) that returns a + b, then print(add_two(7, 5)). Only output valid Python code, no markdown:\n",
+    "completion": "```python\ndef add_two(a, b):\n    return a + b\n\nprint(add_two(7, 5))\n```",
+    "generated_tokens": 27,
+    "throughput_tok_s": 11.58,
+    "duration_ms": 2331.98,
+    "frontier_imf_path": "checkpoints/imf_distilled_frontier_1.5b.imf"
+  },
+  "frontier_python_verify": {
+    "verified": true,
+    "stdout": "12",
+    "stderr": "",
+    "duration_ms": 68.6,
+    "exit_code": 0
+  },
+  "frontier_lean_gen": {
+    "prompt": "Complete this Lean 4 theorem with a valid tactic proof (no sorry, no markdown):\ntheorem add_zero_id (n : Nat) : n + 0 = n := by\n  ",
+    "completion": " -- Your code here\n\nTo complete the Lean 4 theorem for proving that `n + 0 = n` using",
+    "generated_tokens": 24,
+    "throughput_tok_s": 15.34,
+    "duration_ms": 1564.79,
+    "frontier_imf_path": "checkpoints/imf_distilled_frontier_1.5b.imf"
+  },
+  "frontier_lean_verify": {
+    "verified": false,
+    "exit_code": 1,
+    "stdout": "/tmp/tmpdfjgufum.lean:3:45: error: unsolved goals\nn : Nat\n\u22a2 n + 0 = n\n'add_zero_id' depends on axioms: [sorryAx]",
+    "stderr": "",
+    "duration_ms": 860.46
+  },
+  "canonical_lean_verify": {
+    "verified": true,
+    "exit_code": 0,
+    "stdout": "'canon_add_comm' depends on axioms: [propext, Quot.sound]",
+    "stderr": "",
+    "duration_ms": 840.39
+  },
+  "canonical_python_verify": {
+    "verified": true,
+    "stdout": "42",
+    "stderr": "",
+    "duration_ms": 72.94,
+    "exit_code": 0
+  }
+}

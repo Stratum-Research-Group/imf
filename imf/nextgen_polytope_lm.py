@@ -74,7 +74,12 @@ class NextGenPolytopeBlock(nn.Module):
 
         self.experts = nn.ModuleList([NextGenPolytopeExpert(d_model, d_ff) for _ in range(num_experts)])
 
-    def forward(self, x: torch.Tensor, x_antipodal: Optional[torch.Tensor] = None) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
+    def forward(
+        self,
+        x: torch.Tensor,
+        x_antipodal: Optional[torch.Tensor] = None,
+        molt_kv: Optional["MoLTKVMemory"] = None,
+    ) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
         B, T, D = x.shape
         h = self.norm1(x, x_antipodal)
         qkv = self.qkv(h).view(B, T, 3, self.num_heads, self.head_dim)
@@ -91,7 +96,15 @@ class NextGenPolytopeBlock(nn.Module):
             q_flat = self.cayley(q.transpose(1, 2).reshape(B, T, D))
             q = q_flat.view(B, T, self.num_heads, self.head_dim).transpose(1, 2)
 
-        attn_out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        if molt_kv is not None:
+            molt_kv.push(k, v)
+            k_attn, v_attn = molt_kv.read_fused()
+            n_bank = len(molt_kv._bank)
+            causal_t = torch.tril(torch.ones(T, T, device=q.device, dtype=torch.bool))
+            attn_mask = causal_t.repeat(1, n_bank)
+            attn_out = F.scaled_dot_product_attention(q, k_attn, v_attn, attn_mask=attn_mask)
+        else:
+            attn_out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
         attn_out = attn_out.transpose(1, 2).contiguous().view(B, T, D)
         x_mid = x + self.o_proj(attn_out)
 
@@ -175,18 +188,24 @@ class IMFNextGenPolytopeLM(nn.Module):
         self,
         input_ids: torch.Tensor,
         targets: Optional[torch.Tensor] = None,
+        use_molt_kv: bool = False,
+        molt_loops: int = 2,
     ) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
         x = self.tok_embed(input_ids)
         prev_x = torch.zeros_like(x)
+        n_loops = max(1, molt_loops) if use_molt_kv else 1
+        layer_mems = [MoLTKVMemory(max_loops=n_loops) for _ in self.layers] if use_molt_kv else None
         aux_total = x.new_zeros(())
         last_topk = None
 
-        for blk in self.layers:
-            x_next, b_metrics = blk(x, -0.1 * prev_x if self.use_nextgen_geometry else None)
-            prev_x = x
-            x = x_next
-            aux_total = aux_total + b_metrics["aux_loss"]
-            last_topk = b_metrics["topk_idx"]
+        for _loop in range(n_loops):
+            for l_idx, blk in enumerate(self.layers):
+                mem = layer_mems[l_idx] if layer_mems is not None else None
+                x_next, b_metrics = blk(x, -0.1 * prev_x if self.use_nextgen_geometry else None, molt_kv=mem)
+                prev_x = x
+                x = x_next
+                aux_total = aux_total + b_metrics["aux_loss"]
+                last_topk = b_metrics["topk_idx"]
 
         latents = self.norm_f(x)
         logits = self.lm_head(latents)
@@ -201,7 +220,7 @@ class IMFNextGenPolytopeLM(nn.Module):
             metrics.update({"ce_loss": ce_loss, "jepa_loss": jepa_l, "total_loss": total})
         return logits, metrics
 
-    def update_router_biases(self, gamma: float = 0.05):
+    def update_router_biases(self, gamma: float = 0.15):
         for blk in self.layers:
             if getattr(blk, "router", None) is not None:
                 blk.router.update_expert_biases(gamma=gamma)

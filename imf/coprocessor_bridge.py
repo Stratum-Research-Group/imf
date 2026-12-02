@@ -31,6 +31,8 @@ class IMFCoprocessorBridge:
         self.device = device
         self.frontier_imf_path = frontier_imf_path
         self.verifier = MultiLanguageExecutionVerifier()
+        self._frontier_model = None
+        self._frontier_tok = None
 
         # Load 4K Tokenizer (prefer lossless UTF-8 byte-fallback v2 when it matches 4K checkpoint)
         tok_path = "checkpoints/code_bpe_tokenizer_v2.json" if os.path.exists("checkpoints/code_bpe_tokenizer_v2.json") else "checkpoints/hybrid_bpe_tokenizer_4k.json"
@@ -217,6 +219,52 @@ class IMFCoprocessorBridge:
             "duration_ms": round(dt * 1000, 2),
         }
 
+    def load_frontier_model(self) -> bool:
+        """Lazily loads the 1.5B .imf v2 frontier model (Qwen2.5-1.5B-Instruct) into memory."""
+        if self._frontier_model is not None and self._frontier_tok is not None:
+            return True
+        if not self.frontier_imf_path or not os.path.exists(self.frontier_imf_path):
+            return False
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        from imf.imf_container import IMFReader
+
+        self._frontier_tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-1.5B-Instruct")
+        dtype = torch.bfloat16 if self.device == "cuda" else torch.float32
+        model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-1.5B-Instruct", dtype=dtype).to(self.device)
+        reader = IMFReader(self.frontier_imf_path)
+        try:
+            state = {k: reader.read_tensor(k).to(self.device) for k in reader.tensor_index.keys()}
+        finally:
+            reader.close()
+        model.load_state_dict(state, strict=False)
+        model.eval()
+        self._frontier_model = model
+        return True
+
+    def generate_frontier(self, prompt: str, max_tokens: int = 64) -> Dict[str, Any]:
+        """Generates completion from the 1.5B .imf v2 frontier checkpoint."""
+        if not self.load_frontier_model():
+            return {"error": f"Frontier .imf checkpoint not found: {self.frontier_imf_path}"}
+        inputs = self._frontier_tok(prompt, return_tensors="pt").to(self.device)
+        prompt_len = int(inputs["input_ids"].shape[1])
+        t0 = time.perf_counter()
+        with torch.no_grad():
+            out = self._frontier_model.generate(**inputs, max_new_tokens=max_tokens, do_sample=False)
+        if self.device == "cuda":
+            torch.cuda.synchronize()
+        dt = time.perf_counter() - t0
+        gen_ids = out[0, prompt_len:]
+        n_gen = int(gen_ids.numel())
+        completion = self._frontier_tok.decode(gen_ids, skip_special_tokens=True)
+        return {
+            "prompt": prompt,
+            "completion": completion,
+            "generated_tokens": n_gen,
+            "throughput_tok_s": round(n_gen / max(dt, 1e-6), 2),
+            "duration_ms": round(dt * 1000, 2),
+            "frontier_imf_path": self.frontier_imf_path,
+        }
+
     def process_coprocessor_request(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         """Dispatcher for external requests."""
         task_type = payload.get("task", "speculative_generate")
@@ -232,6 +280,11 @@ class IMFCoprocessorBridge:
             return self.generate_speculative(
                 prompt=payload.get("prompt", ""),
                 max_tokens=payload.get("max_tokens", 32),
+            )
+        elif task_type == "frontier_generate":
+            return self.generate_frontier(
+                prompt=payload.get("prompt", ""),
+                max_tokens=payload.get("max_tokens", 64),
             )
         else:
             return {"error": f"Unknown coprocessor task: {task_type}"}

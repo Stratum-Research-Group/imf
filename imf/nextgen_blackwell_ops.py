@@ -427,8 +427,9 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
         topk_weights = torch.softmax(sel_logits, dim=-1)
 
         with torch.no_grad():
-            counts = torch.bincount(topk_idx.reshape(-1), minlength=self.num_experts).float()
-            self.last_expert_counts.add_(counts)
+            if self.training:
+                counts = torch.bincount(topk_idx.reshape(-1), minlength=self.num_experts).float()
+                self.last_expert_counts.add_(counts)
 
         # Reuse q_hard without launching a second E8 kernel
         e8_targets = q_hard / 1.4142135
@@ -436,13 +437,15 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
         return topk_idx, topk_weights, commit_loss
 
     @torch.no_grad()
-    def update_expert_biases(self, gamma: float = 0.05):
+    def update_expert_biases(self, gamma: float = 0.15):
         total = self.last_expert_counts.sum().item()
         if total <= 0:
             return
         avg = total / self.num_experts
-        delta = avg - self.last_expert_counts
-        self.expert_bias.add_(gamma * torch.sign(delta)).clamp_(-4.0, 4.0)
+        rel_err = ((avg - self.last_expert_counts) / (avg + 1e-6)).clamp(-1.0, 1.0)
+        scale = float(self.logit_scale.abs().clamp(min=1.0, max=32.0).item())
+        step = gamma * (scale / 2.8284271247461903) * rel_err
+        self.expert_bias.add_(step).clamp_(-8.0, 8.0)
         self.last_expert_counts.zero_()
 
 

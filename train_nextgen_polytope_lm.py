@@ -63,6 +63,8 @@ def run_single_training_run(
     num_experts: int = 8,
     save_prefix: str = "",
     resume_ckpt: str = "",
+    use_molt_kv: bool = False,
+    molt_loops: int = 2,
 ) -> Dict[str, Any]:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.manual_seed(42)
@@ -103,7 +105,7 @@ def run_single_training_run(
             torch.manual_seed(1234)
             for _ in range(10):
                 vx, vy = _get_batch(val_tokens, batch_size, seq_len, device)
-                _, m = model(vx, targets=vy)
+                _, m = model(vx, targets=vy, use_molt_kv=use_molt_kv, molt_loops=molt_loops)
                 ce_list.append(m["ce_loss"].item())
         model.train()
         mean_ce = sum(ce_list) / len(ce_list)
@@ -136,13 +138,13 @@ def run_single_training_run(
         opt.zero_grad(set_to_none=True)
         use_amp = device == "cuda" and torch.cuda.is_bf16_supported()
         with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
-            _, metrics = model(x, targets=y)
+            _, metrics = model(x, targets=y, use_molt_kv=use_molt_kv, molt_loops=molt_loops)
         metrics["total_loss"].backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
 
         if use_nextgen_geometry:
-            model.update_router_biases(gamma=0.05)
+            model.update_router_biases(gamma=0.15)
             model.update_jepa_ema(tau=0.99)
 
         if "last_topk" in metrics:
@@ -203,6 +205,8 @@ def main():
     ap.add_argument("--ablate", action="store_true")
     ap.add_argument("--stream-mix", action="store_true", help="Blend multi-domain prose, instructions, Lean 4, and Python into a packed token stream")
     ap.add_argument("--hf-stream", action="store_true", help="Optional HuggingFace streaming (FineWeb-Edu/OpenHermes) with local fallback")
+    ap.add_argument("--use-molt-kv", action="store_true", help="Enable MoLTKVMemory cross-loop KV reuse during training")
+    ap.add_argument("--molt-loops", type=int, default=2, help="Number of recurrent loops when --use-molt-kv is enabled")
     ap.add_argument("--save-prefix", default="")
     args = ap.parse_args()
 
@@ -267,6 +271,8 @@ def main():
             steps=args.steps, d_model=args.d_model, num_layers=args.num_layers,
             save_prefix=args.save_prefix or "checkpoints/imf_nextgen_polytope_lm",
             resume_ckpt=args.resume_ckpt,
+            use_molt_kv=args.use_molt_kv,
+            molt_loops=args.molt_loops,
         )
 
 

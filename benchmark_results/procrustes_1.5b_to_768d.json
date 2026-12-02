@@ -1,0 +1,27 @@
+{
+  "measurement_class": "MEASURED_HARDWARE",
+  "donor_imf": "checkpoints/imf_distilled_frontier_1.5b.imf",
+  "recipient_imf": "checkpoints/imf_nextgen_polytope_lm.imf",
+  "n_prompts": 32,
+  "donor_shape": [
+    32,
+    1536
+  ],
+  "recipient_shape": [
+    32,
+    768
+  ],
+  "R_shape": [
+    1536,
+    768
+  ],
+  "train_split": 24,
+  "alpha_train": 1.452578,
+  "train_rel_err": 0.444308,
+  "train_cos_sim": 0.894433,
+  "test_rel_err": 0.649774,
+  "test_cos_sim": 0.760966,
+  "alpha_full": 1.428313,
+  "full_rel_err": 0.462369,
+  "full_cos_sim": 0.885331
+}

@@ -246,3 +246,37 @@ def test_matryoshka_two_shell_e8_reduces_mse():
 
     q2_ste.square().sum().backward()
     assert x.grad is not None and x.grad.abs().sum().item() > 0.0
+
+
+def test_debiased_e8_router_eval_no_count_and_768d_convergence():
+    torch.manual_seed(42)
+    router = DebiasedE8ProductVoronoiRouter(d_model=768, num_experts=8, top_k=2).cuda()
+    router.eval()
+    x_eval = torch.randn(4, 16, 768, device="cuda")
+    _, _, _ = router(x_eval)
+    assert router.last_expert_counts.sum().item() == 0.0
+
+    router.train()
+    mean_dir = torch.randn(1, 1, 768, device="cuda") * 3.0
+    hist = torch.zeros(8, device="cuda")
+    for _ in range(150):
+        xb = mean_dir + 0.3 * torch.randn(8, 64, 768, device="cuda")
+        idx, _, _ = router(xb)
+        router.update_expert_biases(gamma=0.15)
+        hist += torch.bincount(idx.reshape(-1), minlength=8).float()
+    cv = (hist.std() / (hist.mean() + 1e-8)).item()
+    assert cv < 0.05
+
+
+def test_nextgen_polytope_lm_molt_kv_loop_forcing():
+    torch.manual_seed(42)
+    model = IMFNextGenPolytopeLM(vocab_size=128, d_model=64, num_layers=2, num_heads=4, num_experts=4, top_k=2, max_seq_len=32).cuda()
+    opt = model.make_optimizer()
+    x = torch.randint(0, 128, (2, 24), device="cuda")
+    y = torch.randint(0, 128, (2, 24), device="cuda")
+    opt.zero_grad()
+    logits, m = model(x, targets=y, use_molt_kv=True, molt_loops=2)
+    assert logits.shape == (2, 24, 128)
+    m["total_loss"].backward()
+    opt.step()
+    assert torch.isfinite(m["ce_loss"]).item()
