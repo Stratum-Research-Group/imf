@@ -438,6 +438,8 @@ The IMF streaming engine was benchmarked on our physical host system:
    In pre-registered fixed-buffer configurations without disk crypto bottlenecks, memory-mapped burst transfers reach **$11.43\ \text{GB/s}$**, demonstrating that `liburing` completion rings fully saturate memory bus capabilities.
 3. **Zero Syscall Overhead via SQPOLL:**  
    By offloading ring polling to the dedicated `io_uring-sq` kernel thread, the user application eliminates system call context switches, allowing continuous async weight prefetching while GPU compute runs concurrently.
+4. **Compiled C++ `io_uring` Engine Fleet (`benchmark_results/outstanding_compiled_permutations.json`):**  
+   All **40** `csrc/fused_iouring_*.cpp` kernel-bypass engines compile cleanly with `-O3 -march=native -luring` into `.so` modules (`112/112` C/C++ sources compiled in `csrc/`), and **31** `run_*_engine` modules are benchmarked across 6 queue-depth (`q16`, `q64`, `q256`) and buffer-size (`4 KiB`, `64 KiB`) permutations via `benchmarks/sweep_outstanding_all_permutations.py`.
 
 ---
 

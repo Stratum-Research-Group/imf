@@ -796,6 +796,13 @@ Leech Polytope MoPE eliminates routing collapse completely: normalized routing e
 ![Leech Fast Golay Decoding Latency Benchmark](../visualizers/chart_leech_mope_latency.svg)
 *Figure 4.2: Execution latency scaling comparison between Dense Router Baseline and Bounded-Distance Leech Lattice MoPE across batch sizes on NVIDIA Blackwell SM120.*
 
+### 10.1 Compiled Leech24 Kernels & Multi-Shape Permutations
+
+The standalone SM 12.0 Leech $\Lambda_{24}$ binaries in `csrc/` are all compiled and swept across shape permutations:
+* **CUDA `.so` Shape Sweep (`benchmark_results/cuda_so_shape_permutations.json`):** `fused_leech_lattice_decode.so` passes `14/15` shape permutations (`1` `OOM_GUARDED` above 256 MiB) with **0.0041 ms** min latency and **145.02 GB/s** peak throughput.
+* **PyTorch/CUDA Extensions (`benchmark_results/outstanding_compiled_permutations.json`):** `fused_leech24_dequant.so` (**0.0068 ms** min latency, `5/5` shapes) and `fused_leech24_gemv.so` (**0.0263 ms** min latency, `5/5` shapes) execute natively on SM 12.0.
+* **Native C++ Benchmark (`csrc/benchmark_leech24_kernel`):** At `[8160, 8160]` (`~66.58M` params), Leech 24D sub-bit storage occupies **13.2294 MB** vs **127.002 MB** for Dense FP16 (**9.6x** physical compression; `18317.1 us` vs `4710.9 us`).
+
 
 ---
 

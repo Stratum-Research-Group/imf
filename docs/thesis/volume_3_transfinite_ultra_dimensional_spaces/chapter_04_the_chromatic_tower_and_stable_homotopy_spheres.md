@@ -927,6 +927,12 @@ The chromatic decomposition of stable homotopy theory provides an architectural 
 3. **Global Synthesis via Chromatic Convergence:**
    The Hopkins-Ravenel Chromatic Convergence Theorem guarantees that no information is permanently lost in the chromatic decomposition: the full sphere spectrum $\mathbb{S}$ is recovered as the homotopy inverse limit of its localizations. Similarly, in the IMF deductive engine, an autonomous multi-agent swarm converges to machine-certified universal truths by recombining locally verified chromatic projections into a unified, Lean 4 verified proof object.
 
+### Compiled SM 12.0 Kernel Benchmarks (`benchmark_results/outstanding_compiled_permutations.json`)
+The chromatic tower CUDA kernels are compiled to native SM 12.0 `.so` binaries and swept across 8 sample permutations (`64` to `1,048,576` samples):
+* `csrc/fused_blackwell_motivic_tmf.so`: **0.1427 ms** min latency, **64,565,293.29 samples/s** peak (`8/8` permutations).
+* `csrc/fused_blackwell_motivic_adams_novikov.so`: **0.1583 ms** min latency, **181,981,768.02 samples/s** peak (`8/8` permutations).
+* `csrc/fused_blackwell_motivic_lubin_tate.so`: **0.1686 ms** min latency, **57,452,842.48 samples/s** peak (`8/8` permutations).
+
 ---
 
 ### References

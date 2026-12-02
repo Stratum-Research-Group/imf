@@ -320,6 +320,11 @@ __global__ void fused_blackwell_goerss_hopkins_obstruction_kernel(
 
 Goerss-Hopkins obstruction theory and Gross-Hopkins duality provide the ultimate structural guarantees for machine reasoning: they prove that once algebraic invariants align, an anomaly-free, fully coherent, infinite-dimensional logical framework exists and is topologically unique.
 
+### Compiled SM 12.0 Kernel Benchmarks (`benchmark_results/outstanding_compiled_permutations.json`)
+Both duality and obstruction-theory CUDA kernels are compiled to SM 12.0 `.so` binaries and benchmarked across 8 sample permutations (`64` to `1,048,576` samples):
+* `csrc/fused_blackwell_motivic_gross_hopkins.so`: **0.2141 ms** min latency, **55,908,738.64 samples/s** peak (`8/8` permutations).
+* `csrc/fused_blackwell_motivic_goerss_hopkins.so`: **0.1387 ms** min latency, **67,464,126.8 samples/s** peak (`8/8` permutations).
+
 ---
 
 ### References

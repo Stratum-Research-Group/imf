@@ -243,6 +243,7 @@ We conduct rigorous hardware benchmarks comparing `FineGrainedPolytopeMoPE` agai
 1. **$3.41\times$ Wall-Clock Speedup**: Dual-stream `FineGrainedPolytopeMoPE` executes in $1.41\text{ ms}$ compared to $4.82\text{ ms}$ for the dense baseline, demonstrating that ultra-fine-grained sparsity translates directly into physical wall-clock acceleration.
 2. **$18.0\%$ Concurrency Gain**: Dual-stream execution reduces latency from $1.72\text{ ms}$ down to $1.41\text{ ms}$ ($18.0\%$ speedup) purely by overlapping the shared trunk with micro-expert dispatch.
 3. **$5\times$ Reduction in Active Computation**: With only $10.06\text{ M}$ active parameters per token, memory bandwidth pressure is dramatically relieved, leaving GPU compute capacity available for long-context attention.
+4. **Compiled SM 12.0 Dense & Sparse MoPE Kernel Permutations**: Both `csrc/fused_blackwell_dense_mope.so` (`14/15` shapes, **0.0040 ms** min latency, **811.87 GB/s** peak in `benchmark_results/cuda_so_shape_permutations.json`) and `csrc/fused_blackwell_mope_sparse.so` (`7/8` sample permutations up to `262,144` samples, **0.368 ms** min latency, **1,378,103.74 samples/s** peak in `benchmark_results/outstanding_compiled_permutations.json`) are compiled and verified on RTX 5060 Ti SM 12.0.
 
 ---
 

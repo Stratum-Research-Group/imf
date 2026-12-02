@@ -280,6 +280,7 @@ We execute empirical benchmarks on an NVIDIA GeForce RTX 5060 Ti (Blackwell micr
 - **Dequantization Throughput**: **$50,715.10\text{ Million weights/sec}$** (**$50.72\text{ Billion weights/sec}$**)
 - **Effective Memory Bandwidth**: **$152.15\text{ GB/s}$**
 - **Maximum Absolute Difference vs FP32 Reference**: **$2.44 \times 10^{-4}$**
+- **Compiled SM 12.0 `.so` & Extension Permutations**: In `benchmark_results/cuda_so_shape_permutations.json` and `benchmark_results/outstanding_compiled_permutations.json`, `fused_plq_quantize.so` (`14/15` shapes, **0.0038 ms**, **144.94 GB/s**), `fused_blackwell_e8_lattice_quant.so` (`14/15` shapes, **0.0033 ms**, **468.11 GB/s**), `fused_plq_dequant.so` (`5/5` shapes, **0.0048 ms**), and `fused_plq_gemv.so` (`5/5` shapes, **0.0108 ms**) are all compiled and verified on SM 12.0.
 
 ---
 

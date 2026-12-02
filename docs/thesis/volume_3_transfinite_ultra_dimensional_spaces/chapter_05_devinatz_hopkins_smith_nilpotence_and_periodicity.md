@@ -322,6 +322,11 @@ __global__ void fused_blackwell_nilpotence_pruner_kernel(
 
 By grounding search space pruning in the Devinatz-Hopkins-Smith theorem, the IMF prover fleet eliminates manual heuristic thresholds. Reasoning branches that fail to preserve chromatic invariants are guaranteed to vanish algebraically, ensuring that the 1-billion-step prover fleet allocates compute exclusively to topologically stable proofs.
 
+### Compiled SM 12.0 Kernel Benchmarks (`benchmark_results/outstanding_compiled_permutations.json`)
+Both nilpotence and smash-product CUDA kernels are compiled to SM 12.0 `.so` binaries and benchmarked across 8 sample permutations (`64` to `1,048,576` samples):
+* `csrc/fused_blackwell_motivic_nilpotence.so`: **0.1807 ms** min latency, **65,744,805.19 samples/s** peak (`8/8` permutations).
+* `csrc/fused_blackwell_motivic_smash_product.so`: **0.1827 ms** min latency, **24,467,482.32 samples/s** peak (`8/8` permutations).
+
 ---
 
 ### References
