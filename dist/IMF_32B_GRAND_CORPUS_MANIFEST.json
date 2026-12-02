@@ -3,7 +3,7 @@
   "author": "Nicholas Charles Mynhardt (Stratum Research Group)",
   "hardware_target": "AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9",
   "completion_percentage": 19.6875,
-  "last_updated": "2026-12-02 08:44:14 UTC",
+  "last_updated": "2026-12-02 09:37:16 UTC",
   "blocks": [
     {
       "block_idx": 1,
@@ -272,13 +272,13 @@
     {
       "block_idx": 25,
       "steps": 1000000,
-      "elapsed_seconds": 2.92,
-      "steps_per_sec": 342465.75,
-      "raw_sha256": "80ac640b4219ed74849d2c413a0a40783f028bfd98c7d42ec122e50c3f25cd45",
+      "elapsed_seconds": 3030.34,
+      "steps_per_sec": 330.0,
+      "raw_sha256": "cdd5398f61624e6f27d7e2614d6c52bca9149dff1aaac7c857417497cee1b846",
       "archive_file": "dist/gym_32b_corpus/block_00025.tar.zst",
-      "archive_size_bytes": 20861405,
-      "archive_sha256": "9600d4d6167522832cb62f0d3c0f18d4abc24a7bd48725c84dfd54a649feda71",
-      "status": "placeholder_telemetry_scaffold"
+      "archive_size_bytes": 25408141,
+      "archive_sha256": "34b1e2cd9556f61ebe4d22d53d0f5226642beee6bb90154727c5522510c507a3",
+      "status": "fully_measured_archive"
     },
     {
       "block_idx": 26,
@@ -15527,6 +15527,6 @@
   "total_blocks": 6300,
   "progress_pct": "19.68750%",
   "latest_epoch": "Intermediate Epoch XCIV (6.30B Steps)",
-  "fully_measured_archives": 24,
-  "fully_measured_steps": 24000000
+  "fully_measured_archives": 25,
+  "fully_measured_steps": 25000000
 }
