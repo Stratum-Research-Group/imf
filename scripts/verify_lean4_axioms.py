@@ -134,7 +134,11 @@ thesis_batch = [
         and any(os.path.exists(os.path.join(d, r + ".lean")) for d in SRC_DIRS[3:])
     )
 ]
-for tag, batch_targets in [("IMF_batch", imf_batch), ("Thesis_batch", thesis_batch)]:
+pilot_batch = [
+    (r, names) for r, names in audit_targets
+    if r.startswith("Pilot.")
+]
+for tag, batch_targets in [("IMF_batch", imf_batch), ("Thesis_batch", thesis_batch), ("Pilot_batch", pilot_batch)]:
     if not batch_targets:
         continue
     imports = "\n".join(f"import {r}" for r, _ in batch_targets)
@@ -168,7 +172,8 @@ lean_files = sorted(set(
     glob.glob("lean/**/*.lean", recursive=True) + 
     glob.glob("lean_pilot/Pilot/**/*.lean", recursive=True) +
     glob.glob("lean_pilot/Pilot/*.lean") +
-    glob.glob("docs/thesis/volume_*/proofs/*.lean")
+    glob.glob("docs/thesis/volume_*/proofs/*.lean") +
+    glob.glob("proofs/lean/IMF/*.lean")
 ))
 
 print(f"[*] Phase 2: Scanning {len(lean_files)} proof modules across repo, pilot, and thesis...")

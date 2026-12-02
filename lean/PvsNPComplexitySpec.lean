@@ -100,9 +100,30 @@ theorem polyReducible_trans {α β γ : Type*}
   intro x
   exact (hf x).trans (hg (f x))
 
+/-- If `L₁ ≤ₚ L₂` and `L₂ ∈ P`, then `L₁ ∈ P` (downward closure of `P` under poly-time reductions). -/
+theorem polyReducible_preserves_InP {α β : Type*}
+    {L₁ : DecisionProblem α} {L₂ : DecisionProblem β}
+    (hred : PolyReducible L₁ L₂) (hP : InP L₂) : InP L₁ := by
+  rcases hred with ⟨f, tf, htf, hf⟩
+  rcases hP with ⟨alg, ta, hta, ha⟩
+  refine ⟨fun x => alg (f x), (fun n => tf n + ta n), polyBound_add htf hta, ?_⟩
+  intro x
+  exact (hf x).trans (ha (f x))
+
+/-- Cook-Levin / NP-completeness collapse theorem: if an NP-hard problem `H`
+    (to which every `L ∈ NP` reduces) lies in `P`, then every `L ∈ NP` lies in `P` (`P = NP`). -/
+theorem np_hard_in_P_implies_NP_subset_P {β : Type*} (H : DecisionProblem β)
+    (hH_hard : ∀ (α : Type) (L : DecisionProblem α), InNP L → PolyReducible L H)
+    (hH_inP : InP H) :
+    ∀ (α : Type) (L : DecisionProblem α), InNP L → InP L := by
+  intro α L hNP
+  exact polyReducible_preserves_InP (hH_hard α L hNP) hH_inP
+
 #print axioms polyBound_add
 #print axioms P_subset_NP
 #print axioms polyReducible_refl
 #print axioms polyReducible_trans
+#print axioms polyReducible_preserves_InP
+#print axioms np_hard_in_P_implies_NP_subset_P
 
 end IMF.Complexity

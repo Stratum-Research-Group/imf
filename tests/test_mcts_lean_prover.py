@@ -139,3 +139,9 @@ def test_persistent_server_recovery_after_kill():
         srv._proc.wait(timeout=2)
         ok2, _ = prover.verify_lean("theorem rec_2 (a : Nat) : 0 + a = a := by\n  omega\n")
         assert ok2 is True
+
+
+def test_parse_try_this_helper():
+    assert MCTSLeanProver._parse_try_this("Try this:\n  [apply] exact mul_comm a b\n") == "exact mul_comm a b"
+    assert MCTSLeanProver._parse_try_this("Try this: simp only [List.append_nil]") == "simp only [List.append_nil]"
+    assert MCTSLeanProver._parse_try_this("no suggestion here") is None
