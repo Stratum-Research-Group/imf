@@ -120,6 +120,7 @@ All milestone entries below have been standardized with recorded ISO 8601 logged
 | **Intermediate Epoch XCIV** | 6,300,000,000 | Blocks 6251–6300 | 2026-12-02 | RTX 5060 Ti (SM 12.0) | Plato's Key Procrustes & Block 25 Certification (`blocks_6251_6300.parquet`, `lean/MotivicDeligneMalgrangeSlopeProof.lean`) |
 | **Intermediate Epoch XCV** | 6,350,000,000 | Blocks 6301–6350 | 2026-12-02 | RTX 5060 Ti (SM 12.0) | Real-Activation Procrustes & Block 26 Certification (`blocks_6301_6350.parquet`, `lean/MotivicDeligneMalgrangeSlopeProof.lean`) |
 | **Intermediate Epoch XCVI** | 6,400,000,000 | Blocks 6351–6400 | 2026-12-02 | RTX 5060 Ti (SM 12.0) | Cook-Levin BoolCircuit.xor Tseitin soundness/completeness/size bound and TensorSAT parity |
+| **Intermediate Epoch XCVII** | 6,450,000,000 | Blocks 6401–6450 | 2026-12-02 | RTX 5060 Ti (SM 12.0) | ETHUncrossingSpec singlet_swap_uncrossing_exact and TensorSAT parity |
 
 ---
 

@@ -18,7 +18,7 @@ def test_atlas_v14_quick_smoke(tmp_path: Path):
     res = subprocess.run(
         [
             sys.executable,
-            str(repo_root / "imf_memory_dimension_atlas_v14.py"),
+            str(repo_root / "benchmarks" / "imf_memory_dimension_atlas_v14.py"),
             "--quick",
             "--dims",
             "4,8",

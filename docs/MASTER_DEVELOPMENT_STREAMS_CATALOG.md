@@ -218,5 +218,7 @@ To resolve paper fragmentation from micro-milestones (<300 words), all 1,301 res
 
 | `phase_6_blackwell_kernels_and_dma_engines` | [`STREAM_2161_2170_PAPER_2161_COOK_LEVIN_TSEITIN_TENSORSAT_UNCROSSING.md`](papers/phase_6_blackwell_kernels_and_dma_engines/streams/STREAM_2161_2170_PAPER_2161_COOK_LEVIN_TSEITIN_TENSORSAT_UNCROSSING.md) | Papers 2161–2170 | 745 | Paper 2161 Cook Levin Tseitin Tensorsat Uncross |
 
-**Total Consolidated Volume:** 508,195 words across 200 streams.
+| `phase_6_blackwell_kernels_and_dma_engines` | [`STREAM_2171_2180_PAPER_2171_SINGLET_SWAP_UNCROSSING_ISOMETRIES.md`](papers/phase_6_blackwell_kernels_and_dma_engines/streams/STREAM_2171_2180_PAPER_2171_SINGLET_SWAP_UNCROSSING_ISOMETRIES.md) | Papers 2171–2180 | 632 | Singlet-Swap Uncrossing Decomposition and Sub |
+
+**Total Consolidated Volume:** 508,827 words across 201 streams.
 

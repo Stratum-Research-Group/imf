@@ -807,10 +807,15 @@ async def chat_completions(req: ChatCompletionRequest):
         was_clipped = requested_tokens > server_max
 
         def _run_sync_gen(c, ids, gen_len):
-            with torch.no_grad():
+            use_cuda_amp = (c.device.type == "cuda")
+            with torch.inference_mode():
                 for _ in range(gen_len):
-                    pred_logits, recon_logits, metrics = model(c)
-                    logits = pred_logits[:, -1, :] / max(req.temperature or 0.7, 1e-4)
+                    if use_cuda_amp:
+                        with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                            pred_logits, recon_logits, metrics = model(c)
+                    else:
+                        pred_logits, recon_logits, metrics = model(c)
+                    logits = pred_logits[:, -1, :].float() / max(req.temperature or 0.7, 1e-4)
                     probs = torch.softmax(logits, dim=-1)
                     next_tok = torch.multinomial(probs, num_samples=1)
                     tok_id = next_tok.item()

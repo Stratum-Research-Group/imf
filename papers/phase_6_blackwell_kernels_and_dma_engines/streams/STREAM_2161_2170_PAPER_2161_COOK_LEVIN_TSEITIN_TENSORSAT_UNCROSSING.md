@@ -56,6 +56,30 @@ Verified under `lean -j 1 lean/PvsNPDecomposition.lean` and `scripts/verify_math
 
 ---
 
+## 6. Technical Breakdown: Tseitin Compilation, Wire Freshness, and Complexity Barriers
+
+### 6.1 Arbitrary `BoolCircuit n` Compilation & Linear Clause Bounds
+The formalization in `lean/PvsNPDecomposition.lean` defines an inductive Boolean circuit model `BoolCircuit n` over `n` input wires with constructors `.input`, `.const`, `.not`, `.and`, `.or`, and `.xor`. Each gate compiles into 3-CNF clauses via `compileCircuit c nextW`, returning `(φ, outW, nextFreeW)`:
+- **Constant & NOT Gates:** `constGateCNF b c` emits 1 unit clause `[⟨c, !b⟩]`; `notGateCNF a c` emits 2 clauses enforcing `σ c = !(σ a)`.
+- **AND, OR & XOR Gates:** `andGateCNF` and `orGateCNF` each emit 3 clauses (`≤ 3` clauses per gate), while `xorGateCNF` emits 4 3-literal clauses enforcing `σ c = Bool.xor (σ a) (σ b)`.
+- **Linear Size Preservation (`compileCircuit_clauses_le`):** By structural induction on `c`, `(compileCircuit c nextW).1.length ≤ 4 * c.size`.
+
+### 6.2 Wire-Monotonicity, Freshness & Two-Way Cook–Levin Equivalence
+To prove completeness in addition to soundness, `compileCircuit_nextW_le` establishes `nextW ≤ (compileCircuit c nextW).2.2`, and `compileCircuit_vars_lt` establishes `CNFVarsLt (compileCircuit c nextW).1 (compileCircuit c nextW).2.2 ∧ (compileCircuit c nextW).2.1 < (compileCircuit c nextW).2.2` whenever `n ≤ nextW`. Using `evalCNF_eq_of_lt`, sub-circuit satisfying assignments remain invariant when fresh output wires `w1`, `w2` are assigned at parent gates, yielding `compileCircuit_complete` and the combined two-way reduction `cook_levin_circuit_to_cnf`:
+$$\left(\exists x : \mathrm{Fin}\;n \to \mathrm{Bool},\; c.\mathrm{eval}\;x = \mathrm{true}\right) \iff \mathrm{Satisfiable}\!\left(\left[\langle (\mathrm{compileCircuit}\;c\;n).\mathrm{out},\; \mathrm{false}\rangle\right] :: (\mathrm{compileCircuit}\;c\;n).\mathrm{cnf}\right)$$
+alongside the clause bound $\le 4 \cdot c.\mathrm{size} + 1$.
+
+### 6.3 Classical Separation Barriers (Non-Claim of `P ≠ NP`)
+Section 3–6 of `lean/PvsNPDecomposition.lean` explicitly isolates the structural reduction `circuit_lower_bound_separates_from_P` (`InP ⊆ P/poly` plus `¬ PolySizeFamily L` implies `¬ InP L`) and formalizes why relativizing (`relativization_barrier`), natural-proof (`natural_proofs_barrier`), and algebrizing (`algebrization_barrier`) arguments alone cannot settle `P` vs `NP`. These theorems do not claim a resolution of `P` vs `NP`; they formalize the exact reduction invariants and classical barrier obstructions under Lean 4 kernel checking (`0 sorry`, standard axioms only).
+
+### 6.4 Empirical Silicon Benchmarks (`TensorSAT` & `TensorSAT-Rust`)
+Measured on `NVIDIA GeForce RTX 5060 Ti` (Blackwell SM 12.0, 16 GB) and `AMD Ryzen 5 7600X`:
+- **PyTorch / Triton `SingletAttention` (`benchmark_rigorous.py`):** Achieves `7.89×` speedup over `Std Softmax` at `N = 65,536` (`85.50 ms` vs `674.99 ms`), with `O(1)` autoregressive step latency (`0.500–0.907 ms` across `512..16,384` past tokens).
+- **`TensorSAT-Rust` (`benchmark_tensorsat --large`):** Linear `O(N)` prefill scales from `1,024` tokens (`42.47 ms`, `24,108.8 tok/s`) to `1,048,576` tokens (`33,690.01 ms`, `31,124.2 tok/s`), passing `cargo test --release` (`22/22`) and `cargo clippy --all-targets`.
+- **Lean-vs-TensorSAT Parity (`tests/test_atlas_and_tensorsat_parity.py`):** Exact 16-input Boolean parity between `generate_uncrossing_tensor(1)` and `singlet_swap_uncrossing_exact`, plus CNF clique partitioning conservation for `n_vars = 12, 16, 20`.
+
+---
+
 ### Sub-treatise Index (Papers 2161–2170)
 - **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
 - **Formal Verification Gate:** Lean 4 (`lean/PvsNPDecomposition.lean`, `0 sorry`, `0` unproven axioms)

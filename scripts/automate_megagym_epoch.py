@@ -284,8 +284,8 @@ def main() -> None:
     else:
         print("[4/6] Skipping physical block execution (no --certify-physical-block set).")
 
-    # 5. Update Ledger
-    print("[5/6] Updating docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md...")
+    # 5. Update Ledger & Master Streams Catalog
+    print("[5/6] Updating docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md & MASTER_DEVELOPMENT_STREAMS_CATALOG.md...")
     summary = args.ledger_summary.strip() or f"{args.domain} (`{parquet_rel.split('/')[-1]}`, `{args.lean_file}`)"
     _upsert_ledger(
         REPO_ROOT / "docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md",
@@ -296,6 +296,24 @@ def main() -> None:
         summary_text=summary,
         physical_block_info=phys_info,
     )
+    cat_path = REPO_ROOT / "docs/MASTER_DEVELOPMENT_STREAMS_CATALOG.md"
+    if cat_path.exists():
+        import glob as _glob
+        cat_text = cat_path.read_text(encoding="utf-8")
+        stream_id = f"STREAM_{args.stream_range}"
+        if stream_id not in cat_text:
+            paper_words = len(paper_path.read_text(encoding="utf-8").split())
+            all_s = sorted(_glob.glob(str(REPO_ROOT / "papers/**/streams/STREAM_*.md"), recursive=True))
+            total_w = sum(len(Path(s).read_text(encoding="utf-8").split()) for s in all_s)
+            p_parts = args.stream_range.split("_")
+            p_rng = f"Papers {int(p_parts[0])}–{int(p_parts[1])}" if len(p_parts) == 2 and p_parts[0].isdigit() else args.stream_range
+            row = f"| `phase_6_blackwell_kernels_and_dma_engines` | [`{paper_path.name}`]({paper_rel}) | {p_rng} | {paper_words:,} | {args.paper_title[:45]} |"
+            cat_text = re.sub(
+                r"\*\*Total Consolidated Volume:\*\*.*",
+                row + f"\n\n**Total Consolidated Volume:** {total_w:,} words across {len(all_s)} streams.",
+                cat_text,
+            )
+            cat_path.write_text(cat_text, encoding="utf-8")
 
     # 6. Sync README
     print("[6/6] Synchronizing README.md...")

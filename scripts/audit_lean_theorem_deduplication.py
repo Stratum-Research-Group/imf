@@ -22,8 +22,8 @@ def audit_theorems():
         with open(lf, 'r', encoding='utf-8') as f:
             content = f.read()
 
-        matches = re.findall(r'(theorem|lemma)\s+([A-Za-z0-9_\.]+)\s*:\s*([^:=]+)', content)
-        for kind, name, sig in matches:
+        matches = re.findall(r'(?:theorem|lemma)\s+([A-Za-z0-9_\.]+)(.*?)\s*:=\s*', content, flags=re.S)
+        for name, sig in matches:
             norm_sig = re.sub(r'\s+', ' ', sig).strip()
             if norm_sig in theorem_sigs:
                 duplicates.append({

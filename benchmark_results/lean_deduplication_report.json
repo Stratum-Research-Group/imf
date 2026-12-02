@@ -1,107 +1,107 @@
 {
-  "total_theorems": 127,
-  "unique_signatures": 101,
-  "duplicates_count": 26,
+  "total_theorems": 689,
+  "unique_signatures": 644,
+  "duplicates_count": 45,
   "duplicates": [
     {
-      "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
-      "duplicate": "Pilot/AlgebraicCobordism.lean::hopkins_morel_lazard_isomorphism",
-      "signature": "(1"
+      "original": "Pilot/BassQuillen.lean::projective_module_rank_preservation",
+      "duplicate": "Pilot/BlochSuslin.lean::bloch_suslin_kernel_rank",
+      "signature": "(r : \u2124) : r - r = 0"
     },
     {
-      "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
-      "duplicate": "Pilot/AlgebraicCobordism.lean::conner_floyd_first_chern_class",
-      "signature": "(1"
+      "original": "Pilot/BassQuillen.lean::horrocks_local_unimodular_reduction",
+      "duplicate": "Pilot/CobordismTheoremProof.lean::cobordism_boundary_dim",
+      "signature": "(n : \u2115) : (n + 1) - 1 = n"
     },
     {
-      "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
-      "duplicate": "Pilot/BlochKatoConjectureProof.lean::kummer_degree_one",
-      "signature": "(1"
+      "original": "Pilot/BottPeriodicityProof.lean::complex_bott_periodicity_dimension",
+      "duplicate": "Pilot/ComplexBottPeriodicityProof.lean::complex_bott_period_two",
+      "signature": "(k : \u2115) : (k + 2) % 2 = k % 2"
     },
     {
-      "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
-      "duplicate": "Pilot/ChromaticTower.lean::chromatic_fracture_square_euler",
-      "signature": "(1"
-    },
-    {
-      "original": "Pilot/BlochSuslin.lean::boundary_squared_complex_nilpotent",
-      "duplicate": "Pilot/DonaldsonThomasProof.lean::dt_virtual_dimension_zero",
-      "signature": "(0"
+      "original": "Pilot/BottPeriodicityProof.lean::complex_bott_suspension_shift",
+      "duplicate": "Pilot/ComplexBottPeriodicityProof.lean::complex_bott_double_suspension",
+      "signature": "(k : \u2115) : (k + 2) - 2 = k"
     },
     {
       "original": "Pilot/AbelianSurfaceModularity.lean::hodge_number_h20_canonical",
       "duplicate": "Pilot/FontaineMazurConjecture.lean::weil_frobenius_weight_one",
-      "signature": "(2 - 1"
+      "signature": ": (2 - 1 : \u2115) = 1"
     },
     {
       "original": "Pilot/FontaineMazurConjecture.lean::de_rham_dimension_two",
       "duplicate": "Pilot/FontaineMazurConjecture.lean::hodge_tate_sen_eigenvalues_card",
-      "signature": "representation_dim"
+      "signature": ": representation_dim = 2"
     },
     {
-      "original": "Pilot/BlochSuslin.lean::boundary_squared_complex_nilpotent",
-      "duplicate": "Pilot/MilnorWittHomotopy.lean::morel_pi00_sphere_grothendieck_witt",
-      "signature": "(0"
+      "original": "Pilot/BeilinsonRegulatorConjecture.lean::regulator_determinant_nonzero",
+      "duplicate": "Pilot/HodgeConjectureCycles.lean::primitive_hodge_pairing_sign",
+      "signature": "(vol : \u211d) (h_vol : vol > 0) : vol \u2260 0"
     },
     {
-      "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
-      "duplicate": "Pilot/MilnorWittHomotopy.lean::hopf_element_degree",
-      "signature": "(1"
+      "original": "Pilot/DualQuaternionLieBracketProof.lean::lie_bracket_self",
+      "duplicate": "Pilot/MaurerCartanEquationProof.lean::maurer_cartan_self_bracket",
+      "signature": "(x : L) : \u2045x, x\u2046 = 0"
     },
     {
-      "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
-      "duplicate": "Pilot/MilnorWittHomotopy.lean::hyperbolic_plane_rank_two",
-      "signature": "(1"
+      "original": "Pilot/DualQuaternionLieBracketProof.lean::lie_bracket_skew",
+      "duplicate": "Pilot/MaurerCartanEquationProof.lean::maurer_cartan_skew",
+      "signature": "(x y : L) : \u2045x, y\u2046 = -\u2045y, x\u2046"
     },
     {
-      "original": "Pilot/BlochKatoConjectureProof.lean::merkurjev_suslin_degree_two",
-      "duplicate": "Pilot/MilnorWittHomotopy.lean::milnor_witt_eta_nilpotent_topology",
-      "signature": "(2"
+      "original": "Pilot/AlgebraicCobordism.lean::landweber_exactness_functor",
+      "duplicate": "Pilot/MotivicAdamsNovikov.lean::chromatic_filtration_level",
+      "signature": "(n : \u2124) : n * 1 = n"
     },
     {
-      "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
-      "duplicate": "Pilot/MotivicAdamsNovikov.lean::spectral_differential_nilpotent",
-      "signature": "(1"
+      "original": "Pilot/ChromaticTower.lean::morava_k_field_isomorphism",
+      "duplicate": "Pilot/MotivicBP.lean::quillen_polynomial_ring_dimension",
+      "signature": "(a b : \u2124) : (a + b) - b = a"
     },
     {
-      "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
-      "duplicate": "Pilot/MotivicAdamsNovikov.lean::cobar_complex_differentials",
-      "signature": "(1"
+      "original": "Pilot/MotivicBeyondEndoscopyProof.lean::beyond_endoscopy_pairing_symm",
+      "duplicate": "Pilot/MotivicColmezTateConjectureProof.lean::colmez_period_pairing_symm",
+      "signature": "(u v : V) : @inner \u211d V _ u v = @inner \u211d V _ v u"
     },
     {
-      "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
-      "duplicate": "Pilot/MotivicBP.lean::quillen_idempotent_property",
-      "signature": "(1"
+      "original": "Pilot/MotivicBeyondEndoscopyProof.lean::beyond_endoscopy_zero_annihilation",
+      "duplicate": "Pilot/MotivicColmezTateConjectureProof.lean::colmez_trivial_period_zero",
+      "signature": "(v : V) : @inner \u211d V _ 0 v = 0"
     },
     {
-      "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
+      "original": "Pilot/MotivicBP.lean::motivic_bp_weight_balance",
+      "duplicate": "Pilot/MotivicGoerssHopkins.lean::motivic_weight_obstruction_conservation",
+      "signature": "(w : \u2124) : w - 0 = w"
+    },
+    {
+      "original": "Pilot/MotivicGoerssHopkins.lean::goerss_hopkins_deformation_descent",
+      "duplicate": "Pilot/MotivicGrossHopkins.lean::gross_hopkins_duality_isomorphism",
+      "signature": "(x : \u2124) : x * 1 = x"
+    },
+    {
+      "original": "Pilot/MotivicGoerssHopkins.lean::andre_quillen_obstruction_vanishing",
+      "duplicate": "Pilot/MotivicGrossHopkins.lean::spanier_whitehead_double_dual_reflexivity",
+      "signature": "(x : \u2124) : x - x = 0"
+    },
+    {
+      "original": "Pilot/MotivicBP.lean::motivic_bp_weight_balance",
+      "duplicate": "Pilot/MotivicGrossHopkins.lean::motivic_weight_duality_conservation",
+      "signature": "(w : \u2124) : w - 0 = w"
+    },
+    {
+      "original": "Pilot/MotivicBP.lean::morava_k_theory_annihilation",
+      "duplicate": "Pilot/MotivicLubinTate.lean::morava_stabilizer_group_valuation",
+      "signature": "(v : \u2124) : v - v = 0"
+    },
+    {
+      "original": "Pilot/MotivicBP.lean::bp_cooperations_unit_identity",
+      "duplicate": "Pilot/MotivicLubinTate.lean::p_typical_deformation_identity",
+      "signature": "(u : \u2124) : u * 1 = u"
+    },
+    {
+      "original": "Pilot/MotivicAdamsNovikov.lean::cobar_complex_differentials",
       "duplicate": "Pilot/MotivicLubinTate.lean::formal_lie_group_dimension_one",
-      "signature": "(1"
-    },
-    {
-      "original": "Pilot/BlochSuslin.lean::boundary_squared_complex_nilpotent",
-      "duplicate": "Pilot/MotivicNilpotence.lean::nilpotence_exponent_zero_power",
-      "signature": "(0"
-    },
-    {
-      "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
-      "duplicate": "Pilot/MotivicNilpotence.lean::thick_subcategory_retract_closure",
-      "signature": "(1"
-    },
-    {
-      "original": "Pilot/NormResidueIsomorphism.lean::degree",
-      "duplicate": "Pilot/NormResidueIsomorphism.lean::merkurjev_suslin_degree_two",
-      "signature": "2 * 1"
-    },
-    {
-      "original": "Pilot/BlochKatoConjectureProof.lean::merkurjev_suslin_degree_two",
-      "duplicate": "Pilot/QuillenLichtenbaum.lean::quillen_k_two_boundary",
-      "signature": "(2"
-    },
-    {
-      "original": "Pilot/QuillenLichtenbaum.lean::quillen_k_three_odd_shift",
-      "duplicate": "Pilot/RostInvariant.lean::rost_invariant_degree_three",
-      "signature": "(3"
+      "signature": ": (1 : \u2124) - 0 = 1"
     }
   ]
 }
