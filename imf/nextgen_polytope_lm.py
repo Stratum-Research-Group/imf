@@ -218,6 +218,7 @@ class IMFNextGenPolytopeLM(nn.Module):
         repetition_penalty: float = 1.15,
         temperature: float = 0.7,
         top_p: float = 0.9,
+        use_molt_kv: bool = False,
     ) -> torch.Tensor:
         """O(1)-memory autoregressive generation backed by LieAlgebraicRollingKVCache per layer."""
         from imf.omni_block import LieAlgebraicRollingKVCache
