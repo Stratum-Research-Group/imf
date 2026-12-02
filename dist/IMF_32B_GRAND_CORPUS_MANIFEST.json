@@ -2,8 +2,8 @@
   "orchestrator": "IMF MegaScale 32-Billion Step Prover Fleet",
   "author": "Nicholas Charles Mynhardt (Stratum Research Group)",
   "hardware_target": "AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9",
-  "completion_percentage": 19.375,
-  "last_updated": "2026-12-02 07:28:18 UTC",
+  "completion_percentage": 19.53125,
+  "last_updated": "2026-12-02 08:31:21 UTC",
   "blocks": [
     {
       "block_idx": 1,
@@ -261,13 +261,13 @@
     {
       "block_idx": 24,
       "steps": 1000000,
-      "elapsed_seconds": 2.83,
-      "steps_per_sec": 353356.89,
-      "raw_sha256": "d6e169fa859635b840f0fc2f0a7a7b867d827c532a81f47a35b96dbd37dc77a1",
+      "elapsed_seconds": 3146.1,
+      "steps_per_sec": 317.85,
+      "raw_sha256": "c281a4840821c8ebc66782b41675cb376873853a179c984a4dafb7f7c12b1fff",
       "archive_file": "dist/gym_32b_corpus/block_00024.tar.zst",
-      "archive_size_bytes": 20868770,
-      "archive_sha256": "a480a4ef01f8b112e05a298ae46b5e998a4efe0c7dec607c6956de2c9abb4e68",
-      "status": "placeholder_telemetry_scaffold"
+      "archive_size_bytes": 25386388,
+      "archive_sha256": "81d8bbb94c1bac7b2c60d49adfd26947e4dc63065ed22728cf56280ca3d49f85",
+      "status": "fully_measured_archive"
     },
     {
       "block_idx": 25,
@@ -15406,10 +15406,10 @@
       "status": "placeholder_telemetry_scaffold"
     }
   ],
-  "sealed_blocks": 6200,
+  "sealed_blocks": 6250,
   "latest_milestone_hash": "2af9e0e1c9dacdd18dab82959baaf7786410d7c5",
-  "total_logged_steps": 6200000000,
-  "latest_block_id": 6200,
+  "total_logged_steps": 6250000000,
+  "latest_block_id": 6250,
   "parquet_lake_files": [
     "dist/parquet_lake/blocks_1401_1450.parquet",
     "dist/parquet_lake/blocks_1451_1500.parquet",
@@ -15506,25 +15506,26 @@
     "dist/parquet_lake/blocks_6001_6050.parquet",
     "dist/parquet_lake/blocks_6051_6100.parquet",
     "dist/parquet_lake/blocks_6101_6150.parquet",
-    "dist/parquet_lake/blocks_6151_6200.parquet"
+    "dist/parquet_lake/blocks_6151_6200.parquet",
+    "dist/parquet_lake/blocks_6201_6250.parquet"
   ],
   "measured_blocks_completed": 4750,
   "measured_steps": 4750000000,
-  "telemetry_logged_steps": 6200000000,
-  "telemetry_sealed_blocks": 6200,
+  "telemetry_logged_steps": 6250000000,
+  "telemetry_sealed_blocks": 6250,
   "grand_target_steps": 32000000000,
-  "storage_architecture_note": "Blocks 1-1,400 are enumerated in the manifest blocks array; blocks 1,401-6,200 reside in the Parquet data lake (dist/parquet_lake/).",
+  "storage_architecture_note": "Blocks 1-1,400 are enumerated in the manifest blocks array; blocks 1,401-6,250 reside in the Parquet data lake (dist/parquet_lake/).",
   "parquet_lake_row_schema_note": "Each parquet row contains block_id, step_count (1,000,000), thematic_focus, status (SEALED_LOGGED), and sha256_digest; rows represent logged deductive telemetry records, not full raw proof archives.",
-  "total_certified_steps": 6200000000,
-  "total_sealed_blocks": 6200,
-  "corpus_progress_percent": "19.37500%",
-  "latest_parquet": "blocks_6151_6200.parquet",
-  "latest_domain": "Frontier 1.5B IMF Scaling & WSP Repair",
-  "latest_block_hash": "a265d326533e123a89d2346ba6f2aa841c2a88136326a2b1269380de18815eb2",
-  "total_steps": 6200000000,
-  "total_blocks": 6200,
-  "progress_pct": "19.37500%",
-  "latest_epoch": "Intermediate Epoch XCII (6.20B Steps)",
-  "fully_measured_archives": 23,
-  "fully_measured_steps": 23000000
+  "total_certified_steps": 6250000000,
+  "total_sealed_blocks": 6250,
+  "corpus_progress_percent": "19.53125%",
+  "latest_parquet": "blocks_6201_6250.parquet",
+  "latest_domain": "Platonic Procrustes Key & Block 24 Certification",
+  "latest_block_hash": "e6f761bd020c096645b5ad2ac0402590000d4e466525d411ae4680ea0f4f4286",
+  "total_steps": 6250000000,
+  "total_blocks": 6250,
+  "progress_pct": "19.53125%",
+  "latest_epoch": "Intermediate Epoch XCIII (6.25B Steps)",
+  "fully_measured_archives": 24,
+  "fully_measured_steps": 24000000
 }
