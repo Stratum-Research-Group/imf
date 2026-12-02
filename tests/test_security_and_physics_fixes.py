@@ -813,3 +813,8 @@ def test_round11_item6_platos_key_procrustes():
 def test_round12_cross_width_procrustes_cli():
     src = Path("scripts/platos_key_procrustes.py").read_text(encoding="utf-8")
     assert "--dim-donor" in src and "fit_procrustes_map" in src
+
+
+def test_round13_eval_prompt_quality_frontier_flag():
+    src = Path("scripts/eval_prompt_quality.py").read_text(encoding="utf-8")
+    assert "--frontier" in src and "imf_distilled_frontier_1.5b.imf" in src
