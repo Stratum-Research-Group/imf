@@ -287,3 +287,21 @@ class IMFNextGenPolytopeLM(nn.Module):
             {"params": adamw_params, "kind": "adamw", "lr_adamw": lr_adamw, "weight_decay": 0.01},
         ]
         return RiemannianMuonCayleyOptimizer(groups, lr_muon=lr_muon, lr_adamw=lr_adamw)
+
+
+class MoLTKVMemory:
+    """Selective cross-loop KV memory reuse (Mixture-of-Loops Transformer, arXiv:2611.34923)."""
+
+    def __init__(self, max_loops: int = 4):
+        self.max_loops = max_loops
+        self._bank: list[tuple[torch.Tensor, torch.Tensor]] = []
+
+    def push(self, k: torch.Tensor, v: torch.Tensor) -> None:
+        self._bank.append((k, v))
+        if len(self._bank) > self.max_loops:
+            self._bank.pop(0)
+
+    def read_fused(self) -> tuple[torch.Tensor, torch.Tensor]:
+        ks = torch.cat([kv[0] for kv in self._bank], dim=-2)
+        vs = torch.cat([kv[1] for kv in self._bank], dim=-2)
+        return ks, vs

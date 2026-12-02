@@ -832,3 +832,13 @@ def test_round15_emeans_revive_dead_centroids():
     counts = torch.tensor([100, 0, 50, 0])
     rev = emeans_revive_dead_centroids(c, counts)
     assert (rev[1] - c[0]).norm() > 0 and (rev[3] - c[0]).norm() > 0
+
+
+def test_round16_molt_kv_memory_reuse():
+    from imf.nextgen_polytope_lm import MoLTKVMemory
+
+    mem = MoLTKVMemory(max_loops=2)
+    for _ in range(3):
+        mem.push(torch.randn(1, 4, 8, 16), torch.randn(1, 4, 8, 16))
+    k, v = mem.read_fused()
+    assert k.shape == (1, 4, 16, 16) and v.shape == (1, 4, 16, 16)
