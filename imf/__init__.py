@@ -7,6 +7,10 @@ Core exports:
 - SAVGScanFunction: Autograd functional interface for SAVG scan
 """
 
+import os
+
+os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
+
 __version__ = "2.0.0"
 __all__ = [
     "FusedSAVGLayer",

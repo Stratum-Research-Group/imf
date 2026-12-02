@@ -633,6 +633,17 @@ theorem circuit_sat_iff_cnf_sat {n : ℕ} (c : BoolCircuit n) :
     have hsound := compileCircuit_sound c n σ x (fun _ => rfl) hcnf
     rw [← hsound, hout]
 
+/-- **Combined Cook–Levin Tseitin Reduction:**
+    Every Boolean circuit `c : BoolCircuit n` compiles to a CNF formula
+    `[⟨(compileCircuit c n).2.1, false⟩] :: (compileCircuit c n).1` that is
+    equisatisfiable with `c` and has at most `4 * c.size + 1` clauses. -/
+theorem cook_levin_circuit_to_cnf {n : ℕ} (c : BoolCircuit n) :
+    ((∃ x : Fin n → Bool, c.eval x = true) ↔
+      Satisfiable ([⟨(compileCircuit c n).2.1, false⟩] :: (compileCircuit c n).1)) ∧
+    ([⟨(compileCircuit c n).2.1, false⟩] :: (compileCircuit c n).1).length ≤ 4 * c.size + 1 := by
+  refine ⟨circuit_sat_iff_cnf_sat c, ?_⟩
+  simpa [List.length_cons] using Nat.succ_le_succ (compileCircuit_clauses_le c n)
+
 /-! ## 3. Non-Uniform Circuit Complexity (`P/poly`) & Lower-Bound Decomposition -/
 
 /-- A family of Boolean predicates `L n : (Fin n → Bool) → Prop` is in `P/poly`
@@ -732,6 +743,7 @@ theorem algebrization_barrier {AlgExt : Type*}
 #print axioms compileCircuit_vars_lt
 #print axioms compileCircuit_complete
 #print axioms circuit_sat_iff_cnf_sat
+#print axioms cook_levin_circuit_to_cnf
 #print axioms circuit_lower_bound_separates_from_P
 #print axioms relativization_barrier
 #print axioms natural_proofs_barrier

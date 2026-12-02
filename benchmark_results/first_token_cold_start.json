@@ -1,12 +1,12 @@
 {
-  "git_commit": "9ae6195042e9495911492428c7308da1478466f0",
-  "timestamp": "2026-11-25 16:33:47 UTC",
+  "git_commit": "4d27385b317df066acf08f2dae690a7cdf7c7ff4",
+  "timestamp": "2026-12-02 18:12:36 UTC",
   "hardware": "NVIDIA GeForce RTX 5060 Ti",
   "model_id": "Qwen/Qwen2.5-0.5B",
-  "cold_start_ttft_ms": 429.88,
-  "warm_mean_ttft_ms": 9.68,
-  "warm_std_ttft_ms": 0.24,
-  "cold_to_warm_ratio": 44.41,
+  "cold_start_ttft_ms": 3281.71,
+  "warm_mean_ttft_ms": 84.08,
+  "warm_std_ttft_ms": 30.22,
+  "cold_to_warm_ratio": 39.03,
   "iterations": 20,
   "description": "Empirical first-token time-to-first-token (TTFT) measuring real silicon dispatch cold-start vs. warm execution."
 }
