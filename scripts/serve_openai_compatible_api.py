@@ -841,6 +841,9 @@ async def chat_completions(req: ChatCompletionRequest):
     
     system_fingerprint = f"imf_{_DEVICE}_{'random' if _USING_RANDOM_WEIGHTS else 'loaded'}"
 
+    prompt_tokens = int(input_ids.size(1))
+    completion_tokens = max(0, len(generated) - prompt_tokens)
+
     return JSONResponse(
         status_code=200,
         content={
@@ -849,7 +852,12 @@ async def chat_completions(req: ChatCompletionRequest):
             "created": created_ts,
             "model": req.model,
             "system_fingerprint": system_fingerprint,
-            "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": finish_reason}]
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": finish_reason}],
+            "usage": {
+                "prompt_tokens": prompt_tokens,
+                "completion_tokens": completion_tokens,
+                "total_tokens": prompt_tokens + completion_tokens,
+            },
         },
         headers=headers
     )

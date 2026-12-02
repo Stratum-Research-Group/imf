@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 Comprehensive Audit for Wolfram-Grade Monograph Review
 Checks:
 1. LaTeX syntax errors (unmatched $, $$, bad escapes like \le vs \le, \times, etc.)

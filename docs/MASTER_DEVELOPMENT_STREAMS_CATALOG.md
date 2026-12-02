@@ -216,5 +216,7 @@ To resolve paper fragmentation from micro-milestones (<300 words), all 1,301 res
 | `phase_6_blackwell_kernels_and_dma_engines` | [`STREAM_2141_2150_PAPER_2141_PLATOS_KEY_PROCRUSTES_BLOCK_25.md`](papers/phase_6_blackwell_kernels_and_dma_engines/streams/STREAM_2141_2150_PAPER_2141_PLATOS_KEY_PROCRUSTES_BLOCK_25.md) | Papers 2141–2150 | 560 | Paper 2141 Platos Key Procrustes Block 25 |
 | `phase_6_blackwell_kernels_and_dma_engines` | [`STREAM_2151_2160_PAPER_2151_REAL_ACTIVATION_PROCRUSTES_BLOCK_26.md`](papers/phase_6_blackwell_kernels_and_dma_engines/streams/STREAM_2151_2160_PAPER_2151_REAL_ACTIVATION_PROCRUSTES_BLOCK_26.md) | Papers 2151–2160 | 556 | Paper 2151 Real Activation Procrustes Block 2 |
 
-**Total Consolidated Volume:** 507,450 words across 199 streams.
+| `phase_6_blackwell_kernels_and_dma_engines` | [`STREAM_2161_2170_PAPER_2161_COOK_LEVIN_TSEITIN_TENSORSAT_UNCROSSING.md`](papers/phase_6_blackwell_kernels_and_dma_engines/streams/STREAM_2161_2170_PAPER_2161_COOK_LEVIN_TSEITIN_TENSORSAT_UNCROSSING.md) | Papers 2161–2170 | 745 | Paper 2161 Cook Levin Tseitin Tensorsat Uncross |
+
+**Total Consolidated Volume:** 508,195 words across 200 streams.
 

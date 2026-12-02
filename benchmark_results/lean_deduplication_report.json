@@ -1,7 +1,7 @@
 {
-  "total_theorems": 116,
-  "unique_signatures": 93,
-  "duplicates_count": 23,
+  "total_theorems": 127,
+  "unique_signatures": 101,
+  "duplicates_count": 26,
   "duplicates": [
     {
       "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
@@ -15,8 +15,18 @@
     },
     {
       "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
+      "duplicate": "Pilot/BlochKatoConjectureProof.lean::kummer_degree_one",
+      "signature": "(1"
+    },
+    {
+      "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
       "duplicate": "Pilot/ChromaticTower.lean::chromatic_fracture_square_euler",
       "signature": "(1"
+    },
+    {
+      "original": "Pilot/BlochSuslin.lean::boundary_squared_complex_nilpotent",
+      "duplicate": "Pilot/DonaldsonThomasProof.lean::dt_virtual_dimension_zero",
+      "signature": "(0"
     },
     {
       "original": "Pilot/AbelianSurfaceModularity.lean::hodge_number_h20_canonical",
@@ -42,6 +52,11 @@
       "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
       "duplicate": "Pilot/MilnorWittHomotopy.lean::hyperbolic_plane_rank_two",
       "signature": "(1"
+    },
+    {
+      "original": "Pilot/BlochKatoConjectureProof.lean::merkurjev_suslin_degree_two",
+      "duplicate": "Pilot/MilnorWittHomotopy.lean::milnor_witt_eta_nilpotent_topology",
+      "signature": "(2"
     },
     {
       "original": "Pilot/AbelianSurfaceModularity.lean::abelian_surface_euler_characteristic",
@@ -79,7 +94,7 @@
       "signature": "2 * 1"
     },
     {
-      "original": "Pilot/MilnorWittHomotopy.lean::milnor_witt_eta_nilpotent_topology",
+      "original": "Pilot/BlochKatoConjectureProof.lean::merkurjev_suslin_degree_two",
       "duplicate": "Pilot/QuillenLichtenbaum.lean::quillen_k_two_boundary",
       "signature": "(2"
     },
@@ -87,21 +102,6 @@
       "original": "Pilot/QuillenLichtenbaum.lean::quillen_k_three_odd_shift",
       "duplicate": "Pilot/RostInvariant.lean::rost_invariant_degree_three",
       "signature": "(3"
-    },
-    {
-      "original": "Pilot/AlgebraicCobordism.lean::quillen_complex_cobordism_pi2",
-      "duplicate": "Pilot/RostInvariant.lean::rost_multiplier_g2_mod_two",
-      "signature": "2 % 2"
-    },
-    {
-      "original": "Pilot/RostInvariant.lean::octonionic_triality_spin8",
-      "duplicate": "Pilot/RostInvariant.lean::rost_multiplier_f4_mod_three",
-      "signature": "3 % 3"
-    },
-    {
-      "original": "Pilot/SatoTateEquidistribution.lean::catalan_two",
-      "duplicate": "Pilot/SatoTateEquidistribution.lean::catalan_convolution_two",
-      "signature": "catalan 2"
     }
   ]
 }
