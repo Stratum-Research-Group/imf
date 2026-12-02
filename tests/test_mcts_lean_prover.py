@@ -145,3 +145,16 @@ def test_parse_try_this_helper():
     assert MCTSLeanProver._parse_try_this("Try this:\n  [apply] exact mul_comm a b\n") == "exact mul_comm a b"
     assert MCTSLeanProver._parse_try_this("Try this: simp only [List.append_nil]") == "simp only [List.append_nil]"
     assert MCTSLeanProver._parse_try_this("no suggestion here") is None
+
+
+def test_domain_singlet_swap_atp():
+    with MCTSLeanProver(mathlib_timeout_sec=60.0) as prover:
+        src = (
+            "import Mathlib\n"
+            "import IMF.ETHUncrossingSpec\n\n"
+            "theorem singlet_swap_smoke (x y u v : Bool) :\n"
+            "    IMF.singlet_X1 x y u v = IMF.singlet_I1 x y u v - IMF.singlet_s x y * IMF.singlet_s u v := by\n"
+            "  exact IMF.singlet_swap_uncrossing_exact x y u v\n"
+        )
+        ok, msg = prover.verify_lean(src)
+        assert ok is True, msg

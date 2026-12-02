@@ -579,7 +579,7 @@ def generate_atlas_markdown(rows, cap, noise_tol, dims, out_md_path):
         d05 = [r for r in cap05 if r["D"] == D]
         lin = [r for r in d0 if r["read"].startswith(("matched", "pinv"))]
         nonlin = [r for r in d0 if r["read"] in ("attn_sqrtD", "attn_D", "sparsemax", "top1")]
-        best_lin = max(lin, key=lambda x: (x["N_star"], -x["cond"])) if lin else None
+        best_lin = max(lin, key=lambda x: (x["N_star"], -x.get("cond", x.get("cond_number", 0.0)))) if lin else None
         best_nl = max(nonlin, key=lambda x: x["N_star"]) if nonlin else None
         best_05 = max(d05, key=lambda x: x["N_star"]) if d05 else None
         peak_ratio = max((r["N_star_over_D"] for r in d0), default=0.0)

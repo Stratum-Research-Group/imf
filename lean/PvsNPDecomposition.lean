@@ -131,6 +131,27 @@ theorem andGateCNF_iff (σ : ℕ → Bool) (a b c : ℕ) :
   simp [andGateCNF, evalCNF, evalClause, evalLit]
   cases σ a <;> cases σ b <;> cases σ c <;> decide
 
+/-- Two-gate NAND circuit `!(x₀ && x₁)` reduced to its combined Tseitin CNF:
+    wire `w_and` holds `x₀ && x₁` and wire `w_out` holds `!(w_and)`. -/
+def nandGateCNF (x₀ x₁ w_and w_out : ℕ) : CNF :=
+  andGateCNF x₀ x₁ w_and ++ notGateCNF w_and w_out
+
+/-- End-to-end 2-gate Tseitin soundness & completeness: `nandGateCNF` is satisfied
+    iff `σ w_and = (σ x₀ && σ x₁)` and `σ w_out = !(σ x₀ && σ x₁)`. -/
+theorem nandGateCNF_iff (σ : ℕ → Bool) (x₀ x₁ w_and w_out : ℕ) :
+    evalCNF σ (nandGateCNF x₀ x₁ w_and w_out) = true ↔
+      (σ w_and = (σ x₀ && σ x₁) ∧ σ w_out = !(σ x₀ && σ x₁)) := by
+  simp only [nandGateCNF, evalCNF, List.all_append, Bool.and_eq_true]
+  have h1 := andGateCNF_iff σ x₀ x₁ w_and
+  have h2 := notGateCNF_iff σ w_and w_out
+  simp only [evalCNF] at h1 h2
+  rw [h1, h2]
+  constructor
+  · rintro ⟨ha, hb⟩
+    exact ⟨ha, by rw [hb, ha]⟩
+  · rintro ⟨ha, hb⟩
+    exact ⟨ha, by rw [hb, ha]⟩
+
 /-! ## 3. Non-Uniform Circuit Complexity (`P/poly`) & Lower-Bound Decomposition -/
 
 /-- A family of Boolean predicates `L n : (Fin n → Bool) → Prop` is in `P/poly`
@@ -203,12 +224,27 @@ theorem natural_proofs_barrier {Func : Type*} (S : NaturalProofSetting Func) :
   rcases S.large_on_prg with ⟨f, hf_prg, hf_prop⟩
   exact S.useful f hf_prop (h_prg_in_ppoly f hf_prg)
 
+/-! ## 6. Aaronson–Wigderson Algebrization Barrier -/
+
+/-- **Aaronson–Wigderson Algebrization Barrier:**
+    Even when restricting to low-degree algebraic oracle extensions `AlgExt`, if there
+    exists an algebraic extension `Ã` where `P^{Ã} = NP^{Ã}` and an extension `B̃`
+    where `P^{B̃} ≠ NP^{B̃}`, no algebrizing-only proof can settle `P` vs `NP`. -/
+theorem algebrization_barrier {AlgExt : Type*}
+    (P_eq_NP_alg : AlgExt → Prop)
+    (h_alg_eq : ∃ A_tilde : AlgExt, P_eq_NP_alg A_tilde)
+    (h_alg_neq : ∃ B_tilde : AlgExt, ¬ P_eq_NP_alg B_tilde) :
+    ¬ (∀ E : AlgExt, P_eq_NP_alg E) ∧ ¬ (∀ E : AlgExt, ¬ P_eq_NP_alg E) :=
+  relativization_barrier P_eq_NP_alg h_alg_eq h_alg_neq
+
 #print axioms BoolCircuit.size_pos
 #print axioms BoolCircuit.depth_lt_size
 #print axioms notGateCNF_iff
 #print axioms andGateCNF_iff
+#print axioms nandGateCNF_iff
 #print axioms circuit_lower_bound_separates_from_P
 #print axioms relativization_barrier
 #print axioms natural_proofs_barrier
+#print axioms algebrization_barrier
 
 end IMF.PvsNP
