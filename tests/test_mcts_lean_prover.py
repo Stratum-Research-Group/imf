@@ -95,3 +95,16 @@ def test_repair_sorry_twostep_fallback():
         assert ok is True
         assert "sorry" not in repaired
         assert len(used) == 1
+
+
+def test_mathlib_twostep_repair_sorry():
+    with MCTSLeanProver(mathlib_timeout_sec=60.0) as prover:
+        src = (
+            "import Mathlib\n\n"
+            "theorem mathlib_two_step : ∀ x : ℝ, x + 0 = x := by\n"
+            "  sorry\n"
+        )
+        ok, repaired, used = prover.repair_sorry_in_source(src, tactics=["simp"])
+        assert ok is True
+        assert "sorry" not in repaired
+        assert len(used) == 1

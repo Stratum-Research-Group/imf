@@ -97,4 +97,11 @@ theorem gosset_vs_crosspolytope_8d :
     gossetVertices 8 > 2 * 8 := by
   decide
 
+/-- Real-valued E8 root norm invariant: any 8D integer-class E8 root `(±1, ±1, 0, ..., 0)` has squared norm 2. -/
+theorem gosset_e8_integer_root_norm_real (a b : ℝ) (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) :
+    a ^ 2 + b ^ 2 = 2 := by
+  linarith
+
+#print axioms gosset_e8_integer_root_norm_real
+
 end IMF

@@ -1,18 +1,18 @@
 # Formal Deductive Epistemology: Lean 4 Lake Build & Proof Audit
 
 **Monograph:** The Sacred Sanctum: Foundations of Sovereign Intelligence  
-**Audit Timestamp:** 2026-12-02T06:36:41.059218+00:00  
-**Lake Build Output:** `root lake exit=0, pilot lake exit=0`  
-**Total Declarations:** 2233  
-**Audited Files:** 454  
+**Audit Timestamp:** 2026-12-02T14:44:51.117333+00:00  
+**Lake Build Output:** `root lake exit=0 (covers lean, Pilot, ThesisVol1-4)`  
+**Total Declarations:** 2273  
+**Audited Files:** 455  
 
 ```
 +----------------------------------------------------------------------------------------------------+
 | LEAN 4 VERIFICATION AUDIT SUMMARY                                                                  |
 +----------------------------------------------------------------------------------------------------+
-| Lake Build:                                   exit-code-checked (root lake exit=0, pilot lake exit=0)
-| Formal Proof Modules Audited:                 454  Modules                                        |
-| Total Theorems Formalized:                    2233 Theorems                                       |
+| Lake Build:                                   exit-code-checked (root lake exit=0 (covers lean, Pilot, ThesisVol1-4))
+| Formal Proof Modules Audited:                 455  Modules                                        |
+| Total Theorems Formalized:                    2273 Theorems                                       |
 | Active Formal Stubs (sorry):                  0                                                   |
 +----------------------------------------------------------------------------------------------------+
 ```
@@ -43,7 +43,7 @@
 | `SymplecticGradientCommutation` | 3 | `13b7d3e0a35e...e508` | FORMAL_SPEC_OK |
 | `SymplecticInvariance` | 2 | `0c8689cb4a54...b62c` | FORMAL_SPEC_OK |
 | `TraceIdempotent` | 2 | `94e9fa022a1c...41e8` | FORMAL_SPEC_OK |
-| `YangMillsCurvature` | 2 | `a51783724afb...24bc` | FORMAL_SPEC_OK |
+| `YangMillsCurvature` | 2 | `b12b01192f89...2d3d` | FORMAL_SPEC_OK |
 | `YoshidaSymplecticConservation` | 3 | `64e2e39500d5...389d` | FORMAL_SPEC_OK |
 | `AdelicProductFormula` | 4 | `775decf339b2...7b95` | FORMAL_SPEC_OK |
 | `BruhatTitsInvariance` | 4 | `782c85d57e37...343f` | FORMAL_SPEC_OK |
@@ -117,7 +117,7 @@
 | `BurnsidePaQbProof` | 4 | `387faf7ba281...789f` | FORMAL_SPEC_OK |
 | `CasimirInvariantProof` | 2 | `7f9111db3fde...1049` | FORMAL_SPEC_OK |
 | `CayleyNormPreservation` | 2 | `058cad508a1c...1131` | FORMAL_SPEC_OK |
-| `CayleyUnitarityProof` | 3 | `94423228c102...4f3b` | FORMAL_SPEC_OK |
+| `CayleyUnitarityProof` | 3 | `85bd9f74b384...5b2c` | FORMAL_SPEC_OK |
 | `ChernWeilInvarianceProof` | 2 | `e50e91875cf7...3d51` | FORMAL_SPEC_OK |
 | `ChevalleyWarningTheoremProof` | 1 | `efc4f6d8d6a6...ee07` | FORMAL_SPEC_OK |
 | `ChromaticConvergenceProof` | 5 | `eaba468bf50c...99be` | FORMAL_SPEC_OK |
@@ -130,21 +130,21 @@
 | `DiscreteToContinuousBridge` | 5 | `3371cc71ef56...a621` | FORMAL_SPEC_OK |
 | `DonaldsonThomasProof` | 3 | `e57bf7351e9b...1a96` | FORMAL_SPEC_OK |
 | `DualQuaternionLieBracketProof` | 4 | `ee5b5965394b...1769` | FORMAL_SPEC_OK |
-| `DualQuaternionMomentumProof` | 3 | `8ef208ce9f71...5419` | FORMAL_SPEC_OK |
+| `DualQuaternionMomentumProof` | 3 | `fd25d9b1e640...5bca` | FORMAL_SPEC_OK |
 | `FittingNilpotentTheoremProof` | 4 | `d0d2b2e9c396...9253` | FORMAL_SPEC_OK |
 | `FrobeniusKernelTheoremProof` | 4 | `fa5d1f44b9b0...379c` | FORMAL_SPEC_OK |
 | `GaussBonnetChernProof` | 2 | `bc37126fb871...74b2` | FORMAL_SPEC_OK |
 | `GeodesicCompletenessProof` | 3 | `c0becfcf5bda...894c` | FORMAL_SPEC_OK |
-| `GeodesicEnergyProof` | 2 | `4c85ff769e0a...59d6` | FORMAL_SPEC_OK |
+| `GeodesicEnergyProof` | 2 | `8f45707d15c8...efd1` | FORMAL_SPEC_OK |
 | `GoerssHopkinsObstructionProof` | 5 | `eb3531011ab8...2e41` | FORMAL_SPEC_OK |
 | `GromovWittenAxiomsProof` | 3 | `00316bef5734...4568` | FORMAL_SPEC_OK |
 | `GrossHopkinsDualityProof` | 5 | `f9633a012f40...fa08` | FORMAL_SPEC_OK |
-| `GrothendieckEtaleDualityProof` | 2 | `af1455268ab8...bc1b` | FORMAL_SPEC_OK |
+| `GrothendieckEtaleDualityProof` | 2 | `15ce1b2b6f19...3054` | FORMAL_SPEC_OK |
 | `GrothendieckRiemannRochProof` | 3 | `a3f49f794956...1ab0` | FORMAL_SPEC_OK |
 | `GrushkoTheoremProof` | 5 | `919dc741691a...c6bb` | FORMAL_SPEC_OK |
 | `GyroassociativeBracketProof` | 5 | `fca42a287cc6...f8de` | FORMAL_SPEC_OK |
-| `GyrovectorCurvatureProof` | 3 | `4cbb2a35fac0...6826` | FORMAL_SPEC_OK |
-| `GyrovectorHolonomyProof` | 3 | `4c150cd8d2d6...1150` | FORMAL_SPEC_OK |
+| `GyrovectorCurvatureProof` | 3 | `1daa66bca6c4...3638` | FORMAL_SPEC_OK |
+| `GyrovectorHolonomyProof` | 3 | `c391e5d06333...1242` | FORMAL_SPEC_OK |
 | `HadamardCurvatureBoundProof` | 4 | `592ae08170d2...1e1e` | FORMAL_SPEC_OK |
 | `HallSolvableSubgroupsProof` | 5 | `bd7c5022459f...e4b5` | FORMAL_SPEC_OK |
 | `HardLefschetzProof` | 3 | `97db01384a6f...7105` | FORMAL_SPEC_OK |
@@ -156,31 +156,31 @@
 | `HodgeIndexProof` | 3 | `382c1a360bfa...baa4` | FORMAL_SPEC_OK |
 | `HodgeIndexTheoremProof` | 2 | `eabd1ba50144...b159` | FORMAL_SPEC_OK |
 | `HurewiczTheoremProof` | 3 | `8b6f5d9642de...a002` | FORMAL_SPEC_OK |
-| `ArchitecturalInvariants` | 5 | `2d1f8bc4fa06...a8d0` | FORMAL_SPEC_OK |
-| `Architecture70BSpec` | 19 | `b2b7666780f2...7d90` | FORMAL_SPEC_OK |
-| `AsymptoticPolytopeBounds` | 6 | `1588d902970d...ba13` | FORMAL_SPEC_OK |
-| `CognitiveFlowSpec` | 7 | `a55bbb1e8a1e...3ad7` | FORMAL_SPEC_OK |
-| `CutRSIAdamW` | 4 | `bbeeb50a3a1c...e8f0` | FORMAL_SPEC_OK |
-| `ETHUncrossingParallelNormSpec` | 5 | `6a8daf973598...2794` | FORMAL_SPEC_OK |
-| `ETHUncrossingSpec` | 10 | `1385fed3ce35...9f5e` | FORMAL_SPEC_OK |
-| `EpistemicSoundnessSpec` | 8 | `9ccacd310bd8...c068` | FORMAL_SPEC_OK |
-| `FixedPointQuantizationSpec` | 9 | `809dc22ed00e...188a` | FORMAL_SPEC_OK |
-| `GossetAndHoneycombSpec` | 10 | `77560957664f...c2a5` | FORMAL_SPEC_OK |
-| `HardwareFusedDequantSpec` | 6 | `400ef1748656...4117` | FORMAL_SPEC_OK |
-| `IMFFileFormatSpec` | 6 | `4151dbb5ee81...9bdb` | FORMAL_SPEC_OK |
-| `LeechLatticeSpec` | 9 | `c5e3c91414ec...251c` | FORMAL_SPEC_OK |
-| `NestedAutonomousEvolution` | 20 | `68f63e329adf...c22e` | FORMAL_SPEC_OK |
-| `NestedHypercubeCell` | 5 | `e9709c7f4628...9a10` | FORMAL_SPEC_OK |
-| `Polydecakon14DSpec` | 9 | `b1746f747901...eb50` | FORMAL_SPEC_OK |
-| `PolydokonSpec` | 12 | `6f688ade8b3f...3b65` | FORMAL_SPEC_OK |
-| `RiemannianAdamW` | 4 | `4ca9fd796ab0...a2e9` | FORMAL_SPEC_OK |
-| `RussianDollCrossPolytopeSpec` | 11 | `79548f3053c2...07cd` | FORMAL_SPEC_OK |
-| `SpeculativeAcceptanceSpec` | 5 | `b1f6ffc67006...b012` | FORMAL_SPEC_OK |
-| `UnifiedIntegerPrecisionETH` | 12 | `c83d604878ec...588f` | FORMAL_SPEC_OK |
+| `ArchitecturalInvariants` | 5 | `994df7b1a770...4f71` | FORMAL_SPEC_OK |
+| `Architecture70BSpec` | 20 | `6a6b3522cc1c...dc62` | FORMAL_SPEC_OK |
+| `AsymptoticPolytopeBounds` | 7 | `d8797ad64388...b66d` | FORMAL_SPEC_OK |
+| `CognitiveFlowSpec` | 7 | `98638864b748...83d4` | FORMAL_SPEC_OK |
+| `CutRSIAdamW` | 5 | `877e97e1abb3...9b39` | FORMAL_SPEC_OK |
+| `ETHUncrossingParallelNormSpec` | 5 | `e01d68016db5...8665` | FORMAL_SPEC_OK |
+| `ETHUncrossingSpec` | 11 | `9f2680f60738...4940` | FORMAL_SPEC_OK |
+| `EpistemicSoundnessSpec` | 8 | `fb21ac2577a7...419b` | FORMAL_SPEC_OK |
+| `FixedPointQuantizationSpec` | 9 | `e74ddb1230c7...d91f` | FORMAL_SPEC_OK |
+| `GossetAndHoneycombSpec` | 11 | `4e19aaf52e82...b601` | FORMAL_SPEC_OK |
+| `HardwareFusedDequantSpec` | 6 | `477b794f11af...e384` | FORMAL_SPEC_OK |
+| `IMFFileFormatSpec` | 6 | `b4933b7298d6...d346` | FORMAL_SPEC_OK |
+| `LeechLatticeSpec` | 10 | `d4c396c91366...b792` | FORMAL_SPEC_OK |
+| `NestedAutonomousEvolution` | 21 | `7c100a2bcb85...7294` | FORMAL_SPEC_OK |
+| `NestedHypercubeCell` | 5 | `8c612a1551c4...781d` | FORMAL_SPEC_OK |
+| `Polydecakon14DSpec` | 10 | `140a0f3c9b3b...09df` | FORMAL_SPEC_OK |
+| `PolydokonSpec` | 13 | `d8ebc2de7b95...449e` | FORMAL_SPEC_OK |
+| `RiemannianAdamW` | 6 | `289da77bb182...dbe8` | FORMAL_SPEC_OK |
+| `RussianDollCrossPolytopeSpec` | 11 | `5aec3925023f...7241` | FORMAL_SPEC_OK |
+| `SpeculativeAcceptanceSpec` | 6 | `fd16c71afd94...4004` | FORMAL_SPEC_OK |
+| `UnifiedIntegerPrecisionETH` | 12 | `9f3fd0d9fc43...1cff` | FORMAL_SPEC_OK |
 | `JordanHolderTheoremProof` | 3 | `8566a29a850f...00c3` | FORMAL_SPEC_OK |
 | `KodairaSpencerProof` | 3 | `519a87ba0a74...f1da` | FORMAL_SPEC_OK |
 | `KodairaVanishingProof` | 4 | `4bdd6ba8b7f4...dce6` | FORMAL_SPEC_OK |
-| `KrullSchmidtTheoremProof` | 2 | `7a0fa1ad423c...6a1e` | FORMAL_SPEC_OK |
+| `KrullSchmidtTheoremProof` | 2 | `8b5f99ba2f85...2784` | FORMAL_SPEC_OK |
 | `KrullsIntersectionTheoremProof` | 3 | `6c33a0007b8c...641b` | FORMAL_SPEC_OK |
 | `KunnethFormulaProof` | 4 | `b3d11a1358d0...0f24` | FORMAL_SPEC_OK |
 | `KuroshSubgroupTheoremProof` | 3 | `d4ddd5a35e49...e5b9` | FORMAL_SPEC_OK |
@@ -188,7 +188,7 @@
 | `LefschetzHyperplaneProof` | 3 | `5aa0cf8d9599...da7f` | FORMAL_SPEC_OK |
 | `MalcevSolvableTheoremProof` | 3 | `eba39e087c2d...1324` | FORMAL_SPEC_OK |
 | `MaschkeSemisimplicityProof` | 4 | `653bb91f345f...6b44` | FORMAL_SPEC_OK |
-| `MatryoshkaPolytopeProof` | 3 | `2ed514069ac0...6d13` | FORMAL_SPEC_OK |
+| `MatryoshkaPolytopeProof` | 3 | `dcb8f9f2df66...b85e` | FORMAL_SPEC_OK |
 | `MaurerCartanEquationProof` | 3 | `8daf80579b57...b881` | FORMAL_SPEC_OK |
 | `MetricCompatibilityProof` | 4 | `42e1eb95029a...375f` | FORMAL_SPEC_OK |
 | `MorseIndexTheoremProof` | 3 | `5f39b1a47772...5096` | FORMAL_SPEC_OK |
@@ -203,12 +203,12 @@
 | `MotivicBerkovichSpectrumProof` | 5 | `acb1e0ca798c...1552` | FORMAL_SPEC_OK |
 | `MotivicBeyondEndoscopyProof` | 3 | `31edb74646ea...2e0e` | FORMAL_SPEC_OK |
 | `MotivicBirchSwinnertonDyerProof` | 3 | `41163eaa25af...916b` | FORMAL_SPEC_OK |
-| `MotivicBorcherdsSuperalgebraProof` | 1 | `32dbef06e790...d9df` | FORMAL_SPEC_OK |
+| `MotivicBorcherdsSuperalgebraProof` | 1 | `a9f594fdda58...9370` | FORMAL_SPEC_OK |
 | `MotivicCategoricalLanglandsGaitsgoryProof` | 2 | `6c642576ff5c...116d` | FORMAL_SPEC_OK |
 | `MotivicChiralHomologyBeilinsonDrinfeldProof` | 1 | `1655c2b59a4c...a923` | FORMAL_SPEC_OK |
 | `MotivicColmezTateConjectureProof` | 3 | `aabb2ebd05c1...ce64` | FORMAL_SPEC_OK |
-| `MotivicCondensedMathematicsProof` | 2 | `137f1808bef0...b875` | FORMAL_SPEC_OK |
-| `MotivicDeligneMalgrangeSlopeProof` | 2 | `318586b7fc5d...008f` | FORMAL_SPEC_OK |
+| `MotivicCondensedMathematicsProof` | 2 | `c69f668353ae...c014` | FORMAL_SPEC_OK |
+| `MotivicDeligneMalgrangeSlopeProof` | 4 | `a2a3dbf5d15b...f67e` | FORMAL_SPEC_OK |
 | `MotivicDeligneWeightFiltrationProof` | 5 | `a952b62bd210...1cdf` | FORMAL_SPEC_OK |
 | `MotivicDerivedAlgebraicGeometryProof` | 5 | `c2365fc758ad...36ad` | FORMAL_SPEC_OK |
 | `MotivicDiamondsEtaleCohomologyProof` | 5 | `db93e5b2009e...7ce4` | FORMAL_SPEC_OK |
@@ -218,7 +218,7 @@
 | `MotivicFarguesScholzeGeometrizationProof` | 5 | `c18349c7c7e3...ded9` | FORMAL_SPEC_OK |
 | `MotivicFarrellJonesProof` | 5 | `df184e179b70...d35a` | FORMAL_SPEC_OK |
 | `MotivicFontaineRingBdrProof` | 5 | `f1ad2fa17878...73c3` | FORMAL_SPEC_OK |
-| `MotivicFourierLaplaceDeligneProof` | 3 | `a5a75a53c90c...5558` | FORMAL_SPEC_OK |
+| `MotivicFourierLaplaceDeligneProof` | 4 | `59ded2ecbf65...6a7f` | FORMAL_SPEC_OK |
 | `MotivicGeometricLanglandsProof` | 5 | `f3a928c6a994...0479` | FORMAL_SPEC_OK |
 | `MotivicGeometrizationLanglandsProof` | 5 | `a37002d7af34...2bbc` | FORMAL_SPEC_OK |
 | `MotivicGrossZagierProof` | 5 | `accda39299c0...66e6` | FORMAL_SPEC_OK |
@@ -230,11 +230,11 @@
 | `MotivicIharaPoitouTateProof` | 5 | `69aa60528eab...e86a` | FORMAL_SPEC_OK |
 | `MotivicInterUniversalTeichmullerProof` | 5 | `04b02ebf3a47...c1cf` | FORMAL_SPEC_OK |
 | `MotivicIwasawaMainConjectureProof` | 5 | `9362f3a998a6...4b0b` | FORMAL_SPEC_OK |
-| `MotivicKatzGaloisDifferentialProof` | 2 | `4f4d001dd32d...3ce6` | FORMAL_SPEC_OK |
+| `MotivicKatzGaloisDifferentialProof` | 4 | `74b3ed45664e...e298` | FORMAL_SPEC_OK |
 | `MotivicLandweberExactProof` | 5 | `a2c59708a5ed...f622` | FORMAL_SPEC_OK |
 | `MotivicLanglandsArthurPacketsProof` | 5 | `199236da2ed8...582f` | FORMAL_SPEC_OK |
-| `MotivicLanglandsArthurSelbergTraceFormulaProof` | 1 | `6123a7cbeaf7...ea3e` | FORMAL_SPEC_OK |
-| `MotivicLanglandsBeyondEndoscopyProof` | 1 | `4a55c94560b4...91b0` | FORMAL_SPEC_OK |
+| `MotivicLanglandsArthurSelbergTraceFormulaProof` | 4 | `a937304d4fd1...62f0` | FORMAL_SPEC_OK |
+| `MotivicLanglandsBeyondEndoscopyProof` | 4 | `b02c49dbab79...b18c` | FORMAL_SPEC_OK |
 | `MotivicLanglandsCategoricalEquivalenceProof` | 5 | `9a72fd3297d7...5a2e` | FORMAL_SPEC_OK |
 | `MotivicLanglandsEisensteinCuspidalOrthogonalityProof` | 5 | `126732c59f6a...c587` | FORMAL_SPEC_OK |
 | `MotivicLanglandsEisensteinInductionProof` | 5 | `85fdea101c4b...db05` | FORMAL_SPEC_OK |
@@ -246,16 +246,16 @@
 | `MotivicLanglandsKottwitzConjectureProof` | 5 | `2fe5565f7b81...f7a9` | FORMAL_SPEC_OK |
 | `MotivicLanglandsKottwitzRapoportProof` | 5 | `5a3b68784f2e...a566` | FORMAL_SPEC_OK |
 | `MotivicLanglandsLanglandsDualityHitchinProof` | 5 | `c9dce2e06cea...bf10` | FORMAL_SPEC_OK |
-| `MotivicLanglandsRamifiedHeckeProof` | 5 | `15f1699f6493...eaae` | FORMAL_SPEC_OK |
+| `MotivicLanglandsRamifiedHeckeProof` | 6 | `120c8824c102...d402` | FORMAL_SPEC_OK |
 | `MotivicLanglandsRapoportZinkSpacesProof` | 5 | `fc4485cd99c1...d7b4` | FORMAL_SPEC_OK |
 | `MotivicLanglandsReciprocityProof` | 5 | `8f16371d5a49...2bfb` | FORMAL_SPEC_OK |
 | `MotivicLanglandsResidueEisensteinProof` | 5 | `4de3e8466f95...1be6` | FORMAL_SPEC_OK |
 | `MotivicLanglandsShimuraCohomologyProof` | 5 | `fc8abda9f010...a19d` | FORMAL_SPEC_OK |
 | `MotivicLanglandsSholzeWeinsteinGrassmannianProof` | 5 | `f2060870e320...f9b4` | FORMAL_SPEC_OK |
-| `MotivicLanglandsStableTraceFormulaProof` | 1 | `fdf17e759f9e...4072` | FORMAL_SPEC_OK |
+| `MotivicLanglandsStableTraceFormulaProof` | 4 | `29d0aeecaa3f...3097` | FORMAL_SPEC_OK |
 | `MotivicLanglandsVStacksPerversityProof` | 5 | `a4979f57895f...a981` | FORMAL_SPEC_OK |
 | `MotivicLanglandsWhittakerSheavesProof` | 5 | `641b96b111d1...ed43` | FORMAL_SPEC_OK |
-| `MotivicLanglandsWildRamificationProof` | 3 | `92ac5fe45766...3cbc` | FORMAL_SPEC_OK |
+| `MotivicLanglandsWildRamificationProof` | 4 | `f7562c918226...3d53` | FORMAL_SPEC_OK |
 | `MotivicLiquidVectorSpacesProof` | 5 | `ffdcaee0a810...5a38` | FORMAL_SPEC_OK |
 | `MotivicMahowaldUncertaintyProof` | 5 | `e984b3eedf25...df6d` | FORMAL_SPEC_OK |
 | `MotivicMonsterMoonshineProof` | 5 | `adf58e1b021b...d87e` | FORMAL_SPEC_OK |
@@ -272,7 +272,7 @@
 | `MotivicQuillenLichtenbaumProof` | 5 | `b1cd0ae27b2e...9b41` | FORMAL_SPEC_OK |
 | `MotivicRavenelConjecturesProof` | 5 | `25b5f4fce9e0...a678` | FORMAL_SPEC_OK |
 | `MotivicRelativeLanglandsProof` | 5 | `8e550ec3518d...48dd` | FORMAL_SPEC_OK |
-| `MotivicRiemannHilbertIrregularProof` | 3 | `e5829e0c9c84...5d9b` | FORMAL_SPEC_OK |
+| `MotivicRiemannHilbertIrregularProof` | 4 | `b8cbc80b0752...bfdc` | FORMAL_SPEC_OK |
 | `MotivicSenTheoryProof` | 5 | `5a3bc1ecb511...eafb` | FORMAL_SPEC_OK |
 | `MotivicShimuraTaniyamaProof` | 5 | `6879a8642c8a...6151` | FORMAL_SPEC_OK |
 | `MotivicSmallVStackProof` | 5 | `7e1e0044e899...dc93` | FORMAL_SPEC_OK |
@@ -282,7 +282,7 @@
 | `MotivicTaylorWilesProof` | 5 | `186c4cb32b5f...e260` | FORMAL_SPEC_OK |
 | `MotivicTodaBracketProof` | 5 | `cdd7d748eb00...b644` | FORMAL_SPEC_OK |
 | `MotivicVCohomologyProof` | 5 | `3659c0fa2aaa...925e` | FORMAL_SPEC_OK |
-| `MotivicWildDeRhamStokesModuliProof` | 2 | `e4fbfcd35ffd...d976` | FORMAL_SPEC_OK |
+| `MotivicWildDeRhamStokesModuliProof` | 3 | `b695ac8b2e91...5378` | FORMAL_SPEC_OK |
 | `MotivicWoodTheoremProof` | 5 | `20a03e753513...c689` | FORMAL_SPEC_OK |
 | `NakayamasLemmaProof` | 1 | `240bd38d08f9...38c4` | FORMAL_SPEC_OK |
 | `NarasimhanSeshadriProof` | 5 | `30ba8903857e...2355` | FORMAL_SPEC_OK |
@@ -293,10 +293,11 @@
 | `PoincareDualityProof` | 3 | `85aa3a2eb545...0744` | FORMAL_SPEC_OK |
 | `PolytopeBarycentric` | 5 | `27232825de14...82eb` | FORMAL_SPEC_OK |
 | `PontryaginGeodesicControlProof` | 5 | `b2fc8e35ff77...b5c8` | FORMAL_SPEC_OK |
+| `PvsNPComplexitySpec` | 9 | `c6ebfb4db82e...700a` | FORMAL_SPEC_OK |
 | `QuillenMetricProof` | 5 | `db9b0b9b9aaa...015c` | FORMAL_SPEC_OK |
 | `RecursiveSelfImprovementETH` | 5 | `21489903afbf...2be0` | FORMAL_SPEC_OK |
 | `RiemannianLieGroup` | 3 | `107b3405ab78...0f47` | FORMAL_SPEC_OK |
-| `RingMagnetNeutralPlaneProof` | 5 | `aa1afb566b73...efcd` | FORMAL_SPEC_OK |
+| `RingMagnetNeutralPlaneProof` | 6 | `aef61cd3b739...dbc3` | FORMAL_SPEC_OK |
 | `SchreierSimsAlgorithmProof` | 5 | `f1d9491b2a32...3b88` | FORMAL_SPEC_OK |
 | `SchurZassenhausProof` | 5 | `16950b0d90cd...c186` | FORMAL_SPEC_OK |
 | `SchurZassenhausTheoremProof` | 5 | `16950b0d90cd...c186` | FORMAL_SPEC_OK |
@@ -306,13 +307,13 @@
 | `SerreSpectralSequenceProof` | 5 | `b7d5ea4e64ff...2977` | FORMAL_SPEC_OK |
 | `SerresCriterionNormalityProof` | 4 | `91d696556638...15d3` | FORMAL_SPEC_OK |
 | `SymplecticFixedPointProof` | 5 | `b888a30f3eb4...ee52` | FORMAL_SPEC_OK |
-| `SymplecticGeodesicProof` | 2 | `1ee3d921a496...260a` | FORMAL_SPEC_OK |
+| `SymplecticGeodesicProof` | 2 | `bc9a5a064bdd...efd2` | FORMAL_SPEC_OK |
 | `SymplecticPhaseVolumeProof` | 5 | `0f4063cafb75...f21f` | FORMAL_SPEC_OK |
 | `ThomIsomorphismProof` | 5 | `d412b19ebd20...901c` | FORMAL_SPEC_OK |
 | `TitsAlternativeProof` | 5 | `6a2141465116...332c` | FORMAL_SPEC_OK |
-| `TrialityInvarianceProof` | 3 | `ff2066136b67...01ae` | FORMAL_SPEC_OK |
+| `TrialityInvarianceProof` | 3 | `751452dbe118...2370` | FORMAL_SPEC_OK |
 | `UhlenbeckCompactnessProof` | 5 | `c4fe41c604c8...7de2` | FORMAL_SPEC_OK |
-| `UnbiasedQuantizationProof` | 4 | `a10374d4aa8c...1eeb` | FORMAL_SPEC_OK |
+| `UnbiasedQuantizationProof` | 4 | `e32f5564ead8...02e9` | FORMAL_SPEC_OK |
 | `VerlindeFormulaProof` | 5 | `361c16724859...ab33` | FORMAL_SPEC_OK |
 | `WedderburnArtinTheoremProof` | 3 | `d4360d1e1971...02e6` | FORMAL_SPEC_OK |
 | `WhiteheadTheoremProof` | 5 | `60d261a05b42...299b` | FORMAL_SPEC_OK |
@@ -367,7 +368,7 @@
 | `GrassmannExterior` | 3 | `f2094daf662b...e7d6` | FORMAL_SPEC_OK |
 | `GromovWittenAxiomsProof` | 3 | `00316bef5734...4568` | FORMAL_SPEC_OK |
 | `GrossZagierFormula` | 12 | `f7747996088f...109e` | FORMAL_SPEC_OK |
-| `GrothendieckEtaleDualityProof` | 2 | `af1455268ab8...bc1b` | FORMAL_SPEC_OK |
+| `GrothendieckEtaleDualityProof` | 2 | `15ce1b2b6f19...3054` | FORMAL_SPEC_OK |
 | `GrothendieckRiemannRoch` | 5 | `ed132ae0256d...13d4` | FORMAL_SPEC_OK |
 | `GrothendieckRiemannRochProof` | 3 | `a3f49f794956...1ab0` | FORMAL_SPEC_OK |
 | `GroupInvariants` | 2 | `2bfb8879a25e...fae9` | FORMAL_SPEC_OK |
@@ -394,7 +395,7 @@
 | `KodairaSpencerProof` | 3 | `519a87ba0a74...f1da` | FORMAL_SPEC_OK |
 | `KodairaVanishing` | 8 | `4e80a2ef3cfc...3bb6` | FORMAL_SPEC_OK |
 | `KodairaVanishingProof` | 4 | `4bdd6ba8b7f4...dce6` | FORMAL_SPEC_OK |
-| `KrullSchmidtTheoremProof` | 2 | `7a0fa1ad423c...6a1e` | FORMAL_SPEC_OK |
+| `KrullSchmidtTheoremProof` | 2 | `8b5f99ba2f85...2784` | FORMAL_SPEC_OK |
 | `KrullsIntersectionTheoremProof` | 3 | `6c33a0007b8c...641b` | FORMAL_SPEC_OK |
 | `KunnethFormulaProof` | 4 | `b3d11a1358d0...0f24` | FORMAL_SPEC_OK |
 | `KuroshSubgroupTheoremProof` | 3 | `d4ddd5a35e49...e5b9` | FORMAL_SPEC_OK |
@@ -408,7 +409,7 @@
 | `MalcevSolvableTheoremProof` | 3 | `eba39e087c2d...1324` | FORMAL_SPEC_OK |
 | `MarsdenWeinsteinReduction` | 7 | `b7a66b56f1e5...c972` | FORMAL_SPEC_OK |
 | `MaschkeSemisimplicityProof` | 4 | `653bb91f345f...6b44` | FORMAL_SPEC_OK |
-| `MatryoshkaPolytopeProof` | 3 | `2ed514069ac0...6d13` | FORMAL_SPEC_OK |
+| `MatryoshkaPolytopeProof` | 3 | `dcb8f9f2df66...b85e` | FORMAL_SPEC_OK |
 | `MaurerCartanEquationProof` | 3 | `8daf80579b57...b881` | FORMAL_SPEC_OK |
 | `MazurTorsionTheorem` | 12 | `c51b49cb7da4...2a45` | FORMAL_SPEC_OK |
 | `MetricCompatibilityProof` | 4 | `42e1eb95029a...375f` | FORMAL_SPEC_OK |
@@ -422,11 +423,11 @@
 | `MotivicBP` | 8 | `f8b6aaba9007...192f` | FORMAL_SPEC_OK |
 | `MotivicBeyondEndoscopyProof` | 3 | `31edb74646ea...2e0e` | FORMAL_SPEC_OK |
 | `MotivicBirchSwinnertonDyerProof` | 3 | `41163eaa25af...916b` | FORMAL_SPEC_OK |
-| `MotivicBorcherdsSuperalgebraProof` | 1 | `32dbef06e790...d9df` | FORMAL_SPEC_OK |
+| `MotivicBorcherdsSuperalgebraProof` | 1 | `a9f594fdda58...9370` | FORMAL_SPEC_OK |
 | `MotivicCategoricalLanglandsGaitsgoryProof` | 2 | `6c642576ff5c...116d` | FORMAL_SPEC_OK |
 | `MotivicChiralHomologyBeilinsonDrinfeldProof` | 1 | `1655c2b59a4c...a923` | FORMAL_SPEC_OK |
 | `MotivicColmezTateConjectureProof` | 3 | `aabb2ebd05c1...ce64` | FORMAL_SPEC_OK |
-| `MotivicCondensedMathematicsProof` | 2 | `137f1808bef0...b875` | FORMAL_SPEC_OK |
+| `MotivicCondensedMathematicsProof` | 2 | `c69f668353ae...c014` | FORMAL_SPEC_OK |
 | `MotivicGoerssHopkins` | 8 | `a005b2aa4d91...b132` | FORMAL_SPEC_OK |
 | `MotivicGrossHopkins` | 8 | `29452bd760dc...56b9` | FORMAL_SPEC_OK |
 | `MotivicLubinTate` | 8 | `b99c890f0087...8756` | FORMAL_SPEC_OK |
@@ -455,7 +456,7 @@
 | `StandardConjecturesGrothendieck` | 11 | `4dd3b44df1ae...b864` | FORMAL_SPEC_OK |
 | `SuslinHomology` | 8 | `44f321a86fe5...4ee2` | FORMAL_SPEC_OK |
 | `SymplecticBilinear` | 3 | `f79b5fbb0fa5...865f` | FORMAL_SPEC_OK |
-| `SymplecticGeodesicProof` | 2 | `1ee3d921a496...260a` | FORMAL_SPEC_OK |
+| `SymplecticGeodesicProof` | 2 | `bc9a5a064bdd...efd2` | FORMAL_SPEC_OK |
 | `SymplecticGradientCommutation` | 3 | `13b7d3e0a35e...e508` | FORMAL_SPEC_OK |
 | `SymplecticInvariance` | 2 | `0c8689cb4a54...b62c` | FORMAL_SPEC_OK |
 | `TateBilinearPairing` | 7 | `b1d5dc9ab01d...5eec` | FORMAL_SPEC_OK |
@@ -463,9 +464,9 @@
 | `TateLocalDuality` | 6 | `3a12e1b92057...bfda` | FORMAL_SPEC_OK |
 | `TaylorWilesPatchingSystem` | 8 | `aecfc96c9d89...8533` | FORMAL_SPEC_OK |
 | `TraceIdempotent` | 2 | `94e9fa022a1c...41e8` | FORMAL_SPEC_OK |
-| `TrialityInvarianceProof` | 3 | `ff2066136b67...01ae` | FORMAL_SPEC_OK |
+| `TrialityInvarianceProof` | 3 | `751452dbe118...2370` | FORMAL_SPEC_OK |
 | `UltrametricStrongTriangle` | 4 | `98659778d97a...27a0` | FORMAL_SPEC_OK |
-| `UnbiasedQuantizationProof` | 4 | `a10374d4aa8c...1eeb` | FORMAL_SPEC_OK |
+| `UnbiasedQuantizationProof` | 4 | `e32f5564ead8...02e9` | FORMAL_SPEC_OK |
 | `VoevodskyMotivicCohomology` | 10 | `aa8783d28343...bba0` | FORMAL_SPEC_OK |
 | `WedderburnArtinTheoremProof` | 3 | `d4360d1e1971...02e6` | FORMAL_SPEC_OK |
 | `WeilIIMixedWeights` | 10 | `83e3436fc525...d5f3` | FORMAL_SPEC_OK |

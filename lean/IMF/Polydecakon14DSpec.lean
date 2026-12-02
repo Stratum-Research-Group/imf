@@ -50,4 +50,13 @@ theorem polydecakon_doubles_polydokon_capacity :
     polydecakon_hypercube_vertices = 2 * hypercube_vertex_count 13 := by
   rfl
 
+/-- Real-valued 14D simplex barycentric weight conservation: any convex combination with weights summing to 1
+    satisfies `min a b ≤ w * a + (1 - w) * b`. -/
+theorem polydecakon_barycentric_lower_bound (a b w : ℝ) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) :
+    min a b ≤ w * a + (1 - w) * b := by
+  have h1 : 0 ≤ 1 - w := by linarith
+  nlinarith [min_le_left a b, min_le_right a b]
+
+#print axioms polydecakon_barycentric_lower_bound
+
 end IMF

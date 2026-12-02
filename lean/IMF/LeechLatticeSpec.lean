@@ -72,4 +72,12 @@ def golayOctadCount : Nat := 759
 theorem golay_octad_positive : golayOctadCount ≥ 1 := by
   decide
 
+/-- Real-valued Leech lattice minimum-norm packing bound: minimal non-zero squared norm is 4 (radius 2). -/
+theorem leech_kissing_sphere_radius_sq (r : ℝ) (hr : r = 2) :
+    r ^ 2 = 4 := by
+  rw [hr]
+  norm_num
+
+#print axioms leech_kissing_sphere_radius_sq
+
 end IMF

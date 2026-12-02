@@ -91,4 +91,18 @@ theorem hypercube_capacity_doubling (d : Nat) :
   rw [Nat.pow_succ]
   omega
 
+/-- Real-valued hypercube L∞-to-L2 norm bound in ℝⁿ: if each coordinate satisfies `|x i| ≤ 1`,
+    then `∑ i, (x i) ^ 2 ≤ n`. -/
+theorem polydokon_linf_to_l2_bound {n : ℕ} (x : Fin n → ℝ) (hx : ∀ i, |x i| ≤ 1) :
+    ∑ i : Fin n, (x i) ^ 2 ≤ n := by
+  have hsq : ∀ i : Fin n, (x i) ^ 2 ≤ 1 := by
+    intro i
+    have h := sq_le_one_iff_abs_le_one (x i)
+    exact h.mpr (hx i)
+  calc
+    ∑ i : Fin n, (x i) ^ 2 ≤ ∑ _i : Fin n, (1 : ℝ) := Finset.sum_le_sum (fun i _ => hsq i)
+    _ = n := by simp
+
+#print axioms polydokon_linf_to_l2_bound
+
 end IMF

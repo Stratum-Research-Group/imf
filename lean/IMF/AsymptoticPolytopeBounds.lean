@@ -57,4 +57,13 @@ theorem cross_polytope_vertex_monotonic (D1 D2 : Nat) (h : D1 < D2) :
   have hpos : (2 : Nat) > 0 := by decide
   exact Nat.mul_lt_mul_of_pos_left h hpos
 
+/-- Real-valued L1 ball normalization: scaling a unit cross-polytope vector by `0 < α ≤ 1`
+    keeps its L1 norm within `[0, 1]`. -/
+theorem cross_polytope_l1_contraction (α l1_norm : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
+    (hl1 : 0 ≤ l1_norm) (hunit : l1_norm ≤ 1) :
+    α * l1_norm ≤ 1 :=
+  mul_le_one₀ hα1 hl1 hunit
+
+#print axioms cross_polytope_l1_contraction
+
 end IMF

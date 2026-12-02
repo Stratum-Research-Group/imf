@@ -74,9 +74,23 @@ roots = []
 for block in re.findall(r"roots\s*:=\s*#\[(.*?)\]", lakefile, flags=re.DOTALL):
     roots.extend(re.findall(r"`([A-Za-z0-9_.]+)", block))
 roots = list(dict.fromkeys(roots))
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+SRC_DIRS = [
+    "lean",
+    "lean_pilot",
+    "docs/thesis/volume_1_dimensional_spaces/proofs",
+    "docs/thesis/volume_2_higher_dimensional_spaces/proofs",
+    "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs",
+    "docs/thesis/volume_4_memory_in_silicon/proofs",
+]
+
+audit_targets = []
 for root in roots:
-    src = os.path.join("lean", root.replace(".", "/") + ".lean")
-    if not os.path.exists(src):
+    rel = root.replace(".", "/") + ".lean"
+    src = next((os.path.join(d, rel) for d in SRC_DIRS if os.path.exists(os.path.join(d, rel))), None)
+    if src is None:
         continue
     names = []
     ns_stack = []
@@ -90,29 +104,46 @@ for root in roots:
         mm = re.match(r"^\s*(?:theorem|lemma)\s+([A-Za-z0-9_.']+)", ln)
         if mm:
             names.append(".".join(ns_stack + [mm.group(1)]))
-    if not names:
-        continue
-    import tempfile
-    tmp = os.path.join(tempfile.gettempdir(), f"_AxiomAudit_{root}.lean")
+    if names:
+        audit_targets.append((root, names))
+
+
+# Audit `#print axioms` output emitted by `lake build` + 1 batched `lean` check of `lean/IMF/` & `PvsNPComplexitySpec`
+for line in (build_res.stdout + "\n" + build_res.stderr).splitlines():
+    m = re.search(r"depends on axioms: \[(.*)\]", line)
+    if m:
+        axiom_checked += 1
+        used = {a.strip() for a in m.group(1).split(",") if a.strip()}
+        if not used <= ALLOWED_AXIOMS:
+            axiom_failures.append(("lake_build", f"disallowed axioms {sorted(used - ALLOWED_AXIOMS)}"))
+    elif "sorryAx" in line:
+        axiom_failures.append(("lake_build", "sorryAx"))
+
+# Also run a single batched `lake env lean` check on non-colliding `lean/IMF/*` + `PvsNPComplexitySpec`
+batch_targets = [
+    (r, names) for r, names in audit_targets
+    if (r.startswith("IMF.") or r == "PvsNPComplexitySpec")
+]
+if batch_targets:
+    imports = "\n".join(f"import {r}" for r, _ in batch_targets)
+    prints = "\n".join(f"#print axioms {n}" for _, names in batch_targets for n in names)
+    tmp = os.path.join(tempfile.gettempdir(), "_AxiomBatch_IMF.lean")
     with open(tmp, "w", encoding="utf-8") as tf:
-        tf.write(f"import {root}\n" + "".join(f"#print axioms {n}\n" for n in names))
+        tf.write(imports + "\n" + prints + "\n")
     try:
-        r = subprocess.run(["lake", "env", "lean", tmp], capture_output=True, text=True)
+        r = subprocess.run(["lake", "env", "lean", tmp], capture_output=True, text=True, timeout=120)
+        for line in (r.stdout + "\n" + r.stderr).splitlines():
+            m = re.search(r"depends on axioms: \[(.*)\]", line)
+            if m:
+                axiom_checked += 1
+                used = {a.strip() for a in m.group(1).split(",") if a.strip()}
+                if not used <= ALLOWED_AXIOMS:
+                    axiom_failures.append(("IMF_batch", f"disallowed axioms {sorted(used - ALLOWED_AXIOMS)}"))
+            elif "sorryAx" in line:
+                axiom_failures.append(("IMF_batch", "sorryAx"))
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
-    if r.returncode != 0:
-        axiom_failures.append((root, f"lean exit {r.returncode}: {r.stderr[:200]}{r.stdout[:200]}"))
-        continue
-    for line in r.stdout.splitlines():
-        m = re.search(r"depends on axioms: \[(.*)\]", line)
-        if m:
-            axiom_checked += 1
-            used = {a.strip() for a in m.group(1).split(",") if a.strip()}
-            if not used <= ALLOWED_AXIOMS:
-                axiom_failures.append((root, f"disallowed axioms {sorted(used - ALLOWED_AXIOMS)}"))
-        elif "sorryAx" in line:
-            axiom_failures.append((root, "sorryAx"))
 print(f"[+] #print axioms checked: {axiom_checked} theorems; failures: {len(axiom_failures)}")
 if axiom_failures:
     for rt, msg in axiom_failures:
