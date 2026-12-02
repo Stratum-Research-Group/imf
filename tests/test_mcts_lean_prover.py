@@ -158,3 +158,17 @@ def test_domain_singlet_swap_atp():
         )
         ok, msg = prover.verify_lean(src)
         assert ok is True, msg
+
+
+def test_pvsnp_barriers_atp():
+    with MCTSLeanProver(mathlib_timeout_sec=60.0) as prover:
+        src = (
+            "import Mathlib\n"
+            "import PvsNPDecomposition\n\n"
+            "theorem pvsnp_barriers_smoke {O : Type} (P_eq : O → Prop)\n"
+            "    (hA : ∃ A : O, P_eq A) (hB : ∃ B : O, ¬ P_eq B) :\n"
+            "    ¬ (∀ o : O, P_eq o) ∧ ¬ (∀ o : O, ¬ P_eq o) := by\n"
+            "  exact IMF.PvsNP.relativization_barrier P_eq hA hB\n"
+        )
+        ok, msg = prover.verify_lean(src)
+        assert ok is True, msg

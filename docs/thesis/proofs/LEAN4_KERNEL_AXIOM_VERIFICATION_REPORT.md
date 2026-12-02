@@ -1,9 +1,9 @@
 # Formal Deductive Epistemology: Lean 4 Lake Build & Proof Audit
 
 **Monograph:** The Sacred Sanctum: Foundations of Sovereign Intelligence  
-**Audit Timestamp:** 2026-12-02T16:25:42.636774+00:00  
+**Audit Timestamp:** 2026-12-02T16:53:38.474653+00:00  
 **Lake Build Output:** `root lake exit=0 (covers lean, Pilot, ThesisVol1-4)`  
-**Total Declarations:** 2312  
+**Total Declarations:** 2318  
 **Audited Files:** 457  
 
 ```
@@ -12,7 +12,7 @@
 +----------------------------------------------------------------------------------------------------+
 | Lake Build:                                   exit-code-checked (root lake exit=0 (covers lean, Pilot, ThesisVol1-4))
 | Formal Proof Modules Audited:                 457  Modules                                        |
-| Total Theorems Formalized:                    2312 Theorems                                       |
+| Total Theorems Formalized:                    2318 Theorems                                       |
 | Active Formal Stubs (sorry):                  0                                                   |
 +----------------------------------------------------------------------------------------------------+
 ```
@@ -294,7 +294,7 @@
 | `PoincareDualityProof` | 3 | `85aa3a2eb545...0744` | FORMAL_SPEC_OK |
 | `PolytopeBarycentric` | 5 | `27232825de14...82eb` | FORMAL_SPEC_OK |
 | `PontryaginGeodesicControlProof` | 5 | `b2fc8e35ff77...b5c8` | FORMAL_SPEC_OK |
-| `PvsNPDecomposition` | 20 | `632f9cc461ff...7674` | FORMAL_SPEC_OK |
+| `PvsNPDecomposition` | 26 | `90fd9706022a...383a` | FORMAL_SPEC_OK |
 | `QuillenMetricProof` | 5 | `db9b0b9b9aaa...015c` | FORMAL_SPEC_OK |
 | `RecursiveSelfImprovementETH` | 5 | `21489903afbf...2be0` | FORMAL_SPEC_OK |
 | `RiemannianLieGroup` | 3 | `107b3405ab78...0f47` | FORMAL_SPEC_OK |

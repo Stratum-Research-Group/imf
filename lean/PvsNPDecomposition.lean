@@ -152,6 +152,91 @@ theorem nandGateCNF_iff (σ : ℕ → Bool) (x₀ x₁ w_and w_out : ℕ) :
   · rintro ⟨ha, hb⟩
     exact ⟨ha, by rw [hb, ha]⟩
 
+/-- Tseitin 3-CNF encoding of an OR gate `c ↔ (a ∨ b)`:
+    `(a ∨ b ∨ ¬c) ∧ (¬a ∨ c) ∧ (¬b ∨ c)`. -/
+def orGateCNF (a b c : ℕ) : CNF :=
+  [ [⟨a, false⟩, ⟨b, false⟩, ⟨c, true⟩],
+    [⟨a, true⟩, ⟨c, false⟩],
+    [⟨b, true⟩, ⟨c, false⟩] ]
+
+/-- Tseitin OR-gate soundness & completeness: `orGateCNF a b c` holds iff `σ c = (σ a || σ b)`. -/
+theorem orGateCNF_iff (σ : ℕ → Bool) (a b c : ℕ) :
+    evalCNF σ (orGateCNF a b c) = true ↔ σ c = (σ a || σ b) := by
+  simp [orGateCNF, evalCNF, evalClause, evalLit]
+  cases σ a <;> cases σ b <;> cases σ c <;> decide
+
+/-- Tseitin 1-CNF encoding of a constant gate `c ↔ b`. -/
+def constGateCNF (b : Bool) (c : ℕ) : CNF :=
+  [ [⟨c, !b⟩] ]
+
+/-- Tseitin constant-gate soundness & completeness: `constGateCNF b c` holds iff `σ c = b`. -/
+theorem constGateCNF_iff (σ : ℕ → Bool) (b : Bool) (c : ℕ) :
+    evalCNF σ (constGateCNF b c) = true ↔ σ c = b := by
+  simp [constGateCNF, evalCNF, evalClause, evalLit]
+  cases b <;> cases σ c <;> decide
+
+/-- Recursive Tseitin compiler for arbitrary `BoolCircuit n` trees.
+    Returns `(clauses, outWire, nextFreeWire)`. -/
+def compileCircuit {n : ℕ} : BoolCircuit n → ℕ → (CNF × ℕ × ℕ)
+  | .input i, nextW => ([], i.val, nextW)
+  | .const b, nextW => (constGateCNF b nextW, nextW, nextW + 1)
+  | .not c, nextW =>
+    let (φ, outC, w1) := compileCircuit c nextW
+    (φ ++ notGateCNF outC w1, w1, w1 + 1)
+  | .and c₁ c₂, nextW =>
+    let (φ₁, out₁, w1) := compileCircuit c₁ nextW
+    let (φ₂, out₂, w2) := compileCircuit c₂ w1
+    (φ₁ ++ φ₂ ++ andGateCNF out₁ out₂ w2, w2, w2 + 1)
+  | .or c₁ c₂, nextW =>
+    let (φ₁, out₁, w1) := compileCircuit c₁ nextW
+    let (φ₂, out₂, w2) := compileCircuit c₂ w1
+    (φ₁ ++ φ₂ ++ orGateCNF out₁ out₂ w2, w2, w2 + 1)
+
+private theorem evalCNF_append (σ : ℕ → Bool) (φ₁ φ₂ : CNF) :
+    evalCNF σ (φ₁ ++ φ₂) = true ↔ evalCNF σ φ₁ = true ∧ evalCNF σ φ₂ = true := by
+  simp [evalCNF, List.all_append, Bool.and_eq_true]
+
+/-- **General Recursive Tseitin Soundness Theorem:**
+    For any `BoolCircuit n` of arbitrary size and depth, if `σ` agrees with input `x`
+    on `0..n-1` and satisfies the compiled Tseitin CNF `compileCircuit c nextW`, then
+    the output wire `outW` evaluates to `c.eval x`. -/
+theorem compileCircuit_sound {n : ℕ} (c : BoolCircuit n) (nextW : ℕ)
+    (σ : ℕ → Bool) (x : Fin n → Bool)
+    (hx : ∀ i : Fin n, σ i.val = x i)
+    (hsat : evalCNF σ (compileCircuit c nextW).1 = true) :
+    σ (compileCircuit c nextW).2.1 = c.eval x := by
+  induction c generalizing nextW with
+  | input i =>
+    exact hx i
+  | const b =>
+    simpa [compileCircuit, BoolCircuit.eval] using (constGateCNF_iff σ b nextW).mp hsat
+  | not c ih =>
+    simp only [compileCircuit] at hsat ⊢
+    rcases (evalCNF_append σ _ _).mp hsat with ⟨hφ, hnot⟩
+    have ih' := ih nextW hφ
+    have hgate := (notGateCNF_iff σ (compileCircuit c nextW).2.1 (compileCircuit c nextW).2.2).mp hnot
+    simpa [BoolCircuit.eval, ih'] using hgate
+  | and c₁ c₂ ih₁ ih₂ =>
+    simp only [compileCircuit] at hsat ⊢
+    rcases (evalCNF_append σ _ _).mp hsat with ⟨h12, hand⟩
+    rcases (evalCNF_append σ _ _).mp h12 with ⟨h₁, h₂⟩
+    have ih₁' := ih₁ nextW h₁
+    have ih₂' := ih₂ (compileCircuit c₁ nextW).2.2 h₂
+    have hgate := (andGateCNF_iff σ (compileCircuit c₁ nextW).2.1
+      (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).2.1
+      (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).2.2).mp hand
+    simpa [BoolCircuit.eval, ih₁', ih₂'] using hgate
+  | or c₁ c₂ ih₁ ih₂ =>
+    simp only [compileCircuit] at hsat ⊢
+    rcases (evalCNF_append σ _ _).mp hsat with ⟨h12, hor⟩
+    rcases (evalCNF_append σ _ _).mp h12 with ⟨h₁, h₂⟩
+    have ih₁' := ih₁ nextW h₁
+    have ih₂' := ih₂ (compileCircuit c₁ nextW).2.2 h₂
+    have hgate := (orGateCNF_iff σ (compileCircuit c₁ nextW).2.1
+      (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).2.1
+      (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).2.2).mp hor
+    simpa [BoolCircuit.eval, ih₁', ih₂'] using hgate
+
 /-! ## 3. Non-Uniform Circuit Complexity (`P/poly`) & Lower-Bound Decomposition -/
 
 /-- A family of Boolean predicates `L n : (Fin n → Bool) → Prop` is in `P/poly`
@@ -242,6 +327,9 @@ theorem algebrization_barrier {AlgExt : Type*}
 #print axioms notGateCNF_iff
 #print axioms andGateCNF_iff
 #print axioms nandGateCNF_iff
+#print axioms orGateCNF_iff
+#print axioms constGateCNF_iff
+#print axioms compileCircuit_sound
 #print axioms circuit_lower_bound_separates_from_P
 #print axioms relativization_barrier
 #print axioms natural_proofs_barrier
