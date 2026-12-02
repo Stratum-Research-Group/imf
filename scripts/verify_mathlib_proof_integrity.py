@@ -110,7 +110,7 @@ def check_lean_file(filepath: Path, verbose: bool = True) -> bool:
     return ok
 
 def audit_directory(dir_path: Path, strict: bool = False) -> tuple[int, int, int, int]:
-    lean_files = sorted(dir_path.glob("*.lean"))
+    lean_files = sorted(dir_path.rglob("*.lean"))
     mathlib_passed = 0
     keep_core_passed = 0
     failed = 0
@@ -127,16 +127,48 @@ def audit_directory(dir_path: Path, strict: bool = False) -> tuple[int, int, int
                 classify_lean_file(f, verbose=True)
     return len(lean_files), mathlib_passed, keep_core_passed, failed
 
+def auto_prove_targets(targets: list[Path], dry_run: bool = False) -> int:
+    """Run MCTSLeanProver on files containing executable `sorry`/`admit`."""
+    import importlib.util
+
+    repo_root = Path(__file__).resolve().parent.parent
+    prover_path = repo_root / "imf" / "mcts_lean_prover.py"
+    spec = importlib.util.spec_from_file_location("mcts_lean_prover", prover_path)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(mod)
+    MCTSLeanProver = mod.MCTSLeanProver
+
+    prover = MCTSLeanProver(project_root=repo_root, mathlib_timeout_sec=60.0)
+    repaired_count = 0
+    for fp in targets:
+        raw = fp.read_text(encoding="utf-8")
+        if not re.search(r'\b(sorry|admit)\b', strip_comments(raw)):
+            continue
+        res = prover.auto_prove_file(fp, write_back=not dry_run)
+        if res["success"] and res["modified"]:
+            repaired_count += 1
+            mode = "DRY-RUN" if dry_run else "REPAIRED"
+            print(f"[{mode}] {fp}: closed with {res['tactics_used']}")
+        else:
+            print(f"[UNRESOLVED] {fp}: automated proof search could not close all goals.")
+    return repaired_count
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Verify Mathlib proof integrity.")
     parser.add_argument("files", nargs="*", help="Lean files to check.")
     parser.add_argument("--all", action="store_true", help="Audit all files in lean/.")
     parser.add_argument("--strict", action="store_true", help="Fail if any non-Mathlib/non-keep-core scaffolds exist.")
     parser.add_argument("--dir", default="lean", help="Directory of Lean files (default: lean).")
+    parser.add_argument("--auto-prove", action="store_true", help="Attempt automated proof synthesis on files with sorry/admit.")
+    parser.add_argument("--dry-run", action="store_true", help="Report synthesized proofs without modifying files.")
     args = parser.parse_args()
 
     if args.all or not args.files:
         target_dir = Path(args.dir)
+        if args.auto_prove:
+            auto_prove_targets(sorted(target_dir.rglob("*.lean")), dry_run=args.dry_run)
         total, mathlib_passed, keep_core_passed, failed = audit_directory(target_dir, strict=args.strict)
         print(
             f"[*] Mathlib Proof Audit [{target_dir}]: Total={total}, "
@@ -147,6 +179,8 @@ if __name__ == "__main__":
             sys.exit(1)
         sys.exit(0)
     else:
+        if args.auto_prove:
+            auto_prove_targets([Path(a) for a in args.files if Path(a).exists()], dry_run=args.dry_run)
         all_passed = True
         for arg in args.files:
             path = Path(arg)

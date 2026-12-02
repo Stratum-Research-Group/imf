@@ -1,0 +1,55 @@
+"""Tests for Mathlib-aware MCTSLeanProver and verify_mathlib_proof_integrity --auto-prove."""
+
+import subprocess
+import sys
+from pathlib import Path
+
+from imf.mcts_lean_prover import MCTSLeanProver
+
+
+def test_core_batched_search_proof():
+    prover = MCTSLeanProver(timeout_sec=10.0)
+    res = prover.search_proof("theorem add_comm_test (a b : Nat) : a + b = b + a")
+    assert res["success"] is True
+    assert res["tactics"] == ["omega"]
+    assert res["iterations"] == 1
+
+
+def test_mathlib_repair_sorry_in_source():
+    prover = MCTSLeanProver(mathlib_timeout_sec=60.0)
+    src = (
+        "import Mathlib\n\n"
+        "theorem real_sq_expand (x : ℝ) : (x + 1) ^ 2 = x ^ 2 + 2 * x + 1 := by\n"
+        "  sorry\n"
+    )
+    ok, repaired, used = prover.repair_sorry_in_source(src)
+    assert ok is True
+    assert "sorry" not in repaired
+    assert used == ["ring"]
+
+
+def test_integrity_script_auto_prove_cli(tmp_path: Path):
+    target = tmp_path / "SampleAutoProve.lean"
+    target.write_text(
+        "import Mathlib\n\n"
+        "theorem linear_gap (x y : ℝ) (hx : x ≤ y) (hy : y ≤ x + 1) : x ≤ x + 1 := by\n"
+        "  sorry\n",
+        encoding="utf-8",
+    )
+    repo_root = Path(__file__).resolve().parent.parent
+    res = subprocess.run(
+        [
+            sys.executable,
+            str(repo_root / "scripts" / "verify_mathlib_proof_integrity.py"),
+            "--auto-prove",
+            str(target),
+        ],
+        capture_output=True,
+        text=True,
+        cwd=str(repo_root),
+        timeout=120,
+    )
+    assert res.returncode == 0, res.stdout + "\n" + res.stderr
+    updated = target.read_text(encoding="utf-8")
+    assert "sorry" not in updated
+    assert "[PASS]" in res.stdout

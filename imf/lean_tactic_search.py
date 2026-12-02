@@ -6,13 +6,14 @@ this engine feeds the compiler error back into the Bidirectional Cut-Reasoning l
 to resample and search for alternative closing tactics (e.g. omega, ring, simp, exact).
 """
 
+from pathlib import Path
 from typing import List, Optional, Tuple
 import torch
-import torch.nn.functional as F
 
 from imf.omnilm_mope import IMFOmniLMMoPE
 from imf.code_bpe_tokenizer import CodeBPETokenizer
 from imf.execution_verifier import MultiLanguageExecutionVerifier
+from imf.mcts_lean_prover import MCTSLeanProver
 
 
 class LeanTacticSearchEngine:
@@ -23,22 +24,26 @@ class LeanTacticSearchEngine:
         device: Optional[torch.device] = None,
     ):
         self.device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        self.tokenizer = CodeBPETokenizer.load(tok_path)
         self.verifier = MultiLanguageExecutionVerifier()
+        self.symbolic_prover = MCTSLeanProver()
+        self.tokenizer: Optional[CodeBPETokenizer] = None
+        self.model: Optional[IMFOmniLMMoPE] = None
 
-        self.model = IMFOmniLMMoPE(
-            vocab_size=len(self.tokenizer.vocab),
-            d_model=128,
-            num_layers=2,
-            num_heads=4,
-            polytope_dim=3,
-            num_experts=4,
-            top_k=2,
-            max_seq_len=256,
-            alpha_recon=0.3,
-        ).to(self.device)
-        self.model.load_state_dict(torch.load(model_path, map_location=self.device, weights_only=True))
-        self.model.eval()
+        if Path(model_path).exists() and Path(tok_path).exists():
+            self.tokenizer = CodeBPETokenizer.load(tok_path)
+            self.model = IMFOmniLMMoPE(
+                vocab_size=len(self.tokenizer.vocab),
+                d_model=128,
+                num_layers=2,
+                num_heads=4,
+                polytope_dim=3,
+                num_experts=4,
+                top_k=2,
+                max_seq_len=256,
+                alpha_recon=0.3,
+            ).to(self.device)
+            self.model.load_state_dict(torch.load(model_path, map_location=self.device, weights_only=True))
+            self.model.eval()
 
         # Fallback candidate tactics when top-1 tactic candidate produces an error (valid Lean 4 core)
         self.fallback_tactics = [
@@ -51,10 +56,15 @@ class LeanTacticSearchEngine:
     def solve_theorem(self, theorem_decl: str, max_attempts: int = 5, max_new_tokens: int = 24) -> Tuple[bool, str, int]:
         """
         Attempts to generate and self-correct a closing proof for the theorem.
+        Falls back to symbolic `MCTSLeanProver` if checkpoints are unavailable or neural search fails.
         Returns: (success, verified_code, attempts)
         """
         if max_attempts < 1:
             return False, theorem_decl, 0
+
+        if self.model is None or self.tokenizer is None:
+            res = self.symbolic_prover.search_proof(theorem_decl, max_iterations=max(10, max_attempts * 4))
+            return bool(res["success"]), res.get("proof_code") or theorem_decl, max(1, int(res.get("iterations", 1)))
 
         prompt = theorem_decl.strip()
         if not prompt.endswith(":= by"):
@@ -99,5 +109,10 @@ class LeanTacticSearchEngine:
             ok, last_err = self.verifier.verify_lean4(candidate_code)
             if ok:
                 return True, candidate_code, attempt
+
+        # 3. Symbolic Mathlib/Core ATP fallback
+        sym_res = self.symbolic_prover.search_proof(theorem_decl, max_iterations=max(10, max_attempts * 4))
+        if sym_res["success"]:
+            return True, sym_res["proof_code"], max_attempts
 
         return False, attempt_code, max_attempts

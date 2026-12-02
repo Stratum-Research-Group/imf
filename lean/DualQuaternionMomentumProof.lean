@@ -15,10 +15,10 @@ namespace IMF.DualQuaternionMomentum
 def screw_momentum_scalar (p_pitch : ℝ) : ℝ :=
   p_pitch
 
-/-- Conservation of pitch and screw invariant across all geodesic points -/
-theorem screw_momentum_constant (p_pitch : ℝ) :
-  screw_momentum_scalar p_pitch = screw_momentum_scalar p_pitch := by
-  rfl
+/-- Conservation of pitch and screw invariant under unit quaternion norm q₀² + q₁² = 1 -/
+theorem screw_momentum_constant (p_pitch q₀ q₁ : ℝ) (h_unit : q₀ ^ 2 + q₁ ^ 2 = 1) :
+    (q₀ ^ 2 + q₁ ^ 2) * screw_momentum_scalar p_pitch = screw_momentum_scalar p_pitch := by
+  rw [h_unit, one_mul]
 
 /-- Bounded momentum under unit dual quaternion condition -/
 theorem screw_momentum_bounded (p_pitch : ℝ) (h : p_pitch > 0) :

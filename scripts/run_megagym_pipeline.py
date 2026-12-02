@@ -364,7 +364,7 @@ def remove_comments_nested(code: str) -> str:
 # ------------------------------------------------------------------------------
 # STAGE 7: Lean 4 Kernel Axiom Purity & Sorry Audit
 # ------------------------------------------------------------------------------
-def stage_lean4_audit(skip_lean: bool = False) -> bool:
+def stage_lean4_audit(skip_lean: bool = False, auto_prove: bool = False) -> bool:
     PipelineLogger.stage(7, "Lean 4 Kernel Axiom Purity & Sorry Audit")
     if skip_lean:
         PipelineLogger.warn("Skipping Lean 4 audit as requested (--skip-lean)")
@@ -396,8 +396,11 @@ def stage_lean4_audit(skip_lean: bool = False) -> bool:
     if not ok:
         return False
 
-    # Execute verify_mathlib_proof_integrity.py (Mathlib pipeline audit)
-    ok_mathlib, _, _ = run_subcommand(["uv", "run", "python", "scripts/verify_mathlib_proof_integrity.py", "--all"], "Running Mathlib Proof Integrity & Constructive Standards Audit", timeout=300)
+    # Execute verify_mathlib_proof_integrity.py (Mathlib pipeline audit + optional ATP)
+    integrity_cmd = ["uv", "run", "python", "scripts/verify_mathlib_proof_integrity.py", "--all"]
+    if auto_prove:
+        integrity_cmd.append("--auto-prove")
+    ok_mathlib, _, _ = run_subcommand(integrity_cmd, "Running Mathlib Proof Integrity & Constructive Standards Audit", timeout=300)
     return ok_mathlib
 
 
@@ -430,6 +433,7 @@ def main():
     parser.add_argument("--fast", action="store_true", help="Run fast regression subset of tests")
     parser.add_argument("--skip-lean", action="store_true", help="Skip full Lean 4 rebuild/check")
     parser.add_argument("--skip-gpu", action="store_true", help="Skip CUDA GPU benchmarks")
+    parser.add_argument("--auto-prove", action="store_true", help="Run MCTSLeanProver on any unresolved sorry/admit goals during Stage 7")
     args = parser.parse_args()
 
     PipelineLogger.banner("CANONICAL MEGAGYM 32B PIPELINE ORCHESTRATOR")
@@ -442,7 +446,7 @@ def main():
         ("Worked Examples (Vol I & II)", stage_worked_examples),
         ("PyTest Invariant Suite", lambda: stage_pytest_suite(fast_mode=args.fast)),
         ("Blackwell GPU Benchmarks", lambda: stage_gpu_benchmarks(skip_gpu=args.skip_gpu)),
-        ("Lean 4 Axioms & Purity", lambda: stage_lean4_audit(skip_lean=args.skip_lean)),
+        ("Lean 4 Axioms & Purity", lambda: stage_lean4_audit(skip_lean=args.skip_lean, auto_prove=args.auto_prove)),
         ("Thesis Monograph Checksums", stage_thesis_checksums),
     ]
 
