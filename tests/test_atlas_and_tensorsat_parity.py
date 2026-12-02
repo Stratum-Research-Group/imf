@@ -91,3 +91,49 @@ def test_tensorsat_cnf_clique_partitioning_conservation():
             len(sparse_clauses) + len(dense_clauses) + len(boundary_clauses)
             == len(cnf.clauses)
         )
+
+
+def test_tensorsat_stabilizer_and_adapter_parity():
+    import math
+    import torch
+    import torch.nn.functional as F
+
+    tensorsat_root = Path(__file__).resolve().parent.parent.parent / "TensorSAT"
+    if not tensorsat_root.exists():
+        pytest.skip("../TensorSAT not present in parent workspace")
+
+    sys.path.insert(0, str(tensorsat_root))
+    try:
+        from tensorsat.stabilizer import StateRMSNorm, DecayStabilizer
+        from tensorsat.adapter import SoftmaxToSingletAdapter
+    finally:
+        sys.path.pop(0)
+
+    # 1. StateRMSNorm parity with overflow-safe max-amplitude pre-scaling (stabilizer.rs)
+    norm = StateRMSNorm(rank=4, dim=8, eps=1e-6)
+    x = torch.randn(2, 3, 4, 8, dtype=torch.float32) * 1e4
+    y = norm(x)
+    assert torch.isfinite(y).all()
+    scale = torch.clamp(torch.amax(torch.abs(x), dim=(-2, -1), keepdim=True), min=1.0)
+    x_s = x / scale
+    rms_ref = torch.sqrt(torch.mean(x_s ** 2, dim=(-2, -1), keepdim=True) + 1e-6 / (scale ** 2)) * scale
+    y_ref = x / rms_ref
+    assert torch.allclose(y, y_ref, atol=1e-5, rtol=1e-5)
+
+    # 2. DecayStabilizer recurrence parity: S_t = gamma^steps * S_{t-1} + new_kv
+    stab = DecayStabilizer(num_heads=3, base_decay=0.9)
+    s_prev = torch.randn(2, 3, 4, 8)
+    s_new = torch.randn(2, 3, 4, 8)
+    out = stab(s_prev, s_new, steps=3)
+    gamma = stab.get_decay().unsqueeze(0)
+    assert torch.allclose(out, (gamma ** 3) * s_prev + s_new, atol=1e-6)
+
+    # 3. SoftmaxToSingletAdapter ELU+1 strict positivity parity (adapter.rs)
+    adapter = SoftmaxToSingletAdapter(embed_dim=24, num_heads=3, num_singlets=4)
+    q = torch.randn(2, 3, 5, 8)
+    k = torch.randn(2, 3, 5, 8)
+    q_s, k_s = adapter(q, k)
+    assert q_s.shape == (2, 3, 5, 4) and k_s.shape == (2, 3, 5, 4)
+    assert (q_s > 0).all() and (k_s > 0).all()
+    q_ref = F.elu(torch.einsum("bhnd,hdr->bhnr", F.normalize(q, p=2, dim=-1), adapter.q_trans)) + 1.0
+    assert torch.allclose(q_s, q_ref, atol=1e-6)

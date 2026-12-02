@@ -168,7 +168,10 @@ def test_pvsnp_barriers_atp():
             "theorem pvsnp_barriers_smoke {O : Type} (P_eq : O → Prop)\n"
             "    (hA : ∃ A : O, P_eq A) (hB : ∃ B : O, ¬ P_eq B) :\n"
             "    ¬ (∀ o : O, P_eq o) ∧ ¬ (∀ o : O, ¬ P_eq o) := by\n"
-            "  exact IMF.PvsNP.relativization_barrier P_eq hA hB\n"
+            "  exact IMF.PvsNP.relativization_barrier P_eq hA hB\n\n"
+            "theorem pvsnp_xor_size_smoke {n : ℕ} (c : IMF.PvsNP.BoolCircuit n) (nextW : ℕ) :\n"
+            "    (IMF.PvsNP.compileCircuit c nextW).1.length ≤ 4 * c.size := by\n"
+            "  exact IMF.PvsNP.compileCircuit_clauses_le c nextW\n"
         )
         ok, msg = prover.verify_lean(src)
         assert ok is True, msg

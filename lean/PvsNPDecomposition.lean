@@ -313,6 +313,300 @@ theorem compileCircuit_clauses_le {n : ℕ} (c : BoolCircuit n) (nextW : ℕ) :
           Nat.add_le_add_right (Nat.add_le_add (ih₁ nextW) (ih₂ (compileCircuit c₁ nextW).2.2)) 4
       _ = 4 * (c₁.size + c₂.size + 1) := by omega
 
+/-- All literal variable indices in `φ` are strictly less than `bound`. -/
+def CNFVarsLt (φ : CNF) (bound : ℕ) : Prop :=
+  ∀ cl ∈ φ, ∀ l ∈ cl, l.var < bound
+
+private theorem CNFVarsLt_append {φ₁ φ₂ : CNF} {bound : ℕ} :
+    CNFVarsLt (φ₁ ++ φ₂) bound ↔ CNFVarsLt φ₁ bound ∧ CNFVarsLt φ₂ bound := by
+  simp only [CNFVarsLt, List.mem_append]
+  constructor
+  · intro h
+    exact ⟨fun cl hcl l hl => h cl (Or.inl hcl) l hl, fun cl hcl l hl => h cl (Or.inr hcl) l hl⟩
+  · rintro ⟨h1, h2⟩ cl (hcl | hcl) l hl
+    · exact h1 cl hcl l hl
+    · exact h2 cl hcl l hl
+
+private theorem CNFVarsLt_mono {φ : CNF} {b₁ b₂ : ℕ} (h : CNFVarsLt φ b₁) (hle : b₁ ≤ b₂) :
+    CNFVarsLt φ b₂ :=
+  fun cl hcl l hl => Nat.lt_of_lt_of_le (h cl hcl l hl) hle
+
+private theorem evalClause_eq_of_lt (cl : Clause) {bound : ℕ} {σ₁ σ₂ : ℕ → Bool}
+    (hvars : ∀ l ∈ cl, l.var < bound) (heq : ∀ v, v < bound → σ₁ v = σ₂ v) :
+    evalClause σ₁ cl = evalClause σ₂ cl := by
+  induction cl with
+  | nil => rfl
+  | cons l ls ih =>
+    have hl_lt : l.var < bound := hvars l (by simp)
+    have hls_lt : ∀ l' ∈ ls, l'.var < bound := fun l' hl' => hvars l' (by simp [hl'])
+    simp only [evalClause, List.any_cons, evalLit, heq l.var hl_lt]
+    congr 1
+    exact ih hls_lt
+
+private theorem evalCNF_eq_of_lt {φ : CNF} {bound : ℕ} {σ₁ σ₂ : ℕ → Bool}
+    (hvars : CNFVarsLt φ bound) (heq : ∀ v, v < bound → σ₁ v = σ₂ v) :
+    evalCNF σ₁ φ = evalCNF σ₂ φ := by
+  induction φ with
+  | nil => rfl
+  | cons cl φ ih =>
+    have hcl_vars : ∀ l ∈ cl, l.var < bound := hvars cl (by simp)
+    have hφ_vars : CNFVarsLt φ bound := fun c hc l hl => hvars c (by simp [hc]) l hl
+    simp only [evalCNF, List.all_cons, evalClause_eq_of_lt cl hcl_vars heq]
+    congr 1
+    exact ih hφ_vars
+
+/-- Wire-monotonicity: `compileCircuit c nextW` never decreases the free-wire counter. -/
+theorem compileCircuit_nextW_le {n : ℕ} (c : BoolCircuit n) (nextW : ℕ) :
+    nextW ≤ (compileCircuit c nextW).2.2 := by
+  induction c generalizing nextW with
+  | input _ => simp [compileCircuit]
+  | const _ => simp [compileCircuit]
+  | not c ih =>
+    dsimp only [compileCircuit]
+    exact Nat.le_trans (ih nextW) (Nat.le_succ _)
+  | and c₁ c₂ ih₁ ih₂ =>
+    dsimp only [compileCircuit]
+    exact Nat.le_trans (ih₁ nextW) (Nat.le_trans (ih₂ (compileCircuit c₁ nextW).2.2) (Nat.le_succ _))
+  | or c₁ c₂ ih₁ ih₂ =>
+    dsimp only [compileCircuit]
+    exact Nat.le_trans (ih₁ nextW) (Nat.le_trans (ih₂ (compileCircuit c₁ nextW).2.2) (Nat.le_succ _))
+  | xor c₁ c₂ ih₁ ih₂ =>
+    dsimp only [compileCircuit]
+    exact Nat.le_trans (ih₁ nextW) (Nat.le_trans (ih₂ (compileCircuit c₁ nextW).2.2) (Nat.le_succ _))
+
+/-- Wire-freshness: when `n ≤ nextW`, all variables in `compileCircuit c nextW` and its
+    output wire are strictly bounded by `(compileCircuit c nextW).2.2`. -/
+theorem compileCircuit_vars_lt {n : ℕ} (c : BoolCircuit n) (nextW : ℕ) (hn : n ≤ nextW) :
+    CNFVarsLt (compileCircuit c nextW).1 (compileCircuit c nextW).2.2 ∧
+      (compileCircuit c nextW).2.1 < (compileCircuit c nextW).2.2 := by
+  induction c generalizing nextW with
+  | input i =>
+    simp only [compileCircuit, CNFVarsLt, List.not_mem_nil, false_implies, implies_true, true_and]
+    exact Nat.lt_of_lt_of_le i.isLt hn
+  | const b =>
+    simp only [compileCircuit, constGateCNF, CNFVarsLt, List.mem_singleton]
+    constructor
+    · rintro cl rfl l hl
+      simp only [List.mem_singleton] at hl
+      subst hl
+      exact Nat.lt_succ_self nextW
+    · exact Nat.lt_succ_self nextW
+  | not c ih =>
+    rcases ih nextW hn with ⟨hφ, hout⟩
+    dsimp only [compileCircuit]
+    rw [CNFVarsLt_append]
+    refine ⟨⟨CNFVarsLt_mono hφ (Nat.le_succ _), ?_⟩, Nat.lt_succ_self _⟩
+    intro cl hcl l hl
+    simp only [notGateCNF, List.mem_cons, List.not_mem_nil, or_false] at hcl
+    rcases hcl with rfl | rfl <;>
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hl <;>
+      rcases hl with rfl | rfl
+    · exact Nat.lt_succ_of_lt hout
+    · exact Nat.lt_succ_self _
+    · exact Nat.lt_succ_of_lt hout
+    · exact Nat.lt_succ_self _
+  | and c₁ c₂ ih₁ ih₂ =>
+    have hle₁ := compileCircuit_nextW_le c₁ nextW
+    rcases ih₁ nextW hn with ⟨hφ₁, hout₁⟩
+    rcases ih₂ (compileCircuit c₁ nextW).2.2 (Nat.le_trans hn hle₁) with ⟨hφ₂, hout₂⟩
+    have hle₂ := compileCircuit_nextW_le c₂ (compileCircuit c₁ nextW).2.2
+    dsimp only [compileCircuit]
+    rw [CNFVarsLt_append, CNFVarsLt_append]
+    refine ⟨⟨⟨CNFVarsLt_mono hφ₁ (Nat.le_trans hle₂ (Nat.le_succ _)),
+      CNFVarsLt_mono hφ₂ (Nat.le_succ _)⟩, ?_⟩, Nat.lt_succ_self _⟩
+    intro cl hcl l hl
+    simp only [andGateCNF, List.mem_cons, List.not_mem_nil, or_false] at hcl
+    rcases hcl with rfl | rfl | rfl <;>
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hl <;>
+      rcases hl with rfl | rfl | rfl <;>
+      first
+      | exact Nat.lt_succ_of_lt (Nat.lt_of_lt_of_le hout₁ hle₂)
+      | exact Nat.lt_succ_of_lt hout₂
+      | exact Nat.lt_succ_self _
+  | or c₁ c₂ ih₁ ih₂ =>
+    have hle₁ := compileCircuit_nextW_le c₁ nextW
+    rcases ih₁ nextW hn with ⟨hφ₁, hout₁⟩
+    rcases ih₂ (compileCircuit c₁ nextW).2.2 (Nat.le_trans hn hle₁) with ⟨hφ₂, hout₂⟩
+    have hle₂ := compileCircuit_nextW_le c₂ (compileCircuit c₁ nextW).2.2
+    dsimp only [compileCircuit]
+    rw [CNFVarsLt_append, CNFVarsLt_append]
+    refine ⟨⟨⟨CNFVarsLt_mono hφ₁ (Nat.le_trans hle₂ (Nat.le_succ _)),
+      CNFVarsLt_mono hφ₂ (Nat.le_succ _)⟩, ?_⟩, Nat.lt_succ_self _⟩
+    intro cl hcl l hl
+    simp only [orGateCNF, List.mem_cons, List.not_mem_nil, or_false] at hcl
+    rcases hcl with rfl | rfl | rfl <;>
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hl <;>
+      rcases hl with rfl | rfl | rfl <;>
+      first
+      | exact Nat.lt_succ_of_lt (Nat.lt_of_lt_of_le hout₁ hle₂)
+      | exact Nat.lt_succ_of_lt hout₂
+      | exact Nat.lt_succ_self _
+  | xor c₁ c₂ ih₁ ih₂ =>
+    have hle₁ := compileCircuit_nextW_le c₁ nextW
+    rcases ih₁ nextW hn with ⟨hφ₁, hout₁⟩
+    rcases ih₂ (compileCircuit c₁ nextW).2.2 (Nat.le_trans hn hle₁) with ⟨hφ₂, hout₂⟩
+    have hle₂ := compileCircuit_nextW_le c₂ (compileCircuit c₁ nextW).2.2
+    dsimp only [compileCircuit]
+    rw [CNFVarsLt_append, CNFVarsLt_append]
+    refine ⟨⟨⟨CNFVarsLt_mono hφ₁ (Nat.le_trans hle₂ (Nat.le_succ _)),
+      CNFVarsLt_mono hφ₂ (Nat.le_succ _)⟩, ?_⟩, Nat.lt_succ_self _⟩
+    intro cl hcl l hl
+    simp only [xorGateCNF, List.mem_cons, List.not_mem_nil, or_false] at hcl
+    rcases hcl with rfl | rfl | rfl | rfl <;>
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hl <;>
+      rcases hl with rfl | rfl | rfl <;>
+      first
+      | exact Nat.lt_succ_of_lt (Nat.lt_of_lt_of_le hout₁ hle₂)
+      | exact Nat.lt_succ_of_lt hout₂
+      | exact Nat.lt_succ_self _
+
+/-- **General Recursive Tseitin Completeness Theorem:**
+    Any input assignment `x` (with `σ₀` agreeing on `0..n-1` and `n ≤ nextW`) extends to
+    an assignment `σ` agreeing with `σ₀` below `nextW`, satisfying `(compileCircuit c nextW).1`,
+    and assigning `(compileCircuit c nextW).2.1` to `c.eval x`. -/
+theorem compileCircuit_complete {n : ℕ} (c : BoolCircuit n) (nextW : ℕ)
+    (hn : n ≤ nextW) (x : Fin n → Bool) (σ₀ : ℕ → Bool)
+    (hx₀ : ∀ i : Fin n, σ₀ i.val = x i) :
+    ∃ σ : ℕ → Bool,
+      (∀ v, v < nextW → σ v = σ₀ v) ∧
+      evalCNF σ (compileCircuit c nextW).1 = true ∧
+      σ (compileCircuit c nextW).2.1 = c.eval x := by
+  induction c generalizing nextW σ₀ with
+  | input i =>
+    exact ⟨σ₀, fun _ _ => rfl, by simp [compileCircuit, evalCNF], hx₀ i⟩
+  | const b =>
+    refine ⟨fun v => if v = nextW then b else σ₀ v, ?_, ?_, ?_⟩
+    · intro v hv
+      simp [Nat.ne_of_lt hv]
+    · simp only [compileCircuit]
+      exact (constGateCNF_iff _ b nextW).mpr (by simp)
+    · simp [compileCircuit, BoolCircuit.eval]
+  | not c ih =>
+    rcases ih nextW hn σ₀ hx₀ with ⟨σ₁, hpres₁, hsat₁, heval₁⟩
+    rcases compileCircuit_vars_lt c nextW hn with ⟨hvars₁, hout₁⟩
+    have hle₁ := compileCircuit_nextW_le c nextW
+    let w1 := (compileCircuit c nextW).2.2
+    let σ : ℕ → Bool := fun v => if v = w1 then !(c.eval x) else σ₁ v
+    refine ⟨σ, ?_, ?_, ?_⟩
+    · intro v hv
+      have hvw : v ≠ w1 := Nat.ne_of_lt (Nat.lt_of_lt_of_le hv hle₁)
+      simp [σ, hvw, hpres₁ v hv]
+    · simp only [compileCircuit, evalCNF_append]
+      constructor
+      · have heq : evalCNF σ (compileCircuit c nextW).1 = evalCNF σ₁ (compileCircuit c nextW).1 :=
+          evalCNF_eq_of_lt hvars₁ (fun v (hv : v < w1) => by simp [σ, Nat.ne_of_lt hv])
+        rw [heq]
+        exact hsat₁
+      · apply (notGateCNF_iff σ (compileCircuit c nextW).2.1 w1).mpr
+        have hout_ne : (compileCircuit c nextW).2.1 ≠ w1 := Nat.ne_of_lt hout₁
+        simp [σ, hout_ne, heval₁]
+    · simp [compileCircuit, BoolCircuit.eval, σ, w1]
+  | and c₁ c₂ ih₁ ih₂ =>
+    rcases ih₁ nextW hn σ₀ hx₀ with ⟨σ₁, hpres₁, hsat₁, heval₁⟩
+    have hle₁ := compileCircuit_nextW_le c₁ nextW
+    have hx₁ : ∀ i : Fin n, σ₁ i.val = x i := fun i => by
+      rw [hpres₁ i.val (Nat.lt_of_lt_of_le i.isLt hn), hx₀ i]
+    let w1 := (compileCircuit c₁ nextW).2.2
+    rcases ih₂ w1 (Nat.le_trans hn hle₁) σ₁ hx₁ with ⟨σ₂, hpres₂, hsat₂, heval₂⟩
+    have hle₂ := compileCircuit_nextW_le c₂ w1
+    rcases compileCircuit_vars_lt c₁ nextW hn with ⟨hvars₁, hout₁⟩
+    rcases compileCircuit_vars_lt c₂ w1 (Nat.le_trans hn hle₁) with ⟨hvars₂, hout₂⟩
+    let w2 := (compileCircuit c₂ w1).2.2
+    let σ : ℕ → Bool := fun v => if v = w2 then (c₁.eval x && c₂.eval x) else σ₂ v
+    refine ⟨σ, ?_, ?_, ?_⟩
+    · intro v hv
+      have hvw1 : v < w1 := Nat.lt_of_lt_of_le hv hle₁
+      have hvw2 : v ≠ w2 := Nat.ne_of_lt (Nat.lt_of_lt_of_le hvw1 hle₂)
+      simp [σ, hvw2, hpres₂ v hvw1, hpres₁ v hv]
+    · simp only [compileCircuit, evalCNF_append]
+      refine ⟨⟨?_, ?_⟩, ?_⟩
+      · have heq : evalCNF σ (compileCircuit c₁ nextW).1 = evalCNF σ₁ (compileCircuit c₁ nextW).1 :=
+          evalCNF_eq_of_lt hvars₁ (fun v hv => by
+            have hvw2 : v ≠ w2 := Nat.ne_of_lt (Nat.lt_of_lt_of_le hv hle₂)
+            simp [σ, hvw2, hpres₂ v hv])
+        rw [heq]
+        exact hsat₁
+      · have heq : evalCNF σ (compileCircuit c₂ w1).1 = evalCNF σ₂ (compileCircuit c₂ w1).1 :=
+          evalCNF_eq_of_lt hvars₂ (fun v (hv : v < w2) => by simp [σ, Nat.ne_of_lt hv])
+        rw [heq]
+        exact hsat₂
+      · apply (andGateCNF_iff σ (compileCircuit c₁ nextW).2.1 (compileCircuit c₂ w1).2.1 w2).mpr
+        have ho1 : (compileCircuit c₁ nextW).2.1 ≠ w2 :=
+          Nat.ne_of_lt (Nat.lt_of_lt_of_le hout₁ hle₂)
+        have ho2 : (compileCircuit c₂ w1).2.1 ≠ w2 := Nat.ne_of_lt hout₂
+        simp [σ, ho1, ho2, hpres₂ _ hout₁, heval₁, heval₂]
+    · simp [compileCircuit, BoolCircuit.eval, σ, w1, w2]
+  | or c₁ c₂ ih₁ ih₂ =>
+    rcases ih₁ nextW hn σ₀ hx₀ with ⟨σ₁, hpres₁, hsat₁, heval₁⟩
+    have hle₁ := compileCircuit_nextW_le c₁ nextW
+    have hx₁ : ∀ i : Fin n, σ₁ i.val = x i := fun i => by
+      rw [hpres₁ i.val (Nat.lt_of_lt_of_le i.isLt hn), hx₀ i]
+    let w1 := (compileCircuit c₁ nextW).2.2
+    rcases ih₂ w1 (Nat.le_trans hn hle₁) σ₁ hx₁ with ⟨σ₂, hpres₂, hsat₂, heval₂⟩
+    have hle₂ := compileCircuit_nextW_le c₂ w1
+    rcases compileCircuit_vars_lt c₁ nextW hn with ⟨hvars₁, hout₁⟩
+    rcases compileCircuit_vars_lt c₂ w1 (Nat.le_trans hn hle₁) with ⟨hvars₂, hout₂⟩
+    let w2 := (compileCircuit c₂ w1).2.2
+    let σ : ℕ → Bool := fun v => if v = w2 then (c₁.eval x || c₂.eval x) else σ₂ v
+    refine ⟨σ, ?_, ?_, ?_⟩
+    · intro v hv
+      have hvw1 : v < w1 := Nat.lt_of_lt_of_le hv hle₁
+      have hvw2 : v ≠ w2 := Nat.ne_of_lt (Nat.lt_of_lt_of_le hvw1 hle₂)
+      simp [σ, hvw2, hpres₂ v hvw1, hpres₁ v hv]
+    · simp only [compileCircuit, evalCNF_append]
+      refine ⟨⟨?_, ?_⟩, ?_⟩
+      · have heq : evalCNF σ (compileCircuit c₁ nextW).1 = evalCNF σ₁ (compileCircuit c₁ nextW).1 :=
+          evalCNF_eq_of_lt hvars₁ (fun v hv => by
+            have hvw2 : v ≠ w2 := Nat.ne_of_lt (Nat.lt_of_lt_of_le hv hle₂)
+            simp [σ, hvw2, hpres₂ v hv])
+        rw [heq]
+        exact hsat₁
+      · have heq : evalCNF σ (compileCircuit c₂ w1).1 = evalCNF σ₂ (compileCircuit c₂ w1).1 :=
+          evalCNF_eq_of_lt hvars₂ (fun v (hv : v < w2) => by simp [σ, Nat.ne_of_lt hv])
+        rw [heq]
+        exact hsat₂
+      · apply (orGateCNF_iff σ (compileCircuit c₁ nextW).2.1 (compileCircuit c₂ w1).2.1 w2).mpr
+        have ho1 : (compileCircuit c₁ nextW).2.1 ≠ w2 :=
+          Nat.ne_of_lt (Nat.lt_of_lt_of_le hout₁ hle₂)
+        have ho2 : (compileCircuit c₂ w1).2.1 ≠ w2 := Nat.ne_of_lt hout₂
+        simp [σ, ho1, ho2, hpres₂ _ hout₁, heval₁, heval₂]
+    · simp [compileCircuit, BoolCircuit.eval, σ, w1, w2]
+  | xor c₁ c₂ ih₁ ih₂ =>
+    rcases ih₁ nextW hn σ₀ hx₀ with ⟨σ₁, hpres₁, hsat₁, heval₁⟩
+    have hle₁ := compileCircuit_nextW_le c₁ nextW
+    have hx₁ : ∀ i : Fin n, σ₁ i.val = x i := fun i => by
+      rw [hpres₁ i.val (Nat.lt_of_lt_of_le i.isLt hn), hx₀ i]
+    let w1 := (compileCircuit c₁ nextW).2.2
+    rcases ih₂ w1 (Nat.le_trans hn hle₁) σ₁ hx₁ with ⟨σ₂, hpres₂, hsat₂, heval₂⟩
+    have hle₂ := compileCircuit_nextW_le c₂ w1
+    rcases compileCircuit_vars_lt c₁ nextW hn with ⟨hvars₁, hout₁⟩
+    rcases compileCircuit_vars_lt c₂ w1 (Nat.le_trans hn hle₁) with ⟨hvars₂, hout₂⟩
+    let w2 := (compileCircuit c₂ w1).2.2
+    let σ : ℕ → Bool := fun v => if v = w2 then Bool.xor (c₁.eval x) (c₂.eval x) else σ₂ v
+    refine ⟨σ, ?_, ?_, ?_⟩
+    · intro v hv
+      have hvw1 : v < w1 := Nat.lt_of_lt_of_le hv hle₁
+      have hvw2 : v ≠ w2 := Nat.ne_of_lt (Nat.lt_of_lt_of_le hvw1 hle₂)
+      simp [σ, hvw2, hpres₂ v hvw1, hpres₁ v hv]
+    · simp only [compileCircuit, evalCNF_append]
+      refine ⟨⟨?_, ?_⟩, ?_⟩
+      · have heq : evalCNF σ (compileCircuit c₁ nextW).1 = evalCNF σ₁ (compileCircuit c₁ nextW).1 :=
+          evalCNF_eq_of_lt hvars₁ (fun v hv => by
+            have hvw2 : v ≠ w2 := Nat.ne_of_lt (Nat.lt_of_lt_of_le hv hle₂)
+            simp [σ, hvw2, hpres₂ v hv])
+        rw [heq]
+        exact hsat₁
+      · have heq : evalCNF σ (compileCircuit c₂ w1).1 = evalCNF σ₂ (compileCircuit c₂ w1).1 :=
+          evalCNF_eq_of_lt hvars₂ (fun v (hv : v < w2) => by simp [σ, Nat.ne_of_lt hv])
+        rw [heq]
+        exact hsat₂
+      · apply (xorGateCNF_iff σ (compileCircuit c₁ nextW).2.1 (compileCircuit c₂ w1).2.1 w2).mpr
+        have ho1 : (compileCircuit c₁ nextW).2.1 ≠ w2 :=
+          Nat.ne_of_lt (Nat.lt_of_lt_of_le hout₁ hle₂)
+        have ho2 : (compileCircuit c₂ w1).2.1 ≠ w2 := Nat.ne_of_lt hout₂
+        simp [σ, ho1, ho2, hpres₂ _ hout₁, heval₁, heval₂]
+    · simp [compileCircuit, BoolCircuit.eval, σ, w1, w2]
+
 /-! ## 3. Non-Uniform Circuit Complexity (`P/poly`) & Lower-Bound Decomposition -/
 
 /-- A family of Boolean predicates `L n : (Fin n → Bool) → Prop` is in `P/poly`
@@ -408,6 +702,9 @@ theorem algebrization_barrier {AlgExt : Type*}
 #print axioms xorGateCNF_iff
 #print axioms compileCircuit_sound
 #print axioms compileCircuit_clauses_le
+#print axioms compileCircuit_nextW_le
+#print axioms compileCircuit_vars_lt
+#print axioms compileCircuit_complete
 #print axioms circuit_lower_bound_separates_from_P
 #print axioms relativization_barrier
 #print axioms natural_proofs_barrier
