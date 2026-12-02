@@ -335,9 +335,9 @@ class MCTSLeanProver:
         return suggestion if suggestion else None
 
     def suggest_mathlib_tactic(self, code_with_hole: str) -> Optional[str]:
-        """Probe a hole with `exact?` and `apply?` and return the suggested tactic if it verifies."""
-        for probe in ("exact?", "apply?"):
-            probed = code_with_hole.replace("__HOLE__", probe, 1)
+        """Probe a hole with `exact?`, `apply?`, `simp?`, and `aesop?` and return the suggested tactic if it closes the goal."""
+        for probe in ("exact?", "apply?", "simp?", "aesop?"):
+            probed = code_with_hole.replace("__HOLE__", f"({probe}; done)", 1)
             _, out = self.verify_lean(probed)
             suggestion = self._parse_try_this(out)
             if suggestion:
@@ -523,9 +523,26 @@ class MCTSLeanProver:
                 hole_src = f"{current[:match.start()]}__HOLE__{current[match.end():]}"
                 chosen = self.suggest_mathlib_tactic(hole_src)
                 if chosen is None:
+                    # 2-step batched fallback for implication / conjunction goals
+                    for step1 in ("intro", "constructor", "ext"):
+                        cand2 = f"{current[:match.start()]}({step1} <;> (first | {branches})){current[match.end():]}"
+                        ok2, _ = self.verify_lean(cand2)
+                        if ok2:
+                            chosen = f"{step1} <;> (first | {branches})"
+                            break
+                if chosen is None:
                     return False, current, used
             else:
-                return False, current, used
+                # 2-step core fallback
+                chosen = None
+                for step1 in ("intro h", "constructor", "dsimp"):
+                    cand2 = f"{current[:match.start()]}({step1} <;> (first | {branches})){current[match.end():]}"
+                    ok2, _ = self.verify_lean(cand2)
+                    if ok2:
+                        chosen = f"{step1} <;> (first | {branches})"
+                        break
+                if chosen is None:
+                    return False, current, used
 
             current = f"{current[:match.start()]}{chosen}{current[match.end():]}"
             used.append(chosen)

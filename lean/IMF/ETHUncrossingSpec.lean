@@ -79,4 +79,17 @@ theorem bit_swap_is_involution (b : Int) : bit_swap_sign (bit_swap_sign b) = b :
   dsimp [bit_swap_sign]
   omega
 
+/-- Real-valued Householder reflection `H_u(v) = v - 2 (u ⬝ᵥ v) u` preserves Euclidean norm when `u ⬝ᵥ u = 1`. -/
+theorem householder_norm_preserving_real {n : ℕ} (u v : Fin n → ℝ) (hu : u ⬝ᵥ u = 1) :
+    let Hv := v - (2 * (u ⬝ᵥ v)) • u
+    Hv ⬝ᵥ Hv = v ⬝ᵥ v := by
+  intro Hv
+  dsimp [Hv]
+  rw [sub_dotProduct, dotProduct_sub, dotProduct_sub, smul_dotProduct, dotProduct_smul,
+    dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul,
+    hu, dotProduct_comm v u]
+  ring
+
+#print axioms householder_norm_preserving_real
+
 end IMF

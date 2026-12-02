@@ -219,7 +219,7 @@ def main() -> None:
     print(f"[*] Target parquet: {parquet_rel}")
 
     if args.dry_run:
-        res = _run(["lean", "-j", "1", str(lean_path)], check=False)
+        res = _run(["lake", "env", "lean", "-j", "1", str(lean_path)], check=False)
         if res.returncode != 0:
             raise RuntimeError(f"Lean compile failed in dry-run:\n{res.stderr or res.stdout}")
         print("[✓] Dry-run Lean compile succeeded; exiting without repository mutations.")
@@ -227,7 +227,7 @@ def main() -> None:
 
     # 1. Verify Lean file compiles & zero sorry + integrity audit
     print(f"[1/6] Checking Lean 4 module {args.lean_file}...")
-    _run(["lean", "-j", "1", str(lean_path)])
+    _run(["lake", "env", "lean", "-j", "1", str(lean_path)])
     _run([py, "scripts/verify_mathlib_proof_integrity.py", "--all", "--strict"])
     if not args.skip_lake_audit:
         _run([py, "scripts/verify_lean4_axioms.py"])

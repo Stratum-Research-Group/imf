@@ -110,9 +110,11 @@ class LeanTacticSearchEngine:
             if ok:
                 return True, candidate_code, attempt
 
-        # 3. Symbolic Mathlib/Core ATP fallback
-        sym_res = self.symbolic_prover.search_proof(theorem_decl, max_iterations=max(10, max_attempts * 4))
-        if sym_res["success"]:
-            return True, sym_res["proof_code"], max_attempts
+        # 3. Symbolic Mathlib/Core ATP fallback (when initialized and budget allows)
+        sym_prover = getattr(self, "symbolic_prover", None)
+        if sym_prover is not None and max_attempts > 1:
+            sym_res = sym_prover.search_proof(theorem_decl, max_iterations=max(10, max_attempts * 4))
+            if sym_res["success"]:
+                return True, sym_res["proof_code"], max_attempts
 
         return False, attempt_code, max_attempts

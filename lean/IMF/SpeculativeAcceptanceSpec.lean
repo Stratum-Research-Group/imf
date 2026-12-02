@@ -63,4 +63,15 @@ theorem speculative_residual_nonneg (P_target P_draft : Nat) (_h : P_target ≥ 
     P_target - P_draft ≥ 0 := by
   exact Nat.zero_le (P_target - P_draft)
 
+/-- Real-valued speculative decoding conservation: accepted mass `min p_t p_d` plus
+    residual `max (p_t - p_d) 0` equals target probability `p_t`. -/
+theorem speculative_real_mass_conservation (p_t p_d : ℝ) :
+    min p_t p_d + max (p_t - p_d) 0 = p_t := by
+  rcases le_total p_t p_d with h | h
+  · rw [min_eq_left h, max_eq_right (sub_nonpos.mpr h), add_zero]
+  · rw [min_eq_right h, max_eq_left (sub_nonneg.mpr h)]
+    ring
+
+#print axioms speculative_real_mass_conservation
+
 end IMF

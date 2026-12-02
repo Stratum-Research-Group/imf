@@ -93,4 +93,11 @@ theorem arch70b_imf_compression_ratio_exceeds_80x :
     arch70b_fp16_dense_bytes / arch70b_total_imf_bytes ≥ 80 := by
   decide
 
+/-- Real-valued compression ratio bound: if compressed bytes c > 0 and dense ≥ 80 * c, then dense / c ≥ 80 in ℝ. -/
+theorem arch70b_real_compression_ratio (dense c : ℝ) (hc : 0 < c) (h80 : 80 * c ≤ dense) :
+    80 ≤ dense / c :=
+  (le_div_iff₀ hc).mpr h80
+
+#print axioms arch70b_real_compression_ratio
+
 end IMF

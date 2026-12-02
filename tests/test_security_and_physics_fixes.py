@@ -153,7 +153,7 @@ def test_item8_f01_f02_kernels_and_ring_magnet_magneto_optics():
     # 1. Lean 4 symmetry model compiles cleanly with zero sorry
     lean_path = Path("lean/RingMagnetNeutralPlaneProof.lean")
     assert lean_path.exists()
-    l_res = subprocess.run(["lean", "-j", "1", str(lean_path)], capture_output=True, text=True, check=False)
+    l_res = subprocess.run(["lake", "env", "lean", "-j", "1", str(lean_path)], capture_output=True, text=True, check=False)
     assert l_res.returncode == 0, l_res.stderr or l_res.stdout
 
     # 2. Ring-magnet N52 physical field & viewing-film simulation

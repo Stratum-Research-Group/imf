@@ -83,3 +83,15 @@ def test_ucb1_mcts_multistep_search():
         )
         assert res["success"] is True
         assert res["tactics"] == ["refine ⟨42, ?_⟩", "rfl"]
+
+
+def test_repair_sorry_twostep_fallback():
+    with MCTSLeanProver(timeout_sec=10.0) as prover:
+        src = (
+            "theorem two_step_hole : ∀ n : Nat, n = n := by\n"
+            "  sorry\n"
+        )
+        ok, repaired, used = prover.repair_sorry_in_source(src, tactics=["rfl"])
+        assert ok is True
+        assert "sorry" not in repaired
+        assert len(used) == 1
