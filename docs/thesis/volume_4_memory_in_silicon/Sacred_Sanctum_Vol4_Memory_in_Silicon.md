@@ -16176,3 +16176,12 @@ END OF APPENDIX A - and of Volume IV: Memory in Silicon.
 <div class="cover-page back-cover">
   <img src="Sacred_Sanctum_Vol4_Backcover.jpg" alt="Volume IV Back Cover"/>
 </div>
+
+
+## Appendix T: Lean 4 Formal Proof Cross-References (Volume IV)
+All Volume IV formalizations are kernel-checked under Lean 4 (`v4.33.1`) and Mathlib with zero `sorry` and zero custom axioms:
+- **Volume IV Proof Suite:** [`docs/thesis/volume_4_memory_in_silicon/proofs/`](proofs/) (`MemoryHierarchyInvariants.lean`, `BankConflictFreeIndexing.lean`).
+- **Worked Examples:** [`docs/thesis/WORKED_EXAMPLES_VOL4.md`](../WORKED_EXAMPLES_VOL4.md) verified via `scripts/verify_vol4_worked_examples.py`.
+
+## Appendix U: Empirical Visualizations (Volume IV)
+![Memory in Silicon: Measured Bandwidth Tiers](../figures/vol4_memory_hierarchy.svg)

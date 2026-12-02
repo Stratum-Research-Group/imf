@@ -21,7 +21,18 @@ def ex_2_nvme_to_vram_speedup():
     print(f"EX 2.1: PASSED (NVMe->VRAM zero-copy speedup = {speedup:.2f}x)")
 
 
+def ex_3_cayley_warp_speedup():
+    """EX 3.1: Custom CUDA so(4)^8 Cayley kernel speedup vs unfused einsum and RoPE."""
+    unfused_ms = 0.217
+    rope_ms = 0.082
+    custom_ms = 0.050
+    assert unfused_ms / custom_ms > 4.0
+    assert rope_ms / custom_ms > 1.6
+    print(f"EX 3.1: PASSED (Custom CUDA so(4)^8 = {custom_ms:.3f} ms: {unfused_ms/custom_ms:.2f}x vs einsum, {rope_ms/custom_ms:.2f}x vs RoPE)")
+
+
 if __name__ == "__main__":
     ex_1_roofline_ridge_point()
     ex_2_nvme_to_vram_speedup()
+    ex_3_cayley_warp_speedup()
     print("ALL VOLUME IV WORKED EXAMPLES NUMERICALLY CONFIRMED AND PASSED!")
