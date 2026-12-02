@@ -112,4 +112,12 @@ theorem cross_polytope_vertex_scaling (dim : Nat) (h_dim : dim ≥ 2) :
   simp [crossPolytopeVertices]
   omega
 
+/-- Real-valued Russian-doll nested shell radius monotonicity: if `0 ≤ r₁ ≤ r₂`,
+    then `r₁ ^ 2 ≤ r₂ ^ 2` (nested shell containment). -/
+theorem russian_doll_radius_sq_mono (r₁ r₂ : ℝ) (hr1 : 0 ≤ r₁) (hle : r₁ ≤ r₂) :
+    r₁ ^ 2 ≤ r₂ ^ 2 := by
+  nlinarith
+
+#print axioms russian_doll_radius_sq_mono
+
 end IMF

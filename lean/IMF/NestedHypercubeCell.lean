@@ -60,4 +60,11 @@ theorem nested_volume_preserved (a b : Nat) (ha : a ≥ 1) (hb : b ≥ 1) :
   rw [Nat.mul_one] at h
   exact h
 
+/-- Real-valued nested hypercube product volume positivity: `0 < a` and `0 < b` imply `0 < a * b`. -/
+theorem nested_real_volume_pos (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    0 < a * b :=
+  mul_pos ha hb
+
+#print axioms nested_real_volume_pos
+
 end IMF

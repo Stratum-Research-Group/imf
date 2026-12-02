@@ -91,4 +91,11 @@ theorem int4_throughput_multiplier (ops : Nat) :
     packed_register_throughput PrecisionTier.Int4 ops = ops * 8 := by
   rfl
 
+/-- Real-valued throughput speedup bound: packing factor `p ≥ 1` gives `p * ops ≥ ops` for `ops ≥ 0`. -/
+theorem packed_real_throughput_ge (p ops : ℝ) (hp : 1 ≤ p) (hops : 0 ≤ ops) :
+    ops ≤ p * ops := by
+  nlinarith
+
+#print axioms packed_real_throughput_ge
+
 end IMF

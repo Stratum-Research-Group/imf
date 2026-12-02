@@ -60,4 +60,12 @@ theorem register_acc_monotonic (acc term : Nat) :
     acc ≤ acc + term := by
   exact Nat.le_add_right acc term
 
+/-- Real-valued fused dequantization dot-product linearity: scaling weights by `s`
+    factors out of the inner product `∑ i, (s * w i) * x i = s * ∑ i, w i * x i`. -/
+theorem hardware_fused_scale_linear {n : ℕ} (s : ℝ) (w x : Fin n → ℝ) :
+    (s • w) ⬝ᵥ x = s * (w ⬝ᵥ x) :=
+  smul_dotProduct s w x
+
+#print axioms hardware_fused_scale_linear
+
 end IMF

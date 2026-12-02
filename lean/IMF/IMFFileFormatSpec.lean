@@ -62,4 +62,13 @@ theorem imf_compression_over_160x :
   dsimp [imf_layer_byte_footprint]
   decide
 
+/-- Real-valued dual-path compression ratio bound: if `dense ≥ 160 * imf` and `imf > 0`,
+    then `dense / imf ≥ 160` in `ℝ`. -/
+theorem imf_real_compression_ratio (dense imf_bytes : ℝ) (himf : 0 < imf_bytes)
+    (h160 : 160 * imf_bytes ≤ dense) :
+    160 ≤ dense / imf_bytes :=
+  (le_div_iff₀ himf).mpr h160
+
+#print axioms imf_real_compression_ratio
+
 end IMF

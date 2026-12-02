@@ -3,7 +3,7 @@
   "author": "Nicholas Charles Mynhardt (Stratum Research Group)",
   "hardware_target": "AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9",
   "completion_percentage": 19.84375,
-  "last_updated": "2026-12-02 10:42:43 UTC",
+  "last_updated": "2026-12-02 13:54:08 UTC",
   "blocks": [
     {
       "block_idx": 1,
@@ -294,24 +294,24 @@
     {
       "block_idx": 27,
       "steps": 1000000,
-      "elapsed_seconds": 2.83,
-      "steps_per_sec": 353356.89,
-      "raw_sha256": "a92cc22b38beed9069c45dff863f92e3a1cab37276ddc0299eb6df5f366171bd",
+      "elapsed_seconds": 5941.12,
+      "steps_per_sec": 168.32,
+      "raw_sha256": "4788f72f1da348fce4471e0e21d6c19e453864e7e088df3463a1b96204412bce",
       "archive_file": "dist/gym_32b_corpus/block_00027.tar.zst",
-      "archive_size_bytes": 20860268,
-      "archive_sha256": "9c776827c766bde41144d0977f9fbc2da9b75b62577e0243ec5f44a6b1ca4702",
-      "status": "placeholder_telemetry_scaffold"
+      "archive_size_bytes": 25387202,
+      "archive_sha256": "dd4328d7b87209d48a68c8850af91523443c525ddd0f61db6010667849942808",
+      "status": "fully_measured_archive"
     },
     {
       "block_idx": 28,
       "steps": 1000000,
-      "elapsed_seconds": 2.91,
-      "steps_per_sec": 343642.61,
-      "raw_sha256": "395eac737ec4cfe9e89ef247c367fdc058f91e0ef343c3ccf7acda28ed3d1d1e",
+      "elapsed_seconds": 4294.38,
+      "steps_per_sec": 232.86,
+      "raw_sha256": "9bb3b245a588e7d105d0720561ca216bd0915cc59d621dffb3d73fa958b0ebd3",
       "archive_file": "dist/gym_32b_corpus/block_00028.tar.zst",
-      "archive_size_bytes": 20867248,
-      "archive_sha256": "5d8d1631c294a6bb15e29291d1a73e69e92f845f3963197e4f9720b7e3525181",
-      "status": "placeholder_telemetry_scaffold"
+      "archive_size_bytes": 25429389,
+      "archive_sha256": "c858af2ce272631521dd7133cd22974b4ab4404a209c2e7188e6b909b785a124",
+      "status": "fully_measured_archive"
     },
     {
       "block_idx": 29,
@@ -15528,6 +15528,6 @@
   "total_blocks": 6350,
   "progress_pct": "19.84375%",
   "latest_epoch": "Intermediate Epoch XCV (6.35B Steps)",
-  "fully_measured_archives": 26,
-  "fully_measured_steps": 26000000
+  "fully_measured_archives": 28,
+  "fully_measured_steps": 28000000
 }

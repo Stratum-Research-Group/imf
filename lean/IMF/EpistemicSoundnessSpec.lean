@@ -59,4 +59,12 @@ theorem e8_chamber_margin_positive :
     e8_cosine_denominator - e8_max_nonidentical_cosine_numerator > 0 := by
   decide
 
+/-- Real-valued E8 chamber separation margin: if non-identical cosine ≤ 1/2,
+    then the angular separation gap `1 - cos_θ ≥ 1/2 > 0`. -/
+theorem e8_real_chamber_margin (cos_θ : ℝ) (hcos : cos_θ ≤ 1 / 2) :
+    1 / 2 ≤ 1 - cos_θ := by
+  linarith
+
+#print axioms e8_real_chamber_margin
+
 end IMF

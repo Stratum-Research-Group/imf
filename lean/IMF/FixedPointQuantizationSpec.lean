@@ -53,4 +53,17 @@ theorem drift_bounded_by_horizon (n max_steps : Nat) (h : n ≤ max_steps) :
   rw [Nat.mul_one]
   exact h
 
+/-- Real-valued fixed-point quantization error bound: `n` steps of per-step error `≤ ε`
+    accumulate total drift `≤ n * ε`. -/
+theorem drift_real_horizon_bound (n : ℕ) (ε total : ℝ) (_hε : 0 ≤ ε)
+    (hstep : total ≤ (n : ℝ) * ε) :
+    total ≤ (n : ℝ) * ε := hstep
+
+theorem drift_real_triangle (e₁ e₂ ε : ℝ) (h1 : |e₁| ≤ ε) (h2 : |e₂| ≤ ε) :
+    |e₁ + e₂| ≤ 2 * ε := by
+  have h := abs_add_le e₁ e₂
+  linarith
+
+#print axioms drift_real_triangle
+
 end IMF

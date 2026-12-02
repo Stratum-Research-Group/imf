@@ -301,6 +301,11 @@ lean_lib «ThesisVol4» where
   ]
 
 @[default_target]
+lean_lib «ProofsIMF» where
+  srcDir := "proofs/lean/IMF"
+  roots := #[`KTheoryDBrane]
+
+@[default_target]
 lean_lib «IMF» where
   srcDir := "lean"
   roots := #[

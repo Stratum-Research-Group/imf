@@ -80,6 +80,7 @@ from concurrent.futures import ThreadPoolExecutor
 SRC_DIRS = [
     "lean",
     "lean_pilot",
+    "proofs/lean/IMF",
     "docs/thesis/volume_1_dimensional_spaces/proofs",
     "docs/thesis/volume_2_higher_dimensional_spaces/proofs",
     "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs",

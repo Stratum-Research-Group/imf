@@ -169,7 +169,7 @@ if __name__ == "__main__":
         if args.dir is not None:
             dirs_to_audit = [Path(args.dir)]
         elif args.all:
-            dirs_to_audit = [d for d in (Path("lean"), Path("lean_pilot/Pilot"), Path("docs/thesis")) if d.exists()]
+            dirs_to_audit = [d for d in (Path("lean"), Path("lean_pilot/Pilot"), Path("docs/thesis"), Path("proofs/lean/IMF")) if d.exists()]
         else:
             dirs_to_audit = [Path("lean")]
 

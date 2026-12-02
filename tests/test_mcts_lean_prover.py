@@ -108,3 +108,14 @@ def test_mathlib_twostep_repair_sorry():
         assert ok is True
         assert "sorry" not in repaired
         assert len(used) == 1
+
+
+def test_mathlib_simp_question_premise_search():
+    with MCTSLeanProver(mathlib_timeout_sec=60.0) as prover:
+        src = (
+            "import Mathlib\n\n"
+            "theorem simp_list_append (xs : List ℕ) : xs ++ [] = xs := by\n"
+            "  __HOLE__\n"
+        )
+        suggested = prover.suggest_mathlib_tactic(src)
+        assert suggested is not None

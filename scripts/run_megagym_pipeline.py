@@ -300,7 +300,7 @@ def stage_pytest_suite(fast_mode: bool = False) -> bool:
     ]
 
     cmd = ["uv", "run", "pytest", "-q"] + test_targets
-    ok, dt, out = run_subcommand(cmd, f"Executing {len(test_targets)} PyTest Verification Modules")
+    ok, dt, out = run_subcommand(cmd, f"Executing {len(test_targets)} PyTest Verification Modules", timeout=600)
     return ok
 
 

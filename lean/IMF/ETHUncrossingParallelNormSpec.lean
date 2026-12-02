@@ -62,4 +62,15 @@ theorem eth_isometry_norm_preservation (E_old E_new B_max : Nat) (h_iso : E_new 
     E_old ≤ B_max ↔ E_new ≤ B_max := by
   rw [h_iso]
 
+open Matrix
+
+/-- Real-valued parallel orthogonal energy conservation: if `Uᵀ * U = 1`,
+    then `‖U *ᵥ x‖² = ‖x‖²` (dotProduct). -/
+theorem eth_parallel_isometry_real {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ)
+    (hU : Uᵀ * U = 1) (x : Fin n → ℝ) :
+    (U *ᵥ x) ⬝ᵥ (U *ᵥ x) = x ⬝ᵥ x := by
+  rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.mulVec_mulVec, hU, Matrix.one_mulVec]
+
+#print axioms eth_parallel_isometry_real
+
 end IMF
