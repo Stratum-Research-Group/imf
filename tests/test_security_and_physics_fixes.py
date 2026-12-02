@@ -823,3 +823,12 @@ def test_round13_eval_prompt_quality_frontier_flag():
 def test_round14_frontier_bridge_wiring():
     src = Path("scripts/eval_prompt_quality.py").read_text(encoding="utf-8")
     assert "imf_distilled_frontier_1.5b.imf" in src and "IMFReader" in src
+
+
+def test_round15_emeans_revive_dead_centroids():
+    from scripts.inspect_imf_weights import emeans_revive_dead_centroids
+
+    c = torch.eye(4)
+    counts = torch.tensor([100, 0, 50, 0])
+    rev = emeans_revive_dead_centroids(c, counts)
+    assert (rev[1] - c[0]).norm() > 0 and (rev[3] - c[0]).norm() > 0
