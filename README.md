@@ -639,6 +639,21 @@ Keybindings in MSS Void:
 
 ---
 
+### 7.3 Monograph Series (Volumes I–IV) & Verification
+- **Volumes I–III:** [`docs/thesis/The_Sacred_Sanctum-Foundations_of_Sovereign_Intelligence_v01.md`](docs/thesis/The_Sacred_Sanctum-Foundations_of_Sovereign_Intelligence_v01.md) (`v01`–`v03`), backed by 85 Mathlib proof modules (`26` Vol I, `9` Vol II, `50` Vol III) and SVG visualizations in `docs/thesis/figures/`.
+- **Volume IV (*Memory in Silicon*):** [`docs/thesis/volume_4_memory_in_silicon/Sacred_Sanctum_Vol4_Memory_in_Silicon.md`](docs/thesis/volume_4_memory_in_silicon/Sacred_Sanctum_Vol4_Memory_in_Silicon.md), backed by `MemoryHierarchyInvariants.lean` and `BankConflictFreeIndexing.lean`.
+- **Kernel-Bypass & DMA Roadmap:** [`docs/KERNEL_P2P_ROADMAP.md`](docs/KERNEL_P2P_ROADMAP.md) (complemented by `csrc/fused_iouring_weight_streamer.cpp` using `liburing` + `memfd_create`).
+- **Verify All 4 Volumes & Cross-References:**
+  ```bash
+  uv run python scripts/verify_vol1_worked_examples.py
+  uv run python scripts/verify_vol2_worked_examples.py
+  uv run python scripts/verify_vol3_worked_examples.py
+  uv run python scripts/verify_vol4_worked_examples.py
+  uv run python scripts/verify_monograph_links.py
+  ```
+
+---
+
 ## 8. Repository Structure
 
 ```
