@@ -61,3 +61,9 @@ The foundational results established by Fargues and Fontaine state:
 - **Lean 4 Proof Script:** `lean/MotivicHarderNarasimhanFFProof.lean` (Strictly `0 sorry`, `0 unproven axioms`).
 - **MegaGym Grand Corpus:** Blocks 2701–2750 certified in `dist/parquet_lake/blocks_2701_2750.parquet`.
 - **Cumulative Corpus Scale:** **2,750,000,000 deductive steps** across 2,750 sealed blocks (**8.5938%** completion towards 32B grand horizon).
+
+---
+
+### Sub-treatise Index (Papers 1431–1440)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

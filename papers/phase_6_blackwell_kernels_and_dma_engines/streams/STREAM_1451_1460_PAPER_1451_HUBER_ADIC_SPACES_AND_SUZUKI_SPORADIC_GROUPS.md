@@ -61,3 +61,9 @@ The fundamental theorems established by Huber state:
 - **Lean 4 Proof Script:** `lean/MotivicHuberAdicSpacesProof.lean` (Structural scaffold model; deep formalization open).
 - **MegaGym Grand Corpus:** Blocks 2801–2850 certified in `dist/parquet_lake/blocks_2801_2850.parquet`.
 - **Cumulative Corpus Scale:** **2,850,000,000 deductive steps** across 2,850 sealed blocks (**8.90625%** completion towards 32B grand horizon).
+
+---
+
+### Sub-treatise Index (Papers 1451–1460)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

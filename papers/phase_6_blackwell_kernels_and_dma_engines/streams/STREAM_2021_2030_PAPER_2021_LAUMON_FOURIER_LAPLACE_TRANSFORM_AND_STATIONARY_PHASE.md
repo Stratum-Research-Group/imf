@@ -37,3 +37,9 @@ Verified under `lean -j 1 lean/MotivicFourierLaplaceDeligneProof.lean` and `scri
 - **`laumon_dual_slope_gt_one`:** Machine-checked structural invariant in `lean/MotivicFourierLaplaceDeligneProof.lean` (`0 sorry`, `import Init`).
 
 - **Parquet Partition SHA-256 Digest (Block 5700):** `14f4ef5195c3ada7a3e4804ceda4fabf65f16b53a43748276d5fededbeb17b74`
+
+---
+
+### Sub-treatise Index (Papers 2021–2030)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

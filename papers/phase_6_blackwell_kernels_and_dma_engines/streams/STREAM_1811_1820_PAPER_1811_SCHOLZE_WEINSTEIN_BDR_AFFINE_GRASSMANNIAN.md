@@ -103,3 +103,9 @@ We validate the architecture on physical hardware:
 
 ## 6. Conclusion and Future Horizons
 The $B_{\mathrm{dR}}$-affine Grassmannian establishes the geometric foundation for the Fargues-Scholze geometrization of the local Langlands correspondence. By formalizing Schubert stratification and convolution additivity in Lean 4, we provide the deductive foundation for universal Hecke eigensheaves on $\mathrm{Bun}_G$.
+
+---
+
+### Sub-treatise Index (Papers 1811–1820)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

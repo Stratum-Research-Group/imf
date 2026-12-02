@@ -126,3 +126,9 @@ All theorems in `lean/MotivicLanglandsResidueEisensteinProof.lean` compile with 
 ## 6. Conclusion & Integration into the 32B Grand Horizon
 
 With Paper 1941 completed and blocks 5,251 through 5,300 compacted in the MegaGym Parquet Lake, cumulative certified execution reaches **5,300,000,000 steps** (**16.56250%** of the 32B Grand Horizon). Formalizing residue Eisenstein series completes the discrete-continuous harmonic classification of automorphic representations on $\operatorname{Bun}_G$.
+
+---
+
+### Sub-treatise Index (Papers 1941–1950)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

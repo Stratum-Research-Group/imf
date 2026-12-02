@@ -71,3 +71,9 @@ The mathematical architecture is formally verified in Lean 4 with **0 sorry** an
 - `ind_coherent_cone_dimension_bounded`: Formal proof that the singular support cone dimension is bounded by the ambient stack dimension.
 - `nilpotent_cone_codimension_nonneg`: Formal proof that the codimension $\dim(T^* \operatorname{Bun}_G) - \dim(\mathcal{N})$ is non-negative.
 - `categorical_dimensions_positive`: Formal proof of strict positivity of moduli dimensions for reductive groups of rank $\ge 1$.
+
+---
+
+### Sub-treatise Index (Papers 1881–1890)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

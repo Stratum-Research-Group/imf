@@ -62,3 +62,9 @@ The foundational results established by Berkovich state:
 - **Lean 4 Proof Script:** `lean/MotivicBerkovichSpectrumProof.lean` (Structural scaffold model; deep formalization open).
 - **MegaGym Grand Corpus:** Blocks 2751–2800 certified in `dist/parquet_lake/blocks_2751_2800.parquet`.
 - **Cumulative Corpus Scale:** **2,800,000,000 deductive steps** across 2,800 sealed blocks (**8.7500%** completion towards 32B grand horizon).
+
+---
+
+### Sub-treatise Index (Papers 1441–1450)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

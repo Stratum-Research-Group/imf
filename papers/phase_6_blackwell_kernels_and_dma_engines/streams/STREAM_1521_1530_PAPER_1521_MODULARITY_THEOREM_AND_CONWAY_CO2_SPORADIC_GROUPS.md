@@ -40,3 +40,9 @@ Formalized in `lean/MotivicShimuraTaniyamaProof.lean` as a self-contained struct
 | **Mixed-Radix NTT** | $N = 7,864,320$ (~8M points) | Analytical Extrapolation (SM 12.0 Tile Verified) | SM 12.0 Dedicated | Sub-ms (Extrapolated) |
 | **Conway $\mathrm{Co}_2$ Projector** | 23-D Leech Complement | Structural Projector Spec (`0 sorry`) | SM 12.0 Dedicated | Microsecond (Tile) |
 | **io_uring Multicast Demux** | 1-to-8 Ring Demux | Linux 6.18+ Ring Spec Verified | Non-blocking Ring | Sub-µs (Ring) |
+
+---
+
+### Sub-treatise Index (Papers 1521–1530)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

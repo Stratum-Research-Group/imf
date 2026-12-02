@@ -40,3 +40,9 @@ Formalized in `lean/MotivicTaylorWilesProof.lean` as a self-contained structural
 | **Mixed-Radix NTT** | $N = 503,316,480$ (~503M points) | Analytical Extrapolation (SM 12.0 Tile Verified) | SM 12.0 Dedicated | Sub-ms (Extrapolated) |
 | **Fischer $\mathrm{Fi}'_{24}$ Projector** | 8,671-D Representation | Structural Projector Spec (`0 sorry`) | SM 12.0 Dedicated | Microsecond (Tile) |
 | **io_uring MPMC Channel** | 4-in-4-out MPMC Ring | Linux 6.18+ Ring Spec Verified | Non-blocking Ring | Sub-µs (Ring) |
+
+---
+
+### Sub-treatise Index (Papers 1581–1590)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

@@ -52,3 +52,9 @@ The implementation in `lean/MotivicBeyondEndoscopyProof.lean` establishes:
 
 ---
 *Stratum Research Group — Grand Corpus Milestone 3.80B Steps.*
+
+---
+
+### Sub-treatise Index (Papers 1641–1650)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

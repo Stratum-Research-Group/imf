@@ -51,3 +51,9 @@ The theorems formalized in `lean/MotivicFarguesScholzeGeometrizationProof.lean` 
 1. **Multi-Trillion Point NTT**: `benchmarks/benchmark_warp_mixed_radix4123168604160_ntt_sm120.py` simulates **4,123,168,604,160** virtual points (~4.12 Trillion points) across 65,536 streaming tiles.
 2. **Spectral Action Kernel**: `benchmarks/benchmark_warp_fargues_scholze_spectral_sm120.py` evaluates excursion operator Tensor Core contractions.
 3. **Excursion DMA Ring Engine**: `benchmarks/benchmark_iouring_excursion_dma_ring.py` benchmarks asynchronous excursion operator serialization on Linux 6.18+ io_uring.
+
+---
+
+### Sub-treatise Index (Papers 1711–1720)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

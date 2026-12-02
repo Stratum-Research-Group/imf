@@ -51,3 +51,9 @@ The theorems formalized in `lean/MotivicChiralHomologyBeilinsonDrinfeldProof.lea
 1. **Hyper-Trillion Point NTT**: `benchmarks/benchmark_warp_mixed_radix32985348833280_ntt_sm120.py` simulates **32,985,348,833,280** virtual points (~33.0 Trillion points) across 524,288 streaming tiles.
 2. **Chiral Factorization Contraction Kernel**: `benchmarks/benchmark_warp_chiral_factorization_sm120.py` benchmarks Tensor Core projections evaluating chiral operad multiplication.
 3. **Factorization Mesh io_uring Ring**: `benchmarks/benchmark_iouring_factorization_mesh_ring.py` benchmarks asynchronous zero-copy coalescence sync on Linux 6.18+.
+
+---
+
+### Sub-treatise Index (Papers 1741–1750)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

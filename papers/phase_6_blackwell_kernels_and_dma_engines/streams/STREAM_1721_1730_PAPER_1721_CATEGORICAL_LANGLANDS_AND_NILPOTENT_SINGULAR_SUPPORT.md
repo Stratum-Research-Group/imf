@@ -51,3 +51,9 @@ The theorems formalized in `lean/MotivicCategoricalLanglandsGaitsgoryProof.lean`
 1. **Multi-Trillion Point NTT**: `benchmarks/benchmark_warp_mixed_radix8246337208320_ntt_sm120.py` simulates **8,246,337,208,320** virtual points (~8.25 Trillion points) across 131,072 streaming tiles.
 2. **Categorical D-Module Kernel**: `benchmarks/benchmark_warp_categorical_langlands_dmod_sm120.py` measures Tensor Core GFLOPS contracting IndCoh singular support projectors.
 3. **Singular Support io_uring Filter**: `benchmarks/benchmark_iouring_singular_support_filter.py` demonstrates zero-copy ring filtering of singular support events on Linux 6.18+.
+
+---
+
+### Sub-treatise Index (Papers 1721–1730)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

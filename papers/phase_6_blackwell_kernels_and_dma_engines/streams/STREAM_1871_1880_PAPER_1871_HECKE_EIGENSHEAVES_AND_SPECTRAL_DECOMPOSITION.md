@@ -71,3 +71,9 @@ The mathematical structure of Hecke eigensheaves is formally proved in Lean 4 wi
 - `hecke_composition_degree_symmetric`: Formal proof that composite Hecke correspondence dimension is symmetric and additive: $\dim(\mathrm{H}_{WV}) = \deg(V) + \deg(W)$.
 - `obstruction_complex_negative_vanishing`: Formal proof of negative degree vanishing for eigensheaf obstruction complexes.
 - `hecke_eigensheaf_support_positive`: Formal proof of strictly positive moduli stack dimension for all reductive groups with $\mathrm{rank}(G) \ge 1$.
+
+---
+
+### Sub-treatise Index (Papers 1871–1880)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

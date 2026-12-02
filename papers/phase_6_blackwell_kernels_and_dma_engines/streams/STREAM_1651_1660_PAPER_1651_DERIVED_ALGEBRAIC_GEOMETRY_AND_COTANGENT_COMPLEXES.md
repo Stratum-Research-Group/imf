@@ -54,3 +54,9 @@ The implementation in `lean/MotivicDerivedAlgebraicGeometryProof.lean` establish
 
 ---
 *Stratum Research Group — Grand Corpus Milestone 3.85B Steps.*
+
+---
+
+### Sub-treatise Index (Papers 1651–1660)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

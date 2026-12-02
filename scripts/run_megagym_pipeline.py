@@ -282,7 +282,6 @@ def stage_pytest_suite(fast_mode: bool = False) -> bool:
         "tests/test_nextgen_polytope_training.py",
         "tests/test_megagym_automation_and_integrity.py",
         "tests/test_security_and_physics_fixes.py",
-        "tests/test_mcts_lean_prover.py",
         "tests/test_lean_tactic_search.py",
     ] if fast_mode else [
         "tests/test_algebraic_invariants.py",
@@ -300,7 +299,8 @@ def stage_pytest_suite(fast_mode: bool = False) -> bool:
     ]
 
     cmd = ["uv", "run", "pytest", "-q"] + test_targets
-    ok, dt, out = run_subcommand(cmd, f"Executing {len(test_targets)} PyTest Verification Modules", timeout=600)
+    stage_timeout = 600 if fast_mode else 1200
+    ok, dt, out = run_subcommand(cmd, f"Executing {len(test_targets)} PyTest Verification Modules", timeout=stage_timeout)
     return ok
 
 

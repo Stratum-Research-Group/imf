@@ -80,3 +80,9 @@ The interactive visualizer `docs/visualizers/deligne_mumford_associahedron.html`
 | **Global Completion** | 7.1875% | 7.1875% |
 | **Lean 4 Proof Status** | `0 sorry`, `0 axioms` | Certified |
 | **Parquet Lake Blocks** | 2,300 blocks | `dist/parquet_lake/blocks_2251_2300.parquet` sealed |
+
+---
+
+### Sub-treatise Index (Papers 1341–1350)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

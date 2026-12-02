@@ -54,3 +54,9 @@ The theorems formalized in `lean/MotivicPerfectoidShimuraVarietiesProof.lean` ce
 1. **Trans-Trillion Point NTT**: `benchmarks/benchmark_warp_mixed_radix1030792151040_ntt_sm120.py` simulates **1,030,792,151,040** virtual points across 16,384 streaming tiles.
 2. **Hodge-Tate Period Contraction**: `benchmarks/benchmark_warp_hodge_tate_period_sm120.py` measures Tensor Core GFLOPS projecting Tate module filtrations to flag coordinates.
 3. **Credit-Based io_uring Pacer**: `benchmarks/benchmark_iouring_credit_flow_pacer.py` evaluates zero-loss flow pacing across asynchronous rings.
+
+---
+
+### Sub-treatise Index (Papers 1691–1700)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

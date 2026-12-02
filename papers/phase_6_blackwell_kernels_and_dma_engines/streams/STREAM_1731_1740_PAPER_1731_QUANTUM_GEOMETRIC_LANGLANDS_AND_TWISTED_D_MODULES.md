@@ -47,3 +47,9 @@ The theorems formalized in `lean/MotivicQuantumLanglandsProof.lean` certify:
 1. **Massive Multi-Trillion Point NTT**: `benchmarks/benchmark_warp_mixed_radix16492674416640_ntt_sm120.py` simulates **16,492,674,416,640** virtual points (~16.5 Trillion points) across 262,144 streaming tiles.
 2. **Quantum Twisted D-Module Kernel**: `benchmarks/benchmark_warp_quantum_twisted_dmod_sm120.py` benchmarks Tensor Core projections across dual level-inverted stacks.
 3. **Twisted Flow io_uring Sequencer**: `benchmarks/benchmark_iouring_twisted_flow_sequencer.py` evaluates zero-lock asynchronous event ordering for twisted quantum flows on Linux 6.18+.
+
+---
+
+### Sub-treatise Index (Papers 1731–1740)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

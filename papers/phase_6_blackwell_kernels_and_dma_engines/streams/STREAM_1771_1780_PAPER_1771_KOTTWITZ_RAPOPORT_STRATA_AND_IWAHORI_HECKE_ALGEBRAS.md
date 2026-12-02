@@ -59,3 +59,9 @@ To evaluate the algebraic convolution of Iwahori-Hecke test functions and multi-
 - **Status:** Complete & Certified.
 - **Proofs:** Verified with Lean 4 kernel (`lean/MotivicLanglandsKottwitzRapoportProof.lean`).
 - **Axioms:** 0 unproven axioms, 0 sorry.
+
+---
+
+### Sub-treatise Index (Papers 1771–1780)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

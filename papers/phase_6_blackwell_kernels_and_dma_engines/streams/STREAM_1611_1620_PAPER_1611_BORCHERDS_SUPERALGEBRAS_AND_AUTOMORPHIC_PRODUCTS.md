@@ -55,3 +55,9 @@ The implementation in `lean/MotivicBorcherdsSuperalgebraProof.lean` establishes:
 
 ---
 *Stratum Research Group — Grand Corpus Milestone 3.65B Steps.*
+
+---
+
+### Sub-treatise Index (Papers 1611–1620)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

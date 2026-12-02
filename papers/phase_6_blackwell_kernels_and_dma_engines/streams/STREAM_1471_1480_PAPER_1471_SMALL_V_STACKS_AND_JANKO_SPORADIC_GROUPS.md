@@ -62,3 +62,9 @@ The foundational results established by Scholze state:
 - **Lean 4 Proof Script:** `lean/MotivicSmallVStackProof.lean` (Strictly `0 sorry`, `0 unproven axioms`).
 - **MegaGym Grand Corpus:** Blocks 2901–2950 certified in `dist/parquet_lake/blocks_2901_2950.parquet`.
 - **Cumulative Corpus Scale:** **2,950,000,000 deductive steps** across 2,950 sealed blocks (**9.21875%** completion towards 32B grand horizon).
+
+---
+
+### Sub-treatise Index (Papers 1471–1480)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

@@ -57,3 +57,9 @@ The implementation in `lean/MotivicGeometricLanglandsProof.lean` establishes:
 
 ---
 *Stratum Research Group — Grand Corpus Milestone 3.70B Steps.*
+
+---
+
+### Sub-treatise Index (Papers 1621–1630)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

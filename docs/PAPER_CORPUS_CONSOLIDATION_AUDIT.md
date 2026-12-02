@@ -63,3 +63,11 @@ Pursuant to the architectural requirements of the Interaction Model Foundations 
 - **PyTest Verification Gate**: 157 passed in 2.57s.
 - **Lean 4 Prover Gate**: 82 modules compiled cleanly with 0 sorry.
 - **Dual Repository Synchronization**: In lockstep on GitLab and GitHub.
+
+---
+
+## 6. Cook–Levin Tseitin & TensorSAT Uncrossing Addendum
+
+- **Lean 4 Circuit-to-SAT Reduction (`lean/PvsNPDecomposition.lean`):** Formalized `BoolCircuit` (including `.xor`), `notGateCNF_iff`, `andGateCNF_iff`, `nandGateCNF_iff`, `orGateCNF_iff`, `constGateCNF_iff`, `xorGateCNF_iff`, `compileCircuit_sound`, `compileCircuit_clauses_le` (`≤ 4 * c.size`), `compileCircuit_nextW_le`, `compileCircuit_vars_lt`, `compileCircuit_complete`, `circuit_sat_iff_cnf_sat`, and `cook_levin_circuit_to_cnf` alongside the three classical complexity barriers (`relativization_barrier`, `natural_proofs_barrier`, `algebrization_barrier`), verified under `lake build` (`457/457` certified Mathlib modules, `1,386` `#print axioms` checks, `0` `sorry`).
+- **TensorSAT & TensorSAT-Rust Parity (RTX 5060 Ti SM 12.0):** `SingletAttention` achieves **7.89×** speedup over `Std Softmax` at `N=65,536` (`85.50 ms` vs `674.99 ms`) with `O(1)` autoregressive step latency (`0.500–0.907 ms`); `TensorSAT-Rust` scales linearly up to `1,048,576` tokens (`33,690.01 ms`, `31,124.2 tok/s`) and passes `cargo test --release` (`22/22`) and `cargo clippy --all-targets`.
+- **Stream Catalog & Compliance:** `151/151` `phase_6` streams certified compliant (`191,132` words) and `199/199` canonical development streams (`507,450` words) cross-referenced in `docs/MASTER_DEVELOPMENT_STREAMS_CATALOG.md`.

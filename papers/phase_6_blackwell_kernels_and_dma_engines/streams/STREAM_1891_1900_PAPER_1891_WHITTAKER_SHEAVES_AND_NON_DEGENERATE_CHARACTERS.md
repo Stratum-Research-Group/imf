@@ -75,3 +75,9 @@ The mathematical structure of Whittaker sheaves is formally proved in Lean 4 wit
 - `simple_roots_strictly_positive`: Formal proof that simple root counts match the rank and are strictly positive for rank $\ge 1$.
 - `transversality_dimension_balance`: Formal proof of the dimension balance $\dim(\mathfrak{g}) + \mathrm{rank}(\mathfrak{g}) = 2 \dim(\mathfrak{b})$.
 - `whittaker_stabilizer_trivial`: Formal proof that the unipotent stabilizer of a generic non-degenerate character is trivial.
+
+---
+
+### Sub-treatise Index (Papers 1891–1900)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

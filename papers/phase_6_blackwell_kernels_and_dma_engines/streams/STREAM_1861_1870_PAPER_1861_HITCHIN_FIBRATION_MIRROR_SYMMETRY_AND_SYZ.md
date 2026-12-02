@@ -69,3 +69,9 @@ The mathematical foundation of Hitchin SYZ mirror symmetry is certified in Lean 
 - `kapustin_witten_brane_dimension_conformal`: Formal proof that S-duality preserves support dimensions between Lagrangian A-branes and dual coherent B-branes.
 - `syz_fiber_codimension_zero`: Formal proof of zero codimension gap between primal and dual fibers.
 - `langlands_dual_moduli_dimension_conserved`: Formal proof that Langlands duality $G \leftrightarrow {}^L G$ preserves the total moduli space dimension.
+
+---
+
+### Sub-treatise Index (Papers 1861–1870)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

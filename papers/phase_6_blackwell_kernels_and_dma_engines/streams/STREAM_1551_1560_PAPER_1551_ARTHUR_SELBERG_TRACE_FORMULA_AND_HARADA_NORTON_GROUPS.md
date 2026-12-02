@@ -40,3 +40,9 @@ Formalized in `lean/MotivicArthurSelbergProof.lean` as a self-contained structur
 | **Mixed-Radix NTT** | $N = 62,914,560$ (~63M points) | Analytical Extrapolation (SM 12.0 Tile Verified) | SM 12.0 Dedicated | Sub-ms (Extrapolated) |
 | **Harada-Norton $HN$ Projector** | 133-D Representation | Structural Projector Spec (`0 sorry`) | SM 12.0 Dedicated | Microsecond (Tile) |
 | **io_uring SHM FIFO** | Lockless Circular FIFO | Linux 6.18+ Ring Spec Verified | Non-blocking Ring | Sub-µs (Ring) |
+
+---
+
+### Sub-treatise Index (Papers 1551–1560)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

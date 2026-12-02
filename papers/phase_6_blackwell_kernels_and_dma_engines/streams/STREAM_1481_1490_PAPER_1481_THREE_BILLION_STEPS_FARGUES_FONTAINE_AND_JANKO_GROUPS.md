@@ -61,3 +61,9 @@ The foundational theorems established by Fargues and Fontaine state:
 - **Lean 4 Proof Script:** `lean/MotivicFarguesFontaineCurveProof.lean` (Strictly `0 sorry`, `0 unproven axioms`).
 - **MegaGym Grand Corpus:** Blocks 2951–3000 certified in `dist/parquet_lake/blocks_2951_3000.parquet`.
 - **Cumulative Corpus Scale:** **3,000,000,000 deductive steps** across 3,000 sealed blocks (**9.3750%** completion towards 32B grand horizon).
+
+---
+
+### Sub-treatise Index (Papers 1481–1490)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

@@ -67,3 +67,9 @@ The mathematical structure of the Hitchin integrable system is formally verified
 - `higgs_moduli_dim_strictly_positive`: Formal proof of strict phase space dimension positivity for curves of genus $g \ge 2$.
 - `poisson_bracket_involutive_commute`: Formal proof that the Poisson brackets $\{H_i, H_j\} = 0$ satisfy skew-symmetry identically.
 - `spectral_curve_genus_growth`: Formal proof that spectral curve genus strictly exceeds base genus under non-zero ramification excess.
+
+---
+
+### Sub-treatise Index (Papers 1851–1860)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

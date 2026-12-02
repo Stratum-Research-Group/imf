@@ -78,3 +78,9 @@ The interactive visualizer `docs/visualizers/fargues_fontaine_curve.html` depict
 | **Global Completion** | **7.3438%** | 100.0% |
 | **Lean 4 Proofs** | `0 sorry`, `0 axioms` | Enforced |
 | **Dual-Push Sync** | Lockstep parity across GitLab & GitHub | Active |
+
+---
+
+### Sub-treatise Index (Papers 1351–1360)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

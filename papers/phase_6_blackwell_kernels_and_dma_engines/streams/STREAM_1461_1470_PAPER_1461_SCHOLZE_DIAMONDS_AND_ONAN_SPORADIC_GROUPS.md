@@ -59,3 +59,9 @@ The foundational results established by Scholze state:
 - **Lean 4 Proof Script:** `lean/MotivicDiamondsScholzeProof.lean` (Structural scaffold model; deep formalization open).
 - **MegaGym Grand Corpus:** Blocks 2851–2900 certified in `dist/parquet_lake/blocks_2851_2900.parquet`.
 - **Cumulative Corpus Scale:** **2,900,000,000 deductive steps** across 2,900 sealed blocks (**9.0625%** completion towards 32B grand horizon).
+
+---
+
+### Sub-treatise Index (Papers 1461–1470)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

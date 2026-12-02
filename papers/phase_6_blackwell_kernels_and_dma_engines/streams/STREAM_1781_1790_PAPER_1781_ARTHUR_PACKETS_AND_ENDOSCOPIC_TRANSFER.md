@@ -61,3 +61,9 @@ In our Lean 4 formalization ([MotivicLanglandsArthurPacketsProof.lean](file:///h
 - **Status:** Complete & Certified.
 - **Proofs:** Verified with Lean 4 kernel (`lean/MotivicLanglandsArthurPacketsProof.lean`).
 - **Axioms:** 0 unproven axioms, 0 sorry.
+
+---
+
+### Sub-treatise Index (Papers 1781–1790)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

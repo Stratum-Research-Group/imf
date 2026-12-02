@@ -104,3 +104,9 @@ We validate the theoretical architecture on physical hardware:
 
 ## 6. Conclusion and Future Horizons
 Perverse sheaves on small $v$-stacks provide the geometric substrate for modern non-archimedean representation theory. By establishing the perverse $t$-structure on $D_{\acute{e}t}(\mathrm{Bun}_G)$ and certifying its invariants in Lean 4, we unlock the spectral decomposition of automorphic sheaves across Kottwitz strata.
+
+---
+
+### Sub-treatise Index (Papers 1821–1830)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

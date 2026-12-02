@@ -40,3 +40,9 @@ Formalized in `lean/MotivicBirchSwinnertonDyerProof.lean` as a self-contained st
 | **Mixed-Radix NTT** | $N = 251,658,240$ (~252M points) | Analytical Extrapolation (SM 12.0 Tile Verified) | SM 12.0 Dedicated | Sub-ms (Extrapolated) |
 | **Fischer $\mathrm{Fi}_{23}$ Projector** | 782-D Representation | Structural Projector Spec (`0 sorry`) | SM 12.0 Dedicated | Microsecond (Tile) |
 | **io_uring Page Splicer** | Shared Page-Ring Splicer | Linux 6.18+ Ring Spec Verified | Non-blocking Ring | Sub-µs (Ring) |
+
+---
+
+### Sub-treatise Index (Papers 1571–1580)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

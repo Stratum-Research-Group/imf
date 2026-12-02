@@ -49,3 +49,9 @@ In our Lean 4 formalization ([MotivicLanglandsShimuraCohomologyProof.lean](file:
 - **Status:** Complete & Certified.
 - **Proofs:** Verified with Lean 4 kernel (`lean/MotivicLanglandsShimuraCohomologyProof.lean`).
 - **Axioms:** 0 unproven axioms, 0 sorry.
+
+---
+
+### Sub-treatise Index (Papers 1791–1800)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

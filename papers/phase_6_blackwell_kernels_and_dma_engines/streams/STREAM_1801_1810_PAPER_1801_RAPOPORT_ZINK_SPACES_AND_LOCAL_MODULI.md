@@ -97,3 +97,9 @@ We validate the theoretical architecture on physical hardware using two custom e
 
 ## 6. Conclusion and Future Horizons
 Rapoport-Zink local moduli spaces provide the indispensable bridge between formal deformation theory, rigid-analytic geometry, and the Langlands-Kottwitz method. By resolving bad reduction into tractable non-archimedean period spaces and proving structural invariants in Lean 4, we establish the foundations for non-abelian Lubin-Tate theory and categorical $p$-adic Langlands correspondences.
+
+---
+
+### Sub-treatise Index (Papers 1801–1810)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

@@ -80,3 +80,9 @@ The interactive visualizer `docs/visualizers/solid_analytic_manifold.html` rende
 | **Global Completion** | **8.1250%** | 100.0% |
 | **Lean 4 Proofs** | `0 sorry`, `0 axioms` | Enforced |
 | **Dual-Push Sync** | Lockstep parity across GitLab & GitHub | Active |
+
+---
+
+### Sub-treatise Index (Papers 1401–1410)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

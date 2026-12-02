@@ -82,3 +82,9 @@ The interactive visualizer `docs/visualizers/perfectoid_tilting_tate_curve.html`
 | **Global Completion** | **7.5000%** | 100.0% |
 | **Lean 4 Proofs** | `0 sorry`, `0 axioms` | Enforced |
 | **Dual-Push Sync** | Lockstep parity across GitLab & GitHub | Active |
+
+---
+
+### Sub-treatise Index (Papers 1361–1370)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

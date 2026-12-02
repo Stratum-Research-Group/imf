@@ -53,3 +53,9 @@ Evaluating chained unipotent Stokes products $M_{\mathrm{monodromy}} = T \cdot S
 
 - **Lean 4 Artifact:** `lean/MotivicLanglandsWildRamificationProof.lean` compiles cleanly under Lean `4.33.1` with zero `sorry` stubs and zero custom axioms outside `{propext, Classical.choice, Quot.sound}`.
 - **Scope Qualification:** The proved theorems establish exact arithmetic conductor inequalities and equality conditions over structure fields; they do not formalize the full analytic Stokes multisummability correspondence.
+
+---
+
+### Sub-treatise Index (Papers 1991–2000)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

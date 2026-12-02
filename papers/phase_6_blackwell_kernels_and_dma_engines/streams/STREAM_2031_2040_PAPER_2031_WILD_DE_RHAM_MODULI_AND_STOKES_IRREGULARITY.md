@@ -36,3 +36,9 @@ Verified under `lean -j 1 lean/MotivicWildDeRhamStokesModuliProof.lean` and `scr
 - **`tame_stokes_zero`:** Machine-checked structural invariant in `lean/MotivicWildDeRhamStokesModuliProof.lean` (`0 sorry`, `import Init`).
 
 - **Parquet Partition SHA-256 Digest (Block 5750):** `31f7ec0d9ccb562a0d597038c63165cf172452c5b6f3316ce84541aacf46a1b5`
+
+---
+
+### Sub-treatise Index (Papers 2031–2040)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

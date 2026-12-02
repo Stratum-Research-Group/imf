@@ -51,3 +51,9 @@ The implementation in `lean/MotivicAnabelianGeometryProof.lean` establishes:
 
 ---
 *Stratum Research Group — Grand Corpus Milestone 3.95B Steps.*
+
+---
+
+### Sub-treatise Index (Papers 1671–1680)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

@@ -77,3 +77,9 @@ The mathematical invariant is verified in Lean 4 with **0 sorry** and **0 unprov
 - `orbital_integral_magnitude_preserved`: Formal proof that for any transfer factor $\Delta \in \{\pm 1\}$, $( \mathrm{orb}_H )^2 = ( \mathrm{orb}_G )^2$, preserving orbital distribution quadratic norms.
 - `hitchin_discriminant_codimension_pos`: Formal proof of Ngô's support theorem dimension inequality on the Hitchin base discriminant.
 - `endoscopic_rank_bound`: Formal proof of endoscopic root rank conservation ($\mathrm{rank}(H) \le \mathrm{rank}(G)$).
+
+---
+
+### Sub-treatise Index (Papers 1841–1850)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

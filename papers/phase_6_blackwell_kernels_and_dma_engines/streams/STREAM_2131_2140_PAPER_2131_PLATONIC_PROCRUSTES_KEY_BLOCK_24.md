@@ -36,3 +36,9 @@ Verified under `lean -j 1 lean/MotivicDeligneMalgrangeSlopeProof.lean` and `scri
 - **`slope_den_pos`:** Machine-checked structural invariant in `lean/MotivicDeligneMalgrangeSlopeProof.lean` (`0 sorry`, `import Init`).
 
 - **Parquet Partition SHA-256 Digest (Block 6250):** `e6f761bd020c096645b5ad2ac0402590000d4e466525d411ae4680ea0f4f4286`
+
+---
+
+### Sub-treatise Index (Papers 2131–2140)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

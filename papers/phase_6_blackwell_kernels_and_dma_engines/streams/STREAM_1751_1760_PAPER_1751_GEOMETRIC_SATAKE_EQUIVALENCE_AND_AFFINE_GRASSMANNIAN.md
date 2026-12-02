@@ -51,3 +51,9 @@ The theorems formalized in `lean/MotivicAffineGrassmannianSatakeProof.lean` cert
 1. **Epochal Multi-Trillion Point NTT**: `benchmarks/benchmark_warp_mixed_radix65970697666560_ntt_sm120.py` simulates **65,970,697,666,560** virtual points (~66.0 Trillion points) across 1,048,576 streaming tiles.
 2. **Geometric Satake Convolution Kernel**: `benchmarks/benchmark_warp_satake_convolution_sm120.py` benchmarks Tensor Core projections evaluating perverse sheaf convolution.
 3. **Perverse Sheaf io_uring Demuxer**: `benchmarks/benchmark_iouring_perverse_sheaf_demux.py` evaluates asynchronous classification of spherical strata events on Linux 6.18+.
+
+---
+
+### Sub-treatise Index (Papers 1751–1760)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

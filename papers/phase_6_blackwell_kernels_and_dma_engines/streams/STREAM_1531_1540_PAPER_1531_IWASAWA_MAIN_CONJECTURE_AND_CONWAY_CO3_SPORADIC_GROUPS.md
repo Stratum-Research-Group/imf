@@ -40,3 +40,9 @@ Formalized in `lean/MotivicIwasawaMainConjectureProof.lean` as a self-contained 
 | **Mixed-Radix NTT** | $N = 15,728,640$ (~16M points) | Analytical Extrapolation (SM 12.0 Tile Verified) | SM 12.0 Dedicated | Sub-ms (Extrapolated) |
 | **Conway $\mathrm{Co}_3$ Projector** | 22-D Minimal Representation | Structural Projector Spec (`0 sorry`) | SM 12.0 Dedicated | Microsecond (Tile) |
 | **io_uring Pipeline Ring** | Circular Non-blocking Ring | Linux 6.18+ Ring Spec Verified | Non-blocking Ring | Sub-µs (Ring) |
+
+---
+
+### Sub-treatise Index (Papers 1531–1540)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

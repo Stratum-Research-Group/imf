@@ -138,3 +138,9 @@ All theorems in `lean/MotivicLanglandsArthurSelbergTraceFormulaProof.lean` compi
 ## 6. Conclusion & Integration into the 32B Grand Horizon
 
 With Paper 1951 completed and blocks 5,301 through 5,350 compacted in the MegaGym Parquet Lake, cumulative certified execution reaches **5,350,000,000 steps** (**16.71875%** of the 32B Grand Horizon). Formalizing the Arthur-Selberg trace formula establishes the definitive bridge unifying geometric proof trajectories with spectral autonomous reasoning.
+
+---
+
+### Sub-treatise Index (Papers 1951–1960)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

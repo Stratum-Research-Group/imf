@@ -37,3 +37,9 @@ Verified under `lean -j 1 lean/MotivicRiemannHilbertIrregularProof.lean` and `sc
 - **`grothendieck_ogg_tame_reduction`:** Machine-checked structural invariant in `lean/MotivicRiemannHilbertIrregularProof.lean` (`0 sorry`, `import Init`).
 
 - **Parquet Partition SHA-256 Digest (Block 5650):** `913ebf15c79a4a7a4fda26909a8033718aec973446bdb8364fd91cd45609ea65`
+
+---
+
+### Sub-treatise Index (Papers 2011–2020)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

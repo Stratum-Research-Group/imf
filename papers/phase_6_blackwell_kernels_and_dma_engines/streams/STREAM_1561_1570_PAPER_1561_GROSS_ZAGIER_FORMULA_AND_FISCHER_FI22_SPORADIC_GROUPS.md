@@ -40,3 +40,9 @@ Formalized in `lean/MotivicGrossZagierProof.lean` as a self-contained structural
 | **Mixed-Radix NTT** | $N = 125,829,120$ (~126M points) | Analytical Extrapolation (SM 12.0 Tile Verified) | SM 12.0 Dedicated | Sub-ms (Extrapolated) |
 | **Fischer $\mathrm{Fi}_{22}$ Projector** | 78-D Representation | Structural Projector Spec (`0 sorry`) | SM 12.0 Dedicated | Microsecond (Tile) |
 | **io_uring Ping-Pong** | Double-Buffered Ring | Linux 6.18+ Ring Spec Verified | Non-blocking Ring | Sub-µs (Ring) |
+
+---
+
+### Sub-treatise Index (Papers 1561–1570)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

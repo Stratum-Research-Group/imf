@@ -54,3 +54,9 @@ The theorems formalized in `lean/MotivicEisensteinSeriesLanglandsProof.lean` cer
 1. **Epochal Multi-Trillion Point NTT**: `benchmarks/benchmark_warp_mixed_radix131941395333120_ntt_sm120.py` simulates **131,941,395,333,120** virtual points (~131.9 Trillion points) across 2,097,152 streaming tiles.
 2. **Eisenstein Parabolic Kernel**: `benchmarks/benchmark_warp_eisenstein_parabolic_sm120.py` benchmarks Tensor Core projections evaluating constant term unipotent integration.
 3. **Parabolic Stream io_uring Aggregator**: `benchmarks/benchmark_iouring_parabolic_stream_aggregator.py` evaluates asynchronous collection of continuous Eisenstein packets on Linux 6.18+.
+
+---
+
+### Sub-treatise Index (Papers 1761–1770)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

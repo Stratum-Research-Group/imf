@@ -59,3 +59,9 @@ The multiradial packet evaluation is mapped to NVIDIA Blackwell SM 12.0 using wa
 ## 4. Conclusion & Next Milestones
 
 With Milestone 4.00B (12.50000% of 32B grand horizon) achieved, IMF establishes machine-verified foundations for arithmetic deformation theory, bridging arithmetic topology, anabelian geometry, and high-performance hardware co-design.
+
+---
+
+### Sub-treatise Index (Papers 1681–1690)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

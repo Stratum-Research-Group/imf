@@ -58,3 +58,9 @@ The foundational theorems established by Sen state:
 - **Lean 4 Proof Script:** `lean/MotivicSenTheoryProof.lean` (Strictly `0 sorry`, `0 unproven axioms`).
 - **MegaGym Grand Corpus:** Blocks 3051–3100 certified in `dist/parquet_lake/blocks_3051_3100.parquet`.
 - **Cumulative Corpus Scale:** **3,100,000,000 deductive steps** across 3,100 sealed blocks (**9.6875%** completion towards 32B grand horizon).
+
+---
+
+### Sub-treatise Index (Papers 1501–1510)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

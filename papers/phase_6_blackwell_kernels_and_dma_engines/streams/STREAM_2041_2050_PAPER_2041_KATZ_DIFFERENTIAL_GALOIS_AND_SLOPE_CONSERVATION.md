@@ -36,3 +36,9 @@ Verified under `lean -j 1 lean/MotivicKatzGaloisDifferentialProof.lean` and `scr
 - **`katz_den_pos`:** Machine-checked structural invariant in `lean/MotivicKatzGaloisDifferentialProof.lean` (`0 sorry`, `import Init`).
 
 - **Parquet Partition SHA-256 Digest (Block 5800):** `706d51e069a518e6a8c047f5429d874309a3acdfd91dacc78af91f66042bb0be`
+
+---
+
+### Sub-treatise Index (Papers 2041–2050)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

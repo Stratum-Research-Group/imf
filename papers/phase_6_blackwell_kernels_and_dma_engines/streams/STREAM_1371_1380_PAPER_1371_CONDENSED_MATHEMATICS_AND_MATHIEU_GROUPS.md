@@ -80,3 +80,9 @@ The interactive visualizer `docs/visualizers/condensed_stone_spectrum.html` feat
 | **Global Completion** | **7.6563%** | 100.0% |
 | **Lean 4 Proofs** | `0 sorry`, `0 axioms` | Enforced |
 | **Dual-Push Sync** | Lockstep parity across GitLab & GitHub | Active |
+
+---
+
+### Sub-treatise Index (Papers 1371–1380)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

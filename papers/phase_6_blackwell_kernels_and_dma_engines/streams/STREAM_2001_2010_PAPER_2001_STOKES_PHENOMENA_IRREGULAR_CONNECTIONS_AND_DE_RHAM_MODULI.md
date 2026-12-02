@@ -48,3 +48,9 @@ In sequential Stokes / Cayley sector updates:
 
 - **Parquet Telemetry Record:** `dist/parquet_lake/blocks_5551_5600.parquet` (`50` sealed blocks of `1,000,000` logged steps each, bringing cumulative logged scaffold telemetry to `5,600,000,000` steps / `17.50000%` of the 32B horizon).
 - **Lean 4 Purity:** Checked via `scripts/verify_lean4_axioms.py` (`lake build` exit `0`, `444` files scanned, `0` `sorry`, `16` root theorems checked with `#print axioms` inside `{propext, Classical.choice, Quot.sound}`).
+
+---
+
+### Sub-treatise Index (Papers 2001–2010)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

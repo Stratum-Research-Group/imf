@@ -53,3 +53,9 @@ The theorems formalized in `lean/MotivicDiamondsEtaleCohomologyProof.lean` certi
 1. **Multi-Trillion Point NTT**: `benchmarks/benchmark_warp_mixed_radix2061584302080_ntt_sm120.py` simulates **2,061,584,302,080** virtual points (~2.06 Trillion points) across 32,768 streaming tiles.
 2. **Diamonds Verdier Duality Kernel**: `benchmarks/benchmark_warp_diamond_verdier_sm120.py` benchmarks Tensor Core contractions of dualizing stalk complexes.
 3. **NUMA-Aware io_uring Balancer**: `benchmarks/benchmark_iouring_numa_ring_balancer.py` demonstrates multi-core queue balancing and CQE draining under load.
+
+---
+
+### Sub-treatise Index (Papers 1701–1710)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

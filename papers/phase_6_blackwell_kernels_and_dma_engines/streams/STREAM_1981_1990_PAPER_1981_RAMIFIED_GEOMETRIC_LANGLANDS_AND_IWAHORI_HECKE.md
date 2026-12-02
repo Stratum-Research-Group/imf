@@ -99,3 +99,9 @@ The audit script `scripts/verify_lean4_axioms.py` reports `0 sorry`, `0 unproven
 ## 6. Conclusion & Roadmap
 
 The formalization of Ramified Geometric Langlands bridges the gap between pure abstract moduli stacks and real-world quantum automorphic computation. By incorporating Iwahori-Hecke algebras, parahoric level structures, and hardware-accelerated warp projectors, the IMF architecture advances decisively towards the 32B grand horizon.
+
+---
+
+### Sub-treatise Index (Papers 1981–1990)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

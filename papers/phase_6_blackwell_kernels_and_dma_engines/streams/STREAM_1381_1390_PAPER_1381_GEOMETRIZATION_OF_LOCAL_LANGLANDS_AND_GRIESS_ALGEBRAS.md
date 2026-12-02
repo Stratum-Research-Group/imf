@@ -79,3 +79,9 @@ The interactive visualizer `docs/visualizers/bun_g_moduli_stack.html` renders:
 | **Global Completion** | **7.8125%** | 100.0% |
 | **Lean 4 Proofs** | `0 sorry`, `0 axioms` | Enforced |
 | **Dual-Push Sync** | Lockstep parity across GitLab & GitHub | Active |
+
+---
+
+### Sub-treatise Index (Papers 1381–1390)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

@@ -51,3 +51,9 @@ Formalized in `lean/MotivicColmezTateConjectureProof.lean` as a self-contained s
 - **Interactive 3D Visualizer**: `docs/visualizers/colmez_period_torus.html`
 - **Parquet Archive**: `dist/parquet_lake/blocks_3101_3150.parquet`
 - **Manifest**: `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json` (3,150,000,000 steps)
+
+---
+
+### Sub-treatise Index (Papers 1511–1520)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

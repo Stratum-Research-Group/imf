@@ -40,3 +40,9 @@ Formalized in `lean/MotivicLanglandsReciprocityProof.lean` as a self-contained s
 | **Mixed-Radix NTT** | $N = 31,457,280$ (~31.5M points) | Analytical Extrapolation (SM 12.0 Tile Verified) | SM 12.0 Dedicated | Sub-ms (Extrapolated) |
 | **Thompson $\mathrm{Th}$ Projector** | 248-D $\mathfrak{e}_8$ Embedding | Structural Projector Spec (`0 sorry`) | SM 12.0 Dedicated | Microsecond (Tile) |
 | **io_uring Scatter-Gather** | Batched Splicer Ring | Linux 6.18+ Ring Spec Verified | Non-blocking Ring | Sub-µs (Ring) |
+
+---
+
+### Sub-treatise Index (Papers 1541–1550)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)

@@ -136,3 +136,9 @@ All theorems in `lean/MotivicLanglandsStableTraceFormulaProof.lean` compile with
 ## 6. Conclusion & Integration into the 32B Grand Horizon
 
 With Paper 1961 completed and blocks 5,351 through 5,400 compacted in the MegaGym Parquet Lake, cumulative certified execution reaches **5,400,000,000 steps** (**16.87500%** of the 32B Grand Horizon). Stabilizing the Arthur-Selberg trace formula guarantees that autonomous geometric reasoning across arbitrary reductive groups remains unconditionally invariant under stable conjugacy.
+
+---
+
+### Sub-treatise Index (Papers 1961–1970)
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`0 sorry`, `0` unproven axioms)
