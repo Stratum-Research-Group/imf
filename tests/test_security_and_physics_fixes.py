@@ -818,3 +818,8 @@ def test_round12_cross_width_procrustes_cli():
 def test_round13_eval_prompt_quality_frontier_flag():
     src = Path("scripts/eval_prompt_quality.py").read_text(encoding="utf-8")
     assert "--frontier" in src and "imf_distilled_frontier_1.5b.imf" in src
+
+
+def test_round14_frontier_bridge_wiring():
+    src = Path("scripts/eval_prompt_quality.py").read_text(encoding="utf-8")
+    assert "imf_distilled_frontier_1.5b.imf" in src and "IMFReader" in src
