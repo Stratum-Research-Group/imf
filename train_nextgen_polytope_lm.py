@@ -62,6 +62,7 @@ def run_single_training_run(
     num_heads: int = 8,
     num_experts: int = 8,
     save_prefix: str = "",
+    resume_ckpt: str = "",
 ) -> Dict[str, Any]:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.manual_seed(42)
@@ -79,6 +80,15 @@ def run_single_training_run(
         use_nextgen_geometry=use_nextgen_geometry,
         jepa_weight=0.1 if use_nextgen_geometry else 0.0,
     ).to(device)
+    if resume_ckpt and os.path.exists(resume_ckpt):
+        from imf.imf_container import IMFReader
+        reader = IMFReader(resume_ckpt)
+        try:
+            state = {n: reader.read_tensor(n).to(device) for n in reader.tensor_index.keys()}
+        finally:
+            reader.close()
+        model.load_state_dict(state, strict=False)
+        print(f"[*] Resumed weights from {resume_ckpt}")
 
     opt = model.make_optimizer(lr_muon=0.008, lr_adamw=4e-4)
     param_count = sum(p.numel() for p in model.parameters())
@@ -188,6 +198,7 @@ def main():
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--d-model", type=int, default=768)
     ap.add_argument("--num-layers", type=int, default=12)
+    ap.add_argument("--resume-ckpt", default="", help="Optional .imf v2 checkpoint to resume weights from")
     ap.add_argument("--ablate", action="store_true")
     ap.add_argument("--stream-mix", action="store_true", help="Blend multi-domain prose, instructions, Lean 4, and Python into a packed token stream")
     ap.add_argument("--hf-stream", action="store_true", help="Optional HuggingFace streaming (FineWeb-Edu/OpenHermes) with local fallback")
@@ -253,7 +264,8 @@ def main():
         run_single_training_run(
             "NextGen_Polytope_LM", True, train_tokens, val_tokens, vocab_size,
             steps=args.steps, d_model=args.d_model, num_layers=args.num_layers,
-            save_prefix=args.save_prefix or "checkpoints/imf_nextgen_polytope_lm"
+            save_prefix=args.save_prefix or "checkpoints/imf_nextgen_polytope_lm",
+            resume_ckpt=args.resume_ckpt,
         )
 
 
