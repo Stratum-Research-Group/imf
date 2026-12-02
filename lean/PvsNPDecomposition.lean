@@ -607,6 +607,32 @@ theorem compileCircuit_complete {n : ℕ} (c : BoolCircuit n) (nextW : ℕ)
         simp [σ, ho1, ho2, hpres₂ _ hout₁, heval₁, heval₂]
     · simp [compileCircuit, BoolCircuit.eval, σ, w1, w2]
 
+/-- **Two-Way Cook–Levin Circuit-SAT ↔ CNF-SAT Equivalence:**
+    A Boolean circuit `c : BoolCircuit n` is satisfiable by some `x : Fin n → Bool`
+    if and only if the Tseitin CNF formula `[⟨(compileCircuit c n).2.1, false⟩] :: (compileCircuit c n).1`
+    is satisfiable. -/
+theorem circuit_sat_iff_cnf_sat {n : ℕ} (c : BoolCircuit n) :
+    (∃ x : Fin n → Bool, c.eval x = true) ↔
+      Satisfiable ([⟨(compileCircuit c n).2.1, false⟩] :: (compileCircuit c n).1) := by
+  constructor
+  · rintro ⟨x, hx⟩
+    let σ₀ : ℕ → Bool := fun v => if h : v < n then x ⟨v, h⟩ else false
+    have hx₀ : ∀ i : Fin n, σ₀ i.val = x i := fun i => by
+      simp [σ₀, i.isLt]
+    rcases compileCircuit_complete c n (Nat.le_refl n) x σ₀ hx₀ with ⟨σ, _, hsat, heval⟩
+    refine ⟨σ, ?_⟩
+    simp only [evalCNF, List.all_cons, evalClause, List.any_cons, List.any_nil, Bool.or_false,
+      evalLit, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true]
+    exact ⟨by rw [heval, hx], hsat⟩
+  · rintro ⟨σ, hsat⟩
+    simp only [evalCNF, List.all_cons, evalClause, List.any_cons, List.any_nil, Bool.or_false,
+      evalLit, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true] at hsat
+    rcases hsat with ⟨hout, hcnf⟩
+    let x : Fin n → Bool := fun i => σ i.val
+    refine ⟨x, ?_⟩
+    have hsound := compileCircuit_sound c n σ x (fun _ => rfl) hcnf
+    rw [← hsound, hout]
+
 /-! ## 3. Non-Uniform Circuit Complexity (`P/poly`) & Lower-Bound Decomposition -/
 
 /-- A family of Boolean predicates `L n : (Fin n → Bool) → Prop` is in `P/poly`
@@ -705,6 +731,7 @@ theorem algebrization_barrier {AlgExt : Type*}
 #print axioms compileCircuit_nextW_le
 #print axioms compileCircuit_vars_lt
 #print axioms compileCircuit_complete
+#print axioms circuit_sat_iff_cnf_sat
 #print axioms circuit_lower_bound_separates_from_P
 #print axioms relativization_barrier
 #print axioms natural_proofs_barrier

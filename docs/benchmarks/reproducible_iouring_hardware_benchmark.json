@@ -5,51 +5,51 @@
       "num_vectors": 16,
       "chunk_size_bytes": 4096,
       "total_bytes": 65536,
-      "latency_us": 228.58,
-      "bandwidth_mb_per_sec": 273.42
+      "latency_us": 2417.19,
+      "bandwidth_mb_per_sec": 25.86
     },
     "64_vecs_4KB": {
       "num_vectors": 64,
       "chunk_size_bytes": 4096,
       "total_bytes": 262144,
-      "latency_us": 408.3,
-      "bandwidth_mb_per_sec": 612.29
+      "latency_us": 2723.24,
+      "bandwidth_mb_per_sec": 91.8
     },
     "256_vecs_4KB": {
       "num_vectors": 256,
       "chunk_size_bytes": 4096,
       "total_bytes": 1048576,
-      "latency_us": 1492.89,
-      "bandwidth_mb_per_sec": 669.84
+      "latency_us": 2257.82,
+      "bandwidth_mb_per_sec": 442.91
     },
     "1024_vecs_4KB": {
       "num_vectors": 1024,
       "chunk_size_bytes": 4096,
       "total_bytes": 4194304,
-      "latency_us": 3392.39,
-      "bandwidth_mb_per_sec": 1179.11
+      "latency_us": 4628.94,
+      "bandwidth_mb_per_sec": 864.13
     }
   },
   "checkpoint_rollback_engine": {
     "1MB": {
       "size_mb": 1,
-      "latency_us": 25.49,
-      "bandwidth_mb_per_sec": 39228.45
+      "latency_us": 242.92,
+      "bandwidth_mb_per_sec": 4116.52
     },
     "4MB": {
       "size_mb": 4,
-      "latency_us": 115.95,
-      "bandwidth_mb_per_sec": 34498.67
+      "latency_us": 390.56,
+      "bandwidth_mb_per_sec": 10241.59
     },
     "16MB": {
       "size_mb": 16,
-      "latency_us": 1182.54,
-      "bandwidth_mb_per_sec": 13530.2
+      "latency_us": 7875.44,
+      "bandwidth_mb_per_sec": 2031.63
     },
     "64MB": {
       "size_mb": 64,
-      "latency_us": 1482.88,
-      "bandwidth_mb_per_sec": 43159.37
+      "latency_us": 6800.16,
+      "bandwidth_mb_per_sec": 9411.54
     }
   }
 }

@@ -2,56 +2,56 @@
   "device": "NVIDIA GeForce RTX 5060 Ti",
   "polar_svd": {
     "128": {
-      "latency_us": 487.41,
+      "latency_us": 501.65,
       "throughput_mops": 0.26
     },
     "512": {
-      "latency_us": 607.29,
-      "throughput_mops": 0.84
+      "latency_us": 620.82,
+      "throughput_mops": 0.82
     },
     "1024": {
-      "latency_us": 615.59,
-      "throughput_mops": 1.66
+      "latency_us": 624.91,
+      "throughput_mops": 1.64
     },
     "4096": {
-      "latency_us": 690.95,
-      "throughput_mops": 5.93
+      "latency_us": 701.65,
+      "throughput_mops": 5.84
     }
   },
   "berry_phase": {
     "256": {
-      "latency_us": 25.47,
-      "throughput_mops": 10.05
+      "latency_us": 42.08,
+      "throughput_mops": 6.08
     },
     "1024": {
-      "latency_us": 25.68,
-      "throughput_mops": 39.87
+      "latency_us": 43.21,
+      "throughput_mops": 23.7
     },
     "4096": {
-      "latency_us": 27.32,
-      "throughput_mops": 149.95
+      "latency_us": 35.0,
+      "throughput_mops": 117.04
     },
     "16384": {
-      "latency_us": 103.51,
-      "throughput_mops": 158.29
+      "latency_us": 121.72,
+      "throughput_mops": 134.61
     }
   },
   "rotor_slerp": {
     "1024": {
-      "latency_us": 2.49,
-      "throughput_mops": 411.71
+      "latency_us": 3.65,
+      "throughput_mops": 280.17
     },
     "4096": {
-      "latency_us": 2.58,
-      "throughput_mops": 1585.05
+      "latency_us": 5.01,
+      "throughput_mops": 818.34
     },
     "16384": {
-      "latency_us": 2.38,
-      "throughput_mops": 6889.39
+      "latency_us": 3.59,
+      "throughput_mops": 4561.59
     },
     "65536": {
-      "latency_us": 2.4,
-      "throughput_mops": 27293.13
+      "latency_us": 3.79,
+      "throughput_mops": 17272.13
     }
   }
 }

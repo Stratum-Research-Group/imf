@@ -171,7 +171,11 @@ def test_pvsnp_barriers_atp():
             "  exact IMF.PvsNP.relativization_barrier P_eq hA hB\n\n"
             "theorem pvsnp_xor_size_smoke {n : ℕ} (c : IMF.PvsNP.BoolCircuit n) (nextW : ℕ) :\n"
             "    (IMF.PvsNP.compileCircuit c nextW).1.length ≤ 4 * c.size := by\n"
-            "  exact IMF.PvsNP.compileCircuit_clauses_le c nextW\n"
+            "  exact IMF.PvsNP.compileCircuit_clauses_le c nextW\n\n"
+            "theorem pvsnp_cook_levin_smoke {n : ℕ} (c : IMF.PvsNP.BoolCircuit n) :\n"
+            "    (∃ x : Fin n → Bool, c.eval x = true) ↔\n"
+            "      IMF.PvsNP.Satisfiable ([⟨(IMF.PvsNP.compileCircuit c n).2.1, false⟩] :: (IMF.PvsNP.compileCircuit c n).1) := by\n"
+            "  exact IMF.PvsNP.circuit_sat_iff_cnf_sat c\n"
         )
         ok, msg = prover.verify_lean(src)
         assert ok is True, msg
