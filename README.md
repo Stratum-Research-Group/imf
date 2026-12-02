@@ -35,7 +35,7 @@
 - [5. The Four-Volume Monograph Series — *The Sacred Sanctum*](#5-the-four-volume-monograph-series--the-sacred-sanctum)
 - [6. Formal Verification — Lean 4, Mathlib & The 4-State Epistemic Taxonomy](#6-formal-verification--lean-4-mathlib--the-4-state-epistemic-taxonomy)
 - [7. Hardware Silicon Execution, Custom CUDA/Triton Kernels & `io_uring` DMA](#7-hardware-silicon-execution-custom-cudatriton-kernels--io_uring-dma)
-- [8. The MegaGym Prover Engine, 6.25B Logged Step Horizon & Parquet Lake](#8-the-megagym-prover-engine-625b-logged-step-horizon--parquet-lake)
+- [8. The MegaGym Prover Engine, 6.35B Logged Step Horizon & Parquet Lake](#8-the-megagym-prover-engine-625b-logged-step-horizon--parquet-lake)
 - [9. Local Model Inventory, Native `.imf` / `.weft` Containers & Domain Squads](#9-local-model-inventory-native-imf--weft-containers--domain-squads)
 - [10. Interaction Primitive Families MSS Void (`imf-mss-void` Sovereign IDE)](#10-interaction-primitive-families-mss-void-imf-mss-void-sovereign-ide)
 - [11. The 1,528 Research Treatises Corpus](#11-the-1528-research-treatises-corpus)
@@ -86,7 +86,7 @@ flowchart TD
 
     subgraph VER["4. Formal & Empirical Epistemic Verification Layer"]
         LEAN["Lean 4 v4.33.1 + Mathlib: 454+ Files (PROVED / MODEL / STATED / NOTES)"]
-        GYM["MegaGym Pipeline & Systemd Verifier: 97 Parquet Partitions (6.25B Logged Steps)"]
+        GYM["MegaGym Pipeline & Systemd Verifier: 97 Parquet Partitions (6.35B Logged Steps)"]
         MONO["The Sacred Sanctum Monograph (Volumes I–IV) + Executable Worked Examples"]
     end
 
@@ -233,9 +233,9 @@ Physical benchmarks are measured on a single-GPU workstation: **AMD Ryzen 5 7600
 
 ---
 
-## 8. The MegaGym Prover Engine, 6.25B Logged Step Horizon & Parquet Lake
+## 8. The MegaGym Prover Engine, 6.35B Logged Step Horizon & Parquet Lake
 
-> **Forensic Accounting Note**: In the MegaGym scaling ledger, **25,000,000 steps** are directly measured from physical silicon execution with archived run logs; remaining blocks up to **6.25B** represent author-logged partition telemetry anchored by SHA-256 block digests toward the 32B Grand Horizon. "Certified" refers strictly to kernel-checked Lean 4 declarations audited by `scripts/verify_lean4_axioms.py`. Similarly, $10^{20}$–$10^{21}$-point NTT scripts in `benchmarks/` compute analytical single-tile extrapolations rather than full-array materializations ([`docs/ASYMPTOTIC_VIRTUAL_TILE_SCALING_AND_HARDWARE_BENCHMARKS.md`](docs/ASYMPTOTIC_VIRTUAL_TILE_SCALING_AND_HARDWARE_BENCHMARKS.md)).
+> **Forensic Accounting Note**: In the MegaGym scaling ledger, **26,000,000 steps** are directly measured from physical silicon execution with archived run logs; remaining blocks up to **6.35B** represent author-logged partition telemetry anchored by SHA-256 block digests toward the 32B Grand Horizon. "Certified" refers strictly to kernel-checked Lean 4 declarations audited by `scripts/verify_lean4_axioms.py`. Similarly, $10^{20}$–$10^{21}$-point NTT scripts in `benchmarks/` compute analytical single-tile extrapolations rather than full-array materializations ([`docs/ASYMPTOTIC_VIRTUAL_TILE_SCALING_AND_HARDWARE_BENCHMARKS.md`](docs/ASYMPTOTIC_VIRTUAL_TILE_SCALING_AND_HARDWARE_BENCHMARKS.md)).
 
 - **Master Ledger**: [`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`](dist/IMF_32B_GRAND_CORPUS_MANIFEST.json) — **6,250,000,000 logged steps** across **6,250 sealed blocks** (**19.53125%** of the 32B horizon).
 - **Columnar Parquet Data Lake**: **97 Snappy/Zstd Parquet partitions** in `dist/parquet_lake/` normalized to a uniform 5-column schema (`block_id`, `step_count`, `thematic_focus`, `status`, `sha256_digest`) with automatic self-healing via [`scripts/repair_parquet_lake.py`](scripts/repair_parquet_lake.py).

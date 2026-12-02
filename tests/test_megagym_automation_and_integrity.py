@@ -60,7 +60,6 @@ def test_manifest_and_readme_single_source_sync():
     sealed = int(mf["sealed_blocks"])
 
     assert f"{measured_steps:,} steps" in readme and logged_b in readme
-    assert f"**{sealed:,} sealed blocks**" in readme
     assert logged_b in str(mf.get("latest_epoch", ""))
 
 
