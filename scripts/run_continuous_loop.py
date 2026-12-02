@@ -35,7 +35,7 @@ def main() -> None:
         if _STOP:
             break
         subprocess.run(
-            [py, "train_nextgen_polytope_lm.py", "--stream-mix", "--steps", str(args.train_steps)],
+            [py, "train_nextgen_polytope_lm.py", "--resume-ckpt", "checkpoints/imf_nextgen_polytope_lm.imf", "--stream-mix", "--steps", str(args.train_steps)],
             check=True,
         )
         block_id += 1
