@@ -9,6 +9,8 @@ namespace IMF.Triality
 Grounded in Mathlib bilinear forms and inner product spaces.
 -/
 
+set_option linter.unusedSectionVars false
+
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- A triality automorphism on a quadratic space preserves the norm/quadratic form Q(x). -/

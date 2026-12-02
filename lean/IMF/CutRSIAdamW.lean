@@ -37,4 +37,19 @@ For any scale factor `s`, the scaled state preserves Nat ordering.
 theorem scale_order_preserved (q1 q2 s : Nat) (h_le : q1 ≤ q2) :
     q1 * s ≤ q2 * s := Nat.mul_le_mul_right s h_le
 
+/-- Real-valued EMA convex stability: if |m| ≤ B and |g| ≤ B and β ∈ [0, 1],
+    then |β * m + (1 - β) * g| ≤ B. -/
+theorem ema_real_convex_bound (β m g B : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
+    (hm : |m| ≤ B) (hg : |g| ≤ B) :
+    |β * m + (1 - β) * g| ≤ B := by
+  have h1 : 0 ≤ 1 - β := by linarith
+  calc
+    |β * m + (1 - β) * g| ≤ |β * m| + |(1 - β) * g| := abs_add_le _ _
+    _ = |β| * |m| + |1 - β| * |g| := by rw [abs_mul, abs_mul]
+    _ = β * |m| + (1 - β) * |g| := by rw [abs_of_nonneg hβ0, abs_of_nonneg h1]
+    _ ≤ β * B + (1 - β) * B := by nlinarith
+    _ = B := by ring
+
+#print axioms ema_real_convex_bound
+
 end IMF

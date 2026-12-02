@@ -57,3 +57,29 @@ def test_integrity_script_auto_prove_cli(tmp_path: Path):
     updated = target.read_text(encoding="utf-8")
     assert "sorry" not in updated
     assert "[PASS]" in res.stdout
+
+
+def test_mathlib_exact_question_premise_search():
+    with MCTSLeanProver(mathlib_timeout_sec=60.0) as prover:
+        # Matrix.trace_mul_comm is not closed by omega/ring/linarith, so exact? finds it
+        src = (
+            "import Mathlib\n\n"
+            "theorem trace_comm_probe {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) :\n"
+            "    Matrix.trace (A * B) = Matrix.trace (B * A) := by\n"
+            "  __HOLE__\n"
+        )
+        suggested = prover.suggest_mathlib_tactic(src)
+        assert suggested is not None
+        assert "trace_mul_comm" in suggested
+
+
+def test_ucb1_mcts_multistep_search():
+    with MCTSLeanProver(max_depth=3, timeout_sec=10.0) as prover:
+        # Neither `refine ⟨42, ?_⟩` nor `rfl` closes `∃ n : Nat, n = 42` in 1 step
+        res = prover.search_proof(
+            "theorem multistep_exists : ∃ n : Nat, n = 42",
+            initial_tactics=["refine ⟨42, ?_⟩", "rfl"],
+            max_iterations=10,
+        )
+        assert res["success"] is True
+        assert res["tactics"] == ["refine ⟨42, ?_⟩", "rfl"]

@@ -9,6 +9,8 @@ namespace IMF.Borcherds
 Grounded in Mathlib Lie algebras and bilinear pairings.
 -/
 
+set_option linter.unusedSectionVars false
+
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- A Generalized Kac-Moody / Borcherds Cartan bilinear matrix is symmetric and bilinear. -/

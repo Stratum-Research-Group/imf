@@ -8,6 +8,8 @@ namespace IMF.UnbiasedQuantization
 Grounded in Mathlib real inner product spaces.
 -/
 
+set_option linter.unusedSectionVars false
+
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 /-- An antipodal pair in an inner product space sums to the zero vector. -/

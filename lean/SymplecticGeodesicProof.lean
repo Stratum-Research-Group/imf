@@ -9,6 +9,8 @@ namespace IMF.Symplectic
 Grounded in Mathlib bilinear forms.
 -/
 
+set_option linter.unusedSectionVars false
+
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- A symplectic 2-form ω is bilinear and alternating: ω(u, u) = 0. -/

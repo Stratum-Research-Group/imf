@@ -64,6 +64,8 @@ class PersistentLeanServer:
         self._proc: Optional[subprocess.Popen] = None
         self._req_id = 0
         self._doc_version = 0
+        self._doc_opened = False
+        self._doc_uri = (self.project_root / "_atp_scratch.lean").as_uri()
         self._lock = threading.Lock()
         self._diagnostics: Dict[str, List[Dict[str, Any]]] = {}
         self._diag_events: Dict[str, threading.Event] = {}
@@ -164,26 +166,35 @@ class PersistentLeanServer:
         if not self.start():
             return False, "SERVER_START_FAILED"
         self._doc_version += 1
-        uri = (self.project_root / f"_atp_scratch_{self._doc_version}.lean").as_uri()
+        uri = self._doc_uri
         ev = threading.Event()
         self._diag_events[uri] = ev
         self._diagnostics[uri] = []
-        self._send_notification(
-            "textDocument/didOpen",
-            {
-                "textDocument": {
-                    "uri": uri,
-                    "languageId": "lean4",
-                    "version": self._doc_version,
-                    "text": code,
-                }
-            },
-        )
-        # Wait for diagnostics (or settle briefly)
+        if not self._doc_opened:
+            self._send_notification(
+                "textDocument/didOpen",
+                {
+                    "textDocument": {
+                        "uri": uri,
+                        "languageId": "lean4",
+                        "version": self._doc_version,
+                        "text": code,
+                    }
+                },
+            )
+            self._doc_opened = True
+        else:
+            self._send_notification(
+                "textDocument/didChange",
+                {
+                    "textDocument": {"uri": uri, "version": self._doc_version},
+                    "contentChanges": [{"text": code}],
+                },
+            )
+        # Wait for $/lean/fileProgress processing == []
         ev.wait(timeout=timeout)
         time.sleep(0.05)
         diags = list(self._diagnostics.get(uri, []))
-        self._send_notification("textDocument/didClose", {"textDocument": {"uri": uri}})
         self._diag_events.pop(uri, None)
         errors = [d.get("message", "") for d in diags if d.get("severity", 1) == 1]
         all_msgs = [d.get("message", "") for d in diags]
@@ -192,11 +203,14 @@ class PersistentLeanServer:
     def close(self) -> None:
         if self._proc is not None:
             try:
+                if self._doc_opened:
+                    self._send_notification("textDocument/didClose", {"textDocument": {"uri": self._doc_uri}})
                 self._proc.terminate()
                 self._proc.wait(timeout=2)
             except Exception:
                 self._proc.kill()
             self._proc = None
+            self._doc_opened = False
 
 
 class LeanProofNode:

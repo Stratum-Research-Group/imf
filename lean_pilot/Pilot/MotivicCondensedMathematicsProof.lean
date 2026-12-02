@@ -15,12 +15,12 @@ variable (R : Type*) [Ring R]
 
 /-- Zero object in the abelian category of R-modules (solid modules). -/
 theorem condensed_zero_module_unique :
-    ∃ M : ModuleCat R, True :=
-  ⟨ModuleCat.of R PUnit, trivial⟩
+    Nonempty (ModuleCat R) :=
+  ⟨ModuleCat.of R PUnit⟩
 
-/-- Additivity of morphisms between condensed module complexes. -/
+/-- Additivity commutativity of morphisms between condensed module complexes. -/
 theorem condensed_hom_add {M N : ModuleCat R} (f g : M ⟶ N) :
-    f + g = f + g := rfl
+    f + g = g + f := add_comm f g
 
 #print axioms condensed_zero_module_unique
 #print axioms condensed_hom_add

@@ -62,4 +62,17 @@ theorem nested_cell_dim_bound_10 (n : Nat) : (n + 10) * 2 ≥ n * 2 := by
 theorem hypercube_facet_index_valid_10 (k : Nat) (h : k < 256) :
     k ≤ 255 := Nat.le_pred_of_lt h
 
+/-- Real-valued nested cell contraction: if |x'| ≤ ρ * |x| with ρ ∈ [0, 1],
+    then the nested cell radius is non-increasing: |x'| ≤ |x|. -/
+theorem nested_cell_contractive_lyapunov (ρ x x' : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
+    (hstep : |x'| ≤ ρ * |x|) :
+    |x'| ≤ |x| := by
+  have hx : 0 ≤ |x| := abs_nonneg x
+  calc
+    |x'| ≤ ρ * |x| := hstep
+    _ ≤ 1 * |x| := mul_le_mul_of_nonneg_right hρ1 hx
+    _ = |x| := one_mul _
+
+#print axioms nested_cell_contractive_lyapunov
+
 end IMF.AETHER

@@ -9,6 +9,8 @@ namespace IMF.Algebra
 Grounded in Mathlib direct sums of modules.
 -/
 
+set_option linter.unusedSectionVars false
+
 variable {R : Type*} [Semiring R]
 variable {ι : Type*} [DecidableEq ι]
 variable {M : ι → Type*} [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]

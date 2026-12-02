@@ -10,6 +10,8 @@ namespace IMF.Polytope
 Grounded in Mathlib convex analysis and normed vector spaces.
 -/
 
+set_option linter.unusedSectionVars false
+
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- A convex combination of two vectors resides strictly within any convex set containing them. -/
