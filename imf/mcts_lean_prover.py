@@ -7,6 +7,7 @@ Automated Theorem Prover combining:
 - UCB1 Monte Carlo Tree Search (MCTS) with ETH cut factorization
 """
 
+import atexit
 import json
 import math
 import re
@@ -151,9 +152,13 @@ class PersistentLeanServer:
                 params = msg.get("params", {})
                 uri = params.get("uri", "")
                 self._diagnostics[uri] = params.get("diagnostics", [])
-                ev = self._diag_events.get(uri)
-                if ev is not None:
-                    ev.set()
+            elif msg.get("method") == "$/lean/fileProgress":
+                params = msg.get("params", {})
+                uri = params.get("textDocument", {}).get("uri", "")
+                if params.get("processing", []) == []:
+                    ev = self._diag_events.get(uri)
+                    if ev is not None:
+                        ev.set()
 
     def check_code(self, code: str, timeout: float = 30.0) -> Tuple[bool, str]:
         if not self.start():
@@ -239,7 +244,7 @@ class MCTSLeanProver:
         timeout_sec: float = 2.0,
         mathlib_timeout_sec: float = 60.0,
         project_root: Optional[Path] = None,
-        use_persistent_server: bool = False,
+        use_persistent_server: bool = True,
     ):
         self.max_depth = max_depth
         self.timeout_sec = timeout_sec
@@ -249,6 +254,13 @@ class MCTSLeanProver:
         self._servers: Dict[bool, PersistentLeanServer] = {}
         self.tactic_pool = list(CORE_TACTIC_POOL)
         self.mathlib_tactic_pool = list(MATHLIB_TACTIC_POOL)
+        atexit.register(self.close)
+
+    def __enter__(self) -> "MCTSLeanProver":
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        self.close()
 
     def close(self) -> None:
         for srv in self._servers.values():

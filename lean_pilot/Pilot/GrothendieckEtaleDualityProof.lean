@@ -20,14 +20,14 @@ structure SixFunctorAdjunction (f_lower_shriek : C ⥤ C) (f_upper_shriek : C �
 /-- Adjunction unit transformation existence: id_C ⟶ f^! ∘ f_!. -/
 theorem etale_duality_unit_exists (f_lower_shriek f_upper_shriek : C ⥤ C)
     (h : SixFunctorAdjunction f_lower_shriek f_upper_shriek) :
-    ∃ η : 𝟭 C ⟶ f_lower_shriek ⋙ f_upper_shriek, True :=
-  ⟨h.adj.unit, trivial⟩
+    Nonempty (𝟭 C ⟶ f_lower_shriek ⋙ f_upper_shriek) :=
+  ⟨h.adj.unit⟩
 
 /-- Adjunction counit transformation existence: f_! ∘ f^! ⟶ id_C. -/
 theorem etale_duality_counit_exists (f_lower_shriek f_upper_shriek : C ⥤ C)
     (h : SixFunctorAdjunction f_lower_shriek f_upper_shriek) :
-    ∃ ε : f_upper_shriek ⋙ f_lower_shriek ⟶ 𝟭 C, True :=
-  ⟨h.adj.counit, trivial⟩
+    Nonempty (f_upper_shriek ⋙ f_lower_shriek ⟶ 𝟭 C) :=
+  ⟨h.adj.counit⟩
 
 #print axioms etale_duality_unit_exists
 #print axioms etale_duality_counit_exists

@@ -139,43 +139,61 @@ def auto_prove_targets(targets: list[Path], dry_run: bool = False) -> int:
     spec.loader.exec_module(mod)
     MCTSLeanProver = mod.MCTSLeanProver
 
-    prover = MCTSLeanProver(project_root=repo_root, mathlib_timeout_sec=60.0)
     repaired_count = 0
-    for fp in targets:
-        raw = fp.read_text(encoding="utf-8")
-        if not re.search(r'\b(sorry|admit)\b', strip_comments(raw)):
-            continue
-        res = prover.auto_prove_file(fp, write_back=not dry_run)
-        if res["success"] and res["modified"]:
-            repaired_count += 1
-            mode = "DRY-RUN" if dry_run else "REPAIRED"
-            print(f"[{mode}] {fp}: closed with {res['tactics_used']}")
-        else:
-            print(f"[UNRESOLVED] {fp}: automated proof search could not close all goals.")
+    with MCTSLeanProver(project_root=repo_root, mathlib_timeout_sec=60.0) as prover:
+        for fp in targets:
+            raw = fp.read_text(encoding="utf-8")
+            if not re.search(r'\b(sorry|admit)\b', strip_comments(raw)):
+                continue
+            res = prover.auto_prove_file(fp, write_back=not dry_run)
+            if res["success"] and res["modified"]:
+                repaired_count += 1
+                mode = "DRY-RUN" if dry_run else "REPAIRED"
+                print(f"[{mode}] {fp}: closed with {res['tactics_used']}")
+            else:
+                print(f"[UNRESOLVED] {fp}: automated proof search could not close all goals.")
     return repaired_count
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Verify Mathlib proof integrity.")
     parser.add_argument("files", nargs="*", help="Lean files to check.")
-    parser.add_argument("--all", action="store_true", help="Audit all files in lean/.")
+    parser.add_argument("--all", action="store_true", help="Audit all Lean files in lean/, lean_pilot/Pilot/, and docs/thesis/.")
     parser.add_argument("--strict", action="store_true", help="Fail if any non-Mathlib/non-keep-core scaffolds exist.")
-    parser.add_argument("--dir", default="lean", help="Directory of Lean files (default: lean).")
+    parser.add_argument("--dir", default=None, help="Directory of Lean files (default: lean when not using --all).")
     parser.add_argument("--auto-prove", action="store_true", help="Attempt automated proof synthesis on files with sorry/admit.")
     parser.add_argument("--dry-run", action="store_true", help="Report synthesized proofs without modifying files.")
     args = parser.parse_args()
 
     if args.all or not args.files:
-        target_dir = Path(args.dir)
-        if args.auto_prove:
-            auto_prove_targets(sorted(target_dir.rglob("*.lean")), dry_run=args.dry_run)
-        total, mathlib_passed, keep_core_passed, failed = audit_directory(target_dir, strict=args.strict)
-        print(
-            f"[*] Mathlib Proof Audit [{target_dir}]: Total={total}, "
-            f"Certified Mathlib={mathlib_passed}, Verified Core (keep-core)={keep_core_passed}, "
-            f"Remaining Scaffolds={failed}"
-        )
-        if args.strict and failed > 0:
+        if args.dir is not None:
+            dirs_to_audit = [Path(args.dir)]
+        elif args.all:
+            dirs_to_audit = [d for d in (Path("lean"), Path("lean_pilot/Pilot"), Path("docs/thesis")) if d.exists()]
+        else:
+            dirs_to_audit = [Path("lean")]
+
+        total_all = mathlib_all = core_all = failed_all = 0
+        for target_dir in dirs_to_audit:
+            if args.auto_prove:
+                auto_prove_targets(sorted(target_dir.rglob("*.lean")), dry_run=args.dry_run)
+            total, mathlib_passed, keep_core_passed, failed = audit_directory(target_dir, strict=args.strict)
+            total_all += total
+            mathlib_all += mathlib_passed
+            core_all += keep_core_passed
+            failed_all += failed
+            print(
+                f"[*] Mathlib Proof Audit [{target_dir}]: Total={total}, "
+                f"Certified Mathlib={mathlib_passed}, Verified Core (keep-core)={keep_core_passed}, "
+                f"Remaining Scaffolds={failed}"
+            )
+        if len(dirs_to_audit) > 1:
+            print(
+                f"[*] Total Mathlib Proof Audit: Total={total_all}, "
+                f"Certified Mathlib={mathlib_all}, Verified Core (keep-core)={core_all}, "
+                f"Remaining Scaffolds={failed_all}"
+            )
+        if args.strict and failed_all > 0:
             sys.exit(1)
         sys.exit(0)
     else:

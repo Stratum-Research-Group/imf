@@ -25,7 +25,7 @@ theorem curvature_strictly_negative (kappa : ℝ) (h : kappa > 0) :
   linarith
 
 /-- Uniform lower bound theorem for unit curvature space: -1 <= K -/
-theorem curvature_bounded_below (kappa : ℝ) (h1 : kappa > 0) (h2 : kappa ≤ 1) :
+theorem curvature_bounded_below (kappa : ℝ) (_h1 : kappa > 0) (h2 : kappa ≤ 1) :
   sectional_curvature kappa ≥ -1 := by
   unfold sectional_curvature
   linarith

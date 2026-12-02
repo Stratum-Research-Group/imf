@@ -488,6 +488,7 @@ lean_lib «IMF» where
     `OrthoplexVolumeConservationProof,
     `PoincareDualityProof,
     `PontryaginGeodesicControlProof,
+    `PvsNPComplexitySpec,
     `QuillenMetricProof,
     `RiemannianLieGroup,
     `RingMagnetNeutralPlaneProof,

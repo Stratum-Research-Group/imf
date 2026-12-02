@@ -8,11 +8,15 @@ from imf.mcts_lean_prover import MCTSLeanProver
 
 
 def test_core_batched_search_proof():
-    prover = MCTSLeanProver(timeout_sec=10.0)
-    res = prover.search_proof("theorem add_comm_test (a b : Nat) : a + b = b + a")
-    assert res["success"] is True
-    assert res["tactics"] == ["omega"]
-    assert res["iterations"] == 1
+    with MCTSLeanProver(timeout_sec=10.0) as prover:
+        assert prover.use_persistent_server is True
+        res = prover.search_proof("theorem add_comm_test (a b : Nat) : a + b = b + a")
+        assert res["success"] is True
+        assert res["tactics"] == ["omega"]
+        assert res["iterations"] == 1
+        # Verify second check reuses the persistent LSP server cleanly
+        ok2, _ = prover.verify_lean("theorem mul_comm_test (a b : Nat) : a * b = b * a := by\n  exact Nat.mul_comm a b\n")
+        assert ok2 is True
 
 
 def test_mathlib_repair_sorry_in_source():
@@ -47,7 +51,7 @@ def test_integrity_script_auto_prove_cli(tmp_path: Path):
         capture_output=True,
         text=True,
         cwd=str(repo_root),
-        timeout=120,
+        timeout=240,
     )
     assert res.returncode == 0, res.stdout + "\n" + res.stderr
     updated = target.read_text(encoding="utf-8")

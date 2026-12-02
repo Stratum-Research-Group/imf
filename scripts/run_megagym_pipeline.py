@@ -372,7 +372,7 @@ def stage_lean4_audit(skip_lean: bool = False, auto_prove: bool = False) -> bool
 
     # Check for sorry across all lean files
     PipelineLogger.info("Scanning lean/ directory for unproven 'sorry' axioms...")
-    lean_files = list((REPO_ROOT / "lean").glob("*.lean"))
+    lean_files = sorted((REPO_ROOT / "lean").rglob("*.lean"))
     sorry_count = 0
 
     for lf in lean_files:

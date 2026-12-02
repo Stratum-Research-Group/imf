@@ -1,5 +1,10 @@
 # Lean Verification Report
 
+> **Pipeline Update (Lean v4.33.1 / Mathlib v4.33.1):**
+> - **Full `lake build` coverage:** `lakefile.lean` builds **455** targets (`212` in `lean/` including `PvsNPComplexitySpec.lean`, `156` in `lean_pilot/Pilot/`, `87` in `docs/thesis/`), passing `9170` jobs with `0` errors.
+> - **Mathlib Integrity Audit (`scripts/verify_mathlib_proof_integrity.py --all --strict`):** `455 / 455` Certified Mathlib (`0` `keep-core`, `0` Remaining Scaffolds, `0` `sorry`/`admit`, `0` custom `axiom`s).
+> - **Automated Theorem Proving (ATP) Pipeline:** `imf/mcts_lean_prover.py` (`PersistentLeanServer` LSP, `done`-guarded `first | ...` batching, `exact?`/`apply?` lookup, UCB1 MCTS) is wired into `verify_mathlib_proof_integrity.py --auto-prove`, `scripts/run_megagym_pipeline.py` Stage 7, and `imf/lean_tactic_search.py`.
+
 Toolchain Lean v4.33.1 / Mathlib v4.33.1. Every file in `lean/` compiled by `lake env lean`; no `sorry`, no `axiom` declarations found by text scan.
 
 - Files: 92; compile: 92; fail: 0

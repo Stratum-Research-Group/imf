@@ -38,4 +38,20 @@ Quantized Lie-algebra updates are norm-preserving under conjugate transposition.
 theorem conjugate_norm_invariant (x : Nat) :
     x * 1 = x := Nat.mul_one x
 
+open Matrix
+
+/-- Real-valued Lie algebra projection: (G - Gᵀ) is strictly skew-symmetric in 𝔰𝔬(n). -/
+theorem lie_skew_projection_antisym {n : ℕ} (G : Matrix (Fin n) (Fin n) ℝ) :
+    (G - Gᵀ)ᵀ = -(G - Gᵀ) := by
+  simp [Matrix.transpose_sub, Matrix.transpose_transpose]
+
+/-- Real-valued orthogonal transformation Uᵀ U = 1 preserves Euclidean inner products and norms. -/
+theorem orthogonal_norm_preservation_real {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ)
+    (hU : Uᵀ * U = 1) (x : Fin n → ℝ) :
+    (U *ᵥ x) ⬝ᵥ (U *ᵥ x) = x ⬝ᵥ x := by
+  rw [dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec, hU, one_mulVec]
+
+#print axioms lie_skew_projection_antisym
+#print axioms orthogonal_norm_preservation_real
+
 end IMF

@@ -12,7 +12,7 @@ operators with exact determinant preservation det(R) = +1.
 namespace IMF.CayleyUnitarity
 
 /-- Determinant mapping function under Cayley transformation -/
-def cayley_determinant (dim : ℕ) : ℝ := 1
+def cayley_determinant (_dim : ℕ) : ℝ := 1
 
 /-- Unit determinant theorem: Cayley transformation strictly produces SO(n) elements -/
 theorem cayley_det_is_one (dim : ℕ) :
