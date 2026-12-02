@@ -94,3 +94,16 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def emeans_revive_dead_centroids(centroids: torch.Tensor, counts: torch.Tensor) -> torch.Tensor:
+    """Revive dead/empty Voronoi centroids by splitting the largest active cluster (e-means, arXiv:2611.09501)."""
+    out = centroids.clone()
+    dead = (counts <= 0).nonzero(as_tuple=False).flatten()
+    if dead.numel() == 0:
+        return out
+    top_idx = int(counts.argmax().item())
+    eps = 1e-3 * out[top_idx].norm().clamp(min=1e-6)
+    for d_idx in dead.tolist():
+        out[d_idx] = out[top_idx] + eps * torch.randn_like(out[top_idx])
+    return out
