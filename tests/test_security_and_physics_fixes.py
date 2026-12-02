@@ -808,3 +808,8 @@ def test_round11_item6_platos_key_procrustes():
     R, alpha = fit_procrustes_map(H_d, H_r)
     err = float((alpha * (H_d @ R) - H_r).norm().item() / H_r.norm().item())
     assert abs(alpha - 1.5) < 1e-3 and err < 1e-4
+
+
+def test_round12_cross_width_procrustes_cli():
+    src = Path("scripts/platos_key_procrustes.py").read_text(encoding="utf-8")
+    assert "--dim-donor" in src and "fit_procrustes_map" in src
