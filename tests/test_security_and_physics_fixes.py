@@ -847,3 +847,8 @@ def test_round16_molt_kv_memory_reuse():
 def test_round17_use_molt_kv_flag():
     src = Path("imf/nextgen_polytope_lm.py").read_text(encoding="utf-8")
     assert "use_molt_kv: bool = False" in src
+
+
+def test_round18_coprocessor_frontier_imf_path():
+    src = Path("imf/coprocessor_bridge.py").read_text(encoding="utf-8")
+    assert "frontier_imf_path" in src and "imf_distilled_frontier_1.5b.imf" in src
