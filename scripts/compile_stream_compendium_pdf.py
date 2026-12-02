@@ -42,8 +42,14 @@ def compile_compendiums():
     print(f"[*] Found {len(streams)} development streams. Compiling top representative compendiums...")
     
     import sys
-    limit = int(sys.argv[1]) if len(sys.argv) > 1 else 10
-    selected = [(f"Stream {i+1}", s) for i, s in enumerate(streams[:limit])]
+    arg = sys.argv[1] if len(sys.argv) > 1 else "10"
+    if arg == "--stream" and len(sys.argv) > 2:
+        needle = sys.argv[2]
+        matched = [s for s in streams if needle in s]
+        selected = [(f"Stream {i+1}", s) for i, s in enumerate(matched)]
+    else:
+        limit = int(arg)
+        selected = [(f"Stream {i+1}", s) for i, s in enumerate(streams[:limit])]
     if False:
       old_selected = [
         ("Phase II", [s for s in streams if "phase_2" in s][0]),

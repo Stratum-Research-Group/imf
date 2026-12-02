@@ -47,16 +47,29 @@ def main():
     new_badge = f"[![Formal Verification: Lean 4 Core](https://img.shields.io/badge/Formal%20Verification-Lean%204%20({decls}%20decls%3B%20{measured_short}%20measured%20%2F%20{logged_b}%20logged)-purple.svg)](https://leanprover.github.io/)"
     text, n1 = re.subn(badge_pattern, new_badge, text, count=1)
 
-    # 2. Update Section 4 ToC and Heading cleanly
+    # 2. Update Section 8 ToC, Diagram, Heading, and Forensic Note cleanly
+    logged_slug = logged_b.lower().replace(".", "")
     text = re.sub(
-        r"- \[4\. The MegaGym .*?\]\(#[^)]+\)",
-        f"- [4. The MegaGym {total_logged / 1e9:.2f} Billion Logged Step Horizon & Parquet Lake](#4-the-megagym-{f'{total_logged / 1e9:.2f}'.replace('.', '')}-billion-logged-step-horizon--parquet-lake)",
+        r"- \[8\. The MegaGym Prover Engine, .*?\]\(#[^)]+\)",
+        f"- [8. The MegaGym Prover Engine, {logged_b} Logged Step Horizon & Parquet Lake](#8-the-megagym-prover-engine-{logged_slug}-logged-step-horizon--parquet-lake)",
         text,
         count=1,
     )
     text = re.sub(
-        r"## 4\. The MegaGym .*",
-        f"## 4. The MegaGym {total_logged / 1e9:.2f} Billion Logged Step Horizon & Parquet Lake",
+        r'GYM\["MegaGym Pipeline & Systemd Verifier: \d+ Parquet Partitions \([^)]+\)"\]',
+        f'GYM["MegaGym Pipeline & Systemd Verifier: {num_parquet} Parquet Partitions ({logged_b} Logged Steps)"]',
+        text,
+        count=1,
+    )
+    text = re.sub(
+        r"## 8\. The MegaGym Prover Engine, .*",
+        f"## 8. The MegaGym Prover Engine, {logged_b} Logged Step Horizon & Parquet Lake",
+        text,
+        count=1,
+    )
+    text = re.sub(
+        r"remaining blocks up to \*\*[\d.]+B\*\* represent",
+        f"remaining blocks up to **{logged_b}** represent",
         text,
         count=1,
     )

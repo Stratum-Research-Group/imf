@@ -116,6 +116,12 @@ Verified under `lean -j 1 {lean_rel}` and `scripts/verify_mathlib_proof_integrit
 {thm_bullets}
 
 - **Parquet Partition SHA-256 Digest (Block {end_block}):** `{last_digest}`
+
+---
+
+### Sub-treatise Index (Papers {stream_range.replace('_', '–')})
+- **Author:** Nicholas Charles Mynhardt (Stratum Research Group)
+- **Formal Verification Gate:** Lean 4 (`{lean_rel}`, `0 sorry`, `0` unproven axioms)
 """
 
 
