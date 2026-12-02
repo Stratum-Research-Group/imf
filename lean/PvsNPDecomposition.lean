@@ -33,6 +33,7 @@ inductive BoolCircuit (n : ℕ) : Type
   | not : BoolCircuit n → BoolCircuit n
   | and : BoolCircuit n → BoolCircuit n → BoolCircuit n
   | or : BoolCircuit n → BoolCircuit n → BoolCircuit n
+  | xor : BoolCircuit n → BoolCircuit n → BoolCircuit n
 
 /-- Evaluate a Boolean circuit on input assignment `x : Fin n → Bool`. -/
 def BoolCircuit.eval {n : ℕ} : BoolCircuit n → (Fin n → Bool) → Bool
@@ -41,6 +42,7 @@ def BoolCircuit.eval {n : ℕ} : BoolCircuit n → (Fin n → Bool) → Bool
   | .not c, x => !(c.eval x)
   | .and c₁ c₂, x => c₁.eval x && c₂.eval x
   | .or c₁ c₂, x => c₁.eval x || c₂.eval x
+  | .xor c₁ c₂, x => Bool.xor (c₁.eval x) (c₂.eval x)
 
 /-- Gate count (size) of a Boolean circuit. -/
 def BoolCircuit.size {n : ℕ} : BoolCircuit n → ℕ
@@ -49,6 +51,7 @@ def BoolCircuit.size {n : ℕ} : BoolCircuit n → ℕ
   | .not c => c.size + 1
   | .and c₁ c₂ => c₁.size + c₂.size + 1
   | .or c₁ c₂ => c₁.size + c₂.size + 1
+  | .xor c₁ c₂ => c₁.size + c₂.size + 1
 
 /-- Depth of a Boolean circuit. -/
 def BoolCircuit.depth {n : ℕ} : BoolCircuit n → ℕ
@@ -57,6 +60,7 @@ def BoolCircuit.depth {n : ℕ} : BoolCircuit n → ℕ
   | .not c => c.depth + 1
   | .and c₁ c₂ => max c₁.depth c₂.depth + 1
   | .or c₁ c₂ => max c₁.depth c₂.depth + 1
+  | .xor c₁ c₂ => max c₁.depth c₂.depth + 1
 
 /-- Every Boolean circuit has at least 1 gate. -/
 theorem BoolCircuit.size_pos {n : ℕ} (c : BoolCircuit n) : 1 ≤ c.size := by
@@ -74,6 +78,9 @@ theorem BoolCircuit.depth_lt_size {n : ℕ} (c : BoolCircuit n) : c.depth < c.si
     simp [BoolCircuit.depth, BoolCircuit.size]
     omega
   | or c₁ c₂ ih₁ ih₂ =>
+    simp [BoolCircuit.depth, BoolCircuit.size]
+    omega
+  | xor c₁ c₂ ih₁ ih₂ =>
     simp [BoolCircuit.depth, BoolCircuit.size]
     omega
 
@@ -205,6 +212,10 @@ def compileCircuit {n : ℕ} : BoolCircuit n → ℕ → (CNF × ℕ × ℕ)
     let (φ₁, out₁, w1) := compileCircuit c₁ nextW
     let (φ₂, out₂, w2) := compileCircuit c₂ w1
     (φ₁ ++ φ₂ ++ orGateCNF out₁ out₂ w2, w2, w2 + 1)
+  | .xor c₁ c₂, nextW =>
+    let (φ₁, out₁, w1) := compileCircuit c₁ nextW
+    let (φ₂, out₂, w2) := compileCircuit c₂ w1
+    (φ₁ ++ φ₂ ++ xorGateCNF out₁ out₂ w2, w2, w2 + 1)
 
 private theorem evalCNF_append (σ : ℕ → Bool) (φ₁ φ₂ : CNF) :
     evalCNF σ (φ₁ ++ φ₂) = true ↔ evalCNF σ φ₁ = true ∧ evalCNF σ φ₂ = true := by
@@ -250,10 +261,20 @@ theorem compileCircuit_sound {n : ℕ} (c : BoolCircuit n) (nextW : ℕ)
       (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).2.1
       (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).2.2).mp hor
     simpa [BoolCircuit.eval, ih₁', ih₂'] using hgate
+  | xor c₁ c₂ ih₁ ih₂ =>
+    simp only [compileCircuit] at hsat ⊢
+    rcases (evalCNF_append σ _ _).mp hsat with ⟨h12, hxor⟩
+    rcases (evalCNF_append σ _ _).mp h12 with ⟨h₁, h₂⟩
+    have ih₁' := ih₁ nextW h₁
+    have ih₂' := ih₂ (compileCircuit c₁ nextW).2.2 h₂
+    have hgate := (xorGateCNF_iff σ (compileCircuit c₁ nextW).2.1
+      (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).2.1
+      (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).2.2).mp hxor
+    simpa [BoolCircuit.eval, ih₁', ih₂'] using hgate
 
-/-- Linear-size Tseitin bound: `compileCircuit c nextW` emits at most `3 * c.size` clauses. -/
+/-- Linear-size Tseitin bound: `compileCircuit c nextW` emits at most `4 * c.size` clauses. -/
 theorem compileCircuit_clauses_le {n : ℕ} (c : BoolCircuit n) (nextW : ℕ) :
-    (compileCircuit c nextW).1.length ≤ 3 * c.size := by
+    (compileCircuit c nextW).1.length ≤ 4 * c.size := by
   induction c generalizing nextW with
   | input _ =>
     simp [compileCircuit, BoolCircuit.size]
@@ -270,18 +291,27 @@ theorem compileCircuit_clauses_le {n : ℕ} (c : BoolCircuit n) (nextW : ℕ) :
     calc
       (compileCircuit c₁ nextW).1.length +
           (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).1.length + 3
-        ≤ 3 * c₁.size + 3 * c₂.size + 3 :=
+        ≤ 4 * c₁.size + 4 * c₂.size + 3 :=
           Nat.add_le_add_right (Nat.add_le_add (ih₁ nextW) (ih₂ (compileCircuit c₁ nextW).2.2)) 3
-      _ = 3 * (c₁.size + c₂.size + 1) := by omega
+      _ ≤ 4 * (c₁.size + c₂.size + 1) := by omega
   | or c₁ c₂ ih₁ ih₂ =>
     simp only [compileCircuit, orGateCNF, BoolCircuit.size, List.length_append, List.length_cons,
       List.length_nil]
     calc
       (compileCircuit c₁ nextW).1.length +
           (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).1.length + 3
-        ≤ 3 * c₁.size + 3 * c₂.size + 3 :=
+        ≤ 4 * c₁.size + 4 * c₂.size + 3 :=
           Nat.add_le_add_right (Nat.add_le_add (ih₁ nextW) (ih₂ (compileCircuit c₁ nextW).2.2)) 3
-      _ = 3 * (c₁.size + c₂.size + 1) := by omega
+      _ ≤ 4 * (c₁.size + c₂.size + 1) := by omega
+  | xor c₁ c₂ ih₁ ih₂ =>
+    simp only [compileCircuit, xorGateCNF, BoolCircuit.size, List.length_append, List.length_cons,
+      List.length_nil]
+    calc
+      (compileCircuit c₁ nextW).1.length +
+          (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).1.length + 4
+        ≤ 4 * c₁.size + 4 * c₂.size + 4 :=
+          Nat.add_le_add_right (Nat.add_le_add (ih₁ nextW) (ih₂ (compileCircuit c₁ nextW).2.2)) 4
+      _ = 4 * (c₁.size + c₂.size + 1) := by omega
 
 /-! ## 3. Non-Uniform Circuit Complexity (`P/poly`) & Lower-Bound Decomposition -/
 

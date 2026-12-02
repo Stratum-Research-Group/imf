@@ -1,7 +1,7 @@
 # Formal Deductive Epistemology: Lean 4 Lake Build & Proof Audit
 
 **Monograph:** The Sacred Sanctum: Foundations of Sovereign Intelligence  
-**Audit Timestamp:** 2026-12-02T17:13:59.549740+00:00  
+**Audit Timestamp:** 2026-12-02T17:31:34.504509+00:00  
 **Lake Build Output:** `root lake exit=0 (covers lean, Pilot, ThesisVol1-4)`  
 **Total Declarations:** 2321  
 **Audited Files:** 457  
@@ -294,7 +294,7 @@
 | `PoincareDualityProof` | 3 | `85aa3a2eb545...0744` | FORMAL_SPEC_OK |
 | `PolytopeBarycentric` | 5 | `27232825de14...82eb` | FORMAL_SPEC_OK |
 | `PontryaginGeodesicControlProof` | 5 | `b2fc8e35ff77...b5c8` | FORMAL_SPEC_OK |
-| `PvsNPDecomposition` | 29 | `77a0906cced9...8394` | FORMAL_SPEC_OK |
+| `PvsNPDecomposition` | 29 | `a7e756cb7743...494c` | FORMAL_SPEC_OK |
 | `QuillenMetricProof` | 5 | `db9b0b9b9aaa...015c` | FORMAL_SPEC_OK |
 | `RecursiveSelfImprovementETH` | 5 | `21489903afbf...2be0` | FORMAL_SPEC_OK |
 | `RiemannianLieGroup` | 3 | `107b3405ab78...0f47` | FORMAL_SPEC_OK |
