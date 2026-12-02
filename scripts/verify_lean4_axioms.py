@@ -123,14 +123,14 @@ for line in (build_res.stdout + "\n" + build_res.stderr).splitlines():
 # Also run batched `lake env lean` checks on non-colliding `lean/IMF/*`, `PvsNPComplexitySpec`, `KTheoryDBrane`, and `ThesisVol1-4`
 imf_batch = [
     (r, names) for r, names in audit_targets
-    if (r.startswith("IMF.") or r in {"PvsNPComplexitySpec", "KTheoryDBrane"})
+    if (r.startswith("IMF.") or r in {"ComplexityFoundations", "PvsNPDecomposition", "KTheoryDBrane"})
 ]
 thesis_batch = [
     (r, names) for r, names in audit_targets
     if (
         not r.startswith("IMF.")
         and not r.startswith("Pilot.")
-        and r not in {"PvsNPComplexitySpec", "KTheoryDBrane"}
+        and r not in {"ComplexityFoundations", "PvsNPDecomposition", "KTheoryDBrane"}
         and any(os.path.exists(os.path.join(d, r + ".lean")) for d in SRC_DIRS[3:])
     )
 ]
