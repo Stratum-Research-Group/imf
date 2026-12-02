@@ -1,15 +1,17 @@
 # IMF High-Performance Microkernels & Sub-Bit Engines Specification
-**System Document:** IMF-SPEC-MICRO-01  
-**Hardware Profile:** NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0, Compute Capability 12.0, 16GB GDDR7) | AMD Ryzen 5 7600X (6C/12T, AVX-512 VPOPCNTDQ / BITALG) | Linux 6.18+ Kernel with io_uring  
-**Status:** Certified Empirical Silicon Benchmarks & Production Runtime Architecture  
+**System Document:** IMF-SPEC-MICRO-02 (Synced 2026-12-02)  
+**Hardware Profile:** NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0, Compute Capability 12.0, 16GB GDDR7) | AMD Ryzen 5 7600X (6C/12T, AVX-512 VPOPCNTDQ / BITALG / VNNI / BF16) | Arch/Omarchy Linux `io_uring`  
+**Live Kernel Inventory:** `175` CUDA (`csrc/*.cu`), `112` C++ (`csrc/*.cpp`), `292` compiled `.so` libraries, `213` `@triton.jit` Python modules  
 
 ---
 
 ## 1. Architectural Overview & Compute Hierarchy
 
-The Infinite Mathematics Framework (IMF) microkernel execution substrate is architected around two coupled engines:
-1. **Blackwell Warp-Level Vector Arithmetic Microkernels (GPU):** SM 12.0 sub-byte bitboard arithmetic, mixed-radix Number Theoretic Transforms (NTTs) up to length $4,026,531,840$, and sporadic group invariant hyperplane projection operators.
-2. **Linux 6.18+ io_uring Direct DMA Engines (CPU/Host):** Kernel-bypass, zero-syscall, asynchronous completion rings orchestrating multi-channel shm pipes, lockless circular ring buffers, and barrier synchronization primitives.
+The **Interaction Primitive Families (IMF)** microkernel execution substrate is architected around two coupled engines:
+1. **Blackwell Warp-Level & Triton 3.9 GPU Microkernels:** `175` CUDA `.cu` and `213` `@triton.jit` modules covering SM 12.0 sub-byte bitboard arithmetic, register-blocked $\mathfrak{so}(4)^8$ Cayley rotors (`0.050 ms` at `B=8, H=8, T=2048, D=32`), Poincaré SwiGLU/RMSNorm (`382.20` / `380.19 GB/s`), Leech $\Lambda_{24}$ MoPE (`4.62 ns/tok`), mixed-radix NTTs, and sporadic group projections.
+2. **Linux `io_uring` Direct-DMA & Shared-Memory Engines (CPU/Host):** `liburing` fixed-buffer `O_DIRECT` weight streaming (`3.683 GB/s` raw / `2.134 GB/s` end-to-end `cudaHostRegister` zero-copy into VRAM) and `memfd_create` + `MAP_SHARED` + `std::atomic` lock-free Council IPC rings (`csrc/fused_iouring_weight_streamer.cpp`).
+
+> **Forensic Measurement Note:** Figures in Section 3.1–3.4 below from `benchmark_iouring_*.py` measure in-RAM shared-memory/user-space ring dispatch throughput; for physical NVMe `O_DIRECT` hardware IOPS (`202,406 IOPS` at `QD=128`) and NVMe→VRAM DMA bandwidth (`3.683 GB/s`), see [`IO_URING_DEEP_DIVE.md`](IO_URING_DEEP_DIVE.md) and [`FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`](FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md).
 
 ```
 +--------------------------------------------------------------------------------------------------+

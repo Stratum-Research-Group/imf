@@ -17,7 +17,7 @@
 - **Primary Tensor Core Accelerator**: NVIDIA GeForce RTX 5060 Ti (16GB GDDR7, Blackwell SM 12.0)
 - **Host Environment**: Linux x86_64 (Arch Linux / Omarchy Wayland, Linux Kernel 6.18+ with `io_uring` Zero-Copy DMA)
 - **Software Runtime**: CUDA 12.8, Triton 3.9, PyTorch 2.7, Rust 1.98.1, Python 3.12+ (uv)
-- **Deductive Kernel Oracles**: Lean 4 (`leanprover/lean4:v4.14.0`) with Zero-Axiom Calculus of Inductive Constructions (CIC)
+- **Deductive Kernel Oracles**: Lean 4 (`leanprover/lean4:v4.33.1`) + Mathlib `v4.33.1` with Zero-Axiom Calculus of Inductive Constructions (CIC)
 - **Parquet Data Lake Engine**: Apache Arrow / Parquet, Snappy Compressed Multi-Column Schema
 
 ---
@@ -431,7 +431,7 @@ uv run python scripts/serve_openai_compatible_api.py
 uv run python scripts/serve_openai_compatible_api.py > dist/server.log 2>&1 &
 ```
 - **Silicon Target**: Allocates Tensor Core registers on the NVIDIA RTX 5060 Ti (Blackwell SM 12.0) and checks VRAM.
-- **Hosted Models**: Exposes the 10 native sub-bit models (including `imf-council-model`, `imf-foundation-1.14b`, `imf-70b-plq`, `imf-foundation-7b-gosset`, `imf-100b-leech-mope`, and WEFT models) under `/v1/models`.
+- **Hosted Models**: Exposes `17` native sub-bit `.imf`/`.weft` containers (including `imf-council-model`, `imf-foundation-1.14b`, `imf-70b-plq`, `imf-foundation-7b-gosset-v2`, `imf-100b-leech-mope-v2`, `imf-drafter-15m-v2`, and WEFT2–5 models) plus `52` tri-generational domain squad aliases under `/v1/models`.
 - **Live Telemetry**: Hooks live MegaGym metrics and lake status under `/v1/megagym/routine`.
 
 #### 2. Starting the Autonomous MegaGym Prover Fleet (`daemonize_megagym_continuous.py`)

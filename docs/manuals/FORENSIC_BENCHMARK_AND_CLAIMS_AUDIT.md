@@ -2,8 +2,14 @@
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Repository:** `/home/akarta/Projects/0.WiP/IMF` | **Branch:** `main` | **Baseline HEAD:** `0d17c9ee353d7e3947429529d354d405b9b3aaed`  
-**Audit Date:** 2026-11-29  
-**Scope:** End-to-end physical measurement, ISA binary inspection, and claim-by-claim reconciliation across all CUDA kernels (`csrc/*.cu`, `csrc/*.so`), Triton 3.9 JIT kernels (`imf/kernels/*.py`, `triton_savg_kernel.py`), storage/`io_uring`/Direct-DMA/GPUDirect Storage (`csrc/*.cpp`, `liburing`, `libcufile`), native C++/LibTorch & Rust engines (`bin/`), `.imf` checkpoints, live serving API (`127.0.0.1:8092`), virtual NTT benchmarks (`benchmarks/*.py`), and Sky130 RTL estimators (`rtl/`).
+**Audit Date:** 2026-11-29 (**Updated:** 2026-12-02 at post-remediation state)  
+**Scope:** End-to-end physical measurement, ISA binary inspection, and claim-by-claim reconciliation across all CUDA kernels (`175` `csrc/*.cu`, `292` `csrc/*.so`), Triton 3.9 JIT kernels (`213` `@triton.jit` Python modules under `imf/`), storage/`io_uring`/Direct-DMA/GPUDirect Storage (`112` `csrc/*.cpp`, `liburing`, `libcufile`), native C++/LibTorch & Rust engines (`bin/`), `21` `.imf` checkpoints, live serving API (`127.0.0.1:8092`), virtual NTT benchmarks (`benchmarks/*.py`), and Sky130 RTL estimators (`rtl/`).
+
+> **2026-12-02 Remediation Update:**
+> - **F-01 RESOLVED:** `csrc/fused_blackwell_transpose_plq.cu` now uses a bank-conflict-free padded `__shared__ uint8_t tile[16][17]` (`0.0%` byte mismatch).
+> - **F-02 RESOLVED:** `csrc/fused_blackwell_lie_rolling_kv.cu` now stages `reg_M[j]` into `__shared__ float s_M` before cross-row contraction (`<1e-6` chunked vs. single-step parity).
+> - **`csrc/fused_iouring_weight_streamer.cpp` UPGRADED (`e39b8b3`, `7815c47`):** Replaced the `memset` loop with real `liburing` (`io_uring_queue_init`, `io_uring_register_buffers`, `IORING_OP_READ_FIXED` on `IMF_IOURING_WEIGHT_FILE`) and upgraded `run_iouring_council_shm_ring` to `memfd_create` + `mmap(MAP_SHARED)` + `std::atomic<uint64_t>` (`acquire`/`release`).
+> - **New Measured Silicon Kernels:** Custom register-blocked CUDA $\mathfrak{so}(4)^8$ Cayley rotor measured at **`0.050 ms`** (`B=8, H=8, T=2048, D=32`, FP16 — **4.34×** faster than `0.217 ms` cuBLAS `einsum`, **1.64×** faster than `0.082 ms` RoPE); end-to-end `NVMe → Pinned Host (cudaHostRegister) → RTX 5060 Ti VRAM` measured at **`2.134 GB/s`** on clean `ext4` (**2.11×** over unpinned `1.012 GB/s`).
 
 ---
 

@@ -79,7 +79,7 @@ flowchart TD
     end
 
     subgraph SIL["3. Blackwell SM 12.0 & Linux Kernel-Bypass Silicon Layer"]
-        KERN["175 CUDA (.cu) + 195 Triton 3.9 Kernels | 0.050 ms Custom SO(4)⁸ Warp"]
+        KERN["175 CUDA (.cu) + 213 Triton 3.9 Kernels | 0.050 ms Custom SO(4)⁸ Warp"]
         DMA["liburing O_DIRECT + cudaHostRegister Zero-Copy NVMe→Host→VRAM (2.13–3.68 GB/s)"]
         SHM["memfd_create + MAP_SHARED + std::atomic Acquire/Release Council Ring"]
     end
@@ -226,7 +226,7 @@ Physical benchmarks are measured on a single-GPU workstation: **AMD Ryzen 5 7600
 | :--- | :--- | :--- | :--- |
 | **SM 12.0 DRAM & Tensor Core Ceiling** | `cuBLAS` / PyTorch (`forensic_master_benchmark.json`) | **391.86 GB/s** `STREAM` DRAM (`386.39 GB/s` D2D); **44.72–73.09 TFLOPS** FP16/BF16 TC; **152.76 TFLOPS** FP8 E4M3 TC | Measured hardware roofline on RTX 5060 Ti |
 | **Custom CUDA $\mathfrak{so}(4)^8$ Cayley Rotor** | Register-blocked CUDA FP16 kernel (`B=8, H=8, T=2048, D=32`) | **0.050 ms** (**4.34×** faster than `0.217 ms` cuBLAS `einsum`; **1.64×** faster than `0.082 ms` RoPE) | Directly measured via `cudaEventElapsedTime` on SM 12.0 |
-| **Triton 3.9 Fused Operators** | `195` `@triton.jit` kernels (`imf/`) | **382.20 GB/s** `triton_poincare_swiglu` (**10.50×**); **380.19 GB/s** `rmsnorm` (**7.69×**) | Measured + numerical parity verified against PyTorch |
+| **Triton 3.9 Fused Operators** | `213` `@triton.jit` modules (`imf/`) | **382.20 GB/s** `triton_poincare_swiglu` (**10.50×**); **380.19 GB/s** `rmsnorm` (**7.69×**) | Measured + numerical parity verified against PyTorch |
 | **C++/CUDA `.cu` & `.so` Library** | `175` `csrc/*.cu`, `112` `csrc/*.cpp`, `292` `.so` | **17.83 µs** (`B=1`) / **4.62 ns/tok** (`B=4096`) Leech MoPE; **4.58 µs** SO(4) Lie Rolling KV; **72.54 GB/s** padded `16×17` PLQ transpose | `0` MoPE mismatches; `<1e-6` 1k-step Lie drift; `0.0%` transpose mismatch |
 | **NVMe `io_uring` + Zero-Copy Host→GPU** | [`csrc/fused_iouring_weight_streamer.cpp`](csrc/fused_iouring_weight_streamer.cpp) (`liburing` + `cudaHostRegister`) | **3.683 GB/s** raw `O_DIRECT io_uring` (`QD=8`, `FS_NOCOW_FL`); **2.134 GB/s** end-to-end `NVMe → Pinned Host → RTX 5060 Ti VRAM` (`ext4`, **2.11×** over unpinned `1.012 GB/s`); **14.35 GB/s** PCIe pinned H2D | Host-staged DMA measured; true BAR1 NVMe-to-GPU P2P (`16 GB` Resizable BAR1 verified) tracked in [`docs/KERNEL_P2P_ROADMAP.md`](docs/KERNEL_P2P_ROADMAP.md) |
 | **Lock-Free Council Shared-Memory Ring** | [`csrc/fused_iouring_weight_streamer.cpp`](csrc/fused_iouring_weight_streamer.cpp) | `memfd_create` + `mmap(MAP_SHARED)` + `std::atomic<uint64_t>` (`acquire`/`release`) | Zero-copy 4096B-aligned IPC ring with verified atomic tail sync |

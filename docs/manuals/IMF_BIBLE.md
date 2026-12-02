@@ -16,7 +16,7 @@ INTRINSIC MANIFOLD FACTORIZATION & SOVEREIGN SUB-BIT FLEET BIBLE
 - **Compute Host**: AMD Ryzen 5 7600X (6 Cores / 12 Threads @ 4.70GHz – 5.30GHz)
 - **Primary GPU Accelerator**: NVIDIA GeForce RTX 5060 Ti (16GB GDDR7, Blackwell SM 12.0)
 - **Software Stack**: Linux (Arch Linux / Omarchy Wayland), CUDA 12.8, Triton 3.9, PyTorch 2.7, Rust 1.98.1, Node v20.18.2 / v26.13.1
-- **Formal Verification Kernel**: Lean 4 (`leanprover/lean4:v4.14.0`)
+- **Formal Verification Kernel**: Lean 4 (`leanprover/lean4:v4.33.1`) + Mathlib `v4.33.1`
 - **Network Boundaries**: 100% Air-Gapped / Sovereign Local Inference on `http://127.0.0.1:8092/v1`
 
 ---
@@ -357,7 +357,7 @@ Metis-VSCode is a customized IDE fork of VS Code and Void maintained by Stratum 
 ## 6.1 The IMF Activity Bar & Sidebar Views
 
 The dedicated IMF Activity Bar container (`metisIMFCouncilViews.ts`) provides three integrated panes:
-1. **`🏛 IMF CouncilModel & Debate`**: Allows selecting the Speaker model, entering natural language requirements, viewing the multi-turn debate between the 10 models, and executing code in the sandbox with a single click.
+1. **`🏛 IMF CouncilModel & Debate`**: Allows selecting the Speaker model, entering natural language requirements, viewing the multi-turn debate across the registered model fleet (`17` native `.imf`/`.weft` containers + `52` domain squad aliases), and executing code in the sandbox with a single click.
 2. **`🏋️ MegaGym 32B Prover Routine`**: Real-time progress tracker displaying cumulative certified proof steps, sealed block count, and a live stream of the most recently sealed blocks.
 3. **`🛠️ Troubleshooting Pipeline`**: Instant visibility into the health of the FastAPI daemon, GPU VRAM headroom, CUDA status, and one-click self-healing sweeps.
 

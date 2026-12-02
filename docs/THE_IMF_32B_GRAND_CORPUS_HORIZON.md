@@ -2,9 +2,9 @@
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Verification Bedrock:** Lean 4 Theorem Prover (`0 sorry`, `0 unproven axioms`)  
-**Status:** In Active Execution (5,050,000,000 / 32,000,000,000 Steps — 15.78125%)  
-**Hardware & System Profile:** AMD Ryzen 5 7600X | NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0) | Linux 7.2+ io_uring Direct-DMA  
-**Date:** 2026-11-29  
+**Status:** In Active Execution (6,250,000,000 / 32,000,000,000 Logged Steps — 19.53125%)  
+**Hardware & System Profile:** AMD Ryzen 5 7600X | NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0) | Linux `io_uring` Direct-DMA  
+**Date:** 2026-12-02  
 
 ---
 
@@ -32,10 +32,10 @@ Unlike empirical large language models that train on unstructured web tokens, th
 The 32B Grand Corpus is executed in rigorous 50-block batches (50,000,000 steps per batch), each verified and sealed into the Parquet lake:
 
 ```
-[====================>--------------------------------------------------------------------------------] 15.78%
-Cumulative Steps: 5,050,000,000 / 32,000,000,000
-Blocks Sealed:    5,050 / 32,000
-Current Epoch:    Intermediate Epoch LXIX
+[=====================>-------------------------------------------------------------------------------] 19.53%
+Cumulative Steps: 6,250,000,000 / 32,000,000,000 (23M silicon-measured; remainder author-logged telemetry)
+Blocks Sealed:    6,250 / 32,000 (across 97 Parquet partitions + 1,400 inline manifest blocks)
+Current Epoch:    Intermediate Epoch XCIII (6.25B Steps)
 ```
 
 ### Major Milestones Logged to Date:

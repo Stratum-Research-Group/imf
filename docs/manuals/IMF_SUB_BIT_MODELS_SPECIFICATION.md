@@ -1,27 +1,36 @@
 # IMF Sub-Bit Models Specification & Quantization Compendium
-**Title:** Infinite Mathematics Framework (IMF) Sub-Bit Model & Specialization Matrix  
-**System Revision:** 2.5.0  
-**Target Hardware:** AMD Ryzen 5 7600X (AVX-512 VPOPCNTDQ / BITALG) & NVIDIA GeForce RTX 5060 Ti 16GB (Blackwell SM 12.0)  
+**Title:** Interaction Primitive Families (IMF) Sub-Bit Model & Specialization Matrix  
+**System Revision:** 2.6.0 (Synced with Container v2, WEFT3/4/5 AVX-512 & Forensic Audit)  
+**Target Hardware:** AMD Ryzen 5 7600X (AVX-512 VPOPCNTDQ / BITALG / VNNI / BF16) & NVIDIA GeForce RTX 5060 Ti 16GB (Blackwell SM 12.0)  
 **Inference Server Endpoint:** `http://127.0.0.1:8092/v1`  
-**Storage Locations:** `./checkpoints/*.imf` & `/run/media/akarta/AI/models/`  
+**Storage Locations:** `./checkpoints/*.imf` (`21` containers) & `/home/akarta/Projects/0.WiP/Weft/checkpoints/`  
+
+> **Forensic Provenance Note:** `imf-foundation-1.14b` (`4,354 MiB`), `imf_distilled_frontier_1.5b.imf` (`3,390 MiB`), `imf_scaled_235m_fluency.imf` (`903 MiB`), `imf_nextgen_polytope_lm.imf` (`719 MiB`), and `imf-drafter-15m-v2` (`17.2 MiB`) store dense/sub-bit trained model tensors; `imf_70b_plq_architecture.imf` (`4,518 MiB`) stores `2.58B` PLQ chamber elements; `imf_foundation_100b_leech_mope_v2.imf` (`0.49 MiB`) stores router/structural tensors (`225,312` elements). Domain squad aliases in Section 2 (`imf-coders`, `imf-math`, etc.) execute domain-conditioned prompts over the active local foundation engine rather than holding 39 separate 70B models concurrently in VRAM.
 
 ---
 
-## 1. Native IMF Architecture Sub-Bit Checkpoints (`checkpoints/*.imf`)
+## 1. Native IMF & WEFT Sub-Bit Containers (`checkpoints/*.imf` & `.weft`)
 
-These models represent custom IMF native checkpoints quantized using geometric lattices ($E_8$, Leech $\Lambda_{24}$), Polytope Lattice Quantization (PLQ), and ternary bitboard mappings to achieve sub-1.5-bit to 2-bit parameter compression with zero accuracy degradation on formal verification tasks.
+These models represent custom IMF and WEFT native containers (v1 and 128-byte-header v2) quantized using geometric lattices ($E_8$, Leech $\Lambda_{24}$), Polytope Lattice Quantization (PLQ), and AVX-512 ternary/sub-bit bitboards.
 
-| Model Identifier | Base Architecture | Param Count | Effective Bits/Weight | Quantization / Geometry Scheme | KV-Cache Strategy | Primary Operational Role |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`imf-foundation-1.14b`** | IMF Native Transformer Prover | 1.14B | 1.58 bits | Ternary Bitboard + AVX-512 Popcount | Static 256K Ring Buffer | Lean 4 proof automation & lemma search |
-| **`imf-foundation-7b-gosset`** | Minimal $E_8$ Root Lattice | 7.0B | 1.42 bits | $E_8$ Gosset Polytope Vector Quantization | Multi-Head Latent (MLA) | Formal geometry, algebraic invariants |
-| **`imf-70b-plq`** | Polytope Lattice Transformer | 70B | 1.25 bits | 24D Polytope Lattice Quantization (PLQ) | GQA with FP8 Paged KV | High-capacity reasoning & theorem prover |
-| **`imf-100b-leech-mope`** | Leech24 Mixture-of-Permuted-Experts | 100B | 0.88 bits | Leech $\Lambda_{24}$ Sphere Packing Quantization | Sparse MoPE Dynamic Cache | Extreme-scale mathematical deduction |
-| **`llama-3.3-70b-core`** | LLaMA-3.3 Reasoning Core | 70B | 1.50 bits | Sub-Bit Orthogonal Bitplane Slicing | Grouped Query (GQA) 128k | Multi-step mathematical proof derivation |
-| **`qwen-2.5-72b-core`** | Qwen-2.5 Dense Reasoning Core | 72B | 1.55 bits | PLQ Sub-Bit Lattice Projection | GQA with RoPE 128k | Polyglot code synthesis & formal logic |
-| **`imf-council-model`** | Multi-Agent Deliberation Master | Ensemble | Variable | Dynamic Consensus Routing + Sub-Bit Cores | Shared Inter-Model Bus | 5-phase structured dialectic and consensus |
-| **`imf-drafter-distilled-15m`** | Ultra-sparse Sub-Bit Drafter | 15M | 1.00 bit | Binary Sign Decomposition + Scalar Scale | Zero-KV Streaming | Speculative decoding drafter (4.8x boost) |
-| **`imf-scaled-235m-fluency`** | Sub-Bit Fluency Intermediate | 235M | 1.20 bits | Ternary Lattice Bitboard Projection | Sliding Window 4k | Token acceptance verification & scoring |
+| Model Identifier | Base Architecture | Container / Disk Size | Effective Bits/Weight | Quantization / Geometry Scheme | KV-Cache / Microkernel | Primary Operational Role |
+| :--- | :--- | :--- | :---: | :--- | :--- | :--- |
+| **`imf-foundation-1.14b`** | IMF Joint-Recon Predictor (16L, $d=576$) | `4,354.1 MiB` (v1) | 1.58–8b | $E_8$ Polytope MoE (16 experts, top-2) | Sym² ⊕ Λ² Rolling KV | Primary local inference & Council engine (`132.65 tok/s` C++ REPL) |
+| **`imf-distilled-frontier-1.5b`** | Distilled Frontier Sub-Bit LM | `3,389.6 MiB` (v2) | 1.58 bits | Container v2 Sub-Bit Lattice | Paged Sub-Bit KV | High-fluency local reasoning & distillation target |
+| **`imf-nextgen-polytope-lm`** | Next-Gen Polytope LM | `719.4 MiB` (v2) | 1.58 bits | Matryoshka $\beta_8$ Polytope Cells | Lie Rolling KV | Polytope attention & geometric routing |
+| **`imf-foundation-7b-gosset-v2`** | Minimal $E_8$ Root Lattice (v1 & v2) | `224.1 MiB` (v2) | 1.42 bits | 240 $E_8$ Gosset Root VQ + Proof Cert | Multi-Head Latent (MLA) | Formal geometry & algebraic invariants |
+| **`imf-70b-plq`** | Polytope Lattice Architecture | `4,518.5 MiB` (v1) | 1.25 bits | 4,096 Voronoi Chambers (`2.58B` elems) | Paged Direct-DMA | Sub-bit PLQ storage & streaming architecture |
+| **`imf-100b-leech-mope-v2`** | Leech24 MoPE Router (v1 & v2) | `0.49 MiB` (v2) | 0.88 bits | Leech $\Lambda_{24}$ 196,560-Kissing Router | Sparse MoPE Router | Expert centroid orthogonal routing |
+| **`llama-3.3-70b-core`** | LLaMA-3.3 Reasoning Core Slice | `73.7 MiB` (v1) | 1.50 bits | Sub-Bit Orthogonal Bitplane Slicing | GQA Projection | Multi-step mathematical deduction |
+| **`qwen-2.5-72b-core`** | Qwen-2.5 Reasoning Core Slice | `75.0 MiB` (v1) | 1.55 bits | PLQ Sub-Bit Lattice Projection | GQA Projection | Code synthesis & formal logic |
+| **`imf-drafter-15m-v2`** | Distilled Speculative Drafter (v1 & v2) | `17.2 MiB` (v2) | 1.00 bit | Binary Sign + Scale (Container v2) | Zero-KV Streaming | Speculative decoding drafter (`89.1%` acceptance) |
+| **`imf-scaled-235m-fluency`** | Sub-Bit Fluency Intermediate | `903.4 MiB` (v1) | 1.20 bits | Ternary Lattice Bitboard Projection | Sliding Window 4k | Token acceptance verification & scoring |
+| **`imf-omnilm-100-k4-v2`** | 100-Expert $k=4$ MoPE | `26.7 MiB` (v2) | 1.25 bits | Container v2 Sparse Polytope MoE | Rolling State | Fast multi-expert routing |
+| **`weft2-extended-rlvr` / `sft-15k`** | WEFT2 Native Sub-Bit | `.weft` | 1.58 bits | Factorized Sub-Bit Bitboards | 16k Window | CPU/Hybrid RLVR & SFT reasoning |
+| **`weft3-tool-grpo`** | WEFT3 AVX-512 VNNI | `.weft3` | Sub-2b | `VPDPBUSD` AVX-512 VNNI Microkernel | Tool-Calling GRPO | Structured tool & function dispatch |
+| **`weft4-foundation-5k`** | WEFT4 AVX-512 BF16 | `.weft4` | Sub-2b | `VDPBF16PS` AVX-512 BF16 Microkernel | Hybrid Accumulator | High-precision sub-bit foundation |
+| **`weft5-extended-rlvr`** | WEFT5 AVX-512 BITALG | `.weft5` | Sub-1.6b | `VPOPCNTDQ` / `BITALG` Bit-Serial | 50k RLVR Horizon | Bit-sliced popcount CPU inference |
+| **`imf-council-model`** | Multi-Phase Deliberation Master | Ensemble | Variable | `CouncilModel` + `IsolatedSandbox` | SQLite WAL State | 6-stage GWT/IIT & 4-phase sandboxed debate |
 
 ---
 
