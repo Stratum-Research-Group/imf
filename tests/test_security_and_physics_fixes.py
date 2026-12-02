@@ -796,3 +796,15 @@ def test_round10_item4_hf_stream_flag():
 def test_round10_item7_verify_lean4_axioms_tempdir():
     src = Path("scripts/verify_lean4_axioms.py").read_text(encoding="utf-8")
     assert "tempfile.gettempdir()" in src
+
+
+def test_round11_item6_platos_key_procrustes():
+    from scripts.platos_key_procrustes import fit_procrustes_map
+
+    torch.manual_seed(0)
+    Q, _ = torch.linalg.qr(torch.randn(64, 64))
+    H_d = torch.randn(128, 64)
+    H_r = 1.5 * (H_d @ Q)
+    R, alpha = fit_procrustes_map(H_d, H_r)
+    err = float((alpha * (H_d @ R) - H_r).norm().item() / H_r.norm().item())
+    assert abs(alpha - 1.5) < 1e-3 and err < 1e-4

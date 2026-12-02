@@ -199,6 +199,7 @@ def main():
     ap.add_argument("--d-model", type=int, default=768)
     ap.add_argument("--num-layers", type=int, default=12)
     ap.add_argument("--resume-ckpt", default="", help="Optional .imf v2 checkpoint to resume weights from")
+    ap.add_argument("--grad-accum", type=int, default=4, help="Gradient accumulation steps")
     ap.add_argument("--ablate", action="store_true")
     ap.add_argument("--stream-mix", action="store_true", help="Blend multi-domain prose, instructions, Lean 4, and Python into a packed token stream")
     ap.add_argument("--hf-stream", action="store_true", help="Optional HuggingFace streaming (FineWeb-Edu/OpenHermes) with local fallback")

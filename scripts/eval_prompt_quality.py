@@ -16,7 +16,33 @@ PROMPTS = [
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser(description="IMF Prompt-Quality Benchmark")
+    ap.add_argument("--frontier", action="store_true", help="Benchmark checkpoints/imf_distilled_frontier_1.5b.imf")
+    args = ap.parse_args()
+
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    if args.frontier:
+        from transformers import AutoTokenizer, AutoModelForCausalLM
+        tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-1.5B-Instruct")
+        model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-1.5B-Instruct", dtype=torch.bfloat16).to(device)
+        r = IMFReader("checkpoints/imf_distilled_frontier_1.5b.imf")
+        try:
+            state = {n: r.read_tensor(n).to(device) for n in r.tensor_index.keys()}
+        finally:
+            r.close()
+        model.load_state_dict(state, strict=False)
+        model.eval()
+        results = []
+        for name, prompt in PROMPTS:
+            ids = tok(prompt, return_tensors="pt").to(device)
+            t0 = time.perf_counter()
+            with torch.no_grad():
+                out = model.generate(**ids, max_new_tokens=24, do_sample=False)
+            dt = time.perf_counter() - t0
+            results.append({"name": name, "completion": tok.decode(out[0], skip_special_tokens=True), "tok_s": round(24.0 / max(dt, 1e-6), 2)})
+        print(json.dumps(results, indent=2))
+        return
     tok_path = "checkpoints/code_bpe_tokenizer_v2.json" if os.path.exists("checkpoints/code_bpe_tokenizer_v2.json") else "checkpoints/hybrid_bpe_tokenizer_4k.json"
     tok = CodeBPETokenizer.load(tok_path)
     reader = IMFReader("checkpoints/imf_nextgen_polytope_lm.imf")
