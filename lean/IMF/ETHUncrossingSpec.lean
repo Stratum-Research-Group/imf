@@ -92,4 +92,24 @@ theorem householder_norm_preserving_real {n : ℕ} (u v : Fin n → ℝ) (hu : u
 
 #print axioms householder_norm_preserving_real
 
+/-- Discrete singlet-swap uncrossing identity (TensorSAT `X₁ = I₁ - s · s`):
+    `X₁(x, y, u, v) = [x = v ∧ y = u]`
+    `I₁(x, y, u, v) = [x = u ∧ y = v]`
+    `s(p, q) = (-1)^p * [p ≠ q]`
+    Over all 16 Boolean assignments, `X₁(x, y, u, v) = I₁(x, y, u, v) - s(x, y) * s(u, v)`. -/
+def singlet_X1 (x y u v : Bool) : Int :=
+  if x == v && y == u then 1 else 0
+
+def singlet_I1 (x y u v : Bool) : Int :=
+  if x == u && y == v then 1 else 0
+
+def singlet_s (p q : Bool) : Int :=
+  if p == q then 0 else if p then -1 else 1
+
+theorem singlet_swap_uncrossing_exact (x y u v : Bool) :
+    singlet_X1 x y u v = singlet_I1 x y u v - singlet_s x y * singlet_s u v := by
+  cases x <;> cases y <;> cases u <;> cases v <;> decide
+
+#print axioms singlet_swap_uncrossing_exact
+
 end IMF

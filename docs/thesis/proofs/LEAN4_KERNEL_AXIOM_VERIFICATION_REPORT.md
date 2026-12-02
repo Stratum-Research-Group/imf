@@ -1,18 +1,18 @@
 # Formal Deductive Epistemology: Lean 4 Lake Build & Proof Audit
 
 **Monograph:** The Sacred Sanctum: Foundations of Sovereign Intelligence  
-**Audit Timestamp:** 2026-12-02T15:47:50.145153+00:00  
+**Audit Timestamp:** 2026-12-02T16:19:14.164886+00:00  
 **Lake Build Output:** `root lake exit=0 (covers lean, Pilot, ThesisVol1-4)`  
-**Total Declarations:** 2288  
-**Audited Files:** 456  
+**Total Declarations:** 2309  
+**Audited Files:** 457  
 
 ```
 +----------------------------------------------------------------------------------------------------+
 | LEAN 4 VERIFICATION AUDIT SUMMARY                                                                  |
 +----------------------------------------------------------------------------------------------------+
 | Lake Build:                                   exit-code-checked (root lake exit=0 (covers lean, Pilot, ThesisVol1-4))
-| Formal Proof Modules Audited:                 456  Modules                                        |
-| Total Theorems Formalized:                    2288 Theorems                                       |
+| Formal Proof Modules Audited:                 457  Modules                                        |
+| Total Theorems Formalized:                    2309 Theorems                                       |
 | Active Formal Stubs (sorry):                  0                                                   |
 +----------------------------------------------------------------------------------------------------+
 ```
@@ -124,6 +124,7 @@
 | `CliffordRepresentationTheoremProof` | 3 | `bfdeb92c522b...5cf6` | FORMAL_SPEC_OK |
 | `CobordismTheoremProof` | 3 | `af97e9b60278...2183` | FORMAL_SPEC_OK |
 | `ComplexBottPeriodicityProof` | 3 | `cf462b7ef899...4e7f` | FORMAL_SPEC_OK |
+| `ComplexityFoundations` | 11 | `8ae90078b8ea...797f` | FORMAL_SPEC_OK |
 | `ContinuousCrossingBounds` | 5 | `e72803aa3482...3799` | FORMAL_SPEC_OK |
 | `DeRhamCohomologyProof` | 3 | `b4ac24a6607d...7520` | FORMAL_SPEC_OK |
 | `DiracIndexTheoremProof` | 3 | `42537377de29...22bb` | FORMAL_SPEC_OK |
@@ -162,7 +163,7 @@
 | `CognitiveFlowSpec` | 7 | `98638864b748...83d4` | FORMAL_SPEC_OK |
 | `CutRSIAdamW` | 5 | `877e97e1abb3...9b39` | FORMAL_SPEC_OK |
 | `ETHUncrossingParallelNormSpec` | 6 | `3c17b8edbe54...6478` | FORMAL_SPEC_OK |
-| `ETHUncrossingSpec` | 11 | `9f2680f60738...4940` | FORMAL_SPEC_OK |
+| `ETHUncrossingSpec` | 15 | `bec029aa953b...0e9e` | FORMAL_SPEC_OK |
 | `EpistemicSoundnessSpec` | 9 | `16438f1d4703...5201` | FORMAL_SPEC_OK |
 | `FixedPointQuantizationSpec` | 11 | `73d4f74b9038...3459` | FORMAL_SPEC_OK |
 | `GossetAndHoneycombSpec` | 11 | `4e19aaf52e82...b601` | FORMAL_SPEC_OK |
@@ -293,7 +294,7 @@
 | `PoincareDualityProof` | 3 | `85aa3a2eb545...0744` | FORMAL_SPEC_OK |
 | `PolytopeBarycentric` | 5 | `27232825de14...82eb` | FORMAL_SPEC_OK |
 | `PontryaginGeodesicControlProof` | 5 | `b2fc8e35ff77...b5c8` | FORMAL_SPEC_OK |
-| `PvsNPComplexitySpec` | 11 | `8ae90078b8ea...797f` | FORMAL_SPEC_OK |
+| `PvsNPDecomposition` | 17 | `17a38b12dde2...a975` | FORMAL_SPEC_OK |
 | `QuillenMetricProof` | 5 | `db9b0b9b9aaa...015c` | FORMAL_SPEC_OK |
 | `RecursiveSelfImprovementETH` | 5 | `21489903afbf...2be0` | FORMAL_SPEC_OK |
 | `RiemannianLieGroup` | 3 | `107b3405ab78...0f47` | FORMAL_SPEC_OK |

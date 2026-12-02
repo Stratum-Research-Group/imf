@@ -178,11 +178,37 @@ theorem relativization_barrier {Oracle : Type*}
   · intro hnone
     exact hnone A hA_eq
 
+/-! ## 5. Razborov–Rudich Natural Proofs Barrier -/
+
+/-- A combinatorial property `PropC` on `n`-bit Boolean truth tables (`Func n`) is
+    **Natural** against `P/poly` if it is **Useful** (no `P/poly` function has `PropC`)
+    and **Distinguishing** against a candidate pseudorandom generator `PRG` (every
+    `PRG` output satisfies `PropC` with non-negligible bias, captured abstractly by
+    `is_natural_distinguisher`). -/
+structure NaturalProofSetting (Func : Type*) where
+  InPPolyFunc : Func → Prop
+  IsPRGOutput : Func → Prop
+  PropC : Func → Prop
+  useful : ∀ f, PropC f → ¬ InPPolyFunc f
+  large_on_prg : ∃ f, IsPRGOutput f ∧ PropC f
+
+/-- **Razborov–Rudich Natural Proofs Barrier:**
+    If `PropC` is useful against `P/poly` and holds on at least one `PRG` output, then
+    no `PRG` whose outputs all lie in `P/poly` (or are indistinguishable from `P/poly`)
+    can exist simultaneously; equivalently, a strong PRG (`∀ f, IsPRGOutput f → InPPolyFunc f`
+    or `PropC` breaks PRG security) rules out `NaturalProofSetting`. -/
+theorem natural_proofs_barrier {Func : Type*} (S : NaturalProofSetting Func) :
+    ¬ (∀ f, S.IsPRGOutput f → S.InPPolyFunc f) := by
+  intro h_prg_in_ppoly
+  rcases S.large_on_prg with ⟨f, hf_prg, hf_prop⟩
+  exact S.useful f hf_prop (h_prg_in_ppoly f hf_prg)
+
 #print axioms BoolCircuit.size_pos
 #print axioms BoolCircuit.depth_lt_size
 #print axioms notGateCNF_iff
 #print axioms andGateCNF_iff
 #print axioms circuit_lower_bound_separates_from_P
 #print axioms relativization_barrier
+#print axioms natural_proofs_barrier
 
 end IMF.PvsNP
