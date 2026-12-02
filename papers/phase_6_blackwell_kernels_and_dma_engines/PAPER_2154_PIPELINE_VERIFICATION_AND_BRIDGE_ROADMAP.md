@@ -2,7 +2,6 @@
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** 2026-12-02  
-**Credits:** *Plato's Key* (Cheng, Liu, Yau, & Ré, Stanford Hazy Research, 2026); *The Platonic Representation Hypothesis in Jacobian-Space* (Murphy & Brostow, `arXiv:2611.33304`)  
 **Target Hardware:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0 / 16GB GDDR7)
 
 ---
