@@ -202,7 +202,8 @@ forensic_dma_storage.json                  NVMe O_DIRECT io_uring QD=1..128 (3.6
 forensic_cuda_kernels.json                 16-kernel headline suite vs cuBLAS/PyTorch: plq_gemm 1.18 TFLOPS, fp4_plq 34.6 GFLOPS, l 3,5,7,9
 forensic_csrc_so_kernels.json              .so suite vs PyTorch: 5 kernels faster (polar_svd 14.53x, rope 5.30x, rmsnorm 2.37x, swi 3
 forensic_triton_and_engines.json           Triton forensic speedups (savg_scan 217.3x, poincare_ssm 1,213.8x, fused Poincare 3.49-1 2,9
-cuda_kernel_integrity_report.json          Fleet census at the pin: 160 sources, 156 binaries, 214 entry points, arch distribution, 3,8,A.1
+cuda_kernel_integrity_report.json          Fleet census: 177 sources, 177 binaries, 248 entry points, arch {sm_120: 149, sm_75: 27, sm_89: 1}, 3,8,A.1
+outstanding_compiled_permutations.json     40/40 motivic/sparse CUDA + 4/4 Leech/PLQ Torch ext + 31 io_uring + CPU sweeps  3,6,8
 triton_jit_shape_permutations.json         18 families x 10 shapes x 3 dtypes generic-op dispatch envelopes (Ch8 semantics apply).  2,8
 cuda_so_shape_permutations.json            22-target CUDA sweep: 22/22 BENCHMARKED across 15 shape permutations; OOM_GUARDED refusal  3,8
 lie_kv.json                                Rolling KV host-side launch decomposition: 51.53us launch vs 0.82us issue bound; Frobeni 5
