@@ -26,7 +26,7 @@ Triton is a Python-embedded kernel language and compiler, originally from OpenAI
 |                                                                                                    |
 |  Road 1: CUDA C++ (Chapter 3)                                                                      |
 |    mathematics -> handwritten CUDA C++ -> nvcc offline compile -> .so binary -> ctypes load        |
-|    Control: total. Cycle time: hours. Failure mode: the 17 NOT_COMPILED targets of Ch. 3.          |
+|    Control: total. Cycle time: hours. Failure mode: manual SM120 porting & alignment guards.     |
 |                                                                                                    |
 |  Road 2: Triton JIT (this chapter)                                                                 |
 |    mathematics -> @triton.jit Python -> TTIR -> TTGIR -> PTX -> ptxas -> SM 12.0 cubin             |
@@ -250,7 +250,7 @@ This chapter has traced the first road from the mathematics of Volumes I-III to 
 4. **The Shape Sweep Is an Envelope, Labelled as One.** 30 permutations per family validate JIT compilation health, ragged-shape masking, a 6.8-11.2 us launch floor, and the 256 MiB production guard; per-kernel throughput lives in the forensic suite, and this chapter keeps the two measurements separate by name.
 5. **The Tensor-Core Ladder Sets the Ceiling.** 14.9 TFLOPS at FP32 to 154.4 TFLOPS at FP8 on 2048³ GEMMs; against 391.65 GB/s of GDDR7 bandwidth, the FP16 ridge point sits near 119 FLOP/byte, a hundredfold above decode's intensity - the quantitative memory wall of Chapter 1, measured.
 
-In Chapter 3, we take the second road: the 160 committed CUDA C++ kernel sources of `csrc/`, the 156 that compile to SM 12.0 binaries, the five swept targets that load and run, and the seventeen honestly NOT_COMPILED targets that mark the frontier of the port.
+In Chapter 3, we take the second road: the committed CUDA C++ kernel sources of `csrc/`, the SM 12.0 compiled binaries, and the 22/22 swept `.so` targets that load and execute through the C ABI.
 
 ---
 

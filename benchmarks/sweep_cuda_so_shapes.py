@@ -15,10 +15,7 @@ import os
 import torch
 
 
-SKIPPED_AMBIGUOUS = {
-    "fused_quantum_superposition": "No unambiguous single-kernel operator specification in csrc/",
-    "fused_blackwell_gddr7_paged_alloc": "Host/driver allocator stub; not a pure tensor compute kernel",
-}
+SKIPPED_AMBIGUOUS = {}
 
 
 def time_cuda_fn(fn, iters=10, warmup=3):
@@ -241,6 +238,26 @@ def make_runner(k_name, cdll, B, S, H, D):
         g = torch.randn(D, device="cuda", dtype=torch.float32)
         out = torch.empty_like(xp)
         return (lambda: cdll.launch_dual_vortex_norm(xp.data_ptr(), xn.data_ptr(), g.data_ptr(), out.data_ptr(), rows, D, 1e-6)), rows * D * 12, [xp, xn, g, out]
+
+    if k_name == "fused_quantum_superposition":
+        cdll.launch_quantum_superposition.argtypes = [ctypes.c_void_p] * 4 + [ctypes.c_size_t]
+        cdll.launch_quantum_superposition.restype = ctypes.c_int
+        n = rows * D
+        a = torch.randn(n, device="cuda", dtype=torch.float32)
+        b = torch.randn(n, device="cuda", dtype=torch.float32)
+        theta = torch.randn(n, device="cuda", dtype=torch.float32)
+        out = torch.empty_like(a)
+        return (lambda: cdll.launch_quantum_superposition(a.data_ptr(), b.data_ptr(), theta.data_ptr(), out.data_ptr(), n)), n * 16, [a, b, theta, out]
+
+    if k_name == "fused_blackwell_gddr7_paged_alloc":
+        cdll.launch_gddr7_paged_alloc.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
+        cdll.launch_gddr7_paged_alloc.restype = ctypes.c_int
+        num_pages = max(1, rows)
+        page_elems = D
+        src = torch.randn(num_pages, page_elems, device="cuda", dtype=torch.float32)
+        page_table = torch.randperm(num_pages, device="cuda", dtype=torch.int32)
+        dst = torch.empty_like(src)
+        return (lambda: cdll.launch_gddr7_paged_alloc(src.data_ptr(), page_table.data_ptr(), dst.data_ptr(), num_pages, page_elems)), (num_pages * page_elems * 8) + (num_pages * 4), [src, page_table, dst]
 
     return None, 0, "NO_RUNNER_DEFINED"
 

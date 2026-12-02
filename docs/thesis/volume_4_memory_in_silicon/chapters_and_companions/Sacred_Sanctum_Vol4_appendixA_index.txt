@@ -204,7 +204,7 @@ forensic_csrc_so_kernels.json              .so suite vs PyTorch: 5 kernels faste
 forensic_triton_and_engines.json           Triton forensic speedups (savg_scan 217.3x, poincare_ssm 1,213.8x, fused Poincare 3.49-1 2,9
 cuda_kernel_integrity_report.json          Fleet census at the pin: 160 sources, 156 binaries, 214 entry points, arch distribution, 3,8,A.1
 triton_jit_shape_permutations.json         18 families x 10 shapes x 3 dtypes generic-op dispatch envelopes (Ch8 semantics apply).  2,8
-cuda_so_shape_permutations.json            22-target CUDA sweep: 5 BENCHMARKED, 17 NOT_COMPILED at sweep time; OOM_GUARDED refusal  3,8
+cuda_so_shape_permutations.json            22-target CUDA sweep: 22/22 BENCHMARKED across 15 shape permutations; OOM_GUARDED refusal  3,8
 lie_kv.json                                Rolling KV host-side launch decomposition: 51.53us launch vs 0.82us issue bound; Frobeni 5
 lie_kv_issue_bound.txt                     Issue-bound analysis companion to lie_kv.json.                                           5
 lie_block_diagonal_so4.json                SO(4)^8 block-diagonal factorization measurements.                                       5

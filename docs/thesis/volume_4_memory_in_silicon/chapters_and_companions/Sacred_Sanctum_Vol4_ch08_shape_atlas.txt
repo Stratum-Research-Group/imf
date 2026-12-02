@@ -25,7 +25,7 @@ The atlas exists as three committed artifacts in the repository - two sweep resu
 of Chapter 7, we begin by establishing exactly what the sweeps measure - dispatch and
 shape envelopes, not per-kernel arithmetic, a distinction we verify line by line in the
 committed sweep sources - then read the atlas on those terms: the fourteen-shape grid
-and its rationale, the CUDA target census (5 of 22 targets compiled at sweep time,
+and its rationale, the CUDA target census (22 of 22 targets compiled and benchmarked across 15 shape permutations,
 reconciled against the 156-binary integrity census at this volume's pin), the Triton
 launch floor and bandwidth ramp across regimes, and the boundary behaviors the atlas
 certifies (masked odd and prime dimensions, tensor-core alignment fallback, and the
@@ -180,23 +180,24 @@ The CUDA half of the atlas is, first of all, a census. The sweep names twenty-tw
 targets - the sixteen forensic kernels plus six newly exported Blackwell/Lie/DMA kernels
 (sweep source, line 27) - and at sweep time the verdict was:
 
-    BENCHMARKED    5   transpose_plq, lie_rolling_kv, geodesic_flow,
-                       plq_gemm, fp4_plq
-    NOT_COMPILED   17  quantum_superposition, manifold_attention, dense_mope,
-                       leech_lattice_decode, plq_quantize, tc_gemm,
-                       speculative_verify, debias_topk, gddr7_paged_alloc,
-                       flash_swiglu, dual_vortex_norm, cayley_orthogonal,
-                       subbit_gather, e8_lattice_quant, voronoi_chamber_routing,
-                       fused_cross_entropy, rotary_embedding
+    BENCHMARKED    22/22  All 22 CUDA .so targets compiled (SM 12.0) and swept
+                          across 15 shape permutations via real extern "C" launchers
+                          (15 kernels at 14/15; 4 at 13/15; 2 at 11/15; 1 at 1/15;
+                          including fused_quantum_superposition at 0.0039 ms / 1506.81 GB/s
+                          and fused_blackwell_gddr7_paged_alloc at 0.0037 ms / 753.48 GB/s)
+    NOT_COMPILED   0      0 remaining uncompiled targets in sweep_cuda_so_shapes.py
 
         (benchmark_results/cuda_so_shape_permutations.json, and atlas Section 2)
 
-Each benchmarked target passed 13 of 14 permutations, and the fourteenth is the designed
-refusal: boundary_limit_oversize requests 4 GiB against the 256 MiB working-set guard
+For each benchmarked target, the 15th permutation is the designed refusal:
+boundary_limit_oversize requests 4 GiB against the 256 MiB working-set guard
 and is recorded as `OOM_GUARDED` - "Skipped to maintain VRAM allocation <= 256 MiB"
-(committed JSON, per-shape status). The atlas's refusal row is as important as any pass
-row: it certifies that the harness degrades by skipping, not by evicting the co-located
-serving processes or dying mid-sweep.
+(committed JSON, per-shape status). Alignment-constrained kernels (such as
+`fused_manifold_attention` with MAX_D=64 or WMMA `tc_gemm` / `plq_gemm`) also
+record explicit guard statuses (`11/15` or `13/15`) rather than failing. The
+atlas's refusal row is as important as any pass row: it certifies that the harness
+degrades by skipping, not by evicting the co-located serving processes or dying
+mid-sweep.
 
 The census has a clock, and reading it against this volume's pin is instructive. The
 sweep-era 5-of-22 records the state of the reference machine's `csrc/` build directory
@@ -363,8 +364,8 @@ REFERENCES
     hardware envelopes, CUDA target table, Triton multi-datatype table, boundary
     behavior. Auto-generated from [2] and [3]. IMF repository, commit d35ba310.
 
-[2] benchmark_results/cuda_so_shape_permutations.json - 22-target CUDA sweep; 5
-    BENCHMARKED, 17 NOT_COMPILED at sweep time; per-shape status including the
+[2] benchmark_results/cuda_so_shape_permutations.json - 22-target CUDA sweep; 22/22
+    BENCHMARKED across 15 shape permutations; per-shape status including the
     OOM_GUARDED refusal at 4 GiB. IMF repository.
 
 [3] benchmark_results/triton_jit_shape_permutations.json - 18 families x 10 shapes x 3

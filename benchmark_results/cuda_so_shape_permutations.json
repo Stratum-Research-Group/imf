@@ -16,8 +16,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0036,
-          "bandwidth_gb_s": 0.268,
+          "mean_latency_ms": 0.0048,
+          "bandwidth_gb_s": 0.198,
           "elements": 512,
           "bytes": 1024
         },
@@ -30,8 +30,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 1.359,
+          "mean_latency_ms": 0.0041,
+          "bandwidth_gb_s": 0.928,
           "elements": 2048,
           "bytes": 4096
         },
@@ -44,8 +44,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 2.866,
+          "mean_latency_ms": 0.0039,
+          "bandwidth_gb_s": 1.956,
           "elements": 4096,
           "bytes": 8192
         },
@@ -58,8 +58,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0026,
-          "bandwidth_gb_s": 11.673,
+          "mean_latency_ms": 0.0038,
+          "bandwidth_gb_s": 8.061,
           "elements": 16384,
           "bytes": 32768
         },
@@ -72,8 +72,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 45.96,
+          "mean_latency_ms": 0.0042,
+          "bandwidth_gb_s": 29.254,
           "elements": 65536,
           "bytes": 131072
         },
@@ -86,8 +86,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 177.016,
+          "mean_latency_ms": 0.0038,
+          "bandwidth_gb_s": 126.945,
           "elements": 262144,
           "bytes": 524288
         },
@@ -100,8 +100,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0081,
-          "bandwidth_gb_s": 241.055,
+          "mean_latency_ms": 0.0085,
+          "bandwidth_gb_s": 230.844,
           "elements": 1048576,
           "bytes": 2097152
         },
@@ -114,8 +114,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0081,
-          "bandwidth_gb_s": 242.395,
+          "mean_latency_ms": 0.0082,
+          "bandwidth_gb_s": 238.419,
           "elements": 1048576,
           "bytes": 2097152
         },
@@ -128,8 +128,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 178.257,
+          "mean_latency_ms": 0.004,
+          "bandwidth_gb_s": 121.584,
           "elements": 262144,
           "bytes": 524288
         },
@@ -142,8 +142,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.003,
-          "bandwidth_gb_s": 82.748,
+          "mean_latency_ms": 0.0038,
+          "bandwidth_gb_s": 63.578,
           "elements": 131072,
           "bytes": 262144
         },
@@ -156,8 +156,8 @@
             "D": 65
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 20.397,
+          "mean_latency_ms": 0.0039,
+          "bandwidth_gb_s": 13.736,
           "elements": 29120,
           "bytes": 58240
         },
@@ -170,8 +170,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0026,
-          "bandwidth_gb_s": 121.637,
+          "mean_latency_ms": 0.0038,
+          "bandwidth_gb_s": 83.117,
           "elements": 168640,
           "bytes": 337280
         },
@@ -184,8 +184,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.015,
-          "bandwidth_gb_s": 260.111,
+          "mean_latency_ms": 0.0152,
+          "bandwidth_gb_s": 257.478,
           "elements": 2097152,
           "bytes": 4194304
         },
@@ -198,8 +198,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.113,
-          "bandwidth_gb_s": 276.662,
+          "mean_latency_ms": 0.1128,
+          "bandwidth_gb_s": 277.0,
           "elements": 16777216,
           "bytes": 33554432
         },
@@ -240,8 +240,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0557,
-          "bandwidth_gb_s": 9.318,
+          "mean_latency_ms": 0.0561,
+          "bandwidth_gb_s": 9.246,
           "elements": 2048,
           "bytes": 557056
         },
@@ -403,8 +403,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0267,
-          "bandwidth_gb_s": 0.143,
+          "mean_latency_ms": 0.0271,
+          "bandwidth_gb_s": 0.141,
           "elements": 512,
           "bytes": 4096
         },
@@ -417,8 +417,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0292,
-          "bandwidth_gb_s": 0.523,
+          "mean_latency_ms": 0.0291,
+          "bandwidth_gb_s": 0.524,
           "elements": 2048,
           "bytes": 16384
         },
@@ -431,8 +431,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0329,
-          "bandwidth_gb_s": 0.928,
+          "mean_latency_ms": 0.0321,
+          "bandwidth_gb_s": 0.952,
           "elements": 4096,
           "bytes": 32768
         },
@@ -445,8 +445,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0926,
-          "bandwidth_gb_s": 1.319,
+          "mean_latency_ms": 0.0927,
+          "bandwidth_gb_s": 1.316,
           "elements": 16384,
           "bytes": 131072
         },
@@ -459,8 +459,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.097,
-          "bandwidth_gb_s": 5.033,
+          "mean_latency_ms": 0.0983,
+          "bandwidth_gb_s": 4.965,
           "elements": 65536,
           "bytes": 524288
         },
@@ -473,8 +473,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0983,
-          "bandwidth_gb_s": 19.873,
+          "mean_latency_ms": 0.0992,
+          "bandwidth_gb_s": 19.684,
           "elements": 262144,
           "bytes": 2097152
         },
@@ -487,8 +487,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.1939,
-          "bandwidth_gb_s": 40.291,
+          "mean_latency_ms": 0.194,
+          "bandwidth_gb_s": 40.268,
           "elements": 1048576,
           "bytes": 8388608
         },
@@ -502,7 +502,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.1927,
-          "bandwidth_gb_s": 40.55,
+          "bandwidth_gb_s": 40.539,
           "elements": 1048576,
           "bytes": 8388608
         },
@@ -515,8 +515,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0989,
-          "bandwidth_gb_s": 19.747,
+          "mean_latency_ms": 0.0996,
+          "bandwidth_gb_s": 19.604,
           "elements": 262144,
           "bytes": 2097152
         },
@@ -529,8 +529,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0979,
-          "bandwidth_gb_s": 9.97,
+          "mean_latency_ms": 0.0978,
+          "bandwidth_gb_s": 9.983,
           "elements": 131072,
           "bytes": 1048576
         },
@@ -543,8 +543,8 @@
             "D": 65
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0956,
-          "bandwidth_gb_s": 2.27,
+          "mean_latency_ms": 0.1071,
+          "bandwidth_gb_s": 2.025,
           "elements": 29120,
           "bytes": 232960
         },
@@ -557,8 +557,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0991,
-          "bandwidth_gb_s": 12.675,
+          "mean_latency_ms": 0.0997,
+          "bandwidth_gb_s": 12.604,
           "elements": 168640,
           "bytes": 1349120
         },
@@ -571,8 +571,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.7572,
-          "bandwidth_gb_s": 20.635,
+          "mean_latency_ms": 0.8722,
+          "bandwidth_gb_s": 17.915,
           "elements": 2097152,
           "bytes": 16777216
         },
@@ -585,8 +585,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 6.421,
-          "bandwidth_gb_s": 19.467,
+          "mean_latency_ms": 6.6773,
+          "bandwidth_gb_s": 18.72,
           "elements": 16777216,
           "bytes": 134217728
         },
@@ -616,8 +616,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0051,
-          "bandwidth_gb_s": 0.741,
+          "mean_latency_ms": 0.0046,
+          "bandwidth_gb_s": 0.824,
           "elements": 512,
           "bytes": 4096
         },
@@ -630,8 +630,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.004,
-          "bandwidth_gb_s": 2.048,
+          "mean_latency_ms": 0.0046,
+          "bandwidth_gb_s": 1.781,
           "elements": 2048,
           "bytes": 8704
         },
@@ -644,8 +644,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0064,
-          "bandwidth_gb_s": 2.688,
+          "mean_latency_ms": 0.0067,
+          "bandwidth_gb_s": 2.565,
           "elements": 4096,
           "bytes": 18432
         },
@@ -658,8 +658,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0062,
-          "bandwidth_gb_s": 10.186,
+          "mean_latency_ms": 0.0065,
+          "bandwidth_gb_s": 9.647,
           "elements": 16384,
           "bytes": 67584
         },
@@ -672,8 +672,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0071,
-          "bandwidth_gb_s": 34.823,
+          "mean_latency_ms": 0.0067,
+          "bandwidth_gb_s": 36.86,
           "elements": 65536,
           "bytes": 264192
         },
@@ -686,8 +686,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0074,
-          "bandwidth_gb_s": 131.912,
+          "mean_latency_ms": 0.0076,
+          "bandwidth_gb_s": 128.855,
           "elements": 262144,
           "bytes": 1050624
         },
@@ -700,8 +700,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0234,
-          "bandwidth_gb_s": 167.233,
+          "mean_latency_ms": 0.0239,
+          "bandwidth_gb_s": 163.494,
           "elements": 1048576,
           "bytes": 4196352
         },
@@ -714,8 +714,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0234,
-          "bandwidth_gb_s": 166.913,
+          "mean_latency_ms": 0.0239,
+          "bandwidth_gb_s": 163.363,
           "elements": 1048576,
           "bytes": 4196352
         },
@@ -728,8 +728,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0128,
-          "bandwidth_gb_s": 76.852,
+          "mean_latency_ms": 0.0131,
+          "bandwidth_gb_s": 75.364,
           "elements": 262144,
           "bytes": 1056768
         },
@@ -742,8 +742,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0216,
-          "bandwidth_gb_s": 24.011,
+          "mean_latency_ms": 0.022,
+          "bandwidth_gb_s": 23.613,
           "elements": 131072,
           "bytes": 557056
         },
@@ -767,8 +767,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0072,
-          "bandwidth_gb_s": 87.519,
+          "mean_latency_ms": 0.0068,
+          "bandwidth_gb_s": 93.194,
           "elements": 168640,
           "bytes": 676608
         },
@@ -781,8 +781,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0409,
-          "bandwidth_gb_s": 190.886,
+          "mean_latency_ms": 0.0416,
+          "bandwidth_gb_s": 187.962,
           "elements": 2097152,
           "bytes": 8390656
         },
@@ -795,8 +795,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.4161,
-          "bandwidth_gb_s": 150.203,
+          "mean_latency_ms": 0.4169,
+          "bandwidth_gb_s": 149.919,
           "elements": 16777216,
           "bytes": 67110912
         },
@@ -826,8 +826,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.005,
-          "bandwidth_gb_s": 0.625,
+          "mean_latency_ms": 0.0052,
+          "bandwidth_gb_s": 0.592,
           "elements": 512,
           "bytes": 3328
         },
@@ -840,8 +840,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0038,
-          "bandwidth_gb_s": 1.372,
+          "mean_latency_ms": 0.0045,
+          "bandwidth_gb_s": 1.165,
           "elements": 2048,
           "bytes": 5632
         },
@@ -854,8 +854,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0056,
-          "bandwidth_gb_s": 2.054,
+          "mean_latency_ms": 0.0057,
+          "bandwidth_gb_s": 2.017,
           "elements": 4096,
           "bytes": 12288
         },
@@ -868,8 +868,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0055,
-          "bandwidth_gb_s": 7.256,
+          "mean_latency_ms": 0.0059,
+          "bandwidth_gb_s": 6.751,
           "elements": 16384,
           "bytes": 43008
         },
@@ -882,8 +882,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0056,
-          "bandwidth_gb_s": 27.354,
+          "mean_latency_ms": 0.0058,
+          "bandwidth_gb_s": 26.763,
           "elements": 65536,
           "bytes": 165888
         },
@@ -896,8 +896,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0068,
-          "bandwidth_gb_s": 90.635,
+          "mean_latency_ms": 0.007,
+          "bandwidth_gb_s": 87.887,
           "elements": 262144,
           "bytes": 657408
         },
@@ -910,8 +910,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0212,
-          "bandwidth_gb_s": 115.216,
+          "mean_latency_ms": 0.0215,
+          "bandwidth_gb_s": 113.621,
           "elements": 1048576,
           "bytes": 2623488
         },
@@ -924,8 +924,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0215,
-          "bandwidth_gb_s": 113.706,
+          "mean_latency_ms": 0.0213,
+          "bandwidth_gb_s": 114.507,
           "elements": 1048576,
           "bytes": 2623488
         },
@@ -938,8 +938,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0123,
-          "bandwidth_gb_s": 50.331,
+          "mean_latency_ms": 0.8613,
+          "bandwidth_gb_s": 0.717,
           "elements": 262144,
           "bytes": 663552
         },
@@ -952,8 +952,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0193,
-          "bandwidth_gb_s": 17.38,
+          "mean_latency_ms": 0.0196,
+          "bandwidth_gb_s": 17.113,
           "elements": 131072,
           "bytes": 360448
         },
@@ -977,8 +977,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0062,
-          "bandwidth_gb_s": 63.556,
+          "mean_latency_ms": 0.0066,
+          "bandwidth_gb_s": 60.028,
           "elements": 168640,
           "bytes": 423648
         },
@@ -991,8 +991,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.037,
-          "bandwidth_gb_s": 132.105,
+          "mean_latency_ms": 0.0374,
+          "bandwidth_gb_s": 130.613,
           "elements": 2097152,
           "bytes": 5244928
         },
@@ -1005,8 +1005,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.2924,
-          "bandwidth_gb_s": 133.621,
+          "mean_latency_ms": 0.2939,
+          "bandwidth_gb_s": 132.905,
           "elements": 16777216,
           "bytes": 41945088
         },
@@ -1025,9 +1025,217 @@
       }
     },
     "fused_quantum_superposition": {
-      "status": "SKIPPED_AMBIGUOUS_SPEC",
-      "reason": "No unambiguous single-kernel operator specification in csrc/",
-      "shapes": {}
+      "status": "BENCHMARKED",
+      "shapes": {
+        "tiny_decode_b1_s1": {
+          "shape": {
+            "name": "tiny_decode_b1_s1",
+            "B": 1,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0044,
+          "bandwidth_gb_s": 1.73,
+          "elements": 512,
+          "bytes": 8192
+        },
+        "decode_d32_b8_s1": {
+          "shape": {
+            "name": "decode_d32_b8_s1",
+            "B": 8,
+            "S": 1,
+            "H": 8,
+            "D": 32
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0042,
+          "bandwidth_gb_s": 7.214,
+          "elements": 2048,
+          "bytes": 32768
+        },
+        "batch_decode_b8_s1": {
+          "shape": {
+            "name": "batch_decode_b8_s1",
+            "B": 8,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.004,
+          "bandwidth_gb_s": 15.222,
+          "elements": 4096,
+          "bytes": 65536
+        },
+        "batch_decode_b32_s1": {
+          "shape": {
+            "name": "batch_decode_b32_s1",
+            "B": 32,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0039,
+          "bandwidth_gb_s": 62.639,
+          "elements": 16384,
+          "bytes": 262144
+        },
+        "short_prefill_b1_s128": {
+          "shape": {
+            "name": "short_prefill_b1_s128",
+            "B": 1,
+            "S": 128,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0041,
+          "bandwidth_gb_s": 240.865,
+          "elements": 65536,
+          "bytes": 1048576
+        },
+        "med_prefill_b1_s512": {
+          "shape": {
+            "name": "med_prefill_b1_s512",
+            "B": 1,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.004,
+          "bandwidth_gb_s": 971.897,
+          "elements": 262144,
+          "bytes": 4194304
+        },
+        "long_prefill_b1_s2048": {
+          "shape": {
+            "name": "long_prefill_b1_s2048",
+            "B": 1,
+            "S": 2048,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0106,
+          "bandwidth_gb_s": 1468.957,
+          "elements": 1048576,
+          "bytes": 16777216
+        },
+        "batched_prefill_b4_s512": {
+          "shape": {
+            "name": "batched_prefill_b4_s512",
+            "B": 4,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0108,
+          "bandwidth_gb_s": 1453.218,
+          "elements": 1048576,
+          "bytes": 16777216
+        },
+        "wide_dim_d128": {
+          "shape": {
+            "name": "wide_dim_d128",
+            "B": 1,
+            "S": 256,
+            "H": 8,
+            "D": 128
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0041,
+          "bandwidth_gb_s": 955.167,
+          "elements": 262144,
+          "bytes": 4194304
+        },
+        "wide_dim_d256": {
+          "shape": {
+            "name": "wide_dim_d256",
+            "B": 1,
+            "S": 128,
+            "H": 4,
+            "D": 256
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0042,
+          "bandwidth_gb_s": 462.388,
+          "elements": 131072,
+          "bytes": 2097152
+        },
+        "non_pow2_odd_dim_d65": {
+          "shape": {
+            "name": "non_pow2_odd_dim_d65",
+            "B": 1,
+            "S": 64,
+            "H": 7,
+            "D": 65
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0045,
+          "bandwidth_gb_s": 95.426,
+          "elements": 29120,
+          "bytes": 465920
+        },
+        "prime_batch_b17_s31": {
+          "shape": {
+            "name": "prime_batch_b17_s31",
+            "B": 17,
+            "S": 31,
+            "H": 5,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0041,
+          "bandwidth_gb_s": 609.225,
+          "elements": 168640,
+          "bytes": 2698240
+        },
+        "l2_resident_8mb": {
+          "shape": {
+            "name": "l2_resident_8mb",
+            "B": 1,
+            "S": 4096,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0207,
+          "bandwidth_gb_s": 1506.808,
+          "elements": 2097152,
+          "bytes": 33554432
+        },
+        "dram_bound_128mb": {
+          "shape": {
+            "name": "dram_bound_128mb",
+            "B": 4,
+            "S": 8192,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.706,
+          "bandwidth_gb_s": 354.096,
+          "elements": 16777216,
+          "bytes": 268435456
+        },
+        "boundary_limit_oversize": {
+          "shape": {
+            "name": "boundary_limit_oversize",
+            "B": 64,
+            "S": 16384,
+            "H": 16,
+            "D": 128
+          },
+          "status": "OOM_GUARDED",
+          "bytes": 8589934592,
+          "note": "Skipped to maintain working set <= 256 MiB"
+        }
+      }
     },
     "fused_manifold_attention": {
       "status": "BENCHMARKED",
@@ -1041,8 +1249,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.092,
-          "bandwidth_gb_s": 0.083,
+          "mean_latency_ms": 0.0781,
+          "bandwidth_gb_s": 0.098,
           "elements": 512,
           "bytes": 8192
         },
@@ -1055,8 +1263,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0218,
-          "bandwidth_gb_s": 1.398,
+          "mean_latency_ms": 0.022,
+          "bandwidth_gb_s": 1.389,
           "elements": 2048,
           "bytes": 32768
         },
@@ -1070,7 +1278,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.078,
-          "bandwidth_gb_s": 0.783,
+          "bandwidth_gb_s": 0.782,
           "elements": 4096,
           "bytes": 65536
         },
@@ -1097,8 +1305,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.4815,
-          "bandwidth_gb_s": 2.028,
+          "mean_latency_ms": 0.5066,
+          "bandwidth_gb_s": 1.928,
           "elements": 65536,
           "bytes": 1048576
         },
@@ -1111,8 +1319,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 1.3581,
-          "bandwidth_gb_s": 2.876,
+          "mean_latency_ms": 1.3261,
+          "bandwidth_gb_s": 2.946,
           "elements": 262144,
           "bytes": 4194304
         },
@@ -1125,8 +1333,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.8085,
-          "bandwidth_gb_s": 2.416,
+          "mean_latency_ms": 0.8393,
+          "bandwidth_gb_s": 2.327,
           "elements": 1048576,
           "bytes": 2097152
         },
@@ -1139,8 +1347,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 3.4011,
-          "bandwidth_gb_s": 4.594,
+          "mean_latency_ms": 3.3223,
+          "bandwidth_gb_s": 4.703,
           "elements": 1048576,
           "bytes": 16777216
         },
@@ -1186,8 +1394,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.2374,
-          "bandwidth_gb_s": 10.583,
+          "mean_latency_ms": 0.2367,
+          "bandwidth_gb_s": 10.616,
           "elements": 168640,
           "bytes": 2698240
         },
@@ -1200,8 +1408,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.7535,
-          "bandwidth_gb_s": 2.592,
+          "mean_latency_ms": 0.7912,
+          "bandwidth_gb_s": 2.468,
           "elements": 2097152,
           "bytes": 2097152
         },
@@ -1214,8 +1422,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 1.3022,
-          "bandwidth_gb_s": 6.0,
+          "mean_latency_ms": 1.3351,
+          "bandwidth_gb_s": 5.852,
           "elements": 16777216,
           "bytes": 8388608
         },
@@ -1245,8 +1453,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0032,
-          "bandwidth_gb_s": 0.674,
+          "mean_latency_ms": 0.0126,
+          "bandwidth_gb_s": 0.173,
           "elements": 512,
           "bytes": 2336
         },
@@ -1259,8 +1467,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0033,
-          "bandwidth_gb_s": 2.692,
+          "mean_latency_ms": 0.0052,
+          "bandwidth_gb_s": 1.699,
           "elements": 2048,
           "bytes": 9472
         },
@@ -1273,8 +1481,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 6.244,
+          "mean_latency_ms": 0.0554,
+          "bandwidth_gb_s": 0.314,
           "elements": 4096,
           "bytes": 18688
         },
@@ -1287,8 +1495,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 25.151,
+          "mean_latency_ms": 0.2881,
+          "bandwidth_gb_s": 0.242,
           "elements": 16384,
           "bytes": 74752
         },
@@ -1301,8 +1509,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 99.002,
+          "mean_latency_ms": 0.0041,
+          "bandwidth_gb_s": 67.828,
           "elements": 65536,
           "bytes": 299008
         },
@@ -1315,8 +1523,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 403.818,
+          "mean_latency_ms": 0.004,
+          "bandwidth_gb_s": 276.044,
           "elements": 262144,
           "bytes": 1196032
         },
@@ -1329,8 +1537,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0059,
-          "bandwidth_gb_s": 749.792,
+          "mean_latency_ms": 0.0062,
+          "bandwidth_gb_s": 716.606,
           "elements": 1048576,
           "bytes": 4784128
         },
@@ -1344,7 +1552,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.006,
-          "bandwidth_gb_s": 737.481,
+          "bandwidth_gb_s": 739.439,
           "elements": 1048576,
           "bytes": 4784128
         },
@@ -1357,8 +1565,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 392.849,
+          "mean_latency_ms": 0.004,
+          "bandwidth_gb_s": 275.464,
           "elements": 262144,
           "bytes": 1187840
         },
@@ -1371,8 +1579,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0029,
-          "bandwidth_gb_s": 375.289,
+          "mean_latency_ms": 0.0046,
+          "bandwidth_gb_s": 240.08,
           "elements": 131072,
           "bytes": 1183744
         },
@@ -1385,8 +1593,8 @@
             "D": 65
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0168,
-          "bandwidth_gb_s": 8.425,
+          "mean_latency_ms": 0.0044,
+          "bandwidth_gb_s": 32.086,
           "elements": 29120,
           "bytes": 151808
         },
@@ -1399,8 +1607,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0029,
-          "bandwidth_gb_s": 389.445,
+          "mean_latency_ms": 0.004,
+          "bandwidth_gb_s": 285.945,
           "elements": 168640,
           "bytes": 1231072
         },
@@ -1413,8 +1621,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0107,
-          "bandwidth_gb_s": 835.252,
+          "mean_latency_ms": 0.011,
+          "bandwidth_gb_s": 811.874,
           "elements": 2097152,
           "bytes": 9568256
         },
@@ -1427,8 +1635,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.1877,
-          "bandwidth_gb_s": 379.824,
+          "mean_latency_ms": 0.1876,
+          "bandwidth_gb_s": 379.921,
           "elements": 16777216,
           "bytes": 76546048
         },
@@ -1458,8 +1666,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0031,
-          "bandwidth_gb_s": 0.631,
+          "mean_latency_ms": 0.0044,
+          "bandwidth_gb_s": 0.441,
           "elements": 512,
           "bytes": 2100
         },
@@ -1472,8 +1680,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0042,
-          "bandwidth_gb_s": 1.883,
+          "mean_latency_ms": 0.0052,
+          "bandwidth_gb_s": 1.526,
           "elements": 2048,
           "bytes": 8500
         },
@@ -1486,8 +1694,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0029,
-          "bandwidth_gb_s": 5.443,
+          "mean_latency_ms": 0.0041,
+          "bandwidth_gb_s": 3.818,
           "elements": 4096,
           "bytes": 17000
         },
@@ -1500,8 +1708,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0035,
-          "bandwidth_gb_s": 18.012,
+          "mean_latency_ms": 0.0041,
+          "bandwidth_gb_s": 15.315,
           "elements": 16384,
           "bytes": 68200
         },
@@ -1514,8 +1722,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0039,
-          "bandwidth_gb_s": 65.34,
+          "mean_latency_ms": 0.0045,
+          "bandwidth_gb_s": 56.752,
           "elements": 65536,
           "bytes": 273000
         },
@@ -1528,8 +1736,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0097,
-          "bandwidth_gb_s": 104.978,
+          "mean_latency_ms": 0.0098,
+          "bandwidth_gb_s": 104.323,
           "elements": 262144,
           "bytes": 1092200
         },
@@ -1542,8 +1750,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0298,
-          "bandwidth_gb_s": 136.725,
+          "mean_latency_ms": 0.0299,
+          "bandwidth_gb_s": 136.242,
           "elements": 1048576,
           "bytes": 4369000
         },
@@ -1556,8 +1764,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0294,
-          "bandwidth_gb_s": 138.182,
+          "mean_latency_ms": 0.0296,
+          "bandwidth_gb_s": 137.509,
           "elements": 1048576,
           "bytes": 4369000
         },
@@ -1570,8 +1778,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0096,
-          "bandwidth_gb_s": 106.454,
+          "mean_latency_ms": 0.0099,
+          "bandwidth_gb_s": 102.838,
           "elements": 262144,
           "bytes": 1092200
         },
@@ -1584,8 +1792,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0067,
-          "bandwidth_gb_s": 76.046,
+          "mean_latency_ms": 0.0068,
+          "bandwidth_gb_s": 75.218,
           "elements": 131072,
           "bytes": 546100
         },
@@ -1598,8 +1806,8 @@
             "D": 65
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0036,
-          "bandwidth_gb_s": 31.077,
+          "mean_latency_ms": 0.0042,
+          "bandwidth_gb_s": 26.704,
           "elements": 29120,
           "bytes": 121300
         },
@@ -1612,8 +1820,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0067,
-          "bandwidth_gb_s": 98.168,
+          "mean_latency_ms": 0.007,
+          "bandwidth_gb_s": 93.032,
           "elements": 168640,
           "bytes": 702600
         },
@@ -1627,7 +1835,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.0561,
-          "bandwidth_gb_s": 144.957,
+          "bandwidth_gb_s": 145.023,
           "elements": 2097152,
           "bytes": 8738100
         },
@@ -1640,8 +1848,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.4353,
-          "bandwidth_gb_s": 149.547,
+          "mean_latency_ms": 0.4553,
+          "bandwidth_gb_s": 142.987,
           "elements": 16777216,
           "bytes": 69905000
         },
@@ -1671,8 +1879,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0032,
-          "bandwidth_gb_s": 0.748,
+          "mean_latency_ms": 0.0045,
+          "bandwidth_gb_s": 0.535,
           "elements": 512,
           "bytes": 2560
         },
@@ -1685,8 +1893,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0057,
-          "bandwidth_gb_s": 1.678,
+          "mean_latency_ms": 0.0042,
+          "bandwidth_gb_s": 2.28,
           "elements": 2048,
           "bytes": 10240
         },
@@ -1699,8 +1907,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 6.851,
+          "mean_latency_ms": 0.0045,
+          "bandwidth_gb_s": 4.254,
           "elements": 4096,
           "bytes": 20480
         },
@@ -1713,8 +1921,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 28.349,
+          "mean_latency_ms": 0.0038,
+          "bandwidth_gb_s": 19.985,
           "elements": 16384,
           "bytes": 81920
         },
@@ -1727,8 +1935,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0062,
-          "bandwidth_gb_s": 49.464,
+          "mean_latency_ms": 0.0065,
+          "bandwidth_gb_s": 47.025,
           "elements": 65536,
           "bytes": 327680
         },
@@ -1741,8 +1949,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0212,
-          "bandwidth_gb_s": 57.589,
+          "mean_latency_ms": 0.0214,
+          "bandwidth_gb_s": 56.927,
           "elements": 262144,
           "bytes": 1310720
         },
@@ -1755,8 +1963,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0813,
-          "bandwidth_gb_s": 60.086,
+          "mean_latency_ms": 0.0811,
+          "bandwidth_gb_s": 60.171,
           "elements": 1048576,
           "bytes": 5242880
         },
@@ -1769,8 +1977,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0812,
-          "bandwidth_gb_s": 60.105,
+          "mean_latency_ms": 0.0828,
+          "bandwidth_gb_s": 59.001,
           "elements": 1048576,
           "bytes": 5242880
         },
@@ -1784,7 +1992,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.0117,
-          "bandwidth_gb_s": 104.426,
+          "bandwidth_gb_s": 104.512,
           "elements": 262144,
           "bytes": 1310720
         },
@@ -1797,8 +2005,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0045,
-          "bandwidth_gb_s": 135.465,
+          "mean_latency_ms": 0.0042,
+          "bandwidth_gb_s": 144.935,
           "elements": 131072,
           "bytes": 655360
         },
@@ -1811,8 +2019,8 @@
             "D": 65
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0037,
-          "bandwidth_gb_s": 36.912,
+          "mean_latency_ms": 0.0041,
+          "bandwidth_gb_s": 33.445,
           "elements": 29120,
           "bytes": 145600
         },
@@ -1825,8 +2033,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0141,
-          "bandwidth_gb_s": 55.634,
+          "mean_latency_ms": 0.0144,
+          "bandwidth_gb_s": 54.51,
           "elements": 168640,
           "bytes": 843200
         },
@@ -1839,8 +2047,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.1607,
-          "bandwidth_gb_s": 60.757,
+          "mean_latency_ms": 0.1611,
+          "bandwidth_gb_s": 60.607,
           "elements": 2097152,
           "bytes": 10485760
         },
@@ -1853,8 +2061,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 1.4546,
-          "bandwidth_gb_s": 53.709,
+          "mean_latency_ms": 1.4109,
+          "bandwidth_gb_s": 55.373,
           "elements": 16777216,
           "bytes": 83886080
         },
@@ -1895,8 +2103,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.003,
-          "bandwidth_gb_s": 4.392,
+          "mean_latency_ms": 0.0053,
+          "bandwidth_gb_s": 2.521,
           "elements": 2048,
           "bytes": 14336
         },
@@ -1909,8 +2117,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 10.887,
+          "mean_latency_ms": 0.007,
+          "bandwidth_gb_s": 4.353,
           "elements": 4096,
           "bytes": 32768
         },
@@ -1923,8 +2131,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 36.166,
+          "mean_latency_ms": 0.0041,
+          "bandwidth_gb_s": 24.29,
           "elements": 16384,
           "bytes": 106496
         },
@@ -1937,8 +2145,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 133.974,
+          "mean_latency_ms": 0.0046,
+          "bandwidth_gb_s": 81.298,
           "elements": 65536,
           "bytes": 401408
         },
@@ -1951,8 +2159,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0049,
-          "bandwidth_gb_s": 299.381,
+          "mean_latency_ms": 0.005,
+          "bandwidth_gb_s": 295.915,
           "elements": 262144,
           "bytes": 1581056
         },
@@ -1965,8 +2173,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0142,
-          "bandwidth_gb_s": 412.658,
+          "mean_latency_ms": 0.0148,
+          "bandwidth_gb_s": 396.334,
           "elements": 1048576,
           "bytes": 6299648
         },
@@ -1979,8 +2187,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0146,
-          "bandwidth_gb_s": 401.806,
+          "mean_latency_ms": 0.0145,
+          "bandwidth_gb_s": 404.465,
           "elements": 1048576,
           "bytes": 6299648
         },
@@ -1994,7 +2202,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.008,
-          "bandwidth_gb_s": 186.771,
+          "bandwidth_gb_s": 186.547,
           "elements": 262144,
           "bytes": 1605632
         },
@@ -2007,8 +2215,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0073,
-          "bandwidth_gb_s": 116.606,
+          "mean_latency_ms": 0.0075,
+          "bandwidth_gb_s": 114.555,
           "elements": 131072,
           "bytes": 917504
         },
@@ -2043,8 +2251,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0271,
-          "bandwidth_gb_s": 432.338,
+          "mean_latency_ms": 0.0273,
+          "bandwidth_gb_s": 430.307,
           "elements": 2097152,
           "bytes": 12591104
         },
@@ -2057,8 +2265,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.2714,
-          "bandwidth_gb_s": 345.469,
+          "mean_latency_ms": 0.2715,
+          "bandwidth_gb_s": 345.384,
           "elements": 16777216,
           "bytes": 100671488
         },
@@ -2088,8 +2296,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.003,
-          "bandwidth_gb_s": 0.635,
+          "mean_latency_ms": 0.0043,
+          "bandwidth_gb_s": 0.439,
           "elements": 512,
           "bytes": 2048
         },
@@ -2102,8 +2310,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.004,
-          "bandwidth_gb_s": 1.91,
+          "mean_latency_ms": 0.0039,
+          "bandwidth_gb_s": 1.938,
           "elements": 2048,
           "bytes": 8192
         },
@@ -2116,8 +2324,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0035,
-          "bandwidth_gb_s": 4.355,
+          "mean_latency_ms": 0.0046,
+          "bandwidth_gb_s": 3.298,
           "elements": 4096,
           "bytes": 16384
         },
@@ -2130,8 +2338,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0045,
-          "bandwidth_gb_s": 13.527,
+          "mean_latency_ms": 0.0047,
+          "bandwidth_gb_s": 13.1,
           "elements": 16384,
           "bytes": 65536
         },
@@ -2145,7 +2353,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.0054,
-          "bandwidth_gb_s": 45.494,
+          "bandwidth_gb_s": 45.386,
           "elements": 65536,
           "bytes": 262144
         },
@@ -2158,8 +2366,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0062,
-          "bandwidth_gb_s": 158.698,
+          "mean_latency_ms": 0.006,
+          "bandwidth_gb_s": 162.847,
           "elements": 262144,
           "bytes": 1048576
         },
@@ -2172,8 +2380,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0054,
-          "bandwidth_gb_s": 725.745,
+          "mean_latency_ms": 0.0063,
+          "bandwidth_gb_s": 618.704,
           "elements": 1048576,
           "bytes": 4194304
         },
@@ -2187,7 +2395,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.0054,
-          "bandwidth_gb_s": 728.343,
+          "bandwidth_gb_s": 724.453,
           "elements": 1048576,
           "bytes": 4194304
         },
@@ -2200,8 +2408,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0088,
-          "bandwidth_gb_s": 111.054,
+          "mean_latency_ms": 0.0096,
+          "bandwidth_gb_s": 101.997,
           "elements": 262144,
           "bytes": 1048576
         },
@@ -2214,8 +2422,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0083,
-          "bandwidth_gb_s": 58.755,
+          "mean_latency_ms": 0.0115,
+          "bandwidth_gb_s": 42.468,
           "elements": 131072,
           "bytes": 524288
         },
@@ -2228,8 +2436,8 @@
             "D": 65
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 39.236,
+          "mean_latency_ms": 0.0042,
+          "bandwidth_gb_s": 25.918,
           "elements": 29120,
           "bytes": 116480
         },
@@ -2243,7 +2451,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.0053,
-          "bandwidth_gb_s": 117.919,
+          "bandwidth_gb_s": 119.065,
           "elements": 168640,
           "bytes": 673792
         },
@@ -2256,8 +2464,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0055,
-          "bandwidth_gb_s": 1418.598,
+          "mean_latency_ms": 0.0056,
+          "bandwidth_gb_s": 1399.087,
           "elements": 2097152,
           "bytes": 8388608
         },
@@ -2270,8 +2478,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0263,
-          "bandwidth_gb_s": 2376.932,
+          "mean_latency_ms": 0.0264,
+          "bandwidth_gb_s": 2370.297,
           "elements": 16777216,
           "bytes": 67108864
         },
@@ -2301,8 +2509,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0096,
-          "bandwidth_gb_s": 0.223,
+          "mean_latency_ms": 0.0109,
+          "bandwidth_gb_s": 0.198,
           "elements": 512,
           "bytes": 2304
         },
@@ -2315,8 +2523,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.009,
-          "bandwidth_gb_s": 1.062,
+          "mean_latency_ms": 0.0088,
+          "bandwidth_gb_s": 1.089,
           "elements": 2048,
           "bytes": 10240
         },
@@ -2329,8 +2537,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0159,
-          "bandwidth_gb_s": 1.078,
+          "mean_latency_ms": 0.015,
+          "bandwidth_gb_s": 1.141,
           "elements": 4096,
           "bytes": 18432
         },
@@ -2343,8 +2551,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0149,
-          "bandwidth_gb_s": 4.617,
+          "mean_latency_ms": 0.0166,
+          "bandwidth_gb_s": 4.149,
           "elements": 16384,
           "bytes": 73728
         },
@@ -2357,8 +2565,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0164,
-          "bandwidth_gb_s": 16.754,
+          "mean_latency_ms": 0.0151,
+          "bandwidth_gb_s": 18.138,
           "elements": 65536,
           "bytes": 294912
         },
@@ -2371,8 +2579,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0176,
-          "bandwidth_gb_s": 62.388,
+          "mean_latency_ms": 0.0153,
+          "bandwidth_gb_s": 71.72,
           "elements": 262144,
           "bytes": 1179648
         },
@@ -2385,8 +2593,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.036,
-          "bandwidth_gb_s": 122.168,
+          "mean_latency_ms": 0.037,
+          "bandwidth_gb_s": 118.704,
           "elements": 1048576,
           "bytes": 4718592
         },
@@ -2399,8 +2607,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0348,
-          "bandwidth_gb_s": 126.419,
+          "mean_latency_ms": 0.0405,
+          "bandwidth_gb_s": 108.638,
           "elements": 1048576,
           "bytes": 4718592
         },
@@ -2413,8 +2621,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0242,
-          "bandwidth_gb_s": 42.913,
+          "mean_latency_ms": 0.0256,
+          "bandwidth_gb_s": 40.597,
           "elements": 262144,
           "bytes": 1114112
         },
@@ -2427,8 +2635,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0403,
-          "bandwidth_gb_s": 12.497,
+          "mean_latency_ms": 0.0394,
+          "bandwidth_gb_s": 12.77,
           "elements": 131072,
           "bytes": 540672
         },
@@ -2441,8 +2649,8 @@
             "D": 65
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0198,
-          "bandwidth_gb_s": 6.168,
+          "mean_latency_ms": 0.0173,
+          "bandwidth_gb_s": 7.06,
           "elements": 29120,
           "bytes": 130816
         },
@@ -2455,8 +2663,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0145,
-          "bandwidth_gb_s": 48.81,
+          "mean_latency_ms": 0.0153,
+          "bandwidth_gb_s": 46.264,
           "elements": 168640,
           "bytes": 758880
         },
@@ -2469,8 +2677,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.067,
-          "bandwidth_gb_s": 131.277,
+          "mean_latency_ms": 0.077,
+          "bandwidth_gb_s": 114.113,
           "elements": 2097152,
           "bytes": 9437184
         },
@@ -2483,8 +2691,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.5748,
-          "bandwidth_gb_s": 122.331,
+          "mean_latency_ms": 0.5541,
+          "bandwidth_gb_s": 126.9,
           "elements": 16777216,
           "bytes": 75497472
         },
@@ -2503,9 +2711,217 @@
       }
     },
     "fused_blackwell_gddr7_paged_alloc": {
-      "status": "SKIPPED_AMBIGUOUS_SPEC",
-      "reason": "Host/driver allocator stub; not a pure tensor compute kernel",
-      "shapes": {}
+      "status": "BENCHMARKED",
+      "shapes": {
+        "tiny_decode_b1_s1": {
+          "shape": {
+            "name": "tiny_decode_b1_s1",
+            "B": 1,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.004,
+          "bandwidth_gb_s": 0.95,
+          "elements": 512,
+          "bytes": 4128
+        },
+        "decode_d32_b8_s1": {
+          "shape": {
+            "name": "decode_d32_b8_s1",
+            "B": 8,
+            "S": 1,
+            "H": 8,
+            "D": 32
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0154,
+          "bandwidth_gb_s": 1.004,
+          "elements": 2048,
+          "bytes": 16640
+        },
+        "batch_decode_b8_s1": {
+          "shape": {
+            "name": "batch_decode_b8_s1",
+            "B": 8,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0037,
+          "bandwidth_gb_s": 8.35,
+          "elements": 4096,
+          "bytes": 33024
+        },
+        "batch_decode_b32_s1": {
+          "shape": {
+            "name": "batch_decode_b32_s1",
+            "B": 32,
+            "S": 1,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0049,
+          "bandwidth_gb_s": 25.293,
+          "elements": 16384,
+          "bytes": 132096
+        },
+        "short_prefill_b1_s128": {
+          "shape": {
+            "name": "short_prefill_b1_s128",
+            "B": 1,
+            "S": 128,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0047,
+          "bandwidth_gb_s": 104.541,
+          "elements": 65536,
+          "bytes": 528384
+        },
+        "med_prefill_b1_s512": {
+          "shape": {
+            "name": "med_prefill_b1_s512",
+            "B": 1,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0041,
+          "bandwidth_gb_s": 479.065,
+          "elements": 262144,
+          "bytes": 2113536
+        },
+        "long_prefill_b1_s2048": {
+          "shape": {
+            "name": "long_prefill_b1_s2048",
+            "B": 1,
+            "S": 2048,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0111,
+          "bandwidth_gb_s": 708.868,
+          "elements": 1048576,
+          "bytes": 8454144
+        },
+        "batched_prefill_b4_s512": {
+          "shape": {
+            "name": "batched_prefill_b4_s512",
+            "B": 4,
+            "S": 512,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.011,
+          "bandwidth_gb_s": 716.923,
+          "elements": 1048576,
+          "bytes": 8454144
+        },
+        "wide_dim_d128": {
+          "shape": {
+            "name": "wide_dim_d128",
+            "B": 1,
+            "S": 256,
+            "H": 8,
+            "D": 128
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0041,
+          "bandwidth_gb_s": 480.577,
+          "elements": 262144,
+          "bytes": 2105344
+        },
+        "wide_dim_d256": {
+          "shape": {
+            "name": "wide_dim_d256",
+            "B": 1,
+            "S": 128,
+            "H": 4,
+            "D": 256
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0045,
+          "bandwidth_gb_s": 218.721,
+          "elements": 131072,
+          "bytes": 1050624
+        },
+        "non_pow2_odd_dim_d65": {
+          "shape": {
+            "name": "non_pow2_odd_dim_d65",
+            "B": 1,
+            "S": 64,
+            "H": 7,
+            "D": 65
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0041,
+          "bandwidth_gb_s": 53.169,
+          "elements": 29120,
+          "bytes": 234752
+        },
+        "prime_batch_b17_s31": {
+          "shape": {
+            "name": "prime_batch_b17_s31",
+            "B": 17,
+            "S": 31,
+            "H": 5,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.004,
+          "bandwidth_gb_s": 315.561,
+          "elements": 168640,
+          "bytes": 1359660
+        },
+        "l2_resident_8mb": {
+          "shape": {
+            "name": "l2_resident_8mb",
+            "B": 1,
+            "S": 4096,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.0209,
+          "bandwidth_gb_s": 753.477,
+          "elements": 2097152,
+          "bytes": 16908288
+        },
+        "dram_bound_128mb": {
+          "shape": {
+            "name": "dram_bound_128mb",
+            "B": 4,
+            "S": 8192,
+            "H": 8,
+            "D": 64
+          },
+          "status": "PASS",
+          "mean_latency_ms": 0.3919,
+          "bandwidth_gb_s": 321.424,
+          "elements": 16777216,
+          "bytes": 135266304
+        },
+        "boundary_limit_oversize": {
+          "shape": {
+            "name": "boundary_limit_oversize",
+            "B": 64,
+            "S": 16384,
+            "H": 16,
+            "D": 128
+          },
+          "status": "OOM_GUARDED",
+          "bytes": 8589934592,
+          "note": "Skipped to maintain working set <= 256 MiB"
+        }
+      }
     },
     "fused_blackwell_flash_swiglu": {
       "status": "BENCHMARKED",
@@ -2519,8 +2935,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0029,
-          "bandwidth_gb_s": 1.996,
+          "mean_latency_ms": 0.0039,
+          "bandwidth_gb_s": 1.453,
           "elements": 512,
           "bytes": 6144
         },
@@ -2533,8 +2949,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0044,
-          "bandwidth_gb_s": 5.248,
+          "mean_latency_ms": 0.0029,
+          "bandwidth_gb_s": 7.903,
           "elements": 2048,
           "bytes": 24576
         },
@@ -2547,8 +2963,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 17.152,
+          "mean_latency_ms": 0.0036,
+          "bandwidth_gb_s": 12.671,
           "elements": 4096,
           "bytes": 49152
         },
@@ -2561,8 +2977,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0026,
-          "bandwidth_gb_s": 70.73,
+          "mean_latency_ms": 0.0035,
+          "bandwidth_gb_s": 52.544,
           "elements": 16384,
           "bytes": 196608
         },
@@ -2575,8 +2991,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0026,
-          "bandwidth_gb_s": 283.27,
+          "mean_latency_ms": 0.0035,
+          "bandwidth_gb_s": 210.176,
           "elements": 65536,
           "bytes": 786432
         },
@@ -2589,8 +3005,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0033,
-          "bandwidth_gb_s": 893.197,
+          "mean_latency_ms": 0.2873,
+          "bandwidth_gb_s": 10.196,
           "elements": 262144,
           "bytes": 3145728
         },
@@ -2604,7 +3020,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.0102,
-          "bandwidth_gb_s": 1146.2,
+          "bandwidth_gb_s": 1154.511,
           "elements": 1048576,
           "bytes": 12582912
         },
@@ -2618,7 +3034,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.0102,
-          "bandwidth_gb_s": 1144.409,
+          "bandwidth_gb_s": 1154.147,
           "elements": 1048576,
           "bytes": 12582912
         },
@@ -2631,8 +3047,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0033,
-          "bandwidth_gb_s": 876.103,
+          "mean_latency_ms": 0.0039,
+          "bandwidth_gb_s": 757.26,
           "elements": 262144,
           "bytes": 3145728
         },
@@ -2645,8 +3061,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0034,
-          "bandwidth_gb_s": 434.311,
+          "mean_latency_ms": 0.0039,
+          "bandwidth_gb_s": 378.63,
           "elements": 131072,
           "bytes": 1572864
         },
@@ -2659,8 +3075,8 @@
             "D": 65
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0026,
-          "bandwidth_gb_s": 126.651,
+          "mean_latency_ms": 0.0038,
+          "bandwidth_gb_s": 85.606,
           "elements": 29120,
           "bytes": 349440
         },
@@ -2673,8 +3089,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 680.888,
+          "mean_latency_ms": 0.0039,
+          "bandwidth_gb_s": 487.153,
           "elements": 168640,
           "bytes": 2023680
         },
@@ -2687,8 +3103,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0196,
-          "bandwidth_gb_s": 1197.942,
+          "mean_latency_ms": 0.0191,
+          "bandwidth_gb_s": 1226.016,
           "elements": 2097152,
           "bytes": 25165824
         },
@@ -2702,7 +3118,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.5246,
-          "bandwidth_gb_s": 357.39,
+          "bandwidth_gb_s": 357.447,
           "elements": 16777216,
           "bytes": 201326592
         },
@@ -2732,8 +3148,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0032,
-          "bandwidth_gb_s": 1.781,
+          "mean_latency_ms": 0.0061,
+          "bandwidth_gb_s": 0.941,
           "elements": 512,
           "bytes": 6144
         },
@@ -2746,8 +3162,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0044,
-          "bandwidth_gb_s": 5.183,
+          "mean_latency_ms": 0.0046,
+          "bandwidth_gb_s": 4.977,
           "elements": 2048,
           "bytes": 24576
         },
@@ -2760,8 +3176,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 16.256,
+          "mean_latency_ms": 0.0043,
+          "bandwidth_gb_s": 10.534,
           "elements": 4096,
           "bytes": 49152
         },
@@ -2774,8 +3190,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 65.998,
+          "mean_latency_ms": 0.0043,
+          "bandwidth_gb_s": 42.386,
           "elements": 16384,
           "bytes": 196608
         },
@@ -2788,8 +3204,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0063,
-          "bandwidth_gb_s": 116.717,
+          "mean_latency_ms": 0.0066,
+          "bandwidth_gb_s": 110.358,
           "elements": 65536,
           "bytes": 786432
         },
@@ -2802,8 +3218,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0212,
-          "bandwidth_gb_s": 138.047,
+          "mean_latency_ms": 0.0211,
+          "bandwidth_gb_s": 138.695,
           "elements": 262144,
           "bytes": 3145728
         },
@@ -2816,8 +3232,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0808,
-          "bandwidth_gb_s": 145.086,
+          "mean_latency_ms": 0.0795,
+          "bandwidth_gb_s": 147.416,
           "elements": 1048576,
           "bytes": 12582912
         },
@@ -2830,8 +3246,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0807,
-          "bandwidth_gb_s": 145.195,
+          "mean_latency_ms": 0.0796,
+          "bandwidth_gb_s": 147.303,
           "elements": 1048576,
           "bytes": 12582912
         },
@@ -2844,8 +3260,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0118,
-          "bandwidth_gb_s": 249.259,
+          "mean_latency_ms": 0.012,
+          "bandwidth_gb_s": 244.076,
           "elements": 262144,
           "bytes": 3145728
         },
@@ -2858,8 +3274,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0044,
-          "bandwidth_gb_s": 334.623,
+          "mean_latency_ms": 0.0047,
+          "bandwidth_gb_s": 312.041,
           "elements": 131072,
           "bytes": 1572864
         },
@@ -2872,8 +3288,8 @@
             "D": 65
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0036,
-          "bandwidth_gb_s": 89.289,
+          "mean_latency_ms": 0.0035,
+          "bandwidth_gb_s": 92.623,
           "elements": 29120,
           "bytes": 349440
         },
@@ -2886,8 +3302,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0141,
-          "bandwidth_gb_s": 133.917,
+          "mean_latency_ms": 0.0142,
+          "bandwidth_gb_s": 132.591,
           "elements": 168640,
           "bytes": 2023680
         },
@@ -2900,8 +3316,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.16,
-          "bandwidth_gb_s": 146.455,
+          "mean_latency_ms": 0.1575,
+          "bandwidth_gb_s": 148.782,
           "elements": 2097152,
           "bytes": 25165824
         },
@@ -2914,8 +3330,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 1.4246,
-          "bandwidth_gb_s": 131.614,
+          "mean_latency_ms": 1.4281,
+          "bandwidth_gb_s": 131.292,
           "elements": 16777216,
           "bytes": 201326592
         },
@@ -2945,7 +3361,7 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0295,
+          "mean_latency_ms": 0.0297,
           "bandwidth_gb_s": 0.129,
           "elements": 512,
           "bytes": 4096
@@ -2959,8 +3375,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0314,
-          "bandwidth_gb_s": 0.486,
+          "mean_latency_ms": 0.0318,
+          "bandwidth_gb_s": 0.48,
           "elements": 2048,
           "bytes": 16384
         },
@@ -2974,7 +3390,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.0359,
-          "bandwidth_gb_s": 0.851,
+          "bandwidth_gb_s": 0.849,
           "elements": 4096,
           "bytes": 32768
         },
@@ -2987,8 +3403,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0834,
-          "bandwidth_gb_s": 1.464,
+          "mean_latency_ms": 0.0822,
+          "bandwidth_gb_s": 1.486,
           "elements": 16384,
           "bytes": 131072
         },
@@ -3001,8 +3417,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.083,
-          "bandwidth_gb_s": 5.885,
+          "mean_latency_ms": 0.0828,
+          "bandwidth_gb_s": 5.897,
           "elements": 65536,
           "bytes": 524288
         },
@@ -3015,8 +3431,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0834,
-          "bandwidth_gb_s": 23.416,
+          "mean_latency_ms": 0.0837,
+          "bandwidth_gb_s": 23.346,
           "elements": 262144,
           "bytes": 2097152
         },
@@ -3029,8 +3445,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.178,
-          "bandwidth_gb_s": 43.879,
+          "mean_latency_ms": 0.1759,
+          "bandwidth_gb_s": 44.403,
           "elements": 1048576,
           "bytes": 8388608
         },
@@ -3043,8 +3459,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.1777,
-          "bandwidth_gb_s": 43.976,
+          "mean_latency_ms": 0.1762,
+          "bandwidth_gb_s": 44.33,
           "elements": 1048576,
           "bytes": 8388608
         },
@@ -3058,7 +3474,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.0836,
-          "bandwidth_gb_s": 23.366,
+          "bandwidth_gb_s": 23.364,
           "elements": 262144,
           "bytes": 2097152
         },
@@ -3071,8 +3487,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0833,
-          "bandwidth_gb_s": 11.728,
+          "mean_latency_ms": 0.0847,
+          "bandwidth_gb_s": 11.535,
           "elements": 131072,
           "bytes": 1048576
         },
@@ -3085,8 +3501,8 @@
             "D": 65
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0829,
-          "bandwidth_gb_s": 2.618,
+          "mean_latency_ms": 0.0818,
+          "bandwidth_gb_s": 2.653,
           "elements": 29120,
           "bytes": 232960
         },
@@ -3099,8 +3515,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0828,
-          "bandwidth_gb_s": 15.17,
+          "mean_latency_ms": 0.083,
+          "bandwidth_gb_s": 15.136,
           "elements": 168640,
           "bytes": 1349120
         },
@@ -3113,8 +3529,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.7175,
-          "bandwidth_gb_s": 21.778,
+          "mean_latency_ms": 0.7337,
+          "bandwidth_gb_s": 21.297,
           "elements": 2097152,
           "bytes": 16777216
         },
@@ -3127,8 +3543,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 6.5295,
-          "bandwidth_gb_s": 19.144,
+          "mean_latency_ms": 6.7334,
+          "bandwidth_gb_s": 18.564,
           "elements": 16777216,
           "bytes": 134217728
         },
@@ -3158,8 +3574,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0032,
-          "bandwidth_gb_s": 0.604,
+          "mean_latency_ms": 0.0014,
+          "bandwidth_gb_s": 1.435,
           "elements": 512,
           "bytes": 2080
         },
@@ -3172,8 +3588,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0022,
-          "bandwidth_gb_s": 3.626,
+          "mean_latency_ms": 0.0056,
+          "bandwidth_gb_s": 1.403,
           "elements": 2048,
           "bytes": 8448
         },
@@ -3186,8 +3602,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 5.554,
+          "mean_latency_ms": 0.0045,
+          "bandwidth_gb_s": 3.454,
           "elements": 4096,
           "bytes": 16640
         },
@@ -3200,8 +3616,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 22.164,
+          "mean_latency_ms": 0.013,
+          "bandwidth_gb_s": 4.771,
           "elements": 16384,
           "bytes": 66560
         },
@@ -3214,8 +3630,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 88.454,
+          "mean_latency_ms": 0.0046,
+          "bandwidth_gb_s": 54.073,
           "elements": 65536,
           "bytes": 266240
         },
@@ -3228,8 +3644,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0036,
-          "bandwidth_gb_s": 274.773,
+          "mean_latency_ms": 0.2391,
+          "bandwidth_gb_s": 4.148,
           "elements": 262144,
           "bytes": 1064960
         },
@@ -3242,8 +3658,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.01,
-          "bandwidth_gb_s": 395.968,
+          "mean_latency_ms": 0.0101,
+          "bandwidth_gb_s": 393.58,
           "elements": 1048576,
           "bytes": 4259840
         },
@@ -3256,8 +3672,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.01,
-          "bandwidth_gb_s": 396.602,
+          "mean_latency_ms": 0.0102,
+          "bandwidth_gb_s": 390.358,
           "elements": 1048576,
           "bytes": 4259840
         },
@@ -3270,8 +3686,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0037,
-          "bandwidth_gb_s": 267.676,
+          "mean_latency_ms": 0.0041,
+          "bandwidth_gb_s": 239.906,
           "elements": 262144,
           "bytes": 1056768
         },
@@ -3284,8 +3700,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 173.285,
+          "mean_latency_ms": 0.0042,
+          "bandwidth_gb_s": 117.743,
           "elements": 131072,
           "bytes": 526336
         },
@@ -3309,8 +3725,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 229.712,
+          "mean_latency_ms": 0.005,
+          "bandwidth_gb_s": 126.356,
           "elements": 168640,
           "bytes": 685100
         },
@@ -3323,8 +3739,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0184,
-          "bandwidth_gb_s": 430.628,
+          "mean_latency_ms": 0.0185,
+          "bandwidth_gb_s": 428.766,
           "elements": 2097152,
           "bytes": 8519680
         },
@@ -3337,8 +3753,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.2729,
-          "bandwidth_gb_s": 232.634,
+          "mean_latency_ms": 0.2481,
+          "bandwidth_gb_s": 255.842,
           "elements": 16777216,
           "bytes": 68157440
         },
@@ -3368,8 +3784,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 1.399,
+          "mean_latency_ms": 0.0039,
+          "bandwidth_gb_s": 0.983,
           "elements": 512,
           "bytes": 4096
         },
@@ -3382,8 +3798,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.006,
-          "bandwidth_gb_s": 2.554,
+          "mean_latency_ms": 0.0033,
+          "bandwidth_gb_s": 4.589,
           "elements": 2048,
           "bytes": 16384
         },
@@ -3396,8 +3812,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 11.394,
+          "mean_latency_ms": 0.0035,
+          "bandwidth_gb_s": 8.839,
           "elements": 4096,
           "bytes": 32768
         },
@@ -3410,8 +3826,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0024,
-          "bandwidth_gb_s": 51.83,
+          "mean_latency_ms": 0.0034,
+          "bandwidth_gb_s": 36.33,
           "elements": 16384,
           "bytes": 131072
         },
@@ -3424,8 +3840,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0036,
-          "bandwidth_gb_s": 133.849,
+          "mean_latency_ms": 0.0035,
+          "bandwidth_gb_s": 141.024,
           "elements": 65536,
           "bytes": 524288
         },
@@ -3438,8 +3854,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0074,
-          "bandwidth_gb_s": 263.993,
+          "mean_latency_ms": 0.0072,
+          "bandwidth_gb_s": 270.306,
           "elements": 262144,
           "bytes": 2097152
         },
@@ -3452,8 +3868,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0182,
-          "bandwidth_gb_s": 429.296,
+          "mean_latency_ms": 0.0186,
+          "bandwidth_gb_s": 419.126,
           "elements": 1048576,
           "bytes": 8388608
         },
@@ -3466,8 +3882,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0183,
-          "bandwidth_gb_s": 427.642,
+          "mean_latency_ms": 0.0179,
+          "bandwidth_gb_s": 437.058,
           "elements": 1048576,
           "bytes": 8388608
         },
@@ -3480,8 +3896,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0072,
-          "bandwidth_gb_s": 272.235,
+          "mean_latency_ms": 0.0073,
+          "bandwidth_gb_s": 266.064,
           "elements": 262144,
           "bytes": 2097152
         },
@@ -3494,8 +3910,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 368.125,
+          "mean_latency_ms": 0.0046,
+          "bandwidth_gb_s": 211.194,
           "elements": 131072,
           "bytes": 1048576
         },
@@ -3508,8 +3924,8 @@
             "D": 65
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0025,
-          "bandwidth_gb_s": 87.259,
+          "mean_latency_ms": 0.005,
+          "bandwidth_gb_s": 43.351,
           "elements": 29120,
           "bytes": 232960
         },
@@ -3522,8 +3938,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0029,
-          "bandwidth_gb_s": 434.342,
+          "mean_latency_ms": 0.0037,
+          "bandwidth_gb_s": 342.026,
           "elements": 168640,
           "bytes": 1349120
         },
@@ -3536,8 +3952,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.033,
-          "bandwidth_gb_s": 473.829,
+          "mean_latency_ms": 0.0334,
+          "bandwidth_gb_s": 468.106,
           "elements": 2097152,
           "bytes": 16777216
         },
@@ -3550,8 +3966,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.3572,
-          "bandwidth_gb_s": 349.897,
+          "mean_latency_ms": 0.6091,
+          "bandwidth_gb_s": 205.229,
           "elements": 16777216,
           "bytes": 134217728
         },
@@ -3581,8 +3997,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0193,
-          "bandwidth_gb_s": 0.101,
+          "mean_latency_ms": 0.0194,
+          "bandwidth_gb_s": 0.1,
           "elements": 512,
           "bytes": 2080
         },
@@ -3595,8 +4011,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0194,
-          "bandwidth_gb_s": 0.407,
+          "mean_latency_ms": 0.0202,
+          "bandwidth_gb_s": 0.389,
           "elements": 2048,
           "bytes": 8448
         },
@@ -3609,8 +4025,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0366,
-          "bandwidth_gb_s": 0.424,
+          "mean_latency_ms": 0.0354,
+          "bandwidth_gb_s": 0.437,
           "elements": 4096,
           "bytes": 16640
         },
@@ -3623,8 +4039,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0503,
-          "bandwidth_gb_s": 1.232,
+          "mean_latency_ms": 0.0505,
+          "bandwidth_gb_s": 1.228,
           "elements": 16384,
           "bytes": 66560
         },
@@ -3637,8 +4053,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0506,
-          "bandwidth_gb_s": 4.897,
+          "mean_latency_ms": 0.0513,
+          "bandwidth_gb_s": 4.837,
           "elements": 65536,
           "bytes": 266240
         },
@@ -3651,8 +4067,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0514,
-          "bandwidth_gb_s": 19.281,
+          "mean_latency_ms": 0.0528,
+          "bandwidth_gb_s": 18.794,
           "elements": 262144,
           "bytes": 1064960
         },
@@ -3665,8 +4081,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.1978,
-          "bandwidth_gb_s": 20.058,
+          "mean_latency_ms": 0.1986,
+          "bandwidth_gb_s": 19.978,
           "elements": 1048576,
           "bytes": 4259840
         },
@@ -3680,7 +4096,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.1974,
-          "bandwidth_gb_s": 20.095,
+          "bandwidth_gb_s": 20.099,
           "elements": 1048576,
           "bytes": 4259840
         },
@@ -3693,8 +4109,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0994,
-          "bandwidth_gb_s": 9.896,
+          "mean_latency_ms": 0.0993,
+          "bandwidth_gb_s": 9.909,
           "elements": 262144,
           "bytes": 1056768
         },
@@ -3707,8 +4123,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.193,
-          "bandwidth_gb_s": 2.54,
+          "mean_latency_ms": 0.1937,
+          "bandwidth_gb_s": 2.531,
           "elements": 131072,
           "bytes": 526336
         },
@@ -3721,8 +4137,8 @@
             "D": 65
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0281,
-          "bandwidth_gb_s": 3.925,
+          "mean_latency_ms": 0.0278,
+          "bandwidth_gb_s": 3.96,
           "elements": 29120,
           "bytes": 118272
         },
@@ -3735,8 +4151,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0521,
-          "bandwidth_gb_s": 12.239,
+          "mean_latency_ms": 0.0519,
+          "bandwidth_gb_s": 12.288,
           "elements": 168640,
           "bytes": 685100
         },
@@ -3749,8 +4165,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.392,
-          "bandwidth_gb_s": 20.243,
+          "mean_latency_ms": 0.3925,
+          "bandwidth_gb_s": 20.217,
           "elements": 2097152,
           "bytes": 8519680
         },
@@ -3763,8 +4179,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 2.8577,
-          "bandwidth_gb_s": 22.212,
+          "mean_latency_ms": 3.0173,
+          "bandwidth_gb_s": 21.037,
           "elements": 16777216,
           "bytes": 68157440
         },
@@ -3794,8 +4210,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.003,
-          "bandwidth_gb_s": 0.664,
+          "mean_latency_ms": 0.0045,
+          "bandwidth_gb_s": 0.44,
           "elements": 512,
           "bytes": 2112
         },
@@ -3808,8 +4224,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0045,
-          "bandwidth_gb_s": 1.786,
+          "mean_latency_ms": 0.0055,
+          "bandwidth_gb_s": 1.474,
           "elements": 2048,
           "bytes": 8704
         },
@@ -3822,8 +4238,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 5.813,
+          "mean_latency_ms": 0.0052,
+          "bandwidth_gb_s": 3.008,
           "elements": 4096,
           "bytes": 16896
         },
@@ -3836,8 +4252,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.004,
-          "bandwidth_gb_s": 15.799,
+          "mean_latency_ms": 0.0047,
+          "bandwidth_gb_s": 13.335,
           "elements": 16384,
           "bytes": 67584
         },
@@ -3850,8 +4266,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0108,
-          "bandwidth_gb_s": 23.36,
+          "mean_latency_ms": 0.011,
+          "bandwidth_gb_s": 22.805,
           "elements": 65536,
           "bytes": 270336
         },
@@ -3864,8 +4280,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0383,
-          "bandwidth_gb_s": 26.305,
+          "mean_latency_ms": 0.0385,
+          "bandwidth_gb_s": 26.182,
           "elements": 262144,
           "bytes": 1081344
         },
@@ -3878,8 +4294,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.148,
-          "bandwidth_gb_s": 27.221,
+          "mean_latency_ms": 0.1482,
+          "bandwidth_gb_s": 27.174,
           "elements": 1048576,
           "bytes": 4325376
         },
@@ -3892,8 +4308,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.1483,
-          "bandwidth_gb_s": 27.157,
+          "mean_latency_ms": 0.1486,
+          "bandwidth_gb_s": 27.116,
           "elements": 1048576,
           "bytes": 4325376
         },
@@ -3906,8 +4322,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.02,
-          "bandwidth_gb_s": 49.488,
+          "mean_latency_ms": 0.0207,
+          "bandwidth_gb_s": 47.816,
           "elements": 262144,
           "bytes": 1064960
         },
@@ -3920,8 +4336,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0064,
-          "bandwidth_gb_s": 76.431,
+          "mean_latency_ms": 0.0071,
+          "bandwidth_gb_s": 69.773,
           "elements": 131072,
           "bytes": 528384
         },
@@ -3934,8 +4350,8 @@
             "D": 65
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0057,
-          "bandwidth_gb_s": 19.489,
+          "mean_latency_ms": 0.0062,
+          "bandwidth_gb_s": 18.171,
           "elements": 29120,
           "bytes": 120064
         },
@@ -3948,8 +4364,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0251,
-          "bandwidth_gb_s": 25.784,
+          "mean_latency_ms": 0.0261,
+          "bandwidth_gb_s": 24.79,
           "elements": 168640,
           "bytes": 695640
         },
@@ -3962,8 +4378,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.3134,
-          "bandwidth_gb_s": 25.704,
+          "mean_latency_ms": 0.2947,
+          "bandwidth_gb_s": 27.343,
           "elements": 2097152,
           "bytes": 8650752
         },
@@ -3976,8 +4392,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 2.4073,
-          "bandwidth_gb_s": 26.774,
+          "mean_latency_ms": 2.4762,
+          "bandwidth_gb_s": 26.029,
           "elements": 16777216,
           "bytes": 69206016
         },
@@ -4007,8 +4423,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0029,
-          "bandwidth_gb_s": 1.301,
+          "mean_latency_ms": 0.0046,
+          "bandwidth_gb_s": 0.833,
           "elements": 512,
           "bytes": 4096
         },
@@ -4021,8 +4437,8 @@
             "D": 32
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 5.643,
+          "mean_latency_ms": 0.0043,
+          "bandwidth_gb_s": 3.556,
           "elements": 2048,
           "bytes": 16384
         },
@@ -4035,8 +4451,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 11.421,
+          "mean_latency_ms": 0.0044,
+          "bandwidth_gb_s": 6.881,
           "elements": 4096,
           "bytes": 32768
         },
@@ -4049,8 +4465,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0026,
-          "bandwidth_gb_s": 47.329,
+          "mean_latency_ms": 0.0039,
+          "bandwidth_gb_s": 31.166,
           "elements": 16384,
           "bytes": 131072
         },
@@ -4063,8 +4479,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0028,
-          "bandwidth_gb_s": 173.395,
+          "mean_latency_ms": 0.004,
+          "bandwidth_gb_s": 121.681,
           "elements": 65536,
           "bytes": 524288
         },
@@ -4078,7 +4494,7 @@
           },
           "status": "PASS",
           "mean_latency_ms": 0.0073,
-          "bandwidth_gb_s": 266.413,
+          "bandwidth_gb_s": 266.646,
           "elements": 262144,
           "bytes": 2097152
         },
@@ -4091,8 +4507,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0212,
-          "bandwidth_gb_s": 369.183,
+          "mean_latency_ms": 0.022,
+          "bandwidth_gb_s": 354.392,
           "elements": 1048576,
           "bytes": 8388608
         },
@@ -4105,8 +4521,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0212,
-          "bandwidth_gb_s": 368.459,
+          "mean_latency_ms": 0.0216,
+          "bandwidth_gb_s": 361.69,
           "elements": 1048576,
           "bytes": 8388608
         },
@@ -4119,8 +4535,8 @@
             "D": 128
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0041,
-          "bandwidth_gb_s": 473.875,
+          "mean_latency_ms": 0.0042,
+          "bandwidth_gb_s": 467.344,
           "elements": 262144,
           "bytes": 2097152
         },
@@ -4133,8 +4549,8 @@
             "D": 256
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0027,
-          "bandwidth_gb_s": 359.453,
+          "mean_latency_ms": 0.0038,
+          "bandwidth_gb_s": 259.945,
           "elements": 131072,
           "bytes": 1048576
         },
@@ -4158,8 +4574,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0051,
-          "bandwidth_gb_s": 246.947,
+          "mean_latency_ms": 0.0053,
+          "bandwidth_gb_s": 238.981,
           "elements": 168640,
           "bytes": 1349120
         },
@@ -4172,8 +4588,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.0373,
-          "bandwidth_gb_s": 418.802,
+          "mean_latency_ms": 0.037,
+          "bandwidth_gb_s": 422.645,
           "elements": 2097152,
           "bytes": 16777216
         },
@@ -4186,8 +4602,8 @@
             "D": 64
           },
           "status": "PASS",
-          "mean_latency_ms": 0.3734,
-          "bandwidth_gb_s": 334.798,
+          "mean_latency_ms": 0.3524,
+          "bandwidth_gb_s": 354.685,
           "elements": 16777216,
           "bytes": 134217728
         },
