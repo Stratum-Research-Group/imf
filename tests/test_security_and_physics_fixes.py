@@ -852,3 +852,8 @@ def test_round17_use_molt_kv_flag():
 def test_round18_coprocessor_frontier_imf_path():
     src = Path("imf/coprocessor_bridge.py").read_text(encoding="utf-8")
     assert "frontier_imf_path" in src and "imf_distilled_frontier_1.5b.imf" in src
+
+
+def test_round19_eval_use_molt_kv_cli():
+    src = Path("scripts/eval_prompt_quality.py").read_text(encoding="utf-8")
+    assert "--use-molt-kv" in src
