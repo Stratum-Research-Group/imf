@@ -120,10 +120,10 @@ for line in (build_res.stdout + "\n" + build_res.stderr).splitlines():
     elif "sorryAx" in line:
         axiom_failures.append(("lake_build", "sorryAx"))
 
-# Also run a single batched `lake env lean` check on non-colliding `lean/IMF/*` + `PvsNPComplexitySpec`
+# Also run a single batched `lake env lean` check on non-colliding `lean/IMF/*`, `PvsNPComplexitySpec`, and `KTheoryDBrane`
 batch_targets = [
     (r, names) for r, names in audit_targets
-    if (r.startswith("IMF.") or r == "PvsNPComplexitySpec")
+    if (r.startswith("IMF.") or r in {"PvsNPComplexitySpec", "KTheoryDBrane"})
 ]
 if batch_targets:
     imports = "\n".join(f"import {r}" for r, _ in batch_targets)

@@ -119,3 +119,11 @@ def test_mathlib_simp_question_premise_search():
         )
         suggested = prover.suggest_mathlib_tactic(src)
         assert suggested is not None
+
+
+def test_persistent_server_didchange_stress():
+    with MCTSLeanProver(mathlib_timeout_sec=60.0) as prover:
+        for k in range(10):
+            code = f"import Mathlib\n\ntheorem stress_k_{k} (x : ℝ) : x + {k} = {k} + x := by\n  ring\n"
+            ok, msg = prover.verify_lean(code)
+            assert ok is True, f"Failed at iteration {k}: {msg}"

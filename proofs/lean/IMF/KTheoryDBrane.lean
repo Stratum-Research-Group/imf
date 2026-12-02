@@ -1,5 +1,5 @@
 
-import Mathlib.Tactic
+import Mathlib
 
 namespace IMF.KTheory
 
@@ -27,5 +27,9 @@ theorem d_brane_boundary_reflection_zero (T_b : Int) (hT : T_b * T_b = 1) :
     1 - T_b * T_b = 0 := by
   rw [hT]
   ring
+
+#print axioms d_brane_projector_idempotent
+#print axioms k_theory_bott_mod2_involution
+#print axioms d_brane_boundary_reflection_zero
 
 end IMF.KTheory
