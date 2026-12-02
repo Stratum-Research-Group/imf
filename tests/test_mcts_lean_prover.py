@@ -127,3 +127,15 @@ def test_persistent_server_didchange_stress():
             code = f"import Mathlib\n\ntheorem stress_k_{k} (x : ℝ) : x + {k} = {k} + x := by\n  ring\n"
             ok, msg = prover.verify_lean(code)
             assert ok is True, f"Failed at iteration {k}: {msg}"
+
+
+def test_persistent_server_recovery_after_kill():
+    with MCTSLeanProver(timeout_sec=10.0) as prover:
+        ok1, _ = prover.verify_lean("theorem rec_1 (a : Nat) : a + 0 = a := by\n  omega\n")
+        assert ok1 is True
+        srv = prover._servers.get(False)
+        assert srv is not None and srv._proc is not None
+        srv._proc.kill()
+        srv._proc.wait(timeout=2)
+        ok2, _ = prover.verify_lean("theorem rec_2 (a : Nat) : 0 + a = a := by\n  omega\n")
+        assert ok2 is True

@@ -28,8 +28,17 @@ theorem d_brane_boundary_reflection_zero (T_b : Int) (hT : T_b * T_b = 1) :
   rw [hT]
   ring
 
+/-- Real-valued D-brane idempotent projector `P = (1 + γ) / 2` satisfies `P ^ 2 = P` when `γ ^ 2 = 1`. -/
+theorem d_brane_real_projector_idempotent (γ : ℝ) (hγ : γ ^ 2 = 1) :
+    ((1 + γ) / 2) ^ 2 = (1 + γ) / 2 := by
+  calc
+    ((1 + γ) / 2) ^ 2 = (1 + 2 * γ + γ ^ 2) / 4 := by ring
+    _ = (1 + 2 * γ + 1) / 4 := by rw [hγ]
+    _ = (1 + γ) / 2 := by ring
+
 #print axioms d_brane_projector_idempotent
 #print axioms k_theory_bott_mod2_involution
 #print axioms d_brane_boundary_reflection_zero
+#print axioms d_brane_real_projector_idempotent
 
 end IMF.KTheory

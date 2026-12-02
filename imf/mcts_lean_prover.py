@@ -76,6 +76,7 @@ class PersistentLeanServer:
             return True
         cmd = ["lake", "env", "lean", "--server"] if self.use_mathlib else ["lean", "--server"]
         cwd = str(self.project_root) if self.use_mathlib else None
+        self._doc_opened = False
         try:
             self._proc = subprocess.Popen(
                 cmd,

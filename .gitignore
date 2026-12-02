@@ -71,3 +71,14 @@ hermes*.md
 *hermes*
 
 logs/megagym_cron/
+
+# Compiled C++/CUDA ELF binaries under csrc/
+csrc/benchmark_leech24_kernel
+csrc/benchmark_subbit_kernel
+csrc/fast_safetensors_loader
+csrc/imf_autoregressive_gen
+csrc/imf_cli
+csrc/imf_inference_engine
+csrc/imf_main
+csrc/imf_repl
+csrc/imf_speculative_cpp

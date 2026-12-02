@@ -401,7 +401,7 @@ def stage_lean4_audit(skip_lean: bool = False, auto_prove: bool = False) -> bool
         return False
 
     # Execute verify_mathlib_proof_integrity.py (Mathlib pipeline audit + optional ATP)
-    integrity_cmd = ["uv", "run", "python", "scripts/verify_mathlib_proof_integrity.py", "--all"]
+    integrity_cmd = ["uv", "run", "python", "scripts/verify_mathlib_proof_integrity.py", "--all", "--strict"]
     if auto_prove:
         integrity_cmd.append("--auto-prove")
     ok_mathlib, _, _ = run_subcommand(integrity_cmd, "Running Mathlib Proof Integrity & Constructive Standards Audit", timeout=300)

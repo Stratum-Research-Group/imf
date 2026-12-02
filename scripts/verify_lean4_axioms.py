@@ -120,28 +120,39 @@ for line in (build_res.stdout + "\n" + build_res.stderr).splitlines():
     elif "sorryAx" in line:
         axiom_failures.append(("lake_build", "sorryAx"))
 
-# Also run a single batched `lake env lean` check on non-colliding `lean/IMF/*`, `PvsNPComplexitySpec`, and `KTheoryDBrane`
-batch_targets = [
+# Also run batched `lake env lean` checks on non-colliding `lean/IMF/*`, `PvsNPComplexitySpec`, `KTheoryDBrane`, and `ThesisVol1-4`
+imf_batch = [
     (r, names) for r, names in audit_targets
     if (r.startswith("IMF.") or r in {"PvsNPComplexitySpec", "KTheoryDBrane"})
 ]
-if batch_targets:
+thesis_batch = [
+    (r, names) for r, names in audit_targets
+    if (
+        not r.startswith("IMF.")
+        and not r.startswith("Pilot.")
+        and r not in {"PvsNPComplexitySpec", "KTheoryDBrane"}
+        and any(os.path.exists(os.path.join(d, r + ".lean")) for d in SRC_DIRS[3:])
+    )
+]
+for tag, batch_targets in [("IMF_batch", imf_batch), ("Thesis_batch", thesis_batch)]:
+    if not batch_targets:
+        continue
     imports = "\n".join(f"import {r}" for r, _ in batch_targets)
     prints = "\n".join(f"#print axioms {n}" for _, names in batch_targets for n in names)
-    tmp = os.path.join(tempfile.gettempdir(), "_AxiomBatch_IMF.lean")
+    tmp = os.path.join(tempfile.gettempdir(), f"_AxiomBatch_{tag}.lean")
     with open(tmp, "w", encoding="utf-8") as tf:
         tf.write(imports + "\n" + prints + "\n")
     try:
-        r = subprocess.run(["lake", "env", "lean", tmp], capture_output=True, text=True, timeout=120)
+        r = subprocess.run(["lake", "env", "lean", tmp], capture_output=True, text=True, timeout=180)
         for line in (r.stdout + "\n" + r.stderr).splitlines():
             m = re.search(r"depends on axioms: \[(.*)\]", line)
             if m:
                 axiom_checked += 1
                 used = {a.strip() for a in m.group(1).split(",") if a.strip()}
                 if not used <= ALLOWED_AXIOMS:
-                    axiom_failures.append(("IMF_batch", f"disallowed axioms {sorted(used - ALLOWED_AXIOMS)}"))
+                    axiom_failures.append((tag, f"disallowed axioms {sorted(used - ALLOWED_AXIOMS)}"))
             elif "sorryAx" in line:
-                axiom_failures.append(("IMF_batch", "sorryAx"))
+                axiom_failures.append((tag, "sorryAx"))
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
