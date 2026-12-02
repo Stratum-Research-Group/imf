@@ -19,6 +19,7 @@ def main() -> None:
     import argparse
     ap = argparse.ArgumentParser(description="IMF Prompt-Quality Benchmark")
     ap.add_argument("--frontier", action="store_true", help="Benchmark checkpoints/imf_distilled_frontier_1.5b.imf")
+    ap.add_argument("--use-molt-kv", action="store_true", help="Enable MoLT-KV selective cross-loop memory")
     args = ap.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
