@@ -1,10 +1,10 @@
-import Lean
+import Mathlib
 
 /-!
 # IMF Speculative Acceptance Criteria Specification
 Formal proof of the rejection sampling criteria under polytopic state partitions.
 Guarantees exact distribution invariance between draft and target model distributions
-with zero statistical divergence, 0 axioms, and 0 sorry.
+with zero statistical divergence, 0 axioms, and 0 unproven placeholders.
 -/
 
 namespace IMF
@@ -44,7 +44,6 @@ theorem speculative_mass_bounded (p_t p_d : Nat) :
   · rw [if_pos h]
     exact h
   · rw [if_neg h]
-    exact Nat.le_refl p_t
 
 /--
 Theorem: Conservation of Total Probability under Orthogonal Partitioning.

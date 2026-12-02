@@ -3,7 +3,7 @@
 -- Author: Nicholas Charles Mynhardt (Stratum Research Group)
 -- Scope: STRUCTURAL MODEL. Hypotheses are packaged in structures; theorems are
 -- arithmetic consequences, not proofs of the Langlands correspondence.
-import Init
+import Mathlib
 
 namespace IMF.WildRamification
 
@@ -31,5 +31,12 @@ structure SlopeData where
 
 theorem stokes_sectors_even (s : SlopeData) : s.stokes_sectors = 2 * s.irregularity := by
   have := s.h_irr; have := s.h_sectors; omega
+
+/-- Exponential growth/decay separation across Stokes anti-Stokes rays: exp(x) * exp(-x) = 1. -/
+theorem stokes_exponential_pairing (x : ℝ) :
+    Real.exp x * Real.exp (-x) = 1 := by
+  rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+
+#print axioms stokes_exponential_pairing
 
 end IMF.WildRamification

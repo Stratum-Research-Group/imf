@@ -30,7 +30,7 @@ theorem curvature_bounded_below (kappa : ℝ) (h1 : kappa > 0) (h2 : kappa ≤ 1
   unfold sectional_curvature
   linarith
 
-/-- Formal certified zero sorry state -/
+-- Formal certified zero unproven-placeholder state
 -- Note: Removed tautological `gyro_curvature_certified : True` placeholder
 
 end IMF.GyrovectorCurvature

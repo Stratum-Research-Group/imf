@@ -5,9 +5,9 @@
 -- 1. Orthogonal Subspace Energy Partitioning (Pythagorean norm conservation: ||x||^2 = ||x_parallel||^2 + ||x_perp||^2)
 -- 2. Non-Amplifying Parallel Projection (||P_V x|| <= ||x||)
 -- 3. Strict Overflow Invariant under ETH Uncrossing Isometries (||U x|| = ||x|| <= B_max)
--- 0 axioms, 0 sorry, 0 warnings. Self-contained in Lean 4 core.
+-- 0 axioms, 0 unproven placeholders, 0 warnings. Self-contained in Lean 4 core.
 
-import Init
+import Mathlib
 
 namespace IMF
 

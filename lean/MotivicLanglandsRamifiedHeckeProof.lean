@@ -2,7 +2,7 @@
 -- Ramified Bun_G(D) dimension bookkeeping and Iwahori-Hecke eigenvalue product (Nat/Int model).
 -- Author: Nicholas Charles Mynhardt (Stratum Research Group)
 -- Scope: STRUCTURAL MODEL; not a proof of ramified geometric Langlands.
-import Init
+import Mathlib
 
 namespace IMF.MotivicRamifiedHecke
 
@@ -44,5 +44,12 @@ structure AffineWeylConvolution where
 
 theorem convolution_length_additive (c : AffineWeylConvolution) :
     c.len12 = c.len1 + c.len2 := c.h_add
+
+/-- Quadratic Iwahori-Hecke relation (T - q)(T + 1) = 0 implies T² = (q - 1)T + q in ℝ. -/
+theorem iwahori_hecke_quadratic_expansion (q T : ℝ) (h : (T - q) * (T + 1) = 0) :
+    T ^ 2 = (q - 1) * T + q := by
+  linarith
+
+#print axioms iwahori_hecke_quadratic_expansion
 
 end IMF.MotivicRamifiedHecke

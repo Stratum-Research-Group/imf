@@ -1,4 +1,4 @@
-import Lean
+import Mathlib
 
 namespace IMF
 

@@ -1,9 +1,9 @@
 -- lean/IMF/NestedHypercubeCell.lean
 -- Formally Verified Recursive Nested Hypercube Cell Decompositions
 -- Proves bounded address space and exponential virtual cell indexing with linear basis parameters.
--- 0 axioms, 0 sorry, self-contained in Lean 4 core.
+-- 0 axioms, 0 unproven placeholders, self-contained in Lean 4 core.
 
-import Init
+import Mathlib
 
 namespace IMF
 

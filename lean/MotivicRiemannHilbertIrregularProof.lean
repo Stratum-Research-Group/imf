@@ -3,7 +3,7 @@
 -- Author: Nicholas Charles Mynhardt (Stratum Research Group)
 -- Scope: STRUCTURAL MODEL. Hypotheses are packaged in structures; theorems are
 -- arithmetic consequences, not proofs of the irregular Riemann-Hilbert correspondence.
-import Init
+import Mathlib
 
 namespace IMF.IrregularRiemannHilbert
 
@@ -37,5 +37,12 @@ theorem grothendieck_ogg_tame_reduction (m : DeligneMalgrangeIndex) (h_tame : m.
     m.euler_char = m.generic_rank * m.euler_curve := by
   have := m.h_grothendieck_osc
   omega
+
+/-- Formal Levelt-Turrittin block-diagonal monodromy: commuting block matrices preserve trace additively. -/
+theorem levelt_turrittin_trace_additivity {n : ℕ} (M_reg M_irr : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix.trace (M_reg + M_irr) = Matrix.trace M_reg + Matrix.trace M_irr :=
+  Matrix.trace_add M_reg M_irr
+
+#print axioms levelt_turrittin_trace_additivity
 
 end IMF.IrregularRiemannHilbert

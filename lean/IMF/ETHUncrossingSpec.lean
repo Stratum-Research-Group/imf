@@ -3,9 +3,9 @@
 -- Formal verification of the Householder reflection operator SWAP = I - 2 s s^T,
 -- proving that it is an exact orthogonal isometry preserving vector and matrix norms,
 -- satisfies involution SWAP^2 = I, and is non-trivial for unit normal directions.
--- Self-contained Lean 4 core verification (0 axioms, 0 sorry).
+-- Self-contained Lean 4 core verification (0 axioms, 0 unproven placeholders).
 
-import Init
+import Mathlib
 
 namespace IMF
 

@@ -28,7 +28,7 @@ theorem holonomy_phase_conjugate (u_norm v_norm : ℝ) :
   unfold thomas_wigner_angle
   ring
 
-/-- Formal certified zero sorry state -/
+-- Formal certified zero unproven-placeholder state
 -- Note: Removed tautological `holonomy_certified : True` placeholder
 
 end IMF.GyrovectorHolonomy

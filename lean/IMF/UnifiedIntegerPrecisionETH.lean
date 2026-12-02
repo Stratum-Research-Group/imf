@@ -4,6 +4,8 @@ Formally proves that regular polytope coordinate structures provide exact, zero-
 across INT4, INT8, FP8, FP16, and BF16 precision boundaries without loss of directional margin.
 -/
 
+import Mathlib
+
 namespace IMF
 
 /-- Precision Tier Specification: INT4, INT8, FP8, FP16, BF16. -/

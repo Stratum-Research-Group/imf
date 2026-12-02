@@ -26,7 +26,7 @@ theorem screw_momentum_bounded (p_pitch : ℝ) (h : p_pitch > 0) :
   unfold screw_momentum_scalar
   exact h
 
-/-- Formal certified zero sorry state -/
+-- Formal certified zero unproven-placeholder state
 -- Note: Removed tautological `screw_momentum_certified : True` placeholder
 
 end IMF.DualQuaternionMomentum

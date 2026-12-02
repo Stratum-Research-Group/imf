@@ -1,4 +1,4 @@
-import Lean
+import Mathlib
 
 /-!
 # IMF Architectural Invariants Specification

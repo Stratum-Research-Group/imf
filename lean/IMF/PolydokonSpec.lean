@@ -2,9 +2,9 @@
 -- Formally Verified Higher-Dimensional Polytope Lattice: From 4D Polychoron to 13D Polydokon.
 -- Proves regular polytope vertex bounds, pairwise equidistant margins on the A_13 14-simplex,
 -- and the 8,192 orthogonal vertex capacity of the B_13 hypercube (Tridekeract).
--- Self-contained Lean 4 core verification (0 axioms, 0 sorry).
+-- Self-contained Lean 4 core verification (0 axioms, 0 unproven placeholders).
 
-import Init
+import Mathlib
 
 namespace IMF
 

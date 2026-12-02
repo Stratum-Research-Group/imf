@@ -3,7 +3,7 @@
 -- Author: Nicholas Charles Mynhardt (Stratum Research Group)
 -- Scope: STRUCTURAL MODEL. Formalizes discrete symmetry parity & current-sheet dominance;
 -- continuous Biot-Savart integrals are evaluated numerically in `imf/physics/ring_magnet_magneto_optics.py`.
-import Init
+import Mathlib
 
 namespace IMF.RingMagnetNeutralPlane
 
@@ -40,5 +40,18 @@ theorem ferrocell_specular_cone_orthogonality (q_dot_b : Int) (h_perp : q_dot_b 
     q_dot_b * q_dot_b = 0 := by
   rw [h_perp]
   rfl
+
+/-- Real-valued Biot-Savart axial sign-inversion intermediate value: if B_z(0) < 0 and B_z(L) > 0
+    for a continuous axial field profile on [0, L], there exists a neutral plane z_null ∈ [0, L]
+    with B_z(z_null) = 0. -/
+theorem axial_neutral_plane_existence (B_z : ℝ → ℝ) (L : ℝ) (hL : 0 ≤ L)
+    (h_cont : ContinuousOn B_z (Set.Icc 0 L))
+    (h_neg : B_z 0 < 0) (h_pos : 0 < B_z L) :
+    ∃ z_null ∈ Set.Icc 0 L, B_z z_null = 0 := by
+  have h0_mem : (0 : ℝ) ∈ Set.Icc 0 L := ⟨le_refl 0, hL⟩
+  have hL_mem : L ∈ Set.Icc 0 L := ⟨hL, le_refl L⟩
+  exact intermediate_value_Icc hL h_cont ⟨le_of_lt h_neg, le_of_lt h_pos⟩
+
+#print axioms axial_neutral_plane_existence
 
 end IMF.RingMagnetNeutralPlane

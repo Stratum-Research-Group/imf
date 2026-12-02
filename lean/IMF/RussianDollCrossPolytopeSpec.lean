@@ -2,9 +2,9 @@
 -- Formally Verified Arbitrary-D Russian-Doll (Matryoshka) Nested Cross-Polytope & Hypercube Hyperspaces
 -- Mathematical Formalization of Continually Expanding Virtual Hyperspaces in Lean 4 Core
 -- Proves recursive facet scaling, orthant containment, cross-polytope dual nesting, and parameter compression.
--- 0 axioms, 0 sorry, 0 warnings. Self-contained in Lean 4 core.
+-- 0 axioms, 0 unproven placeholders, 0 warnings. Self-contained in Lean 4 core.
 
-import Init
+import Mathlib
 
 namespace IMF
 

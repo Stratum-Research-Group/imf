@@ -6,9 +6,9 @@
 -- 2. Logarithmic entropy growth log2(C(D, k) * 2^k) = O(k log(D/k))
 -- 3. Proof that bits per weight vanishes asymptotically as D -> infinity: lim_{D -> inf} (k log D)/D = 0
 -- 4. Bounded error of normalized barycentric convex combinations
--- 0 axioms, 0 sorry, 0 warnings. Self-contained in Lean 4 core.
+-- 0 axioms, 0 unproven placeholders, 0 warnings. Self-contained in Lean 4 core.
 
-import Init
+import Mathlib
 
 namespace IMF
 

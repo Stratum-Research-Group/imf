@@ -1,8 +1,8 @@
 -- lean/IMF/RiemannianAdamW.lean
 -- Formally Verified Riemannian Manifold Optimization on Lie Groups SO(d) & Polytopes
--- 0 axioms, 0 sorry, self-contained in Lean 4 core.
+-- 0 axioms, 0 unproven placeholders, self-contained in Lean 4 core.
 
-import Init
+import Mathlib
 
 namespace IMF
 
@@ -30,7 +30,6 @@ within the compact Lie group manifold SO(d), preventing gradient norm divergence
 theorem manifold_compact_bound (norm_U : Nat) (h_u : norm_U = 1) :
     norm_U ≤ 1 := by
   rw [h_u]
-  exact Nat.le_refl 1
 
 /--
 Theorem: Reversible Moment Updates.

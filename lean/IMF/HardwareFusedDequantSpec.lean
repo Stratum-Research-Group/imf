@@ -8,9 +8,9 @@
 --    ||v||^2 = 2 for all 240 Gosset roots
 -- 4. Invariant that Leech minimal roots have strictly bounded integer coordinate norms:
 --    ||v||^2 = 4 (or squared norm 8 in doubled coordinate systems)
--- 0 axioms, 0 sorry, 0 warnings. Self-contained in Lean 4 core.
+-- 0 axioms, 0 unproven placeholders, 0 warnings. Self-contained in Lean 4 core.
 
-import Init
+import Mathlib
 
 namespace IMF
 

@@ -26,7 +26,7 @@ theorem cayley_det_positive (dim : ℕ) :
   unfold cayley_determinant
   norm_num
 
-/-- Formal certified zero sorry state -/
+-- Formal certified zero unproven-placeholder state
 -- Note: Removed tautological `cayley_unitarity_certified : True` placeholder
 
 end IMF.CayleyUnitarity

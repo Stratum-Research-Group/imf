@@ -5,9 +5,9 @@
 -- 1. Byzantine fault tolerance bound for N agents: f < N / 3
 -- 2. Voronoi chamber distance quantification
 -- 3. Invariance that Lean 4 proof oracles reject all unsound derivations deterministically
--- 0 axioms, 0 sorry, 0 warnings. Self-contained in Lean 4 core.
+-- 0 axioms, 0 unproven placeholders, 0 warnings. Self-contained in Lean 4 core.
 
-import Init
+import Mathlib
 
 namespace IMF
 

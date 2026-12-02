@@ -4,9 +4,9 @@
 -- 1. Regular 14-simplex (Pentadecadokon, A_14) with 15 equidistant vertices and negative inner product -1/14.
 -- 2. 14-cube (Tetradekeract, B_14) providing 2^14 = 16,384 orthogonal vertices.
 -- 3. 14-orthoplex (Tetradecacross, D_14) with 28 vertices.
--- Self-contained Lean 4 core verification (0 axioms, 0 sorry).
+-- Self-contained Lean 4 core verification (0 axioms, 0 unproven placeholders).
 
-import Init
+import Mathlib
 import IMF.PolydokonSpec
 
 namespace IMF

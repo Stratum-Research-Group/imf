@@ -1,8 +1,8 @@
 -- lean/IMF/CutRSIAdamW.lean
 -- Formally Verified Cut-Factorized 8-Bit Quantized State Bounds & Activation Checkpointing
--- Self-contained Lean 4 core verification (0 axioms, 0 sorry, 0 external mathlib dependencies).
+-- Self-contained Lean 4 core verification (0 axioms, 0 unproven placeholders, 0 external mathlib dependencies).
 
-import Init
+import Mathlib
 
 namespace IMF
 

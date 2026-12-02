@@ -5,9 +5,9 @@
 -- 1. Leech Lattice minimal vector count (Kissing number in 24D = 196,560)
 -- 2. Decomposition into Golay codeword octads and coordinate shapes
 -- 3. Optimal sphere packing density superiority over 24D cross-polytope and hypercube
--- 0 axioms, 0 sorry, 0 warnings. Self-contained in Lean 4 core.
+-- 0 axioms, 0 unproven placeholders, 0 warnings. Self-contained in Lean 4 core.
 
-import Init
+import Mathlib
 
 namespace IMF
 

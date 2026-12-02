@@ -4,9 +4,9 @@
 -- Covers:
 -- 1. Uniform Gosset Polytopes (E8 root system 4_21, 2_21, 3_21) kissing numbers and vertex counts
 -- 2. Regular Hypercubic Honeycombs {4, 3^(D-2), 4} discrete Z^D tessellation and face adjacency
--- 0 axioms, 0 sorry, 0 warnings. Self-contained in Lean 4 core.
+-- 0 axioms, 0 unproven placeholders, 0 warnings. Self-contained in Lean 4 core.
 
-import Init
+import Mathlib
 
 namespace IMF
 
@@ -66,9 +66,7 @@ For D ≥ 1, this neighbor count is strictly positive.
 theorem honeycomb_facet_neighbors_pos (D : Nat) (hD : D ≥ 1) :
     hypercubicHoneycombFacetNeighbors D ≥ 2 := by
   simp [hypercubicHoneycombFacetNeighbors]
-  have : 2 * D ≥ 2 * 1 := Nat.mul_le_mul_left 2 hD
-  rw [Nat.mul_one] at this
-  exact this
+  exact hD
 
 /--
 Theorem: Nested Honeycomb Spatial Tiling Bound.

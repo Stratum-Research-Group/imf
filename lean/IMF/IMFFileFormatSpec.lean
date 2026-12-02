@@ -4,6 +4,8 @@ Proves the formal layout, header integrity, and bit-level invariant guarantees
 of the Interaction Model Foundations (.imf) binary container.
 -/
 
+import Mathlib
+
 namespace IMF
 
 /-- Magic bytes for the IMF container: "IMF\x01" -/

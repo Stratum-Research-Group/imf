@@ -2,9 +2,11 @@
 -- Wild de Rham moduli & Stokes-irregularity dimension conservation (Nat arithmetic model).
 -- Author: Nicholas Charles Mynhardt (Stratum Research Group)
 -- Scope: STRUCTURAL MODEL.
-import Init
+import Mathlib
 
 namespace IMF.WildDeRhamStokesModuli
+
+open Matrix
 
 structure WildDeRhamData where
   dim_curve : Nat
@@ -22,5 +24,18 @@ theorem tame_stokes_zero (w : WildDeRhamData) (h0 : w.stokes_jumps = 0) :
     w.moduli_dim = w.dim_curve * w.rank_bundle * w.rank_bundle := by
   have := w.h_dim
   omega
+
+/-- Symplectic form antisymmetry on the wild de Rham moduli tangent space: ω(v, v) = 0. -/
+theorem stokes_symplectic_self_vanishing {n : ℕ} (Ω : Matrix (Fin n) (Fin n) ℝ)
+    (hΩ : Ωᵀ = -Ω) (v : Fin n → ℝ) :
+    v ⬝ᵥ (Ω *ᵥ v) = 0 := by
+  have h1 : v ⬝ᵥ (Ω *ᵥ v) = (Ωᵀ *ᵥ v) ⬝ᵥ v := by
+    rw [dotProduct_mulVec, ← mulVec_transpose]
+  have h2 : (Ωᵀ *ᵥ v) ⬝ᵥ v = -(v ⬝ᵥ (Ω *ᵥ v)) := by
+    rw [hΩ, neg_mulVec, neg_dotProduct, dotProduct_comm]
+  have h3 : v ⬝ᵥ (Ω *ᵥ v) = -(v ⬝ᵥ (Ω *ᵥ v)) := h1.trans h2
+  linarith
+
+#print axioms stokes_symplectic_self_vanishing
 
 end IMF.WildDeRhamStokesModuli
