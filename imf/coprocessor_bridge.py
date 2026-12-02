@@ -27,8 +27,9 @@ from imf.domain_execution_verifiers import _strip_lean_comments
 
 
 class IMFCoprocessorBridge:
-    def __init__(self, device: str = "cuda" if torch.cuda.is_available() else "cpu"):
+    def __init__(self, device: str = "cuda" if torch.cuda.is_available() else "cpu", frontier_imf_path: str = "checkpoints/imf_distilled_frontier_1.5b.imf"):
         self.device = device
+        self.frontier_imf_path = frontier_imf_path
         self.verifier = MultiLanguageExecutionVerifier()
 
         # Load 4K Tokenizer (prefer lossless UTF-8 byte-fallback v2 when it matches 4K checkpoint)
