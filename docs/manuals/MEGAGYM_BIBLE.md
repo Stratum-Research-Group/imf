@@ -89,7 +89,7 @@
 ### 1.1 What is the MegaGym?
 In standard empirical machine learning, a "gym" (such as OpenAI Gym, Gymnasium, or Isaac Gym) denotes an interactive simulator where reinforcement learning agents execute actions to optimize a scalar reward.
 
-In the **Intrinsic Manifold Factorization (IMF)** ecosystem, **MegaGym** is a large-scale, automated **deductive reasoning environment and formal mathematical scaling engine**. The environment is not a physics engine or a video game; it is the **space of rigorous mathematical truth**.
+In the **Intrinsic Manifold Factorization of Interaction Primitive Families (IMF)** ecosystem, **MegaGym** is a large-scale, automated **deductive reasoning environment and formal mathematical scaling engine**. The environment is not a physics engine or a video game; it is the **space of rigorous mathematical truth**.
 - **Grand Objective**: Scale formal mathematical deduction to **32 Billion verified proof steps** ($32{,}000{,}000{,}000$).
 - **Core Engine**: A hybrid CPU/GPU automated theorem-proving pipeline that continuously synthesizes, analyzes, solves, and certifies mathematical propositions.
 - **Physical Grounding**: Executed locally on consumer-grade silicon (AMD Ryzen 5 7600X CPU and NVIDIA RTX 5060 Ti Blackwell GPU), demonstrating that sovereign high-density formal reasoning does not require multi-million dollar cloud clusters.
