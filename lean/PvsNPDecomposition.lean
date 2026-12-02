@@ -175,6 +175,20 @@ theorem constGateCNF_iff (σ : ℕ → Bool) (b : Bool) (c : ℕ) :
   simp [constGateCNF, evalCNF, evalClause, evalLit]
   cases b <;> cases σ c <;> decide
 
+/-- Tseitin 3-CNF encoding of an XOR gate `c ↔ (a ⊕ b)`:
+    `(¬a ∨ ¬b ∨ ¬c) ∧ (a ∨ b ∨ ¬c) ∧ (a ∨ ¬b ∨ c) ∧ (¬a ∨ b ∨ c)`. -/
+def xorGateCNF (a b c : ℕ) : CNF :=
+  [ [⟨a, true⟩, ⟨b, true⟩, ⟨c, true⟩],
+    [⟨a, false⟩, ⟨b, false⟩, ⟨c, true⟩],
+    [⟨a, false⟩, ⟨b, true⟩, ⟨c, false⟩],
+    [⟨a, true⟩, ⟨b, false⟩, ⟨c, false⟩] ]
+
+/-- Tseitin XOR-gate soundness & completeness: `xorGateCNF a b c` holds iff `σ c = xor (σ a) (σ b)`. -/
+theorem xorGateCNF_iff (σ : ℕ → Bool) (a b c : ℕ) :
+    evalCNF σ (xorGateCNF a b c) = true ↔ σ c = xor (σ a) (σ b) := by
+  simp [xorGateCNF, evalCNF, evalClause, evalLit]
+  cases σ a <;> cases σ b <;> cases σ c <;> decide
+
 /-- Recursive Tseitin compiler for arbitrary `BoolCircuit n` trees.
     Returns `(clauses, outWire, nextFreeWire)`. -/
 def compileCircuit {n : ℕ} : BoolCircuit n → ℕ → (CNF × ℕ × ℕ)
@@ -236,6 +250,38 @@ theorem compileCircuit_sound {n : ℕ} (c : BoolCircuit n) (nextW : ℕ)
       (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).2.1
       (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).2.2).mp hor
     simpa [BoolCircuit.eval, ih₁', ih₂'] using hgate
+
+/-- Linear-size Tseitin bound: `compileCircuit c nextW` emits at most `3 * c.size` clauses. -/
+theorem compileCircuit_clauses_le {n : ℕ} (c : BoolCircuit n) (nextW : ℕ) :
+    (compileCircuit c nextW).1.length ≤ 3 * c.size := by
+  induction c generalizing nextW with
+  | input _ =>
+    simp [compileCircuit, BoolCircuit.size]
+  | const b =>
+    simp [compileCircuit, constGateCNF, BoolCircuit.size]
+  | not c ih =>
+    have ih' := ih nextW
+    simp only [compileCircuit, notGateCNF, BoolCircuit.size, List.length_append, List.length_cons,
+      List.length_nil] at ih' ⊢
+    omega
+  | and c₁ c₂ ih₁ ih₂ =>
+    simp only [compileCircuit, andGateCNF, BoolCircuit.size, List.length_append, List.length_cons,
+      List.length_nil]
+    calc
+      (compileCircuit c₁ nextW).1.length +
+          (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).1.length + 3
+        ≤ 3 * c₁.size + 3 * c₂.size + 3 :=
+          Nat.add_le_add_right (Nat.add_le_add (ih₁ nextW) (ih₂ (compileCircuit c₁ nextW).2.2)) 3
+      _ = 3 * (c₁.size + c₂.size + 1) := by omega
+  | or c₁ c₂ ih₁ ih₂ =>
+    simp only [compileCircuit, orGateCNF, BoolCircuit.size, List.length_append, List.length_cons,
+      List.length_nil]
+    calc
+      (compileCircuit c₁ nextW).1.length +
+          (compileCircuit c₂ (compileCircuit c₁ nextW).2.2).1.length + 3
+        ≤ 3 * c₁.size + 3 * c₂.size + 3 :=
+          Nat.add_le_add_right (Nat.add_le_add (ih₁ nextW) (ih₂ (compileCircuit c₁ nextW).2.2)) 3
+      _ = 3 * (c₁.size + c₂.size + 1) := by omega
 
 /-! ## 3. Non-Uniform Circuit Complexity (`P/poly`) & Lower-Bound Decomposition -/
 
@@ -329,7 +375,9 @@ theorem algebrization_barrier {AlgExt : Type*}
 #print axioms nandGateCNF_iff
 #print axioms orGateCNF_iff
 #print axioms constGateCNF_iff
+#print axioms xorGateCNF_iff
 #print axioms compileCircuit_sound
+#print axioms compileCircuit_clauses_le
 #print axioms circuit_lower_bound_separates_from_P
 #print axioms relativization_barrier
 #print axioms natural_proofs_barrier
