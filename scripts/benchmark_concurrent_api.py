@@ -8,13 +8,14 @@ Evaluates:
 Across concurrency levels: 1, 4, 8, 16.
 """
 
+import os
 import time
 import json
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import statistics
 
-URL = "http://127.0.0.1:8085/v1/chat/completions"
+URL = os.environ.get("IMF_API_URL", "http://127.0.0.1:8092/v1/chat/completions")
 
 def send_request(prompt: str, max_tokens: int = 16):
     payload = json.dumps({
