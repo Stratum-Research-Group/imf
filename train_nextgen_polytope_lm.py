@@ -215,13 +215,13 @@ def main():
             ds = load_dataset("HuggingFaceFW/fineweb-edu", name="sample-10BT", split="train", streaming=True)
             for row in ds:
                 chunks.extend(tok.encode(row["text"][:2000]))
-                if len(chunks) >= 500_000:
+                if len(chunks) >= 4_000_000:
                     break
         except Exception as exc:
             print(f"[!] HF stream unavailable ({exc}); falling back to local --stream-mix")
             args.stream_mix = True
         if chunks:
-            tokens = torch.tensor(chunks[:500_000], dtype=torch.long)
+            tokens = torch.tensor(chunks[:4_000_000], dtype=torch.long)
     if args.stream_mix and not (args.hf_stream and "tokens" in locals()):
         import glob
         from pathlib import Path
