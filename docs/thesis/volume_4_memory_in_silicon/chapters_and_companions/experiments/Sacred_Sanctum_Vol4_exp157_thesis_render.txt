@@ -1,0 +1,18 @@
+"""exp157: scripts/generate_thesis_pdfs.py at d35ba31. Static-input test, no Chromium (not installed; not run). For v01-v03 sources: apply the script's own math-stash regexes, count spans, count dollar signs left outside spans (currency or stray), count code-fence blocks containing math-like $ that the stash would still alter, count image links resolved/unresolved, and pdfinfo page count of the committed PDFs. Captured run output, not committed."""
+import re,os,json,subprocess
+D="/downloads/imf/docs/thesis/";out={}
+for v in ("v01","v02","v03"):
+    b=D+"The_Sacred_Sanctum-Foundations_of_Sovereign_Intelligence_"+v
+    t=open(b+".md",encoding="utf-8").read()
+    n=[0,0]
+    def s1(m): n[0]+=1;return "X"
+    def s2(m): n[1]+=1;return "X"
+    r=re.sub(r'\$\$[\s\S]*?\$\$',s1,t);r=re.sub(r'(?<!\\)\$([^\$\n]+?)(?<!\\)\$',s2,r)
+    fences=re.findall(r'```[\s\S]*?```',t);fm=sum(1 for f in fences if '$' in f)
+    imgs=re.findall(r'!\[([^\]]*)\]\(([^\)]+)\)',t)
+    loc=[p for a,p in imgs if not p.startswith(('http','data:'))]
+    ok=sum(os.path.exists(os.path.normpath(os.path.join(D,p))) for p in loc)
+    pg=subprocess.run(["pdfinfo",b+".pdf"],capture_output=True,text=True).stdout
+    pages=[l.split()[-1] for l in pg.splitlines() if l.startswith("Pages")]
+    out[v]={"chars":len(t),"display_math":n[0],"inline_math":n[1],"dollars_left_outside_spans":r.count("$"),"code_fences":len(fences),"fences_containing_dollar":fm,"local_images":len(loc),"local_images_found":ok,"contains_placeholder_token":"MATHPLACEHOLDER" in t,"committed_pdf_pages":pages}
+json.dump(out,open("/tmp/mat/exp157_thesis_render.result.json","w"),indent=1);print(json.dumps(out))

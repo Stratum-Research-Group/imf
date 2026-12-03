@@ -1,0 +1,241 @@
+VOLUME V: THE WEIGHT OF A BIT
+Sub-Bit Quantization, Lattice Codes, and the WEFT Standard
+
+
+CHAPTER 7: THE WEFT SUITE
+
+"A benchmark tells you what the machine did once. A suite tells you what the project
+may claim forever. The first is a photograph; the second is a constitution - and a
+constitution is only as good as the clauses that can actually be violated."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+Between one measurement and a standing claim sits a regression suite: the machinery
+that decides, on every future commit, whether yesterday's results still hold. This
+chapter reads the WEFT Architecture Benchmark & Test Suite (v3) as committed at WEFT
+commit 04a2771 - `run_weft_suite.py` and the `weft_suite/` package - and finds a
+genuinely well-built instrument: fourteen hard gates across architecture correctness,
+container integrity, and repository honesty; tiered benchmarks with trainability and
+above-chance gates; and a verdict line that refuses to overclaim, printing "SMOKE PASS
+(tiny CPU, not an empirical claim)" when the run is too small to mean anything. It also
+finds the hole Chapter 6 predicted: the regression test that guards the release
+gatekeeper checks that the perplexity gate is invoked, not that it can fail - so the
+suite passes while Finding W-01 stands. The chapter closes by proposing the missing
+clause, RG9, and by placing the suite in the volume's larger argument: a runnable
+suite, not a document, is what turns a format into a standard.
+
+
+7.1 THE VERDICT THAT REFUSES TO OVERCLAIM
+
+The suite's most telling line is in its verdict logic (`run_weft_suite.py`, WEFT,
+commit 04a2771):
+
+    if hard_failed > 0:
+        verdict = f"HARD GATES FAILED ({hard_failed} failures)"
+    elif args.tier == "smoke":
+        verdict = "SMOKE PASS (tiny CPU, not an empirical claim)"
+    elif env_info.get("git_dirty", False):
+        verdict = f"STANDARD PASS (DIRTY TREE - {args.device})"
+    else:
+        verdict = f"STANDARD TIER PASSED (Clean {env_info['git_commit_short']}, ...)"
+
+Three properties worth naming. First, a passing smoke run declares its own
+insufficiency in its verdict string - the artifact carries its epistemic weight on its
+face, so a screenshot of a green run cannot be laundered into a benchmark claim.
+Second, a dirty working tree downgrades the verdict: the suite knows that a result on
+uncommitted code cannot be reproduced, and says so. Third, every run writes its own
+evidence pack - a run directory named by UTC timestamp and git short hash, an
+`environment.json` (device, commit, dirty flag), one JSON per gate with status,
+duration, and note, and a SUMMARY.md table. The suite does not ask to be believed; it
+leaves receipts.
+
+This is the house style of this volume implemented in code by the project itself, and
+it deserves the recognition plainly: whoever designed the verdict ladder understood
+that a suite's first job is to make overclaiming structurally difficult.
+
+
+7.2 THE FOURTEEN HARD GATES
+
+Every gate in the smoke tier is HARD: any failure flips the exit code to 1. What each
+actually checks, from the committed sources:
+
+    gate     track   what it verifies
+    B1       Arch    Causality: perturbing a future token leaves past logits unchanged
+                     (logits up to position p identical; logits from p onward differ)
+    B2       Arch    Prefill vs incremental decode parity: full-forward logits equal
+                     prefill-then-step decode through the WeftCache
+    B3       Arch    Cache formats agree: WeftCache and full recompute produce the
+                     same next-token predictions
+    B5       Arch    The global path is exactly the documented recurrence - the
+                     implemented state update matches the paper's equation, not an
+                     approximation of it
+    B8       Arch    Padding invariance: left- and right-padded batches with an
+                     attention mask give identical logits on the real tokens
+    B13      Arch    Triton vs PyTorch parity: the fused GPU kernels and the reference
+                     implementation agree numerically
+    B14      Arch    State growth guardrail: recurrent state stays numerically bounded
+                     over a 4,096-token roll-out
+    C1       Conv    Format roundtrip: a container written and re-read reproduces its
+                     tensors exactly
+    C5       Conv    Architecture labeling: containers carry correct architecture
+                     identity metadata
+    RG1      Regress No "zero-degradation" strings in README or active docs - a
+                     literal honesty lint against the classic quantization overclaim
+    RG3      Regress verify_fast_gate.sh executes real checks (see Section 7.4)
+    RG4      Regress Hardware accuracy: the profile documents Blackwell SM 12.0 /
+                     GDDR7, and no legacy Ada Lovelace / SM 8.9 references survive in
+                     the README
+    RG7      Regress Repo hygiene: no release tarballs loose in the repository root
+    RG8      Regress Archive integrity: the release archive matches the SHA-256
+                     checksum manifest
+
+Read the list once as an architect and once as a skeptic. As an architect: the B-gates
+are the seven ways a recurrent-serving implementation silently goes wrong - causality
+leaks, cache drift, padding contamination, kernel divergence, state blow-up - and each
+is pinned by an exact-equality or bounded-drift test. As a skeptic: the RG-gates are
+the project auditing its own paperwork - claims, hardware facts, release hygiene,
+checksums. RG1 in particular is a project linting itself against the specific sin of
+its own field: nobody may write "zero-degradation" in an active document.
+
+
+7.3 THE BENCHMARK TIERS
+
+Above the gates, the standard and full tiers run four benchmark programs (100 steps
+standard, 500 full; three seeds, 1234/1235/1236, wherever training is involved):
+
+- **A1, language-modeling sweep.** Trains the candidate architectures on a small LM
+  task and gates on trainability itself: every model's mean validation loss must fall
+  below ln(vocab) - 0.2, i.e., measurably below the uniform-guessing loss of 5.549.
+  The gate does not ask which architecture wins; it asks that none of them fails to
+  learn - the cheapest check that the benchmark is exercising real models.
+
+- **A2, multi-query associative recall.** The MQAR task, with a gate calibrated
+  against chance: the WEFT hybrid's recall must exceed chance by a margin of at least
+  0.002 or a quarter of its cross-seed standard deviation, whichever is larger. The
+  Transformer full-attention baseline gets only a warning at chance level - the gate
+  holds the project's own architecture to the stricter account.
+
+- **A3, needle retrieval** across sequence lengths 512, 1024, 2048 and needle depths
+  0.1, 0.5, 0.9 - long-context recall where recurrence quality is hardest to fake.
+
+- **A6, throughput and memory** at sequence lengths 256 through 4,096 with 32 decode
+  steps - the numbers that must stay honest as the context grows.
+
+The pattern across the four is the same as the verdict ladder's: the suite gates on
+the failure modes a benchmark can hide (untrained models, at-chance recall) before it
+reports the numbers a benchmark can show.
+
+
+7.4 THE HOLE IN THE NET
+
+Chapter 6 logged Finding W-01: the perplexity gate reads a 358,746-PPL measurement
+against its own 6.0 ceiling, warns, and exits 0. The suite has a regression test whose
+job is to prevent exactly this class of rot - RG3, "verify_fast_gate.sh must execute
+real commands and pass --ci check" - and it does not catch it. Read what RG3 actually
+asserts (`weft_suite/tests_regress.py`):
+
+    if "check_perplexity_gate.py" not in content:
+        return False, "...does not invoke check_perplexity_gate.py"
+    res = subprocess.run(["bash", gate_script, "--ci"], ...)
+    if res.returncode != 0:
+        return False, ...
+
+RG3 verifies that the gatekeeper invokes the perplexity script and that the CI run
+exits 0. But in --ci mode the gatekeeper skips the model-dependent block entirely -
+the perplexity check never runs - and when it does run outside CI, W-01's exit-0
+means the invocation succeeds regardless of the measured quality. RG3 guards
+invocation; nothing guards behavior. The net has a hole shaped exactly like a quality
+gate, and through it passes the one failure this volume cares most about.
+
+Nor does the honesty lint reach the other half of W-01: RG1 scans documents for the
+string "zero-degradation," but no test audits the hardcoded fleet perplexity matrix
+inside check_perplexity_gate.py - literals, not documents, and so invisible to a
+document scanner.
+
+The repair is small and this volume proposes it as **candidate gate RG9 (gate behavior
+and grounding)**: (1) run check_perplexity_gate.py against a fixture results file
+whose WEFT PPL misses the target, and require a non-zero exit; (2) require every row
+of any printed fleet matrix to resolve to a committed result file, failing on any row
+that is a literal. With RG9 in place, W-01 becomes uncommit-able; without it, the
+suite's constitution lacks the clause that Chapter 6 showed being violated.
+
+
+7.5 THE SUITE AS THE STANDARD'S SKELETON
+
+Step back to the volume's arc. Chapter 4 defined a container; Chapter 5 an engine;
+Chapter 6 a gate that must be able to fail. What makes a format a standard rather than
+a demo is that a second party can implement it, run the same gates, and get the same
+verdict - the suite is the executable half of the format's definition. The committed
+v3 is most of that skeleton already: environment-captured, receipt-writing,
+honest-verdicted, hard-gated. What it lacks is the one clause that watches the
+gatekeeper, and the quality floor (Chapter 6's Section 6.5 repair) that gives the
+watchman something true to report. Chapter 9 takes up what remains after those land:
+conformance for implementers who were never in this repository.
+
+
+7.6 VERIFICATION AND REPRODUCIBILITY
+
+- Runner: `run_weft_suite.py` (WEFT, commit 04a2771) - tracks A/B, tiers
+  smoke/standard/full, `--device cpu|cuda`, run directories keyed by UTC timestamp and
+  git short hash, per-gate JSON receipts, SUMMARY.md, exit 1 on any hard-gate failure.
+- Gates and benchmarks: `weft_suite/tests_arch.py` (B1, B2, B3, B5, B8, B13, B14),
+  `weft_suite/tests_conv.py` (C1, C5), `weft_suite/tests_regress.py` (RG1, RG3, RG4,
+  RG7, RG8), `weft_suite/tests_bench.py` (A1, A2, A3, A6), `weft_suite/common.py`
+  (environment capture).
+- Release integration: `scripts/verify_fast_gate.sh` step [6/6] runs the suite at
+  smoke tier on CPU; Chapter 6's Section 6.5 covers that script's other gates and
+  W-01.
+- This chapter quotes the committed sources; it does not report a fresh suite run
+  (needs-measurement: a clean-tree standard-tier run on the reference machine,
+  logged for Chapter 9's register).
+
+
+7.7 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **The suite's verdict refuses to overclaim.** "SMOKE PASS (tiny CPU, not an
+   empirical claim)" and "STANDARD PASS (DIRTY TREE)" put the run's epistemic weight
+   on the artifact's face - the project's own house style, in code.
+
+2. **Fourteen hard gates cover the real failure modes:** seven architecture gates
+   (causality, decode parity, cache agreement, recurrence exactness, padding, kernel
+   parity, state bounds), two container gates, five regression gates including a
+   literal honesty lint against "zero-degradation" claims.
+
+3. **The benchmark tiers gate on trainability and above-chance recall before
+   reporting numbers** - the A1 ln(vocab) floor and the A2 chance-plus-margin test
+   hold the project's own architectures to the stricter account.
+
+4. **The net has a W-01-shaped hole.** RG3 verifies that the perplexity gate is
+   invoked, not that it can fail; --ci skips the quality check entirely; no test
+   audits the hardcoded fleet matrix. Candidate gate RG9 (fixture-based gate-behavior
+   test plus fleet-row grounding) is proposed.
+
+5. **A runnable suite is the executable half of a standard.** With the gatekeeper
+   repaired and RG9 landed, the suite becomes the conformance instrument Chapter 9's
+   standard requires; until then it certifies everything except the one thing Chapter 6
+   showed failing.
+
+
+REFERENCES
+
+[1] WEFT repository, commit 04a2771: run_weft_suite.py; weft_suite/common.py,
+    tests_arch.py, tests_bench.py, tests_conv.py, tests_regress.py;
+    scripts/verify_fast_gate.sh; scripts/check_perplexity_gate.py.
+
+[2] This volume, Chapter 4 (the container C1 round-trips), Chapter 6 (Finding W-01 and
+    the quality-floor repair RG9 would protect), Chapter 9 (the standard argument).
+
+[3] MQAR: Arora et al., "Zoology: Measuring and Improving Recall in Efficient Language
+    Models" (2023) - the associative-recall task behind gate A2.
+
+[4] The Sacred Sanctum, Volume IV - the defect-ledger and verification conventions the
+    suite implements on the WEFT side.
+
+
+Gates, tiers, receipts, and one missing clause. What the suite cannot yet certify is
+the largest promise in the repository - that a trillion-parameter fleet streams from
+disk into memory it was never meant to fit. The streaming claims, and their evidence
+labels, are next.

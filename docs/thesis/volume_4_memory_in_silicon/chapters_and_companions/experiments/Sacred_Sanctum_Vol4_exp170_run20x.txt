@@ -1,0 +1,36 @@
+# Exp 170: imf/run_20x_1m_gyms.py at d35ba31 (generator replay, real worker with fake lean, committed 20M manifest and 3 present archives).
+import os,sys,json,types,tempfile,hashlib,re,collections
+R="/downloads/imf";d=tempfile.mkdtemp();os.chdir(d);sys.path.insert(0,R)
+for n,a in (("imf.triton_unitary_ssm_kernel",{"fused_unitary_ssm_forward":None}),("imf.kernels.triton_fused_poincare_discrete_camassa_holm",{"triton_poincare_discrete_camassa_holm":None})):
+    m=types.ModuleType(n);[setattr(m,k,v) for k,v in a.items()];sys.modules[n]=m
+import imf.run_20x_1m_gyms as M
+F=M.FAMILIES;per=M.STEPS_PER_RUN//len(F);o={"families":len(F),"steps_per_family":per,"steps_per_run":M.STEPS_PER_RUN}
+def gen(pn):
+    out=[];base=(pn-1)*M.STEPS_PER_RUN
+    for fi,f in enumerate(F):
+        for i in range(per):
+            gs=base+fi*per+i+1;nm=f"{f['prefix']}_pass{pn}_{gs}";out.append((fi,nm,f["template"].format(thm_name=nm)))
+    return out
+r=gen(1);norm=collections.Counter(re.sub(re.escape(nm),"NAME",c) for _,nm,c in r)
+o["pass1"]={"records":len(r),"distinct_theorem_names":len({x[1] for x in r}),"distinct_statements_after_name_removed":len(norm),"max_copies_of_one_statement":max(norm.values()),"statements":[k.split("\n")[0][:110] for k in norm]}
+r2=gen(2);o["pass1_vs_pass2_names_disjoint"]=not ({x[1] for x in r}&{x[1] for x in r2})
+o["record_template_fields"]={"axioms_constant":0,"certified_constant":True,"set_before_verification":True}
+# real worker with fake lean (silent exit 0) and with missing lean
+def fake(body):
+    p=tempfile.mkdtemp();f=p+"/lean";open(f,"w").write("#!/bin/sh\n"+body);os.chmod(f,0o755);return p
+old=os.environ["PATH"];code="\n".join(c for _,_,c in r[:3]);rec=[{"theorem":nm} for _,nm,_ in r[:3]]
+res={}
+for name,body in (("lean_prints_nothing_exit0","exit 0\n"),("lean_missing",None)):
+    os.environ["PATH"]=(fake(body)+":"+old) if body is not None else "/nonexistent"
+    b=M.verify_batch_worker((0,code,rec));res[name]={"ok":b[1],"diag":b[2][:80]}
+os.environ["PATH"]=old;o["worker_cases"]=res
+# committed manifest and archives
+man=json.load(open(R+"/dist/IMF_20M_GRAND_CORPUS_MANIFEST.json"));P=man["passes"]
+present=[p for p in P if os.path.exists(R+"/"+p["archive_file"])]
+o["manifest"]={"kernel_string":man["verification_kernel"],"lean_toolchain_file":open(R+"/lean-toolchain").read().strip(),"passes":len(P),"archives_present":[p["pass_num"] for p in present],
+"digest_ok_present":{p["pass_num"]:hashlib.sha256(open(R+"/"+p["archive_file"],"rb").read()).hexdigest()==p["archive_sha256"] for p in present},
+"final_archive_present":os.path.exists(R+"/"+man["final_archive"]["path"]),"sum_hours":sum(p["elapsed_seconds"] for p in P)/3600,"steps_per_sec_min_max":[min(p["steps_per_sec"] for p in P),max(p["steps_per_sec"] for p in P)],
+"size_bytes_first3":[p["archive_size_bytes"] for p in P[:3]],"size_bytes_last_two":[p["archive_size_bytes"] for p in P[-2:]]}
+doc=open(R+"/imf/run_20x_1m_gyms.py").read().split('"""')[1]
+o["docstring_archive_path_mentions"]=re.findall(r"dist/\S+",doc);o["code_DIST_DIR"]=str(M.DIST_DIR)
+json.dump(o,open("/tmp/mat/exp170_run20x.result.json","w"),indent=1);print(json.dumps(o,indent=1)[:3800])

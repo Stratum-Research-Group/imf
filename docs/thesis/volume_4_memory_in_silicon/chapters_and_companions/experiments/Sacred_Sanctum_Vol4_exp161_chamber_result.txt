@@ -1,0 +1,51 @@
+{
+ "A_cross_process": {
+  "same_hashseed_identical": true,
+  "different_hashseed_cosine_full_vector_D1024": -0.01588435098528862
+ },
+ "B_E64_D4096": {
+  "recon_cos_mean": 0.23424226611852647,
+  "recon_cos_min": 0.22033007442951202,
+  "residual_norm_mean": 0.9726183235645294,
+  "top1_acc": {
+   "exact": 1.0,
+   "noise_0.5": 1.0,
+   "noise_1.0": 1.0
+  },
+  "chance": 0.02
+ },
+ "C_E64_D4096": {
+  "mean_abs_dot": 0.013298208825290203,
+  "sqrt_2_over_pi_D": 0.012466946262544772,
+  "one_over_sqrtD": 0.015625
+ },
+ "B_E128_D16384": {
+  "recon_cos_mean": 0.13272235482931138,
+  "recon_cos_min": 0.12467755377292633,
+  "residual_norm_mean": 0.9937616539001465,
+  "top1_acc": {
+   "exact": 1.0,
+   "noise_0.5": 1.0,
+   "noise_1.0": 1.0
+  },
+  "chance": 0.02
+ },
+ "C_E128_D16384": {
+  "mean_abs_dot": 0.006078037433326244,
+  "sqrt_2_over_pi_D": 0.006233473131272386,
+  "one_over_sqrtD": 0.0078125
+ },
+ "E_N1000_E64_D4096": {
+  "top1_on_100_probes": {
+   "0.0": 1.0,
+   "1.0": 1.0
+  },
+  "chance": 0.001,
+  "decode_back_cos_mean_first100": 0.886054277420044
+ },
+ "D_projection_seconds_embed128": {
+  "16384": 0.008,
+  "65536": 0.0286,
+  "262144": 0.1073
+ }
+}

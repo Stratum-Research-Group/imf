@@ -1,0 +1,216 @@
+Chapter 2
+The Container: What a .weft File Is
+
+A file format is a promise about bytes. The way to audit it is to
+read the code that makes the promise and the code that keeps it.
+
+
+2.1  Why the container matters to sovereignty
+---------------------------------------------
+Chapter 1's S2 - open access - reduces to a concrete question: can
+the owner load the weights with code they can read? That requires a
+container whose writer and reader are both inspectable. The WEFT
+repository at 04a2771 offers all three pieces of that story: a
+conversion API (weft/converter.py), a memory-mapped reader
+(csrc/loader/weft_mmap_loader.h), and command-line converter scripts
+(scripts/convert_hf_to_subbit.py, scripts/convert_qwen32b_subbit.py,
+scripts/batch_fleet_convert.py). This chapter reads all of them and
+additionally executes the two stub scripts in isolation (outputs to
+a scratch directory; no network, account, or model access) plus the
+package reader against their outputs. What was executed and what was
+only read is marked per claim.
+
+Analogy: a shipping container's value is that any port with the
+standard crane can lift it. The crane manual and the container spec
+are what make that true - not the shipping company's brochure. This
+chapter reads the manual and the spec, and checks the brochure
+against them.
+
+2.2  The real format: package converter and mmap loader
+-------------------------------------------------------
+The substantive conversion path is in the Python package, not the
+scripts. weft/converter.py (WEFT @ 04a2771, line 182) defines:
+
+    def convert_model_to_weft(
+        state_dict: Dict[str, torch.Tensor],
+        config: Dict[str, Any],
+        output_filepath: str,
+        base_rank: int = 64,
+        adaptive_rank: bool = True,
+        compress_entropy: bool = False,
+        certify_intervals: bool = False,
+    ) -> Tuple[WeftModelContainer, Optional[Dict[str, Any]]]:
+        """Converts a state dict of linear projections into a native
+        .weft binary file. If certify_intervals is True, compiles a
+        comprehensive Mathematical Robustness Certificate."""
+
+The signature takes a state dict in and returns a
+container, with optional rank-adaptive compression and optional
+interval certificates - the latter corresponding to the interval
+arithmetic quantization that FLEET_SHARD_INVENTORY.md section 6
+describes. scripts/batch_fleet_convert.py calls this API over
+actual checkpoints: it opens three named safetensors directories
+(weft2_sft_15k, weft2_grpo_15k, weft2_tool_grpo), loads every tensor
+through safetensors.safe_open, and passes the state dict to
+convert_model_to_weft with certify_intervals=True. Whether that path
+produced any particular fleet artifact is not established by the
+script - but the inspected code path is weight-touching and
+certificate-producing.
+
+The reader side exists as committed C++: csrc/loader/
+weft_mmap_loader.h implements WeftMmapModel with POSIX
+open/mmap/munmap, a BinaryTensorView table (name, rows, cols,
+data_offset, size_bytes, pointer), and tensor views over the mapped
+region. Present-in-source is not observed-in-execution; the C++
+loader was not compiled or run.
+
+Writer-reader agreement, checked three ways (static plus two
+executions). The Python package defines the real container format in
+weft/format.py: magic WEFTMOD\x01, a documented 64-byte header
+struct, and WeftModelContainer.load (line 330) which asserts the
+magic on read. Run record RR-5 (this volume, CPU-only test
+environment): a synthetic 8x8 WeftSubBitLinear (rank 2, one path)
+was added to a container, saved (873 bytes), and reloaded; tensor
+fields and metadata survived the roundtrip. The package writer and
+reader agree with each other, in code and in execution. The C++
+loader does not parse that layout: its parse_header gates on the
+4-byte prefix ("WEFT" or "GGUF") and then constructs only a
+fixed 16-byte "model_header" view - a permissive mmap wrapper, not
+a reader of the format's tensor directory. And the package reader
+rejects both stub scripts' outputs: run record RR-3 (this volume)
+loaded the RR-1/RR-2 artifacts with WeftModelContainer.load and got
+AssertionError: Invalid magic header for each - b'WEFT0001' from
+the first stub, b'WEFTMOD\x00' from the second (the real format
+expects \x01). "A coherent format" is therefore claimed only for
+the Python package's writer/reader pair; the scripts and the C++
+loader each disagree with it in different ways.
+
+2.3  The stubs: two scripts that promise and do not touch
+---------------------------------------------------------
+Against that real core, two of the three inspected converter scripts
+are something else.
+
+Finding S-05 (static source inspection; high for provenance claims).
+scripts/convert_hf_to_subbit.py, in full 59 lines, does the
+following: defines a quantize_tensor_ternary function (threshold
+tau = 0.5 * E|W|, masks for +1/0/-1, block scale) that is never
+called; builds a JSON header containing the hardcoded string
+"formal_suite_verification": "326 targets clean"; writes magic bytes
+WEFT0001, the header, and then - verbatim from the committed file -
+
+        # Write 1 MB dummy packed payload if new
+        f.write(b"\x55" * (1024 * 1024))
+
+The input model is never opened. No weight is read, quantized, or
+written. Executed confirmation (run record RR-1, this volume): the
+script was run with --out pointing at a scratch directory; it
+produced a file of 1,048,772 bytes - the 8-byte magic, a 4-byte
+length, a JSON metadata header, and a 1 MiB payload of 0x55 bytes -
+without taking any model input. The docstring advertises 2.3-bit
+ternary packing; the file implements only the uncalled thresholding
+function and contains no packing or encoding code. The metadata
+header asserts a formal verification that no code in the file
+performs.
+
+Finding S-06 (static source inspection plus executed confirmation;
+high for provenance claims). scripts/convert_qwen32b_subbit.py
+("Dedicated Sub-Bit Quantization Converter for
+Qwen2.5-Coder-32B-Instruct") allocates a container by seeking: it
+writes an 8-byte magic (WEFTMOD\x00), a version word, a rank word,
+then f.seek(1_182_940_160 - 1) and a single null byte. Run record
+RR-2 (this volume, scratch output directory): the produced .weft and
+.gguf each have logical length 1,182,940,160 bytes (1.10 GiB) with
+8,192 bytes allocated on disk - a sparse frame that reads as zeros
+after a 16-byte header. No Qwen weights are read; the script's
+success line reports the container's size, which was fixed before
+conversion began. The script's default output directory is
+/run/media/akarta/AI/models - the documented fleet mount from
+Chapter 1's finding S-04. (The run used a scratch directory, not
+that path.)
+
+Scope discipline, stated plainly: these two files do not prove the
+69-model fleet was fabricated. batch_fleet_convert.py and
+weft/converter.py are a weight-touching conversion path, and which
+tool produced which artifact on the mount is a provenance question
+this chapter cannot answer from source. What the stubs establish is
+narrower: artifacts produced by these two scripts carry no weight
+content from their named models, and the "created_by": "WEFT CLI
+Pipeline" metadata string in the first stub's header asserts a
+provenance the file does not implement. No link between these stubs
+and any specific inventory row is claimed; the repeated 367.0 MB
+column from Chapter 1 (S-02) remains unexplained.
+
+2.4  The certificate question
+-----------------------------
+The stub header's "326 targets clean" string is a claim about the
+formal suite embedded in a file that runs nothing. Volume VII's
+sampled sweep of the actual suite found three theorem names
+co-occurring across 463 of the 523 Lean modules (516 registered,
+7 unregistered), with identical bodies established for two of them
+(that volume's Chapter 5). The converter API's certify_intervals flag
+promises per-conversion "Mathematical Robustness Certificates"; what
+a certificate contains, and whether any committed .weft artifact
+carries one that a checker accepts, is needs-measurement. The
+distinction that matters is Volume VII's: a certificate reference
+inside a container is metadata; a certificate that a kernel accepts
+is evidence. The inspected code produces the first; only a run
+produces the second.
+
+2.5  Verification and Reproducibility
+-------------------------------------
+Static claims are file-and-line: weft/converter.py:182;
+weft/format.py (magic, header struct, load at line 330);
+scripts/batch_fleet_convert.py; scripts/convert_hf_to_subbit.py (59
+lines); scripts/convert_qwen32b_subbit.py; csrc/loader/
+weft_mmap_loader.h (parse_header). Executed run records (CPU-only test environment, Python 3, torch
+2.14.1+cpu, WEFT @ 04a2771; all outputs to a scratch directory, no
+network, account, or model access):
+  RR-1: python3 scripts/convert_hf_to_subbit.py --name confirm-test
+        --out <scratch>/hf.weft  -> 1,048,772 bytes; od shows the
+        WEFT0001 magic, JSON header, and 0x55 payload.
+  RR-2: python3 scripts/convert_qwen32b_subbit.py --output-dir
+        <scratch>  -> .weft and .gguf each logical 1,182,940,160
+        bytes (1.10 GiB); stat vs du: 8,192 bytes allocated
+        (sparse); od shows WEFTMOD\x00 + version 202601 + rank 32.
+  RR-3: weft/format.py loaded standalone (importlib, bypassing the
+        package __init__); WeftModelContainer.load on the RR-1 and
+        RR-2 outputs -> AssertionError: Invalid magic header
+        (b'WEFT0001'; b'WEFTMOD\\x00'), both.
+  RR-5: same standalone load of weft/format.py; built a synthetic
+        8x8 WeftSubBitLinear (rank 2, num_paths 1, torch seed 0),
+        container.save() -> 873 bytes; container.load() -> tensor
+        fields (8, 8, 2, 1) and metadata intact.
+Not run: the real conversion path over checkpoints (not in the
+repository), the C++ loader, any model load, any certificate check.
+
+2.6  Chapter Summary and Formal Manifest
+----------------------------------------
+1. The .weft ecosystem has a real core: a weight-touching conversion
+   API with rank-adaptive compression and optional interval
+   certificates, a batch driver over safetensors, and a package
+   writer/reader pair whose agreement is now execution-verified
+   (RR-5). The committed C++ mmap loader is more limited: it gates
+   on a 4-byte magic prefix and constructs only a fixed 16-byte
+   header view, parsing none of the Python format's layout.
+2. Two of three inspected converter scripts are stubs that write
+   fixed-size containers without reading any model (S-05, S-06),
+   confirmed by isolated execution (RR-1, RR-2); one embeds a
+   hardcoded formal-verification claim, and both stubs' outputs are
+   rejected by the package's own reader (RR-3).
+3. Fleet provenance is unresolved from source: which artifacts are
+   real conversions is needs-measurement, and the repeated 367.0 MB
+   column (S-02) remains unexplained.
+4. Certificate references in containers are metadata, not evidence;
+   acceptance by a checker is a run, and none was run.
+
+References
+----------
+WEFT @ 04a2771: weft/converter.py; scripts/batch_fleet_convert.py;
+scripts/convert_hf_to_subbit.py; scripts/convert_qwen32b_subbit.py;
+csrc/loader/weft_mmap_loader.h; FLEET_SHARD_INVENTORY.md sec. 6.
+Volume VII, Ch. 5 (sampled template sweep); Ch. 4 (labels).
+
+The container keeps some of its promises and signs others it cannot.
+Chapter 3 follows the weights the other direction: what sub-bit
+quantization costs a model when it is actually measured - and what
+the repositories have and have not measured.

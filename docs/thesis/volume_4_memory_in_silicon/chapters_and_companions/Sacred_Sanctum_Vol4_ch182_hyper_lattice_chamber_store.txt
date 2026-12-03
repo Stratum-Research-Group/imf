@@ -1,0 +1,40 @@
+Vol IV - Chapter 182: The Hyper-Lattice Chamber Store: Retrieval That Works, a Seed That Does Not Persist
+
+"A memory that cannot be reopened tomorrow is a cache."
+
+SCOPE
+This chapter tests imf/hyper_lattice_chamber_store.py (commit d35ba31; the file and the quantizer it imports are unchanged at 22fd4f2f by empty diff) at small sizes on CPU, with Triton stubbed. The docstring's range is D = 10^4 to 10^9; the tests use embedding sizes 64 and 128 and hyper dimensions 1,024 to 262,144. Anything at the docstring's larger sizes is projected from measured scaling and labelled so. Experiment 161. Captured run output, not committed. The store is used by scripts/consolidate_model_reasoning_core.py and tests/test_hyper_lattice_chronology.py; neither was run.
+
+CLAIMS UNDER TEST
+The module docstring (lines 1-10) says: pure index bit-rate vanishes as O(log D / D); random domain projection bases are almost orthogonal, with inner product about N(0, 1/D); and "discrete algebraic root coordinates prevent continuous hallucinations". The class docstring says chambers are isolated, orthogonal hyper-spaces for D up to 10^9 without parameter interference. A method docstring (measure_cross_chamber_orthogonality) says the mean absolute inner product is at most the square root of 1/D.
+
+K-645. Cross-chamber orthogonality holds as stated. Two chambers' projections of independent unit vectors gave a mean absolute dot of 0.01289 at D=4,096 (expected for a Gaussian, sqrt(2/(pi D)) = 0.01247; the bound 1/sqrt(D) = 0.01563) and 0.00568 at D=16,384 (expected 0.00623; bound 0.00781), 256 pairs each, one seed. Both are below the stated bound. This is a reproduced, small-scale result, as expected from random projection; it is not evidence about 10^9.
+
+K-646. Retrieval of stored facts works easily at the sizes tested. Fifty random facts stored at E=64, D=4,096 and at E=128, D=16,384 were retrieved top-1 at 100 per cent from an exact query and from a query with added noise of equal norm to the vector (so cosine to the stored vector about 0.7), against a chance rate of 2 per cent. At 1,000 facts (E=64, D=4,096), 100 probes also scored 100 per cent top-1 at both noise levels, chance 0.1 per cent. Random Gaussian facts are well separated in this space, so this is an easy test: it does not show retrieval of related or overlapping facts (needs-measurement).
+
+K-647. The sparse "lattice" code keeps little of the stored vector, and the store's own residual says so. With k = 24 active coordinates, the reconstruction's cosine with the projected target was 0.233 mean (minimum 0.220) at D=4,096 and 0.132 mean at D=16,384; the residual norm returned by insert_fact was 0.973 and 0.994 for unit-norm targets. So about 95 to 98 per cent of the squared norm is not represented, and it falls as D grows with k fixed. Retrieval still wins because nearest-neighbour search needs only a small signal against well-separated keys. The decode back to the dense embedding (project_from_hyperspace of the reconstruction) had cosine 0.886 with the original on the first 100 of the 1,000 facts, so a usable sketch is recoverable at that size. The docstring's "prevent continuous hallucinations" is a statement about the discreteness of coordinates; with 95 per cent or more of the vector discarded, what is retrieved is a sketch, not the stored fact. That is a judgment on the wording.
+
+K-648. The chamber projection is not reproducible across Python processes. Both projection methods seed their generator from abs(hash(chamber_id)) (lines 112 and 149). In Python the string hash changes from process to process unless PYTHONHASHSEED is fixed. Experiment 161 projected one fixed vector in chamber "chamber_a" in three subprocesses: the two with hash seed 1 matched exactly; the one with seed 2 had cosine -0.016 with them (full 1,024-element vectors). The docstring calls the hashing "deterministic". Within one process it is; across processes it is not. The store keeps its facts only in a Python dictionary and has no save or load method (grep: no torch.save, json.dump or state_dict). So a store written and reopened in a new process, if someone added persistence of the sparse indices alone, would project new queries into a different space and lose all facts. As the file stands, nothing persists, so the failure is latent (reading from the code and the measured seed dependence).
+
+K-649. Cost at the docstring's sizes is not practical for the dense path, projected from measurement. The projection regenerates a random E by block matrix for every block of E columns on every call and materialises a dense vector of D floats. On this CPU at E=128 the call took 0.0080 s at D=16,384, 0.0286 s at 65,536 and 0.1073 s at 262,144: linear in D. The cost per matrix element is about 3.2e-9 s; scaled to E=4,096 and D=10^6 that is about 13 s per projection, and to D=10^9 about 3.6 hours, with 4 GB for one float32 vector (arithmetic). These are projections, not measurements, on one CPU; a GPU would change the constant, not the growth. The docstring's O(log D / D) index bit-rate concerns storage of the 24 indices, which is true by construction; the time to get them is O(E x D).
+
+SUPERSEDED NOTE
+None: this is the first chapter on this file. K-647's low reconstruction cosine is a property of k=24 on a dense Gaussian target and does not by itself fault the quantizer, which Chapter 183 reads on its own.
+
+WHAT IS RIGHT
+The projection is correctly normalised, cross-chamber isolation behaves as the maths predicts, retrieval is exact on separated keys, and the sparse record is small and serialisable (index and weight lists).
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 161 ran on CPU in under a minute, with fixed torch seeds except the hash-seed test, which is the point. Not run: sizes above 262,144, GPU, related-fact retrieval, the two consumer files, other active_k values.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-645: cross-chamber dot below 1/sqrt(D).
+2. K-646: top-1 100 per cent for 50 and 1,000 random facts.
+3. K-647: k=24 sketch keeps cosine 0.13 to 0.23, residual 0.97 to 0.99.
+4. K-648: hash-seeded projection differs across processes (cosine -0.016); no persistence.
+5. K-649: projection time linear in D; 10^9 projected at hours.
+
+REFERENCES
+imf/hyper_lattice_chamber_store.py lines 1-10, 54-72, 98-134, 112, 136-169, 149, 217-264, 266-309, 311-327 (d35ba31, unchanged at 22fd4f2f). Experiment 161 files.
+
+Next: Chapter 183 reads the E8 quantizer against a sign baseline.

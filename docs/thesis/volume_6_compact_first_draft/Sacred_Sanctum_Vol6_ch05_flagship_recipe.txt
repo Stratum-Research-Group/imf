@@ -1,0 +1,199 @@
+VOLUME VI: LEARNING WITHIN THE OPERATOR
+Trainable Structure, Hypercube Cells, and Scaling Beyond Dense Weights
+
+
+CHAPTER 5: THE FLAGSHIP RECIPE
+
+"Read the recipe against the pot on the stove, not against the menu. The menu says
+what the kitchen dreams of serving; the pot says what it is cooking. Both are worth
+knowing, and only one is dinner."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+Behind the structured architecture stands a training recipe built for owned hardware:
+a billion-scale flagship that fits its optimizer state into two bytes per parameter
+and its static footprint into roughly 4 GB of a consumer GPU. This chapter reads the
+flagship engine as committed at IMF commit d35ba310
+(`scripts/training/train_imf_1b_flagship.py`) and the optimizer that makes it fit
+(`imf/cut_rsi_8bit_adamw.py`): block-scaled int8 first and second moments with fused
+Triton quantize/dequantize kernels, under a claimed Lean 4 bounded-quantization
+invariant. It also logs this volume's third ledger entry: the script's docstring and
+banner describe a 1.10B-parameter, 16-layer, 32-expert model, while its own
+instantiation builds 565M parameters, 10 layers, and 16 experts - menu and pot
+disagree by a factor of two (Finding F-10). The surrounding curriculum - SFT, GRPO
+reinforcement learning, execution-grounded RL, curriculum deepening - is inventoried,
+and its outcomes are labelled as they stand: the training scripts are committed, their
+result files are not, needs-measurement throughout.
+
+
+5.1 THE ENGINE
+
+The flagship script is a complete, runnable pretraining loop, and its shape is worth
+reading before its numbers: load a 4K-vocabulary BPE corpus; instantiate the joint
+reconstruction-prediction model (`imf/joint_recon_predictor.py` - the OmniBlock layers
+of Chapter 1 interleaved with Polytope MoE layers, a tied-embedding prediction head
+for the next token and a reconstruction head for the current one, alpha_recon = 0.15
+blending the two objectives); train with gradient clipping at 1.0 and a cosine
+schedule; evaluate every 25 steps on a held-out 5 percent split, reporting loss,
+perplexity, tokens per second, and current learning rate. It is a real training
+engine, written for one GPU, and its defaults are small (250 steps, batch 8, sequence
+128): a smoke configuration, meant to prove the pipeline on the machine it will
+actually run on.
+
+The architecture it instantiates is the committed one:
+
+    IMFJointReconPredictorLM(
+        d_model=512, num_layers=10, num_heads=8,
+        polytope_dim=8, num_experts=16, top_k=2)
+
+announced by its own banner as "564.8 Million Parameter Architecture (10 layers,
+d=512, 16 Polytope Experts)" and checkpointed as `imf_scaled_565m_flagship.pt`.
+
+The menu, however, reads differently - which is this chapter's ledger entry.
+
+
+5.2 FINDING F-10: MENU AND POT
+
+**Finding F-10 (IMF ledger), severity: documentation mismatch, open at commit
+d35ba310.**
+
+The same file's module docstring advertises: "Total Parameters: 1,098,907,648 (1.10
+Billion) | d_model: 512 | Layers: 16 | Polytope Experts: 32". Its training loop prints
+"Starting IMF-1.1B Training Execution..." And its instantiation - the pot on the
+stove - builds 10 layers and 16 experts, with the banner's own arithmetic arriving at
+564.8 million parameters, saved under a 565m filename.
+
+Every load-bearing number in the docstring is doubled relative to the code:
+parameters (1.10B vs 565M), layers (16 vs 10), experts (32 vs 16). The charitable
+reading is a scaled-up configuration that was documented before it was dialed back to
+fit the schedule; the strict reading is that a reader of the docstring believes the
+committed flagship is twice the model it is. Both readings have the same repair:
+reconcile the docstring to the instantiation, or commit the configuration the
+docstring describes. With F-09 (Chapter 2: the advertised hypercube cells absent from
+the same flagship's model class), the flagship's documentation debt now has two
+entries, and Chapter 9's register carries their closing artifacts.
+
+One mitigation, recorded for fairness: the banner print and the checkpoint name -
+the artifacts the run itself produces - are accurate (565M). The doubling lives only
+in the docstring and one print statement. The pot is labeled correctly; only the menu
+is wrong.
+
+
+5.3 THE OPTIMIZER: TWO BYTES PER PARAMETER
+
+The recipe's real innovation is committed in `imf/cut_rsi_8bit_adamw.py`: a
+cut-factorized 8-bit AdamW whose first and second moments are stored as int8/uint8
+with block-level dynamic scaling, shrinking optimizer state from 8 bytes per
+parameter (two FP32 moments) to 2. The committed Triton kernels are the whole story
+told twice - once for the GPU and once for the auditor:
+
+    scale = max(|block|) / 127          # per-block dynamic scale, floor 1e-8
+    q     = round(x / scale) clamped to [-127, 127]   # int8 moment
+
+Quantize on the way in, dequantize-and-step on the way out, moments never materialize
+in FP32 at rest. At the flagship's 565M parameters the arithmetic is the chapter's
+only derived number, and it is labeled derived: FP32 moments would cost 4.5 GB; the
+committed int8 scheme costs 1.1 GB - the difference between an optimizer that
+pressures a 16 GB card already holding weights, activations, and Volume IV's resident
+services, and one that fits with room to train. The docstring's "~4.1 GB total static
+VRAM" figure is consistent with this arithmetic at 565M parameters in bf16; it is
+quoted as author-computed, consistent, and not independently re-measured here.
+
+The docstring also claims the quantization invariants are "Lean 4 verified" - the
+bounded-quantization proof obligations discharged in the project's proof development.
+That claim is this series' Volume VII territory (Proof and Measure); this volume
+records it as claimed-in-code, to be audited against the Lean sources there.
+
+
+5.4 THE CURRICULUM AROUND THE ENGINE
+
+The flagship does not train alone; `scripts/training/` commits a whole curriculum
+family, one file per stage:
+
+- `train_1b_foundation_model.py` and `train_1b_curriculum_deepening.py` - foundation
+  and staged-deepening pretraining;
+- `train_1b_sft_finetuning.py` and `train_sft_instruct.py` - supervised instruction
+  tuning;
+- `train_grpo_rl_reasoning.py` and `train_execution_grounded_rl.py` - reinforcement
+  stages, including execution-grounded rewards (programs that run, checked against
+  their own outputs);
+- `train_distillation_drafter.py` - the Chapter 4 machinery;
+- `train_235m_lie_riemannian.py` - Riemannian optimization on the Lie components,
+  the geometry-aware optimizer Chapter 1's structure asks for.
+
+The inventory is committed; the outcomes are not. No file under `benchmark_results/`
+records a flagship or curriculum training run at the pin - no loss curves, no
+downstream evaluations, no checkpoints referenced by result JSONs. The label,
+applied to the whole family: **training outcomes needs-measurement.** The recipe is
+real, the optimizer is real, the documentation has two debts, and the dinners are not
+yet photographed.
+
+
+5.5 VERIFICATION AND REPRODUCIBILITY
+
+- Engine: `scripts/training/train_imf_1b_flagship.py` (IMF, commit d35ba310) -
+  docstring, banner, instantiation, and checkpoint name quoted in Sections 5.1-5.2;
+  defaults: 250 steps, batch 8, seq 128, lr 8e-5 cosine, clip 1.0, 95/5 split.
+- Model: `imf/joint_recon_predictor.py` (the OmniBlock + Polytope MoE stack, joint
+  prediction/reconstruction heads, alpha_recon 0.15).
+- Optimizer: `imf/cut_rsi_8bit_adamw.py` (Triton quantize_block_8bit_kernel and
+  dequantize_and_step_kernel, block dynamic scaling, 2 bytes/param; Lean-verified
+  invariants claimed in docstring, audit assigned to Volume VII).
+- Curriculum: the `scripts/training/` family listed in Section 5.4.
+- Findings logged: F-10 (docstring 1.10B/16L/32E vs instantiation 565M/10L/16E);
+  F-09 carried from Chapter 2. Training outcomes: needs-measurement.
+
+
+5.6 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **The flagship is a real, runnable engine** - joint prediction/reconstruction
+   training of the OmniBlock+MoE stack with a cosine schedule, clipping, and a
+   held-out split, sized for one consumer GPU.
+
+2. **Finding F-10 (documentation mismatch):** docstring and banner claim 1.10B
+   parameters, 16 layers, 32 experts; the instantiation builds 565M, 10, 16. Banner
+   and checkpoint name are accurate; the docstring is doubled. Registered with F-09
+   as the flagship's two documentation debts.
+
+3. **The optimizer is the innovation:** Cut-RSI 8-bit AdamW, block-scaled int8
+   moments with fused Triton kernels - 2 bytes per parameter, a derived 3.4 GB saving
+   at 565M parameters, Lean-verified invariants claimed (audit assigned to Volume
+   VII).
+
+4. **A full curriculum is committed** - foundation, deepening, SFT, GRPO and
+   execution-grounded RL, Riemannian Lie training - and **no training outcome is
+   committed**: needs-measurement, family-wide.
+
+5. **Menu and pot both matter.** The pot (565M, accurately labeled at runtime) is a
+   serious recipe; the menu (1.10B) is a debt two entries long; and dinner - a
+   committed training result - is the register item that turns this chapter from
+   recipe into meal.
+
+
+REFERENCES
+
+[1] IMF repository, commit d35ba310: scripts/training/train_imf_1b_flagship.py;
+    scripts/training/ (train_1b_foundation_model.py, train_1b_curriculum_deepening.py,
+    train_1b_sft_finetuning.py, train_sft_instruct.py, train_grpo_rl_reasoning.py,
+    train_execution_grounded_rl.py, train_distillation_drafter.py,
+    train_235m_lie_riemannian.py); imf/joint_recon_predictor.py;
+    imf/cut_rsi_8bit_adamw.py.
+
+[2] This volume, Chapter 1 (the OmniBlock), Chapter 2 (F-09), Chapter 4 (the drafters),
+    Chapter 9 (the register).
+
+[3] The Sacred Sanctum, Volume IV (the resident services the 16 GB card already
+    holds), Volume VII (the Lean audit to come).
+
+[4] 8-bit optimizers: Dettmers et al., "8-bit Optimizers via Block-wise Quantization"
+    (2021) - the block-scaled moment quantization lineage the Cut-RSI optimizer
+    extends with fused kernels and a verification claim.
+
+
+The recipe is committed, the optimizer is clever, the documentation owes two debts,
+and the results are unwritten. Now across the repository boundary to TensorSAT -
+where the structure is an identity from a complexity-theory breakthrough, and the
+labels on the numbers are already the ones this series insists on.

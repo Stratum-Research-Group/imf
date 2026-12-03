@@ -1,0 +1,38 @@
+{
+ "pipelines": 3,
+ "steps_total": 10,
+ "docstring_lemma_theorem_items": {
+  "Lemma": 9,
+  "Theorem": 3
+ },
+ "docstring_items_total": 12,
+ "steps_per_pipeline": {
+  "COLLATZ-MULTISTEP-01": 4,
+  "NAVIER-STOKES-MULTISTEP-02": 3,
+  "PNP-MULTISTEP-03": 3
+ },
+ "cross_step_references_in_lean_code": 0,
+ "step_results": 0,
+ "all_report_fully_certified": [
+  false,
+  false,
+  false
+ ],
+ "steps_failed_lines": [
+  "Step 1: Odd Affine Expansion                     [\u2717 FAILED] (  0.6ms)",
+  "Step 2: First Factorization & Parity Extraction  [\u2717 FAILED] (  0.5ms)",
+  "Step 3: Two-Step 2-adic Division on 4m+1         [\u2717 FAILED] (  0.4ms)"
+ ],
+ "error_line_sample": [
+  "Error:  UNVERIFIED: Lean 4 compiler unavailable (PermissionError: [Errno 13] Permission denied: 'lean')..."
+ ],
+ "summary_lines_printed": [
+  "Summary: 0/10 Individual Proof Steps Machine-Certified (100% Zero Axioms).",
+  "All 3 Multi-Step Deductive Pipelines Formally Verified."
+ ],
+ "python_spot_check_collatz_identities_2000": true,
+ "python_spot_check_nat_inequalities_60x60": true,
+ "log_lines_written": 3,
+ "names_mentioning_conjecture_terms_in_lean": 10,
+ "lean_on_path": null
+}

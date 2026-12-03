@@ -1,0 +1,43 @@
+Vol IV - Chapter 194: The Century Gyms and the Streams That Reproduce: A Sequential Writer Earns a Byte-for-Byte Check
+
+"The strongest thing a corpus can offer is a way to rebuild it."
+
+SCOPE
+This chapter audits two 100,000-step gyms: imf/massive_100000_step_frontier_gym.py (201 lines, "Century", five families) and imf/massive_100k_gym_pass2.py (124 lines, "Pass 2", five families), both at commit d35ba31 and both unchanged at 22fd4f2f by empty diff. It also audits their sealed outputs in the pinned tree: dist/imf_century_100k_gym.tar.zst, dist/imf_century_pass2_100k_gym.tar.zst, their signature files and the unified manifest dist/IMF_CENTURY_200K_UNIFIED_MANIFEST.json. The archives were unpacked into a scratch directory with the Node zstd decoder, as in Chapter 192. Experiment 173 regenerates both streams from the scripts and compares them with the committed ones. No Lean was run, and the repository was not touched. The structure of the logging code is the same as the gym of Chapter 193 (the progress line prints a literal "100.0%", and the closing banner states a zero-axiom guarantee as a constant); that was read here and not re-run.
+
+CLAIMS UNDER TEST
+The Century docstring says it decomposes "5 major mathematical problem spaces into 100,000 granular, individually certified deductive steps in Lean 4", with the families Collatz moduli, Goldbach, Navier-Stokes, P versus NP circuits and Donaldson-Witten instanton moduli at 20,000 steps each. The Pass 2 docstring says it certifies Yang-Mills, Birch and Swinnerton-Dyer, Hodge, Langlands and Riemann. The signatures say 100,000 certified theorems each with zero axioms, and the unified manifest says 200,000.
+
+K-707. In the Century gym the 100,000 statements are distinct, and there are 5 shapes. Generating the steps gave 100,000 distinct theorem names and 100,000 distinct statement texts, each family 20,000. With the numerals blanked, the statements fall into exactly 5 shapes, one per family. So the gym is five identities with a counter in each, which is more variety than the ten-statement gyms of Chapters 190 to 192 and less than the labels suggest. The identities were checked in Python over ranges (Collatz, truncated-subtraction Goldbach, and the instanton line given its hypothesis), and all hold; the Lean text itself was not compiled.
+
+K-708. The Collatz derivation text names a modulus the statement does not use. Each record says "Linearized residue decomposition for modulus 2^k", for k from 2 to 20,001 (the last record says 2 to the 20,001). The Lean statement is that 3 times (k m + 1) plus 1 equals 3 k m plus 4, with k an ordinary multiplier. In none of the 20,000 steps does the multiplier equal 2^k. The identity is true for any multiplier and does not involve a residue class, a halving or a modulus.
+
+K-709. The other families are labels on arithmetic, as in the earlier gyms. The Goldbach statements take n equal to a given numeral and conclude that 2n minus a numeral equals n plus (n minus that numeral), with truncated subtraction; no statement mentions a prime. The Navier-Stokes statements say nu times a square times omega_k is at least 0 over the naturals, and the circuit statements say that A plus B plus d is at least A plus d. The instanton statements are labelled "Atiyah-Hitchin-Singer virtual dimension" and say that (8k minus 3(1 plus b)) plus 3(1 plus b) equals 8k when 8k is at least 3(1 plus b): the general fact that subtraction followed by addition returns the number, with the formula's constants written in. That the labels describe research objects and the statements do not is a judgment, and the quoted shapes are the evidence.
+
+K-710. Both sealed streams reproduce byte for byte. This is the chapter's main positive result. The Century stream and the Pass 2 stream are each written by a single loop in step order, so the generator can be replayed in order. Doing that gave a stream whose SHA-256 equals the signature's raw-file digest in both cases (and whose size matches the signature). The archive digests match their signatures, the streams have 100,000 records each in strict step order, and every record carries the pair (axioms 0, certified true). The million-step streams of Chapter 192 cannot be checked this way, because their write order depends on worker scheduling. A reader can rebuild these two corpora from the scripts alone and compare digests, and that check was done.
+
+K-711. Pass 2 is five templates, four of them seen before. Its families are Yang-Mills, Birch and Swinnerton-Dyer, Hodge, Langlands and Riemann. Four of the five statement templates are identical to templates in the million-step gym of Chapter 192 (k plus 1 is positive, r mod 2 equals r mod 2, p plus 0 equals p, t minus t equals 0). The fifth, labelled Langlands, says dim_v minus 0 equals dim_v. Each family is 20,000 copies of its statement under different names, so the 100,000 steps hold 5 distinct statements.
+
+K-712. The unified 200,000-step manifest contradicts itself on the Lean version and counts a unit the earlier chapters question. Its top-level verification_engine is "Lean 4 Core v4.16.0 (Zero External Axioms)"; the two milestone blocks embedded in the same file say "Strict Lean 4.33.1 formal derivations", and the repository's lean-toolchain says v4.33.1. The same string conflict was found in Chapter 192 K-700. The 200,000 figure is 100,000 distinct statements from the Century gym plus 100,000 renamed copies of 5 statements from Pass 2.
+
+SUPERSEDED NOTE
+Chapter 192 said a reader cannot rebuild a stream digest from the generator. That holds for the parallel runners only; the sequential Century and Pass 2 gyms are an exception, measured in K-710.
+
+WHAT IS RIGHT
+These two corpora are the most checkable in the volume. The generators are deterministic and sequential, the streams match their digests and their replays exactly, the counts are right, and the Century gym has a distinct statement for each step. The signature files give size and digests in both SHA-256 and SHA-512 for the stream and the archive.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 173 runs in about three seconds. Captured run output, not committed in the repository. The comparison is between the scripts' own records and the committed files; it says nothing about Lean. Not run: Lean on the 100,000 Century statements (each is short, and 100,000 of them in batches of 1,000 is the author's own configuration), or the two scripts' end-of-run banners.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-707: Century gym has 100,000 distinct statements in 5 shapes; checked identities hold.
+2. K-708: Collatz derivation says modulus 2^k; the statement uses multiplier k in 0 of 20,000 steps.
+3. K-709: Goldbach has no prime; other families are order facts and a subtraction identity (judgment).
+4. K-710: both sealed streams reproduce byte for byte from the scripts; digests and archives match.
+5. K-711: Pass 2 is five templates, four shared with the million-step gym; 5 distinct statements.
+6. K-712: the unified manifest names Lean 4.16.0 and 4.33.1 in one file.
+
+REFERENCES
+imf/massive_100000_step_frontier_gym.py (docstring; generate_theorems; _verify_batch; run_gym banner). imf/massive_100k_gym_pass2.py (FAMILIES; run_gym_pass2). dist/IMF_CENTURY_100K_FINAL_SIGNATURES.json; dist/IMF_CENTURY_PASS2_100K_FINAL_SIGNATURES.json; dist/IMF_CENTURY_100K_MANIFEST.json; dist/IMF_CENTURY_200K_UNIFIED_MANIFEST.json; dist/imf_century_100k_gym.tar.zst; dist/imf_century_pass2_100k_gym.tar.zst; lean-toolchain. Chapters 190 to 193. Experiment 173 files.
+
+Next: Chapter 195 reads the Century sealer and packager.

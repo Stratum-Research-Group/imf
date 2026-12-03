@@ -1,0 +1,24 @@
+"""exp158: scripts/build_preprint.py at d35ba31, static selection only (Chromium absent; no render; no write to repo: dist dir creation avoided by reimplementing the glob read-only). Counts papers selected by the script's own glob/_num filter, duplicate numbers, template facts, and committed dist outputs. Captured run output, not committed."""
+import re,json,collections
+from pathlib import Path
+R=Path("/downloads/imf");P=R/"papers"
+src=(R/"scripts/build_preprint.py").read_text()
+def num(p):
+    m=re.match(r"(?:paper_)?(\d+)_",p.name);return int(m.group(1)) if m else None
+sel=sorted((p for p in P.glob("phase_*/*.md") if num(p) is not None and not p.name.startswith("appendix_")),key=num)
+allmd=list(P.glob("phase_*/*.md"))
+nums=collections.Counter(num(p) for p in sel)
+words=sum(len(p.read_text(encoding="utf-8").split()) for p in sel)
+out={"selected":len(sel),"all_md_in_phase_dirs":len(allmd),"skipped_names":sorted(p.name for p in allmd if p not in sel)[:20],
+"dup_numbers":{k:v for k,v in nums.items() if v>1},"selected_words":words,"per_phase":dict(collections.Counter(p.parent.name for p in sel)),
+"template_has_content_token":"{content}" in src.split('PREPRINT_TEMPLATE = """')[1].split('"""')[0],
+"template_column_count_css":"column-count" in src,"title_in_docstring_three_reports":"three IMF technical reports" in src,
+"committed_dist":sorted(str(p.relative_to(R)) for p in R.glob("dist/imf_preprint*"))}
+json.dump(out,open("/tmp/mat/exp158_preprint.result.json","w"),indent=1);print(json.dumps(out))
+# Part B (added): committed dist/imf_preprint.pdf, read-only
+import subprocess
+pdf=str(R/"dist/imf_preprint.pdf")
+pg=[l.split()[-1] for l in subprocess.run(["pdfinfo",pdf],capture_output=True,text=True).stdout.splitlines() if l.startswith("Pages")]
+tx=subprocess.run(["pdftotext",pdf,"-"],capture_output=True,text=True).stdout
+out.update({"committed_pdf_pages":pg,"committed_pdf_math_input_error_strings":tx.count("Math input error"),"committed_pdf_words_python_split":len(tx.split())})
+json.dump(out,open("/tmp/mat/exp158_preprint.result.json","w"),indent=1);print(json.dumps({k:out[k] for k in("committed_pdf_pages","committed_pdf_math_input_error_strings","committed_pdf_words_python_split")}))

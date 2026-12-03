@@ -1,0 +1,37 @@
+Vol IV - Chapter 180: The Logo Builder: A Bit-Exact Reproduction, With One Silent Fallback
+
+"The best result in a repository is the one a stranger can rebuild to the last pixel."
+
+SCOPE
+This chapter reads and runs scripts/build_imf_logos.py (564 lines; commit d35ba31, unchanged at 22fd4f2f by empty diff) and compares its output with the committed assets/logo.png. It is a build script for a 1376 by 768 logo, so the claims are small and fully checkable. Experiment 159 ran the script unchanged from a scratch copy so that the repository's assets were not touched. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-14) says the script generates the primary logo "matching the dimensions, typography, layout, and studio line-art aesthetic (1376x768)", with an emblem on the left and the text IMF / Stratum / Research / Group on the right, and writes assets/logo.png and assets/logo.jpg. The emblem functions are named for polytope projections (for example "Enneazetton 9D Polytope", "Decayotton 10D Decagonal Projection").
+
+K-635. The script runs and produces a logo of the claimed size. In the scratch copy it exited with code zero, printed its success line and wrote a 1376 by 768 PNG (measured, experiment 159).
+
+K-636. Rebuilt with the right font, the output is bit-identical to the committed logo. With the environment variable IMF_FONT_PATH pointing at Liberation Sans Bold, all 1,056,768 pixels of the new PNG equal the committed assets/logo.png (zero differing pixels, maximum difference 0). The background grain is seeded (seed 2026, line 528), which is why the result is deterministic. This is a strong, reproduced result: the committed logo is the output of this script and of that font, not a hand-edited image. It is the cleanest reproduction in this volume.
+
+K-637. The font fallback is silent, and on this machine it changes the logo. The font search list (lines 46-53) names six paths, none of which exist on a Debian-style system where Liberation Sans lives under /usr/share/fonts/truetype/liberation2/. When no candidate exists, the function _get_font (lines 57-63) returns Pillow's built-in default font without any message. Run with no environment variable, the script printed its normal success line and produced a PNG in which 48,179 pixels (4.6 per cent) differ from the committed file, with a maximum difference of 239. All the differences lie in the text region on the right (x from 686 to 1029); the left emblem region has zero differing pixels. With DejaVu Sans Bold instead, 62,565 pixels differ. So the identical emblem is protected by seeds and geometry, the typography is not protected from the machine, and nothing in the output says which font was used.
+
+K-638. The emblem names are labels for 2-D drawings, as the docstrings say ("projection"). The 9D emblem is drawn from a regular 9-gon of outer vertices with an inner 9-gon and chords (read from the code, lines 107-135); that is a flat figure that one may call a projection but it is not a computation of a 9-dimensional polytope. This is a judgment on naming, not a defect for a logo.
+
+SUPERSEDED NOTE
+None. This is the first chapter on the logo script. Chapter 178 and Chapter 179 found rendering scripts whose success lines did not test the output; this script has the same property (K-637), but its output can be compared with a committed file, and does match.
+
+WHAT IS RIGHT
+The script is deterministic, writes only where the docstring says (plus an optional copy to a branding directory if it exists), and reproduces the committed logo exactly when the font is available. It also has an environment override for the font, which is what allowed the check.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 159 takes about two seconds per run. Not run: the other six emblem concepts (only concept 1 is selected by main), the JPEG output, the branding copy.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-635: runs, 1376 by 768.
+2. K-636: bit-identical to the committed logo with Liberation Sans Bold.
+3. K-637: silent default-font fallback gives 4.6 per cent differing pixels, all in the text.
+4. K-638: polytope names label 2-D drawings.
+
+REFERENCES
+scripts/build_imf_logos.py lines 2-14, 46-53, 57-63, 107-135, 528. assets/logo.png. Experiment 159 files. Chapters 178 and 179.
+
+Next: Chapter 181 reads the domain-team orchestrator at two commits.

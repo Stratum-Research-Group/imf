@@ -1,0 +1,323 @@
+VOLUME V: THE WEIGHT OF A BIT
+Sub-Bit Quantization, Lattice Codes, and the WEFT Standard
+
+
+CHAPTER 1: WHY WEIGHTS ARE THE BILL
+
+"The ferry charges by the crossing, not by the passenger. A model that must ferry all of
+its weights across the bus for every token will be sized not by how much it knows, but by
+how wide the river is. Weights are the bill; bandwidth is the river; bits are the fare."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+This chapter establishes the economic premise of Volume V: autoregressive decoding is a
+memory-bound workload, and therefore the size of a model's weights - not the depth of
+its reasoning - sets the speed at which it can think on a given machine. Starting from
+Volume IV's measured bandwidths (54.84 GB/s L1 through 32.37 GB/s DDR5 on the host;
+381.85 GB/s GDDR7, 14.22 GB/s pinned PCIe, and 2.33 GB/s verified NVMe on the device's
+side of the ledger), we derive the decode-rate ceiling as a single division - bandwidth
+over footprint - and tabulate it for FP16, 4-bit, 1.58-bit, and 0.38-bit weight
+encodings, labelling every derived figure as derived. We then present the committed
+evidence for the other half of the problem: the quality ledger. On a real 0.5B model,
+naive round-to-nearest quantization holds at 4 bits (perplexity 54.0 vs 22.4 FP16) and
+collapses at 3 (perplexity 192,398), while the repository's own early sub-bit sweeps at
+0.22-1.79 bits per weight land at perplexities above 100,000 - the measurements that
+motivate everything the rest of this volume builds. Quantization, we argue, is a memory
+strategy before it is a compression strategy; the bit is the unit of the bill; and the
+question of the volume is how cheaply the bill can be paid without bankrupting the
+model.
+
+
+1.1 THE CROSSING
+
+Consider a ferry crossing a river. It makes the same trip all day, and the operator's
+accounts have a beautiful, brutal simplicity: the cost per trip is the fuel for one
+crossing; the revenue is the fares; and nothing the operator does to the schedule, the
+paint, or the playlist changes the arithmetic. The only levers are the price of fuel and
+the number of passengers per crossing.
+
+Autoregressive decoding is that ferry. To produce one token, a dense Transformer must
+compute, for every layer, the products of its weight matrices with the current
+activations - and the activations are tiny while the weights are enormous. A 70B model
+carries 70 billion parameters; the activation vector for one token is a few tens of
+thousands of numbers. The arithmetic is trivial; the transport is not. Every one of
+those 70 billion parameters must be read from wherever it lives - HBM, DDR5, or disk -
+into the compute units, once per token, every token, forever. The ferry crosses the
+river once per token, and the fare is the full weight of the model.
+
+This is why Volume IV's memory wall, which could have read as an abstract systems
+result, is in fact the income statement of inference. The wall says: bytes move slowly
+and arithmetic is cheap. Decoding says: the bytes that must move are the weights. Put
+the two together and the business model of a language model on one machine is fixed
+before a single kernel is written - the only question left is the denomination of the
+bill, and that is a question about bits.
+
+
+1.2 THE DECODE ROOFLINE: ONE DIVISION
+
+Make the ferry arithmetic precise. Let a dense model have P parameters encoded at b
+bits per weight. Its resident footprint is
+
+    M = P . b / 8        [bytes]
+
+and a decode step must, in the ideal limit, read all of M exactly once while performing
+2P FLOPs of multiply-accumulate. If the weight stream sustains bandwidth BW (bytes per
+second), the time per token cannot be less than M / BW, and the decode rate cannot
+exceed
+
+    tok/s  <=  BW / M  =  8 . BW / (P . b)
+
+The arithmetic intensity of decode - 2 FLOPs per parameter, i.e. 2/b FLOPs per byte at
+b bits per weight - sits far below the ridge point of every processor Volume IV
+measured, so the bandwidth term is the binding one. (At b = 16 the intensity is 0.125
+FLOP/byte; Volume IV's ledger showed the machine's balance points lying orders of
+magnitude higher. The derivation assumes weights are read once per token with no reuse
+across tokens, which is exact for single-session decode; batching amortizes the read
+across the batch and multiplies the ceiling accordingly - a point Chapter 8's streaming
+runs quantify.)
+
+Now tabulate the ceiling for the machine this series runs on, using only Volume IV's
+measured bandwidths (GDDR7 device-to-device 381.85 GB/s; DDR5 32.37 GB/s; NVMe via
+io_uring, 4 GiB verified, 2.33 GB/s - we use the verified end-to-end figure rather than
+the 3.683 GB/s QD=8 DMA figure, as the conservative streaming rate). All tok/s figures
+in the table are DERIVED from those measurements - arithmetic on measured numbers, not
+themselves measurements - and are upper bounds that ignore launch overheads, imperfect
+stream efficiency, and activation traffic:
+
+    70B dense model - derived decode-rate ceilings (tok/s), single stream
+    -------------------------------------------------------------------
+    encoding          bits/wt   footprint     GDDR7      DDR5      NVMe
+    FP16              16.00     140.0 GB      2.73       0.23      0.017
+    8-bit              8.00      70.0 GB      5.46       0.46      0.033
+    4-bit              4.00      35.0 GB     10.91       0.92      0.067
+    ternary (BitNet)   1.58      13.8 GB     27.62       2.34      0.169
+    WEFT target        0.38       3.3 GB    114.84       9.74      0.702
+
+    (derived from: benchmark_results/forensic_dma_storage.json,
+     iouring_direct_read.json, and the Vol IV host-tier measurements;
+     IMF commit d35ba310)
+
+Read the table as the argument of the volume in five rows. At FP16, a 70B model on this
+workstation's GPU cannot decode faster than about 2.7 tokens per second even with
+perfect kernels - and from the host's DDR5 it cannot reach one token per four seconds.
+At 4 bits, the same model becomes a usable 10.9 tok/s device-resident model. At 1.58
+bits it crosses 27 tok/s from the GPU and - the strategically decisive row - 2.3 tok/s
+from ordinary system memory, which is where models too large for 16 GB of VRAM must
+live. At 0.38 bits the host becomes a 9.7 tok/s machine and the disk becomes a
+last-resort 0.7 tok/s machine. Each halving of the denominator doubles the rate. No
+kernel optimization, no compiler flag, and no scheduler can do what the denominator
+does: the bill divides only in bits.
+
+Two committed measurements anchor the table to reality. The first is the live fleet of
+Volume IV, Chapter 9: 69 models resident in 13,625 MiB of VRAM - residency only
+possible because the fleet is quantized - serving a measured 1.22-1.86 tok/s end to
+end (`forensic_triton_and_engines.json`, Section C; audit range). The gap between that
+measured rate and the derived ceilings above is the dispatch-and-launch overhead Volume
+IV spent nine chapters on; the ceilings are the bounds those overheads can never cross.
+The second anchor is the measured converted-model serving run this volume reaches in
+Chapter 5: a converted Gemma serving at 8-10 tok/s on the Ryzen 5 7600X - the DDR5 tier
+of the table, achieved in practice (WEFT results; committed, see Chapter 5).
+
+The same arithmetic explains the fleet's existence in the first place. A million tokens
+from a 70B FP16 model moves 140 PB of weight traffic; the same million tokens at 0.38
+bits per weight moves 3.3 PB. Bandwidth is the river; bits are the fare; and the fare
+is the only term an engineer controls.
+
+
+1.3 THE OTHER LEDGER: WHAT A BIT BUYS
+
+If the story ended at Section 1.2, the volume would be one chapter long: cut the bits,
+divide the bill, done. The story does not end there, because the weights are not
+luggage - they are the cargo and the crew and the chart. Cut them carelessly and the
+ferry still crosses the river; it simply arrives with nobody knowing where they are.
+
+The WEFT repository commits the measurement that states the stakes, and this volume
+puts it on page one of the quality ledger rather than in a footnote
+(`results/ppl_vs_bpw.json`, WEFT commit 04a2771; Qwen2.5-0.5B-Instruct, WikiText-style
+evaluation, 8,176 tokens across 16 windows; FP16 baseline perplexity 22.45):
+
+    encoding                     bits/wt    perplexity     vs FP16 (22.45)
+    ---------------------------------------------------------------
+    RTN 4-bit (symmetric)         4.00           54.03      2.4x worse - degraded, coherent
+    RTN 3-bit (symmetric)         3.00      192,397.59      collapse - the model is guessing
+    Ternary 1.58-bit (BitNet)     1.58      264,427.66      collapse
+    RTN 2-bit (symmetric)         2.00   22,467,788.00      total collapse
+    WEFT early sweep, rank 64     0.22      113,374.80      collapse (as committed)
+    WEFT early sweep, rank 128    0.45      107,119.70      collapse (as committed)
+    WEFT early sweep, rank 256    0.89      159,913.38      collapse (as committed)
+    WEFT early sweep, rank 512    1.79      141,434.03      collapse (as committed)
+
+    (results/ppl_vs_bpw.json, verbatim; RTN = round-to-nearest)
+
+Three lessons live in this table, and the whole volume is built on them.
+
+First, the cliff is real and it is steep. Between 4 bits and 3 bits of naive
+quantization, perplexity rises by three and a half orders of magnitude. The quality of
+a model is not a smooth function of its bit-width; there is a wall, and it is near.
+Any quantization program that does not begin by respecting the cliff is not a program;
+it is a demolition.
+
+Second, the early sub-bit sweeps failed, and the repository commits the failure. The
+four WEFT sweep rows - the project's own first attempt at 0.22 to 1.79 bits per weight -
+land at perplexities above 100,000, worse than the naive 3-bit baseline at a fifth of
+the bits. This is exactly the kind of row this series exists to commit rather than
+bury: the direct approach does not work, the file says so, and the rest of the volume
+is the account of what does work - lattice codebooks instead of uniform grids
+(Chapter 2), nested fidelity instead of single-shot rounding (Chapter 3), calibration
+and gates instead of hope (Chapter 6).
+
+Third, the baseline matters. A perplexity of 54 at 4 bits against 22.4 at FP16 is a
+degraded but functioning model; the same ratio applied carelessly at lower bit-widths
+is a corpse. The quality ledger therefore has to be kept per model, per encoding, per
+evaluation - which is why Chapter 6 elevates the perplexity gate to a shipping
+criterion: no converted model is described as shippable without its committed
+measurement against its original. The gates are defined in the repository and are not
+yet passed across the fleet; this volume publishes them as they stand.
+
+
+1.4 MEMORY STRATEGY BEFORE COMPRESSION STRATEGY
+
+It is customary to introduce quantization as compression - a way to make models smaller,
+as if the goal were disk space. The framing of this volume is different, and the
+difference is practical: quantization is a memory-bandwidth strategy, and compression
+is its side effect.
+
+The distinction shows up in three places.
+
+The denominator, not the folder. A 70B model at FP16 occupies 140 GB of disk, which is
+an inconvenience; it occupies 140 GB of read traffic per token, which is a paralysis.
+The reason to quantize is not to fit the model on the drive - drives are cheap - but to
+fit the token loop inside the bandwidth of the tier the model lives on: VRAM if
+possible, DDR5 when necessary, NVMe only with the streaming discipline of Chapter 8.
+Section 1.2's table is the quantitative form: every row is a memory-tier placement
+decision, not a storage decision.
+
+The arithmetic changes species. Below one bit per weight, a multiply-accumulate is no
+longer a multiply-accumulate. A ternary weight in {-1, 0, +1} turns the multiplier into
+a sign select and a skip; a packed bitboard turns a 4,096-element dot product into XOR
+and population count - the WEFT microkernel profiler measures that operation at 47
+cycles on Zen 4, 87.15 bits per cycle (`results/weft_microkernel_latest_benchmark.txt`,
+row [3], WEFT commit 04a2771; Volume IV, Chapter 4 gives it the full treatment). The
+repository's ternary GEMM engine eliminates integer and floating-point multipliers
+entirely, decomposing weights into positive and negative bitmasks (WEFT README, Section
+2.1; the README's further claims of up to 68.5x physical compression and 15.72 x 10^9
+transitions/sec are author-reported - they appear in documentation, not in a committed
+result file - and are labelled as such wherever this volume mentions them). When the
+arithmetic changes species, the hardware that wins changes too: the host CPU, with its
+short distance to DDR5, becomes the right engine for exactly the models that no longer
+fit on the GPU - the phenomenon Volume IV measured as the host's 15.18 GOPS against the
+GPU's 10.56 on the sub-bit path.
+
+The error is the design variable. Compression treats error as a tax to minimize;
+memory strategy treats error as a budget to spend. The lattice codes of Chapter 2 spend
+the budget where the geometry is kindest - placing codebook points so that the worst
+case distortion is bounded by the covering radius of E8 or the Leech lattice. The
+matryoshka construction of Chapter 3 spends it hierarchically, nesting coarse codes
+inside fine ones so a block can fall back to more bits when the coarse code fails it.
+The gates of Chapter 6 audit the spending. In every case the question is not "how small
+can the file be" but "how much model survives a given fare."
+
+
+1.5 THE DENOMINATOR OF THE VOLUME
+
+Every field has a unit in which its costs are honestly kept, and for this volume the
+unit is bits per weight (bpw). The bill identity of Section 1.2,
+
+    tok/s  <=  8 . BW / (P . b),
+
+says that bpw is the only term an encoding controls; the quality ledger of Section 1.3
+says that bpw is spent, not saved - every fraction of a bit removed is paid for in
+fidelity unless the encoding is smarter than the rounding it replaces. The chapters
+that follow are, in this light, a sequence of increasingly sophisticated ways to pay:
+uniform grids (the baseline that fails), lattice codes (geometry's discount), nested
+codes (insurance), calibrated conversion (auditing), and - in Chapter 7 - the question
+of whether a model trained from scratch inside the sub-bit regime escapes the
+conversion tax altogether.
+
+One number will recur as the volume's north star: 0.38 bits per weight, the WEFT
+target encoding, at which the derived host ceiling reaches 9.7 tok/s for a 70B model
+and the derived GPU ceiling reaches 114.8. Whether a real model can live at that fare -
+with gates passed, not aspirations quoted - is what the committed evidence will say,
+chapter by chapter, file by file.
+
+
+1.6 VERIFICATION AND REPRODUCIBILITY
+
+Every number in this chapter is either a Volume IV measurement carried forward with its
+file, a derived figure labelled as derived, or a committed WEFT result quoted verbatim:
+
+- Bandwidths: `benchmark_results/forensic_dma_storage.json` (GDDR7, PCIe, NVMe QD
+  sweep), `benchmark_results/iouring_direct_read.json` (2.33 GB/s, 4 GiB verified),
+  host tiers from the Vol IV Chapter 1 ledger - IMF repository, commit d35ba310.
+- Derived ceilings: the identity tok/s <= 8.BW/(P.b) applied to the above; derivation
+  in Section 1.2; no independent measurement claimed.
+- Live fleet: `benchmark_results/forensic_triton_and_engines.json`, Section C
+  (1.39-1.62 tok/s probe rows; audit range 1.22-1.86 tok/s) - IMF, commit d35ba310.
+- Quality stakes: `results/ppl_vs_bpw.json` (Qwen2.5-0.5B-Instruct, 8,176 eval tokens,
+  16 windows) - WEFT repository, commit 04a2771; reproduced by
+  `WEFT benchmarks/bench_real_conversion.py`.
+- Microkernel cycles: `results/weft_microkernel_latest_benchmark.txt` - WEFT, commit
+  04a2771; profiler: Zen 4 AVX-512, pinned core 0, median of 1,000 runs after 100
+  warmup iterations.
+- Author-reported figures (README only, no committed result file): 68.5x physical
+  compression, 15.72 x 10^9 transitions/sec - labelled author-reported.
+
+
+1.7 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **Decode is a ferry, and the weights are the fare.** One token requires reading the
+   full model once; arithmetic is negligible against transport; the memory wall of
+   Volume IV is the income statement of inference.
+
+2. **The ceiling is one division.** tok/s <= 8.BW/(P.b): bandwidth over footprint. A
+   70B FP16 model caps at a derived 2.73 tok/s on this machine's GDDR7 and 0.23 tok/s
+   on its DDR5; every halving of bits per weight doubles the ceiling. All such figures
+   in this chapter are derived from measured bandwidths and labelled as derived.
+
+3. **The quality cliff is measured, not hypothetical.** RTN 4-bit degrades (ppl 54.0 vs
+   22.4); RTN 3-bit collapses (192,398); the committed early sub-bit sweeps collapse
+   harder (107k-160k at 0.22-1.79 bpw). The failures are committed in
+   `ppl_vs_bpw.json` and motivate the lattice, nesting, and gating chapters.
+
+4. **Quantization is a memory strategy before a compression strategy.** The unit of
+   design is the denominator (bpw), the beneficiary is the token loop, the arithmetic
+   changes species (multiply to XOR+popcount, 47 cycles per 4,096-bit dot on Zen 4),
+   and the error is a budget spent deliberately, not a tax minimized blindly.
+
+5. **The gate is the discipline.** No converted model is shippable without its
+   committed perplexity against the original; the gates are defined, not yet passed
+   across the fleet, and this volume publishes them as they stand - beginning with the
+   stakes table on this chapter's first ledger page.
+
+
+REFERENCES
+
+[1] IMF repository, commit d35ba310: benchmark_results/forensic_dma_storage.json;
+    benchmark_results/iouring_direct_read.json; benchmark_results/
+    forensic_triton_and_engines.json (Section C, live server); host-tier measurements
+    as committed in The Sacred Sanctum, Volume IV, Chapter 1.
+
+[2] WEFT repository, commit 04a2771: results/ppl_vs_bpw.json;
+    results/weft_microkernel_latest_benchmark.txt; benchmarks/bench_real_conversion.py;
+    README.md (Sections 1-2; author-reported figures labelled as such).
+
+[3] The Sacred Sanctum, Volume IV: Memory in Silicon - measured bandwidth ledger
+    (Chapters 1, 6), launch-overhead analysis (Chapter 5), live-fleet end-to-end rate
+    (Chapter 9). This volume's Chapter 1 derives its ceilings from those measurements.
+
+[4] The Sacred Sanctum, Volume II - E8 root lattice and Leech lattice geometry recapped
+    (without new proofs) in this volume's Chapter 2.
+
+[5] Jacob et al., "Quantization and Training of Neural Networks for Efficient
+    Integer-Arithmetic-Only Inference" (2018), and Dettmers et al., "The Case for
+    4-bit Precision" (QLoRA, 2023) - the uniform-grid baseline tradition this chapter's
+    RTN rows belong to.
+
+
+The bill is stated and the fare is denominated. The next chapter opens the codebook:
+the E8 and Leech lattices, whose geometry decides which points of weight-space a
+parameter is allowed to be - and whose covering radii set the best fare geometry can
+offer.

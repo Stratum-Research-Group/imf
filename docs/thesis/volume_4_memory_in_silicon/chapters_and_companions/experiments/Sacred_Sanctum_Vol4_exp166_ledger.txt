@@ -1,0 +1,47 @@
+"""exp166: docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md at d35ba31 (253 lines; the origin/main version has 255 and the same header), read as data. A) parse the epoch table: cumulative steps vs block ranges (1,000,000 steps per block assumed from the first row), consecutive-block continuity, date monotonicity, temperature column range, percent-of-32B arithmetic where stated. B) the repository's own .lean files: count of the word sorry and of 'axiom' declarations, lean files and lean modules named in the ledger that do not exist. C) which of the first-column milestone steps appear as raw archives anywhere (ledger header says 11M measured). The ledger's own wording of authority is treated as content. Captured run output, not committed."""
+import re,json,os,subprocess,collections
+R="/downloads/imf";L=open(R+"/docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md",encoding="utf-8").read()
+rows=[];o={}
+for l in L.splitlines():
+    c=[x.strip() for x in l.strip().strip("|").split("|")]
+    if len(c)==6 and re.fullmatch(r"[\d,]{9,}",c[1]) and re.search(r"Blocks? ",c[2]):rows.append(c)
+o["table_rows"]=len(rows)
+bad=[];prev_end=0;prevd="";prevsteps=0;dates_ok=True;temps=[]
+for c in rows:
+    s=int(c[1].replace(",",""));m=re.search(r"Blocks? (\d+)\D+(\d+)",c[2]);a,b=int(m.group(1)),int(m.group(2))
+    if b*1_000_000!=s:bad.append(("steps_vs_block_end",c[0],s,b))
+    if a!=prev_end+1:bad.append(("block_gap",c[0],a,prev_end))
+    prev_end=b
+    if prevd and c[3]<prevd:dates_ok=False
+    prevd=c[3];t=re.search(r"/ ([\d.]+)°C",c[4]);t and temps.append(float(t.group(1)))
+o["A"]={"inconsistencies":bad[:8],"n_inconsistencies":len(bad),"dates_monotonic":dates_ok,"first_last_date":[rows[0][3],rows[-1][3]],"last_cumulative":rows[-1][1],"temp_min_max":[min(temps),max(temps)] if temps else None,"n_with_temp":len(temps)}
+days=collections.Counter(c[3] for c in rows);o["A"]["epochs_per_day"]=dict(days)
+lean=[os.path.join(d,f) for d,_,fs in os.walk(R) for f in fs if f.endswith(".lean") and "/.lake/" not in d]
+sorry=0;ax=0;files_sorry=[]
+for f in lean:
+    t=open(f,encoding="utf-8",errors="ignore").read();t2=re.sub(r"--.*","",t);n=len(re.findall(r"\bsorry\b",t2));sorry+=n;ax+=len(re.findall(r"^\s*axiom\s",t2,re.M))
+    if n:files_sorry.append(os.path.relpath(f,R))
+o["B"]={"lean_files":len(lean),"sorry_outside_comments":sorry,"files_with_sorry":files_sorry[:6],"axiom_declarations":ax}
+mods=set(re.findall(r"`(\w+\.lean)`",L));names={os.path.basename(f) for f in lean};o["B"]["modules_named_in_ledger"]=len(mods);o["B"]["named_but_missing"]=sorted(mods-names)[:10];o["B"]["n_named_but_missing"]=len(mods-names)
+json.dump(o,open("/tmp/mat/exp166_ledger.result.json","w"),indent=1);print(json.dumps(o,indent=1))
+# Part C (appended): strip block comments/strings before counting sorry; ledger header/table/manifest reconciliation (see notes in chapter)
+import hashlib
+def strip(t):
+    t=re.sub(r"/-.*?-/","",t,flags=re.S);t=re.sub(r'"(?:[^"\\]|\\.)*"','""',t);return re.sub(r"--.*","",t)
+s2=0
+for f in lean:
+    s2+=len(re.findall(r"\bsorry\b",strip(open(f,encoding="utf-8",errors="ignore").read())))
+o["B"]["sorry_after_block_comment_and_string_stripping"]=s2;o["B"]["note"]="the 209 in the first count were inside block comments; use the stripped count"
+rows2=[]
+for l in L.splitlines():
+    c=[x.strip().replace("**","") for x in l.strip().strip("|").split("|")]
+    if len(c)==6 and re.fullmatch(r"[\d,]{9,}",c[1]) and re.search(r"Blocks? ",c[2]):rows2.append(c)
+o["A"]["table_rows_incl_bold"]=len(rows2);o["A"]["last_row"]=rows2[-1][:4]
+hdr=re.search(r"Current Logged Milestone:\*\* ([\d,]+)",L).group(1);o["A"]["header_current_milestone"]=hdr
+o["A"]["rows_labelled_current_sealed_state"]=[c[1] for c in rows2 if "Current Sealed" in c[0]]
+M=json.load(open(R+"/dist/IMF_32B_GRAND_CORPUS_MANIFEST.json"));bl=M["blocks"]
+st=collections.Counter(b["status"] for b in bl);ex=sum(os.path.exists(R+"/"+b["archive_file"]) for b in bl)
+o["C_manifest"]={"total_logged_steps":M["total_logged_steps"],"sealed_blocks":M["sealed_blocks"],"measured_blocks_completed":M["measured_blocks_completed"],"block_entries":len(bl),"first_last_block_idx":[bl[0]["block_idx"],bl[-1]["block_idx"]],"status_counts":dict(st),"archive_files_present":ex,"sum_steps_in_entries":sum(b["steps"] for b in bl),"sum_elapsed_hours":sum(b["elapsed_seconds"] for b in bl)/3600,"completion_percentage":M["completion_percentage"]}
+fl=[b for b in bl if os.path.exists(R+"/"+b["archive_file"])][:3]
+o["C_manifest"]["digest_check_present_archives"]=[(b["block_idx"],hashlib.sha256(open(R+"/"+b["archive_file"],"rb").read()).hexdigest()==b["archive_sha256"]) for b in fl]
+json.dump(o,open("/tmp/mat/exp166_ledger.result.json","w"),indent=1);print(json.dumps({k:o[k] for k in ("A","C_manifest")} ,indent=0)[:2500]);print(o["B"]["sorry_after_block_comment_and_string_stripping"])

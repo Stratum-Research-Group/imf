@@ -1,0 +1,32 @@
+{
+ "selected": 1302,
+ "all_md_in_phase_dirs": 1307,
+ "skipped_names": [
+  "STREAM_ARITHMETIC_MODULARITY_AND_SWARM_STABILITY.md",
+  "STREAM_CHROMATIC_HOMOTOPY_AND_MORAVA_K_THEORIES.md",
+  "STREAM_GOERSS_HOPKINS_OBSTRUCTIONS_AND_OPERADS.md",
+  "STREAM_GROSS_HOPKINS_DUALITY_AND_DUALIZABLE_OBJECTS.md",
+  "appendix_paper_100_reversal_curse.md"
+ ],
+ "dup_numbers": {},
+ "selected_words": 583410,
+ "per_phase": {
+  "phase_1_core_architecture": 78,
+  "phase_2_formal_verification_and_math_physics": 52,
+  "phase_3_poincare_hyperbolic_kernels": 69,
+  "phase_4_soliton_hierarchies": 86,
+  "phase_5_certified_scaling_lie_geometry_io": 186,
+  "phase_6_blackwell_kernels_and_dma_engines": 831
+ },
+ "template_has_content_token": true,
+ "template_column_count_css": false,
+ "title_in_docstring_three_reports": true,
+ "committed_dist": [
+  "dist/imf_preprint.pdf"
+ ],
+ "committed_pdf_pages": [
+  "1783"
+ ],
+ "committed_pdf_math_input_error_strings": 35,
+ "committed_pdf_words_python_split": 594087
+}

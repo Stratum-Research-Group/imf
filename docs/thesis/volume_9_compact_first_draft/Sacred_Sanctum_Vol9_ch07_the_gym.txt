@@ -1,0 +1,174 @@
+Chapter 7
+The Gym: Training and Evaluation Machinery
+
+A gym that reports its own scores needs an outside judge. This one
+ships a pipeline for that - and endpoints that skip it.
+
+
+7.1  What the gym is
+--------------------
+The repositories ship two layers of exercise machinery. The IMF
+"megagym" pipeline (scripts/run_megagym_pipeline.py, IMF @
+d35ba310) is an eight-stage verification and certification
+sequence; serving endpoints (/v1/megagym/routine,
+/v1/megagym/seal-block, /v1/troubleshoot/pipeline) report gym
+status to API clients. WEFT's side has the smaller committed
+artifact: benchmarks/results/cyclic_adapter_stress_gym_report.json,
+a stress-gym result file. This chapter reads all three. Run
+record FM-3 (this volume) executed three read-only portions of
+the pipeline directly; the rest is source-inspected, with what
+was not run stated in 7.5.
+
+7.2  The endpoints versus the manifest
+--------------------------------------
+Finding M-02 (static; high for certification claims). The
+/v1/megagym/routine endpoint (serve_openai_compatible_api.py,
+lines 954-969) reads the corpus manifest from disk - and then
+returns certification status as string literals written into the
+endpoint code:
+
+    "routine_status": "Blocks 01-11 Sealed (11,000,000 certified
+                       steps)",
+    "invariants": "0 sorry | 0 axioms | 100% Kernel Verified"
+
+These strings are computed from nothing. They also disagree with
+the committed manifest the same handler reads: the manifest as
+committed at this pin (a static repository artifact, not a
+measurement of live deployment state) carries 5,600 sealed blocks
+and 5,600,000,000 logged steps, figures the literal's
+"11,000,000 certified steps" matches in neither field. The
+certification surface is decoupled from the certifying machinery
+and from the committed data it claims to summarize.
+
+Finding M-03 (static; medium). The /v1/troubleshoot/pipeline
+endpoint (lines 970-985) builds its checks dict mixing hardcoded
+literals - "port_8092_healthy": True, "ollama_cleared": True -
+with real ones (a VRAM comparison, torch.cuda.is_available()). A
+diagnostics endpoint that reports some checks as passing without
+performing them shares the defect class of Volume VIII's S-13:
+the report does not distinguish measured from assumed.
+
+7.3  The pipeline, source-inspected and partially executed
+----------------------------------------------------------
+The eight stages, as implemented (all IMF @ d35ba310):
+
+  1. Hardware discovery - reads /proc/cpuinfo, queries torch via
+     uv; failures degrade to warnings.
+  2. Parquet lake audit - runs scripts/repair_parquet_lake.py
+     FIRST, discarding its result, then audits the lake. Finding
+     M-05 (static): the repair script rewrites non-conforming
+     partitions (pq.write_table), so the audit measures the lake
+     only after mutation, and the repair's own pass/fail is
+     unchecked. An audit-after-repair cannot establish the
+     pre-repair state it certifies.
+  3. Manifest audit - reads dist/IMF_32B_GRAND_CORPUS_MANIFEST.json
+     and globs dist/parquet_lake/*.parquet. Finding M-06 (static,
+     confirmed by execution): the stage performs no boundary
+     validation. The code checks only that partition files exist,
+     then prints "Dynamic lake discovery matches sealed boundary
+     (Block 5600)" - a success message with no comparison behind
+     it. FM-3 observed exactly this: success printed in a run
+     where the stage had read 5,600 sealed blocks from the
+     manifest and globbed 75 partition files, without validating
+     any mapping between the two. Whether those numbers SHOULD
+     correspond under some partition scheme is precisely the
+     check the stage omits.
+  4-5. Worked examples and pytest suite - real subprocess calls;
+       exit codes propagate to the pipeline's result.
+  6-7. GPU benchmarks and Lean audit - Finding M-07 (static):
+       --skip-gpu and --skip-lean make their stages return True,
+       and the final summary table prints every skipped stage as
+       PASSED. Skips are logged at stage time but not
+       distinguished in the report, so a skipped run's summary
+       overstates its coverage.
+  7. Lean audit's own scan - Finding M-08 (static): the sorry/admit
+     scan covers top-level lean/*.lean only (non-recursive glob),
+     comment-stripped by the module's own ad-hoc parser. FM-3
+     executed this scan with the module's own remove_comments_
+     nested: 184 files, 0 sorry/admit occurrences - an executed
+     result within that scanned scope, not a kernel judgment.
+  8. Thesis checksums - real sha256sum -c / sha512sum -c
+     verification. FM-3 executed it: 21/21 OK under both
+     algorithms. This is the pipeline's strongest stage as
+     written: the check performed is the check reported.
+
+7.4  The stress-gym result file
+-------------------------------
+benchmarks/results/cyclic_adapter_stress_gym_report.json (WEFT @
+04a2771) reports 500 adapter-switch cycles across 161 adapters in
+11.75 s, average switch latency 23.5 ms, p99 106.9 ms, residual
+drift 0.0, memory leakage 0 bytes - repository-reported, not
+reproduced here. The file also carries "spectral_stability_
+guaranteed": true. Finding M-04 (low): this field is unsupported
+by any evidence inspected for this volume - no supporting theorem
+or measurement behind it was found in the inspected sources,
+which does not establish that none exists elsewhere. Until
+grounded, the field reads as a guarantee-typed assertion in a
+measurement artifact: not evidence either way.
+
+7.5  Verification and Reproducibility
+-------------------------------------
+Run record FM-3. Environment: CPU-only test environment (no CUDA
+device), Python 3 with pyarrow, IMF @ d35ba310. The verbatim
+driver, run from the repository root:
+
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "megagym_pipeline", "scripts/run_megagym_pipeline.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    r3 = m.stage_manifest_audit()        # Stage 3, direct call
+    r8 = m.stage_thesis_checksums()      # Stage 8, direct call
+    lean_files = list((m.REPO_ROOT / "lean").glob("*.lean"))
+    sorry = 0
+    for lf in lean_files:                # Stage 7 scan portion,
+        content = lf.read_text(encoding="utf-8", errors="ignore")
+        clean = m.remove_comments_nested(content)   # module's own
+        for ln, line in enumerate(clean.splitlines(), 1):
+            c = line.strip()
+            if "sorry" in c.split() or "admit" in c.split():
+                sorry += 1
+    print(len(lean_files), sorry)
+
+Outputs as quoted in 7.2 and 7.3: stage 3 returned True with the
+unvalidated boundary message; stage 8 passed 21/21 under both
+algorithms; the scan covered 184 files with 0 occurrences. Not
+run: stage 2 (its repair step mutates dist/parquet_lake - unsafe
+by design for a read-only review); stages 4-5 (uv-managed
+environments, not exercised); stage 6 (no CUDA device present);
+stage 7's subprocess validators verify_lean4_axioms.py and
+verify_mathlib_proof_integrity.py (Lean toolchain not exercised);
+stage 1's uv query (not exercised). Manifest figures quoted in
+7.2 are static committed values at the pin, not live deployment
+state. Endpoint findings from static reads of
+serve_openai_compatible_api.py lines 954-985. WEFT report file
+values as committed.
+
+7.6  Chapter Summary and Formal Manifest
+----------------------------------------
+1. The gym's serving endpoints report certification and
+   diagnostics as string literals, one of them stale against the
+   manifest the same handler reads (M-02, M-03).
+2. The pipeline is a mixed instrument: real exit-code propagation
+   and an executed 21/21 dual-checksum pass, alongside an
+   audit-after-repair stage (M-05), a success message without a
+   comparison (M-06), skips reported as passes (M-07), and a
+   top-level-only sorry scan (M-08). Committed output from this
+   pipeline inherits these distinctions - a PASSED line is
+   evidence of what the stage code actually did, no more.
+3. The stress-gym JSON's measured fields are repository-reported;
+   its guarantee-typed field is unsupported by inspected evidence
+   (M-04).
+
+References
+----------
+IMF @ d35ba310: scripts/run_megagym_pipeline.py;
+scripts/serve_openai_compatible_api.py;
+scripts/repair_parquet_lake.py; dist/IMF_32B_GRAND_CORPUS_MANIFEST.json.
+WEFT @ 04a2771: benchmarks/results/cyclic_adapter_stress_gym_report.json.
+Volume VII, Ch. 5 (formal-suite scope: two fully read files and
+463 name-cooccurrences); Volume VIII, Ch. 6 (S-13); run record
+FM-3 (this volume).
+
+The gym closes the machinery tour. Chapter 8 assembles the manual's
+last artifact: the IMF deployment checklist, end to end.

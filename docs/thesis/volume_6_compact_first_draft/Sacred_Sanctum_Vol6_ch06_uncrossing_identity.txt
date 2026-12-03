@@ -1,0 +1,183 @@
+VOLUME VI: LEARNING WITHIN THE OPERATOR
+Trainable Structure, Hypercube Cells, and Scaling Beyond Dense Weights
+
+
+CHAPTER 6: THE UNCROSSING IDENTITY AS A LEARNING OPERATOR
+
+"Two ropes that cross can be swapped in two ways: cut and retie, which is exact but
+leaves a knot, or slide one through the other's shadow, which is what the singlet
+identity does - no knot, no approximation, only a phase. Learn to weave with the
+phase and the crossing costs you nothing."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+Across the repository boundary from IMF sits TensorSAT (pin b2e2ea3), born from a
+complexity-theory event: the October 2026 refutation of the Exponential Time
+Hypothesis for 3-SAT, whose algorithmic core - planar grid tensor-network contraction
+via discrete singlet uncrossing - turns out to be an exact, learnable linear operator
+for sequence models. This chapter presents the identity (SWAP = I - 2|singlet><singlet|,
+with phase factors in {-1, 0, +1}), its Lean 4 lineage (the committed code cites
+Groundwork.s and Groundwork.uncross by name), and the production stack built on it:
+SingletAttention with cached O(1) decoding, the hybrid local-window/global-accumulator
+gate, the decay stabilizer, and the softmax-to-singlet adapter. The chapter also keeps
+the series' honesty discipline in a new territory: the mapping from the exact integer
+uncrossing to the learned low-rank singlet projections is engineering, not theorem -
+and the stabilizer's decay factor is Chapter 3's damping ceiling in another notation.
+Both observations make the system more credible, not less: they locate exactly where
+the proof ends and the craft begins.
+
+
+6.1 THE IDENTITY
+
+In any interaction graph, all-to-all structure means crossings: pairs of interactions
+that cannot be laid flat without intersecting. The uncrossing identity from the ETH-
+refutation work decomposes such a crossing exactly. For single-bit values, with the
+singlet phase factor s(p, q) = (-1)^p [p != q]:
+
+    crossing(x, y, u, v) = identity(x, y, u, v) - s(x, y) . s(u, v)
+
+and for interaction widths of lambda bits, the crossing expands into lambda + 1
+operator slices, each of bounded rank product (<= 12^lambda). The committed evaluator
+(`tensorsat/uncrossing.py`, TensorSAT pin b2e2ea3) computes each slice without dense
+allocation - a subset sum over phase products - and its docstring anchors the code to
+the proof: "Matches Lean 4 definition: Groundwork.s". The identity is exact in the
+strongest sense available to floating-point engineering: the phase factors are
+integers in {-1, 0, +1}, so the decomposition introduces no representation error of
+its own. The README's scientific benchmark (author-reported; Chapter 7 applies the
+labels) puts FP64 contraction drift at machine epsilon, 2.22 x 10^-16, which is what
+exactness looks like through IEEE 754 glasses.
+
+
+6.2 FROM IDENTITY TO ATTENTION - AND WHERE THE PROOF ENDS
+
+The production layer is `tensorsat/attention.py`: SingletAttention. Its forward pass
+is honest linear attention wearing the uncrossing vocabulary, and saying so precisely
+is this chapter's main service:
+
+- Standard Q, K, V projections to per-head vectors.
+- **Learnable singlet bases**: per head, two matrices singlet_u, singlet_v of shape
+  (head_dim, R), R the singlet count (default 16) - the trainable structure of this
+  volume's title, initialized at 0.02 and shaped entirely by gradients.
+- Low-rank projections Q_s = Q . U, K_s = K . V_basis, fused in a Triton JIT kernel
+  (`tensorsat/triton_kernel.py`) with an automatic PyTorch einsum fallback on CPU or
+  under autograd.
+- The global context is a running accumulator S_t = S_{t-1} + K_s,t^T V_t - updated in
+  chunks bounded by chunk_size, cached across generation steps by the committed
+  KVCache, whose step latency is O(1) in context depth.
+
+Here is the boundary this volume insists on drawing. The singlet-swap decomposition
+of Section 6.1 is a theorem - exact, Lean-cited, integer-phased. The attention layer
+does not evaluate that decomposition; it *learns* its low-rank structure, using the
+singlet basis as a feature map in the linear-attention sense. Nothing about that is
+illegitimate - linear attention with learned feature maps is a respectable family -
+but the claim chain is "the crossing identity is exact" plus "we built a learnable
+operator in its image," not "the attention layer inherits the theorem." The README's
+own framing ("operationalizes the algorithmic core") is accurate; this volume's
+reading is the same one, stated plainly: theorem at the bottom, craft on top, and the
+seam is visible and documented.
+
+
+6.3 THE PRODUCTION TRIO: HYBRID, STABILIZER, ADAPTER
+
+Three modules turn the layer into a system, and each answers a failure mode this
+volume has already measured somewhere else.
+
+**The hybrid gate** (`tensorsat/hybrid.py`) answers capacity saturation - the linear
+accumulator's known weakness at exact recall, which is TensorSAT's version of Chapter
+3's capacity ladder. The fix is architectural honesty: keep an exact local sliding
+window (SDPA over the last W tokens) for sharp syntactic and entity recall, and blend
+it with the global singlet accumulator through a learned softmax gate -
+g_local . LocalSDPA + g_global . SingletGlobal. The linear engine carries the
+unbounded background; the window carries the needles.
+
+**The decay stabilizer** (`tensorsat/stabilizer.py`) answers state explosion -
+TensorSAT's version of Chapter 3's damping ceiling, in another notation. The running
+state is contracted each step: S_t = gamma . S_{t-1} + K_s^T V, with gamma a learned
+or data-dependent factor in (0, 1] bounding the spectral radius, and a StateRMSNorm
+over the (rank, dim) state matrix bounding dynamic range in reduced precision, with
+an FP64-preserving path for scientific use. Two repositories, two notations, one
+physics: an accumulator whose transition is (near-)isometric must bleed energy or
+burst - IMF measures the ceiling (Chapter 3's committed tables), TensorSAT builds the
+valve.
+
+**The softmax-to-singlet adapter** (`tensorsat/adapter.py`) answers portability:
+translate a pretrained softmax checkpoint's weights into singlet space by
+feature-matching distillation against causal SDPA targets - Chapter 4's method in
+its third costume, here explicitly labelled experimental approximation by its own
+module docs. Given Chapter 4's committed verdict on naive distillation, the adapter's
+own caution label is the right one, and its acceptance test is registered with the
+others in Chapter 9.
+
+
+6.4 THE LEAN THREAD
+
+One thread ties the identity back to the series' proof ambitions: the code cites its
+formal counterpart by name (Groundwork.s, Groundwork.uncross - the Lean 4
+formalization of the uncrossing construction). The full audit of what is proved,
+what is specified, and what is only claimed belongs to Volume VII; this chapter
+records the pointer and the pin. It is the same posture as IMF's Cut-RSI optimizer
+(Chapter 5): verification claimed at the seam between math and kernel, audit
+scheduled, label applied until then.
+
+
+6.5 VERIFICATION AND REPRODUCIBILITY
+
+- Identity: `tensorsat/uncrossing.py` (TensorSAT, pin b2e2ea3) - s_factor and
+  eval_slice_A quoted and described; Lean anchors named in docstrings
+  (Groundwork.s, Groundwork.uncross).
+- Attention: `tensorsat/attention.py` (SingletAttention, KVCache, chunked causal
+  accumulation, Triton/PyTorch dispatch); `tensorsat/triton_kernel.py`.
+- System modules: `tensorsat/hybrid.py` (local/global gate), `tensorsat/stabilizer.py`
+  (DecayStabilizer, StateRMSNorm), `tensorsat/adapter.py` (SoftmaxToSingletAdapter,
+  labelled experimental by its authors).
+- TensorSAT commits no result JSONs at the pin; every performance figure associated
+  with this stack is handled in Chapter 7 under author-reported labels. This chapter
+  quotes code and design only and re-measured nothing.
+
+
+6.6 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **The uncrossing identity is exact and Lean-anchored:** SWAP = I - 2|singlet><
+   singlet|, integer phase factors, slice evaluation without dense allocation, code
+   citing Groundwork.s by name.
+
+2. **SingletAttention is learnable structure in the identity's image - not the
+   theorem itself.** The exactness claim ends at the decomposition; the attention
+   layer is a linear-attention operator with learned singlet bases, and the seam is
+   documented.
+
+3. **The production trio answers measured failure modes:** the hybrid window answers
+   capacity saturation (Chapter 3's ladder), the decay stabilizer answers state
+   explosion (Chapter 3's ceiling - same physics, second notation), the adapter
+   answers portability with its own experimental label.
+
+4. **The cache is O(1) by construction** - chunked running accumulator, KVCache step
+   latency independent of depth - the TensorSAT cousin of IMF's rolling cache.
+
+5. **Verification is claimed at the seams and audited later:** Lean pointers here,
+   the Volume VII audit there; until then every claim wears its label.
+
+
+REFERENCES
+
+[1] TensorSAT repository, pin b2e2ea3: tensorsat/uncrossing.py, attention.py,
+    hybrid.py, stabilizer.py, adapter.py, triton_kernel.py; README.md (Sections 1-3).
+
+[2] The ETH-refutation paper: "A 2^{o(n)} Time Algorithm for 3-SAT" (October 2026) -
+    the uncrossing construction TensorSAT operationalizes; Lean 4 formalization
+    (Groundwork.uncross), audit deferred to Volume VII.
+
+[3] This volume, Chapter 3 (the IMF damping ceiling and capacity ladder - the same
+    physics), Chapter 4 (distillation - the adapter's method), Chapter 7 (the
+    benchmarks and their labels), Chapter 9 (the experiment register).
+
+[4] Linear attention: Katharopoulos et al., "Transformers are RNNs" (2020); feature-map
+    linear attention as the family SingletAttention belongs to.
+
+
+The operator is exact at the bottom and learned at the top, and both ends are now
+labeled. The numbers it ships with - crossover tables, million-token projections,
+per-step latencies - get their labels audited next.

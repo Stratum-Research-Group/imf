@@ -1,0 +1,242 @@
+=====================================================================
+CHAPTER 2: THE GENUINE CORE
+=====================================================================
+
+"The way to honor a real proof is to read it. Skimmed, it is
+indistinguishable from a fake one."
+
+Abstract
+--------
+Before the autopsy of Chapter 3, this chapter reads a genuine proof
+closely: Pilot/CayleyOrthogonal.lean in IMF's lean_pilot tree, which
+proves that the Cayley transform of a real skew-symmetric matrix is
+orthogonal, and its consumer lean/CayleyNormPreservation.lean, which
+turns orthogonality into inner-product and norm preservation. This is
+the algebraic foundation of the rolling unitary cache whose Frobenius
+conservation was measured in Volumes I and VI. The proof is faithful:
+its statement quantifies over actual matrices with an actual
+skew-symmetry hypothesis, and its development uses the mathematics the
+claim requires. This is what proved-faithful looks like, and the
+chapter serves as the calibration standard for the statement audit.
+
+2.1  What needs proving
+-----------------------
+The rolling cache (Volume I, Chapter 3; Volume VI, Chapter 3) advances
+its state by a skew-symmetric generator Omega and maps it to an
+orthogonal transition by the Cayley transform R = (I + Omega)^{-1}
+(I - Omega). Two claims must be kept apart here, and this volume keeps
+them apart everywhere. The algebraic claim is exact: over the real
+numbers, the exact Cayley map of a skew-symmetric matrix is orthogonal
+and preserves norms with no error term at all. The numerical claim is
+not exact: the shipped kernel realizes this map in floating-point
+arithmetic, on measured horizons, and its conservation behavior is an
+empirical matter - the Frobenius-drift artifacts of Volumes I and VI
+quantify it over the horizons actually run. The proof covers the ideal
+map over the reals; it says nothing, by itself, about rounding. For
+the algebraic claim to be proved rather than measured, three facts are
+needed:
+
+  (i)   I + A is invertible whenever A^T = -A;
+  (ii)  the transform U = (1 + A)^{-1} * (1 - A) satisfies U^T U = 1;
+  (iii) orthogonality of U implies inner-product preservation,
+        (U x) . (U y) = x . y, and hence norm preservation.
+
+Each of these is a statement about matrices. A faithful proof must
+quantify over Matrix (Fin n) (Fin n) R with the hypothesis hA : A^T = -A.
+Anything less - a constant, a scalar, a bare real - fails the statement
+audit no matter how cleanly it compiles.
+
+2.2  Step one: skew-symmetric quadratic forms vanish
+----------------------------------------------------
+The Pilot development begins with the fact that a skew-symmetric matrix
+annihilates its own quadratic form. From lean_pilot/Pilot/CayleyOrthogonal.lean
+(IMF @ d35ba310):
+
+    theorem skew_quadratic_zero {n : N} (A : Matrix (Fin n) (Fin n) R)
+        (hA : A^T = -A) (x : Fin n -> R) : x . (A x) = 0 := by
+      have h1 : x . (A x) = (A^T x) . x := by
+        rw [dotProduct_mulVec, <- mulVec_transpose]
+      have h2 : (A^T x) . x = - (x . (A x)) := by
+        rw [hA, neg_mulVec, neg_dotProduct, dotProduct_comm]
+      have h3 : x . (A x) = - (x . (A x)) := h1.trans h2
+      linarith
+
+The shape of the argument is the classical one: the scalar x.Ax equals
+its own transpose, transposing introduces the skew-symmetry, so the
+scalar equals its own negative and must be zero. But note what makes it
+a faithful formalization rather than a sketch: each rewrite names a
+Mathlib lemma (dotProduct_mulVec, mulVec_transpose, neg_mulVec,
+dotProduct_comm), and the final step is linear arithmetic over a real
+equation. The proof does not gesture at the argument; it walks it.
+
+2.3  Step two: invertibility from injectivity
+---------------------------------------------
+The Cayley transform's denominator is I + A, and invertibility of I + A
+for skew-symmetric A is exactly the step casual treatments skip. The
+Pilot file proves it, through the route the mathematics prescribes -
+a matrix with trivial kernel is injective, and a square injective
+matrix is a unit:
+
+    theorem one_add_skew_isUnit {n : N} (A : Matrix (Fin n) (Fin n) R)
+        (hA : A^T = -A) : IsUnit (1 + A) := by
+      rw [<- Matrix.mulVec_injective_iff_isUnit]
+      intro x y hxy
+      have hz : (1 + A) (x - y) = 0 := by
+        rw [mulVec_sub, hxy, sub_self]
+      set z := x - y with hzdef
+      have hAz : A z = -z := by
+        have : z + A z = 0 := by simpa [add_mulVec] using hz
+        exact eq_neg_of_add_eq_zero_right this
+      have hq := skew_quadratic_zero A hA z
+      rw [hAz, dotProduct_neg, neg_eq_zero] at hq
+      have : z = 0 := dotProduct_self_eq_zero.mp hq
+      exact sub_eq_zero.mp this
+
+The reasoning deserves a slow reading because it is the load-bearing
+step of the whole cache. If (I + A)z = 0, then Az = -z. Feed z into the
+vanishing quadratic form: z.Az = 0 becomes -z.z = 0, so z.z = 0, so
+z = 0 by positive-definiteness of the real inner product
+(dotProduct_self_eq_zero). The kernel is trivial; the matrix is
+injective; by mulVec_injective_iff_isUnit it is a unit. Every
+ingredient - skew-symmetry, the inner product's definiteness, the
+finite-dimensional injective-iff-invertible bridge - is a real fact
+about the real objects, and each is cited from Mathlib by name.
+
+2.4  Step three: orthogonality
+------------------------------
+With units in hand, the main theorem is an algebraic calculation,
+quoted here in full from the committed file:
+
+    theorem cayley_orthogonal {n : N} (A : Matrix (Fin n) (Fin n) R)
+        (hA : A^T = -A) :
+        ((1 + A)^{-1} * (1 - A))^T * ((1 + A)^{-1} * (1 - A)) = 1 := by
+      have hu : IsUnit (1 + A) := one_add_skew_isUnit A hA
+      have hA' : (-A)^T = -(-A) := by simp [hA]
+      have hv : IsUnit (1 + -A) := one_add_skew_isUnit (-A) (by simpa using hA')
+      have hsub : (1 - A) = 1 + -A := by abel
+      have hT : (1 + A)^T = 1 - A := by simp [transpose_add, hA, sub_eq_add_neg]
+      have hcomm : Commute (1 + A) (1 - A) := by
+        show (1 + A) * (1 - A) = (1 - A) * (1 + A)
+        simp only [mul_sub, sub_mul, add_mul, mul_add, one_mul, mul_one]
+        abel
+      have hu' : IsUnit (1 - A) := hsub ▸ hv
+      have hdu : IsUnit (1 + A).det := (isUnit_iff_isUnit_det _).mp hu
+      have hdv : IsUnit (1 - A).det := (isUnit_iff_isUnit_det _).mp hu'
+      have hT2 : (1 - A)^T = 1 + A := by simp [transpose_sub, hA]
+      rw [transpose_mul, transpose_nonsing_inv, hT, hT2]
+      have e1 : (1 + A)^{-1} * (1 + A) = 1 := nonsing_inv_mul _ hdu
+      have e2 : (1 - A) * (1 - A)^{-1} = 1 := mul_nonsing_inv _ hdv
+      have e3 : (1 - A)^{-1} * (1 - A) = 1 := nonsing_inv_mul _ hdv
+      have e4 : (1 + A) * (1 + A)^{-1} = 1 := mul_nonsing_inv _ hdu
+      have hc2 : (1 - A)^{-1} * (1 + A) = (1 + A) * (1 - A)^{-1} := by
+        calc (1 - A)^{-1} * (1 + A)
+            = (1 - A)^{-1} * (1 + A) * ((1 - A) * (1 - A)^{-1}) := by
+              rw [e2, mul_one]
+          _ = (1 - A)^{-1} * ((1 + A) * (1 - A)) * (1 - A)^{-1} := by
+              simp only [mul_assoc]
+          _ = (1 - A)^{-1} * ((1 - A) * (1 + A)) * (1 - A)^{-1} := by
+              rw [hcomm.eq]
+          _ = (1 + A) * (1 - A)^{-1} := by
+              rw [<- mul_assoc, e3, one_mul]
+      rw [<- hc2, mul_assoc, <- mul_assoc (1 + A), e4, one_mul, e3]
+
+The heart of the calculation is the commutation lemma hc2: the factors
+I + A and I - A are polynomials in the same matrix, so they commute,
+and their inverses commute with them - but in a proof assistant none
+of this is free. The calc block inserts the unit (I - A)(I - A)^{-1},
+re-associates, swaps the commuting factors, and cancels. Transposes are
+pushed through products and inverses by transpose_mul and
+transpose_nonsing_inv; the skew-symmetry hypothesis rewrites (1 + A)^T
+to 1 - A; the four unit laws e1-e4 discharge the inverse
+cancellations. This is precisely the chalkboard argument, made to pay
+full price.
+
+The file closes with #print axioms cayley_orthogonal - the audit-one
+hook, emitted where a reviewer can see it.
+
+2.5  The consumer: norm preservation
+------------------------------------
+lean/CayleyNormPreservation.lean imports Pilot.CayleyOrthogonal and
+spends the orthogonality immediately:
+
+    theorem cayley_inner_product_preservation {n : N}
+        (A : Matrix (Fin n) (Fin n) R) (hA : A^T = -A)
+        (x y : Fin n -> R) :
+        let U : Matrix (Fin n) (Fin n) R := (1 + A)^{-1} * (1 - A)
+        (U x) . (U y) = x . y := by
+      intro U
+      have hU_ortho : U^T * U = 1 := cayley_orthogonal A hA
+      have h1 : (U x) . (U y) = (vecMul (U x) U) . y := by
+        rw [dotProduct_mulVec]
+      have h2 : vecMul (U x) U = (U^T * U) x := by
+        rw [<- mulVec_transpose, mulVec_mulVec]
+      rw [h1, h2, hU_ortho, one_mulVec]
+
+    theorem cayley_norm_preservation ... :
+        (U x) . (U x) = x . x := cayley_inner_product_preservation A hA x x
+
+This is the theorem the rolling cache's algebra consumes. Its scope
+is exact and exact only: for the ideal Cayley transition over the
+reals, norm drift is zero by proof, not by tolerance. What the shipped
+floating-point kernel does over long runs is a separate question that
+no proof in this repository attempts; it is answered by measurement,
+and Volume VI measured it - Frobenius drift over the horizons actually
+executed, in the committed rolling-cache artifact. Proof bounds the
+ideal; measurement bounds the realization; neither substitutes for the
+other, and this volume cites them as a pair.
+
+2.6  Why this passes the statement audit
+----------------------------------------
+Apply Chapter 1's test. The statement mentions the system: real
+matrices over Fin n, a skew-symmetry hypothesis, the Cayley transform
+built from the identity, addition, and inverse. The definitions in the
+statements are Mathlib's matrix definitions - the same ones a model of
+the cache's algebra would use. The proof obligations the mathematics
+actually requires - invertibility of I + A, commutation of polynomial
+factors - are the obligations the development discharges. Nothing is
+defined away. The file is 60 lines, and all 60 are load-bearing.
+
+Keep this picture in mind for Chapter 3, where the same repository, in
+a file about the same object, does none of these things - and passes
+the same audits anyway.
+
+2.7  Verification and Reproducibility
+-------------------------------------
+1. All quotations are verbatim from lean_pilot/Pilot/CayleyOrthogonal.lean
+   and lean/CayleyNormPreservation.lean, IMF @ d35ba310, with ASCII
+   substitutions for Unicode operators (the dot product, matrix
+   transpose, inverse) that change typography but not content.
+2. The axiom footprint: the file ends with #print axioms
+   cayley_orthogonal; the committed AXIOMS.md records the pilot
+   manifest under the allowed set propext / Classical.choice /
+   Quot.sound with sorryAx strictly 0. Building lean_pilot requires the
+   pinned mathlib toolchain; the build is run by
+   scripts/verify_lean4_axioms.py phase 1.
+3. Classification: proved-faithful. This is the volume's calibration
+   example for the label.
+
+2.8  Chapter Summary and Formal Manifest
+----------------------------------------
+1. The rolling cache's conservation law rests on three faithful
+   lemmas: skew-symmetric quadratic forms vanish (skew_quadratic_zero),
+   I + A is a unit (one_add_skew_isUnit), and the Cayley transform is
+   orthogonal (cayley_orthogonal). All three are genuinely proved in
+   lean_pilot/Pilot/CayleyOrthogonal.lean.
+2. The consumer theorem cayley_norm_preservation turns orthogonality
+   into the norm identity the cache relies on; the chain from
+   hypothesis to application is complete.
+3. Statement fidelity is visible in the small: the statements quantify
+   over the same mathematical objects the engineering claim concerns,
+   and every proof obligation the mathematics requires is discharged
+   by name.
+4. This pair of files is the volume's calibration standard for
+   proved-faithful. The label exists because the contrast of Chapter 3
+   exists.
+
+References
+----------
+[1] lean_pilot/Pilot/CayleyOrthogonal.lean, IMF @ d35ba310.
+[2] lean/CayleyNormPreservation.lean, IMF @ d35ba310.
+[3] Mathlib4 matrix and inner-product libraries, leanprover-community/mathlib4.
+[4] Volume I, Ch. 3 and Volume VI, Ch. 3 (the rolling cache and its
+    measured Frobenius conservation).

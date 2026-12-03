@@ -1,0 +1,51 @@
+# Exp 169: imf/run_megagym_32b.py + imf/gym_32_families.py + imf/gpu_accelerated_candidate_generator.py at d35ba31.
+# Runs the real generator and the real verify_batch_worker (with fake lean executables). No Lean, no GPU.
+import os,sys,json,types,tempfile,hashlib,collections,stat
+R="/downloads/imf";d=tempfile.mkdtemp();os.chdir(d);sys.path.insert(0,R)
+for n,a in (("imf.triton_unitary_ssm_kernel",{"fused_unitary_ssm_forward":None}),("imf.kernels.triton_fused_poincare_discrete_camassa_holm",{"triton_poincare_discrete_camassa_holm":None})):
+    m=types.ModuleType(n);[setattr(m,k,v) for k,v in a.items()];sys.modules[n]=m
+g=types.ModuleType("imf.gpu_accelerated_candidate_generator");g.gpu_generate_and_filter_candidates=lambda **k:None;sys.modules[g.__name__]=g
+from imf.gym_32_families import GYM_32_FAMILY_SPECS as S, generate_step_theorem as G
+import imf.run_megagym_32b as RM
+o={"families":len(S),"distinct_family_ids":len({s[0] for s in S}),"templates_by_fam_mod_4":4}
+# (a) replicate run_single_block record indexing for block 1
+B=1;per=RM.BLOCK_SIZE//len(S);rem=RM.BLOCK_SIZE%len(S);recs=[];base=(B-1)*RM.BLOCK_SIZE
+for f in range(len(S)):
+    cnt=per+(1 if f<rem else 0)
+    for st in range(0,cnt,RM.BATCH_SIZE):
+        ch=min(RM.BATCH_SIZE,cnt-st);gs=base+f*per+st+1
+        for i in range(ch):recs.append(G(f,gs+i,B))
+o["block1"]={"records":len(recs),"distinct_step_ids":len({r["step_id"] for r in recs}),"distinct_theorem_names":len({r["theorem"] for r in recs}),"distinct_statements":len({r["statement"] for r in recs}),"distinct_stmt_hash":len({r["stmt_hash"] for r in recs})}
+mode=collections.Counter();proof=collections.Counter()
+for r in recs:
+    c=r["code"];proof["by decide" if "by decide" in c else "by omega"]+=1
+    mode["residue" if "%" in r["statement"] else "gcd" if "gcd" in r["statement"] else "n>=c1" if "n ≥" in r["statement"] else "monotone"]+=1
+o["block1"]["templates"]=dict(mode);o["block1"]["proof_tactics"]=dict(proof)
+fam_mode={}
+for f in range(len(S)):fam_mode.setdefault(f%4,[]).append(S[f][0])
+o["families_per_template"]={k:len(v) for k,v in fam_mode.items()}
+# (b) raw stream reproduction attempt for block 1 in batch order, axioms variants
+manifest=json.load(open(R+"/dist/IMF_32B_GRAND_CORPUS_MANIFEST.json"));want=manifest["blocks"][0]["raw_sha256"]
+def stream(ax_omega):
+    h=hashlib.sha256()
+    for r in recs:
+        ax=ax_omega if "by omega" in r["code"] else []
+        c={"step_id":r["step_id"],"block_id":r["block_id"],"family":r["family"],"problem":r["problem"],"theorem":r["theorem"],"statement":r["statement"],"stmt_hash":r["stmt_hash"],"axioms":ax,"axioms_count":len(ax),"certified":True}
+        h.update((json.dumps(c)+"\n").encode())
+    return h.hexdigest()
+o["raw_sha256_reproduction"]={"manifest_block1":want,"in_order_omega_no_axioms":stream([])==want,"in_order_omega_propext":stream(["propext"])==want,"note":"imap_unordered writes in completion order, so the real stream order depends on scheduling"}
+# (c) the real verify_batch_worker with fake lean executables
+def fake(body):
+    p=tempfile.mkdtemp();f=p+"/lean";open(f,"w").write("#!/bin/sh\n"+body);os.chmod(f,0o755);return p
+recs3=[{**r} for r in recs[:3]]
+code="\n".join(r["code"] for r in recs3);b=(0,code,recs3);old=os.environ["PATH"]
+res={}
+for name,body in (("lean_prints_nothing_exit0","exit 0\n"),("lean_prints_classical_choice","for t in "+" ".join(r["theorem"] for r in recs3)+"; do echo \"'$t' depends on axioms: [Classical.choice]\"; done\nexit 0\n"),("lean_missing_on_path",None)):
+    os.environ["PATH"]=fake(body)+":"+old if body is not None else "/nonexistent"
+    ok=RM.verify_batch_worker(b);res[name]={"ok":ok[1],"diag":ok[2][:70],"certified_records":len(ok[3]),"axioms_field":[x["axioms"] for x in ok[3]]}
+os.environ["PATH"]=old;o["verify_batch_worker_cases"]=res
+# (d) pace
+done=[x for x in manifest["blocks"] if x["status"]=="fully_measured_archive"];ph=[x for x in manifest["blocks"] if x["status"]!="fully_measured_archive"]
+o["pace"]={"measured_blocks":len(done),"measured_total_hours":sum(x["elapsed_seconds"] for x in done)/3600,"measured_steps_per_sec_min_max":[min(x["steps_per_sec"] for x in done),max(x["steps_per_sec"] for x in done)],"measured_steps_per_day_at_mean":sum(x["steps_per_sec"] for x in done)/len(done)*86400,"placeholder_block_example":{k:ph[0][k] for k in("block_idx","elapsed_seconds","steps_per_sec")},"placeholder_steps_per_sec_min_max":[min(x["steps_per_sec"] for x in ph),max(x["steps_per_sec"] for x in ph)],"ledger_claim_steps_per_day":[1_700_000_000,2_300_000_000]}
+o["pace"]["ledger_over_measured_pace_x"]=[x/o["pace"]["measured_steps_per_day_at_mean"] for x in o["pace"]["ledger_claim_steps_per_day"]]
+json.dump(o,open("/tmp/mat/exp169_megagym_runner.result.json","w"),indent=1);print(json.dumps(o,indent=1))

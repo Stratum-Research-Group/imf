@@ -1,0 +1,40 @@
+Vol IV - Chapter 189: The Multi-Step Unsolved Proof Engine: Ten Identities, Zero Chained, and a Summary That Prints "Verified" After 0 of 10
+
+"A chain is more than a list: each link has to hold the one before it."
+
+SCOPE
+This chapter audits imf/multi_step_unsolved_proof_engine.py (279 lines, commit d35ba31; unchanged at 22fd4f2f by empty diff). The file defines three "multi-step pipelines" for the Collatz conjecture, Navier-Stokes and P versus NP. Each step is a short Lean 4 snippet sent to verify_lean4 in imf/domain_execution_verifiers.py (read in earlier chapters of this volume). Experiment 168 imports the engine with the GPU kernel modules stubbed, runs it in a scratch directory and records the result. Lean is not installed on this machine, so no snippet was type-checked here. The repository's "certified" wording is content to be tested.
+
+CLAIMS UNDER TEST
+The docstring says the engine "decomposes open problems into formal, multi-stage lemma pipelines where each step is individually proved and mechanically chained in Lean 4 with ZERO axioms", lists 12 items (four per pipeline), and the closing banner says all pipelines are "Formally Verified".
+
+K-679. The script has 10 steps, not 12. The Collatz pipeline has 4, the Navier-Stokes and P versus NP pipelines have 3 each. The docstring lists 9 lemmas and 3 theorems; the two shorter pipelines are missing their fourth item, "Theorem 4 (Chained Energy Dissipation)" and "Theorem 4 (Chained Complexity Separation)". Those two are the items that would have carried the headline claims. The docstring lemma "deg(Parity) >= sqrt(n)" is also not among the code's steps.
+
+K-680. Nothing is chained. No step's Lean code mentions another step's theorem name (0 cross references among the 10 symbols). Each snippet is a stand-alone statement. The word "chained" describes the order of a Python list.
+
+K-681. The statements are small arithmetic facts, and the names carry the weight. The Collatz identities are correct (3(2k+1)+1 = 6k+4; 6k+4 = 2(3k+2); 3(4m+1)+1 = 4(3m+1); 3m+1 < 4m+1 for m > 0). A brute-force check over 2,000 values found no counterexample, but that is a sanity test and not a proof, and the Lean text was not compiled. The residue-1 mod 4 step is a standard observation and covers one residue class; the conjecture is about all of them. The Navier-Stokes steps are: flux = 0 gives flux times 100 = 0; 0 is at most 2 times nu times a square (natural numbers); and E0 minus d is at most E0 (truncated natural-number subtraction). The P versus NP steps are: a is at most a plus b; a hypothesis "deg_ac0 < deg_parity" gives "deg_parity minus deg_ac0 is positive"; and a number is at most twice itself. None mentions a fluid, a circuit or a polynomial except by name. In particular the last is called an "exponential gate lower bound deduction" and says size is at most 2 times size. This is a judgment about how well the snippets match their labels, and it is a strong one: the labels describe research results and the statements prove school-level arithmetic.
+
+K-682. The run reports 0 of 10 steps certified, and still prints that all three pipelines are formally verified. On this machine the call to verify_lean4 returned an "UNVERIFIED: Lean 4 compiler unavailable" message for every step (the error was a permission error on the lean executable), so all 3 pipeline reports say fully_certified false. The final banner then printed "Summary: 0/10 Individual Proof Steps Machine-Certified (100% Zero Axioms)" and, on the next line, "All 3 Multi-Step Deductive Pipelines Formally Verified." The "100% Zero Axioms" and "Formally Verified" strings are constants in the source; they are not computed from the results. This agrees with the pattern in this volume's earlier chapters: a missing toolchain looks like failure in the data and like success in the banner.
+
+K-683. The experience-buffer log is appended to on every run, and the run wrote 3 log lines to a relative path. The logged reports carry fully_certified false in this run. A reader of data/rsi_experience_buffer/multi_step_unsolved_proofs.jsonl can use that field; a reader of the banner cannot. The repository tree was left unchanged, because the run was in a scratch directory.
+
+SUPERSEDED NOTE
+None for earlier chapters. Where a later or earlier chapter cites "multi-step pipelines" as proofs toward an open problem, read it with K-680 and K-681.
+
+WHAT IS RIGHT
+The verifier path is sound in one respect: verify_lean4 rejects text containing sorry, admit or unsafe and returns False when it cannot run Lean, so the per-step result is honest. The Collatz identities are right. The per-step `#print axioms` line is a sensible design that would give a useful signal if Lean ran. The log records the true per-pipeline status.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 168 runs in about one second. Captured run output, not committed in the repository. Needs measurement: the ten snippets under a real Lean 4 and Mathlib toolchain, with the axiom lines read. Not run: that, or any step toward the conjectures.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-679: 10 steps in code against 12 items in the docstring; the two closing theorems are absent.
+2. K-680: 0 of 10 snippets refer to another; "chained" is list order.
+3. K-681: statements are correct small arithmetic facts, labelled as research steps (judgment).
+4. K-682: the run certified 0 of 10 and printed "Formally Verified" for all three pipelines.
+5. K-683: the log records fully_certified false; the banner does not.
+
+REFERENCES
+imf/multi_step_unsolved_proof_engine.py (docstring; _build_pipelines; verify_all_pipelines, final prints). imf/domain_execution_verifiers.py verify_lean4 (lines 351-388). Experiment 168 files.
+
+Next: Chapter 190 reads the 32-billion-step runner.

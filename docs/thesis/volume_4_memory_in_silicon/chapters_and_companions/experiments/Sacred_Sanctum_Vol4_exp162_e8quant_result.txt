@@ -1,0 +1,40 @@
+{
+ "A_roots": {
+  "shape": [
+   240,
+   8
+  ],
+  "norm_min_max": [
+   0.9999999403953552,
+   0.9999999403953552
+  ],
+  "pairwise_cos_values": [
+   -1.0,
+   -0.5,
+   -0.0,
+   0.5,
+   1.0
+  ]
+ },
+ "B_gaussian": {
+  "stat_cos": 0.827,
+  "cos_recomputed": 0.827,
+  "rel_l2_e8": 0.5882,
+  "rel_l2_sign_baseline": 0.5979,
+  "bpw": 1.25,
+  "idx_max": 239.0
+ },
+ "C_laplace": {
+  "stat_cos": 0.8089,
+  "cos_recomputed": 0.8089,
+  "rel_l2_e8": 0.6182,
+  "rel_l2_sign_baseline": 0.7022,
+  "bpw": 1.25,
+  "idx_max": 239.0
+ },
+ "D_linear_nobias": {
+  "rel_out_err": 0.5389558672904968,
+  "out_cos": 0.8546332120895386
+ },
+ "D_linear_bias": "ok (32, 256)"
+}

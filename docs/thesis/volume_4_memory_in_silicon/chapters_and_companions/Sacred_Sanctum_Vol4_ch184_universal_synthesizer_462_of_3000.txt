@@ -1,0 +1,40 @@
+Vol IV - Chapter 184: The Universal Multi-Domain Synthesizer: 462 Distinct Texts in 3,000 Samples
+
+"A corpus is counted in distinct documents, not in rows."
+
+SCOPE
+This chapter runs imf/universal_multidomain_synthesizer.py (397 lines; commit d35ba31, unchanged at 22fd4f2f by empty diff) with its default seed and corpus size and counts what comes out. Experiment 163 ran on CPU. The syntax checks used only toolchains present on the machine: gcc, g++ and perl, plus Python's parser. Zig, Rust, assembly, Lean and HTML samples were not compiled or checked, so nothing here says whether they are valid. No file under the inspected sources imports this module other than itself (grep). Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The module docstring (lines 1-17) lists eight domain groups: systems languages, assembly for x86-64, ARM64 and RISC-V, accelerator code, "Rust (borrow checker, lifetime invariants, atomics), Go (goroutines, channels)", web and scripting, genomics (reverse complements, ORFs, splice junctions, binding sites), Lean 4 proofs and symbolic maths with explicit thought registers. generate_corpus (line 396) defaults to 3,000 samples.
+
+K-655. Most of the corpus is repetition. With seed 42 and 3,000 samples, there are 462 distinct texts. Nine of the eleven categories draw from a fixed list of templates: assembly 323 samples, 2 distinct texts; Lean 4 145, 2; hardware and firmware 340, 2; JAX 296, 2; C 298, 2; Perl 283, 1; C++ 298, 1; Zig 292, 1; HTML 277, 1. Only genomics (296 samples, 296 distinct) and symbolic maths (152 samples, 152 distinct) vary. So 2,552 of the 3,000 samples (the sum of those nine counts) are exact copies of 14 texts. Used as training data, that is memorisation of 14 documents; used as an evaluation or a count of "domains covered", the number 3,000 is misleading (measured).
+
+K-656. Two writers in the file can never be called. generate_sample (lines 371-394) picks among eleven writers by fixed probability bands; sample_python (line 305) and sample_rust (line 322) are defined but absent from those bands (static check plus the corpus counts above). The docstring's Rust group therefore does not appear in any generated corpus. The docstring's Go and Bash items are not produced by any reachable writer either (the only match for Go terms in the file is the docstring line itself), and RISC-V does not appear in the reachable assembly samples (the only RISC-V match is the docstring; the assembly samples are x86-64 and ARM64). These are scope absences in the inspected file.
+
+K-657. What does vary is checked and mostly correct. The 152 symbolic-maths problems have their answers recomputed: all 152 are right (a product minus a subtraction, with the steps spelled out). The genomics sequences are correct reverse complements by construction. The C samples (2 distinct) pass gcc -fsyntax-only with the C17 standard, the Perl sample passes perl -c, the two JAX samples parse as Python, and the C++ sample passes g++ with C++20 (it uses a concept; a first check under C++17 failed for that reason and is not the reported result). No runtime behaviour was tested.
+
+K-658. The genomics header does not match the sequence. Every genomics sample carries the header "chr19:588581-588640", a span of 60 bases, but the sequence is 47 to 63 bases long; only 6.1 per cent of the 296 samples have length 60. The header also never changes, and the "forward strand" and "reverse strand" lines are labelled with the same coordinates. Anything trained on this learns a coordinate header that is unrelated to the length that follows. The reverse-complement relation itself is correct (K-657). That header is a label-quality fault, not a biology fault.
+
+K-659. Seeding is global. The constructor calls random.seed(seed) (line 25), which sets Python's global generator, so creating a synthesizer changes the random state of anything else in the process, and two synthesizers with different seeds interleave if used together (code reading).
+
+SUPERSEDED NOTE
+None. This is the first chapter on this module; the sibling "mega" synthesizer is read in Chapter 185.
+
+WHAT IS RIGHT
+Where the generator computes something (arithmetic answers, reverse complements) it is exact, and the samples that could be compiled here compile. The file is short and easy to audit.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 163 runs in under a second and is deterministic for seed 42. Not run: other seeds (the label counts will vary a little; the distinct counts for template categories cannot exceed the template count), any toolchain absent here, any training on the output.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-655: 3,000 samples, 462 distinct; 14 texts cover 2,552 samples.
+2. K-656: sample_python and sample_rust unreachable; Go, Bash and RISC-V not produced by reachable writers.
+3. K-657: the varying parts are correct (152 of 152 sums; C, C++20, Perl and JAX samples parse).
+4. K-658: genomics header says 60 bases; 6.1 per cent of sequences are 60 long.
+5. K-659: seeding is global.
+
+REFERENCES
+imf/universal_multidomain_synthesizer.py lines 1-17, 25, 265-283, 305, 322, 355-369, 371-398 (d35ba31, unchanged at 22fd4f2f). Experiment 163 files. Chapter 185.
+
+Next: Chapter 185 reads the mega multi-domain synthesizer.

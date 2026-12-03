@@ -1,0 +1,157 @@
+Chapter 3
+Measured and Unmeasured: The Quality Claims
+
+A perplexity number is a measurement or it is a rumor. The
+repository contains both, and - unusually - labels some of its own
+rumors.
+
+
+3.1  The claims on the table
+----------------------------
+Chapter 1 logged the fleet inventory's section 6: a six-model
+WikiText-2 matrix, drifts +0.11 to +0.13, no generator cited
+(finding S-03, documentation-only). This chapter follows that thread
+through the WEFT repository at 04a2771 and finds the whole taxonomy
+of quality claims in one place: hardcoded generators, a self-labeled
+synthetic archive, a repository-reported small-model result file, a
+source-inspected measurement protocol awaiting an observed run, and
+a committed fix-list script. Each gets its label. Static inspection
+except where a run record says otherwise.
+
+Analogy: a laboratory notebook is judged by whether the ink matches
+the instrument log. This chapter compares the notebook's entries
+against the instruments that were committed beside it.
+
+3.2  Two generators that measure nothing
+----------------------------------------
+Finding S-07 (static; the script was also executed, run record RR-4).
+scripts/benchmark_ppl.py presents itself as a "WikiText-2 Continuous
+Perplexity & Zero-Degradation Evaluation Engine." Its body checks
+only whether the model path exists (warning if not), then prints a
+hardcoded constant - certified_ppl = 5.42 - and passes or fails
+against a ceiling. No dataset is loaded, no model is run. Executed
+confirmation: run with a nonexistent path, it printed the WARN line
+and then "[RESULT] WikiText-2 Certified Perplexity: 5.42 PPL" and
+exited 0. The word "Certified" in that output describes nothing the
+process did.
+
+Finding S-08 (static). scripts/generate_ppl_matrix_report.py writes
+BENCHMARK_PERPLEXITY_MATRIX.md from a matrix of six hardcoded rows
+(Gemma-4-E2B 5.42, Qwen-VL-7B 5.40, Qwen-Coder-32B 5.38,
+Mixtral-8x7B 5.34, Llama-70B 5.29, Llama-405B 5.18), each stamped
+CERTIFIED. The values are constants in the source; no measurement
+code exists in the file.
+
+3.3  The repository labels its own rumor
+----------------------------------------
+The output of the S-08 generator exists in the repository - not at
+its generated path, but archived at docs/archive/UNVERIFIED_SYNTHETIC/
+BENCHMARK_PERPLEXITY_MATRIX.md, byte-matching the generator's table,
+prefixed with a warning the generator does not emit:
+
+    "SYNTHETIC, NOT MEASURED: The contents of this document were
+    generated from synthetic scripts or constant assumptions and do
+    not represent measured empirical hardware evaluations. See
+    results/*.json for measured data."
+
+A companion directory (scripts/archive/UNVERIFIED_GENERATORS/) holds
+retired generator scripts, and scripts/apply_truthful_server_and_
+converter_fixes.py exists, implementing a "Combined Fix List" with
+named stages (Truthful Server FIX 1-12, Converter Quality FIX 13-20,
+validation gates G0-G6). Established: the archived warning label and
+the script's committed text. Not established: whether the fixes were
+applied, or whether any repair succeeded - the script's execution
+is unobserved by this volume. Note the scope either way: the
+quarantine covers the archived matrix. The fleet inventory's
+section 6 - a different table, with different values and a
+drift-gate format - remains committed, current-facing, and
+generator-free. No script or result file producing its numbers was
+found in the inspected sources (scripts/, docs/reports/,
+docs/archive/, benchmarks/results/).
+
+3.4  What "see results/*.json" actually holds
+---------------------------------------------
+The archive warning points at results JSON for measured data. The
+inspected benchmark results (benchmarks/results/) include
+weft2_foundation_5k_eval.json, a repository-reported result file
+(not independently reproduced by this volume): an
+80,290,304-parameter WEFT2 model, effective 0.616 bits per weight,
+compression ratio 25.97, load time 0.057 s, mean layer latency
+16.0 ms, 100.3 tokens/s over 20 generated tokens,
+all_layers_healthy true. The compression figure reconciles with the
+declared FP16 baseline by construction: 16 / 0.616 = 25.97, so the
+ratio is derived from the bpw value, not an independent measurement.
+If the file records a genuine run, sub-bit WEFT checkpoints have
+been executed and measured at 80M parameters; whether it does is
+unverified. It does not speak to the 7B-to-1T fleet rows; no
+fleet-scale perplexity result file was found in the inspected
+results directory. Two other results files reference perplexity by
+name (multimodal_audio_pipeline_report.json,
+conversational_quality_benchmark.json); their contents were not
+inspected for this chapter and are flagged for the measurement
+appendix. A third inspected file, ecosystem_comparison_report.json,
+tabulates competing frameworks (e.g. 143,360.0 MB resident RAM,
+120.0 s cold load); repository-reported comparison data, generator
+not identified, no conclusion drawn.
+
+3.5  The real protocol, waiting for a run
+-----------------------------------------
+Alongside the constant-printers stands scripts/eval_wikitext2_ppl.py,
+whose docstring begins "Measured, not hardcoded." Source-inspected
+design, execution unobserved: WikiText-2 raw test split, the model's
+own tokenizer, non-overlapping windows of --seqlen tokens, loss
+summed over all predicted tokens, PPL = exp(NLL/tokens), identical
+windows for the FP16 baseline and the WEFT-factorized variant,
+embeddings/lm_head/norms left in FP16 with the deviation recorded
+in the output JSON. This is a reading of the protocol's source, not
+a validation of its correctness - whether the code as written
+produces accurate perplexities is unobserved. It requires
+transformers and a model, neither available to this volume's
+environment; it was not run. Its existence sharpens the S-03
+question to: has this instrument been run on the fleet, and where
+are its outputs? Needs-measurement, with the candidate measurement
+specified in the repository's own source.
+
+3.6  Verification and Reproducibility
+-------------------------------------
+Static: benchmark_ppl.py (constant at the certified_ppl assignment);
+generate_ppl_matrix_report.py (six hardcoded rows);
+docs/archive/UNVERIFIED_SYNTHETIC/BENCHMARK_PERPLEXITY_MATRIX.md
+(warning header; table matches the generator);
+scripts/apply_truthful_server_and_converter_fixes.py (fix list
+header); benchmarks/results/weft2_foundation_5k_eval.json (values
+quoted); scripts/eval_wikitext2_ppl.py (protocol source). Run record RR-4
+(CPU-only test environment): python3 scripts/benchmark_ppl.py
+/nonexistent/path.weft printed the WARN line, then "[RESULT]
+WikiText-2 Certified Perplexity: 5.42 PPL", then PASS, exit 0.
+Scoped absences as stated in 3.3 and 3.4. Not run:
+eval_wikitext2_ppl.py, any fleet model.
+
+3.7  Chapter Summary and Formal Manifest
+----------------------------------------
+1. Quality claims in the repository come in four kinds, all present:
+   hardcoded generators (S-07, S-08), a self-labeled synthetic
+   archive, a repository-reported small-scale result file, and a
+   source-inspected measurement protocol awaiting observed runs.
+2. Established: the synthetic matrix carries the archive's own
+   warning label, and a fix-list script is committed. Unobserved:
+   whether fixes were applied. The fleet inventory's section 6
+   matrix remains committed with no generator found (scoped search).
+3. A repository-reported result file claims 80M-parameter execution
+   (0.616 bpw; 25.97x derived from the declared FP16 baseline;
+   100.3 tok/s over 20 tokens); it is not independently reproduced.
+   Fleet-scale quality is needs-measurement; the candidate
+   instrument, eval_wikitext2_ppl.py, is source-inspected only.
+
+References
+----------
+WEFT @ 04a2771: scripts/benchmark_ppl.py;
+scripts/generate_ppl_matrix_report.py;
+docs/archive/UNVERIFIED_SYNTHETIC/BENCHMARK_PERPLEXITY_MATRIX.md;
+scripts/apply_truthful_server_and_converter_fixes.py;
+benchmarks/results/weft2_foundation_5k_eval.json;
+scripts/eval_wikitext2_ppl.py; FLEET_SHARD_INVENTORY.md sec. 6.
+
+The weights have a format, a fleet, and a mixed ledger of quality
+claims. Chapter 4 turns to the network: what "local-first" requires
+of the serving stack, tested call by call.

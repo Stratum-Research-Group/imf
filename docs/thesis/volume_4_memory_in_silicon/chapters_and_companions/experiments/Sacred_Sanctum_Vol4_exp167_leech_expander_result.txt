@@ -1,0 +1,20 @@
+{
+ "script_lines": 295,
+ "docstring_claims_words": "~8,000",
+ "generated_words": 2801,
+ "committed_words": 7566,
+ "generated_identical_to_committed": false,
+ "generated_status_line": "Certified Implementation & Formal Verification Core",
+ "committed_status_line": "Verified Implementation & Formal Specification",
+ "generated_heading_zero_sorry": true,
+ "generated_sorry_count": 1,
+ "committed_sorry_count": 0,
+ "named_proof_file_exists": false,
+ "leech_lean_files": [
+  "LeechSpherePackingProof.lean"
+ ],
+ "callers_of_script": [],
+ "euler_sum_1_to_24_sq": 4900,
+ "euler_is_70_sq": true,
+ "stdout": "Successfully authored masterclass Chapter 4: docs/thesis/vol"
+}

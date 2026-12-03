@@ -1,0 +1,227 @@
+VOLUME VI: LEARNING WITHIN THE OPERATOR
+Trainable Structure, Hypercube Cells, and Scaling Beyond Dense Weights
+
+
+CHAPTER 1: WEIGHTS THAT ARE STRUCTURE
+
+"A violin's strings are numbers; its body is structure. Tune the strings all you like -
+the body decides what music is possible. Now imagine a violin whose body could listen,
+and reshape itself. That instrument is this volume's subject."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+The deep-learning mainstream treats structure as architecture - fixed by the designer -
+and learning as the filling in of numbers. This chapter introduces the volume's
+subject: the structured operator, in which the architecture's components are themselves
+parameterized geometric objects, and training shapes the shape. We tour the IMF
+OmniBlock as committed at IMF commit d35ba310: a causal layer that fuses a
+continuous-time Lie-group state-space model on SO(d_h) with a fused Triton associative
+scan, a rank-R CP-factorized simplex convolution for high-order interactions in O(T)
+compute, an SU(2) simplicial gauge complex whose Wilson-loop holonomies supply
+topological invariance, nested hypercube cells, and a soliton activation - every one of
+them an nn.Module with gradients, every one of them structure that can learn. The
+chapter then frames the book's central tension, which the committed evidence of later
+chapters will sharpen rather than resolve: parameterizing structure buys invariances
+and memory bounds that dense weights cannot express, and costs the optimizer an
+objective landscape nobody yet knows how to read.
+
+
+1.1 THE TWO KINDS OF LEARNABLE
+
+Open any transformer and sort its contents into two piles. In the first pile: the
+weight matrices, the biases, the gains - numbers gradient descent may change. In the
+second: the attention pattern, the residual wiring, the normalization order, the
+softmax itself - decisions the designer made and the optimizer may not touch. The
+second pile is structure. A hundred and seventy-five billion parameters can move in
+the first pile while the second pile holds still, and the field has been so successful
+with this division that it is easy to forget it is a choice.
+
+The IMF architecture makes the other choice. Its causal layer - the OmniBlock,
+`imf/omni_block.py` at commit d35ba310 - is built from components whose very forms
+carry parameters: a state-space model whose state transition lives on the Lie group
+SO(d_h), a convolution whose kernel is a factorized tensor simplex, a routing geometry
+whose gauge fields live in SU(2). These are not metaphors for matrix multiplies. Each
+is a distinct mathematical object with its own invariants, and each exposes its
+internal geometry to the gradient. When such a model trains, it is not merely tuning
+the strings; it is, within limits the chapters will measure, reshaping the body of the
+instrument.
+
+The volume's claim is modest and exact: this is possible, it is committed in working
+code, parts of it are measurably stable under training, and the decisive comparison
+against ordinary dense structure has been run - with a result this series will not
+soften (Chapter 9). This chapter sets the stage: what the components are, what each
+buys, and what each costs the optimizer.
+
+
+1.2 THE OMNIBLOCK: ONE LAYER, FIVE GEOMETRIES
+
+The committed OmniBlock docstring names its own synthesis: a "unified hybrid
+architecture" of three core principles, to which the implementation adds two more
+residents. Read as a manifest of trainable structure:
+
+1. **A continuous-time Lie-group SSM on SO(d_h).** The sequence model's state
+   transition is constrained to the rotation group: a fused Triton parallel
+   associative scan (`imf/triton_unitary_ssm_kernel.py`) applies unitary updates in
+   GPU registers, with the committed invariant that the Frobenius energy norm is
+   preserved - ||U M U^T||_F = ||M||_F - over unbounded horizons. A state that can
+   only rotate cannot explode; stability is not regularized in, it is built into the
+   group. Volume I introduced this object as geometry; here it is a trainable layer
+   (`imf/continuous_lie_ssm.py`), and Chapter 3 measures what training does to it.
+
+2. **A continuous multilinear simplex convolution.** High-order interactions - m-way,
+   not pairwise - captured by a rank-R CP tensor factorization integrated over a
+   sliding window in log-prefix space (`higher_arity_simplex.py`), in strictly O(T)
+   compute. The structure being learned is a factorized tensor: the model does not
+   learn whether to attend to triples of tokens, it learns the factors of the object
+   that does.
+
+3. **A non-Abelian SU(2) simplicial gauge complex.** Tokens route through the
+   barycentric coordinates of a landmark polytope (`imf/gauge_polytope_complex.py`),
+   and the layer computes Wilson-loop curvature holonomies W_ijk = U_ij U_jk U_ki
+   along 2-simplices - the same object a gauge theory uses to measure the curvature
+   of a field, here providing invariance under local relabelings and syntactic
+   reorderings. The gauge links U_ij are parameters: the model learns its own
+   curvature.
+
+4. **Nested hypercube cells.** The recursive virtual-cell decomposition of Chapter 2
+   (`imf/nested_hypercube_cell.py`) - exponential addressability from linear basis
+   parameters, trainable end to end.
+
+5. **A soliton activation.** A Poincare soliton nonlinearity
+   (`imf/models/soliton_activation_layer.py`) in place of the field's usual
+   piecewise-linear choices - even the activation is a designed object with
+   parameters.
+
+Beside the block stands the Lie-Algebraic Rolling KV-Cache of Volume I, committed in
+the same file: an O(1) constant-memory accumulator M in so(d_h), updated by the
+anti-symmetric commutator W_t = v_t k_t^T - k_t v_t^T, with the same Frobenius
+conservation guarantee. And above the blocks, the Polytope Mixture-of-Experts
+(`imf/polytope_moe.py`) routes tokens by metric distance to expert centroids anchored
+on a polytope - in Euclidean or Poincare hyperbolic space - with domain-specialized
+experts and differentiable load balancing. Even the router is a geometry.
+
+Count the ordinary dense matrices in this layer and you will find them: projections,
+embeddings, the experts' SwiGLU blocks. The structured components do not replace dense
+weights; they interleave with them. The architecture is a hybrid in the strong sense -
+dense where dense is what works, structured where an invariant is worth more than a
+million free parameters.
+
+
+1.3 WHAT STRUCTURE BUYS
+
+Each geometric component is a bargain: parameters and generality traded for a
+guarantee.
+
+- The SO(d_h) transition buys **bounded state for free**. Chapter 3's committed
+  damping experiments show the undamped alternative: state norms growing from 4.4 to
+  312 over 100,000 steps. A unitary transition cannot do this; the group is the
+  regularizer.
+- The CP-factorized convolution buys **high-order interaction without parameter
+  explosion**: m-way structure at rank R costs R factors, not m-way tables.
+- The gauge complex buys **declared invariance**: holonomy features do not change
+  under the relabelings the gauge group generates - robustness by construction rather
+  than by augmentation.
+- The rolling cache buys **O(1) memory**: the constant-size accumulator whose capacity
+  Chapter 3 measures honestly (the position-aware readout holds far past the raw
+  capacity - and also fails, past a point, on committed numbers).
+- The polytope router buys **interpretable specialization**: routing logits are
+  distances to named centroids, not an anonymous softmax.
+
+Every one of these is a property a dense layer can only approximate - by spending
+parameters on behavior the structure gets from its definition.
+
+
+1.4 WHAT STRUCTURE COSTS
+
+The same commitment that creates the guarantee constrains the gradient, and honesty
+requires the costs in the same section as the benefits.
+
+**The objective landscape is unknown terrain.** Fifty years of practical lore about
+training transformers - learning rates, init scales, normalization placement - assumes
+dense structure. The equivalent lore for training gauge fields, tensor factors, and
+group-valued transitions is being written by exactly this kind of project, and
+Chapter 9's committed ablation shows what the missing lore costs today: at 98.9k
+parameters, every structured variant sits at chance on MQAR while the matched
+Transformer learns. That is not a verdict on the geometry; it is a measurement of the
+current training recipe, and this volume reports it as one.
+
+**Structure is a hypothesis.** A gauge invariance that matches the data's symmetries
+is free robustness; one that does not is a straitjacket the optimizer cannot remove,
+because the constraint is not a parameter. Choosing structure is betting, and the bet
+is placed before the first gradient step.
+
+**The engineering bill is real.** Each structured component is a custom kernel or a
+custom autograd path - the fused associative scan, the simplex integrator, the
+holonomy computation. Volume IV priced this class of work in compiler passes and
+benchmark harnesses; the bill does not shrink because the mathematics is beautiful.
+
+The volume's position, stated once and defended by its chapters: structure that learns
+is worth the cost exactly when its guarantees are load-bearing - constant memory,
+bounded state, declared invariance - and the honest measurement of the trade is the
+only argument worth having. The chapters that follow are those measurements.
+
+
+1.5 VERIFICATION AND REPRODUCIBILITY
+
+- The OmniBlock: `imf/omni_block.py` (IMF, commit d35ba310) - class IMF-OmniBlock and
+  LieAlgebraicRollingKVCache; its residents: `imf/continuous_lie_ssm.py`,
+  `imf/triton_unitary_ssm_kernel.py`, `higher_arity_simplex.py`,
+  `imf/gauge_polytope_complex.py`, `imf/nested_hypercube_cell.py`,
+  `imf/models/soliton_activation_layer.py`, `polytope_connector.py`.
+- The router: `imf/polytope_moe.py` (centroid anchoring, geodesic/barycentric routing,
+  domain experts, top-k with differentiable load balancing);
+  `imf/matryoshka_cross_polytope_router.py` (the Volume V Chapter 3 router).
+- The experimental roster these components compete in:
+  `benchmark_results/architecture_ablations.json` (Chapter 9).
+- This chapter introduces no measurements; it is the map the measurements will use.
+
+
+1.6 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **Structure is a choice, not a law.** The field's division - learnable numbers,
+   fixed architecture - is a convention; IMF makes the other choice and puts gradients
+   on the geometry itself.
+
+2. **The OmniBlock is one layer with five trainable geometries:** an SO(d_h) Lie SSM
+   with a fused associative scan, a CP-factorized simplex convolution, an SU(2) gauge
+   complex with Wilson-loop holonomies, nested hypercube cells, and a soliton
+   activation - beside the O(1) Lie rolling cache and a polytope-centroid router.
+
+3. **Structure buys guarantees dense weights can only approximate:** bounded state by
+   group constraint, high-order interaction without parameter explosion, declared
+   invariance, constant memory, interpretable routing.
+
+4. **Structure costs:** an objective landscape without lore, a hypothesis placed
+   before training, and a real engineering bill. Chapter 9's committed ablation prices
+   the first of these today.
+
+5. **The volume's rule:** structure is worth its cost exactly when its guarantees are
+   load-bearing - and only measurement may say so.
+
+
+REFERENCES
+
+[1] IMF repository, commit d35ba310: imf/omni_block.py; imf/continuous_lie_ssm.py;
+    imf/triton_unitary_ssm_kernel.py; higher_arity_simplex.py;
+    imf/gauge_polytope_complex.py; imf/nested_hypercube_cell.py;
+    imf/models/soliton_activation_layer.py; polytope_connector.py;
+    imf/polytope_moe.py; imf/matryoshka_cross_polytope_router.py;
+    benchmark_results/architecture_ablations.json.
+
+[2] The Sacred Sanctum, Volumes I (the rolling cache as geometry), III (the transfinite
+    horizon), IV (the engineering bill for custom kernels), V (the weight of a bit).
+
+[3] This volume: Chapter 2 (the hypercube cell), Chapter 3 (the cache under training),
+    Chapter 9 (the deciding experiment).
+
+[4] CP factorization: Kolda and Bader, "Tensor Decompositions and Applications" (SIAM
+    Review, 2009). Gauge theory on lattices: Wilson, "Confinement of Quarks" (1974) -
+    the loop holonomies the gauge complex computes.
+
+
+The map is drawn. The first component to examine closely is the smallest and the
+strangest: a cell that contains cells, that contains cells - the hypercube encoder,
+next.

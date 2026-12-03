@@ -1,0 +1,149 @@
+Chapter 4
+Local-First: The Network Question
+
+The strongest sovereignty property is the one you can test with a
+cable. This chapter reads for egress and says what the pull-test
+would prove - and what it would not.
+
+
+4.1  The question, made concrete
+--------------------------------
+Chapter 1 defined S1: the artifact produces outputs with the network
+down. Static reading can find where the code reaches outward; it
+cannot prove it never does. This chapter does the static half
+properly - a scoped sweep of the serving and client surface in both
+repositories - and then specifies the offline execution test whose
+result would convert the labels. Everything static is marked; the
+only executions in this volume remain run records RR-1 through RR-5
+(Chapters 2 and 3).
+
+Analogy: auditing a building's exits does not tell you whether the
+doors are locked tonight. It tells you where the doors are. The
+fire marshal still walks the perimeter. This chapter maps the doors;
+the walk is Section 4.4.
+
+4.2  The sweep: who talks, and to whom
+--------------------------------------
+Scoped grep sweep (patterns: requests., urllib, httpx, aiohttp,
+socket., http://, https://; targets: weft/ package, scripts/serve*.py
+in both repositories, imf/ package). Results, by destination:
+
+Loopback in the named configurations. The inspected clients point
+inward: weft/swarm_watchdog.py polls http://127.0.0.1:<port>/v1/models;
+weft/omni_console.py dispatches to http://127.0.0.1:8088;
+weft/client/papers_client.py targets http://127.0.0.1:8095; IMF's
+imf/client.py defaults to http://localhost:8000. The flagship
+server's committed configuration binds loopback:
+serve_openai_compatible_api.py (IMF @ d35ba310, line 1092) runs
+uvicorn with host="127.0.0.1", port 8092, and IMF's
+scripts/healthcheck_sovereign_fleet.py directs its only urllib call
+at http://localhost:8092/health (line 19). These are the named
+files' committed configurations, not a property of the whole
+ecosystem; bind addresses are deployer-changeable. As committed,
+this server configuration does not listen on any external interface
+- relevant context for Chapter 1's finding S-01, which stands as a
+permissive configuration needing testing.
+
+External egress, found and named. weft/dataset_loader.py contains
+TINYSHAKESPEARE_URL pointing at raw.githubusercontent.com - a
+dataset download utility, external by design (finding S-09, static;
+severity: expected for its function, but it is egress inside the
+package, and the sweep exists precisely to name such doors).
+
+Deliberate egress testing. IMF's imf/isolated_sandbox.py (line 115)
+executes, inside its own sandbox test, an attempt to open
+http://1.1.1.1 - the shape of a negative control: code whose purpose
+is to verify that sandboxed execution cannot reach the network. The
+outcome of that test is not recorded in the inspected source; the
+test's existence is noted, its result needs-measurement.
+
+No telemetry, analytics, or phone-home patterns matched in the
+inspected serving files (weft/api_server.py, weft/cli.py, the IMF
+serving scripts). Scoped absence: those files, those patterns.
+
+4.3  What static reading cannot say
+-----------------------------------
+Three honest limits. First, dynamic imports and subprocess calls can
+manufacture network access no grep names; the sweep is a map, not a
+proof. Second, dependencies (fastapi, torch, transformers) carry
+their own network behavior - transformers' hub downloads being the
+common case - and auditing the dependency tree is out of this
+chapter's scope. Third, configuration can change bind addresses and
+endpoints at launch. Each limit has the same remedy, and it is not
+more reading.
+
+4.4  The offline protocol
+-------------------------
+The converting experiment, specified for the fleet host and not yet
+run (needs-measurement):
+
+  1. Baseline: start serve_openai_compatible_api.py with the network
+     up; confirm /health and one completion from a loopback client.
+  2. Isolate: run the test in a dedicated network namespace (or an
+     equivalent deny-by-default non-loopback egress policy) with
+     loopback preserved for the local client. Do not disable a
+     shared environment's connectivity. Verify the isolation with
+     evidence, not a ping: the enforced rule or namespace config
+     plus its packet/byte counters, a negative control (a TCP/HTTP
+     attempt to an external address fails), and a positive control
+     (a loopback TCP/HTTP request succeeds). A failed ping alone
+     proves nothing: ICMP can be blocked while HTTP succeeds.
+  3. Serve: repeat the /health and completion calls under isolation.
+     Pass criteria are declared in advance, not byte-identity:
+     control the model, prompt, seed, and decoding parameters, and
+     compare declared functional and numerical criteria (endpoint
+     status, token counts, logits or logprobs within a declared
+     tolerance where the API exposes them). Response timestamps and
+     nondeterministic text are recorded but are not pass criteria.
+  4. Cold start: restart the server isolated, to catch import-time
+     or startup egress that step 3 would miss (dataset and hub
+     downloads included).
+  5. Record: commands, outputs, isolation evidence and counters,
+     timings, and any failure, in a committed result file with host
+     and date.
+
+Scope of the conclusion, stated in advance per this volume's rule: a
+pass establishes observed offline operation for the tested workflows
+on the tested host, not universal network independence. A failure
+names a specific dependency, which is itself a useful finding.
+
+4.5  Verification and Reproducibility
+-------------------------------------
+The sweep patterns and targets are listed in 4.2 and repeatable at
+the stated pins. Line references: serve_openai_compatible_api.py:1092
+(loopback bind); weft/swarm_watchdog.py:22-24, weft/omni_console.py:
+45, weft/client/papers_client.py:11, imf/client.py:25,
+scripts/healthcheck_sovereign_fleet.py:19 (loopback clients);
+weft/dataset_loader.py:14 (external URL, S-09);
+imf/isolated_sandbox.py:115 (egress negative control). No network
+operation was performed for this chapter; the offline protocol in
+4.4 is specified, not executed.
+
+4.6  Chapter Summary and Formal Manifest
+----------------------------------------
+1. The named committed configurations are loopback: the server
+   binds 127.0.0.1:8092, and the inspected clients (watchdog,
+   console, papers client, IMF client, fleet healthcheck) all
+   target loopback. Static, deployer-changeable, scoped to the
+   named files.
+2. Named egress: one dataset-download URL in the package (S-09);
+   no telemetry patterns in the inspected serving files (scoped).
+3. Static reading maps doors; it does not lock them. The offline
+   protocol (4.4) is specified and unrun: namespace or deny-by-
+   default egress with rule/counter evidence and positive/negative
+   TCP/HTTP controls, declared functional/numerical pass criteria
+   under controlled model/prompt/seed/decoding, loopback preserved.
+4. A sandbox negative control for egress exists in the source; its
+   outcome is needs-measurement.
+
+References
+----------
+IMF @ d35ba310: scripts/serve_openai_compatible_api.py;
+scripts/healthcheck_sovereign_fleet.py; imf/client.py;
+imf/isolated_sandbox.py. WEFT @ 04a2771: weft/dataset_loader.py;
+weft/swarm_watchdog.py; weft/omni_console.py;
+weft/client/papers_client.py; weft/api_server.py; weft/cli.py.
+
+Local-first is mapped and awaiting its walk. Chapter 5 prices the
+alternative the walk protects: what owned compute costs, and what it
+saves, with every number labeled.

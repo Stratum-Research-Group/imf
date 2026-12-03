@@ -1,0 +1,175 @@
+VOLUME V: THE WEIGHT OF A BIT
+Sub-Bit Quantization, Lattice Codes, and the WEFT Standard
+
+
+APPENDIX A: THE .WEFT CONTAINER FORMAT REFERENCE
+
+Source of truth: `weft/format.py` at WEFT commit 04a2771, with the cross-version
+diagnostic `docs/benchmarks_reports/WEFT_CROSS_VERSION_DIAGNOSTIC_REPORT.json`. This
+appendix is a reference, not an argument; where the committed implementation diverges
+from its own specification, the divergence is stated and logged (Finding W-02).
+
+
+A.1 FILE LAYOUT
+
+A .weft file is four concatenated regions:
+
+    offset  region                  size
+    0       header                  64 bytes, fixed
+    64      metadata JSON           meta_len bytes (from header)
+    ...     layer-table length      4 bytes, uint32 LE
+    ...     layer table JSON        table_len bytes
+    ...     payload body            concatenated raw arrays, addressed by
+                                    offsets in the layer table (relative to
+                                    the start of the body)
+
+
+A.2 THE 64-BYTE HEADER
+
+Struct format `<8sHHIIIIIIQQ16s`, little-endian, exactly 64 bytes:
+
+    offset  field            type      committed meaning
+    0       magic            8s        b"WEFTMOD\x01" (WEFT_MAGIC)
+    8       major            uint16    format major version (1 at the pin)
+    10      minor            uint16    format minor version (0 at the pin)
+    12      header_len       uint32    byte offset from file start to the payload
+                                       body: 64 + meta_len + 4 + table_len
+    16      meta_len         uint32    length of the metadata JSON block
+    20      num_layers       uint32    number of tensor entries in the layer table
+    24      hidden_size      uint32    model embedding dimension (from metadata;
+                                       default 4096 if unset)
+    28      vocab_size       uint32    vocabulary size (default 32000 if unset)
+    32      reserved_u32     uint32    written as 0
+    36      total_params     uint64    sum of in_features x out_features over all
+                                       entries (nominal uncompressed parameters)
+    44      checksum         uint64    SEE A.7 - written as a constant, not computed
+    52      reserved         16 bytes  zero-filled (spec: sparsity masks, dynamic
+                                       routing)
+
+
+A.3 METADATA AND LAYER TABLE
+
+- **Metadata JSON** (meta_len bytes): the architecture configuration block -
+  free-form JSON carried by WeftModelContainer.metadata.
+- **Layer table** (uint32 length prefix, then JSON): one entry per quantized linear
+  operator:
+      name, in_features, out_features, rank, num_paths, has_bias,
+      paths: [ per path, five array descriptors ],
+      bias_info (when has_bias)
+  Each array descriptor: {offset, length, raw_len, compressed, dtype, shape} - offset
+  and length address into the payload body. When compressed is true, the bytes are
+  zlib level 6 over the raw array (compress_entropy option; the committed fleet
+  conversions do not use it).
+
+
+A.4 THE BITBOARD ENCODING
+
+Per path, two packed sign matrices:
+
+    U_b: (out_features, ceil(rank / 32)) uint32 - row per output channel
+    V_b: (in_features,  ceil(rank / 32)) uint32 - row per input channel
+
+Bit order is LSB-first within each 32-bit word (shift index = bit position).
+Polarity: bit set -> +1, bit clear -> -1 (the committed unpack is
+(expanded * 2 - 1)). Each array is therefore exactly 32 signs per word, one bit per
+weight of the low-rank factor.
+
+
+A.5 THE SCALES AND THE RECONSTRUCTION
+
+Per path, three FP16 scale vectors carry everything the signs gave up:
+
+    g: (in_features,)   input-channel scales  - applied to x before the V_b product
+    l: (rank,)          rank scales           - applied between the two products
+    h: (out_features,)  output-channel scales - applied after the U_b product
+
+Committed reconstruction (WeftSubBitLinear.reconstruct_weight):
+
+    W_hat = sum over paths p of  diag(h_p) @ (U_b,p @ diag(l_p) @ V_b,p^T) @ diag(g_p)
+
+and the committed forward pass evaluates the same expression right-to-left against the
+activation (x * g, then V_b, then l, then U_b^T, then h), summing across paths -
+FP32 accumulation throughout, one FP32 matrix product per factor per path.
+
+The committed bits-per-weight accounting (WeftSubBitLinear.bits_per_weight), exact,
+including scales:
+
+    bits = num_paths x [ out x rank + in x rank + 16 x (out + rank + in) ]
+           (+ 16 x out if bias)
+    bpw  = bits / (in x out)
+
+Worked example, the Chapter 6 configuration (rank 64, 1 path, d_in = d_out = 896):
+bits = 2 x 896 x 64 + 16 x (896 + 64 + 896) = 114,688 + 29,696 = 144,384 over
+802,816 nominal weights = 0.1799 bpw; the committed whole-model figure of 0.2212 bpw
+in the WikiText-2 files is the average over all 168 replaced layers at their adaptive
+ranks, embed/head/norms excluded.
+
+
+A.6 THE FORMAT FAMILY (v1, v3, v4, v5)
+
+The cross-version diagnostic (committed) documents one logical model serialized by
+four engines, verified payload-identical at the byte level where claimed:
+
+    magic          engine      payload offset   64B-aligned   notes
+    WEFTMOD\x01    v1 base     410,407          no            the .weft of this appendix
+    WEFTMOD\x03    v3 VNNI     192              yes           target_isa AVX-512_VNNI
+    WEFTMOD\x04    v4 BF16     192              yes           target_isa AVX-512_BF16
+    WEFTMOD\x05    v5 BITALG   192              yes           the bitboard engine's format
+
+The v3/v4/v5 payloads for the same model are byte-identical to one another
+(diagnostic: same payload SHA-256); v1's differs (its payload begins with the layer
+table at an unaligned offset). All four report 297 layers, hidden 512, vocab 50257,
+80,290,304 parameters for the diagnostic model.
+
+
+A.7 FINDING W-02: THE CHECKSUM THAT ISN'T
+
+The header docstring specifies "Checksum (uint64): CRC64 / xxHash of binary payload."
+The committed writer does not compute one: `save()` writes the constant 0x57454654 -
+ASCII "WEFT" - into the field for every file, and `load()` never reads it back for
+verification. Two further integrity notes from the same file: the docstring's
+"zero-copy mmap deserialization" describes the C++ engine (csrc/cli/weft_cli.cpp,
+Chapter 5), not this Python class, whose load() reads the whole file and copies every
+array; and the magic check is an `assert`, which vanishes under python -O.
+
+Logged as **Finding W-02 (container integrity), severity: moderate** - lower than
+W-01 because the payload's real integrity today comes from the release checksum
+manifest and the suite's RG8 archive check (Chapters 4 and 7), but the header field
+advertises a protection it does not provide, and a second-party implementer reading
+the spec would build against a checksum that never varies. Repairs for the authors:
+compute the CRC64/xxHash over the payload and verify it on load, or rename the field
+reserved and say so in the spec.
+
+Volume V defect ledger after this appendix: W-01 (gate integrity, release-blocking,
+Chapter 6), W-02 (container checksum, moderate, this appendix). Both open at WEFT
+commit 04a2771.
+
+
+A.8 IMPLEMENTER'S CHECKLIST (SECOND-PARTY READER)
+
+1. Read 64 bytes; verify magic equals b"WEFTMOD\x01"; record major/minor.
+2. Read meta_len bytes of metadata JSON; read uint32 table_len; read the table JSON.
+3. The payload body begins at header_len; address every array by (offset, length,
+   dtype, shape) from its descriptor; inflate zlib when compressed is true.
+4. Unpack bitboards LSB-first, map bit 1 -> +1.0 and bit 0 -> -1.0, truncate to rank.
+5. Reconstruct per A.5; accumulate in FP32; sum paths; apply bias if has_bias.
+6. Do not rely on the header checksum (A.7); verify the file against the release
+   manifest's SHA-256 where one exists.
+
+
+REFERENCES
+
+[A1] WEFT repository, commit 04a2771: weft/format.py (all of A.1-A.5, A.7);
+     docs/benchmarks_reports/WEFT_CROSS_VERSION_DIAGNOSTIC_REPORT.json (A.6);
+     csrc/cli/weft_cli.cpp (the mmap engine the docstring's zero-copy claim belongs
+     to); RELEASE_CHECKSUMS.sha256 (the integrity layer that actually functions).
+
+[A2] This volume, Chapter 4 (the container in the argument), Chapter 5 (the engine),
+     Chapter 6 (W-01), Chapter 7 (RG8).
+
+
+END OF VOLUME V
+
+The Sacred Sanctum: Volumes IV-IX, extending the IMF Magnum Opus Trilogy.
+Volume VI follows the bill into the machine: the scheduler, the cache, and the
+economics of inference under the memory wall.

@@ -1,0 +1,131 @@
+Chapter 1
+TensorSAT in the Field: The Uncrossing Engine
+
+The best evidence a library can offer is a test suite that runs.
+TensorSAT's does - mostly.
+
+
+1.1  What the system is
+-----------------------
+TensorSAT (@ b2e2ea3) is the series' numerical engine: a library
+built on the discrete singlet-uncrossing identity, SWAP = I -
+2|Psi-><Psi-|, applied to turn quadratic attention into a linear
+operator and to contract constraint networks exactly. Its README
+makes large claims and - unusually, in this project's history -
+labels them: benchmark rows up to 65,536 tokens are marked
+"measured empirically via benchmark_rigorous.py" on a named GPU
+(RTX 5060 Ti, author-reported host), and rows from 100,000 tokens
+up are marked "(proj.)" as theoretical extrapolations of the
+measured linear path. Whatever else this volume finds, that
+measured/projected split inside a single table is the practice the
+earlier volumes kept asking for, and it is credited here.
+
+1.2  What this volume ran
+-------------------------
+Run record FM-1 (CPU-only test environment, no CUDA; torch
+2.14.1+cpu; exact command: python3 -m pytest test_tensorsat.py -x
+-q, working directory the repository root, pin b2e2ea3). Observed
+output: "10 passed in 1.21s". What the ten contain, from the test
+source: test_uncrossing_math exhaustively verifies the uncrossing
+identity for n_bits = 1, 2, 3 across all index quadruples (the
+suite's own output reports 4,368 combinations). This is an exact
+integer-equality check over a finite case set, executed and passing
+- not a general algebraic verification. This volume verified the
+case count from the loops: 2^4 + 4^4 + 8^4 = 16 + 256 + 4,096 =
+4,368, matching the test's printed count; the suite's docstring
+says "4,384 parameter combinations," which disagrees with both and
+is noted as a documentation discrepancy (finding M-01, low). Eight further tests exercise causal
+masking, KV-cache incremental-vs-prefill equivalence, the
+TensorSATBlock integration, dtype stability, FP64/Complex128
+scientific solvers, a grid Poisson solver, CNF partitioning, and
+attention adapters, all on CPU. The tenth, test_triton_fused_kernel,
+checks torch.cuda.is_available() and returns early when it is false:
+on this environment it exercised nothing and reported success
+anyway (a pass by self-skip, not a pytest skip; the suite's count
+of "10 passed" therefore covers nine exercised tests and one no-op).
+
+What FM-1 establishes: the uncrossing algebra and the small-shape
+CPU behaviors named above, at this pin, on this host. What it does
+not establish: the Triton GPU kernel's correctness or speed, the
+65,536-token benchmark rows, the KV-cache throughput table, and the
+million-token projections. Those remain repository-reported
+(measured rows) and projected (marked rows) respectively.
+
+1.3  What the benchmarks claim, labeled
+---------------------------------------
+Benchmark A (head-to-head vs SDPA, FP32, causal): standard softmax
+wins below ~2K tokens (0.65x at 1,024), crossover near 2K, then
+TensorSAT pulls away - 17.61x at 65,536 tokens, the last measured
+row. Benchmark C: KV-cache step latency is reported falling with depth
+(0.660 ms at 512 prior tokens to 0.226 ms at 8,192); this volume
+reports the numbers without a workload analysis and infers no
+cause. Both tables are repository-reported: the committed
+harness (benchmark_rigorous.py, source-inspected) uses CUDA events,
+warmup, and multiple trials, which is the right instrumentation;
+this volume could not run it (no GPU), and no committed result
+files for it were found in the repository (scoped search: no
+results/ directory or benchmark JSON at the pin). Benchmark B is
+marked theoretical by its own table. The honest one-line summary:
+the speedup claims have the right shape and the right harness, and
+their numbers await independent reproduction on a GPU host.
+
+1.4  The formal anchor, and its absence
+---------------------------------------
+The README anchors the identity in Lean 4 (Groundwork.uncross).
+No .lean files were found in the repository at this pin (scoped:
+find over the checkout). Given Volume VII's lesson - that a proof
+claim's value lives in the statement, not the badge - the
+formalization claim is labeled author-reported, and the practical
+consequence is notable: the executed FM-1 algebra check (4,368
+exhaustive combinations at n_bits <= 3) currently carries more
+verified weight here than the cited formal proof, because the check
+was run and the proof was not found.
+
+1.5  The operating procedure the evidence supports
+--------------------------------------------------
+For an operator adopting TensorSAT today, the evidence supports:
+  1. Pin the commit; run the suite first (FM-1's command). Treat a
+     pass as covering CPU paths and the n_bits <= 3 algebra only,
+     unless CUDA was present for the run.
+  2. On a GPU host, re-run the suite and then benchmark_rigorous.py
+     at the operator's own shapes before relying on any speedup
+     figure; commit the outputs as result files with host and date.
+  3. Treat rows marked (proj.) as design analysis until a streamed
+     run at that length exists.
+  4. Treat the Lean formalization as author-reported until the
+     proof files are located and kernel-checked.
+
+1.6  Verification and Reproducibility
+-------------------------------------
+FM-1 as recorded in 1.2 (exact command, environment, output).
+Static: README benchmark tables and their measured/projected
+labels; test_tensorsat.py (the self-skip branch at the
+torch.cuda.is_available() check, lines 42-55); benchmark_rigorous.py
+header (instrumentation). Scoped absence: no .lean files, no
+committed benchmark result files found at b2e2ea3.
+
+1.7  Chapter Summary and Formal Manifest
+----------------------------------------
+1. TensorSAT's README labels measured versus projected rows inside
+   its own tables - the practice this series has asked for,
+   credited.
+2. FM-1: 10 passed in 1.21 s, CPU-only; nine tests exercised, the
+   GPU kernel test a self-skipping no-op on this host; the
+   uncrossing identity checked exactly over 4,368 finite cases
+   (n_bits <= 3; count verified arithmetically; docstring's 4,384
+   noted as a discrepancy, M-01).
+3. GPU kernel correctness, the 65K-token measured rows, and the
+   throughput table remain repository-reported pending independent
+   GPU reproduction; no committed result files found.
+4. The Lean anchor is author-reported; no .lean files found at the
+   pin.
+
+References
+----------
+TensorSAT @ b2e2ea3: README.md; test_tensorsat.py;
+benchmark_rigorous.py; tensorsat/ (uncrossing.py, attention.py,
+triton_kernel.py et al.). Volume VII, Ch. 4 (labels).
+
+The engine runs. Chapter 2 follows it into its native problem
+class: weighted constraint satisfaction, where the uncrossing was
+born.

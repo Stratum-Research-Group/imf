@@ -1,0 +1,70 @@
+# Exp 175: imf/unified_integer_precision.py at d35ba31, CPU path only (torch CPU; Triton stubbed, so the Triton kernel is NOT run).
+import os,sys,types,json,math,re,tempfile
+R="/downloads/imf";sys.path.insert(0,R);os.chdir(tempfile.mkdtemp())
+import torch
+tr=types.ModuleType("triton");tl=types.ModuleType("triton.language");tl.constexpr=int
+tr.jit=lambda f:f;tr.language=tl;sys.modules["triton"]=tr;sys.modules["triton.language"]=tl
+import importlib.util
+s=importlib.util.spec_from_file_location("uip",R+"/imf/unified_integer_precision.py");U=importlib.util.module_from_spec(s);s.loader.exec_module(U)
+Q=U.UnifiedIntegerQuantizer;o={"torch":torch.__version__,"device":"cpu"};torch.manual_seed(0)
+src=open(R+"/imf/unified_integer_precision.py").read();doc=src.split('"""')[1]
+o["static"]={"triton_kernels_defined":re.findall(r"@triton\.jit\s+def (\w+)",src),"docstring_mentions_fused_matmul":"matmul" in doc,"docstring_int4_range":re.search(r"INT4[^\n]*",doc).group(0)[:90],"docstring_fp8_formats":re.search(r"FP8[^\n]*",doc).group(0)[:60],"lean_mentions_in_file":len(re.findall(r"Lean",src)),"fp16_branch_in_linear":"fp16" in src.split("class ETHQuantizedLinear")[1],"e5m2_in_code":"e5m2" in src.lower().split('"""',2)[2]}
+# int4
+rows=[]
+for shape in ((64,),(1000,),(37,53),(512,512),(4096,)):
+    x=torch.randn(*shape);p,sc=Q.quantize_to_int4(x);y=Q.dequantize_from_int4(p,sc,x.shape)
+    flat=x.flatten();bs=64;pad=math.ceil(flat.numel()/bs)*bs;fb=torch.nn.functional.pad(flat,(0,pad-flat.numel())).view(-1,bs)
+    bound=(fb.abs().amax(1)/7.0/2).repeat_interleave(bs)[:flat.numel()]
+    err=(y.flatten()-flat).abs();rows.append({"shape":list(shape),"rel_fro_err":float((y-x).norm()/x.norm()),"max_abs_err_over_half_scale_bound":float((err/bound.clamp(min=1e-12)).max()),"packed_bytes":p.numel(),"scale_bytes":sc.numel()*4,"fp32_bytes":x.numel()*4})
+o["int4_roundtrip"]=rows
+x=torch.randn(512,512);p,sc=Q.quantize_to_int4(x);nib=torch.cat([(p&15).flatten(),(p>>4).flatten()]);hist=torch.bincount(nib.long(),minlength=16).tolist()
+o["int4_nibble_histogram"]=hist;o["int4_nibble_0_used"]=hist[0]>0
+o["int4_effective_bits_per_weight"]=(p.numel()*8+sc.numel()*32)/x.numel();o["int4_compression_vs_fp32_x"]=x.numel()*32/(p.numel()*8+sc.numel()*32)
+# int8
+rows=[]
+for shape in ((128,),(1000,),(512,512)):
+    x=torch.randn(*shape);q,sc=Q.quantize_to_int8(x);y=Q.dequantize_from_int8(q,sc);rows.append({"shape":list(shape),"rel_fro_err":float((y-x).norm()/x.norm()),"qmin":int(q.min()),"qmax":int(q.max())})
+o["int8_roundtrip"]=rows
+# odd block size
+res={}
+for bs in (3,63):
+    try:
+        x=torch.randn(50);p,sc=Q.quantize_to_int4(x,block_size=bs);res[str(bs)]="ok packed=%d"%p.numel()
+    except Exception as e:res[str(bs)]=type(e).__name__+": "+str(e)[:80]
+o["int4_odd_block_size"]=res
+# linear layer
+lin={}
+torch.manual_seed(1);xin=torch.randn(8,512)
+ref=None
+for prec in ("fp32","bf16","int8","int4","fp8","fp16","int2"):
+    torch.manual_seed(2);m=U.ETHQuantizedLinear(512,512,precision=prec)
+    names=[n for n,_ in list(m.named_parameters())+list(m.named_buffers())]
+    dt=[str(t.dtype) for _,t in list(m.named_parameters())+list(m.named_buffers())]
+    try:
+        y=m(xin);lin[prec]={"state":dict(zip(names,dt)),"out_dtype":str(y.dtype)}
+        if prec=="fp32":ref=y
+        else:lin[prec]["rel_err_vs_fp32_same_seed"]=float((y.float()-ref).norm()/ref.norm())
+    except Exception as e:lin[prec]={"error":type(e).__name__+": "+str(e)[:90]}
+o["linear"]=lin
+
+# repository test file, run on CPU (the Triton path is not exercised)
+sys.modules["imf.unified_integer_precision"]=U
+try:
+    import pytest
+except ImportError:
+    sys.modules["pytest"]=types.ModuleType("pytest")
+tspec=importlib.util.spec_from_file_location("tuip",R+"/tests/test_unified_integer_precision.py");T=importlib.util.module_from_spec(tspec)
+pkg=types.ModuleType("imf");pkg.__path__=[R+"/imf"];sys.modules.setdefault("imf",pkg)
+tspec.loader.exec_module(T)
+tr_={}
+for n in ("test_unified_int4_quantization_roundtrip","test_unified_int8_quantization_roundtrip","test_eth_quantized_linear_forward"):
+    try:getattr(T,n)();tr_[n]="passed (CPU)"
+    except Exception as e:tr_[n]="failed: "+type(e).__name__+" "+str(e)[:60]
+o["repo_tests_cpu"]=tr_
+x=torch.randn(128,256);pk,sc=Q.quantize_to_int4(x,block_size=64);o["int4_cosine_similarity_test_shape"]=float(torch.cosine_similarity(x.flatten(),Q.dequantize_from_int4(pk,sc,x.shape).flatten(),dim=0))
+torch.manual_seed(2);mb=U.ETHQuantizedLinear(512,512,precision="bf16")
+try:ob=mb(torch.randn(8,512).bfloat16());o["bf16_layer_with_bf16_input"]="ok out_dtype=%s"%ob.dtype
+except Exception as e:o["bf16_layer_with_bf16_input"]=type(e).__name__
+o["fixed_point_mentions_in_file"]=len(re.findall(r"fixed",src,flags=re.I))
+sa=open(R+"/imf/self_audit_lean_integration.py").read();o["self_audit_lemma_for_this_file"]=re.search(r'"lean_lemma": "([^"]+)",\s+"component": "imf/unified_integer_precision.py"',sa).group(1)
+json.dump(o,open("/tmp/mat/exp175_unified_precision.result.json","w"),indent=1);print(json.dumps(o,indent=1))

@@ -1,0 +1,122 @@
+=====================================================================
+CHAPTER 9: CLOSING THE LEDGER OF PROOF AND MEASURE
+=====================================================================
+
+"A project is checkable when every claim carries an address. The
+audit is finished when a skeptic can visit them all."
+
+Abstract
+--------
+The synthesis. This volume set out to answer one question - what are
+the proofs worth when anyone can generate a thousand - and answers it
+with a working standard: three audits, conjunctive, each with a
+mechanism and a named blind spot, plus the discipline that separates
+intended checks from observed runs. This chapter states the standard,
+the backlog that remains, and the verdict the series has earned.
+
+9.1  The standard
+-----------------
+A formal claim is checkable when four things carry addresses:
+
+  1. The statement audit: a reader (or the S1 screen plus the S2
+     ledger) can confirm the theorem mentions the system it names.
+     Address: the quoted statement against the quoted claim.
+  2. The axiom audit: a per-declaration #print axioms pass over the
+     build cone, pinned in the manifest. Address: the manifest line.
+     (Committed for IMF's corpus as documents of unresolved
+     provenance; the mechanism exists in the registry verifier and
+     nowhere in the audit script.)
+  3. The sorry audit: a comment-stripped source scan. Address: the
+     committed instrument, which does this part correctly.
+  4. The run: an observed execution - build, test battery, or
+     benchmark - with commands and environment published. Address:
+     the run record, in the style of Chapter 6.
+
+Items 1, 2, and 4 are the volume's additions; item 3 was already
+right. Nothing in the standard is exotic, and that is the point: the
+distance between the project's current instruments and the standard
+is a handful of scripts and the habit of publishing runs.
+
+9.2  The backlog, with closers
+------------------------------
+Every open item this volume created or inherited, each with the
+action that closes it:
+
+  1. Observed compilation of the formal corpora. Closer: run
+     lake build on the pinned toolchains; publish exit codes.
+  2. Per-declaration axiom footprints. Closer: gate G3 (Ch. 6).
+  3. Statement fidelity at corpus scale. Closer: gate G4, plus the
+     full-corpus audit of WEFT's 463 template-named modules and
+     60-file minority.
+  4. The WEFT verifier. Closer: gate G1 (comment stripper; coverage
+     expansion), then delete the unconditional success prints (P-05).
+  5. The gate's printed assurances. Closer: wire G1 into
+     verify_fast_gate.sh; let the PASS text quote the verifier's
+     actual output (P-03).
+  6. Build-cone parity. Closer: gate G2 (P-04; IMF's 156-of-205).
+  7. The scaled-Cayley correspondence. Closer: the instantiation line
+     and correspondence test of Ch. 7 - a routine specialization
+     (B = -(dt/2)A into the existing universal statement), not new
+     mathematics.
+  8. T5's portability. Closer: make the import chain tolerate a
+     triton-less environment, or gate the import; then run the
+     causality check and publish it.
+  9. The registry's content. Closer: replace the integer-arithmetic
+     statements with statements about matrices, or relabel the
+     pipeline's claims to its content (P-06).
+ 10. The README's counts and foundations. Closer: correct the file
+     count to the tree, publish the registry mapping, and measure the
+     footprints before claiming them (Ch. 5).
+
+Item 3 is the research-grade item; the rest are engineering work,
+and this volume assigns no timelines. None requires new mathematics.
+
+9.3  The verdict
+----------------
+What has this project proved, in the end - not in the audit tables,
+but in the ledger this volume closed?
+
+The rolling cache's conservation law is faithful at the statement
+level by source inspection (Ch. 2) - with its kernel-check status
+resting on the repositories' committed documents, unobserved by this
+volume (Ch. 4, erratum E-1). The deciding experiment of Volume VI is
+genuinely measured, negative, and published as it stands. The
+benchmark artifacts the series cites are pinned by tests this volume
+observed passing, in one environment, for six of seven tests. And the
+formal corpus around those cores is mixed in the precise scopes this
+volume established: faithful in the sampled pilot heart, vacuous in
+the sampled shell files (with the template pattern's extent measured
+by name count at 463 of 523 and its semantic extent
+needs-measurement), unaudited in the inspected seam between proof and
+kernel - a mixture the project's own instruments could not
+distinguish until the third audit was built here, in prose and
+protocol, out of the project's own files.
+
+That mixture is not a verdict against the project. A ledger that
+publishes its P-series next to its proofs is doing the thing the
+series has claimed to do since Volume I: leave the evidence in a
+state a skeptic can check. The skeptic's visit is now short. The
+genuine core is in Chapter 2. The shell is in Chapter 3. The
+instrument's blind spots are in Chapter 4. The repairs are in
+Chapter 6. The seam is in Chapter 7. The addresses all resolve.
+
+The proof is no longer scarce. The audit is no longer missing. What
+remains is the work - ten items, each with a closer - and a standard
+by which the closing will be visible when it happens.
+
+9.4  Chapter Summary and Formal Manifest
+----------------------------------------
+1. The checkability standard: statement audit, axiom audit, sorry
+   audit, and the published run - four addresses per claim.
+2. The backlog: ten items, each with a named closer; one is
+   research-grade, nine are engineering.
+3. The verdict: a statement-faithful proved core (source-read;
+   kernel-check unobserved here) with measured performance where
+   committed result files exist, a sampled vacuous shell (measured
+   name-count 463/523; semantic extent needs-measurement), and an
+   inspected seam between them - now distinguishable by the
+   project's own ledger, which is the outcome this volume was for.
+
+References
+----------
+[1] This volume, all chapters; Volumes IV-VI, all ledgers.

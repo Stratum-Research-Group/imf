@@ -1,0 +1,116 @@
+Chapter 5
+Home Fleet Serving: The Machine as Infrastructure
+
+Running the fleet is not a feature of the models. It is a service
+you operate, and services are runbooks.
+
+
+5.1  What serving the fleet means here
+--------------------------------------
+This chapter converts Volume VIII's audit of the serving stack
+into an operating procedure for a home fleet. Its evidence is
+inherited: IMF's OpenAI-compatible server (committed loopback
+bind, 127.0.0.1:8092; sandboxed execution endpoints; fleet
+healthcheck targeting /health), WEFT's container format (Python
+writer/reader execution-verified on synthetic data, RR-5; mmap
+loader present, unrun), and the inventory's sixty-nine repository-
+reported model entries. Every label from Volume VIII carries
+forward unchanged, including its open gate findings; this chapter
+adds no new measurements.
+
+A precondition before any procedure: Volume VIII found the
+committed stack's gates unproven at named points (permissive CORS,
+S-01; a stored-but-unenforced memory limit, S-12; a sandboxed flag
+that does not report the branch taken, S-13; a security audit
+whose inspected generator cannot substantiate its clearance,
+S-11). The pins in this chapter exist for isolated reproduction
+of evidence, not as an endorsement to deploy the audited state.
+Deployment begins after the gate repairs, sequenced against the
+operator's threat model (Volume VIII, Ch. 8).
+
+5.2  The serving procedure, with its evidence attached
+------------------------------------------------------
+  1. Reproduce at the pinned commits (IMF @ d35ba310, WEFT @
+     04a2771) in an isolated environment first; the series'
+     evidence is keyed to those pins. Do not read the pin as a
+     clean bill of health - it is the version the evidence
+     describes.
+  2. Complete the gate repairs before untrusted execution or
+     serving: confinement enforced by a named mechanism (not
+     process observation alone, which shows a process ran, not
+     that it was confined), an authentication and cross-origin
+     policy chosen for the actual exposure, the memory guard
+     enforced or removed, and status fields that report the
+     execution path taken. Which of these gate which workflow is
+     a threat-model decision; the findings themselves are VIII
+     Ch. 6-8.
+  3. Verify the running configuration, not the source: the
+     committed bind is loopback (source, line 1092); the evidence
+     is a socket listing on the running deployment (VIII
+     Appendix A, B1).
+  4. Health-check for liveness only: the committed healthcheck
+     queries /health (source-inspected, VIII Ch. 4). A green
+     endpoint says a process answers, not that outputs are
+     correct; quality has its own procedures (this volume, Ch. 1;
+     VIII Ch. 3).
+  5. Until S-13's flag is repaired, do not route artifacts into
+     the execution endpoints on the strength of their status
+     fields; the inspected code has a fallback branch with no
+     confinement whose result reports sandboxed. Treat the
+     endpoints as unavailable for untrusted artifacts until the
+     repair is observed.
+  6. Load artifacts on provenance plus integrity, not hashes
+     alone: a recorded source and converter per artifact (VIII
+     Appendix A2), a checksum match against a trusted baseline
+     for integrity, and loading through the inspected safe path.
+     A matching hash establishes identity with the baseline, not
+     provenance and not behavioral safety.
+  7. Claim offline operation only as observed within tested
+     workflows, after VIII Chapter 4's namespace-isolated
+     protocol has been run and its counters committed.
+
+5.3  Capacity planning without numbers
+--------------------------------------
+No fleet-scale power, throughput, or cost measurements were found
+in the sources Volume VIII inspected (scoped absence). The
+operating consequence, stated as procedure rather than
+prediction: size nothing from the inventory's documents. Run one
+model at the operator's real prompts, measure tokens/s and watts
+with the committed instruments (the Chapter 1 eval harness;
+profile_power_energy.py, with its hardcoded powercap path checked
+on the actual host), and let each additional model earn its
+residency by measurement. The fleet's documented breadth (69
+entries) is a registry, not a capacity plan.
+
+5.4  Verification and Provenance
+--------------------------------
+This chapter synthesizes Volume VIII (Ch. 1-8, findings S-01
+through S-13, run records RR-1 through RR-6) and Chapter 1 of
+this volume; no new executions or inspections were performed for
+it. Line references are to IMF @ d35ba310 as cited in Volume
+VIII.
+
+5.5  Chapter Summary and Formal Manifest
+----------------------------------------
+1. Pins are for isolated reproduction of evidence, not deployment
+   endorsement; gate repairs (confinement, auth/CORS, memory,
+   status reporting) precede untrusted execution or serving, in
+   threat-model order.
+2. Verify the running socket, not the source; health is liveness;
+   the execution endpoints' status fields are not trusted until
+   S-13 is repaired; loading is provenance plus integrity plus a
+   safe path, never hashes alone; offline claims are observed
+   within tested workflows only.
+3. Capacity is measured per model on the real host; no fleet-scale
+   measurements were found in the inspected sources, and the
+   registry is not a capacity plan.
+
+References
+----------
+Volume VIII of this series (all chapters; Appendix A); IMF @
+d35ba310 (serving script, healthcheck, sandbox); WEFT @ 04a2771
+(container format, inventory).
+
+The fleet has a runbook with gates in front of it. Chapter 6
+documents the loop that keeps every system in this manual honest:
+the review loop itself.

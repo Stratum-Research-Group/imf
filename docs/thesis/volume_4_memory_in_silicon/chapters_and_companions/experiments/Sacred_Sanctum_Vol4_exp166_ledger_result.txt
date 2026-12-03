@@ -1,0 +1,83 @@
+{
+ "table_rows": 89,
+ "A": {
+  "inconsistencies": [
+   [
+    "block_gap",
+    "**Intermediate Epoch XXX**",
+    3051,
+    2950
+   ]
+  ],
+  "n_inconsistencies": 1,
+  "dates_monotonic": true,
+  "first_last_date": [
+   "2026-11-20",
+   "2026-11-29"
+  ],
+  "last_cumulative": "5,550,000,000",
+  "temp_min_max": [
+   46.5,
+   64.1
+  ],
+  "n_with_temp": 82,
+  "epochs_per_day": {
+   "2026-11-20": 1,
+   "2026-11-22": 1,
+   "2026-11-23": 1,
+   "2026-11-24": 1,
+   "2026-11-25": 1,
+   "2026-11-27": 4,
+   "2026-11-28": 34,
+   "2026-11-29": 46
+  },
+  "table_rows_incl_bold": 91,
+  "last_row": [
+   "Intermediate Epoch LXXIX",
+   "5,550,000,000",
+   "Blocks 5501\u20135550",
+   "2026-11-29"
+  ],
+  "header_current_milestone": "5,050,000,000",
+  "rows_labelled_current_sealed_state": [
+   "3,050,000,000"
+  ]
+ },
+ "B": {
+  "lean_files": 447,
+  "sorry_outside_comments": 209,
+  "files_with_sorry": [
+   "lean/VerlindeFormulaProof.lean",
+   "lean/MotivicTodaBracketProof.lean",
+   "lean/MotivicEisensteinSeriesLanglandsProof.lean",
+   "lean/MotivicLanglandsHeckeEigensheavesProof.lean",
+   "lean/MotivicWoodTheoremProof.lean",
+   "lean/MotivicLanglandsSholzeWeinsteinGrassmannianProof.lean"
+  ],
+  "axiom_declarations": 0,
+  "modules_named_in_ledger": 73,
+  "named_but_missing": [],
+  "n_named_but_missing": 0,
+  "sorry_after_block_comment_and_string_stripping": 0,
+  "note": "the 209 in the first count were inside block comments; use the stripped count"
+ },
+ "C_manifest": {
+  "total_logged_steps": 5600000000,
+  "sealed_blocks": 5600,
+  "measured_blocks_completed": 4750,
+  "block_entries": 1400,
+  "first_last_block_idx": [
+   1,
+   1400
+  ],
+  "status_counts": {
+   "fully_measured_archive": 11,
+   "placeholder_telemetry_scaffold": 1389
+  },
+  "archive_files_present": 0,
+  "sum_steps_in_entries": 1400000000,
+  "sum_elapsed_hours": 4.1192611111111335,
+  "completion_percentage": 17.5,
+  "digest_check_present_archives": []
+ }
+}

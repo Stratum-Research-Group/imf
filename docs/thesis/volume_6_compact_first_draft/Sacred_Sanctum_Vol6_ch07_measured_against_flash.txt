@@ -1,0 +1,182 @@
+VOLUME VI: LEARNING WITHIN THE OPERATOR
+Trainable Structure, Hypercube Cells, and Scaling Beyond Dense Weights
+
+
+CHAPTER 7: LINEAR ATTENTION, MEASURED AGAINST FLASH
+
+"A stopwatch photograph beats a stopwatch story, and a stopwatch story beats a
+stopwatch rumor. Label each as what it is, and the reader can weigh all three;
+confuse them, and even the photograph is wasted."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+TensorSAT ships with a benchmark suite in its README: head-to-head timings against
+PyTorch SDPA from 1,024 to 65,536 tokens, projections to a billion, per-step decoding
+latencies, and FP64 scientific contraction drifts. The suite is unusually
+well-labeled for documentation - the README itself separates measured rows from
+projected ones - but the repository commits no result files at pin b2e2ea3: the
+harness (`benchmark_rigorous.py`) exists and is rigorous in design, yet every number
+lives only in the README. Under this volume's policy that makes the whole suite
+author-reported, and this chapter presents it that way: the full tables, the
+README's own measured/projected split adopted verbatim, a plausibility check against
+Volume IV's committed hardware measurements, and the register entry that would turn
+the story into photographs. The shape of the claim - slower below a crossover, faster
+above it, constant per-step cost - is exactly the shape linear attention should
+have, which is why it deserves the artifact, not the benefit of the doubt.
+
+
+7.1 THE HEAD-TO-HEAD, AS PUBLISHED
+
+Benchmark A of the TensorSAT README (pin b2e2ea3): standard softmax attention
+(PyTorch SDPA) versus SingletAttention (Triton JIT, chunked causal prefix), batch 1,
+8 heads, head dim 64, FP32, causal, on the RTX 5060 Ti. The README marks rows up to
+65,536 as measured via `benchmark_rigorous.py` and everything beyond as theoretical
+projections; this chapter reproduces the table with those marks intact:
+
+    N tokens    SDPA (ms)    Singlet (ms)    speedup    row label
+    1,024       0.45         0.70            0.65x      author-reported (measured per README)
+    2,048       1.25         1.34            0.93x      author-reported (measured per README)
+    4,096       3.70         2.57            1.44x      author-reported (measured per README)
+    8,192       12.43        4.98            2.50x      author-reported (measured per README)
+    16,384      44.81        9.85            4.55x      author-reported (measured per README)
+    32,768      171.74       19.57           8.77x      author-reported (measured per README)
+    65,536      685.24       38.92          17.61x      author-reported (measured per README)
+    100,000     ~1,500       ~59            ~25x       projected (per README)
+    131,072     ~2,560       ~77            ~33x       projected (per README)
+    1,000,000   OOM          ~860            >25x       projected (per README)
+
+Three properties earn the table its place in the volume despite the label. First,
+**the crossover is present and honestly placed**: the singlet path loses below
+roughly 4k tokens (0.65x at 1,024), because a fused linear pipeline pays fixed costs
+a small SDPA call does not - a benchmark that shows its own losing region is a
+benchmark written by an adult. Second, **the scaling exponents are the right ones**:
+SDPA's timings grow quadratically (44.81 to 171.74 to 685.24 ms as N doubles past
+16k), the singlet's linearly (9.85, 19.57, 38.92) - the table's internal structure
+matches its complexity claim, which is a consistency check a fabricated table would
+likely fail. Third, **the projections are fenced off by the authors themselves**,
+with "(proj.)" tags and a stated method (extrapolating the measured linear path).
+This volume adopts the fence and adds its own label over everything: with no
+committed result files, all of it is author-reported, measured rows included.
+
+The decoding table (Benchmark C) makes the O(1) claim concrete - step latency flat
+at 0.66 ms at 512 tokens of context, 0.31 at 2,048, 0.23 at 8,192, throughput rising
+to 4,419 tokens/sec as fixed costs amortize - and the scientific table (Benchmark D)
+puts FP64 contraction drift at machine epsilon. Same label, both tables:
+author-reported.
+
+
+7.2 THE HARNESS THAT WOULD MAKE IT EVIDENCE
+
+The reason the label can plausibly change is committed: `benchmark_rigorous.py` (pin
+b2e2ea3) is a genuinely rigorous harness - CUDA-event timing, warmup iterations,
+multiple trials, peak-memory tracking, four comparison arms including the hybrid -
+and it writes nothing to disk. No JSON, no CSV, no artifact. The measured rows of
+Section 7.1 were, per the README, produced by this script; the script's output is
+not committed; therefore the rows are stories about photographs.
+
+The register entry is one line of work and is named for Chapter 9: **run
+benchmark_rigorous.py at the pin, commit its output as a result file, and the
+measured rows change label from author-reported to measured.** Until then, the
+plausibility check of Section 7.3 is the strongest statement available.
+
+
+7.3 THE PLAUSIBILITY CHECK AGAINST VOLUME IV
+
+Volume IV measured this exact GPU class (RTX 5060 Ti, Blackwell SM 12.0, GDDR7) and
+this exact host, under live load, and its committed ceilings bound what Section 7.1
+may claim. The check:
+
+- **SDPA side.** At N = 65,536, 8 heads, head dim 64, FP32 causal, the quadratic
+  score matrix is roughly 2 x 65,536^2 x 8 x 4 bytes = 274 GB of score traffic.
+  At 685 ms, that implies ~400 GB/s effective - just above Volume IV's committed
+  GDDR7 device-to-device ceiling of 381.85 GB/s, close enough for flash-style
+  fusion (which never materializes the full matrix) to account for the difference.
+  Plausible.
+- **Singlet side.** At N = 65,536 the linear path's traffic is O(N . d^2) - on the
+  order of 2-4 GB - against 38.92 ms, implying 50-100 GB/s: comfortably inside the
+  committed envelope, and consistent with the launch-and-occupancy overheads Volume
+  IV measured on small-to-mid GPU workloads. Plausible.
+- **Memory column.** The committed peak VRAM figures (90 MB at 1k to 1,007 MB at
+  65k) track N . d with the right constants. Plausible.
+
+A plausibility check is not verification - it establishes that the claimed numbers
+live inside the measured physics of the machine, not that they were measured. It is
+the correct evidentiary level for author-reported figures, and it is what this
+volume offers the reader until the harness output is committed.
+
+
+7.4 THE LABEL AUDIT, COMPLETE
+
+For the volume's ledger, the TensorSAT performance surface at pin b2e2ea3, sorted:
+
+    claim                                    label             closing artifact
+    Crossover table rows <= 65,536           author-reported   committed output of
+                                                                benchmark_rigorous.py
+    Rows >= 100,000 (incl. 1M, 1B tokens)    projected         long-context committed run
+    Decode step O(1) latencies               author-reported   same harness output
+    FP64 drift at machine epsilon            author-reported   committed scientific run
+    "Context: 1B+ Tokens" badge              projected         the 1B-token artifact
+    32 KiB macro accumulator claim           design analysis   (state size is arithmetic,
+                                                                not measurement)
+
+Nothing in the right column requires new science. That is the chapter's point: the
+gap between TensorSAT's documentation and TensorSAT's evidence is one script run and
+one commit wide.
+
+
+7.5 VERIFICATION AND REPRODUCIBILITY
+
+- Tables: TensorSAT README.md, Benchmarks A, B, C, D (pin b2e2ea3), reproduced with
+  the authors' own measured/projected marks and this volume's author-reported label.
+- Harness: benchmark_rigorous.py (CUDA events, warmup, trials, peak-memory tracking;
+  writes no result file - verified by inspection).
+- Plausibility anchors: The Sacred Sanctum, Volume IV - committed GDDR7 d2d
+  381.85 GB/s, launch-overhead and host/GPU workload measurements, live-load context.
+- This chapter re-measured nothing; every number is labelled.
+
+
+7.6 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **The TensorSAT benchmark suite is well-shaped and well-fenced** - an honest
+   losing region below 4k tokens, internally consistent scaling exponents, and the
+   authors' own projected-tags on the long rows.
+
+2. **Every figure is author-reported:** the harness is committed, its output is
+   not. The label applies to measured-marked and projected rows alike, for
+   different reasons.
+
+3. **The numbers pass a plausibility check against Volume IV's committed
+   hardware ceilings** - they live inside the machine's measured physics. That is
+   corroboration, not verification, and it is the correct level for the label.
+
+4. **The gap is one script run wide:** commit benchmark_rigorous.py's output and
+   the measured rows change label. Registered for Chapter 9.
+
+5. **Shape claims and artifact claims are different claims.** Linear attention
+   being faster past a crossover is the shape of the physics; these particular
+   millisecond figures being true is an artifact claim, and it awaits its artifact.
+
+
+REFERENCES
+
+[1] TensorSAT repository, pin b2e2ea3: README.md (Benchmarks A-D);
+    benchmark_rigorous.py; benchmark_production.py; benchmark_comprehensive.py;
+    benchmark_contraction.py.
+
+[2] The Sacred Sanctum, Volume IV - the committed RTX 5060 Ti / Zen 4 hardware
+    ledger used for the plausibility check.
+
+[3] This volume, Chapter 6 (the operator being timed), Chapter 8 (the scaling
+    argument the projections feed), Chapter 9 (the register).
+
+[4] FlashAttention: Dao et al. (2022-2023) - the fused SDPA baseline whose traffic
+    savings the plausibility check relies on.
+
+
+The tables have their labels and the labels have their price: one script run. Before
+the deciding experiment, one promise remains to examine - the largest one in either
+repository, the trillion-entry scaling argument. It is an argument, and the next
+chapter keeps it one.

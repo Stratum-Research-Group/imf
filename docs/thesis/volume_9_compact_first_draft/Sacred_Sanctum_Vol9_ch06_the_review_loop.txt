@@ -1,0 +1,109 @@
+Chapter 6
+The Review Loop: How the Work Gets Built
+
+The loop is the oldest instrument in this series: an argument, on
+purpose, with a record.
+
+
+6.1  The procedure, as actually practiced
+-----------------------------------------
+The author's projects are built by a repeatable loop, documented
+across several of them in September and October 2026 (Dianoia,
+Hestia, Oikonomos, Aisthesis, Dokime, then WCSP and Eunomia). In
+his own assessment of it, the back-and-forth finds issues early
+enough to save more time than it costs. The loop:
+
+  1. Specify. A paste-ready specification text is written - scope,
+     hard constraints, out-of-scope, build order, hardware.
+  2. External spec review. The spec goes to an outside model; its
+     findings come back and are judged one by one - real ones fold
+     in as decisions, and the spec reissues at version N+1 - until
+     a review round comes back clean. The outside reviewer cannot
+     see the private repositories, so repo-dependent points are
+     settled against the actual code, not the reviewer's guesses.
+     A reverse variant has the outside model write the revisions
+     and the loop's own review return numbered gap-findings with
+     line references, mapping prior findings to fixed or open.
+  3. Build. A coding agent builds from the final spec and pushes
+     to the project repository.
+  4. Review rounds. Each push is reviewed against the spec: tests
+     run, findings numbered with file/line and a regression test
+     per item, the round reported at its commit. The author
+     applies, pushes, and the round repeats until a clean sweep.
+  5. Wrap-up. README in plain and technical versions.
+
+6.2  Why this chapter is in a field manual
+------------------------------------------
+What is observed is practice, not proof of effect: the dated
+rounds named in 6.1 show the loop applied across the author's
+2026 projects, and Chapters 3 and 4 carry its artifacts for WCSP
+and Eunomia - dated round-1 findings with commits, and open items
+stated as open. What follows is proposed benefit, marked as this
+volume's judgment, not an established causal claim that the loop
+produced any particular verified-good artifact. The loop's
+structure mirrors the label discipline's: findings numbered and
+addressed individually (labels, not vibes); rounds keyed to
+commits (pins, not recollection); a round closing on a clean
+sweep or a carried finding list (run records, not status); and
+the reviewer who cannot see the code kept away from
+repo-dependent facts (scoped authority). Whether that structure
+is why the artifacts hold up is a question this volume does not
+have the controlled comparison to answer.
+
+Its limits, stated with the same discipline: a clean sweep means
+the reviewed findings are addressed at the reviewed commit - not
+that the system is correct, and not that later commits are clean.
+One passing regression test is evidence of a bounded fix on the
+tested path, not assurance for a whole boundary. And the loop's
+quality is bounded by what the reviewers can see: the outside
+model's blindness to private repos is handled by settling repo
+facts internally, but blind spots neither side has are not
+handled by anything.
+
+6.3  The operating procedure for running the loop
+-------------------------------------------------
+  1. Never skip the spec version trail: every review round changes
+     the spec by numbered decisions, so any later "why is it like
+     this" has an answer with a date.
+  2. Match the evidence to the claim. Findings get file/line and
+     reproduction; an executable regression test where one is
+     feasible, and where it is not - a reproducible static defect,
+     for example - the finding stands on its reproduction steps
+     and inspected source, with the test's absence stated as an
+     explicit blocker rather than disqualifying the finding.
+  3. Report rounds at their commit hash; "fixed" without a commit
+     and a test output is a claim, not a state.
+  4. Close on evidence: a clean sweep means tests run green at
+     that commit; say which tests, and keep the output.
+  5. Treat the loop as bounded assurance: it verifies what its
+     rounds inspected, at the commits they inspected, and says
+     nothing beyond either.
+
+6.4  Verification and Provenance
+--------------------------------
+The loop's description is the documented practice from the dated
+project rounds named in 6.1; this volume re-ran none of those
+rounds. Chapters 3 and 4 carry the loop's artifacts for WCSP and
+Eunomia with their dates. The judgments in 6.2 are marked as
+judgments.
+
+6.5  Chapter Summary and Formal Manifest
+----------------------------------------
+1. The build loop is specify, external review to a clean round,
+     build, review rounds at commits, wrap-up - documented across
+     the author's 2026 projects.
+2. Its structure mirrors the label discipline: numbered findings,
+     pinned rounds, evidence-closed states. The benefits in 6.2
+     are proposed judgments; the observed fact is the dated
+     practice itself.
+3. Its bounds are explicit: reviewed findings at reviewed commits,
+     not general correctness, and not beyond what the reviewers
+     could see.
+
+References
+----------
+The dated specification and review rounds for the projects named
+in 6.1; Chapters 3 and 4 of this volume.
+
+The loop builds the systems; the next chapter covers the machinery
+that exercises them: the training and evaluation gym.

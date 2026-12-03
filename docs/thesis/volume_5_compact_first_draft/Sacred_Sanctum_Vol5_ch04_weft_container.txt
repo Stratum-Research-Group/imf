@@ -1,0 +1,310 @@
+VOLUME V: THE WEIGHT OF A BIT
+Sub-Bit Quantization, Lattice Codes, and the WEFT Standard
+
+
+CHAPTER 4: THE .WEFT CONTAINER
+
+"A shipping container is not interesting because of what it holds but because of its
+corners: eight castings, one standard, and every crane on earth can lift it. A weight
+format earns its name the same way - not by the model inside, but by the loader that
+never has to ask what is inside."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+The previous two chapters priced the bit and built its codebooks; this chapter describes
+the artifact that carries both: the container format. It is deliberately a format
+chapter, not a performance chapter - the question is not how fast the bytes move but
+what the bytes mean, who can read them, and how a reader knows they arrived intact. The
+committed artifacts are the dual v1/v2 container engine in the IMF repository
+(`csrc/imf_reader.hpp` and `imf/imf_container.py`, commit d35ba310), the zero-copy
+safetensors loader (`csrc/fast_safetensors_loader.cpp`), and the WEFT fleet's packaging
+records (`FLEET_SHARD_INVENTORY.md`, `RELEASE_CHECKSUMS.sha256`, WEFT commit 04a2771).
+We walk the two header layouts field by field, the tensor index and its six encoding
+codes, the three levels of CRC32 integrity, the mmap read path, and the fleet inventory
+as the format's shipping manifest. One correction to Volume IV falls out of the
+reading: the audit finding F-07 recorded the inference engine as v1-only; the pin
+commit itself added the dual v1/v2 reader, so the engine half of F-07 stands closed at
+d35ba310 - the checkpoint-scope documentation half remains open, and Chapter 9 carries
+it.
+
+
+4.1 THE CORNER CASTING
+
+Every shipping container in the world can be lifted by every crane in the world, because
+of eight steel blocks at its corners. The casting is the contract: a fixed shape, a
+fixed strength, a fixed position. The contents - bananas, turbines, bicycles - are
+none of the crane's business.
+
+A weight container format is the same kind of object, and its corner casting is the
+header: a fixed-layout preamble, at a fixed offset, that tells any loader three things
+without negotiation - what kind of file this is, where the table of contents lives, and
+where the bytes are. Everything else about the format is negotiation between the writer
+and the reader; the header is the part that cannot be negotiated, because it is the
+part the reader must understand before it can understand anything else. That is why
+format chapters are about headers, indices, and checksums, and why the worst sins in
+format design are the small ones: a magic number that is not checked, an offset that
+can lie, a version field that nothing enforces. The IMF/.weft container family this
+chapter describes exists in two committed header versions, and the version story is
+instructive enough to carry the chapter.
+
+
+4.2 THE TWO HEADERS
+
+The dual reader at the pin (`csrc/imf_reader.hpp`, IMF, commit d35ba310) defines both
+headers as packed structs with compile-time size assertions - the format's corner
+castings, quoted verbatim:
+
+    constexpr uint32_t IMF_V1_MAGIC = 0x494D4601; // "IMF\x01"
+
+    struct IMFHeaderV1 {
+        uint32_t magic;
+        uint32_t version;
+        uint64_t index_offset;
+        uint64_t index_length;
+        uint64_t data_offset;
+        uint64_t data_length;
+        uint32_t index_crc32;
+        uint8_t  reserved[20];
+    };
+    static_assert(sizeof(IMFHeaderV1) == 64, "IMFHeaderV1 must be exactly 64 bytes");
+
+    struct IMFHeaderV2 {
+        char     magic[8];          // "IMFMOD\x02\x00"
+        uint32_t version;           // 2
+        uint32_t header_size;       // 128
+        uint64_t json_meta_offset;
+        uint64_t json_meta_length;
+        uint64_t tensor_data_offset;
+        uint64_t tensor_data_length;
+        uint64_t total_file_size;
+        uint32_t tensor_count;
+        uint32_t flags;
+        uint64_t proof_cert_offset;
+        uint64_t proof_cert_length;
+        uint32_t payload_crc;
+        uint8_t  reserved[44];
+    };
+    static_assert(sizeof(IMFHeaderV2) == 128, "IMFHeaderV2 must be exactly 128 bytes");
+
+Read the v1 header as the minimal contract: magic (four bytes identifying the format),
+version, and the two region pointers - index (the table of contents) and data (the
+tensor bytes) - plus a CRC32 over the index and twenty reserved bytes to round the
+casting to 64. Sixty-four bytes is one cache line; a reader can mmap the file, read one
+line, and know the whole geometry of the container.
+
+Read the v2 header as the contract growing up. The magic widens to eight bytes
+("IMFMOD\x02\x00") so the two versions cannot collide; `header_size` makes the header
+self-describing, so future versions can extend past 128 bytes without breaking old
+readers; `total_file_size` and `tensor_count` let a reader sanity-check the file before
+touching the index; `flags` reserves behavioral bits; and the field that matters most
+to this series is `proof_cert_offset` / `proof_cert_length` - a dedicated region for a
+Lean 4 proof certificate, so that a container can carry not only weights but the
+machine-checked evidence about them. Weights with their proofs attached is the series'
+thesis made literal, and it is present as reserved structure in the committed header.
+
+The reader dispatches on the magic: probe the first eight bytes; if they match the v2
+magic, validate version and header_size (rejecting files smaller than the 128-byte
+header), and take index and data pointers from the v2 fields (with v2's JSON metadata
+padded by trailing NULs to `page_align`); otherwise fall back to v1, validate its magic
+and version, and proceed identically from there. One mmap, one probe, two eras of the
+format readable by the same code path - and the inference engine reports which era it
+loaded: the engine prints "Format version: IMF v" with the container version at load
+(`csrc/imf_inference_engine.cpp`, line 76).
+
+This is the place to correct Volume IV's ledger. The claims audit's finding F-07,
+recorded at baseline 0d17c9e, said the engine "supports container v1 only and rejects
+v2". The pin commit d35ba310 - the commit this volume's source baseline sits on - added
+exactly this dual reader, so at the pin the engine-half of F-07 is closed: both
+containers load through one reader with version validation on each. (Volume IV,
+Chapter 7 recorded F-07 as open; this chapter supersedes that row for the engine, and
+the correction is noted for the record. The other half of F-07 - checkpoint scope
+documentation, the 0.49 MB "100b" checkpoint that stores three router tensors - remains
+open and is carried in Chapter 9.)
+
+
+4.3 THE INDEX AND THE SIX ENCODINGS
+
+Between header and data lives the index: a JSON metadata block whose entries are, in
+the C++ reader's terms (`TensorMetadata`, committed):
+
+    name, shape, dtype, encoding, offset, length, checksum
+
+Seven fields per tensor, and the two that do the work are `encoding` and `offset`. The
+offset makes the index a random-access map - a loader can materialize one tensor
+without touching another, which is what makes mmap serving practical - and the encoding
+is the format's declaration of which compression contract each tensor obeys. The
+reference implementation (`imf/imf_container.py`, committed) enumerates six unified
+encodings, valid in both v1 and v2:
+
+    ENCODING_RAW_BIT      = 1   # 1-bit binary factor (±1, packed 8 or 32 per word)
+    ENCODING_PLQ_E8       = 2   # 8D Gosset polytope lattice indices (240 roots)
+    ENCODING_PLQ_LEECH24  = 3   # 24D Leech lattice indices (Lambda_24)
+    ENCODING_LITTLEBIT_2  = 4   # factorized dual-path: (U_pack, V_pack, h, l, g)
+    ENCODING_FP4_E2M1     = 5   # 4-bit float, Blackwell native NV_FP4
+    ENCODING_INT4_LATTICE = 6   # 4-bit packed signed integer [-8, 7]
+
+The enumeration is the format's real table of contents: Chapters 2 and 3's lattice
+codes (codes 2 and 3), the bitboard regime of Chapter 5 (code 1), and the factorized
+and native-FP4 paths each have a number, so a tensor's meaning is self-declared rather
+than inferred from its shape. A reader that knows the six codes can lift any compliant
+container; a reader meeting a seventh code fails loudly at the index instead of
+silently in the arithmetic. That is the corner-casting principle applied inside the
+file.
+
+
+4.4 THREE LEVELS OF INTEGRITY
+
+A container that cannot say whether its bytes arrived intact is a ferry without a
+manifest. The committed format carries CRC32 at three levels, and the reference
+implementation verifies all three at open time:
+
+1. The index CRC (`index_crc32` in the v1 header): the table of contents itself is
+   checksummed, so a corrupted index fails before any tensor is touched.
+2. The payload CRC (`payload_crc` in v2; computed over the data region in v1): the
+   whole tensor byte range, verified at open when `verify_checksums` is set - the
+   reference reader raises `ValueError("CRC32 mismatch on container header...")` on
+   failure (`imf/imf_container.py`, lines 325-327).
+3. Per-tensor checksums (the `checksum` field of each index entry): individual tensors
+   verifiable without re-reading the file.
+
+Above the file level sits the release level: `RELEASE_CHECKSUMS.sha256` (WEFT, commit
+04a2771) lists seventy SHA-256 digests over the academic release tarballs (v136 through
+v150 and successors), one line per artifact in `sha256sum` format. The layering is the
+point: CRC32 for transport integrity inside the file (cheap, fast, verified on every
+open), SHA-256 for provenance at the release boundary (the digest a downloader checks
+once). A format that will one day be called a standard needs both, and has both - what
+it does not yet have is a signed provenance chain (the checksums file is itself
+unsigned); that gap belongs to Chapter 9's account of what "standard" still requires.
+
+
+4.5 THE READ PATH: MMAP ALL THE WAY DOWN
+
+The format's loading discipline follows from Volume IV's storage ledger: cold weights
+live on NVMe, and the cheapest way to move them is not to move them - map them, and let
+the page cache do the carrying. Two committed artifacts implement the discipline:
+
+`csrc/fast_safetensors_loader.cpp` (IMF, commit d35ba310) is the import-side loader:
+a C++20 zero-copy memory-mapped safetensors header parser - open, fstat, mmap, expose
+the header JSON and the tensor data pointer through a plain struct (`SafeTensorsMeta`:
+header_size, header_json, tensor_data, file_size). No copy, no deserialization pass:
+the foreign format is mapped in place so its tensors can be converted or served from
+the page cache.
+
+`IMFReader` (`csrc/imf_reader.hpp`) is the native-side reader: the same pattern with
+the format's own semantics - one `open`, one `fstat`, one `mmap`, then the magic probe
+and version-validated header parse of Section 4.2, with the JSON index scanned in place
+("whitespace-agnostic for compact v1 or indented v2", as the committed comment says).
+The engine that serves the fleet loads through this reader and announces the container
+version it found - the operational form of the dual-format commitment of Section 4.2.
+
+The reader's design choice worth naming: verification is opt-in at open
+(`verify_checksums: bool = True` in the Python reference), so a serving process pays
+the CRC pass once at load and never per token - the integrity cost lives on the load
+path, not the decode path, exactly where Chapter 1's bill says costs belong.
+
+
+4.6 THE SHIPPING MANIFEST: THE FLEET INVENTORY
+
+A format proves itself by what ships in it. The WEFT repository's committed manifest
+is `FLEET_SHARD_INVENTORY.md` (commit 04a2771), and its header rows state the fleet's
+shape: 69 audited model families in the shard registry; 24 external architectures in
+the sharded sub-bit registry; 23.36 GB of aggregate sharded sub-bit storage plus 1.52
+GB standalone; 10,852.09 MB of local checkpoints across 14 standalone root models; the
+serving mount at `/run/media/akarta/AI/models` on the reference machine.
+
+Two structural facts matter more than the totals. First, the shard model: large models
+ship as multiple .weft shards - llama-3.3-70b-subbit as 30 shards, deepseek-v4.1-flash
+as 24, gpt-oss-120b as 16 - with consolidated GGUF siblings for the interchange path.
+Sharding is the format's answer to a real constraint: files that must mmap cleanly,
+transfer incrementally, and resume partially do not want to be single 30-GB blobs.
+Second, the residency column: the inventory lists resident sizes per family (367.0 MB
+for most large families, 597.2 MB for the 70B llama) with status "ONLINE / ZERO-COPY
+MMAP". These residency figures are the inventory document's own accounting -
+author-reported, in this volume's taxonomy, since the manifest is a document rather
+than a benchmark result file - and the serving behavior behind them is what Chapter 8
+puts under measurement. The manifest's role in this chapter is narrower and stronger:
+it demonstrates that the container is not a proposal but a working registry, with 69
+families' worth of artifacts already packed to it.
+
+
+4.7 WHAT A FORMAT CHAPTER OWES THE FUTURE
+
+Three obligations remain, and this chapter owes them a sentence each. The schema's
+"Lean 4 formal schema alignment" (the reference implementation's own phrase) needs its
+public artifact - the formal schema the headers claim alignment with - published
+alongside the code; v2's proof-certificate region is reserved but not yet populated by
+any committed container; and a format becomes a standard only when a stranger can write
+a reader from the document alone - Appendix A of this volume is that document's first
+draft, and Chapter 9 names the rest.
+
+
+4.8 VERIFICATION AND REPRODUCIBILITY
+
+- Headers and reader: `csrc/imf_reader.hpp` (structs IMFHeaderV1/IMFHeaderV2,
+  static_asserts, dispatch and validation paths), `csrc/imf_inference_engine.cpp`
+  (version reporting at load), IMF commit d35ba310.
+- Reference implementation: `imf/imf_container.py` (encoding enumeration, v1/v2
+  writers, CRC32 construction and verification paths quoted in Sections 4.3-4.4).
+- Loader: `csrc/fast_safetensors_loader.cpp` (mmap header parser).
+- Fleet records: `FLEET_SHARD_INVENTORY.md`, `RELEASE_CHECKSUMS.sha256` (WEFT commit
+  04a2771); residency and storage figures cited as the inventory's own
+  (author-reported) accounting.
+- The F-07 correction of Section 4.2: audit baseline 0d17c9e recorded v1-only; the
+  dual reader is committed at d35ba310; verifiable by `git show d35ba310 --
+  csrc/imf_reader.hpp csrc/imf_inference_engine.cpp`.
+
+
+4.9 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **The header is the contract.** v1: 64 bytes - magic, version, index and data
+   pointers, index CRC32. v2: 128 bytes - 8-byte magic, self-describing header_size,
+   file size and tensor count, flags, payload CRC, and a reserved Lean proof-
+   certificate region. Compile-time size assertions pin both layouts.
+
+2. **One reader, two eras, correction recorded.** The pin's dual reader dispatches on
+   magic and validates each version; the engine reports the loaded version. The
+   engine-half of audit finding F-07 is thereby closed at d35ba310, superseding Volume
+   IV's open row; checkpoint-scope documentation remains open.
+
+3. **Six encodings make tensors self-describing.** RAW_BIT, PLQ_E8, PLQ_LEECH24,
+   LITTLEBIT_2, FP4_E2M1, INT4_LATTICE - the compression contract travels in the index,
+   so readers fail loudly at unknown codes instead of corrupting arithmetic.
+
+4. **Integrity is layered.** CRC32 over index, payload, and per-tensor (verified at
+   open, off the decode path), SHA-256 over release tarballs; the unsigned checksums
+   file is the named provenance gap carried to Chapter 9.
+
+5. **The manifest proves shipment.** 69 model families, 24 sharded architectures,
+   23.36 GB of sharded sub-bit artifacts, 30-shard packaging for a 70B model - the
+   container is a working registry, with residency figures labelled author-reported
+   until Chapter 8 measures them.
+
+
+REFERENCES
+
+[1] IMF repository, commit d35ba310: csrc/imf_reader.hpp; csrc/imf_inference_engine.cpp;
+    csrc/fast_safetensors_loader.cpp; imf/imf_container.py. Dual v1/v2 engine added in
+    commit d35ba310 (verifiable via git show).
+
+[2] WEFT repository, commit 04a2771: FLEET_SHARD_INVENTORY.md (fleet registry;
+    author-reported residency accounting); RELEASE_CHECKSUMS.sha256 (70 release
+    digests).
+
+[3] docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md, finding F-07 (IMF, baseline
+    0d17c9e) - the v1-only engine finding whose engine-half this chapter records as
+    closed at the pin.
+
+[4] The Sacred Sanctum, Volume IV, Chapters 6-7 - the storage ledger the mmap read
+    path is priced by, and the audit framework the F-07 correction is recorded in.
+
+[5] This volume, Appendix A - the field-by-field container reference, the first draft
+    of the stranger's-reader document of Section 4.7.
+
+
+The container can carry the bits; the next question is whether inference can run on
+them without ever unpacking them. The next chapter goes to the bitboards: zero-
+decompression GEMV on Zen 4's AVX-512, the GPU comparison, and the measured serving run
+that puts a converted model on the air.

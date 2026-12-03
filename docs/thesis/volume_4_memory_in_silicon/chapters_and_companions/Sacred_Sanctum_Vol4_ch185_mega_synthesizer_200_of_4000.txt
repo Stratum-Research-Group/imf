@@ -1,0 +1,40 @@
+Vol IV - Chapter 185: The Mega Synthesizer: 200 Distinct Texts in 4,000 Samples
+
+"Sixteen domains, fifteen paragraphs."
+
+SCOPE
+This chapter runs imf/mega_multidomain_synthesizer.py (349 lines; commit d35ba31, unchanged at 22fd4f2f by empty diff), the sibling of the module in Chapter 184, with its default seed and corpus size. Experiment 164 ran on CPU. Checks were limited to gcc 11, g++ 11, perl, sqlite3 and Python on this machine; Rust, Zig, assembly, HTML, Lean, CUDA and Triton samples and the chemistry values were not checked. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 1-21) says the module "defines 16 specialized domain expert generators", from C and C++ systems to symbolic mathematics, and generate_corpus (line 348) defaults to 4,000 samples. The chemistry sample presents aspirin's properties as a cheminformatics example, the astrophysics sample gives a Schwarzschild radius, and the genomics sample says it shows Watson-Crick reverse complementation.
+
+K-660. Fifteen of the sixteen writers return one fixed text. With seed 42 the 4,000-sample corpus has 200 distinct texts: 15 single texts and 185 distinct arithmetic problems out of 187 drawn (two were repeated). So 3,813 samples (4,000 minus 187) are copies of 15 documents, and the docstring's "16 specialized generators" is 15 constants and one generator (measured). The universal module of Chapter 184 had 462 distinct texts in 3,000 samples; this one is more repetitive, in a larger corpus.
+
+K-661. The genomics sample's reverse strand is wrong. The forward line is 60 bases (matching the header span 588581-588640) and the stated reverse line is 56 bases, and the reverse complement of the forward line, computed here, is 60 bases and does not equal it (measured). The docstring names reverse complementation as the point of this sample. The universal module (Chapter 184 K-657) computes this relation correctly; this one hard-codes it, and incorrectly. The codon and ORF content listed in the docstring does not appear in the sample (grep: those words occur only in the docstring).
+
+K-662. The astrophysics sample's comment is slightly off. The code computes the Schwarzschild radius 2GM/c squared with its own constants (G = 6.67430e-11, c = 299,792,458, M = 1.989e30) and the comment says "~2953.25 meters"; computing it gives 2,954.13 m, a 0.03 per cent difference (why the comment differs is not known).
+
+K-663. Samples that could be checked mostly pass. The constant-time comparison compiled with gcc and returned 0 for equal arrays, -1 for a difference in the last byte and -1 for a difference in the top bit of the first byte, and 0 for a zero-length comparison and for an array compared with itself (five runs; measured on the code as written). The SQL common table expression ran in sqlite3 against a four-row test table and returned four rows. The Perl sample passes perl -c, the JAX and Triton samples parse as Python, and the "C17 / C++20" sample passes as C17. It does not compile as C++20 on this machine: the include of the C atomic header fails under g++ 11 with errors about the _Atomic type. Whether a newer C++ standard or compiler accepts it was not tested; the sample's own label claims both standards.
+
+K-664. Chemistry values are not verified here. The sample prints aspirin's weight as 180.16, logP 1.19 labelled "cLogP", 1 donor and 4 acceptors. No cheminformatics library is installed on this machine, so none of these were recomputed. Treat all four as unverified (needs-measurement against a cheminformatics library or a cited source).
+
+SUPERSEDED NOTE
+None. K-660 sharpens Chapter 184 K-655 for the sibling module.
+
+WHAT IS RIGHT
+The crypto comparison and the SQL query are correct as written; the arithmetic problems are well formed. The domain list is broad, and the samples are short enough to read in a few minutes.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 164 runs in under a second and is deterministic for seed 42. Not run: other seeds, Rust, Zig, assembly, Lean, CUDA, RDKit.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-660: 4,000 samples, 200 distinct; 3,813 are copies of 15 texts.
+2. K-661: the genomics reverse strand is 56 bases against a true 60, and is not the reverse complement.
+3. K-662: Schwarzschild comment 2953.25 against 2954.13 computed.
+4. K-663: crypto compare, SQL, Perl and Python samples pass; the "C17 / C++20" sample fails as C++20 here.
+5. K-664: chemistry values unverified.
+
+REFERENCES
+imf/mega_multidomain_synthesizer.py lines 1-21, 176-185, 187-198, 200-212, 214-228, 269-283, 313-350 (d35ba31, unchanged at 22fd4f2f). Experiment 164 files. Chapter 184.
+
+Next: Chapter 186 reads the paper-authoring scripts.

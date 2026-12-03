@@ -1,0 +1,216 @@
+Chapter 1
+The Sovereignty Claim, Operationalized
+
+"Sovereign" is a property of a machine the way "waterproof" is a
+property of a watch: not a mood, a test.
+
+
+1.1  What the word must mean
+----------------------------
+Every infrastructure field has a word that marketing gets to first.
+For models the words are now "local" and "private" and, increasingly,
+"sovereign." This volume's
+first obligation is to refuse the word until it can be tested. The
+decomposition used throughout is:
+
+  S1. Local-first. The artifact produces outputs with the network
+      interface down. Test: read the serving code for outbound
+      connections; then, in principle, pull the cable and serve.
+  S2. Open access. The weights load without a permission server,
+      license gate, or telemetry call in the path. Test: read the
+      loader; inspect what the registry says exists.
+  S3. Owned compute. The hardware is the owner's: whose machine it
+      is, who can revoke it, under whose terms it runs. Operating
+      cost is a separate measurable question, not part of
+      ownership's definition; where nothing is measured, say
+      needs-measurement.
+
+None of the three is established by a directory listing. All three
+are established, refuted, or left open by inspection and runs. That
+is the chapter's method and the volume's.
+
+Analogy: a well-stocked pantry is not food security. Food security
+is knowing the pantry's contents are really there, that the cans
+are not empty, and separately being able to price dinner. The
+pantry is evidence; the security is the ledger. This chapter audits
+one pantry - the Stratum fleet - against that standard.
+
+1.2  The claim as committed
+---------------------------
+WEFT @ 04a2771 commits a fleet inventory
+(FLEET_SHARD_INVENTORY.md, 167 lines) whose header is a complete
+sovereignty claim in miniature:
+
+    - Primary High-Speed Sub-Bit Mount: /run/media/akarta/AI/models
+    - Aggregate Physical Sharded Sub-Bit Storage: 23.36 GB
+    - Total Audited Model Families in Shard Registry: 69
+    - Hardware Acceleration: AMD Ryzen 5 7600X (AVX-512 VPOPCNTDQ)
+      + NVIDIA GeForce RTX 5060 Ti (<48 MB VRAM)
+
+The registry table lists 24 external architecture rows, all carrying
+the status string ONLINE / ZERO-COPY MMAP; the string appears exactly
+69 times in the document (this volume's grep count of the committed
+file, static). The feature strings in the quoted header (AVX-512
+VPOPCNTDQ, the <48 MB VRAM note) are inventory text - author-
+reported hardware metadata, not host-verified by this volume. The
+IMF repository complements the storage claim with
+a serving claim: scripts/serve_openai_compatible_api.py (IMF @
+d35ba310) implements a FastAPI server exposing /health, /v1/models,
+/v1/chat/completions (SSE streaming and non-streaming),
+/v1/council/debate, /v1/sandbox/execute, /v1/verify/lean, and
+/v1/embeddings - an OpenAI-compatible surface aimed at local use,
+which is precisely the S1 shape: a consumer of this API cannot tell
+whether the backend is a datacenter or a Ryzen, and that is the
+point of the compatibility.
+
+Read as source, these artifacts establish intent and design. Read
+against the Volume VII discipline, they establish exactly three
+things: (a) a committed document asserts the inventory; (b) committed
+code implements a local serving surface; (c) no file inspected for
+this chapter records a run in which any of the 69 entries was loaded
+and queried. Every ONLINE status is therefore labeled
+repository-reported, not measured, and S1/S2/S3 each get their own
+treatment below.
+
+1.3  S1, local-first: what the serving code shows
+-------------------------------------------------
+The serving script's dependency surface is small and local: fastapi,
+uvicorn, pydantic, torch, asyncio, subprocess. The inspected head of
+the file (first 60 lines) contains no SDK for a hosted provider, no
+API key lookup, and no outbound URL. Model selection is device-gated
+by torch.cuda.is_available() with a CPU fallback - the signature of
+a process designed to run where it is launched. Under the scoped-
+search discipline, this chapter claims: in the inspected portion of
+the serving stack, no egress dependency was found. It does not claim
+the whole repository egress-free; a full egress sweep is queued for
+Chapter 4's networking section. Even an offline execution test
+establishes observed operation for the tested workflows, not
+universal absence of network dependencies - a distinction this
+volume keeps.
+
+Finding S-01 (static source observation; risk unassessed). The same
+file configures CORSMiddleware with allow_origins=["*"],
+allow_credentials=True, allow_methods=["*"], allow_headers=["*"].
+This is a permissive cross-origin configuration on a server intended
+for private local use. This volume has not inspected the server's
+bind address, authentication path, or observed browser-response
+behavior, so it assigns no exploitability claim: permissive
+configuration, needs testing.
+
+1.4  S2, open access: what the inventory shows - and what repeats
+-----------------------------------------------------------------
+The inventory is the strongest S2 artifact in either repository: 24
+named external architectures with shard counts, consolidated GGUF
+names, and resident sizes, on a mount path under the owner's
+/run/media tree. If the rows are true, the access path described is
+direct: no permission server appears between the owner and bark,
+boltz-1, gemma-4, gpt-oss, llama-3.3-70b, or the rest. (The
+repository's own license says nothing about each model's weight
+terms; this chapter makes no licensing claim.)
+
+Two patterns in the committed table, however, require labels before
+any of it is relied on.
+
+Finding S-02 (static pattern in committed file; cause not inferred).
+Exactly 32 rows of the registry carry the identical resident size
+"367.0 MB" - spanning deepseek-coder-6.7b, deepseek-r1-distill-8b,
+deepseek-v4.1-flash, evo-1-131k, flux-1-schnell, gemma-2-27b,
+gpt-oss-120b, mamba-2-8b, and two dozen more, with stated parameter
+counts from 8B to 120B. This volume reports the repetition and
+nothing more: these are rounded MB figures, not byte-exact
+footprints, and the repetition alone does not establish how the
+column was produced. The column is labeled repository-reported. What
+the column measures (RAM, VRAM, mapped bytes, or disk usage) is not
+stated in the inspected document; resolving the column would require
+identifying the inventory's generator and its measurement, which was
+not found in the inspected sources.
+
+Finding S-03 (static pattern in committed file; low, load-bearing for
+quality claims). Section 6 of the inventory commits a WikiText-2
+quality gate matrix: six models, FP16 baseline perplexity vs sub-bit
+measured perplexity, with drifts of +0.12, +0.13, +0.12, +0.11,
++0.11, +0.12 - a range of 0.11 to 0.13, span 0.02 - every one
+passing the <=0.15 gate. The table cites no result file, script, or
+commit for the perplexity numbers. The matrix is documentation-only
+until a benchmark script and result file are pointed at; this
+chapter reports that absence and draws no inference from the
+drift clustering. The WEFT scripts directory does contain candidate
+generators (benchmark_ppl.py, bench_aligned_instruct.py,
+benchmark_gemma4_26b_subbit.py, and others); whether their committed
+outputs match this table is a Chapter 3 question, deliberately not
+pre-judged here.
+
+1.5  S3, owned compute: the honest chapter
+------------------------------------------
+The inventory names the fleet host - a Ryzen 5 7600X and an RTX
+5060 Ti - and 23.36 GB of sharded sub-bit storage plus 10.6 GB of
+checkpoints. That is a hardware claim an owner could check with
+lscpu and lsblk; this volume has not, and labels it inventory-
+reported, not verified. What the inspected sources do not commit
+is the separate cost question: no watts, no tokens-per-joule, no
+rand-per-million-tokens, no comparison against API pricing at the
+owner's actual usage. Scoped absence claim: none found in the
+sources inspected for this chapter (FLEET_SHARD_INVENTORY.md,
+RELEASE_CHECKSUMS.sha256, the serving script's head, the scripts/
+listing). Chapter 5 builds the economics framework and applies the
+label needs-measurement to every number in it until telemetry
+exists. Ownership and control of the fleet host are a separate,
+still-unresolved evidence question: the hardware description is
+inventory-reported, and this volume has not verified it. The
+repositories do commit release-kit checksums
+(RELEASE_CHECKSUMS.sha256, 70 entries) - artifact pinning exists in
+the project even where measurement does not.
+
+Finding S-04 (static; scope limited). The inventory's primary mount
+is documented as /run/media/akarta/AI/models, a user-specific path.
+Whether serving or loading code hardcodes this path or reads it
+from configuration was not verified: one inspected script
+(scripts/convert_qwen32b_subbit.py) defaults its output directory
+to this path, and no relocation procedure was found in the inspected
+files (FLEET_SHARD_INVENTORY.md, the serving script's head, the two
+converter scripts). No broader consumer or configuration search was
+performed.
+
+1.6  Verification and Reproducibility
+-------------------------------------
+Every fact above is reproducible from source at the stated pins:
+grep -c "ONLINE / ZERO-COPY MMAP" FLEET_SHARD_INVENTORY.md -> 69;
+grep -c "367.0 MB" -> 32; the CORS block is at the top of
+scripts/serve_openai_compatible_api.py; the PPL matrix is
+FLEET_SHARD_INVENTORY.md section 6. This chapter ran no model, no
+server, and no perplexity benchmark; it read files and counted
+patterns, and its claims are bounded accordingly. The run that would
+convert S1/S2 from repository-reported to observed - load one
+registry entry with the network down and serve one completion, for
+that tested workflow - is specified in Chapter 4's protocol section.
+
+1.7  Chapter Summary and Formal Manifest
+----------------------------------------
+1. Sovereignty decomposes into S1 (local-first), S2 (open access),
+   S3 (owned compute), each with a test; the word is not used in
+   this volume without one.
+2. The committed fleet inventory (69 families, 24 architectures,
+   23.36 GB sharded) and the OpenAI-compatible local server
+   establish the claim's design; all statuses remain
+   repository-reported until a run is recorded.
+3. Findings logged, not smoothed: wildcard CORS with credentials on
+   the private server (S-01); a 32-fold repeated resident size
+   across heterogeneous models (S-02); a generator-free perplexity
+   matrix with 0.02-band drift clustering (S-03); a single-user
+   mount path as the fleet's root (S-04).
+4. Operating-cost telemetry was not found in the inspected sources
+   (scoped absence); Ch. 5 keeps every cost number needs-measurement.
+   Ownership/control of the fleet host remains inventory-reported,
+   a separate unresolved evidence question.
+
+References
+----------
+WEFT @ 04a2771: FLEET_SHARD_INVENTORY.md; RELEASE_CHECKSUMS.sha256;
+scripts/ (benchmark_ppl.py, benchmark_gemma4_26b_subbit.py et al.).
+IMF @ d35ba310: scripts/serve_openai_compatible_api.py.
+Volume VII, Ch. 4 (repository-reported vs independently reproduced);
+Ch. 6 (run records); Ch. 7 (the seam).
+
+The claim is on the table with its labels. Chapter 2 turns to the
+storage format that makes the claim plausible at all: what a .weft
+container actually is, measured from its own converters.

@@ -1,0 +1,47 @@
+{
+ "packager_on_committed_stream": {
+  "keys_differing_from_committed_manifest": [
+   "timestamp_utc"
+  ],
+  "only_timestamp_differs": true
+ },
+ "card_line_verification_integrity": "100% Machine-Checked (no `sorry` / no `admit`)",
+ "card_committed_in_dist": false,
+ "packager_on_all_failed_stream": {
+  "certified_records": 0,
+  "zero_axiom_records": 0,
+  "certification_rate": "0.00%",
+  "card_verification_integrity_line": "100% Machine-Checked (no `sorry` / no `admit`)",
+  "card_formal_environment_line": "Lean 4.33.1 (Mathlib Core)"
+ },
+ "sealer_on_all_failed_stream": {
+  "total_lines": 100000,
+  "total_certified_theorems": 0,
+  "axioms_field": 0
+ },
+ "sealer_on_1000_records_certified_true_axioms_3": {
+  "total_certified_theorems": 1000,
+  "axioms_field": 0,
+  "reads_field_named": "axioms_count (records use 'axioms')"
+ },
+ "committed_signature_keys": [
+  "archive_file",
+  "axioms",
+  "dataset_name",
+  "format",
+  "raw_file",
+  "timestamp_utc",
+  "total_certified_theorems"
+ ],
+ "script_signature_keys": [
+  "archive_file",
+  "axioms",
+  "dataset_name",
+  "format",
+  "raw_file",
+  "timestamp_utc",
+  "total_certified_theorems",
+  "total_lines"
+ ],
+ "watcher_completion_test": "line count >= 100,000 only"
+}

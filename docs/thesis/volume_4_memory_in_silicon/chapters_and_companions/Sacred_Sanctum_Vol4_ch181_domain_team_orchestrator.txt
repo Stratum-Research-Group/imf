@@ -1,0 +1,47 @@
+Vol IV - Chapter 181: The Domain-Team Orchestrator: A Dead Branch, a Canned Reply, and Its Replacement
+
+"When a docstring says 'zero templates', go and look for the template."
+
+SCOPE
+This chapter compares two versions of imf/domain_team_orchestrator.py: the 659-line file at d35ba31 and the 174-line file at 03e899c0, which is the same at 22fd4f2f (origin/main in the clone used here). The first version is the historical finding; the second is the current code. They are kept apart on purpose. Experiment 160 ran both on CPU without any model server, with a stub standing in for model loading. No weights, checkpoints or tokenizer are present, so no generated text from either version exists in this chapter. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+At d35ba31 the docstrings say the manager answers by "a true autoregressive forward pass on the GPU with zero canned templates" (line 103) and that the path has "zero hardcoded responses or question heuristics" (line 631). The squad registry lists model names such as "Qwen3-Coder-Next (80B Frontier)" for managers and specialists. At 03e899c0 the docstring says squads load "dedicated IMF weights", raise an error when none are mapped, and use "zero stock-model (Ollama / HuggingFace) fallbacks and zero template strings".
+
+HISTORICAL FINDINGS (d35ba31)
+
+K-639. The Hugging Face branch could never run. In generate_dynamic_manager_response the "Priority 2" block (a try that builds a prompt and calls model.generate, starting at line 174) is indented inside the body of "if ollama_reply:" (lines 164-241), directly after that block's return statement (line 171). Experiment 160 confirmed it by syntax tree (the try's parent is the if) and by running: with no Ollama server and a stub generator that counts calls, get_live_generator was called twice (once per query, line 111) and model.generate was called zero times. When Ollama replied, the function returned at line 171. So the loaded model was never used (measured).
+
+K-640. With no Ollama server, the function returns a canned reply built from the user's words and the registry. The reply for an ordinary query is a fixed three-step plan with the query pasted in; the reply for an approval word ("yes", "proceed" and others, matched by substring, line 119) says the team "has finalized the technical components" and ends with "All verification and safety checks have passed" (line 252). Nothing was executed or verified: the reply was generated with no model and no check (measured, experiment 160 part A). This is the same pattern as the success banners of Chapters 178 and 179, here shown to a user as if it were work done.
+
+K-641. The names do not describe the weights. The first model is Ollama's qwen2.5:14b (line 163), reached over local HTTP, and the intended fallback loads DeepSeek-R1-Distill-Qwen-1.5B or two Qwen models (lines 59-90). Neither is IMF; the registry's manager and specialist model names are labels that no code loads. The docstring "Dedicated Team Manager" and the product name imply IMF-based teams that the code does not contain at that commit (code reading).
+
+CURRENT CODE (22fd4f2f)
+
+K-642. The replacement closes those three. Experiment 160 part E ran the current file: with no checkpoint map, a name that matches no squad ("gpt-4"), a map pointing at a missing file, and a map file that does not exist, the call raised an error (SquadWeightsNotFoundError) in each case instead of returning text; the serving script catches that class (scripts/serve_openai_compatible_api.py line 723). The current file contains no Ollama or Hugging Face call and no template reply (read, 174 lines). This is the correct fix for K-639 to K-641. It is a change in behaviour, so the old behaviour is not current.
+
+K-643. What the current path does when weights are present is not tested here. It builds a 16-layer, 576-wide model with 16 experts, loads a checkpoint with strict=False and rejects unexpected keys, and then samples tokens with a full forward pass on the growing context each step (lines 88-174). Whether a checkpoint exists that loads is unknown (the tokenizer file checkpoints/hybrid_bpe_tokenizer_4k.json is present in the checkout, but no checkpoints/squad_checkpoints.json map and no squad weight file were found in the inspected sources). The loop recomputes the whole context each token, a cost judgment from the code, not a measurement. The function accepts a history argument and never uses it (grep: the word appears once, in the signature, line 136), so multi-turn conversation, which the old file's docstring was built around, is not supported by the new one.
+
+K-644. Routing of names is permissive. An unknown model name is kept as its own squad key (for "gpt-4" the key is "gpt-4"), where the old file silently sent it to the coders squad; with the new rule it fails at the weights lookup, which is the safer behaviour (measured).
+
+SUPERSEDED NOTE
+K-639 to K-641 describe d35ba31 only. K-642 supersedes them for 22fd4f2f. A reader citing "the orchestrator" must say which commit.
+
+WHAT IS RIGHT
+The current design refuses to answer when it has no IMF weights, the error type is specific, and the server maps it to a clear HTTP error. The old file's Ollama call had a 45-second timeout.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 160 is deterministic and needs no GPU. Not run: any real generation, any checkpoint loading, the server route, Ollama itself.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-639: the Hugging Face branch was unreachable at d35ba31 (0 generate calls).
+2. K-640: the no-model reply claimed "verification and safety checks have passed".
+3. K-641: model names in the registry were labels; the real backends were stock models.
+4. K-642: current code raises when no IMF weights exist; no stock fallback.
+5. K-643: current generation untested; history argument unused.
+6. K-644: unknown names no longer fall back silently.
+
+REFERENCES
+imf/domain_team_orchestrator.py at d35ba31 (lines 59-90, 103, 111, 119, 163-171, 174, 241-252, 631) and at 03e899c0 / 22fd4f2f (174 lines). scripts/serve_openai_compatible_api.py lines 716-723 at 22fd4f2f. Experiment 160 files.
+
+Next: Chapter 182 reads the hyper-lattice chamber store.

@@ -1,0 +1,87 @@
+THE SACRED SANCTUM
+Foundations of Sovereign Intelligence
+
+Volume IX
+The Field Manual
+Applications, Case Studies, and Operating Procedures
+
+Nicholas Charles Mynhardt
+Stratum Research Group
+
+November 30, 2026
+
+=====================================================================
+HARDWARE BASELINE
+=====================================================================
+No single measurement host is claimed for this volume. TensorSAT's
+benchmark tables are README-reported (host named there: NVIDIA
+GeForce RTX 5060 Ti); no committed result files for them were found
+at the cited pin. Where this volume runs an instrument itself, the
+run record names the environment; this volume's own runs use a
+CPU-only test environment without CUDA, which limits what they can
+exercise, and each run record says so.
+
+=====================================================================
+SOFTWARE BASELINE
+=====================================================================
+TensorSAT @ b2e2ea3 (github.com/Stratum-Research-Group/TensorSAT)
+IMF @ d35ba310 (github.com/Stratum-Research-Group/imf)
+WEFT @ 04a2771 (github.com/Stratum-Research-Group/weft)
+Python 3, PyTorch 2.14.1+cpu (this volume's runs); Triton 3.x
+(required by GPU paths, absent from this volume's environment).
+
+=====================================================================
+SOURCE BASELINE, MEASUREMENT POLICY, AND LENGTH POLICY
+=====================================================================
+The label system of Volumes VII-VIII is inherited unchanged:
+measured, repository-reported, author-reported, projected,
+needs-measurement, proved-faithful, design analysis. Repository-
+reported results are distinct from independently reproduced runs;
+static source inspection from observed execution; scoped absences
+from universal ones; judgments are marked as judgments. Run records
+carry exact commands, environments, and observed outputs.
+
+Length policy, standing for the series: the commission asks 300-600
+pages per volume at this volume's stated assumption of 250 words per
+page. No acceptance of a shorter scope has been received. Actual
+lengths are reported exactly (IV: 35,552 words; V: 23,444; VI:
+15,388; VII: 15,766; VIII: 9,490), and this volume's real count is
+given at its close with what limits it. No chapter is padded to
+approach the requested length.
+
+=====================================================================
+PROLOGUE: FROM AUDIT TO OPERATION
+=====================================================================
+
+Volumes VII and VIII read the repositories the way an auditor
+reads books. This volume reads them the way a mechanic reads a
+workshop: by picking up the tools.
+
+The distinction matters because a field manual is not an assessment.
+It is a set of procedures with evidence standards: how to run the
+attention engine, how to serve the fleet at home, how the review
+loop works, how the training gym operates, and what to check before
+trusting any of it. Each chapter takes one system the project ships,
+establishes what is actually known about it - measured, repository-
+reported, or pending - and writes the operating procedure that the
+evidence supports, no further.
+
+This volume's own evidence is different in kind from its siblings'.
+The environment these chapters run in has no GPU, so the project's
+CUDA paths are inspected but not executed here, and every run record
+says which it is. What can be executed - test suites, converters,
+sandboxes, readers - is executed, and the results appear as numbered
+run records with exact commands. TensorSAT's ten-test suite passed
+in 1.21 seconds on this hardware; one of those ten self-skips
+without CUDA, and the manual says which claims that leaves
+unverified.
+
+The arc of the series closes here deliberately. Volume IV built
+memory; V weighed it; VI taught it; VII proved what could be proved
+and measured the rest; VIII asked who owns the machine. This volume
+asks the only question left: how do you work here? The answer is
+procedures, each one short enough to follow and labeled well enough
+to trust - which, after eight volumes, is the whole method in one
+sentence.
+
+- N.C.M., Johannesburg, November 2026

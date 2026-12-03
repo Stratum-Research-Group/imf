@@ -1,0 +1,312 @@
+VOLUME V: THE WEIGHT OF A BIT
+Sub-Bit Quantization, Lattice Codes, and the WEFT Standard
+
+
+CHAPTER 2: LATTICE CODES
+
+"A codebook is a city's gazetteer: agree on the list of places, and an address becomes a
+number. Choose the places as the points of a lattice, and the number becomes short,
+because the lattice has already spent its geometry making every point equally useful."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+Chapter 1 established that the bill of inference is paid in bits per weight. This
+chapter introduces the first instrument of payment: lattice quantization, in which a
+block of weights is stored as the index of the nearest point of a lattice codebook, and
+bits per weight falls below one because the index space grows exponentially with block
+dimension while the codebook's description does not grow at all. We recap the two
+lattices the series has already built - the E8 root lattice in eight dimensions and the
+Leech lattice Lambda_24 in twenty-four (Volume II, recapped without new proofs) - with
+the quantizer's figures of merit: kissing number, density, and covering radius as
+worst-case error. We then walk the three committed implementations in the repositories:
+the E8 sub-byte quantizer benchmark, the production Triton E8 quantizer kernel, and the
+Leech-24 C++ kernel with its packed 18-bit indices - reporting the measured numbers that
+exist, and naming two committed discrepancies this chapter found in the code itself:
+the E8 benchmark's codebook is built from 112 of the 240 roots (padded with zeros), and
+the Triton kernel's per-coordinate rounding decodes to the integer grid Z^8, not to E8
+as its docstring claims. Neither defect invalidates the lattice program; both are
+exactly the kind of gap this series exists to commit. The chapter closes with the gap
+ledger these findings join.
+
+
+2.1 THE GAZETTEER
+
+A city does not store its geography; it stores a gazetteer. Once a city agrees on a list
+of named places, an address stops being a pair of coordinates - two floating-point
+numbers, expensive to write - and becomes an index: "number 41 on the list." The
+savings depend on how well the named places cover the city. Name too few, and every
+real address is a long walk from its gazetteer entry; name them badly, and whole
+districts share one name while others waste three.
+
+Quantization by codebook is gazetteer-making for weight space. A block of n weights,
+each a 16-bit number, is a point in n-dimensional space costing 16n bits to write
+directly. Choose instead 2^k reference points - the codebook - and store only the index
+of the nearest one: k bits for the block, k/n bits per weight. At n = 24 and
+k = 18, that is 0.75 bits per weight. The whole craft is in the choice of reference
+points, and the craft has a physics: the worst-case error any input can suffer is the
+largest distance from any point of space to the nearest codebook point - the covering
+radius - and the average error is set by how uniformly the points fill their region.
+
+Uniform grids - the round-to-nearest codes of Chapter 1's stakes table - are the
+obvious gazetteer, and in high dimensions they are a bad one, for the same reason a
+grid of streets wastes the space between intersections. The sphere-packing literature
+has known better arrangements for a century, and two of them are the densest known in
+their dimensions: E8 in dimension 8, and the Leech lattice in dimension 24. Volume II
+met them as the geometry of expert routing; here they return in their older,
+load-bearing role: as codebooks whose geometry is provably thrifty with error.
+
+
+2.2 E8 AND LAMBDA_24, RECAPPED FOR DUTY
+
+We recap the constructions without new proofs; Volume II carries the geometry.
+
+**E8.** The E8 root lattice is the union of two cosets,
+
+    E8 = D8 ∪ (D8 + (1/2, 1/2, ..., 1/2)),
+
+where D8 is the checkerboard lattice of integer 8-tuples whose coordinates sum to an
+even number. Its 240 minimal vectors (the roots, each of squared norm 2) come in two
+families: 112 of type (±1, ±1, 0^6) - choose two coordinates and their signs - and 128
+of type (±1/2)^8 with an even number of minus signs. The 240 roots kiss: each touches
+exactly 240 neighbors, the maximum possible in eight dimensions, and the lattice they
+generate is the densest sphere packing known in R^8. For quantization the operative
+figures are: determinantal density, which sets the average squared error per dimension,
+and the covering radius, which bounds the worst case - the deepest hole in E8 sits at
+squared distance 1 from the lattice, so no 8-vector is ever more than one root-length
+unit from its codebook entry (in the lattice's own scale).
+
+**Lambda_24.** The Leech lattice is the unique even unimodular lattice in 24 dimensions
+with no vectors of squared norm 2; its 196,560 minimal vectors (squared norm 4) realize
+the kissing number of R^24, and it is the densest sphere packing in its dimension.
+196,560 is the number this volume cares about, because it fits in 18 bits:
+
+    2^17 = 131,072 < 196,560 <= 262,144 = 2^18.
+
+A 24-dimensional block quantized to a minimal-vector index therefore costs 18 bits for
+24 weights - 0.75 bits per weight before scales - and the codebook needs no storage at
+all, because the lattice's construction generates its points from rule rather than from
+a table. This is the gazetteer perfected: the city agrees on the naming rule, and the
+list itself takes no shelf.
+
+**The figures of merit.** For a lattice L used as a quantizer of n-dimensional blocks,
+the per-weight cost and the error are governed by
+
+    bpw = (1/n) log2 |codebook|,     E_err ∝ (cov radius)^2 / scale^2,
+
+and the craft of lattice quantization is the choice of scale (how large a region of
+weight space one lattice cell covers) and of block composition (which weights share a
+block and a scale). Both appear in the committed implementations below - E8 used at
+sub-byte resolution with per-vector geometry, Lambda_24 used with 18-bit indices and
+one FP16 scale per 48 weights.
+
+
+2.3 THE COMMITTED E8 QUANTIZERS - AND WHAT THEY ACTUALLY COMPUTE
+
+The IMF repository carries two E8 quantization artifacts, and this volume's rule -
+read the code, quote the file - turns up findings in both. We report the artifacts as
+committed, findings included.
+
+**Artifact one: the sub-byte benchmark** (`benchmarks/benchmark_e8_subbyte_quantizer.py`,
+commit d35ba310). The script quantizes one million random 8-vectors against the E8
+roots by cosine similarity - a matmul against the root bank followed by an argmax -
+batched at 65,536 vectors, 25 iterations, on the RTX 5060 Ti. The construction of the
+root bank, however, reads (committed source, lines 23-35, abridged only in loop
+formatting):
+
+    # Generate 240 E8 root vectors (norm^2 = 2)
+    # Type 1: Permutations of (±1, ±1, 0, 0, 0, 0, 0, 0) -> 112 roots
+    # Type 2: (±1/2, ..., ±1/2) with even number of minus signs -> 128 roots
+    roots = []
+    for i in range(8):
+        for j in range(i + 1, 8):
+            for s1 in [-1.0, 1.0]:
+                for s2 in [-1.0, 1.0]:
+                    ... roots.append(v)          # 112 type-1 roots
+    # Total 112 + pad to 128 for warp alignment
+    while len(roots) < 128:
+        roots.append([0.0]*8)
+
+The comment promises 240 roots in two families; the code generates the 112 type-1 roots
+and pads with 16 zero vectors. The type-2 family - the 128 half-integer roots that
+distinguish E8 from its D8 sublattice - is never constructed. The benchmark therefore
+measures argmax-over-112-roots (plus inert zero rows, which a cosine argmax over
+unit-scale inputs effectively never selects), not quantization against the full Gosset
+codebook. As a throughput probe of the root-search pattern it is valid; as an E8
+quantization measurement it is incomplete, and no committed result JSON carries its
+output, so its "million vectors/sec" figure is in any case needs-measurement - the
+script must be re-run with the full 240-root bank before this volume quotes it. Both
+items are logged in the gap ledger (Section 2.6).
+
+**Artifact two: the production Triton kernel** (`benchmarks/triton_e8_quantizer.py`,
+commit d35ba310). Its docstring announces "fast nearest-lattice-point decoding in the
+8-dimensional E8 Gosset root lattice ... E8 (D8 U (D8 + 1/2))". The kernel body,
+committed in full, is:
+
+    for j in tl.static_range(8):
+        x_val = tl.load(X_ptr + offsets * stride_xn + j, mask=mask, other=0.0)
+        # Fast nearest integer rounding (D8 lattice coordinate)
+        f_round = tl.math.floor(x_val + 0.5)
+        tl.store(Out_ptr + offsets * stride_outn + j, f_round, mask=mask)
+
+This is coordinate-wise rounding to the nearest integer: the decoder for the grid Z^8.
+The correct nearest-point E8 algorithm requires three further steps the kernel does not
+perform: enforce the D8 parity constraint (if the rounded coordinates sum odd, adjust
+the coordinate with the largest rounding error), evaluate the shifted coset
+D8 + (1/2,...), and select the nearer of the two candidates. Z^8 contains points - any
+odd-sum integer tuple - that are not in E8 at all, so the kernel's outputs can leave
+the lattice its docstring names. The kernel is a working quantizer; it is a Z^8
+quantizer wearing an E8 docstring.
+
+The forensic suite timed it without checking it: `triton_e8_quantizer` at N=1,048,576
+8-vectors runs 242.14 us p50 (240.35 p20, 243.33 p80), 277.14 GB/s
+(`benchmark_results/forensic_triton_and_engines.json`, Section B, commit d35ba310) -
+and the committed row has `max_abs_diff: null`, no PyTorch baseline, and no numerical
+verification against a reference E8 decoder. So the honest ledger entry is: coordinate
+rounding measured at 277 GB/s; E8-correct decoding documented in the file's own
+docstring but not implemented in its kernel; verification needs-measurement. The
+script's closing print - "Verification PASSED: Sub-microsecond per-token E8
+quantization achieved" - is emitted unconditionally, with no check behind it; this
+volume does not repeat that sentence as a result.
+
+A sibling pair from the same suite belongs in this section's account because it shows
+the pattern done right. `triton_polytope_dequant` - the dequantizer that expands
+lattice codes back to vectors - was benchmarked *with* a PyTorch reference and a
+numerical check: 266.24 us p50 against PyTorch's 620.54 us (2.331x faster), 180.29
+GB/s, max_abs_diff 0.000244 at 2M x 8 FP16 (same file, Section B). And
+`triton_polytope_lattice_quant`, the 240-root polytope quantizer used by the MoPE
+routing path, runs 1,266.72 us p50 at B=256, K=64 against all 240 roots (same file) -
+the full-root search the E8 benchmark approximated with 112. The repository knows how
+to verify; the E8 kernel simply predates the discipline. That is a repair, not an
+indictment, and Chapter 6's gates are where the repair lands.
+
+
+2.4 THE LEECH ENGINE: 196,560 WORDS IN 18 BITS
+
+The Leech side of the program is further along, and its committed artifact is a real
+kernel with real numbers: `csrc/benchmark_leech24_kernel.cpp` with header
+`csrc/imf_leech24_kernel.hpp` (IMF commit d35ba310), benchmarked in the audit's engine
+section (`benchmark_results/forensic_triton_and_engines.json`, Section C).
+
+The design, from the committed source: a weight layer of shape [8160, 8160] - 66.58M
+parameters, 8160 = 340 x 24 divisible by both the 24-dimensional lattice block and the
+48-weight scale block - is stored as packed int32 indices into the Leech minimal-vector
+codebook (18 bits per 24-weight block, index space 262,144 >= 196,560 roots) plus one
+FP16 scale per 48 weights. The kernel reconstructs the product W.x by gathering
+codebook rows by index and applying scales, never materializing the dense matrix.
+
+The measured comparison (audit Section 7 and the engines JSON, verbatim): dense FP16
+GEMM at [8160, 8160] runs 777.86 us and occupies 127.002 MB; the Leech24 kernel runs
+6,994.12 us and occupies 13.229 MB. The two numbers this volume carries forward:
+
+    memory:   127.002 / 13.229 = 9.6x physical compression   (measured)
+    compute:  6,994.12 / 777.86 = 0.111x speed               (measured)
+
+Read together, these rows are the lattice trade in one line: ninefold less memory at
+ninefold more time - the footprint term of Chapter 1's identity divided by 9.6, the
+per-token latency multiplied by 9.0 on this micro-benchmark's dense-GPU baseline. Where
+that trade pays is decided by the tier the model lives on: a layer that cannot fit in
+VRAM at 127 MB but fits at 13.2 MB moves its ceiling from the DDR5 row of Chapter 1's
+table toward the GDDR7 row, and for a memory-bound decode the ceiling, not the
+microbenchmark, is the arbiter. The benchmark's own comment notes the codebook slice
+used 1,000 synthetic roots for the timing path, with the full 196,560-root bank using
+"identical memory lookup path" - the gather cost scales with index width, not table
+size, and the claim is plausible; the full-bank measurement is needs-measurement and
+logged.
+
+Also committed, and incomplete in a way this volume tracks: the CUDA siblings
+`csrc/fused_leech24_dequant.cu` and `csrc/fused_leech24_gemv.cu` are two of the four
+sources without compiled binaries at the pin (`cuda_kernel_integrity_report.json`;
+Volume IV, Chapter 9, item R-11). The Leech GPU path exists as source; its compiled
+benchmark is future work, named as such.
+
+
+2.5 THE GAP LEDGER FOR LATTICE CODES
+
+The lattice program's open items, all carried into Chapter 9's register:
+
+- L-1: Rebuild the E8 benchmark's root bank to all 240 roots (add the 128 type-2
+  roots; stop padding with zeros) and commit its throughput result file.
+- L-2: Implement the three missing steps of E8-correct decoding in the Triton kernel
+  (D8 parity repair, half-coset candidate, nearer-of-two select), benchmark against
+  the Z^8 version's 277 GB/s, and add a numerical check against a reference decoder.
+- L-3: Re-run the Leech24 kernel against the full 196,560-root bank.
+- L-4: Compile and benchmark the fused_leech24 CUDA pair (joins Vol IV item R-11).
+- L-5: The end-to-end question - what E8/Leech quantization does to model quality -
+  belongs to Chapters 3 and 6; no lattice speed number in this chapter claims quality.
+
+None of these items weakens what is proven; each names the difference between the
+lattice as mathematics (Volume II, complete) and the lattice as a shipping quantizer
+(this volume, in progress).
+
+
+2.6 VERIFICATION AND REPRODUCIBILITY
+
+- E8 benchmark and Triton kernel: `benchmarks/benchmark_e8_subbyte_quantizer.py`,
+  `benchmarks/triton_e8_quantizer.py` (IMF, commit d35ba310); run with
+  `.venv/bin/python <script>`. No committed result JSON for either; the kernel's
+  forensic timing is in `benchmark_results/forensic_triton_and_engines.json`,
+  Section B (rows `triton_e8_quantizer`, `triton_polytope_lattice_quant`,
+  `triton_polytope_dequant`).
+- Leech engine: `csrc/benchmark_leech24_kernel.cpp`, `csrc/imf_leech24_kernel.hpp`;
+  numbers committed in the audit (docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md,
+  Section 7) and the engines JSON, Section C.
+- Lattice facts (240 roots; 196,560 minimal vectors; kissing and covering figures):
+  The Sacred Sanctum, Volume II, with Conway & Sloane as the classical reference.
+
+
+2.7 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **A lattice is a gazetteer with a naming rule.** Block-of-n weights become one index
+   into 2^k codebook points; bpw = k/n falls below one without any table being stored,
+   because the lattice generates its points. E8 (240 roots) and Lambda_24 (196,560
+   minimal vectors, 18-bit indices) are the volume's two codebooks.
+
+2. **The covering radius is the quantizer's honest error bound.** Lattice choice is
+   error budgeting with geometry: density sets average distortion, covering radius sets
+   the worst case, and E8 and Leech are the thriftiest known arrangements in their
+   dimensions.
+
+3. **The committed E8 artifacts have committed discrepancies.** The benchmark builds
+   112 of 240 roots (zero-padded); the Triton kernel implements Z^8 coordinate rounding
+   under an E8 docstring, timed at 277.14 GB/s with no numerical verification. Both are
+   reported as found, with repairs logged (L-1, L-2); neither is quoted as an E8 result
+   anywhere in this volume.
+
+4. **The Leech engine is real and its trade is measured.** 18-bit indices plus per-48
+   FP16 scales: 9.6x physical compression at 0.111x compute on the committed [8160]^2
+   benchmark - a memory-tier move whose payoff is set by Chapter 1's ceilings, not by
+   the microbenchmark itself.
+
+5. **Verification is the difference between the two halves.** triton_polytope_dequant
+   shipped with baseline and max_abs_diff (2.331x, 2.4e-4); the E8 kernel shipped with
+   neither. The gates of Chapter 6 exist to make the first pattern the only pattern.
+
+
+REFERENCES
+
+[1] IMF repository, commit d35ba310: benchmarks/benchmark_e8_subbyte_quantizer.py;
+    benchmarks/triton_e8_quantizer.py; csrc/benchmark_leech24_kernel.cpp;
+    csrc/imf_leech24_kernel.hpp; csrc/fused_leech24_dequant.cu;
+    csrc/fused_leech24_gemv.cu; benchmark_results/forensic_triton_and_engines.json
+    (Sections B, C); benchmark_results/cuda_kernel_integrity_report.json.
+
+[2] The Sacred Sanctum, Volume II - E8 and Lambda_24: constructions, kissing numbers,
+    density, covering radius; recapped here without new proofs.
+
+[3] J. H. Conway and N. J. A. Sloane, Sphere Packings, Lattices and Groups, 3rd ed. -
+    the classical reference for the lattice figures cited in Section 2.2.
+
+[4] docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md, Section 7 - the Leech24 vs
+    dense FP16 comparison (777.86 us / 127.002 MB vs 6,994.12 us / 13.229 MB).
+
+[5] The Sacred Sanctum, Volume IV, Chapters 1 and 9 - decode ceilings and the R-11
+    uncompiled-sources register entry joined by L-4.
+
+
+The codebooks exist and their trades are measured; what remains is fidelity. The next
+chapter climbs inside the codebook itself: the matryoshka cross-polytope, where coarse
+codes nest inside fine ones - and where the repository's own committed scaling file
+says, in numbers, how far the nesting currently falls short.

@@ -1,0 +1,74 @@
+{
+ "theorems": 2000,
+ "families": {
+  "Collatz 2-adic Moduli Contraction": {
+   "count": 500,
+   "distinct_statements_after_name_removed": 15
+  },
+  "Goldbach Partition Sieve Complements": {
+   "count": 500,
+   "distinct_statements_after_name_removed": 500
+  },
+  "Navier-Stokes Sobolev Enstrophy": {
+   "count": 500,
+   "distinct_statements_after_name_removed": 500
+  },
+  "Circuit Approximator Polynomial Degree": {
+   "count": 500,
+   "distinct_statements_after_name_removed": 500
+  }
+ },
+ "distinct_statements_total": 1515,
+ "collatz_distinct_moduli": [
+  4,
+  8,
+  16,
+  "..."
+ ],
+ "collatz_steps_with_modulus_65536": 486,
+ "collatz_param_k_range": [
+  2,
+  501
+ ],
+ "docstring_collatz_k_range": "2..10",
+ "goldbach_statement_mentions_prime": false,
+ "derivation_3m_plus_1_after_halving_to_odd_by_k": {
+  "2": "19/39",
+  "3": "0/39",
+  "4": "0/39",
+  "5": "0/39",
+  "6": "0/39",
+  "7": "0/39",
+  "8": "0/39",
+  "9": "0/39",
+  "10": "0/39"
+ },
+ "derivation_3m_plus_1_after_exactly_two_halvings_by_k": {
+  "2": "39/39",
+  "3": "0/39",
+  "4": "0/39",
+  "5": "0/39",
+  "6": "0/39",
+  "7": "0/39",
+  "8": "0/39",
+  "9": "0/39",
+  "10": "0/39"
+ },
+ "lean_statement_3m1_lt_2k_m1_true_for_m_1_to_2000_k_2_to_10": true,
+ "run_without_lean": {
+  "result": {
+   "total_steps": 2000,
+   "certified_count": 0,
+   "runtime_seconds": 0.5152963219989033,
+   "log_file": "data/rsi_experience_buffer/massive_2000_gym.jsonl"
+  },
+  "log_lines": 2000,
+  "log_certified_false": 2000,
+  "log_axioms_minus1": 2000,
+  "progress_line_sample": "[*] Verified: 2000 / 2000 (100.0%) | Certified:    0 (100.0%) | Rate: 3881.4 steps/s | Elapsed:   0.5s",
+  "banner_lines": [
+   "[\u2713] Completed Massive Prover Gym: 0/2000 steps formally certified in Lean 4.",
+   "Epistemic Guarantee: Zero Axioms (#print axioms passed on all 2,000 theorems)."
+  ]
+ }
+}

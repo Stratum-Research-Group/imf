@@ -1,0 +1,88 @@
+Appendix A
+The Sovereign Deployment Checklist
+
+One page, and a proposed framework - not a certification scheme.
+Every item names its evidence standard. An item is DONE only when
+its named evidence exists in a committed result file; until then it
+is PENDING, meaning evidence not established by this review, not
+evidence absent from the deployment. Satisfying every item
+demonstrates sovereignty within the tested scope each item names;
+it certifies nothing beyond that scope.
+
+A. IDENTITY AND PROVENANCE
+  A1. Every model artifact has a recorded checksum, and the recorded
+      value matches a fresh hash of the file. Establishes identity
+      against a trusted baseline; does not establish behavioral
+      safety. Evidence: checksum table + hash run output.
+      (Standard: RELEASE_CHECKSUMS.sha256 extended to fleet shards.)
+  A2. Every artifact's converter and source weights are recorded.
+      Evidence: provenance manifest. (Open: S-02, S-05, S-06.)
+  A3. The inventory's size metric is defined first (RAM, VRAM,
+      mapped bytes, or disk usage), then the matching quantity is
+      measured and reconciled with the column. Evidence: the metric
+      definition + the measurement output vs table.
+
+B. LOCAL-FIRST OPERATION
+  B1. The serving stack binds loopback or an explicitly chosen
+      interface, and the choice is recorded. Evidence: server
+      config + listening-socket listing on the running deployment.
+      (Source shows 127.0.0.1:8092, IMF @ d35ba310:1092; without
+      the socket listing this item remains PARTIAL.)
+  B2. Offline operation is demonstrated, not read: Chapter 4's
+      protocol - network namespace or deny-by-default egress,
+      rule/counter evidence, negative and positive TCP/HTTP
+      controls, loopback preserved. Evidence: committed run record.
+  B3. Cold start under isolation passes the same controls.
+      Evidence: same run record, restart section.
+  B4. Cross-origin policy is deliberate, not default. Evidence:
+      CORS configuration + a browser-behavior test. (Open: S-01.)
+
+C. QUALITY
+  C1. Every published perplexity or quality figure names its
+      generator script, commit, and result file. Evidence: the
+      result file. (Open: S-03; instrument exists:
+      eval_wikitext2_ppl.py, unrun at fleet scale.)
+  C2. Hardcoded report generators are archived and warning-labeled.
+      Evidence: archive location + warning header. (Partially
+      observed: docs/archive/UNVERIFIED_SYNTHETIC/; generators S-07,
+      S-08 remain in scripts/.)
+
+D. COST
+  D1. Serving power draw is measured on the deployment host.
+      Evidence: profile_power_energy.py or equivalent output, with
+      host and date. (Open: S-10; powercap path availability on the
+      fleet host unverified.)
+  D2. Cost per token is computed from D1, the owner's tariff, and
+      measured throughput, with currency and horizon explicit.
+      Evidence: the arithmetic in a committed file.
+  D3. The API comparison uses provider prices fetched at comparison
+      time. Evidence: dated price source.
+
+E. GATES
+  E1. The execution sandbox's advertised guards are each enforced
+      by a named mechanism, and the enforcement is observed.
+      Evidence: mechanism per guard + test output. (Open: S-12.)
+  E2. Status fields report the execution path actually taken.
+      Evidence: branch test on each fallback. (Open: S-13.)
+  E3. Security audits read the content they certify. Evidence:
+      audit instrument source + its coverage. (Open: S-11.)
+  E4. Integrity (checksums), provenance (A2), and behavioral
+      safety (evaluations) are tracked as separate properties.
+      Evidence: three separate records.
+
+F. OPERATIONS
+  F1. Failure of the single host is a planned event: backup,
+      restore, and relocation are documented and rehearsed.
+      Evidence: runbook + restore test. (Open: S-04 context.)
+  F2. Every claim in user-facing documents carries its label:
+      measured, repository-reported, projected, needs-measurement.
+      Evidence: the documents themselves.
+
+Scoring: 18 items. Status from this review at the stated pins:
+B1 PARTIAL (source-inspected; socket listing not observed); C2
+PARTIAL (archive warning observed; generators remain in scripts/);
+all others PENDING - evidence not established by this review, which
+says nothing about what the actual deployment holds. A deployment
+that closes this list has demonstrated the checklist's properties
+within each item's tested scope. The word "sovereign" then describes
+those demonstrated properties, not a blanket certification.

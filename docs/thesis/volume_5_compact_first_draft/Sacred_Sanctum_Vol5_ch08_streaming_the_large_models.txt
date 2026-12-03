@@ -1,0 +1,241 @@
+VOLUME V: THE WEIGHT OF A BIT
+Sub-Bit Quantization, Lattice Codes, and the WEFT Standard
+
+
+CHAPTER 8: STREAMING THE LARGE MODELS
+
+"The millstone does not care how much water the river holds, only how much passes the
+wheel each second. Size the race, not the river: a stream that fits through the mill
+can grind a frontier fleet, one shard at a time, forever."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+The largest promise in the WEFT repository is not compression but scale: a
+1.04-trillion-parameter mixture-of-experts, converted and served by streaming - shards
+flow from NVMe through a constant-memory quantizer into verified containers, and no
+machine in the loop ever holds the model. This chapter separates the promise into its
+three parts and grades each against the committed evidence at WEFT commit 04a2771. The
+constant-memory invariant is measured: across the committed streaming runs, resident
+memory drifts by tens of megabytes while the storage safety floor is re-verified at
+every shard. The workload those runs streamed, however, was synthetic - the pipeline
+script says so in its own docstring - so the frontier-fleet conversion itself remains
+author-reported. The serving-side headline, 7.09 million tokens per second, is
+committed but is a router dispatch microbenchmark at batch 128, not model generation;
+the chapter places it on the scale honestly, next to the IMF side's committed
+first-token and multimodal streaming numbers and this repository's own 50-prompt
+generation comparison, which shows the converted model's output degenerating to
+repeated punctuation. The billion-token endurance script exists; its result file does
+not, and is logged as needs-measurement.
+
+
+8.1 THE STREAMING CLAIM
+
+A 1.04T-parameter model in FP16 is roughly two terabytes of weights - larger than the
+RAM of the workstation, larger than the VRAM of anything on the bench, meaningful only
+if the machine never has to hold it. The streaming claim has three separable parts:
+
+1. **Constant memory.** Conversion and serving touch one shard at a time; resident
+   memory is a function of the shard, not the model.
+2. **The floor.** The pipeline never lets the drives it works on drop below a safety
+   reserve - 700 GB on the AI volume, 200 GB on /home - verified before and during
+   every shard.
+3. **Throughput.** The stream moves fast enough to be practical: NVMe feed, quantized
+   containers out, serving at the far end.
+
+Each part admits its own measurement, and the committed record grades them
+differently. That grading is this chapter.
+
+
+8.2 THE PIPELINE AS COMMITTED
+
+The pipeline is `scripts/deconstruct_frontier_1t_moe.py` (WEFT, commit 04a2771),
+driven by `benchmarks/bench_1t_streaming.py` and its 64-shard sibling, sharing the
+quantizer and floor-checker with the Llama-405B streaming converter
+(`weft/convert_llama_405b_streaming.py`, home of `verify_storage_safety` and
+`quantize_shard_tensor_dict`). Its own docstring is the honest abstract:
+
+    """Zero-Copy Streaming Deconstruction Pipeline for 1.04-Trillion Parameter
+    Sparse MoE Models. ... Iteratively streams synthetic or remote tensor shards
+    through in-memory multiscale polar bitboard quantization, writes verified WEFT
+    container chunks, and evicts raw weights."""
+
+The loop is the design made visible: verify the floor; take one shard; quantize in
+memory; write a verified WEFT chunk; evict the raw weights; append the shard to the
+manifest; repeat. The manifest totals 1,036,416,110,680 parameters across the declared
+architecture (hidden 8192, intermediate 28672, 128 experts) - the shape of the fleet,
+declared in the committed manifest.
+
+And then the docstring's two load-bearing words: *synthetic or remote*. The
+`stream_deconstruct_frontier_1t` function "simulates / processes" the shard stream.
+Hold that against the results.
+
+
+8.3 WHAT THE COMMITTED STREAMING RUNS MEASURED
+
+Two streaming benchmarks are committed (WEFT, commit 04a2771):
+
+    result file                              shards  elapsed   per-shard   throughput   RSS start->peak      floor
+    frontier_1t_streaming_benchmark.json     16      5.54 s    346.1 ms    0.83 MB/s    728.5 -> 778.0 MB   preserved
+    frontier_1t_streaming_64shards.json      64      18.93 s   295.7 ms    0.97 MB/s    728.5 -> 777.9 MB   preserved
+
+Read for what they prove, they are genuinely informative: resident memory drifted by
+49.4 MB across 64 shards - constant to within noise - and the storage floor was
+re-verified before and after every shard and never breached (770.4 GB free throughout).
+The constant-memory and floor invariants are not aspirations; they are measured
+properties of the committed pipeline.
+
+Read for what they do not prove, the same files are equally clear: the 16-shard run
+converted 4.57 MB in total, the 64-shard run 18.28 MB. No committed file converts real
+frontier weights at frontier scale - at these throughputs a real 1.04T fleet is months
+of wall-clock, which is precisely what the synthetic workload exists to avoid. The
+honest verdict: **the streaming discipline is measured; the frontier conversion is
+author-reported.** Wherever the documentation presents the 1.04T fleet as converted,
+this volume labels the claim author-reported until a committed manifest of real-shard
+checksums exists.
+
+
+8.4 THE DISPATCH NUMBER
+
+The serving-side headline is committed and hardware-grounded
+(`results/frontier_1t_real_hardware_blackwell.json`, WEFT, commit 04a2771):
+
+    architecture:        Frontier 1.04T Sparse MoE
+    batch_size:          128
+    num_experts:         128, top_k 4
+    dispatch_latency_ms: 0.0181
+    throughput:          7,087,615.7 tokens/sec
+    nvme_prefetch:       2,813.96 MB/s
+    hardware_grounded:   true
+
+Seven million tokens per second is the largest tok/s figure in either repository, and
+the smallest claim it makes: it is the throughput of the *dispatch* - routing
+128-expert top-4 decisions for a batch of 128 sequences - not of generating tokens
+through the model. At 0.018 ms per dispatch batch, the router is measurably fast, and
+the NVMe prefetch figure (2.81 GB/s) sits comfortably inside Volume IV's committed
+io_uring envelope (2.33-3.68 GB/s on the same machine class), which is what a real
+number looks like. But between dispatching tokens and generating them lies the entire
+expert computation, and no committed file measures that at fleet scale. The scale of
+the telescope matters: Volume IV's committed live server generated at 1.22-1.86
+tok/s; this file dispatches at 7.09M tok/s; generation at the frontier scale is the
+unmeasured middle.
+
+
+8.5 THE O(1) GENERATION ENGINE AND THE ENDURANCE GAP
+
+The design answer to serving without a growing KV cache is committed as code:
+`benchmarks/benchmark_streaming_generation.py` (WEFT, commit 04a2771) contrasts a
+standard transformer's KV cache - O(T) memory and O(T) compute per step - against the
+Weft chunk-gated recurrent state, held constant at 65 KB with O(1) step compute, and
+`benchmarks/benchmark_billion_tokens.py` implements the streaming structured-attention
+operator with a committed memory bound of O(chunk_size . d + rank . d), strictly
+linear in sequence length. The endurance proof is scripted:
+`benchmarks/run_actual_1_billion_stream.py` pushes exactly 1,000,000,000 tokens through
+the operator in 65,536-token chunks, recording wall-clock, sustained throughput, peak
+VRAM, and leak checks. The script is committed; **no result file for it is committed**
+- the billion-token endurance run is logged needs-measurement, and Chapter 9's register
+carries it.
+
+What the IMF side does commit, at its own scale, grounds the smaller claims
+(IMF commit d35ba310 lineage, measured on the same RTX 5060 Ti):
+
+- `benchmark_results/first_token_cold_start.json` (Qwen2.5-0.5B): cold-start TTFT
+  429.88 ms against a warm mean of 9.68 ms (20 iterations) - a 44.41x cold-to-warm
+  ratio, the real cost of the first touch that mmap discipline exists to amortize.
+- `benchmark_results/multimodal_streaming_throughput.json`: 5,605.42 tokens/sec
+  sustained (87.58 fps at 64 tokens per frame), mean latency 11.4 ms, p95 12.91 ms,
+  peak VRAM 37.84 MB, realtime_satisfied: true - a streaming workload that meets its
+  real-time bar with committed numbers.
+
+
+8.6 THE BEHAVIORAL CHECK
+
+Chapter 6 measured the failure in perplexity; `results/eval_50prompt_generation.json`
+(WEFT, commit 04a2771) shows what the failure reads like. Fifty prompts, seed 42, 16
+new tokens each, FP16 and converted WEFT side by side in one committed file. The FP16
+column answers: "The capital of France is Paris." The weft_subbit column degenerates -
+sixteen left-parentheses on one prompt, a single repeated CJK character on the next,
+the same attractor across the file. Perplexity ratios in the hundreds of thousands
+read as statistics; a model that can only emit "(" reads as what it is. The file is
+committed, unflattering, and uncensored in the repository - which is the repository's
+credit and this volume's point: the evidence for the failure is as available as the
+evidence for the footprint. A standard worth the name is the thing that keeps both in
+view.
+
+
+8.7 VERIFICATION AND REPRODUCIBILITY
+
+- Streaming pipeline: `scripts/deconstruct_frontier_1t_moe.py` (docstring: "synthetic
+  or remote tensor shards"; "simulates / processes"), `benchmarks/
+  bench_1t_streaming.py`, `bench_1t_streaming_64shards.py`,
+  `weft/convert_llama_405b_streaming.py` (verify_storage_safety,
+  quantize_shard_tensor_dict); results `results/frontier_1t_streaming_benchmark.json`,
+  `results/frontier_1t_streaming_64shards.json`.
+- Dispatch: `results/frontier_1t_real_hardware_blackwell.json` (hardware_grounded;
+  batch-128 router dispatch, not generation).
+- Generation engine: `benchmarks/benchmark_streaming_generation.py`,
+  `benchmarks/benchmark_billion_tokens.py`, `benchmarks/run_actual_1_billion_stream.py`
+  (script committed; result file absent - needs-measurement).
+- Behavioral: `results/eval_50prompt_generation.json`.
+- IMF comparisons, commit d35ba310: `benchmark_results/first_token_cold_start.json`,
+  `benchmark_results/multimodal_streaming_throughput.json`.
+- Labels applied: streaming memory/floor invariants - measured; frontier conversion
+  and fleet-scale generation - author-reported; billion-token endurance -
+  needs-measurement.
+
+
+8.8 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **The streaming claim splits into three parts, and they grade differently:**
+   constant memory (measured), the storage floor (measured), throughput at frontier
+   scale (author-reported).
+
+2. **Constant memory is real.** 49.4 MB of RSS drift across a 64-shard run, the
+   700 GB / 200 GB floor re-verified per shard and never breached - measured
+   properties of the committed pipeline.
+
+3. **The streamed workload was synthetic.** The pipeline's own docstring says so;
+   the committed runs convert 4.6-18.3 MB in total. The frontier fleet conversion is
+   author-reported until a real-shard manifest with checksums is committed.
+
+4. **7.09M tok/s is dispatch, not generation.** A committed batch-128 router
+   microbenchmark (0.018 ms dispatch, 2.81 GB/s NVMe prefetch, consistent with Volume
+   IV's io_uring envelope); fleet-scale generation is the unmeasured middle between it
+   and the live server's committed 1.22-1.86 tok/s.
+
+5. **The endurance proof is scripted but unrun in the record.** The billion-token
+   benchmark exists; its result file does not - logged needs-measurement.
+
+6. **The failure is as committed as the success.** The 50-prompt file shows the
+   converted model degenerating to repeated punctuation beside sensible FP16 output -
+   the behavioral face of Chapter 6's ladder, left in the repository for anyone to
+   read. Keeping both columns visible is what the next chapter calls a standard.
+
+
+REFERENCES
+
+[1] WEFT repository, commit 04a2771: scripts/deconstruct_frontier_1t_moe.py;
+    benchmarks/bench_1t_streaming.py, bench_1t_streaming_64shards.py,
+    benchmark_streaming_generation.py, benchmark_billion_tokens.py,
+    run_actual_1_billion_stream.py; weft/convert_llama_405b_streaming.py;
+    results/frontier_1t_streaming_benchmark.json,
+    results/frontier_1t_streaming_64shards.json,
+    results/frontier_1t_real_hardware_blackwell.json,
+    results/eval_50prompt_generation.json.
+
+[2] IMF repository, commit d35ba310: benchmark_results/first_token_cold_start.json;
+    benchmark_results/multimodal_streaming_throughput.json.
+
+[3] This volume, Chapter 4 (the container the shards become), Chapter 5 (the engine),
+    Chapter 6 (the gates the converted fleet must pass), Chapter 9 (the standard).
+
+[4] The Sacred Sanctum, Volume IV - the io_uring envelope and the live-server tok/s
+    figures used as this chapter's scale.
+
+
+The machinery is measured, the fleet is promised, and the distance between the two is
+now labeled everywhere it appears. What would close it - conformance, a measurement
+register, and a standard that others can hold this project to - is the closing
+chapter.

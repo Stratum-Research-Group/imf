@@ -1,0 +1,31 @@
+{
+ "synthetic_input_records": 3,
+ "banner_line": [
+  "[*] Total Audited Steps: 3 (100% Certified 0 Axioms)"
+ ],
+ "sig_total_certified_theorems": 3,
+ "sig_axioms": 0,
+ "sig_format": "JSON-Lines (Strict Lean 4.33.1 formal derivations)",
+ "card_contains_100000_with_3_records": true,
+ "card_contains_lean_4.33.1": true,
+ "committed_sig_total": 100000,
+ "committed_sig_domains": {
+  "YangMills-SpectralGap": 20000,
+  "BSD-EllipticRank": 20000,
+  "Hodge-AlgebraicCycles": 20000,
+  "Langlands-Automorphic": 20000,
+  "Riemann-SpectralZeros": 20000
+ },
+ "committed_archive_sha256_matches_file": true,
+ "committed_sig_keys": [
+  "archive_file",
+  "axioms",
+  "dataset_name",
+  "domains",
+  "format",
+  "raw_file",
+  "timestamp_utc",
+  "total_certified_theorems"
+ ],
+ "raw_buffer_in_repo": false
+}

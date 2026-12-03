@@ -1,0 +1,37 @@
+Vol IV - Chapter 186: The Paper-Authoring Scripts: Thirty-Six of Fifty Cannot Run Here, Seventy of 150 Outputs Differ
+
+"A paper that a script wrote is only as reproducible as the script's path."
+
+SCOPE
+This chapter audits the 50 files scripts/author_papers_*.py (commit d35ba31; the paper-writing scripts are not in the files diffed for the newer heads, so this chapter is pinned to d35ba31 only). Each script holds the text of up to ten papers as Python strings and writes them as Markdown files under papers/. Experiment 165 ran every script unchanged in its own scratch directory, so any relative output path landed in scratch and the repository stayed clean (git status printed nothing). It then compared the written files with the committed papers byte for byte. It does not judge the mathematics inside the papers and does not check whether the figures the papers state are true of the repository. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+Each script's docstring says it authors a numbered group of "super comprehensive scientific treatises". The committed papers directory tracks 1,226 files named paper_*.md. The question for this chapter is narrow: can the scripts regenerate what is committed?
+
+K-665. Thirty-six of the 50 scripts fail on this machine because their output directory is an absolute path on the author's own machine. Thirty-six scripts set PAPERS_DIR to a fixed path under /home/akarta/Projects/0.WiP/IMF/papers/..., and 14 use the relative path papers/phase_6_.... Run here, the 36 absolute-path scripts exit with a permission error before writing anything; the 14 relative-path scripts run (measured: 36 non-zero exits, the same 36 as the absolute-path count by grep). A reader cloning the repository cannot regenerate those papers from their scripts without editing every script, and a run on the author's own machine would write into that checkout rather than the clone.
+
+K-666. The 14 scripts that run write 150 papers, of which 80 are byte-identical to the committed files and 70 are not. The 70 are all in the groups numbered 1231 to 1300: the script output starts with a YAML front-matter block (title, paper number, topic, badge, status, steps covered, accumulated steps, the Lean module, CUDA kernel and io_uring engine names) where the committed file starts differently. So the committed files for those 70 were edited or regenerated after the script, or by another route, and the scripts are not the source of truth for them. Which file is the later version, and why they differ, was not investigated beyond the first diff (the committed file for paper 1231 last changed in commit 157cc73). For the remaining 80, the committed text is exactly what the script writes.
+
+K-667. The milestone figures inside the generated papers are internally consistent in arithmetic and in a pattern worth naming. The text states certified-step totals from 840,000,000 to 1,000,000,000 in steps of 10 million, treatise counts of 1,165 to 1,230, and Lean module and CUDA kernel counts of 68 to 71 where, in each paper that mentions them, the two numbers are equal (for example "69 certified modules" and "69 fused kernels"). The percentage claim checks: 850 million of 32 billion is 2.65625 per cent (arithmetic). Equal module and kernel counts at every epoch is a pattern in the text; it may reflect one module per kernel by design, or a counter reused for both, and the scripts do not say which (judgment; not checked against the repository's files here).
+
+K-668. The figures are asserted, not computed. The scripts embed the numbers in the strings; nothing reads a ledger or counts files. Whether 850 blocks of 1,000,000 steps were run, or 69 Lean modules exist with no unfinished proofs, is a question for the ledger and the Lean tree, and is not answered by these scripts. Earlier chapters that tested those claims remain the evidence; this chapter adds only that the papers repeat them as text.
+
+SUPERSEDED NOTE
+None for earlier chapters. Any reader citing a paper's milestone numbers as measurements should cite this chapter's K-668 with it.
+
+WHAT IS RIGHT
+The 80 papers that regenerate byte for byte show the intended workflow works when the path is right. The scripts are plain Python with no dependencies and are easy to fix; the same body text and template are used throughout, which keeps the papers uniform.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 165 runs in about two seconds. Not run: the 36 absolute-path scripts with their path edited (this would write 360 further papers whose comparison with the committed files is the obvious next measurement), any content check of the papers.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-665: 36 of 50 scripts use an absolute path on the author's machine and fail elsewhere.
+2. K-666: of 150 papers the 14 working scripts write, 80 are identical to the committed files and 70 (groups 1231 to 1300) differ.
+3. K-667: stated totals are consistent in arithmetic; module and kernel counts are equal at every epoch (pattern, judgment).
+4. K-668: the figures are embedded text, not computed.
+
+REFERENCES
+scripts/author_papers_*.py (50 files; PAPERS_DIR definitions; writer loop at the end of each file). papers/phase_6_blackwell_kernels_and_dma_engines/ committed papers. Experiment 165 files.
+
+Next: Chapter 187 reads the consolidated steps and milestones ledger.

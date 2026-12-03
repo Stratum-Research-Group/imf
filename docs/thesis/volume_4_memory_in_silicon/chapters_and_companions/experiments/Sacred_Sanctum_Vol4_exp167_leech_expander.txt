@@ -1,0 +1,16 @@
+# Exp 167: scripts/expand_chapter_04_leech_lattice.py at d35ba31: run in a scratch dir, compare with the committed chapter.
+import os,re,subprocess,json,tempfile,shutil
+R="/downloads/imf";S="scripts/expand_chapter_04_leech_lattice.py"
+P="docs/thesis/volume_2_higher_dimensional_spaces/chapter_04_the_leech_lattice_lambda_24_and_conway_sporadic_symmetry.md"
+d=tempfile.mkdtemp();os.makedirs(d+"/scripts");os.makedirs(d+"/"+os.path.dirname(P))
+shutil.copy(R+"/"+S,d+"/"+S);r=subprocess.run(["python3",S],cwd=d,capture_output=True,text=True)
+g=open(d+"/"+P,encoding="utf-8").read();c=open(R+"/"+P,encoding="utf-8").read()
+def sorry(t):return len(re.findall(r"\bsorry\b",t))
+o={"script_lines":len(open(R+"/"+S).read().splitlines()),"docstring_claims_words":"~8,000","generated_words":len(g.split()),"committed_words":len(c.split()),"generated_identical_to_committed":g==c,
+"generated_status_line":re.search(r"\*\*Status:\*\* (.*)",g).group(1).strip(),"committed_status_line":re.search(r"\*\*Status:\*\* (.*)",c).group(1).strip(),
+"generated_heading_zero_sorry":"Zero Sorry Machine Certification" in g,"generated_sorry_count":sorry(g),"committed_sorry_count":sorry(c),
+"named_proof_file_exists":os.path.exists(R+"/docs/thesis/volume_2_higher_dimensional_spaces/proofs/LeechLatticeConway.lean"),
+"leech_lean_files":sorted(f for f in os.listdir(R+"/lean") if "eech" in f),
+"callers_of_script":[f for f in os.listdir(R+"/scripts") if f.endswith(".py") and "expand_chapter_04_leech" in open(R+"/scripts/"+f,errors="ignore").read() and f!=os.path.basename(S)],
+"euler_sum_1_to_24_sq":sum(i*i for i in range(1,25)),"euler_is_70_sq":sum(i*i for i in range(1,25))==70**2,"stdout":r.stdout.strip()[:60]}
+json.dump(o,open("/tmp/mat/exp167_leech_expander.result.json","w"),indent=1);print(json.dumps(o,indent=1))

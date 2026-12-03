@@ -1,0 +1,43 @@
+Vol IV - Chapter 193: The Two-Thousand-Step Frontier Gym: Fifteen Collatz Statements in Five Hundred Steps, a Goldbach Without Primes
+
+"If the hypothesis says nothing about primes, the theorem is not about primes."
+
+SCOPE
+This chapter audits imf/massive_frontier_proof_gym.py (211 lines, commit d35ba31; unchanged at 22fd4f2f by empty diff), the 2,000-step gym that precedes the million-step runners of Chapters 190 to 192. It is the only one of those gyms whose Lean text is generated per step with a parameter in each statement, so it can be read statement by statement. Experiment 172 generates its 2,000 steps, computes the Collatz derivation text for small cases, and runs the real gym in a scratch directory with no Lean on the path. No Lean was run and no statement was type-checked here. Repository claims such as "Machine-Certified" are content under test.
+
+CLAIMS UNDER TEST
+The docstring says the gym "decomposes 4 major open mathematical frontiers into parameterized residue families, moduli expansions, Sobolev enstrophy layers, and metric approximations across 2,000 granular, individually certified deduction steps", that the Collatz family covers "mod 2^k for k in {2..10}" with 500 steps, that the Goldbach family "proves complementation, metric gap preservation, and non-trivial remainder bounds for even values 2n = p1 + p2", and that the run ends with "Zero Axioms (#print axioms passed on all 2,000 theorems)".
+
+K-701. The Collatz family is 15 statements, not 500, and its range is not the one documented. The code loops k from 2 to 501 but sets the modulus to 2 to the power min(k, 16). Steps with k of 16 or more, 486 of the 500, all state the same inequality (3m + 1 is less than 65,536 m + 1) under different names. The docstring's range is k from 2 to 10. Across the four families the 2,000 steps hold 1,515 distinct statements once the theorem name is removed (15 + 500 + 500 + 500).
+
+K-702. The derivation text attached to each Collatz step does not describe what the Lean statement is about, for k of 3 or more. Each record says that for n equal to 2^k m plus 1 "dividing after Syracuse odd steps yields 3m+1". Computed over m from 1 to 39, one odd step and exactly two halvings of 3n + 1 give 3m + 1 for k = 2 (39 of 39) and for none of the cases k = 3 to 10 (0 of 39 each); halving to an odd number gives 3m + 1 in 19 of 39 cases for k = 2 and in none for k = 3 to 10. The Lean statement itself, 3m + 1 is less than 2^k m + 1 for m positive, is true (checked for k from 2 to 10 and m up to 2,000) and does not depend on the derivation. So the proof object is right and the sentence beside it is wrong for most of its cases. The k = 2 case is the usual textbook step.
+
+K-703. The Goldbach family has no prime in it. Each statement takes two natural numbers p1 and p2 with an even number equal to p1 + p2 and concludes that the even number minus p1 equals p2. Nothing says p1 or p2 is prime, and no statement in the family mentions primes. It is a subtraction identity over the naturals with 500 values of the even number. A statement of Goldbach's conjecture would have to assert that primes with that sum exist. The family names the problem and does not state it.
+
+K-704. The Navier-Stokes and circuit families are trivial order facts with a parameter. The Navier-Stokes statements say zero is at most 2 nu grad_sq times a frequency, over the naturals. The circuit statements say a number is at most itself plus a depth. All 500 of each differ in the numeral only. This is a judgment from the statements printed above; the same remark was made for the engine of Chapter 189.
+
+K-705. When no Lean is available the log is honest and the banner is not. Run with no lean on the path, the gym attempted 2,000 steps, wrote 2,000 log lines each with certified false and axioms minus 1, and returned 0 certified of 2,000. It then printed "Completed Massive Prover Gym: 0/2000 steps formally certified in Lean 4" and, on the next line, "Epistemic Guarantee: Zero Axioms (#print axioms passed on all 2,000 theorems)". The progress lines print "Certified: 0 (100.0%)": the percentage is a literal in the format string. The step results are right; the guarantee line and the percentage are constants. This is the same banner pattern as Chapter 189 K-682.
+
+K-706. The fallback path is better designed than the single-pass runners. A failed batch of 50 is retried theorem by theorem and each outcome is logged with its own certified value, so a bad statement does not condemn its neighbours and a log reader can tell which steps passed. The million-step runners of Chapters 190 to 192 stop at the first failed batch and write no per-step result. The cost is that this gym's log is the only place the failure is visible.
+
+SUPERSEDED NOTE
+None. Chapter 189 K-681's remark that the multi-step engine's statements are small arithmetic facts also applies to the Navier-Stokes and circuit families here.
+
+WHAT IS RIGHT
+The theorem text is true wherever it was checked. The Goldbach, Navier-Stokes and circuit families give 500 distinct statements each, which the later gyms do not. The log records per-step outcomes and marks failures with a negative axiom count. The generator is deterministic and short enough to audit by eye, which this chapter did.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 172 runs in about two seconds. Captured run output, not committed in the repository. The pinned tree has no data/rsi_experience_buffer directory, so no committed log of this gym exists to compare against. Not run: Lean on the 1,515 distinct statements, which are short enough to check in a minute and are the obvious next measurement.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-701: the Collatz family has 15 distinct statements (486 identical at modulus 65,536); 1,515 distinct statements across the 2,000 steps.
+2. K-702: the derivation sentence holds for k = 2 and for none of k = 3 to 10; the Lean inequality is true.
+3. K-703: the Goldbach family states a subtraction identity with no prime in it.
+4. K-704: Navier-Stokes and circuit families are trivial order facts with a parameter (judgment).
+5. K-705: with no Lean, 0 of 2,000 certified, and the banner still prints a zero-axiom guarantee and "100.0%".
+6. K-706: per-theorem fallback logging is good design.
+
+REFERENCES
+imf/massive_frontier_proof_gym.py (docstring; generate_theorems families 1 to 4; run_massive_gym banner; _verify_batch fallback). Chapters 189 to 192. Experiment 172 files.
+
+Next: Chapter 194 reads the Century gyms and the streams that reproduce.

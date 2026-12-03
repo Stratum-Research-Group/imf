@@ -1,0 +1,216 @@
+VOLUME VI: LEARNING WITHIN THE OPERATOR
+Trainable Structure, Hypercube Cells, and Scaling Beyond Dense Weights
+
+
+CHAPTER 9: THE DECIDING EXPERIMENT
+
+"When the hypothesis and the instrument disagree, the instrument is right - not
+because instruments are wise, but because they cannot flatter. Run the race, post
+every lane's time, and let the stopwatch keep its dignity."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+Every chapter of this volume has walked toward one question: given the same
+parameters, the same data, and the same seeds, does the trainable structure learn
+what a plain Transformer learns? The experiment that answers it is committed at IMF
+commit d35ba310: `benchmark_results/architecture_ablations.json`, a parameter-matched
+(within 0.5 percent, about 98.9k parameters), three-seed ablation on a true
+multi-query associative recall task. Its answer is published here exactly as it
+stands: the matched Transformer solves the task (0.995 mean accuracy); every
+structured variant - symmetric tensor attention, wedge tensor attention, the full
+OmniBlock - sits at chance beside plain linear attention. The chapter reads the
+result the way the series reads all results: what it decides (the current training
+recipe does not make the structured operator learn content-addressed recall at this
+scale), what it does not (that the geometry is wrong, that the task is fair at all
+scales, that the components are individually inert), and the register of experiments
+that would make the verdict final. The instrument has spoken; the volume ends by
+keeping its dignity.
+
+
+9.1 THE EXPERIMENT, AS COMMITTED
+
+The protocol (`scripts/run_architecture_ablations.py`, IMF, commit d35ba310) is a
+proper race. The task is true MQAR: each sequence embeds four unique key-value
+bindings (keys drawn without replacement, values from a disjoint set), a delimiter
+separates storage from query, and two query keys are presented whose values must be
+produced - targets active only at query positions, so nothing but content-addressed
+retrieval scores. Five architectures are parameter-matched within 0.5 percent
+(98,920-98,924 parameters) and run on three seeds (42, 1337, 2026):
+
+    model                    params    CE loss (mean)   MQAR accuracy (mean +/- std)
+    standard_transformer     98,920    0.026            0.9950 +/- 0.0044
+    plain_linear_attention   98,920    1.773            0.2972 +/- 0.0022
+    sym2_tensor_attention    98,924    1.881            0.2962 +/- 0.0029
+    wedge2_tensor_attention  98,924    1.847            0.3057 +/- 0.0052
+    full_imf_omniblock       98,920    1.853            0.2877 +/- ~0.005
+
+Chance on this task sits near 0.3 (four bindings, two queries, the loss pattern of
+guessing), and every non-Transformer lane is parked on it. The Transformer is not
+edging the field; it is alone on the finish line. The per-seed rows (committed in
+full in the file) show no seed rescues any structured variant: 0.988-0.998 for the
+Transformer, 0.287-0.306 for the structured lanes, uniformly.
+
+And the counterweight, already committed in this volume's Chapter 3: the structured
+cache's capacity ladder is a *measured success* of the same family of structure. The
+experiment of this chapter is not a referendum on geometry. It is a result about a
+training recipe at a parameter scale, on a recall task - which is exactly what the
+file's own description says it is.
+
+
+9.2 WHAT IT DECIDES
+
+Stated with the discipline of Volume V's gates: **at 98.9k parameters, on true MQAR,
+with the committed training recipe, the structured operator does not learn
+content-addressed recall, and the matched Transformer does.** No qualifier is
+removed from that sentence; none needs adding. The race was fair in the ways that
+can be made fair - matched parameters to half a percent, shared seeds, a task from
+the literature's own suite of linear-attention stress tests - and the stopwatch was
+posted.
+
+This matters beyond one file because MQAR is not an arbitrary task. It is the
+minimal form of the thing constant-state architectures are suspected of being bad
+at - exact, content-addressed retrieval from a compressed state - and it is the
+same suspicion Chapter 3's ladder quantified and Chapter 8's capacity wall priced.
+The race result and the capacity measurement agree. When two instruments built for
+different purposes point the same way, the pointing is information.
+
+
+9.3 WHAT IT DOES NOT DECIDE
+
+Three escapes remain open, and the volume names them precisely so that closing them
+is a checklist, not a mood.
+
+**Scale.** 98.9k parameters is a bench race. The Transformer's advantage at small
+scale is partly a maturity advantage - fifty years of implicit lore in its
+training dynamics - and structured training recipes (Chapter 5's Riemannian
+optimizer among them) may change the picture at flagship scale. Nothing in the
+file says anything about 565M; the file's own scope ends at its seeds.
+
+**Recipe.** The structured lanes were trained with the same generic procedure as
+the baseline. Chapters 2 and 5 documented what the current recipe misses - one
+component unrouted (F-08), one advertised component disabled (F-09), one
+Riemannian optimizer unused on this task. A race with the components repaired and
+the geometry-aware optimizer engaged is a different race; it has not been run.
+
+**Task breadth.** MQAR probes the known weakness. The structured claims also
+include strengths - constant memory, bounded state, exact recall of position -
+that MQAR does not reward. Chapter 3 measured one of those strengths directly. A
+deciding suite, rather than a deciding experiment, would score both columns.
+
+Naming the escapes is not softening the result. The result stands exactly as
+committed; the escapes are the agenda, not the excuse.
+
+
+9.4 THE FOLLOW-UP REGISTER
+
+The experiments that would move the verdict, each with its closing artifact
+(continuing this volume's register; the full ledger appears in Appendix A):
+
+    id        item                                                     closing artifact
+    R-V6-1    Repair F-08 (sign-vertex codebook) and ablate the        ablation JSON with routing
+            hypercube routing on/off                                   on/off arms
+    R-V6-2    Enable the cells on the flagship path (F-09) and         flagship ablation with the
+            measure                                                    component enabled
+    R-V6-3    Rerun this chapter's ablation with the Riemannian        architecture_ablations with a
+            optimizer on the structured lanes                          riemannian arm
+    R-V6-4    Rerun at flagship scale                                  same schema, params >= 100M
+    R-V6-5    Add the strength tasks (capacity, needle-at-depth,       a deciding-suite JSON scoring
+            long-context throughput) beside MQAR                       both columns
+    R-V6-6    TensorSAT harness output committed (Chapter 7)           result JSON from
+                                                                       benchmark_rigorous.py
+    R-V6-7    Long-context run past the measured fence (Chapter 8)     committed N >= 100k run
+    R-V6-8    Structured-student distillation (Chapter 4)              drafter_distill_heldout.json
+    R-V6-9    Flagship/curriculum training outcomes (Chapter 5)        committed loss curves and
+                                                                       downstream evals
+
+Nine items, none requiring new science, all requiring runs and commits. That is the
+real distance between this volume's structured operator and its vindication - not a
+breakthrough, a worklist.
+
+
+9.5 CLOSING THE VOLUME
+
+Volume VI asked what happens when structure goes to school. The honest transcript,
+assembled across nine chapters:
+
+- Some structure passed its exams: the rolling cache holds its capacity ladder and
+  its damping ceiling, on ten seeds, in the open (Chapter 3). The uncrossing
+  identity stands exact at the bottom of TensorSAT, with its Lean citations in the
+  code (Chapter 6).
+- Some structure has not yet been examined: the hypercube cell was never addressed
+  (F-08) and never enabled (F-09); the flagship's menu is twice its pot (F-10);
+  distillation's structured case is unmeasured (Chapter 4); the flagship's outcomes
+  are unmeasured (Chapter 5); TensorSAT's tables are stories awaiting photographs
+  (Chapter 7).
+- And the headline exam was sat, fairly, and failed at this scale: the deciding
+  experiment's table is printed in Section 9.1, and it will not be spun.
+
+A series that began in geometry ends this volume in pedagogy: structure can learn,
+some of it provably remembers, none of it is exempt from the instrument, and the
+instrument's current verdict is a worklist. Volume VII takes up the other half of
+the pact with the reader - the proofs. The measures, as always, are already on the
+table.
+
+
+9.6 VERIFICATION AND REPRODUCIBILITY
+
+- Experiment: `scripts/run_architecture_ablations.py`; result
+  `benchmark_results/architecture_ablations.json` (IMF, commit d35ba310) - protocol
+  quoted in Section 9.1 (MQAR generator, parameter matching, seeds); per-seed rows
+  and aggregated summary committed in the file.
+- Structured lanes' implementations: Sym2TensorAttention, Wedge2TensorAttention,
+  Generic2LayerBlock wrappers, and the full_imf_omniblock arm, all in the generator
+  script; the OmniBlock itself at `imf/omni_block.py`.
+- Register cross-references: Chapters 2, 4, 5, 7, 8 as cited per item.
+- Every figure in this chapter is committed in the cited file; nothing was
+  re-measured.
+
+
+9.7 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **The deciding experiment is committed and is published as it stands:**
+   parameter-matched within 0.5 percent, three seeds, true MQAR - Transformer 0.995,
+   every structured variant at chance (0.288-0.306).
+
+2. **What it decides:** the current recipe does not make the structured operator
+   learn content-addressed recall at 98.9k parameters. No qualifiers needed; none
+   removed.
+
+3. **Two instruments agree:** the race result and Chapter 3's measured capacity
+   ladder point the same way about constant-state recall - agreement between
+   independent measurements is information.
+
+4. **Three escapes are named as a checklist, not a mood:** scale, recipe (F-08/F-09
+   repairs and the Riemannian arm), task breadth. The result stands; the agenda is
+   registered.
+
+5. **The distance to vindication is a worklist, not a breakthrough:** nine
+   registered experiments, all runs-and-commits, collected in Appendix A.
+
+6. **The instrument keeps its dignity, and the series keeps its pact:** measured
+   successes reported as successes, measured failures as failures, and the
+   difference between them never blurred.
+
+
+REFERENCES
+
+[1] IMF repository, commit d35ba310: scripts/run_architecture_ablations.py;
+    benchmark_results/architecture_ablations.json; imf/omni_block.py.
+
+[2] This volume, Chapter 2 (F-08, F-09), Chapter 3 (the capacity ladder), Chapter 4
+    (distillation), Chapter 5 (F-10, the Riemannian optimizer), Chapter 7 (labels),
+    Chapter 8 (the capacity wall), Appendix A (the full register).
+
+[3] MQAR: Arora et al., "Zoology: Measuring and Improving Recall in Efficient
+    Language Models" (2023) - the task family of the deciding experiment.
+
+[4] The Sacred Sanctum, Volume V (Chapter 6: the gates that failed in the open -
+    the sibling discipline), Volume VII (the proofs to come).
+
+
+END OF VOLUME VI: LEARNING WITHIN THE OPERATOR
+
+Appendix A follows: the training ledger and the complete experiment register.

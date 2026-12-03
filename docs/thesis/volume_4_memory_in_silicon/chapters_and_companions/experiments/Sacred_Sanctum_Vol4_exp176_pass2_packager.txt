@@ -1,0 +1,17 @@
+# Exp 176: run scripts/package_gym_pass2.py in a scratch dir on a SYNTHETIC 3-record buffer (verified:false); zstd replaced by a gzip shim.
+import os,subprocess,json,shutil,hashlib
+R="/downloads/imf";W="/tmp/mat/e176"
+shutil.rmtree(W,ignore_errors=True);os.makedirs(W+"/data/rsi_experience_buffer");os.makedirs(W+"/scripts");os.makedirs(W+"/dist");os.makedirs(W+"/shim")
+shutil.copy(R+"/scripts/package_gym_pass2.py",W+"/scripts/")
+open(W+"/data/rsi_experience_buffer/massive_gym_pass2.jsonl","w").write('{"family":"Synthetic","statement":"x","verified":false}\n'*3)
+open(W+"/shim/zstd","w").write('#!/bin/sh\nexec gzip "$@"\n');os.chmod(W+"/shim/zstd",0o755)
+env=dict(os.environ,PATH=W+"/shim:"+os.environ["PATH"])
+p=subprocess.run(["python3","scripts/package_gym_pass2.py"],cwd=W,env=env,capture_output=True,text=True)
+sig=json.load(open(W+"/dist/IMF_CENTURY_PASS2_100K_FINAL_SIGNATURES.json"));card=open(W+"/dist/DATASET_CARD_IMF_CENTURY_PASS2_100K.md").read()
+c=json.load(open(R+"/dist/IMF_CENTURY_PASS2_100K_FINAL_SIGNATURES.json"))
+h=hashlib.sha256(open(R+"/dist/imf_century_pass2_100k_gym.tar.zst","rb").read()).hexdigest()
+o={"synthetic_input_records":3,"banner_line":[l for l in p.stdout.splitlines() if "Audited" in l],"sig_total_certified_theorems":sig["total_certified_theorems"],"sig_axioms":sig["axioms"],"sig_format":sig["format"],
+"card_contains_100000_with_3_records":"**100,000**" in card,"card_contains_lean_4.33.1":"Lean 4.33.1" in card,
+"committed_sig_total":c["total_certified_theorems"],"committed_sig_domains":c["domains"],"committed_archive_sha256_matches_file":h==c["archive_file"]["sha256"],
+"committed_sig_keys":sorted(c),"raw_buffer_in_repo":os.path.exists(R+"/data/rsi_experience_buffer/massive_gym_pass2.jsonl")}
+json.dump(o,open("/tmp/mat/exp176_pass2_packager.result.json","w"),indent=1);print(json.dumps(o,indent=1))

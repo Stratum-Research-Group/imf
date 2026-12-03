@@ -1,0 +1,229 @@
+=====================================================================
+CHAPTER 6: FALSIFICATION PROTOCOLS
+=====================================================================
+
+"A claim without a test that could embarrass it is decoration. The
+test has to be able to fail, and someone has to be able to run it -
+which is why this chapter ends by running the tests."
+
+Abstract
+--------
+This chapter describes the project's working falsification machinery -
+the forensic regression battery tests/test_benchmark_forensic_regressions.py
+in IMF - read test by test, then run: six of seven tests pass in this
+volume's CPU environment, and the seventh never reaches its assertion,
+blocked at import by a GPU-kernel dependency its tiny computation does
+not need. The run record is published with commands, environment, and
+the exact blocker. The battery's intended checks are separated from
+observed passing runs throughout. The chapter then places the battery
+against the series' living falsification record (F/W/P ledgers) and
+proposes four candidate gates, with costs labeled as estimates.
+
+6.1  What a falsification protocol must do
+------------------------------------------
+Three pins, each load-bearing. Pin the claim: a specific, checkable
+assertion with a home. Pin the test: an automated procedure whose
+failure contradicts the claim, not one that can only confirm. Pin the
+exit code: a nonzero exit a gate can propagate, so failure stops a
+release rather than decorating a log. And there is a zeroth pin this
+chapter adds by example: pin the run. A test that has never been
+observed to pass is an intention, not a check - the distinction
+between intended checks and observed passing runs is the one this
+volume has been forced to draw repeatedly, and it applies to tests
+exactly as to proofs.
+
+6.2  The forensic battery, read closely
+---------------------------------------
+tests/test_benchmark_forensic_regressions.py (IMF @ d35ba310) carries
+seven tests, T1-T7. What each is intended to falsify, from the
+committed source:
+
+  T1  No silent default literal fallbacks. Searches protocol benchmark
+      scripts for hardcoded defaults like
+      .get('mean_cosine_similarity', 0.985) - a benchmark "succeeding"
+      by fallback literal when its metric is missing.
+
+  T2  Frobenius/cosine mathematical consistency. Reconciles relative
+      Frobenius error with angular cosine similarity, so the two
+      headline metrics cannot silently diverge.
+
+  T3  Formal axiom parsing compliance. Reads a theorem-lake artifact
+      (a parquet fixture) and verifies its axiom list contains only
+      standard entries. Scope note: this audits a data artifact's
+      axiom column, not the Lean corpus; the Chapter 4 gap is
+      untouched by it.
+
+  T4  Statement deduplication and hash integrity. Asserts 100% unique
+      statement hashes in the active parquet partitions. Scope note:
+      this detects exact duplicates within the lake artifact. It does
+      not test semantic duplication - the Chapter 3 template files
+      carry distinct names and namespaces, and names enter hashes -
+      so nothing about T4's pass or fail bears on the P-02 pattern.
+
+  T5  Causal future-token invariance. Mutates the final token and
+      requires logits at earlier positions to be unchanged - a direct
+      falsifier of forward leakage.
+
+  T6  Distillation held-out metric verified. Requires the committed
+      distill_heldout.json to exist and demonstrate convergence.
+
+  T7  Soliton kernel numerical consistency. Requires the committed
+      soliton_downstream_metric.json to exist and match git HEAD.
+
+These are intended checks with all three pins. Whether they pass is a
+separate question, and it is answered by running them - which the
+next section does.
+
+6.3  The run record
+-------------------
+Executed by this volume on November 30, 2026, in a CPU-only test
+environment:
+
+  Environment: a CPU-only test environment - python3 with pytest
+  9.2.0, torch 2.14.1+cpu, and pyarrow, each pip-installed for the
+  run. No GPU present.
+
+  Commands (exactly as run, three separate installs):
+    pip install -q pytest
+    pip install -q torch --index-url
+        https://download.pytorch.org/whl/cpu
+    pip install -q pyarrow
+    cd imf && python3 -m pytest
+        tests/test_benchmark_forensic_regressions.py -q
+  (pytest and pyarrow installed from the default PyPI index; only the
+  torch install used the PyTorch CPU index.)
+
+  Result: 6 passed, 1 failed in 1.67s.
+    PASS  T1 (literal-fallback scan)
+    PASS  T2 (Frobenius/cosine consistency)
+    PASS  T3 (axiom parsing on the parquet fixture)
+    PASS  T4 (lake hash uniqueness)
+    PASS  T6 (distill_heldout.json convergence)
+    PASS  T7 (soliton_downstream_metric.json vs git HEAD)
+    FAIL  T5 (causal future-token invariance) - but not on its
+          assertion. The import chain imf.omni_block ->
+          imf/triton_unitary_ssm_kernel.py -> import triton raises
+          ModuleNotFoundError before the test body runs. The observed
+          blocker is exactly that: triton is not installed in this
+          CPU-only test environment, and this volume claims nothing
+          about its availability elsewhere. The test's computation is
+          tiny (d_model=128, seq_len=16, with a CPU fallback in its
+          own code), but the package import chain hard-requires the
+          triton module. The causality check is therefore unobserved
+          here - blocked, not failed and not passed.
+
+Two measured observations fall out of the run. First, the six passing
+tests pass quickly (under two seconds total) and their pass is now an
+observed fact in this environment at this pin, not an inference from
+existence. Second, T5's blocker is itself a finding-shaped detail:
+the architecture's causality falsifier cannot run in an environment
+without GPU-kernel dependencies, even though its workload fits a CPU
+easily - a portability property of the battery, recorded here as
+needs-repair rather than pursued further.
+
+6.4  The living record
+----------------------
+The series' falsification ledger, continued in this volume:
+
+  Volume IV:   F-01 to F-07 (repository defects, one corrected
+               post-delivery as an erratum)
+  Volume V:    W-01 (release-gate integrity, release-blocking),
+               W-02 (container checksum constant)
+  Volume VI:   F-08 (hypercube cell routing input-independent),
+               F-09 (cells advertised but default-disabled),
+               F-10 (flagship docstring/instantiation mismatch)
+  Volume VII:  P-01 (vacuous CayleyUnitarityProof), P-02 (WEFT
+               template sample), P-03 (gate prints unverified
+               assurances), P-04 (7 modules outside the build cone),
+               P-05 (independent verifier fails its own first target)
+
+The record's discipline is the point: negative findings are published
+in the same format as positive ones - sections, severities, evidence -
+and every entry falsifies something the project itself claimed or
+shipped. Within THIS battery, no test globs Lean sources (measured:
+its targets are benchmark scripts, JSON artifacts, parquet fixtures,
+and model causality); other test files in tests/ mention Lean
+artifacts for other purposes, so the corpus-coverage gap is stated for
+this battery, not extrapolated to the repository.
+
+6.5  The candidate gates
+------------------------
+Extending falsification coverage across the proof-corpus boundary, in
+increasing order of estimated cost - and the costs are estimates, not
+measurements:
+
+  Gate G1 (verifier repair). Give verify_all_leans.py a comment
+  stripper (IMF's remove_comments_nested is the obvious candidate) and
+  wire it into verify_fast_gate.sh in place of the printed assurance
+  (P-03, P-05). Estimated cost: small - but unverified, and the
+  verifier's sorry scan currently covers only the 95-target registry,
+  so corpus-wide coverage would need expansion before the gate could
+  claim it. Blind spot even when repaired: source-text only; sees
+  holes, not fidelity, not transitive sorryAx, not axioms.
+
+  Gate G2 (build-cone parity). Fail the audit when the globbed module
+  set exceeds the static build cone - the P-04 check, and the IMF-side
+  equivalent (156 of 205 lean/ modules outside the cone, measured
+  statically in Chapter 4). Estimated cost: moderate (a registration
+  audit in the existing instrument). Blind spot: compilation is not
+  semantic fidelity.
+
+  Gate G3 (kernel axiom pass). Run #print axioms per declaration over
+  the build cone and pin the output in the manifest - the real version
+  of what verify_lean4_axioms.py's name promises. Neither audited
+  script does this; the package's registry verifier (Ch. 7) contains a
+  subprocess-based lean invocation that could be reused, though as
+  committed it gates constructed code strings, not the corpus.
+  Estimated cost: moderate (a toolchain run in CI). Blind spot: axioms
+  are not statements; P-01 passes this gate.
+
+  Gate G4 (statement screening). The S1 heuristic of Chapter 4 as a
+  triage pass, with S2's per-claim hypothesis ledger for the claims
+  the engineering consumes. Estimated cost: the only genuinely new
+  work. Blind spots as named in Chapter 4.
+
+The ordering is the recommendation: G1 and G2 convert existing text
+into existing intent; G3 makes the audit's name true; G4 is the
+research-grade addition. This volume adds no new RG number; numbering
+should follow implementation, not aspiration.
+
+6.6  Verification and Reproducibility
+-------------------------------------
+1. T1-T7 intended checks: quoted from
+   tests/test_benchmark_forensic_regressions.py @ d35ba310.
+2. The run record of Sec. 6.3 is the actual command sequence and
+   output of this volume's environment; the T5 blocker text is quoted
+   from the observed traceback (ModuleNotFoundError: triton, via
+   imf/triton_unitary_ssm_kernel.py line 13).
+3. The F/W/P ledger: F-01..F-07 in Volume IV; W-01/W-02 in Volume V;
+   F-08..F-10 in Volume VI; P-01..P-05 in this volume's Ch. 3-5.
+4. "No test in THIS battery globs Lean sources": verified from the
+   battery's own targets; tests/ contains 78 files, several mentioning
+   Lean artifacts for other purposes, so no repository-wide absence is
+   claimed.
+5. Classification: Sec. 6.2-6.4 [exists in repo / measured run];
+   Sec. 6.5 [theory only], costs are estimates.
+
+6.7  Chapter Summary and Formal Manifest
+----------------------------------------
+1. A falsification protocol is four pins: pin the claim, pin the
+   test, pin the exit code, and pin the run. Intended checks and
+   observed passing runs are different objects, and this chapter
+   keeps them separate.
+2. Observed in this volume's CPU environment at IMF @ d35ba310: T1,
+   T2, T3, T4, T6, T7 pass; T5 never reaches its assertion, blocked at
+   import by a triton dependency absent from the test environment
+   while its workload is CPU-sized.
+3. T4's hash uniqueness detects exact duplicates in the lake artifact
+   only; it bears neither for nor against the P-02 template pattern.
+4. The series' falsification ledger runs F (Vol IV) / W (Vol V) /
+   F-08..10 (Vol VI) / P-01..05 (this volume); every entry falsifies
+   an internal claim - the protocol functioning where it runs.
+5. Four candidate gates with estimated costs and named blind spots;
+   none pretends to be the last one.
+
+References
+----------
+[1] tests/test_benchmark_forensic_regressions.py, IMF @ d35ba310.
+[2] This volume's run record, Sec. 6.3 (November 30, 2026).
+[3] Volumes IV-VI defect ledgers; this volume, Ch. 3-5.

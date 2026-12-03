@@ -1,0 +1,23 @@
+"""exp159: scripts/build_imf_logos.py at d35ba31, run unchanged from a scratch copy (/tmp/run179/a/b/scripts) so repo assets are not touched, then compared with the committed assets/logo.png. Also counts vertices the emblem draws for the concepts named as 9D/10D polytopes. Captured run output, not committed."""
+import os,shutil,subprocess,json,hashlib
+import numpy as np
+from PIL import Image
+S="/tmp/run179/a/b";shutil.rmtree("/tmp/run179",ignore_errors=True);os.makedirs(S+"/scripts");os.makedirs(S+"/assets")
+shutil.copy("/downloads/imf/scripts/build_imf_logos.py",S+"/scripts/")
+r=subprocess.run(["python3",S+"/scripts/build_imf_logos.py"],capture_output=True,text=True)
+o={"rc":r.returncode,"stdout_tail":r.stdout.strip().splitlines()[-2:],"stderr_tail":r.stderr.strip().splitlines()[-2:]}
+a=Image.open(S+"/assets/logo.png").convert("RGB");b=Image.open("/downloads/imf/assets/logo.png").convert("RGB")
+o["size_new"]=a.size;o["size_committed"]=b.size
+if a.size==b.size:
+    d=np.abs(np.asarray(a,dtype=int)-np.asarray(b,dtype=int))
+    o["pixels_differing"]=int((d.max(axis=2)>0).sum());o["max_diff"]=int(d.max());o["total_pixels"]=a.size[0]*a.size[1]
+o["sha_new"]=hashlib.sha256(open(S+"/assets/logo.png","rb").read()).hexdigest()[:16];o["sha_committed"]=hashlib.sha256(open("/downloads/imf/assets/logo.png","rb").read()).hexdigest()[:16]
+json.dump(o,open("/tmp/mat/exp159_logo.result.json","w"),indent=1,default=str);print(json.dumps(o,default=str))
+# Part B: same run with IMF_FONT_PATH set to a Bold sans present on this machine
+for name,fp in (("liberation","/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"),("dejavu","/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")):
+    shutil.rmtree("/tmp/run179",ignore_errors=True);os.makedirs(S+"/scripts");os.makedirs(S+"/assets")
+    shutil.copy("/downloads/imf/scripts/build_imf_logos.py",S+"/scripts/")
+    subprocess.run(["python3",S+"/scripts/build_imf_logos.py"],capture_output=True,text=True,env=dict(os.environ,IMF_FONT_PATH=fp))
+    a=np.asarray(Image.open(S+"/assets/logo.png").convert("RGB"),dtype=int);b=np.asarray(b if not hasattr(b,"convert") else b.convert("RGB"),dtype=int) if False else np.asarray(Image.open("/downloads/imf/assets/logo.png").convert("RGB"),dtype=int)
+    d=np.abs(a-b).max(axis=2);o["B_"+name]={"pixels_differing":int((d>0).sum()),"max_diff":int(d.max())}
+json.dump(o,open("/tmp/mat/exp159_logo.result.json","w"),indent=1,default=str);print(json.dumps({k:v for k,v in o.items() if k.startswith("B_")}))

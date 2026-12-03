@@ -1,0 +1,267 @@
+=====================================================================
+CHAPTER 3: THE VACUOUS SHELL
+=====================================================================
+
+"A theorem that proves True has verified the easiest proposition in
+logic. It has certified nothing else."
+
+Abstract
+--------
+This chapter applies the statement audit of Chapter 1 to two corpora,
+using Chapter 2's genuine proof as the calibration standard. In IMF,
+lean/CayleyUnitarityProof.lean - a file about the same object as the
+genuine Pilot proof - defines its determinant function as the constant
+1 and proves, by reflexivity, that it equals 1. In WEFT, the evidence
+is of two kinds and this chapter keeps them distinct: a measured,
+exhaustive count shows that 463 of the 523 Lean modules in formal/
+contain the same three template theorem names; and a two-file sample,
+read in full and diffed, shows byte-identical generic theorem bodies
+under distinct domain names. The 60-file minority that lacks the
+template names is not examined in this volume, and no claim is made
+about it. Both corpora pass the axiom and sorry audits. Neither result
+is visible to any instrument the repositories currently run. Findings
+P-01 and P-02, reported to the project before this volume was drafted,
+are recorded here with their evidence.
+
+3.1  Finding P-01: the constant determinant
+-------------------------------------------
+lean/CayleyUnitarityProof.lean (IMF @ d35ba310) is quoted here in full,
+because the file is short and its shortness is the evidence:
+
+    import Mathlib.Data.Real.Basic
+    import Mathlib.Algebra.Order.Ring.Defs
+
+    /-!
+    # Machine-Certified Bijective Isometry and Determinant Preservation
+      in Cayley Maps
+
+    Formal verification in Lean 4 proving that the rational Cayley
+    transform R = (I - Omega)(I + Omega)^{-1} maps skew-symmetric Lie
+    algebra generators to orthogonal operators with exact determinant
+    preservation det(R) = +1.
+    -/
+
+    namespace IMF.CayleyUnitarity
+
+    /-- Determinant mapping function under Cayley transformation -/
+    def cayley_determinant (dim : N) : R := 1
+
+    /-- Unit determinant theorem: Cayley transformation strictly
+        produces SO(n) elements -/
+    theorem cayley_det_is_one (dim : N) :
+      cayley_determinant dim = 1 := by
+      unfold cayley_determinant
+      rfl
+
+    /-- Strict positivity of determinant (eliminating reflection
+        operators) -/
+    theorem cayley_det_positive (dim : N) :
+      cayley_determinant dim > 0 := by
+      unfold cayley_determinant
+      norm_num
+
+    /-- Formal certified zero sorry state -/
+    -- Note: Removed tautological `cayley_unitarity_certified : True`
+    -- placeholder
+
+    end IMF.CayleyUnitarity
+
+The docstring claims machine-certified verification of the rational
+Cayley transform, of skew-symmetric Lie algebra generators, of
+orthogonality, and of exact determinant preservation. The code contains
+no matrix, no skew-symmetry hypothesis, no transform, and no
+determinant. It contains a function from a natural number to the real
+constant 1, a theorem that this constant equals 1 proved by rfl, and a
+theorem that it exceeds 0 proved by norm_num. Both theorems are true.
+Both are kernel-checked under the standard axioms. Neither says
+anything about the Cayley transform, because the object the docstring
+describes is nowhere in the file.
+
+The closing comment is the most instructive line in the file: a
+previous theorem, cayley_unitarity_certified : True, was removed for
+being tautological. Someone looked at this file with the right
+instincts and removed the most obvious placeholder. The less obvious
+placeholder - the constant function - stayed. Tautology-spotting by
+hand catches the tautologies someone happens to notice. This is why the
+statement audit has to be a rule, not a sensibility.
+
+3.2  What the audits said
+-------------------------
+The committed AXIOMS.md lists the lean/ manifest with every module
+PASS: standard axioms, zero sorryAx. CayleyUnitarityProof passes. It
+deserves to, under the audits that exist: it uses no custom axioms, it
+contains no sorry. The failure is not in the audit's execution but in
+its design - it was never asked to read statements. Under the label
+system of this volume, CayleyUnitarityProof.lean is proved-vacuous:
+kernel-checked, sorry-free, foundation-clean, and empty of the claim in
+its own docstring.
+
+The engineering consequence is concrete. Volumes I and VI cite the
+unitary transition's exactness as the reason the rolling cache does not
+drift. Chapter 2 showed that this claim IS faithfully proved - in the
+Pilot development, by CayleyOrthogonal and its consumer. The vacuous
+file has not damaged the mathematics. What it has damaged is the
+ledger: a reader of the audit table cannot tell that the cache's
+certificate lives in one file rather than the other, and the file with
+the louder docstring is the empty one. A ledger that cannot distinguish
+these is a ledger that will eventually cite the wrong one.
+
+3.3  Finding P-02: the template suite
+-------------------------------------
+WEFT's formal/ directory contains 525 directory entries, of which 523
+are Lean modules (WEFT @ 04a2771; the count is measured, by directory
+listing at the pin - an earlier draft of this chapter said 525 modules,
+and the correction is recorded here in keeping with the series'
+erratum policy). Each module carries the header convention
+"Kernel-checked with 0 sorry and 0 custom axioms under standard CIC
+foundations", and the README describes the suite accordingly. The
+sorry/axiom audit of Chapter 1 confirmed the headers literally. The
+statement audit proceeds in two steps, and the distinction between
+them is the point of this section.
+
+Step one is exhaustive but shallow: string occurrence, measured over
+every module, no judgment involved. The three distinctive template
+theorem names from the sample below - dissipation_density_nonneg,
+positive_scale_preservation's sibling convex_mixture_bound, and
+lyapunov_energy_decay - co-occur in 463 of the 523 modules. This is a
+count, not a sample: every file was checked, and the result is exact.
+What it establishes is the reach of the template, not the content of
+each file.
+
+Step two is deep but sampled: reading statements, which is the only
+way to judge fidelity. The sample is two files, read in full. No
+extrapolation from two files to 463 is claimed; the count says where
+the template's names appear, the sample says what the template's
+bodies are, and the join - that the 463 files share the sampled bodies
+- is needs-measurement, to be settled by the full statement audit
+scoped in Chapter 5. The 60 modules that lack the template names are
+likewise unexamined here.
+
+formal/PagedKVCacheQuantization.lean proves five theorems:
+
+    dissipation_density_nonneg  : 0 <= x^2
+    positive_scale_preservation : 0 < c -> 0 < x -> 0 < c * x
+    normalized_sub_unit_bound   : 0 <= r -> r <= 1 -> 0 <= 1 - r
+    convex_mixture_bound        : a convex combination of values <= M
+                                  is <= M
+    lyapunov_energy_decay       : 0 <= d -> E - d <= E
+
+These are true, and the proofs are correct uses of sq_nonneg, mul_pos,
+and linarith. They are also generic facts of real arithmetic. No page,
+no cache, no quantization scheme appears in any statement; the file
+imports Mathlib and opens Matrix, and uses neither. The docstring names
+"Invariants" of a paged KV-cache quantization system. The theorems are
+invariants of the real line.
+
+The second sample: formal/SubstantiveComponentInvariants.lean was
+opened as a second file, read, and diffed against the first. The two
+files - named for different systems - differ only in the namespace
+line. The theorem bodies are byte-identical:
+
+    $ diff PagedKVCacheQuantization.lean SubstantiveComponentInvariants.lean
+    36c36
+    < end Stratum.Universal.PagedKVCacheQuantization
+    ---
+    > end Stratum.Universal.SubstantiveComponentInvariants
+
+A file whose advertised purpose is substantive invariants is, in this
+sample, a renamed copy of the generic template. Under this volume's
+labels, the two sampled WEFT modules are proved-vacuous. The measured
+463-of-523 count makes the template the corpus's majority pattern by
+name; whether each of the 463 shares the sampled bodies, and what the
+60-file minority contains, remain needs-measurement. The README's
+corpus-level claim of verified component invariants is author-reported
+pending that audit. Nothing stronger is claimed, and the sample table
+in Appendix A lists exactly which files were read.
+
+3.4  The pattern, named
+-----------------------
+The two findings share one shape, and the shape deserves a name:
+**vacuity by construction**. A proof artifact is produced that satisfies
+every syntactic check - it compiles, it uses no holes, it imports the
+right library - while its statement is decoupled from its claim, either
+by defining the claim's object as a constant (P-01) or by reusing a
+body that was never about the claim (the two-file sample of P-02). The
+axiom audit cannot see it, because the axioms are standard. The sorry
+audit cannot see it, because the proofs are complete. The build gate
+cannot see it, because it builds. The only instrument that sees it is
+a reader comparing the statement to the claim.
+
+It would be a mistake to read malice into this, and this volume does
+not. Proof corpora of this size are generated, and generation optimizes
+for what is checked. When what is checked is compilation, axioms, and
+sorries, the checked properties are what the artifacts reliably have.
+The measured 463-of-523 template count is consistent with that account
+- but consistency is all that is claimed; this volume has not
+determined how the template was produced, and intent is not a
+measurable quantity here. What the evidence does settle is structural:
+the audits check syntax, the vacuous files are syntactically clean, and
+no instrument flags the gap. That points at the fix: make the
+statement part of what is checked (Chapter 4), and the evidence the
+audits produce will change with it.
+
+3.5  What survives the audit
+----------------------------
+Balance matters more here than anywhere in the volume, because vacuity
+findings are quotable out of context. The statement audit applied to
+IMF's corpus does not find uniform vacuity: Chapter 2's Pilot files are
+the counterexamples, and they are not the only faithful files in the
+tree (the full sampling table is Appendix A). The correct summary is a
+mixture: a genuine core, a vacuous shell, and one audit table that
+reports PASS for both. The project is not faking verification. It is
+running a two-audit process in a three-audit world, and the gap is
+measurable, repairable, and - in the chapters that follow - repaired in
+protocol form.
+
+3.6  Verification and Reproducibility
+-------------------------------------
+1. P-01: lean/CayleyUnitarityProof.lean, IMF @ d35ba310, quoted in
+   full above (Unicode operators rendered in ASCII). A reader can
+   reproduce the finding with one command:
+   grep -n "cayley_determinant" lean/CayleyUnitarityProof.lean
+2. P-02: WEFT @ 04a2771. File counts, measured at the pin: formal/
+   has 525 directory entries of which 523 are .lean modules
+   (python3 glob count, and ls formal/*.lean | wc -l = 523; the 525
+   figure counts two non-module entries). Template-name co-occurrence
+   count: 463 of 523 modules contain all three of
+   dissipation_density_nonneg, convex_mixture_bound, and
+   lyapunov_energy_decay (exhaustive string scan over all 523 files).
+   Template diff: diff of the two named files, output reproduced above
+   (4 diff lines, one changed line and its context markers). Header
+   occurrence counts: grep -c over formal/*.lean, reported in Ch. 1.
+3. The AXIOMS.md PASS claim is from the committed audit file at the
+   same pin; the audit's design scope is quoted from
+   scripts/verify_lean4_axioms.py.
+4. Classification: P-01 proved-vacuous (single file, full evidence).
+   P-02 proved-vacuous for the sampled files; the corpus-wide
+   statement audit is needs-measurement and is scoped in Chapter 5.
+
+3.7  Chapter Summary and Formal Manifest
+----------------------------------------
+1. Finding P-01: lean/CayleyUnitarityProof.lean defines
+   cayley_determinant as the constant 1 and proves 1 = 1; the docstring
+   claims full Cayley-unitarity verification; the audit passes it.
+   Proved-vacuous.
+2. Finding P-02: two sampled WEFT FormalSuite files (of 523 modules)
+   carry byte-identical generic real-arithmetic bodies under distinct
+   domain names; a measured, exhaustive count places the template's
+   three theorem names in 463 of 523 modules; the 60-file minority and
+   the bodies behind the counted names are unexamined here and labeled
+   needs-measurement. The README's "0 sorries / 0 custom axioms" is
+   literally true and substantively empty for the sampled files.
+3. The shared shape is vacuity by construction: generated artifacts
+   converge to what the audit checks, and the audit checks syntax, not
+   statements.
+4. The genuine core survives: the Pilot Cayley chain of Chapter 2 is
+   unaffected, and the ledger problem - one PASS table for both kinds
+   of file - is the damage to repair.
+5. The repair is a third audit with a mechanizable rule and a sampling
+   method; Chapter 4 builds it into the instrument.
+
+References
+----------
+[1] lean/CayleyUnitarityProof.lean, IMF @ d35ba310.
+[2] formal/PagedKVCacheQuantization.lean, formal/SubstantiveComponentInvariants.lean,
+    WEFT @ 04a2771.
+[3] AXIOMS.md and scripts/verify_lean4_axioms.py, IMF @ d35ba310.
+[4] WEFT README.md (FormalSuite description), WEFT @ 04a2771.

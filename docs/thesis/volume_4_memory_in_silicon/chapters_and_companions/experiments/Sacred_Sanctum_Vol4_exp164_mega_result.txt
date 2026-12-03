@@ -1,0 +1,106 @@
+{
+ "n": 4000,
+ "unique_total": 200,
+ "labels": {
+  "assembly_isa": [
+   226,
+   1
+  ],
+  "astrophysics_relativity": [
+   290,
+   1
+  ],
+  "chemistry_cheminformatics": [
+   292,
+   1
+  ],
+  "cryptography_security": [
+   282,
+   1
+  ],
+  "formal_logic_lean4": [
+   180,
+   1
+  ],
+  "genomics_biology": [
+   279,
+   1
+  ],
+  "gpu_kernels_triton_cuda": [
+   227,
+   1
+  ],
+  "hardware_firmware": [
+   227,
+   1
+  ],
+  "jax_accelerators": [
+   264,
+   1
+  ],
+  "scripting_perl": [
+   240,
+   1
+  ],
+  "sql_relational": [
+   246,
+   1
+  ],
+  "symbolic_math": [
+   187,
+   185
+  ],
+  "systems_c_cpp": [
+   285,
+   1
+  ],
+  "systems_rust": [
+   286,
+   1
+  ],
+  "systems_zig": [
+   234,
+   1
+  ],
+  "web_html": [
+   255,
+   1
+  ]
+ },
+ "genomics": {
+  "forward_len": 60,
+  "stated_reverse_len": 56,
+  "true_rc_len": 60,
+  "stated_equals_true_rc": false,
+  "header_span": 60,
+  "matching_positions_prefix": 47,
+  "hamming_vs_true_rc_when_same_length_prefix": 9
+ },
+ "schwarzschild_m": {
+  "computed": 2954.126555055405,
+  "comment_in_sample": 2953.25
+ },
+ "crypto_compare_equal,differ_last,differ_high_bit,len0,same": "0 -1 -1 0 0",
+ "sql_cte_rows": 4,
+ "c17_syntax_ok_c_cpp_sample": [
+  true,
+  []
+ ],
+ "cpp20_syntax_ok_c_cpp_sample": [
+  false,
+  [
+   "In file included from /tmp/tmpwyspxi7b.cpp:2:"
+  ]
+ ],
+ "perl_c_ok": true,
+ "python_ast_ok": [
+  [
+   "jax_accelerators",
+   true
+  ],
+  [
+   "gpu_kernels_triton_cuda",
+   true
+  ]
+ ]
+}

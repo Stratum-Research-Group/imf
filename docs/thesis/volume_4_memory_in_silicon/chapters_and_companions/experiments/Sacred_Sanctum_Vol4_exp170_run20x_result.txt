@@ -1,0 +1,74 @@
+{
+ "families": 10,
+ "steps_per_family": 100000,
+ "steps_per_run": 1000000,
+ "pass1": {
+  "records": 1000000,
+  "distinct_theorem_names": 1000000,
+  "distinct_statements_after_name_removed": 10,
+  "max_copies_of_one_statement": 100000,
+  "statements": [
+   "theorem NAME (t : Int) : t - t = 0 := by rw [Int.sub_self]",
+   "theorem NAME (k : Nat) : k + 1 > 0 := by omega",
+   "theorem NAME (r : Nat) : (r % 2) = (r % 2) := by rfl",
+   "theorem NAME (p : Nat) : p + 0 = p := by rw [Nat.add_zero]",
+   "theorem NAME (omega : Int) : omega * 0 = 0 := by rw [Int.mul_zero]",
+   "theorem NAME (x : Nat) : x + 0 = x := by rw [Nat.add_zero]",
+   "theorem NAME (s : Nat) : s \u2264 s + 1 := by omega",
+   "theorem NAME (nu : Int) (h : nu = 1 \u2228 nu = -1) : nu * nu = 1 := by rcases h with rfl | rfl <;> rfl",
+   "theorem NAME (det_j : Int) (h : det_j = 1) : det_j * 1 = 1 := by rw [h, Int.mul_one]",
+   "theorem NAME (m_diff : Int) (h : m_diff = 0) : m_diff * 42 = 0 := by rw [h, Int.zero_mul]"
+  ]
+ },
+ "pass1_vs_pass2_names_disjoint": true,
+ "record_template_fields": {
+  "axioms_constant": 0,
+  "certified_constant": true,
+  "set_before_verification": true
+ },
+ "worker_cases": {
+  "lean_prints_nothing_exit0": {
+   "ok": true,
+   "diag": "Lean 4 machine-checked formal proof certified with 0 non-standard axioms (propex"
+  },
+  "lean_missing": {
+   "ok": false,
+   "diag": "UNVERIFIED: Lean 4 compiler unavailable (FileNotFoundError: [Errno 2] No such fi"
+  }
+ },
+ "manifest": {
+  "kernel_string": "Lean 4 Core v4.16.0",
+  "lean_toolchain_file": "leanprover/lean4:v4.33.1",
+  "passes": 20,
+  "archives_present": [
+   1,
+   2,
+   3
+  ],
+  "digest_ok_present": {
+   "1": true,
+   "2": true,
+   "3": true
+  },
+  "final_archive_present": false,
+  "sum_hours": 3.7406833333333327,
+  "steps_per_sec_min_max": [
+   1370.82,
+   1682.84
+  ],
+  "size_bytes_first3": [
+   1621415,
+   1918778,
+   1938743
+  ],
+  "size_bytes_last_two": [
+   1737300,
+   1728545
+  ]
+ },
+ "docstring_archive_path_mentions": [
+  "dist/gym_1m_pass_{k:02d}.tar.zst.",
+  "dist/IMF_20M_GRAND_CORPUS_MANIFEST.json."
+ ],
+ "code_DIST_DIR": "dist/gym_20m_corpus"
+}

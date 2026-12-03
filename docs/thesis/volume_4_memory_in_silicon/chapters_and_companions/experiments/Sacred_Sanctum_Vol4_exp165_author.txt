@@ -1,0 +1,24 @@
+"""exp165: the 50 scripts/author_papers_*.py at d35ba31. Each is run unchanged in its own scratch working directory (so its relative papers/ output lands in scratch, nothing in the repository), then every written file is compared byte for byte with the committed file of the same name under papers/. Also extracts the stated milestone figures (certified steps, treatise count, Lean modules, CUDA kernels) from the generated text and checks the percent-of-32B arithmetic. Not checked: whether any stated figure is true of the repository state. Captured run output, not committed."""
+import glob,os,re,subprocess,sys,json,shutil,collections
+R="/downloads/imf";S="/tmp/run185";shutil.rmtree(S,ignore_errors=True);os.makedirs(S)
+o={"scripts":0,"nonzero_exit":[],"papers_written":0,"identical":0,"differs":[],"missing_committed":[]}
+figs=collections.defaultdict(set)
+for sc in sorted(glob.glob(R+"/scripts/author_papers_*.py")):
+    o["scripts"]+=1;wd=S+"/"+os.path.basename(sc)[:-3];os.makedirs(wd)
+    r=subprocess.run([sys.executable,sc],cwd=wd,capture_output=True,text=True)
+    if r.returncode:o["nonzero_exit"].append(os.path.basename(sc))
+    for f in glob.glob(wd+"/papers/*/*.md"):
+        o["papers_written"]+=1;rel=os.path.relpath(f,wd+"/papers");c=R+"/papers/"+rel
+        if not os.path.exists(c):o["missing_committed"].append(rel)
+        elif open(c,"rb").read()==open(f,"rb").read():o["identical"]+=1
+        else:o["differs"].append(rel)
+        t=open(f,encoding="utf-8").read()
+        for m in re.finditer(r"([\d,]{6,})\s+certified",t):figs["certified_steps_figures"].add(m.group(1))
+        for m in re.finditer(r"(\d[\d,]*)\s+(?:monographs|treatises|Scientific Treatises)",t):figs["treatise_counts"].add(m.group(1))
+        for m in re.finditer(r"(\d+)\s+certified modules",t):figs["lean_modules"].add(m.group(1))
+        for m in re.finditer(r"(\d+)\s+fused NVIDIA Blackwell",t):figs["cuda_kernels"].add(m.group(1))
+o["n_differs"]=len(o["differs"]);o["differs_by_script_group"]=dict(collections.Counter(re.search(r"paper_(\d+)_",x).group(1)[:3]+"x" for x in o["differs"]));o["differs"]=o["differs"][:5];o["missing_committed"]=o["missing_committed"][:10]
+o["n_nonzero_exit"]=len(o["nonzero_exit"]);o["nonzero_exit_cause_sample"]=r.stderr.strip().splitlines()[-1][:120] if o["nonzero_exit"] else "";o["nonzero_exit"]=o["nonzero_exit"][:3];o["figures_found"]={k:sorted(v,key=lambda x:int(x.replace(",","")))[:30] for k,v in figs.items()}
+o["percent_check_850_of_32000"]=850/32000*100
+nums=sorted(int(x) for x in re.findall(r"paper_(\d+)_",open("/dev/null").read() or "") )
+json.dump(o,open("/tmp/mat/exp165_author.result.json","w"),indent=1);print(json.dumps(o,indent=1))

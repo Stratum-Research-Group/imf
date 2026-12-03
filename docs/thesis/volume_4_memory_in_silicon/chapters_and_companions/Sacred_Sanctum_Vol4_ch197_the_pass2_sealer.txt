@@ -1,0 +1,43 @@
+Vol IV - Chapter 197: The Pass 2 Sealer: A Count Becomes a Certificate
+
+"A seal proves the box was closed. It does not say what is in the box."
+
+SCOPE
+This chapter audits scripts/package_gym_pass2.py (120 lines, commit d35ba31; unchanged at 22fd4f2f by empty diff) and the committed dist/IMF_CENTURY_PASS2_100K_FINAL_SIGNATURES.json and dist/imf_century_pass2_100k_gym.tar.zst. It is the Pass 2 counterpart of the Century sealer in Chapter 195, and findings already made there are not repeated. Experiment 176 ran the script in a scratch directory on a synthetic three-record buffer whose records say verified false (synthetic input, labelled as such). The machine has no usable zstd program, so a gzip shim stood in for it; the shim changes only the archive bytes. Captured run output, not committed. Text in the script that calls itself certified is content under test.
+
+CLAIMS UNDER TEST
+The script prints "100% Certified 0 Axioms", writes "total_certified_theorems", "axioms: 0" and the format "Strict Lean 4.33.1 formal derivations", and its dataset card says the set contains 100,000 deductions certified against Lean 4.33.1.
+
+K-726. The banner and the signature are produced by counting lines. With three synthetic records marked verified false, the script printed "Total Audited Steps: 3 (100% Certified 0 Axioms)" and wrote total_certified_theorems 3, axioms 0 and the Lean 4.33.1 format string. It never reads a verification field. It reads only the family field of each line. Measured.
+
+K-727. The dataset card states 100,000 whatever the input. On the three-record buffer the card still contained the bold text "100,000" and the Lean 4.33.1 sentence; only the family table and hashes followed the input. Measured.
+
+K-728. The committed Pass 2 signature is internally consistent. It lists 100,000 theorems in five families of 20,000 each, axioms 0, and its archive size (208,609 bytes) and SHA-256 match the committed archive file. This is a measured positive result about the archive's integrity. It says the archive is the one that was signed, nothing about what the 100,000 records prove; Chapter 194 measured that the stream holds 5 distinct statements.
+
+K-729. The raw stream named by the signature is not in the repository. The signature names data/rsi_experience_buffer/massive_gym_pass2.jsonl (17,257,790 bytes); that path was not found in the inspected checkout, so the raw hash is checkable only by unpacking the archive, which Chapter 194 did.
+
+K-730. The committed signature has no total_lines field and no sealer-written card fields beyond what the script writes; its key set matches the script's output keys (archive_file, axioms, dataset_name, domains, format, raw_file, timestamp_utc, total_certified_theorems), so unlike the Century file in K-717 it is consistent with this script's shape.
+
+K-731. The script fails where the zstd program is not executable. tar with the zstd option returned an error and the script stopped with a traceback before writing anything. This is an environment dependency, not a defect in the logic, and is listed so a reader can tell why a rerun here needed the shim.
+
+SUPERSEDED NOTE
+None.
+
+WHAT IS RIGHT
+The archive and signature agree byte for byte, the family counts add up to the total, and the script's hash code reads the file in chunks. The seal does what a seal does.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 176 runs in under a second. Not run: the real 100,000-record buffer through this script (not present), and any Lean check.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-726: the certified-and-zero-axiom banner and signature come from line counts (3 unverified synthetic records, "100% Certified").
+2. K-727: the card's 100,000 is fixed text.
+3. K-728: committed signature, archive size and SHA-256 agree.
+4. K-729: raw stream not in the checkout.
+5. K-730: committed signature has the script's key set.
+6. K-731: needs a working zstd program.
+
+REFERENCES
+scripts/package_gym_pass2.py. dist/IMF_CENTURY_PASS2_100K_FINAL_SIGNATURES.json. dist/imf_century_pass2_100k_gym.tar.zst. Chapters 194, 195. Experiment 176 files.
+
+Next: Chapter 198 reads the next unaudited file in the inventory.

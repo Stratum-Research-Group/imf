@@ -1,0 +1,37 @@
+Vol IV - Chapter 188: The Leech Chapter Expander: A Script Titled "Zero Sorry" That Writes a Sorry
+
+"A heading is a claim; the line under it is the evidence."
+
+SCOPE
+This chapter audits scripts/expand_chapter_04_leech_lattice.py (295 lines, commit d35ba31) and the Volume II chapter file it writes. The script and the chapter are unchanged except for one line of the chapter at origin/main (22fd4f2f), a figure caption that now names scripts/generate_polytope_visualizers.py. The script is a text generator: it holds the whole chapter as one raw string and writes it to a fixed relative path. Experiment 167 runs it in a scratch directory and compares the output with the committed chapter. It does not build Lean. Repository phrases such as "Certified" and "formally verified" are content to be tested here, not findings.
+
+CLAIMS UNDER TEST
+The docstring says the script expands the chapter to about 8,000 words "with complete mathematical rigor" and covers the Golay code, the kissing number 196,560, the Conway groups, a CUDA kernel and Lean 4. The generated chapter's status line says "Certified Implementation & Formal Verification Core", section 6 is headed "Formal Verification in Lean 4: Zero Sorry Machine Certification", and the theorem it shows is said to be proved "in Pilot.LeechLatticeConway".
+
+K-675. The generated text is about 2,800 words by a plain whitespace count (2,801), not about 8,000. The committed chapter is about 7,570 words by the same count (7,566), so the committed file was extended or replaced after the script was written; the script is an earlier, shorter draft. Neither count is a quality measure.
+
+K-676. The generated chapter does not match the committed one. Running the script does not reproduce the committed file (not identical). The two differ in the status line (generated: "Certified Implementation & Formal Verification Core"; committed: "Verified Implementation & Formal Specification") and in the abstract. The committed wording is the more careful one. So the script is not a build step for the chapter; nothing in the scripts directory calls it (no caller found in the 2 expand_chapter scripts and the rest of scripts/*.py).
+
+K-677. Under the heading "Zero Sorry Machine Certification" the generated chapter shows a Lean theorem whose proof is the single word sorry, with the comment "Full proof certified in Pilot.LeechLatticeConway". The theorem states that a finite set of 196,560 vectors of squared norm 32 exists. The generated chapter therefore contains one sorry, under a heading that says zero. The committed chapter contains none by the same count. The file it names, docs/thesis/volume_2_higher_dimensional_spaces/proofs/LeechLatticeConway.lean, is not present at d35ba31, and the name Pilot.LeechLatticeConway is not found in inspected .lean sources. The only Leech-named Lean file found is lean/LeechSpherePackingProof.lean, which uses the namespace IMF.LeechLattice and a norm-bound lemma. Its content was not shown to prove the kissing number, and this chapter does not claim that it does or does not.
+
+K-678. The arithmetic example in the text is correct: the sum of squares 1 to 24 is 4,900, which is 70 squared (computed in experiment 167). Everything else in the text about the Leech lattice, Golay code and Conway groups is stated from the repository's text and was not independently checked in this chapter. It is not repeated here as a finding.
+
+SUPERSEDED NOTE
+None. If an earlier chapter in this volume quoted the Volume II Leech chapter's status or Lean claims, read that quotation with K-676 and K-677.
+
+WHAT IS RIGHT
+The committed chapter dropped the word "Certified" and the sorry. The script's own mathematics example is right. The script is plain, has no dependencies, and fails nowhere on a clean tree (it ran and wrote its file).
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 167 runs in about two seconds in a scratch directory, so the repository stays unchanged (git status prints nothing). Captured run output, not committed in the repository. Not run: Lean. Needs measurement: whether lean/LeechSpherePackingProof.lean builds, and what the 196,560 statement would take to prove.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-675: generated text is about 2,800 words, not 8,000; committed is about 7,570.
+2. K-676: running the script does not reproduce the committed chapter; the committed status line is more careful; no caller found.
+3. K-677: the generated chapter has one sorry under a "Zero Sorry" heading; the named proof file is absent.
+4. K-678: the 1 to 24 sum of squares example is correct (4,900 = 70 squared); other mathematics not checked here.
+
+REFERENCES
+scripts/expand_chapter_04_leech_lattice.py (docstring, raw-string body, sections 6 and 7, final write). docs/thesis/volume_2_higher_dimensional_spaces/chapter_04_the_leech_lattice_lambda_24_and_conway_sporadic_symmetry.md. lean/LeechSpherePackingProof.lean. Experiment 167 files.
+
+Next: Chapter 189 reads the multi-step unsolved proof engine.

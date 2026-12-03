@@ -1,0 +1,61 @@
+# THE SACRED SANCTUM: FOUNDATIONS OF SOVEREIGN INTELLIGENCE
+## Volume V: The Weight of a Bit
+### Sub-Bit Quantization, Lattice Codes, and the WEFT Standard
+
+**Series:** The Sacred Sanctum: Foundations of Sovereign Intelligence (Volumes IV-IX, extending the IMF Magnum Opus Trilogy)
+**Author:** Nicholas Charles Mynhardt
+**Organization:** Stratum Research Group (SRG)
+**Date:** November 30, 2026
+**Status:** Preprint, not independently reviewed
+**Formal Specification:** Algebraic pilot specifications under Lean 4 Mathlib (WEFT formal tree: 427 theorems verified clean, 0 axioms, 0 sorries, per the WEFT README at commit 04a2771)
+**Hardware Baseline:** Single-machine physical evaluation (AMD Ryzen 5 7600X 6C/12T, NVIDIA GeForce RTX 5060 Ti 16GB GDDR7, Blackwell SM 12.0)
+**Software Baseline:** Omarchy Linux (Kernel 7.2.15-1-omarchy), CUDA 13.5.37, PyTorch 2.15.0+cu132, Triton 3.9.0
+**Source Baselines:** IMF repository at commit d35ba310; WEFT repository at commit 04a2771
+**Measurement Policy:** Every performance number in this volume names the script that produced it, the commit it was produced at, and the result file where it is committed. Numbers that have not been measured are labelled projected. Figures that exist only in documentation rather than in a committed result file are labelled author-reported. Quality claims stand behind gates: no converted model is described as shippable without its committed perplexity measurement against the original.
+
+---
+
+# Volume V Prologue: Less Than One Bit
+
+> *"A bit is the smallest coin the machine will mint. This volume asks what a mind must look like when its thoughts are paid for in fractions of that coin - and what breaks when we pay too little."*
+> — Stratum Research Group Systems Engineering Axiom
+
+Volume IV closed its ledger on the silicon: a workstation's memory hierarchy measured tier by tier, from 54.8 GB/s of L1 cache down through 32.4 GB/s of DDR5, 14.22 GB/s of pinned PCIe, and 2.33 GB/s of verified NVMe, with 381.85 GB/s of GDDR7 on the device. The closing chapter's deepest entry was not a speed but a theorem wearing numbers: below a certain arithmetic intensity, the model is its memory footprint. Every decode step reads every weight once. The weights are the bill.
+
+Volume V picks up the ledger at exactly that entry and changes the denomination. If the bill is bytes read, then the only lever that divides the bill is bits per weight - and the mathematics of Volumes I and II, which seemed to live above the silicon, turns out to be the sharpest tool for dividing it. The E8 lattice and the Leech lattice, introduced in Volume II as the geometry of expert routing, return here as quantizers: ways of choosing which few points of a high-dimensional space a weight vector is allowed to be, so that each choice can be written down in a fraction of a bit.
+
+A fraction of a bit. The phrase deserves a pause, because it sounds like a category error. A bit is the atomic unit of storage; nothing in the machine is smaller. But a weight in a model is not stored alone - it is stored as one entry in a block, and a block can be stored as one choice among a finite codebook of possibilities. If the codebook has 2^k entries and the block holds n weights, the block costs k bits and each weight costs k/n. With the right codebooks - the lattice codes of Chapter 2, the nested cross-polytopes of Chapter 3 - k/n falls below one. The parameter has not become smaller than a bit; the *description* of the parameter, relative to a shared dictionary, has. That is the whole trick, and everything in this volume is about making it survive contact with two adversaries: the silicon that must decode it fast (Chapters 4, 5, and 8) and the mathematics of language that must survive it intact (Chapters 3, 6, and 7).
+
+The second adversary is the harder one, and this volume refuses to pretend otherwise. The committed evidence includes a measurement every reader should hold in mind from the first page: on a real 0.5B model, naive round-to-nearest quantization holds together at 4 bits (perplexity 54.0 against 22.4 in FP16) and collapses at 3 bits (perplexity 192,398 - the model is guessing). The gap between "fits in a fraction of a bit" and "still thinks" is where this volume lives. The repositories' own quality-gate discipline - a converted model ships only with its measured perplexity against the original - is not a formality; it is the difference between compression and amputation.
+
+This volume establishes five things, each with committed evidence:
+
+1. **The Bill Is Real and Computable.** From Volume IV's measured bandwidths, the decode-rate ceiling of any dense model is a division: bandwidth over footprint. A 70B model at FP16 cannot decode faster than 2.7 tokens per second from this machine's GDDR7 - a derived ceiling, computed from measurement - and every halving of bits per weight doubles it.
+2. **Lattices Are Working Quantizers, Not Ornaments.** The E8 and Leech codes of Volume II have committed, benchmarked implementations: an E8 sub-byte quantizer, a Triton E8 quantizer kernel, and a Leech-24 kernel whose measured memory compression is 9.6x against dense - at a measured compute cost this volume reports beside it.
+3. **Honesty About the Gap Is the Method.** The matryoshka cross-polytope currently reaches its 99.8% fidelity target on about 0.1% of blocks. This volume reports the gap and what closes it, and never quotes the target as achieved.
+4. **The Container Is a Standard in the Making.** The .weft file format - dual v1/v2 container engine, fast loader, checksums, fleet shard inventory - is documented field by field in Appendix A, and Chapter 9 names what "standard" still requires: external re-runs, published gates, third-party conversions.
+5. **Zero-Decompression Inference Works on the Host.** Sub-bit matrix-vector products run directly on packed bitboards in AVX-512 registers - 47 cycles for a 4,096-bit dot product on Zen 4 - with the measured converted-model serving runs and their quality gates presented as they stand.
+
+The volumes around this one give it its frame: Volume IV proved the silicon can carry the architecture; Volume VI will teach the weights what to know. This volume proves the weights can be carried - that a mind's parameters can cross the memory wall in fractions of a bit per parameter, with the receipts to show what survived the crossing.
+
+Welcome to the bill.
+
+---
+
+
+## Table of Contents
+
+| Chapter | Title | Focus & Technical Deliverables |
+|---|---|---|
+| **1** | [Chapter 1: Why Weights Are the Bill](#chapter-1-why-weights-are-the-bill) | Decode as a memory-bound workload; derived tok/s ceilings from Volume IV's measured bandwidths; quantization as a memory strategy; the measured quality stakes. |
+| **2** | [Chapter 2: Lattice Codes](#chapter-2-lattice-codes) | E8 and Leech lattices as quantizers (Vol II geometry recapped without new proofs); the committed quantizer implementations and their benchmarks. |
+| **3** | [Chapter 3: The Matryoshka Cross-Polytope](#chapter-3-the-matryoshka-cross-polytope) | Nested quantization; the committed scaling results, with the 0.1%-of-blocks fidelity gap reported as a gap. |
+| **4** | [Chapter 4: The .weft Container](#chapter-4-the-weft-container) | The format itself: dual v1/v2 container engine, loader, checksums, release inventory. A format chapter, not a performance chapter. |
+| **5** | [Chapter 5: Zero-Decompression Inference](#chapter-5-zero-decompression-inference) | Sub-bit GEMV without unpacking: bitboard kernels on Zen 4 and the GPU benchmark; the measured converted-Gemma serving run at 8-10 tok/s on the 7600X. |
+| **6** | [Chapter 6: Conversion and Quality Gates](#chapter-6-conversion-and-quality-gates) | The conversion pipeline and the gate discipline: no converted model ships without its perplexity measurement against the original. Gate results published as they land. |
+| **7** | [Chapter 7: The WEFT Suite](#chapter-7-the-weft-suite) | The from-scratch WEFT model against matched Transformer, sliding-window, and linear-recurrent baselines; MQAR and recall protocols; the standing self-audit. |
+| **8** | [Chapter 8: Streaming the Large Models](#chapter-8-streaming-the-large-models) | Serving very large models from disk on one machine; committed runs, with author-reported figures labelled as such. |
+| **9** | [Chapter 9: A Standard, Not a Demo](#chapter-9-a-standard-not-a-demo) | What "the WEFT standard" still needs before the name is earned: external re-runs, published gates, third-party conversions. |
+| **A** | [Appendix A: Container Format Reference](#appendix-a-container-format-reference) | Field-by-field layout of the .weft container as committed. |
+
+---

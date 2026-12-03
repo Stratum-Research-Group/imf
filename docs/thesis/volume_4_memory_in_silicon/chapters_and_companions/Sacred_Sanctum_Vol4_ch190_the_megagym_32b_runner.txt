@@ -1,0 +1,43 @@
+Vol IV - Chapter 190: The 32-Billion-Step Runner: One Million Distinct Theorems per Block, Four Templates, and an Honest Failure Path
+
+"Every number was real. The question was what it was a number of."
+
+SCOPE
+This chapter audits imf/run_megagym_32b.py (272 lines, commit d35ba31) with the two modules it calls, imf/gym_32_families.py (104 lines) and imf/gpu_accelerated_candidate_generator.py (78 lines). The runner is the script behind the "MegaGym" step counts quoted in the ledger of Chapter 187. At origin/main (22fd4f2f) the runner changed by 44 insertions and 28 deletions (batch size 4,000 instead of 1,000, 12 workers instead of 10, a per-block status field, a --block-id option); the other two files are read at d35ba31 and were not diffed. Experiment 169 imports the real generator and the real verify_batch_worker with GPU modules stubbed, and runs the worker against fake lean executables that behave as stated in each case. No Lean and no GPU were used, so nothing here says a theorem was or was not accepted by a real Lean. Statements about the committed manifest are statements about its text.
+
+CLAIMS UNDER TEST
+The docstring says the runner "partitions theorem deduction evenly across 32 concrete domains", that "every theorem statement is uniquely generated with distinct parameterisations and statement hashes", that only certified records carry "certified": True after Lean ran, and that a block is 1,000,000 steps. The banner for each block says "EXECUTING 1,000,000 FORMALLY CERTIFIED PROOF STEPS".
+
+K-684. The generation claims hold at the level of counting. Replaying the runner's indexing for block 1 gave 1,000,000 records with 1,000,000 distinct step numbers, theorem names, statements and statement hashes, and exactly 31,250 records for each of the 32 families. The sixteen-hex-digit statement hash is a truncated SHA-256 and showed no collision in the million. "Distinct" is therefore a measured fact for block 1. It is a fact about text, not about difficulty.
+
+K-685. The 32 domains are 32 labels on four templates. A record's template is chosen by the family number modulo 4, so each template serves 8 families. In block 1, 250,000 records each are: a concrete residue (a product mod m equals a number, proved by decide), a gcd of two concrete numbers (decide), "for all n at least c1, n plus c2 exceeds c1" (omega), and "x at most y implies c1 x plus c2 at most c1 y plus c2" (omega). Half the proofs are decide on closed numerals and half are omega on linear statements, and all four statements are true by construction (the generator computes the answer or states a trivial order fact). The family names, such as the cryptographic hash soundness one, appear only in the "family" and "problem" fields. This is a measured description of the generator, and calling the result "32 mathematical families" is a judgment the code does not support.
+
+K-686. The "GPU candidate filter" filters nothing and checks only what the CPU wrote. The function returns every record it generated, no records are removed, and for the residue template only (8 of the 32 families) it re-computes the product mod m on the GPU and asserts agreement with the number the CPU generator wrote from the same formula. A failed assertion would stop the run; a pass cannot mean the statements are hard or the proofs found. The GPU result is a check of a computation against itself. CPU agreement is not a Lean result, and this is not one either.
+
+K-687. The certification rule is mostly right and has one soft spot, both measured with the real worker. Case 1, a fake lean that exits 0 and prints nothing: the worker returned success and marked all 3 records certified with an empty axiom list, because a theorem with no printed axiom line is treated as having none. Case 2, a fake lean that reports Classical.choice for each theorem: the worker rejected the batch and certified none. Case 3, no lean on the path: the worker returned a failure with the operating-system message, and the runner exits with a failure status. So an unauthorised axiom is caught and a missing toolchain cannot produce a certificate. The remaining gap is a lean that exits 0 and prints nothing for some theorem, which is read as zero axioms. Whether a real Lean ever does that for these snippets was not tested here.
+
+K-688. The block's raw digest cannot be reproduced from the generator alone. The runner writes records as batches finish (imap_unordered), so the order in the stream file depends on scheduling. Writing block 1 in step order, with either no axioms or propext for the omega proofs, did not give the manifest's block 1 raw digest (00495807...). This does not show the digest is wrong; it shows a reader cannot check it without the stream, and the archive files are absent (Chapter 187, K-672). The archive is the thing the digest would be checked against.
+
+K-689. The measured pace and the ledger's pace differ by about 19 to 26 times. The 11 manifest blocks with status fully_measured_archive took 864 to 1,126 seconds each (about 2.94 hours in total, 888 to 1,157 steps per second, about 90 million steps per day at the mean). The ledger of Chapter 187 logs 34 and 46 epochs of 50 million steps on 11-28 and 11-29, which is 1.7 and 2.3 billion steps per day. The placeholder-status blocks in the same manifest have elapsed times such as 3.16 seconds for a block (115,075 to 363,636 steps per second), faster than the measured blocks by about 100 to 350 times. The manifest labels those blocks placeholder_telemetry_scaffold, so the ledger's later totals rest on figures labelled by the manifest itself as non-measurements.
+
+SUPERSEDED NOTE
+Chapter 187 K-672 says the manifest lists 1,400 entries, 11 measured and 1,389 placeholder; this chapter adds the pace comparison and the generator facts. The older chapter's counts stand.
+
+WHAT IS RIGHT
+The runner fails loudly: a missing Lean, a Lean error, a timeout, or an unauthorised axiom stops the run, so a run that completes did what it says. The generator is deterministic and its million statements per block really are distinct. Writing a stream, hashing it, compressing it and recording sizes is a sound sealing design. The newer runner at origin/main adds a per-block status field and keeps measured and non-measured counts apart, which is the right correction.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 169 runs in about ten seconds. Captured run output, not committed in the repository. Not run: real Lean on any record, the GPU kernel, or a rebuild of a block (the 11 measured blocks took about 15 minutes each on the author's hardware, per the manifest, and are projected, not reproduced, here). Needs measurement: one real block under Lean, with the axiom lines read and the stream hashed in the order written.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-684: block 1 has 1,000,000 distinct statements, names and hashes; 31,250 per family.
+2. K-685: the 32 families are four templates, 8 families each; all statements true by construction.
+3. K-686: the GPU stage filters nothing and re-checks the generator's own residue formula for 8 of 32 families.
+4. K-687: unauthorised axioms and a missing Lean are rejected; a silent exit-0 Lean reads as zero axioms.
+5. K-688: the raw block digest depends on write order; not reproducible from the generator, and the archives are absent.
+6. K-689: ledger pace is about 19 to 26 times the measured pace; placeholder blocks claim 100 to 350 times the measured speed.
+
+REFERENCES
+imf/run_megagym_32b.py (docstring; verify_batch_worker; run_single_block; main). imf/gym_32_families.py (GYM_32_FAMILY_SPECS; generate_step_theorem). imf/gpu_accelerated_candidate_generator.py. dist/IMF_32B_GRAND_CORPUS_MANIFEST.json (blocks 1 to 12). Chapter 187. Experiment 169 files.
+
+Next: Chapter 191 reads the 20x million-step orchestrator.

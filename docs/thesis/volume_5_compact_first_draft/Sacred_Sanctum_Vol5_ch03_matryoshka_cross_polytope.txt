@@ -1,0 +1,294 @@
+VOLUME V: THE WEIGHT OF A BIT
+Sub-Bit Quantization, Lattice Codes, and the WEFT Standard
+
+
+CHAPTER 3: THE MATRYOSHKA CROSS-POLYTOPE
+
+"A matryoshka doll is a promise nested inside a promise: the coarse figure is always
+true, and each inner figure only makes it truer. Encode a weight the same way - a shell
+that is always good enough to find, and refinements that are spent only where the shell
+falls short."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+Chapter 2 introduced lattice codes as static gazetteers: one codebook, one index, one
+error bound. This chapter introduces the nested form the WEFT program actually builds
+on - the matryoshka cross-polytope, in which a block of weights is encoded as a coarse
+radial shell plus a directional code drawn from a family of nested codebooks, so that
+refinement bits can be spent selectively on the blocks the coarse code fails. The
+committed measurement is the volume's most instructive honest table so far:
+`benchmark_results/matryoshka_4bit_scaling.json` (IMF, commit d35ba310) records cosine
+reconstruction fidelity across four nested regimes over 10,000 synthetic Gaussian
+blocks, and its headline is a gap, not a victory: at the best regime (PLQ-1.58), mean
+cosine fidelity is 0.98457 - yet only 0.1% of blocks reach the program's 99.8% fidelity
+target, and the deeper regimes degrade monotonically to 0.61357 mean at PLQ-0.58. This
+chapter reports the construction, the committed Conway-Sloane reference decoder that
+implements it correctly (the same algorithm Chapter 2 found missing from the Triton
+kernel), the full fidelity table with its synthetic-data caveat, and the four concrete
+mechanisms that close the gap - selective refinement, calibration, training-aware
+quantization, and radial-shell design - with their costs derived and labelled.
+
+
+3.1 THE NESTED PROMISE
+
+A matryoshka doll opens to reveal a smaller doll, which opens again. The useful property
+is not the nesting itself but what the nesting guarantees: the outermost figure is
+always a complete doll - crude, but whole - and each inner layer is optional detail.
+You can stop at any depth and still hold a doll.
+
+Lossy compression has a classical form of the same idea, and it is called scalability or
+embedded coding: a bitstream whose every prefix is a complete, decodable approximation,
+and whose every additional bit refines the approximation. JPEG 2000's embedded wavelet
+streams work this way; so does the bit-plane coding beneath them. The matryoshka
+cross-polytope applies the principle to lattice quantization of weight blocks. A block
+of eight weights has a geometry - a length (its radial coordinate) and a direction (its
+point on the unit sphere). Encode the length on a coarse shell. Encode the direction by
+the nearest point of a codebook. Then the nesting: let the codebooks come in a family,
+coarse to fine, each refining the last, so that a block whose coarse direction code is
+good enough stops there, and a block that needs more buys a refinement. The outer doll
+is always a complete encoding; the inner dolls are bought only where the error demands
+them.
+
+The cross-polytope of the name is the coarsest doll: the 16 orthants of R^8, the
+generalized octahedron's vertices - sign vectors, four bits - which partition the sphere
+into its sixteen largest cells. Inside that shell sit the finer dolls: a pruned 64-root
+codebook (six bits), the full 240 Gosset roots of E8 (eight bits), and the E8 lattice
+itself decoded exactly. The name is earned by the inclusion structure: each finer
+codebook's Voronoi cells subdivide the coarser one's, so refinement is literally a
+matter of saying which sub-cell of the coarse cell the direction fell into.
+
+
+3.2 THE CONSTRUCTION AS COMMITTED
+
+The committed scaling harness, `scripts/bench_matryoshka_4bit_scaling.py` (IMF, commit
+d35ba310), documents the four regimes in its own header (quoted verbatim):
+
+    1. PLQ-1.58: 4-bit radial shell (16 logarithmic levels) + Conway-Sloane fast E8
+       nearest lattice point quantizer in R^8.
+    2. PLQ-1.00: 4-bit radial shell + 240 Gosset root codebook (8-bit directional index).
+    3. PLQ-0.75: 4-bit radial shell + 64 Pruned root codebook (6-bit directional index).
+    4. PLQ-0.58: 4-bit radial shell + 16 Orthant sector codebook (4-bit directional index).
+
+The radial shell is sixteen logarithmically spaced levels over norms in [0.5, 5.0] -
+four bits - chosen because block norms in trained weight tensors concentrate on a
+narrow multiplicative band, so uniform spacing in log-radius places resolution where
+blocks actually live. The directional half is where the regimes differ, and the bit
+arithmetic is the point: at eight weights per block, the four regimes spend roughly
+12.6, 12, 10, and 8 bits per block respectively - the regime names giving the implied
+bits per weight (1.58, 1.00, 0.75, 0.58) under the program's accounting.
+
+The PLQ-1.58 regime deserves special attention, because its directional quantizer is
+not a table but the E8 lattice itself, decoded by the Conway-Sloane algorithm - and the
+committed script implements it correctly, in thirteen lines that repay quoting
+(committed source, verbatim):
+
+    def closest_d8(x: np.ndarray) -> np.ndarray:
+        """Finds nearest point in D8 checkerboard lattice using
+           Conway-Sloane (1982) O(d) algorithm."""
+        f = np.round(x)
+        diff = np.abs(x - f)
+        s = int(np.sum(f)) % 2
+        if s != 0:
+            worst = np.argmax(diff)
+            if x[worst] >= f[worst]:
+                f[worst] += 1
+            else:
+                f[worst] -= 1
+        return f
+
+    def closest_e8(x: np.ndarray) -> np.ndarray:
+        """Finds nearest point in E8 lattice: E8 = D8 U (D8 + 1/2*1)."""
+        p0 = closest_d8(x)
+        p1 = closest_d8(x - 0.5) + 0.5
+        if np.sum((x - p0)**2) <= np.sum((x - p1)**2):
+            return p0
+        else:
+            return p1
+
+Here are the three steps Chapter 2 found missing from the Triton kernel: the D8 parity
+repair (if the rounded coordinates sum odd, adjust the worst-rounded coordinate), the
+half-coset candidate, and the nearer-of-two selection - linear time, exact, and
+classical since 1982. The same script's `generate_e8_roots_np()` constructs all 240
+roots (112 type-1 plus 128 type-2 with even parity), correctly, in contrast to the
+benchmark file's 112-root zero-padded bank. And the script carries a non-circularity
+test, verifying that the real quantizer's fidelity diverges from a uniform-random
+baseline - the harness checking that it is not measuring noise. The repository, in
+other words, has the right algorithm; it lives on the fidelity-measurement side of the
+tree. The repair logged in Chapter 2 (item L-2) is, concretely, to port exactly these
+thirteen lines into the GPU path and re-verify.
+
+The matryoshka structure itself is the regime family read in reverse: PLQ-0.58's 16
+orthants are the coarsest partition; PLQ-0.75's 64 pruned roots refine it; PLQ-1.00's
+240 roots refine further; PLQ-1.58's exact lattice decode is the limit. The nested
+router that operationalizes the idea - `imf/matryoshka_cross_polytope_router.py`, with
+its tests - is the Volume II MoPE lineage applied to quantization: route each block to
+the cheapest regime that meets its fidelity floor.
+
+
+3.3 THE MEASURED SCALING TABLE - AND ITS GAP
+
+The committed result file (`benchmark_results/matryoshka_4bit_scaling.json`, IMF,
+commit d35ba310; status string: "measured, synthetic Gaussian blocks with Conway-Sloane
+E8 lattice quantizer across 4 PLQ regimes"; N_blocks = 10,000; seed = 42) records, for
+each regime, the distribution of cosine fidelity between original and reconstructed
+blocks:
+
+    regime     mean cos    min cos     p1 cos      % blocks      mean relative
+                                                >= 99.8%        norm error
+    ------------------------------------------------------------------------
+    PLQ-1.58   0.98457     0.97334     0.97621     0.1           0.17887
+    PLQ-1.00   0.84960     0.74732     0.78134     0.0           0.54432
+    PLQ-0.75   0.74481     0.40722     0.53690     0.0           0.70332
+    PLQ-0.58   0.61357     0.17028     0.30958     0.0           0.86526
+
+Three honest readings, in order of increasing importance.
+
+First, the program's own target is not met, and the file says so. The fidelity target
+is 99.8% cosine; at the best regime, one block in a thousand reaches it (0.1%); at
+every cheaper regime, none do (0.0%). The outline for this chapter instructs that the
+gap be reported as a gap - and here it is, committed, with the target quoted nowhere
+in this volume as achieved. This is the sentence the whole matryoshka program must
+change.
+
+Second, the mean is flattering and the tail is the truth. PLQ-1.58's mean of 0.98457
+sounds like success; its 1st percentile of 0.97621 says one block in a hundred
+reconstructs worse than 0.976, and the relative norm error - 0.179, an 18% length
+error on the average block - says the radial shell is doing visible damage even where
+the direction is nearly right. Averaged over a model's millions of blocks, these are
+the errors Chapter 1's stakes table showed compounding into perplexity collapse when
+they are spent carelessly.
+
+Third, the degradation with cheapness is steep and monotone. Dropping the directional
+code from exact lattice decode to 16 orthants costs 0.37 of mean cosine fidelity and
+nearly quintuples the relative norm error. The cheap dolls are not slightly worse
+dolls; they are materially different dolls. The nesting is therefore not a luxury - it
+is the only mechanism in the construction that lets a block escape a bad cell, and
+Section 3.5 quantifies what the escape costs.
+
+The caveat that governs all three readings: the blocks are synthetic Gaussian random
+vectors, not real weights. The status string says so. Real weight blocks are not
+Gaussian - they carry channel structure, outliers, and correlated tails, the very
+features calibration exploits - so this file measures codebook quality on a neutral
+probe, not model quality. The mapping from block fidelity to model quality runs
+through the conversion gates of Chapter 6, and this volume claims nothing about a
+model from this table alone.
+
+
+3.4 WHAT THE GAP COSTS TO CLOSE: FOUR MECHANISMS
+
+The gap is a budget problem, and budgets have levers. Four are visible in the
+committed tree; each gets its honest cost accounting.
+
+**Mechanism one: selective refinement (the matryoshka itself, spent).** The nested
+family lets the encoder store, per block, a coarse code plus refinement bits only for
+blocks below a fidelity floor. The expected cost is
+
+    E[bpw] = b_coarse + sum_i  p_i . b_i
+
+where p_i is the fraction of blocks needing refinement stage i and b_i its bit cost.
+The committed table supplies the first p: at PLQ-1.58, 99.9% of blocks fall below the
+99.8% floor - so a floor set at 99.8% refinement-for-all is just the fine regime
+everywhere, and the leverage must come from a floor the coarse regime can actually meet
+for most blocks. A floor near 0.97 cosine (met by roughly three quarters of PLQ-1.58
+blocks, interpolating the committed p1 and min - a derived estimate, labelled as such)
+with a refinement stage for the rest is where the arithmetic starts to pay. The exact
+stage fractions are needs-measurement: the harness must be re-run with per-block
+refinement accounting, and the run is logged in Chapter 9's register.
+
+**Mechanism two: calibration.** The radial shell assumes norms spread over [0.5, 5.0];
+a real tensor's norm histogram is a narrow spike. Re-deriving the shell levels from the
+empirical distribution - or storing per-group scales, as the Leech engine already does
+with its FP16 scale per 48 weights (Chapter 2) - attacks the 0.179 relative norm error
+directly, at a cost of a few bits per group. This is the cheapest mechanism and the
+first the conversion pipeline (Chapter 6) applies.
+
+**Mechanism three: training-aware quantization.** Chapter 1's stakes table and this
+chapter's gap table share a moral: post-hoc rounding, however geometric, spends quality
+it never earns back. Quantization-aware training and distillation - letting the model
+adapt its weights to the codebook - is the mechanism with the strongest literature and
+the repository's from-scratch WEFT suite (Chapter 7) is its committed testbed.
+
+**Mechanism four: shell and codebook co-design.** The orthant shell (PLQ-0.58) is the
+weakest doll, yet its 4-bit price is the volume's target denomination. Closing from
+0.61 mean fidelity at 0.58 bpw toward the target requires direction codes designed for
+the empirical weight distribution rather than for the sphere - learned codebooks,
+rotated lattices, or the polytope families of Volume II. This is the deepest mechanism
+and the least finished; the chapter names it as research direction, not result.
+
+The honest summary of the four: the gap at PLQ-1.58 is closable by mechanisms one and
+two (refinement accounting plus calibration), and the program's 0.38-0.75 bpw targets
+are reachable only if mechanisms three and four deliver. No committed file yet shows
+them delivering; Chapter 6's gates are where they must show it.
+
+
+3.5 VERIFICATION AND REPRODUCIBILITY
+
+- Result file: `benchmark_results/matryoshka_4bit_scaling.json` (IMF, commit
+  d35ba310); harness: `scripts/bench_matryoshka_4bit_scaling.py`; run with
+  `.venv/bin/python scripts/bench_matryoshka_4bit_scaling.py`. Deterministic at seed 42;
+  10,000 synthetic Gaussian 8D blocks; includes the non-circularity baseline test.
+- Reference decoder and root construction: `closest_d8`, `closest_e8`,
+  `generate_e8_roots_np` in the same file (quoted verbatim in Section 3.2); the
+  contrast with the GPU-side kernel is Chapter 2's Section 2.3 and gap item L-2.
+- Nested router: `imf/matryoshka_cross_polytope_router.py` with
+  `tests/test_matryoshka_cross_polytope_router.py`.
+- Derived figures in this chapter (refinement arithmetic, floor analysis) are labelled
+  derived; unmeasured stage fractions are logged as needs-measurement in Chapter 9.
+
+
+3.6 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **Nesting turns a codebook into a promise.** The matryoshka construction - radial
+   shell plus nested directional codes from 16 orthants through 240 roots to exact E8
+   decode - guarantees a complete encoding at every depth and prices refinement per
+   block: E[bpw] = b_coarse + sum p_i.b_i.
+
+2. **The committed table is a gap table, and the volume reads it as one.** At
+   PLQ-1.58, mean cosine 0.98457 but 0.1% of blocks at the 99.8% target; cheaper
+   regimes degrade monotonically to 0.61357 (PLQ-0.58) with relative norm error up to
+   0.865. The target is quoted nowhere as achieved.
+
+3. **The repository owns the correct algorithm.** The scaling harness implements
+   Conway-Sloane E8 decoding exactly (parity repair, half-coset, nearer-of-two) and
+   builds all 240 roots - the reference against which Chapter 2's GPU-side gaps are
+   defined and from which their repair ports.
+
+4. **Synthetic blocks measure codebooks, not models.** The Gaussian probe is a neutral
+   instrument; real-weight fidelity runs through the calibrated conversion and
+   perplexity gates of Chapter 6 before any model claim is made.
+
+5. **The gap has four named closers with honest costs.** Selective refinement (floor
+   placement is the leverage; stage fractions needs-measurement), calibration (attacks
+   the 0.179 norm error), training-aware quantization (Chapter 7's testbed), and
+   codebook co-design (research direction, unproven). The first two close PLQ-1.58; the
+   0.38-0.75 bpw targets require the last two.
+
+
+REFERENCES
+
+[1] IMF repository, commit d35ba310: scripts/bench_matryoshka_4bit_scaling.py;
+    benchmark_results/matryoshka_4bit_scaling.json; imf/
+    matryoshka_cross_polytope_router.py; tests/test_matryoshka_cross_polytope_router.py.
+
+[2] J. H. Conway and N. J. A. Sloane, "Fast quantizing and decoding algorithms for
+    lattice quantizers and codes" (1982) - the O(d) nearest-point algorithm committed
+    in the harness and quoted in Section 3.2.
+
+[3] The Sacred Sanctum, Volume II - the Gosset polytope, E8 roots, and the MoPE routing
+    lineage of the matryoshka router.
+
+[4] This volume, Chapter 1 (the quality stakes), Chapter 2 (lattice codes and the GPU
+    kernel gaps), Chapter 6 (conversion and gates, where mechanisms one and two land),
+    Chapter 7 (the WEFT suite, mechanism three's testbed).
+
+[5] Shotton et al., JPEG 2000 image compression fundamentals - the embedded-bitstream
+    lineage of the nested-promise principle of Section 3.1.
+
+
+Geometry has named its price and the price is a gap. The next chapter leaves the
+geometry for the plumbing: the .weft container itself - the file format that must carry
+lattice codes, scales, and checksums from disk to register without losing a bit it was
+meant to save.

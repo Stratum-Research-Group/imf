@@ -1,0 +1,302 @@
+VOLUME V: THE WEIGHT OF A BIT
+Sub-Bit Quantization, Lattice Codes, and the WEFT Standard
+
+
+CHAPTER 5: ZERO-DECOMPRESSION INFERENCE
+
+"Flat-pack furniture is cheaper to ship, but somebody pays for the assembly. Pay it once
+in the workshop and the house is calm; pay it on every use and the house is a workshop.
+The bitboard is furniture used as shipped: the packed form is the computed form."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+Every compression scheme faces the same question at serving time: must the data be
+unpacked before it is used, and if so, how often? For quantized inference the naive
+answer - dequantize each weight to FP16, then multiply - re-inflates the memory traffic
+Chapter 1 showed to be the bill, paying the unpacking tax on every token. This chapter
+presents the committed alternative: zero-decompression inference, in which the packed
+sub-bit representation is itself the operand of the kernel. The algebraic key is an
+identity old enough to be folklore - for {±1} weights, a dot product is a population
+count of matches - implemented on Zen 4's AVX-512 VPOPCNTDQ in
+`csrc/avx512/subbit_avx512_gemv.cpp` (WEFT, commit 04a2771) at a measured 47 cycles per
+4,096-bit dot product. We report the honest counter-measurement beside it: on the GPU,
+the committed benchmark shows the sub-bit GEMV at 0.168x of FP16 speed on a
+4096-square probe - the workload is too small and too launch-bound for the device, and
+the host wins exactly where Chapter 1's ceilings said it would. The chapter then
+follows the pipeline to the model scale: the measured Qwen2.5-Coder-0.5B conversion
+(942.32 MB to 13.68 MB, a 68.88x compression ratio, committed), the native serving
+engine (`csrc/cli/weft_cli.cpp`) and its gate, and the converted-Gemma serving runs -
+whose tok/s figures are author-reported rather than committed to a result file, and are
+presented as such.
+
+
+5.1 THE UNPACKING TAX
+
+A compression scheme has two lives: the quiet life on disk, where it saves space, and
+the working life in the token loop, where it must produce arithmetic. Between the two
+lives is a border crossing - decompression - and the crossing has a toll.
+
+The conventional quantized serving stack pays the toll every token: read the packed
+weights, expand them to FP16 in registers or scratch memory, and run the same dense
+GEMV as before. This buys compatibility - the compute path is unchanged - but the
+memory system's view barely improves: the unpacked stream, not the packed one, is what
+the arithmetic unit consumes, and every cycle spent unpacking is a cycle the memory
+wall does not care about. The bill from Chapter 1 was denominated in bytes crossing the
+bus per token; a scheme that re-inflates bytes before consuming them pays a portion of
+the old bill in a new currency.
+
+Zero-decompression inference refuses the crossing. The packed representation is the
+operand: the kernel consumes bitboards - weights packed one bit per sign - directly,
+and the arithmetic identity that makes this possible is so simple it hides in plain
+sight. For weights w in {-1, +1} and activations binarized the same way, the product
+w.x is +1 when the signs agree and -1 when they differ. Pack sign bits as 0/1 words and
+agreement becomes XNOR; disagreement becomes XOR; and a 4,096-element dot product
+becomes one population count:
+
+    dot(w, x) = (#agreeing bits) - (#differing bits)
+              = total_bits - 2 . popcount(w XOR x)
+
+No multiplier, no unpacker, no FP16 anywhere in the loop - one XOR, one popcount, one
+subtract-and-shift per machine word. The rest of this chapter is the engineering of
+that identity: on the host's AVX-512 unit, against the GPU, and inside a serving
+engine.
+
+
+5.2 THE BITBOARD KERNEL
+
+The committed implementation, `csrc/avx512/subbit_avx512_gemv.cpp` (WEFT, commit
+04a2771), is short enough to quote its hot loop verbatim - and short enough that its
+shortness is the point:
+
+    // weights: [rows, cols/64] uint64 bitboards; x: [cols/64] uint64
+    #pragma omp parallel for schedule(static)
+    for (int64_t r = 0; r < rows; ++r) {
+        const uint64_t* row_b = b_ptr + r * cols_u64;
+        __m512i accum_popcnt = _mm512_setzero_si512();
+        for (; c + 8 <= cols_u64; c += 8) {
+            __m512i vb  = _mm512_loadu_si512((const __m512i*)(row_b + c));
+            __m512i vx  = _mm512_loadu_si512((const __m512i*)(x_ptr + c));
+            __m512i vxor = _mm512_xor_si512(vb, vx);
+            __m512i vcnt = _mm512_popcnt_epi64(vxor);
+            accum_popcnt = _mm512_add_epi64(accum_popcnt, vcnt);
+        }
+        ...
+        int64_t net_sum = total_bits - 2 * (int64_t)total_diff_bits;
+        out_ptr[r] = (float)net_sum * scale;
+    }
+
+Eight 64-bit words per iteration - 512 weight bits per instruction pair - with
+`_mm512_popcnt_epi64` (the VPOPCNTDQ extension) doing the counting in hardware, and one
+FP32 multiply per row, applying the per-row scale that carries the magnitudes the bits
+gave up. The channel scales are the memory of the scheme: signs live in the bitboards,
+magnitudes in a short scale vector, and the model's dynamic range is spent where it
+matters.
+
+The measured cost of this loop on Zen 4 is the number Volume IV already committed from
+the WEFT microkernel profiler (`results/weft_microkernel_latest_benchmark.txt`, row
+[3], WEFT commit 04a2771; pinned core 0, median of 1,000 runs): **47 cycles for a
+4,096-bit sub-bit dot product** - 87.15 bits per cycle - beside 282 cycles for the
+VNNI INT8 GEMV at K=4096 and 799 for BF16. Per weight touched, the sub-bit path is six
+times cheaper than INT8 and seventeen times cheaper than BF16 on the host's own silicon.
+
+A second committed artifact completes the picture at the model layer: the native
+serving engine `csrc/cli/weft_cli.cpp` (WEFT, commit 04a2771) wires the same primitive
+into a full pipeline - "Zero-Copy mmap + In-Register AVX-512 Bitboard GEMV + RMSNorm +
+Vector SwiGLU + Dynamic Rank-1 Micro-Adapters", in its own banner comment - with the
+mmap discipline of Chapter 4's loader and the multi-core OpenMP parallelization of the
+kernel above. The engine exists as committed source; its serving numbers are the
+subject of Section 5.5.
+
+
+5.2.1 THE TERNARY EXTENSION: TWO BITS, STILL NO MULTIPLIERS
+
+The {±1} bitboard is the floor of the design, not its ceiling. BitNet's b1.58 regime
+weights each connection from {-1, 0, +1}, and the committed kernel for it,
+`weft/kernels/ternary_gemm.py` (WEFT, commit 04a2771), keeps the zero-decompression
+discipline on the GPU side: weights are packed two bits each, four to a byte (encoding
+00 -> 0, 01 -> +1, 10 -> -1, 11 reserved), and the Triton kernel is, in its own
+docstring, "addition-only":
+
+    """Triton Addition-Only Ternary GEMM Kernel for BitNet b1.58.
+
+    Replaces floating-point matrix multiplication with integer additions and
+    subtractions:  Y = X @ W.T * (gamma / scale)"""
+
+The quantizer is the BitNet absmean rule, committed in the same file: gamma is the
+mean absolute value of each output channel, clamped away from zero; weights are
+rounded to the nearest ternary level; the packed byte carries four decisions. The
+identity survives the extra value because {-1, 0, +1} decomposes into two bit-planes -
+a positive mask and a negative mask - and the product against int8 activations becomes
+add the activations selected by one mask, subtract those selected by the other, scale
+once by gamma: popcount addition again, one plane per sign, the floating-point
+multiplier bypassed in GPU SRAM rather than merely avoided. The packing density halves
+(2 bits per weight against 1), and the quality buys back what the extra bit costs:
+Chapter 6's gates are where that trade is audited. The architectural point for this
+chapter is narrower - at both one bit and two, the packed form remains the computed
+form, and the toll booth stays closed.
+
+
+5.3 THE COUNTER-MEASUREMENT: THE GPU LOSES THIS ONE
+
+The volume's discipline requires the unfavorable row in the same section as the
+favorable one, and here it is, committed: `results/blackwell_subbit_gemv_benchmark.json`
+(WEFT, commit 04a2771; 200 iterations, hardware_grounded: true), the same GEMV at
+4096 x 4096 on the RTX 5060 Ti:
+
+    encoding   weights      latency (ms)   bandwidth (GB/s)   vs FP16
+    FP16       32.0 MB      0.0850         367.86             1.0x
+    sub-bit    4.0 MB       0.5056           7.73             0.168x
+
+    (compression factor: 8.0x)
+
+The GPU runs the sub-bit form six times slower than the dense form it was supposed to
+rescue. Read with Volume IV's ledger the failure is not mysterious: at 32 MB dense, the
+FP16 GEMV is a textbook bandwidth kernel - 367.86 GB/s, near the GDDR7 STREAM ceiling -
+while the sub-bit version reads only 4 MB, far too little work to amortize the launch,
+and its effective 7.73 GB/s says the device spent its time on everything except moving
+bytes. The GPU is a bandwidth engine; starve it of bytes and it has nothing to do. The
+host, with the data in cache and no launch toll, wins the small problem - the same
+workload shape Volume IV measured at 15.18 GOPS (host) against 10.56 (GPU). The
+architectural conclusion is the chapter's spine: zero-decompression sub-bit inference
+belongs to the processor closest to the data, and for models that fit in host memory,
+that processor is the host. (The GPU's role in the sub-bit regime is the parallel
+verifier of the co-speculative design - WEFT README, Section 2.2 - not the GEMV
+engine; Chapter 7's suite exercises that split.)
+
+
+5.4 THE CONVERSION EVIDENCE: 68.88X, MEASURED
+
+Chapter 1 flagged the README's "up to 68.5x physical compression" as author-reported,
+pending a committed file. The file exists, and it upgrades the claim:
+`results/real_conversion_qwen_0.5b.json` (WEFT, commit 04a2771) records the conversion
+of a real model - Qwen2.5-Coder-0.5B - end to end:
+
+    source_safetensors_mb : 942.32
+    converted_weft_mb     : 13.68
+    compression_ratio     : 68.88x          (measured)
+    linear_layers         : 169
+    load_time_seconds     : 0.00656         (converted container, mmap)
+    factorize_time_seconds: 1691.58         (~28.2 minutes, one-time)
+    peak_rss_mb           : 1799.6
+    storage_floor_preserved: true
+
+Three readings. First, the headline: 68.88x physical compression on a real model,
+measured - the documentation's 68.5x was, if anything, conservative. Second, the
+asymmetry: conversion costs 28 minutes once; loading the converted container costs
+6.6 milliseconds per serving lifetime - the workshop-and-house split of the epigraph,
+paid in the right place. Third, the caveat the number needs: compression ratio is not
+quality. Whether the converted 0.5B model still thinks is the perplexity gate's
+question, and Chapter 6 owns it; this chapter claims the footprint, not the fidelity.
+
+
+5.5 THE SERVING RUN: WHAT IS COMMITTED AND WHAT IS AUTHOR-REPORTED
+
+The serving stack for the converted fleet is committed and inspectable: the native
+engine (`csrc/cli/weft_cli.cpp`), the release gatekeeper (`scripts/verify_fast_gate.sh`,
+which the playbook notes "expects `build/weft-cli` whenever
+`/run/media/akarta/AI/models/gemma-4-E2B-it-subbit.weft` is mounted"), the converted
+Gemma containers in the fleet registry (Chapter 4), and the playbook's documented
+serving flow ending in an interactive REPL "printing generated tokens and tok/s
+telemetry" (docs/WEFT_STEP_BY_STEP_PLAYBOOK.md, WEFT commit 04a2771).
+
+The serving numbers, however, must be sorted by provenance, because they are not all
+the same kind of thing:
+
+- The outline for this volume records a measured converted-Gemma serving run at 8-10
+  tok/s on the Ryzen 5 7600X. At WEFT commit 04a2771 there is no committed result file
+  carrying that measurement - the REPL emits the telemetry live. The figure is
+  therefore author-reported in this volume's taxonomy: plausible against Chapter 1's
+  derived DDR5 ceilings for a few-hundred-MB converted model (derived: hundreds of
+  tok/s of pure ceiling for a sub-500 MB footprint, so 8-10 tok/s is dominated by
+  per-token overheads, not bandwidth), consistent with the stack's existence - and
+  logged as needs-measurement, with the committed telemetry capture to land in
+  Chapter 9's register.
+
+- The architecture documentation's model tables (docs/architecture/models.md,
+  master_breakdown.md) list higher serving figures - 38.2 tok/s for gemma-4-26B, 39.5
+  for gemma-2-27b, 31.42 tok/s for a 24-layer 2048-wide reference network, with 70 MB
+  residency and a 4.9 us cold start. These are documentation tables, not result files;
+  they are quoted here only as author-reported, and this volume makes no use of them in
+  its own arithmetic.
+
+The distinction is not pedantry. A serving number is the product of an engine, a model,
+a machine, and a load; only the first three are committed today, so the fourth's
+numbers travel with their provenance labels until the telemetry lands in a file.
+
+
+5.6 VERIFICATION AND REPRODUCIBILITY
+
+- Kernel: `csrc/avx512/subbit_avx512_gemv.cpp` (WEFT, commit 04a2771); build with the
+  microkernel harness; cycle figures from
+  `results/weft_microkernel_latest_benchmark.txt` (Zen 4, pinned core, median of 1,000).
+- GPU counter-measurement: `results/blackwell_subbit_gemv_benchmark.json` (200
+  iterations, hardware_grounded); host/GPU GOPS comparison:
+  `results/hardware_roofline_comparison.json` (Volume IV, Chapter 4).
+- Conversion: `results/real_conversion_qwen_0.5b.json`; pipeline script
+  `benchmarks/bench_real_conversion.py`.
+- Serving stack: `csrc/cli/weft_cli.cpp`, `scripts/verify_fast_gate.sh`,
+  `scripts/inspect_subbit_gguf.py`, `docs/WEFT_STEP_BY_STEP_PLAYBOOK.md` (REPL flow).
+- Author-reported figures (no committed result file): the 8-10 tok/s converted-Gemma
+  run; the models.md and master_breakdown.md serving tables - all labelled
+  author-reported; telemetry capture logged as needs-measurement.
+
+
+5.7 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **The packed form can be the computed form.** For {±1} weights, a dot product is
+   total_bits - 2.popcount(XOR) - one XOR, one popcount, one scale per row; no
+   unpacking tax is paid anywhere in the token loop.
+
+2. **The identity scales to two bits without waking the multiplier.** The committed
+   BitNet b1.58 ternary GEMM (`weft/kernels/ternary_gemm.py`) packs {-1, 0, +1} four
+   weights per byte, quantizes by per-channel absmean, and computes by addition and
+   subtraction in SRAM - the same zero-decompression discipline one plane per sign.
+
+3. **The host executes the identity at bit-serial speeds.** 47 cycles per 4,096-bit dot
+   on Zen 4 VPOPCNTDQ (87.15 bits/cycle), 6x cheaper per weight than VNNI INT8 and 17x
+   than BF16, measured and committed.
+
+4. **The GPU loses the small problem, and the loss is committed.** Sub-bit GEMV at
+   0.168x of FP16 on the 4096-square probe (7.73 GB/s effective against a 367.86 GB/s
+   dense kernel): starved of bytes, the bandwidth engine idles; zero-decompression
+   inference belongs to the processor closest to the data.
+
+5. **Compression is measured; quality is Chapter 6's.** 68.88x physical compression on
+   Qwen2.5-Coder-0.5B (942.32 MB to 13.68 MB), 6.6 ms container load against a 28-minute
+   one-time conversion - the footprint claim upgraded from author-reported to measured;
+   no fidelity claim is made in this chapter.
+
+6. **Serving numbers carry provenance labels.** The engine, gate, containers, and REPL
+   telemetry path are committed; the 8-10 tok/s converted-Gemma figure and the
+   documentation's higher tables are author-reported, pending committed telemetry -
+   logged as needs-measurement.
+
+
+REFERENCES
+
+[1] WEFT repository, commit 04a2771: csrc/avx512/subbit_avx512_gemv.cpp;
+    csrc/cli/weft_cli.cpp; scripts/verify_fast_gate.sh; scripts/inspect_subbit_gguf.py;
+    results/weft_microkernel_latest_benchmark.txt; results/
+    blackwell_subbit_gemv_benchmark.json; results/hardware_roofline_comparison.json;
+    results/real_conversion_qwen_0.5b.json; benchmarks/bench_real_conversion.py;
+    weft/kernels/ternary_gemm.py (BitNet b1.58 absmean quantizer, addition-only Triton
+    kernel); docs/WEFT_STEP_BY_STEP_PLAYBOOK.md; docs/architecture/models.md;
+    docs/architecture/master_breakdown.md (author-reported tables).
+
+[2] The Sacred Sanctum, Volume IV, Chapters 1 and 4 - the bandwidth ceilings that place
+    the sub-bit regime on the host, and the VPOPCNTDQ microkernel's first treatment.
+
+[3] This volume, Chapter 1 (the bill), Chapter 4 (the container and loader), Chapter 6
+    (the quality gates the converted fleet must pass).
+
+[4] BitNet lineage: Ma et al., "The Era of 1-bit LLMs" (2024) - the {±1,0} weight
+    regime the bitboard identity serves; the WEFT ternary engine (README Section 2.1)
+    extends the same identity to two bit-planes.
+
+
+The bits now move without unpacking and the host has its engine. What remains is the
+question Chapter 1 promised not to dodge: after the conversion, does the model still
+think? The next chapter is the gate.

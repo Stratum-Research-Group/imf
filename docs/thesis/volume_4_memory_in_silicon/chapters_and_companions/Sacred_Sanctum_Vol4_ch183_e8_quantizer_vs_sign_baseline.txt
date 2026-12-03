@@ -1,0 +1,40 @@
+Vol IV - Chapter 183: The E8 Quantizer Against a One-Bit Sign Baseline
+
+"A new lattice has to beat the cheap trick it replaces, at the same price."
+
+SCOPE
+This chapter tests imf/polytope_lattice_quantizer.py (commit d35ba31, unchanged at 22fd4f2f by empty diff), the E8 part: quantize_matrix, dequantize and PolytopeLatticeLinear. The high-dimensional pursuit routine in the same file was exercised through the chamber store in Chapter 182 (K-647) and is not repeated. Experiment 162 ran on CPU with Triton stubbed, on synthetic weights; the Triton GEMV path, real model weights and any model-quality effect were not tested. The baseline in part B is my own, defined below. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The module docstring (lines 1-26) says the E8 Gosset polytope lattice (240 root vertices in R^8) replaces "standard 1D scalar/SVD sign-clipping (e.g. LittleBit-2) with true higher-dimensional polytope geometric quantization"; that root pairwise cosines lie in {-1, -1/2, 0, 1/2, 1}; and that each 8-weight slice is stored as one 8-bit index. The code states 1.25 bits per weight (line 208) and a compression ratio of 16 over that.
+
+K-650. The root geometry is as described. The 240 vectors have unit norm and their pairwise cosines take exactly the five values -1, -1/2, 0, 1/2 and 1 (computed, experiment 162 part A). Index values reach 239 as expected.
+
+K-651. The storage arithmetic is right. One byte per 8 weights is 1 bit per weight, and one float16 scale per 64 weights adds 0.25, so 1.25 bits per weight and a 12.8 times reduction from float16 (arithmetic, matches the stats field). For a 256 by 512 matrix that is 16,384 bytes of indices and 4,096 bytes of scales against 262,144 bytes in float16.
+
+K-652. At the same 1.25 bits per weight, the E8 code is about as accurate as a plain sign code with a block scale. My baseline keeps the sign of each weight and one scale per 64-weight block equal to the block's mean absolute value, which uses 1 bit per weight plus the same 16-bit block scale. On Gaussian weights (256 by 512, five seeds, means) the E8 quantizer had relative L2 error 0.588 and cosine 0.827, and the sign baseline had relative L2 error 0.598: a 1.6 per cent lower error for E8. On heavy-tailed Laplace weights the figures were 0.618 for E8 (cosine 0.809) and 0.702 for the baseline, 12 per cent lower. So the lattice helps a little on Gaussian data and more on heavy tails, and it does not give a step change at this bit budget. Error energy is 0.346 of the weight energy for E8 on Gaussian data (the square of 0.588, arithmetic), so about a third of the signal is lost. The docstring's "true higher-dimensional" geometry is accurate as a description of the method; the comparison with sign clipping says the benefit, at this budget, is small. The sign baseline is the best one-bit scalar for each block, so it is a fair, not a weak, comparison. Not tested: how any of this changes a language model's quality.
+
+K-653. The block structure discards within-block norm differences. The code normalises each 8-vector to unit length before choosing a root (line 174) and then rescales every vector in a 64-weight block by one block scale (lines 169, 193-201). Two 8-vectors in a block with very different norms get the same length after reconstruction. This is part of why the error in K-652 is as large as it is; it is a design choice that the docstring does not mention (code reading, with the error as the measured consequence; no ablation was run).
+
+K-654. The linear layer's CPU path matches the quantizer. PolytopeLatticeLinear.from_float on a 512 by 256 layer with random inputs gave a relative output error of 0.539 and output cosine 0.855 against the float layer, with and without a bias (assigning the bias over the registered buffer works; measured). That is consistent with K-652: a forward pass through the quantized layer carries roughly the weight error, not a smaller one. The CUDA path (fused_e8_gemv) is not run here.
+
+SUPERSEDED NOTE
+None for this file. Chapter 182 K-647 found a low cosine for the k-sparse pursuit with a different structure (a cross-polytope code of a projected vector); the two codes should not be compared as if they were the same method.
+
+WHAT IS RIGHT
+The root set, the byte layout, the bits-per-weight accounting and the chunked nearest-root search are correct and clearly written. The module reports its own cosine honestly in its stats field, and the value it reports equals the value recomputed independently (0.827 both ways).
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 162 runs in about two seconds with seeds 0 to 4. Not run: real weight matrices, any task metric, the CUDA kernel, other block sizes, the pursuit routine at scale.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-650: 240 unit roots, five cosine values.
+2. K-651: 1.25 bits per weight, 12.8 times versus float16 (arithmetic).
+3. K-652: E8 error 0.588 vs 0.598 for a sign baseline (Gaussian); 0.618 vs 0.702 (Laplace).
+4. K-653: one scale per 64 weights removes within-block norm differences.
+5. K-654: quantized layer output error 0.539, cosine 0.855.
+
+REFERENCES
+imf/polytope_lattice_quantizer.py lines 1-26, 40-46, 151-231, 234-330 (d35ba31, unchanged at 22fd4f2f). Experiment 162 files. Chapter 182.
+
+Next: Chapter 184 reads the universal multi-domain synthesizer.

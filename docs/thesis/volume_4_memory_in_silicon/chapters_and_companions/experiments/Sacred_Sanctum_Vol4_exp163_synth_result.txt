@@ -1,0 +1,87 @@
+{
+ "n": 3000,
+ "labels": {
+  "assembly_isa": {
+   "count": 323,
+   "unique": 2
+  },
+  "formal_logic_lean4": {
+   "count": 145,
+   "unique": 2
+  },
+  "genomics_biology": {
+   "count": 296,
+   "unique": 296
+  },
+  "hardware_firmware": {
+   "count": 340,
+   "unique": 2
+  },
+  "jax_accelerators": {
+   "count": 296,
+   "unique": 2
+  },
+  "scripting_perl": {
+   "count": 283,
+   "unique": 1
+  },
+  "symbolic_math": {
+   "count": 152,
+   "unique": 152
+  },
+  "systems_c": {
+   "count": 298,
+   "unique": 2
+  },
+  "systems_cpp": {
+   "count": 298,
+   "unique": 1
+  },
+  "systems_zig": {
+   "count": 292,
+   "unique": 1
+  },
+  "web_html": {
+   "count": 277,
+   "unique": 1
+  }
+ },
+ "unique_total": 462,
+ "sample_methods_never_called_by_generate_sample": [
+  "sample_python",
+  "sample_rust"
+ ],
+ "syntax_systems_c": {
+  "unique_checked": 2,
+  "failed": 0,
+  "first_errors": []
+ },
+ "syntax_systems_cpp": {
+  "unique_checked": 1,
+  "failed": 0,
+  "first_errors": []
+ },
+ "syntax_scripting_perl": {
+  "unique_checked": 1,
+  "failed": 0,
+  "first_errors": []
+ },
+ "syntax_jax_ast_ok": [
+  2,
+  2
+ ],
+ "genomics": {
+  "header_span_bases": 60,
+  "seq_len_min_max": [
+   47,
+   63
+  ],
+  "share_with_len_equal_span": 0.060810810810810814,
+  "unique_sequences": 296
+ },
+ "math_answers_correct": [
+  152,
+  152
+ ],
+ "math_unique_problems": 152
+}

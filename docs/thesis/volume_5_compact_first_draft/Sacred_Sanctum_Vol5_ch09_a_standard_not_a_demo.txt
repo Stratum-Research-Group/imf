@@ -1,0 +1,223 @@
+VOLUME V: THE WEIGHT OF A BIT
+Sub-Bit Quantization, Lattice Codes, and the WEFT Standard
+
+
+CHAPTER 9: A STANDARD, NOT A DEMO
+
+"A demo impresses the room it is in. A standard survives the rooms it is not in:
+other machines, other implementers, other skeptics, other years. Write for the rooms
+you will never see."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+This closing chapter is theory - deliberately, and per this volume's outline: no new
+measurements, only the argument that the measurements already published are the point.
+A demo and a standard are distinguished not by ambition but by what survives contact
+with a second party. The chapter assembles what WEFT already has of a standard - a
+versioned container with integrity checks, a test suite whose verdicts refuse to
+overclaim, a quality protocol with self-normalizing references - and names precisely
+what it lacks: a quality gate that can fail, a regression clause that watches the
+gatekeeper, and the measurement register that would convert every author-reported
+claim in this volume into a committed one. That register is published here in full,
+each entry carrying the chapter that logged it, the artifact that would close it, and
+the reason it matters. The volume ends where it began: a bit has weight, and the
+weight is paid either in the open, in result files, or in the dark, in claims.
+
+
+9.1 THE DIFFERENCE
+
+The difference between a demo and a standard is not size, speed, or novelty. It is a
+property of the artifact's relationship with strangers:
+
+- A **demo** runs on the author's machine, under the author's hands, for the author's
+  audience. Its evidence is the running.
+- A **standard** is the residue that remains when the author leaves: a format a second
+  party can parse, a suite a second party can run, gates a second party can fail, and
+  numbers a second party can check without asking anyone's permission.
+
+Judged by that definition, this volume has been a nine-chapter audit of one project's
+progress from demo toward standard. The verdict is genuinely mixed, and both halves of
+the mix matter.
+
+
+9.2 WHAT WEFT ALREADY HAS OF A STANDARD
+
+Four load-bearing pieces are committed and real:
+
+1. **A versioned container with integrity discipline** (Chapter 4). Versioned headers,
+   per-section CRC32 checks, a release checksum manifest, and a reader that accepts
+   both container generations. A second party can parse a .weft file without the
+   author's pipeline - the first property of a format, as opposed to a dump.
+
+2. **A suite whose verdicts refuse to overclaim** (Chapter 7). Fourteen hard gates,
+   honest verdict strings ("SMOKE PASS (tiny CPU, not an empirical claim)"), dirty-tree
+   downgrades, per-gate receipts. A second party can run the same gates and get a
+   verdict that means what it says - the executable half of a standard.
+
+3. **A quality protocol with self-normalizing references** (Chapter 6, Section 6.3).
+   Every perplexity file carries its own FP16 reference measured on the same windows
+   in the same process. A second party can re-run the protocol and compare like with
+   like - the property that made this volume's harshest findings credible.
+
+4. **A public record that includes the failures** (Chapters 6 and 8). The failing
+   perplexity ladder and the degenerate 50-prompt generations are committed in the
+   same repository as the compression headline. Most projects hide exactly these
+   files; this one ships them. Whatever else is true, the raw material of a standard -
+   evidence a skeptic can check - is all present.
+
+
+9.3 WHAT IT LACKS
+
+Three absences, each named in its own chapter, none requiring new science:
+
+1. **A quality gate that can fail** (Chapter 6, Finding W-01). The perplexity gate
+   must exit non-zero when the measurement misses its stated target; the measurement-
+   integrity check it currently performs should keep its own honest name. Severity:
+   release-blocking, because the release path currently converts the repository's most
+   honest file into a green checkmark.
+
+2. **A clause that watches the gatekeeper** (Chapter 7, candidate RG9). A fixture
+   where the quality target is missed must produce a failing suite; every row of any
+   fleet certification table must resolve to a committed result file. With RG9, W-01
+   becomes uncommit-able; without it, the constitution lacks the clause that was
+   violated.
+
+3. **The measurement register, executed** (Section 9.4). Every author-reported or
+   needs-measurement label in this volume names an artifact that would retire the
+   label. None of them requires a new idea - only runs, files, and commits.
+
+
+9.4 THE NEEDS-MEASUREMENT REGISTER
+
+The volume's standing register, every open item, each with the chapter that logged it
+and the artifact that closes it:
+
+    id        logged in   item                                                     closing artifact
+    R-V5-1    Ch5         Converted-Gemma serving telemetry (the 8-10 tok/s run    committed result JSON with tok/s,
+                          is author-reported; the REPL prints but does not         model id, commit, machine
+                          persist)
+    R-V5-2    Ch7         Clean-tree standard-tier suite run on the reference      benchmark_results/<run_id>/ with
+                          machine                                                  SUMMARY.md verdict
+    R-V5-3    Ch8         Billion-token streaming endurance run (script exists;    results JSON: wall-clock, sustained
+                          no result file)                                          tok/s, peak VRAM, leak check
+    R-V5-4    Ch8         Real-shard 1.04T conversion (committed runs stream       manifest of real-shard SHA-256s
+                          synthetic shards, 4.6-18.3 MB total)                     plus per-shard sizes and times
+    R-V5-5    Ch6         Path-count inversion: 2 paths halve Frobenius error      ablation result isolating the path
+                          yet worsen PPL (101k -> 272k at rank 64)                 split vs the ITQ rotation
+    R-V5-6    Ch6         Rank non-monotonicity: PPL 107k at rank 128, 160k at     rank-sweep ablation with fixed
+                          256, 141k at 512                                         protocol across all ranks
+    R-V5-7    Ch6         Fleet perplexity matrix (currently hardcoded literals    one committed per-model result
+                          in check_perplexity_gate.py) - W-01 repair 2             file per row, in the WikiText-2
+                                                                                   schema
+    R-V5-8    Ch5/Ch6     Serving quality + speed on one committed run: the        a single result file joining
+                          engine, the converted model, and the perplexity        container id, tok/s, and PPL
+                          gate have never been measured together on the same       under the Ch6 protocol
+                          artifact at the same commit
+
+Until a row's closing artifact exists, the corresponding claim travels with its label:
+author-reported, or needs-measurement. That discipline, not any particular number, is
+the standard this volume is arguing for.
+
+
+9.5 THE DEFECT LEDGER, WEFT SIDE
+
+One entry, carried open at WEFT commit 04a2771:
+
+    W-01  Gate integrity (release-blocking). check_perplexity_gate.py reads the
+          committed unabridged measurement (WEFT PPL 358,746 vs a stated 6.0 ceiling),
+          prints a warning, prints [PASS], exits 0; its fleet certification matrix is
+          hardcoded literals. Repairs: exit non-zero on target miss (repair 1);
+          generate the fleet table from committed files or delete it (repair 2);
+          land candidate gate RG9 so the suite fails if either regresses.
+          Logged: Chapter 6, Section 6.5. Watch: Chapter 7, Section 7.4.
+
+Volume IV's IMF-side ledger (F-01 through F-07) and this volume's W-01 share one
+convention: a defect is a fact with a name, a severity, and a home, not an
+embarrassment with a delete key.
+
+
+9.6 CLOSING: THE WEIGHT OF A BIT
+
+The volume opened with a bill: weights are the traffic, traffic is the cost, and the
+bit is the currency. It closes with the ledger balanced as honestly as the committed
+record allows.
+
+Measured and standing: a 68.88x physical compression on a real model (Chapter 5); a
+zero-decompression kernel that computes in the packed form at 47 cycles per 4,096 bits
+(Chapter 5); a container with integrity and version discipline (Chapter 4); a suite
+that refuses to overclaim (Chapter 7); a streaming pipeline whose constant-memory and
+floor invariants are measured properties (Chapter 8); and on the IMF side of the
+family, a lattice code whose synthetic fidelity was measured honestly and whose
+benchmark artifacts were corrected in the open (Chapters 2 and 3).
+
+Measured and failing: the quality of the published conversion recipe on the audited
+model, by four orders of magnitude (Chapter 6); the gate that should have caught it
+(Chapter 6); the clause that should have caught the gate (Chapter 7).
+
+Labelled and awaiting their files: the serving numbers, the fleet matrix, the frontier
+conversion, the endurance run (Section 9.4).
+
+Both columns are the point. A bit's weight is not only the bytes it saves but the
+evidence it carries: a bitboard with a committed result file behind it outweighs a
+terabyte of claims. The project that writes its failures down in the same hand as its
+headlines has already done the hardest thing a standard requires - it has made itself
+checkable. What remains is smaller: a gate that can fail, a clause that watches it,
+and eight artifacts in a register. Rooms the author will never see are waiting.
+
+
+9.7 VERIFICATION AND REPRODUCIBILITY
+
+- This chapter introduces no new measurements. Every fact it assembles is grounded in
+  the chapters cited: Ch4 (container), Ch5 (kernel, conversion footprint), Ch6
+  (quality ladder, W-01), Ch7 (suite, RG9), Ch8 (streaming grades, register items).
+- Register and ledger conventions follow Volume IV's defect-ledger discipline; W-01 is
+  the first WEFT-side entry.
+- The register in Section 9.4 is complete as of WEFT commit 04a2771 and IMF commit
+  d35ba310; each entry names its closing artifact so that retirement is checkable.
+
+
+9.8 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **A standard is what survives the author's absence:** a parseable format, a
+   runnable suite, failable gates, checkable numbers.
+
+2. **WEFT has four of the pieces committed:** the versioned container, the
+   honest-verdicted suite, the self-normalizing quality protocol, and a public record
+   that includes its failures.
+
+3. **Three absences remain, none requiring new science:** a quality gate that can fail
+   (W-01 repair), a clause that watches the gatekeeper (candidate RG9), and the
+   measurement register executed.
+
+4. **The register is published in full:** eight items, each with its chapter, its
+   closing artifact, and its label until retired (R-V5-1 through R-V5-8).
+
+5. **The ledger stays open in the open:** W-01, release-blocking, logged with repairs;
+   the convention inherited from Volume IV's F-series, now spanning both repositories.
+
+6. **The weight of a bit is its evidence.** Compression is measured; quality is
+   measured and failing; the rest is labelled. A project that publishes all three
+   columns has made itself checkable - and checkability, not any benchmark, is what a
+   standard is.
+
+
+REFERENCES
+
+[1] WEFT repository, commit 04a2771 - all files cited in Chapters 4 through 8.
+
+[2] IMF repository, commit d35ba310 - the lattice-code and quantization evidence of
+    Chapters 2 and 3.
+
+[3] The Sacred Sanctum, Volume IV - the F-series defect ledger, the measurement
+    policy, and the hardware ledger this volume's register extends.
+
+[4] This volume: Chapter 1 (the bill), Chapter 4 (the container), Chapter 5 (the
+    engine), Chapter 6 (the gates and W-01), Chapter 7 (the suite and RG9), Chapter 8
+    (the streaming grades), Appendix A (the format reference that follows).
+
+
+The argument is complete. What remains is reference material: the .weft container
+format, byte by byte, for the second parties this chapter addressed - Appendix A.

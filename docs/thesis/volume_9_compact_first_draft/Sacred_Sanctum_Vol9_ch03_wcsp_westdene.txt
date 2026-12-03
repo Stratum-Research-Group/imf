@@ -1,0 +1,110 @@
+Chapter 3
+WCSP: Westdene Crime Mapping
+
+A crime map is a trust machine: people report what happened on
+their street, and the map decides who else can know.
+
+
+3.1  The system
+---------------
+WCSP is the author's community crime-mapping platform for
+Westdene, Johannesburg, begun in October 2026. This chapter draws
+on his brief and the dated specification and review rounds for the
+project; no fresh review of the project repository was performed
+for this volume, and the platform's current state is not
+re-established here. Per his brief: a map of the area where crime
+incidents are entered so they can be correlated by location;
+seeded first with a full list of past incidents, then opened to
+end-user reports; account management so the platform can be shared
+with community captains, private security, and the local police
+station; and, added later, multiple wards on one map with per-ward
+boundary enable/disable toggles spanning Johannesburg's wards.
+
+3.2  The design threads that carry the weight
+---------------------------------------------
+The specification rounds (versions 1 through 3.2) put the system's
+substance in its governance rather than its map:
+  - Data protection: the specs raised legal questions for
+    qualified review - including whether processing allegation
+    data needs prior authorisation from the Information Regulator,
+    what suppression markers may contain, cross-ward erasure, and
+    safety exceptions. They remain questions raised, not legal
+    conclusions, and this volume reports them as such.
+  - Import is format-agnostic by the author's instruction: CSV,
+    XLSX, JSON, and GeoJSON through one mapping step, so incident
+    history is not hostage to one spreadsheet tool.
+  - Accountability: the police case number as the link between map
+    reports and official cases; per-view audit against insider
+    abuse; reporter accountability; a named-operator go/no-go gate.
+  - Cross-ward privacy: hidden-ward leakage and coordinated
+    suppression are named design problems, and a deletion ledger
+    re-applied after restores is specified.
+A proposed stack (Django/PostGIS/MapLibre) was discussed in the
+spec rounds as a proposal, not a decision.
+
+3.3  Build state at the last recorded review
+--------------------------------------------
+The author has had the platform built with an AI builder, with
+ward boundaries sourced from South African demarcation and
+statistics geography services. Two data hazards were recorded
+during the build: the boundary data in use is the 2016 ward
+delimitation, and a ward-numbering discrepancy (one ward rendered
+under two different numbers in different views) was unresolved at
+that time. A first code review of the generated code (at commit
+8d8e68a, October 1, 2026) found API-key literals committed as
+fallbacks in the public repository, hand-drawn suburb polygons
+standing in for official ward boundaries, a map-layer race that
+re-enabled disabled wards, and demo-only admin switching. Those
+are the last verified findings available to this volume; which of
+them have since been fixed is not established here.
+
+3.4  The operating procedure (proposed)
+---------------------------------------
+  1. Before any launch, close the legal questions raised in the
+     spec rounds with qualified counsel; the platform's data is
+     allegations about identifiable people, so this gates launch
+     rather than trailing it.
+  2. Treat ward geography as data with provenance: record the
+     boundary source and vintage per ward, and resolve the
+     numbering discrepancy against the demarcation source before
+     any cross-ward feature ships.
+  3. Run the review loop on every builder output; the four
+     round-1 findings are the proposed regression list for the
+     next round.
+  4. Apply the series' label discipline to the platform's own
+     numbers: an incident count is measured from the database, a
+     trend is analysis, a prediction is projected.
+  5. Keep the hosting decision explicit and recorded; the spec
+     rounds closed without one.
+
+3.5  Verification and Provenance
+--------------------------------
+Sections 3.1-3.3 restate the author's brief and the dated
+specification and review rounds for the project in ordinary terms.
+No fresh repository review was performed for this volume; build
+hazards and review findings are reported as of their recorded
+dates, and the platform's current state is not established here.
+Legal items are reported as previously raised questions, not legal
+advice or conclusions.
+
+3.6  Chapter Summary and Formal Manifest
+----------------------------------------
+1. WCSP is a governed civic data system, not a map: its substance
+   is data-protection posture, import provenance, accountability
+   links, and cross-ward privacy.
+2. Recorded build hazards at last review: 2016 boundary vintage,
+   an unresolved ward-numbering discrepancy, and four round-1
+   review findings; current resolution state unverified.
+3. The proposed procedure: legal gates first, geography
+   provenance second, review loop always, labels on the
+   platform's own numbers, hosting decision explicit.
+
+References
+----------
+The author's project brief and specification rounds (versions
+1-3.2, October 2026); first code review at commit 8d8e68a
+(October 1, 2026). Project repository not inspected for this
+volume.
+
+From a neighborhood's map to the platform's kernel: Chapter 4
+reads Stratum Eunomia, where governance is the product itself.

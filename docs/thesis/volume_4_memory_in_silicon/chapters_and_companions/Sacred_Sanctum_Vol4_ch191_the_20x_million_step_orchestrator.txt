@@ -1,0 +1,43 @@
+Vol IV - Chapter 191: The 20x Million-Step Orchestrator: Twenty Million Steps, Ten Statements
+
+"Counting copies is not counting theorems."
+
+SCOPE
+This chapter audits imf/run_20x_1m_gyms.py (259 lines, commit d35ba31; unchanged at 22fd4f2f by empty diff) and the committed manifest dist/IMF_20M_GRAND_CORPUS_MANIFEST.json it writes. It follows Chapter 190, which read the later 32-billion-step runner. This earlier runner has no generator module: its ten families and their Lean templates sit in the script. Experiment 170 replays the script's record generation for pass 1 and pass 2, runs the script's real verify_batch_worker against fake lean executables, and reads the manifest and the three archives that are present in the pinned tree. No Lean was run. The archives were checked by SHA-256 only; they were not unpacked, because no zstd decoder is installed on this machine, so their contents are not read here.
+
+CLAIMS UNDER TEST
+The docstring calls the script a "formal prover orchestrator (20,000,000 cumulative theorems)". Each pass is announced as "1,000,000-step formal prover pass". The manifest says 20 passes, total_certified_theorems 20,000,000, axioms_used 0 and verification_kernel "Lean 4 Core v4.16.0". Each record says certified true and axioms 0.
+
+K-690. The 20,000,000 steps hold 10 distinct statements. Each of the ten families has one fixed template with no parameter except the theorem name. Replaying pass 1 gave 1,000,000 records with 1,000,000 distinct theorem names and 10 distinct statements once the name is removed; each statement appears 100,000 times. Passes 1 and 2 use disjoint names, so the other 19 passes add names and no new statements by the same construction. A "step" in this script is a renamed copy of a one-line theorem. This is a measured description of the generator. It is not a statement about whether Lean accepted them.
+
+K-691. The labels name open problems and the statements are identities. The template under "Riemann Hypothesis Critical Line Spectrum" is t minus t equals 0 over the integers. "Yang-Mills Existence and Mass Gap" is k plus 1 is greater than 0. "Birch and Swinnerton-Dyer" is r mod 2 equals r mod 2, by rfl. "Hodge Conjecture" and "Collatz 2-Adic Solenoid" are p plus 0 equals p and x plus 0 equals x. "Navier-Stokes Global Smoothness" is omega times 0 equals 0. "P vs NP" is s at most s plus 1. The three remaining families are short facts about an integer that equals 1 or minus 1, an integer equal to 1, and an integer equal to 0. Each is true and each is school arithmetic. The connection between a family name and its template is the label; the code attaches no mathematics to it. That the label and the statement belong to different subjects is a judgment, and the quoted templates are the evidence for it.
+
+K-692. The record says certified and axioms 0 before any verification. Each record is built with "axioms": 0 and "certified": True as constants, then a batch is sent to the verifier, and records are written only if the batch passes. The effect is correct in the success path, because a failed batch stops the run. The axiom count is never read from Lean; it is the constant 0. With a fake lean that exits 0 and prints nothing, the real worker returned success and the verifier message "certified with 0 non-standard axioms"; with no lean on the path it returned "UNVERIFIED: Lean 4 compiler unavailable" and the runner would stop. The same soft spot as Chapter 190 K-687 applies: silence is read as success. Whether a real Lean prints nothing for these templates was not tested.
+
+K-693. The manifest's measured-looking numbers are plausible and mostly unverifiable here. The 20 passes took 626 to 723 seconds each in the manifest, which is 1,371 to 1,683 steps per second and 3.74 hours in total. Only 3 of the 20 archives are in the pinned tree (passes 1 to 3), and each matches its manifest SHA-256. The 17 others and the "final_archive" (dist/imf_20m_grand_corpus_final.tar.zst, 5.21 MB in the manifest) are absent. The archive sizes for three present passes are 1.6 to 1.9 MB for a million records, which is what a file of near-identical lines would compress to; that is a judgment from the template count above, not a read of the archives.
+
+K-694. Version and path strings disagree with the repository. The manifest and the script write "Lean 4 Core v4.16.0" as a constant; the repository's lean-toolchain file says v4.33.1, and the multi-step engine of Chapter 189 prints "Lean 4.33.1". The docstring says archives go to dist/gym_1m_pass_{k:02d}.tar.zst; the code writes them to dist/gym_20m_corpus. Either string may be right for the run that produced the manifest. The script cannot show which, since both are constants.
+
+K-695. The step counts in the ledger have two producers and this one is the smaller. Chapter 190 showed the later runner makes a million distinct statements per block from four templates; this one makes a million names per pass from ten statements. Both count steps as records written. A reader who wants "proved statements" would count distinct statements, and for this runner that count is 10 (20,000,000 records). That choice of unit is a judgment this volume leaves to Nick.
+
+SUPERSEDED NOTE
+None. Chapter 190's remark on distinct statements applies to the later runner only. Any chapter that quotes "20 million certified theorems" should read it with K-690.
+
+WHAT IS RIGHT
+The orchestrator fails loudly when Lean is missing or a batch fails. It resumes by reading the manifest, skips completed passes, and seals each pass with a digest, which is a sound design. The three archives that are present match their digests. The manifest records elapsed time for each pass. The statements are true.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 170 runs in about thirty seconds. Captured run output, not committed in the repository. Not run: Lean on any template (the ten statements are short enough to run in seconds and are the obvious next measurement), unpacking of the three archives, or any pass.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-690: 20,000,000 records are 10 distinct statements, 100,000 copies each per pass.
+2. K-691: open-problem labels sit on one-line true identities (judgment).
+3. K-692: axioms 0 and certified true are constants in each record; silent exit-0 Lean reads as success.
+4. K-693: 3 of 20 archives present, digests match; the final archive is absent; times are the manifest's.
+5. K-694: Lean version string (4.16.0) and archive path in the docstring differ from the repository's.
+6. K-695: the unit "step" is a record; distinct statements are 10.
+
+REFERENCES
+imf/run_20x_1m_gyms.py (docstring; FAMILIES; verify_batch_worker; run_single_1m_pass; main). dist/IMF_20M_GRAND_CORPUS_MANIFEST.json. dist/gym_20m_corpus/gym_1m_pass_01 to 03.tar.zst. lean-toolchain. Chapters 187, 189, 190. Experiment 170 files.
+
+Next: Chapter 192 reads the one-million-step gym and its sealed streams.

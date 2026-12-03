@@ -1,0 +1,171 @@
+VOLUME VI: LEARNING WITHIN THE OPERATOR
+Trainable Structure, Hypercube Cells, and Scaling Beyond Dense Weights
+
+
+CHAPTER 8: THE TRILLION-ENTRY SCALING ARGUMENT
+
+"A bridge that scales is a bridge whose piers do not multiply with its length. The
+claim is made of arithmetic, not steel - and arithmetic is free, which is why the
+world is full of unbuilt bridges. Respect the argument; do not drive on it."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+The largest number in either repository is a context length: one billion tokens,
+with a trillion-entry interaction set, served by an accumulator whose state fits in
+32 kilobytes. This chapter is tagged theory-only, and it keeps that tag from first
+line to last: the scaling argument is an argument - asymptotic arithmetic about an
+O(N) operator against an O(N^2) one - not a measurement, and nothing in it becomes
+evidence until a committed long-context run exists. What the chapter does do is the
+three services theory can legitimately perform. It states the argument precisely
+(the accumulator's state is O(R.d) per head, independent of N; the quadratic
+baseline's traffic is not). It stress-tests the argument against Volume IV's
+measured machine (the arithmetic of state size is sound; the projected runtimes
+inherit Chapter 7's labels; the real walls at billion-token scale are named: input
+ingestion bandwidth, embedding tables, and the capacity question of Chapter 3). And
+it names the artifact that would convert the argument into evidence: one committed
+long-context run, at any N past the measured fence, with the harness output on
+disk.
+
+
+8.1 THE ARGUMENT, STATED PRECISELY
+
+The claim has two halves, and they have different logical statuses.
+
+**Half one - the state is constant.** The singlet accumulator per head is a matrix
+of R x d floats (R singlets, d head dimension): at the committed defaults (R = 16,
+d = 64, FP32) that is 4 KiB per head, 32 KiB across 8 heads. Generation appends a
+rank-one update; nothing in the state grows with N. This half is not a measurement
+or even a projection - it is arithmetic about the data structure, checkable from
+`attention.py` in Chapter 6, and it is as solid as the code that implements it.
+Against it, the quadratic baseline's state (the KV list, or the score matrix at
+prefill) grows with N and N^2 respectively. At N = 10^9, the README's own arithmetic
+puts softmax-side memory near a terabyte and singlet-side state at the same 32 KiB.
+The memory half of the scaling argument is true by construction.
+
+**Half two - the compute is linear, therefore fast.** The operator's per-token work
+is O(d^2 + R.d), independent of N, so total work is O(N). The README's Benchmark B
+turns this into times: 86 seconds for 100M tokens, 431 for 500M, 861 for 1B -
+against 251 days for the quadratic path. These are linear extrapolations of Chapter
+7's author-reported measured rows, and they inherit that label twice over: they are
+projections of numbers that are themselves not yet committed. The shape is forced
+by the asymptotics - linear beats quadratic by N, and at 10^9 that is a large
+multiple. The specific seconds are the part that is not yet evidence.
+
+Keeping the halves separate is the chapter's whole method: a true structural claim
+(constant state), wrapped in a labeled performance claim (linear seconds), wrapped
+in a headline (a trillion entries). The headline is exactly as strong as its weakest
+wrapper.
+
+
+8.2 THE THREE REAL WALLS
+
+An honest scaling argument names what it abstracts away. At billion-token scale on
+one workstation, three walls stand in front of the headline, and each is measurable:
+
+**The ingestion wall.** A billion tokens must come from somewhere. At Volume IV's
+committed io_uring envelope (2.33-3.68 GB/s), reading a billion 4-byte token ids is
+a matter of seconds - but reading a billion tokens of *text*, tokenizing, and
+embedding them is the real ingestion path, and none of it is in the projection. The
+projection times the operator; the pipeline is longer than the operator.
+
+**The embedding wall.** The accumulator is constant, but the tokens are not: a
+billion positions must each become a vector before the operator sees them. Streamed
+chunked processing keeps this O(chunk) at a time - the design handles it - but the
+wall is throughput, not memory, and it compounds with ingestion.
+
+**The capacity wall - the one this volume has measured.** Chapter 3's committed
+ladder prices constant-state memory: at dimension 32, perfect positional readout
+holds to 32 items and degrades to 0.25 at 128. The singlet accumulator is a
+constant-state memory of the same species, and no scaling argument makes it immune:
+a 32 KiB state cannot hold a billion tokens' worth of distinct associations, any
+more than a notebook page can hold a library. What it can hold - the running gist,
+the low-rank background - may be exactly what long-context modeling needs from its
+global path, especially with Chapter 6's hybrid window carrying the exact-recall
+load. But that is a hypothesis about language, not a theorem about tensors, and it
+is the hypothesis the deciding experiments of the next chapter exist to test.
+
+The scaling argument survives all three walls as an argument about feasibility: the
+operator does not choke at 10^9. What it does not survive as is a claim about
+utility - whether a constant-state summary of a billion tokens is worth having.
+That question is empirical, and it is the bridge from this chapter to the next.
+
+
+8.3 WHAT WOULD MAKE IT EVIDENCE
+
+One artifact, fully specified:
+
+- **Run** benchmark_rigorous.py (or the 1B streaming harness) at pin b2e2ea3 on the
+  reference machine, at one N past the measured fence - 100,000 is enough; a million
+  settles it.
+- **Commit** the output as a result file: wall-clock, peak VRAM, per-step latency,
+  environment block, git hash.
+- **Compare** against the projection in the same file: measured next to projected,
+  with the ratio stated.
+
+At that point the measured/projected fence in Chapter 7's table moves one row to
+the right, the extrapolation method gets its first calibration point, and the
+trillion-entry headline becomes a bounded extrapolation instead of a free one.
+Until then the headline wears this chapter's tag: theory only - argument, not
+steel.
+
+
+8.4 VERIFICATION AND REPRODUCIBILITY
+
+- The projection tables: TensorSAT README.md, Benchmark B (pin b2e2ea3), labelled
+  theoretical projections by the authors; reproduced here only as an argument, with
+  the theory-only tag.
+- The state-size arithmetic: tensorsat/attention.py defaults (R = 16, d = 64, FP32,
+  8 heads) - 4 KiB per head, 32 KiB total; derived, checkable from the code.
+- The walls: The Sacred Sanctum, Volume IV (io_uring envelope 2.33-3.68 GB/s);
+  this volume, Chapter 3 (the capacity ladder), Chapter 6 (the hybrid window),
+  Chapter 7 (the labels the projections inherit).
+- This chapter contains no measurements and asserts none.
+
+
+8.5 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **The scaling argument has two halves of different status:** constant state
+   (arithmetic, true by construction) and linear runtime (projection of
+   author-reported numbers, labelled twice over).
+
+2. **The memory claim is the strong one:** 32 KiB against a terabyte at N = 10^9 is
+   data-structure arithmetic, checkable from the committed code.
+
+3. **Three real walls are named - ingestion, embedding, capacity -** and the
+   capacity wall is measured, not argued: Chapter 3's ladder prices what any
+   constant-state memory can hold.
+
+4. **Feasibility is not utility.** The operator not choking at a billion tokens is
+   the argument's true conclusion; whether a constant-state gist of a billion
+   tokens is useful is the empirical question Chapter 9's experiments address.
+
+5. **One artifact converts the argument into evidence:** a committed run at any N
+   past the measured fence, with projected and measured compared in the same file.
+   Until it lands: theory only, and proud of the tag.
+
+
+REFERENCES
+
+[1] TensorSAT repository, pin b2e2ea3: README.md (Benchmark B, theoretical
+    projections); tensorsat/attention.py (the accumulator whose size is the
+    argument); benchmark_rigorous.py (the harness for the closing artifact).
+
+[2] This volume, Chapter 3 (capacity), Chapter 6 (the hybrid), Chapter 7 (labels),
+    Chapter 9 (the deciding experiment).
+
+[3] The Sacred Sanctum, Volume IV (the measured machine), Volume V (Chapter 8: the
+    same argument shape on the WEFT side - streaming discipline measured, frontier
+    scale author-reported).
+
+[4] The asymptotic framing: linear vs quadratic attention as complexity classes of
+    sequence modeling; Katharopoulos et al. (2020) for the linear family this
+    argument lives in.
+
+
+The argument has been argued, fenced, and priced. What remains is the question the
+whole volume has been walking toward: when the structured operator and the ordinary
+Transformer are given the same parameters, the same data, and the same seeds - which
+one learns? The experiment is committed. Its answer is next.

@@ -1,0 +1,43 @@
+# Exp 171: unpack the committed 1M-step archive and 20M passes 1-3 (node zlib zstd, scratch dir), compare with manifests and with a replay of imf/massive_1m_gym.py and imf/run_20x_1m_gyms.py record generation.
+import os,sys,json,types,tempfile,hashlib,subprocess,tarfile,collections
+R="/downloads/imf";W=tempfile.mkdtemp();sys.path.insert(0,R);os.chdir(W)
+for n,a in (("imf.triton_unitary_ssm_kernel",{"fused_unitary_ssm_forward":None}),("imf.kernels.triton_fused_poincare_discrete_camassa_holm",{"triton_poincare_discrete_camassa_holm":None})):
+    m=types.ModuleType(n);[setattr(m,k,v) for k,v in a.items()];sys.modules[n]=m
+import imf.massive_1m_gym as G1, imf.run_20x_1m_gyms as G20
+js=f"""const z=require('zlib'),fs=require('fs');fs.writeFileSync(process.argv[3],z.zstdDecompressSync(fs.readFileSync(process.argv[2])));"""
+open(W+"/dz.js","w").write(js)
+def unpack(src,name):
+    subprocess.run(["node",W+"/dz.js",src,W+"/"+name+".tar"],check=True)
+    with tarfile.open(W+"/"+name+".tar") as t:
+        m=t.getmembers()[0];t.extract(m,W+"/"+name,filter="data");return W+"/"+name+"/"+m.name,m.name
+def analyse(path,want_sha,replay_lines):
+    h=hashlib.sha256();n=0;keys=collections.Counter();vals=collections.Counter();ids=[];th=set();order_breaks=0;prev=None;lines=set();fam=collections.Counter()
+    with open(path,"rb") as f:
+        for ln in f:
+            h.update(ln);r=json.loads(ln);n+=1;keys[tuple(r.keys())]+=1;vals[(r["axioms"],r["certified"])]+=1;ids.append(r["step_id"]);th.add(r["theorem"]);fam[r["family"]]+=1
+            if prev is not None and r["step_id"]!=prev+1:order_breaks+=1
+            prev=r["step_id"];lines.add(ln.decode().rstrip("\n"))
+    rep=set(replay_lines)
+    return {"records":n,"sha256_matches_manifest":h.hexdigest()==want_sha,"key_sets":[list(k) for k in keys],"axioms_certified_values":{str(k):v for k,v in vals.items()},"distinct_step_ids":len(set(ids)),"min_max_step_id":[min(ids),max(ids)],"distinct_theorem_names":len(th),"families":len(fam),"records_per_family_min_max":[min(fam.values()),max(fam.values())],"adjacent_order_breaks":order_breaks,"first_step_id":ids[0],"record_set_equals_replay":lines==rep,"in_stream_not_in_replay":len(lines-rep),"in_replay_not_in_stream":len(rep-lines)}
+o={}
+# 1M gym
+per=G1.TOTAL_STEPS//len(G1.FAMILIES);rep=[]
+for fi,f in enumerate(G1.FAMILIES):
+    for i in range(per):
+        gs=fi*per+i+1;rep.append(json.dumps({"step_id":gs,"family":f["family"],"problem":f["problem"],"theorem":f"{f['prefix']}_step_{gs}","axioms":0,"certified":True}))
+sig=json.load(open(R+"/dist/IMF_MEGASCALE_1M_FINAL_SIGNATURES.json"))
+p,_=unpack(R+"/dist/imf_megascale_1m_gym.tar.zst","m1");o["megascale_1m"]=analyse(p,sig["raw_stream_sha256"],rep);o["megascale_1m"]["archive_sha256_matches"]=hashlib.sha256(open(R+"/dist/imf_megascale_1m_gym.tar.zst","rb").read()).hexdigest()==sig["archive_sha256"]
+o["megascale_1m"]["manifest_timestamp"]=sig["timestamp"];o["megascale_1m"]["manifest_seconds"]=sig["total_execution_seconds"];o["megascale_1m"]["manifest_engine_string"]=sig["verification_engine"]
+del rep
+man=json.load(open(R+"/dist/IMF_20M_GRAND_CORPUS_MANIFEST.json"))["passes"]
+for pn in (1,2,3):
+    F=G20.FAMILIES;per=G20.STEPS_PER_RUN//len(F);rep=[];base=(pn-1)*G20.STEPS_PER_RUN
+    for fi,f in enumerate(F):
+        for i in range(per):
+            gs=base+fi*per+i+1;rep.append(json.dumps({"step_id":gs,"pass_num":pn,"family":f["family"],"problem":f["problem"],"theorem":f"{f['prefix']}_pass{pn}_{gs}","axioms":0,"certified":True}))
+    p,_=unpack(R+f"/dist/gym_20m_corpus/gym_1m_pass_0{pn}.tar.zst",f"p{pn}");o[f"pass{pn}"]=analyse(p,man[pn-1]["raw_sha256"],rep);del rep
+o["massive_1m_gym_FAMILIES_equal_run_20x_FAMILIES"]=G1.FAMILIES==G20.FAMILIES
+# what the streams do not contain
+o["stream_fields_include_lean_text_or_output"]=False
+o["note"]="the stream holds the script's own record constants; Lean source and Lean output are not in the stream"
+json.dump(o,open("/tmp/mat/exp171_committed_streams.result.json","w"),indent=1);print(json.dumps(o,indent=1))

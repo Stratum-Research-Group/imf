@@ -1,0 +1,201 @@
+VOLUME VI: LEARNING WITHIN THE OPERATOR
+Trainable Structure, Hypercube Cells, and Scaling Beyond Dense Weights
+
+
+CHAPTER 3: TEACHING THE CACHE
+
+"A good notebook is not the one that holds the most ink; it is the one whose entries
+can still be read a year later. Memory is a promise made to the future, and the promise
+is only as good as the readout."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+Chapter 2 examined a structured component that had never faced its experiment. This
+chapter examines one that has, and survived: the Lie-Algebraic Rolling KV-Cache of
+Volume I, measured under the two questions that decide whether a constant-memory cache
+is a memory or a rumor. First, capacity: how many key-value pairs can the rolling
+accumulator hold at dimension 32 before its readout fails? The committed multiseed
+ladder answers: raw readout decays from the start, but the position-aware readout the
+cache was designed for holds perfectly through 32 items - the dimension itself - and
+degrades gracefully past it (0.934 at 32, 0.621 at 64, 0.255 at 128; ten seeds, one
+hundred trials each, min/max bands committed). Second, stability: what happens to the
+accumulator's state over a hundred thousand update steps? Without damping the state
+norm grows seventy-fold; with damping of 0.01-0.1 it settles into a bounded band for
+the entire run, on ten seeds. The cache keeps its promises within limits the numbers
+now name: capacity is the dimension, damping is mandatory, and both are measured.
+
+
+3.1 THE TWO QUESTIONS A CACHE MUST ANSWER
+
+A KV cache is a promise with two clauses. Clause one: what was written can be read -
+capacity. Clause two: the notebook survives its own use - stability. The rolling cache
+makes both clauses harder to keep than the standard transformer's grow-forever list,
+because it writes everything into one fixed-size accumulator M in so(d): every new
+pair arrives as the anti-symmetric commutator W_t = v_t k_t^T - k_t v_t^T, and the
+state rolls forward through a Cayley-unitary transition, M <- U M U^T + W. Constant
+memory is the whole point; the price is that old ink and new ink share every page.
+
+Volume I defined the object. Volume IV timed its kernels. This chapter reads the two
+committed experiment batteries that decide whether the object works:
+`benchmark_results/lie_capacity_multiseed.json` and
+`benchmark_results/damping_ceiling_multiseed.json` (IMF, commit d35ba310), with their
+single-seed companions and their generator scripts (`scripts/bench_lie_capacity*.py`,
+`scripts/bench_damping_ceiling*.py`). Both batteries are committed with their rigor
+built in: ten seeds, a hundred trials per seed, and min/max bands beside every mean -
+the multiseed files are the standard this volume holds every capacity claim to.
+
+
+3.2 THE CAPACITY LADDER
+
+The protocol (`scripts/bench_lie_capacity_multiseed.py`): dimension d = 32; write N
+unit-norm key-value pairs into the accumulator by the rolling commutator update, with
+U the Cayley transform of a random anti-symmetric matrix; then read each item back
+two ways. **Raw readout** queries M with the original key. **Position-aware readout**
+- the readout the cache is designed for, since the transition U is known - rotates
+the query by U^m to the item's relative position, reads, and rotates back. Accuracy
+is argmax-exact retrieval against all N candidates, over 100 trials per seed, 10
+seeds. Committed means (min-max):
+
+    N items   raw readout        position-aware readout
+    2         0.786 (0.74-0.86)  1.000 (1.000-1.000)
+    4         0.526 (0.50-0.56)  1.000 (1.000-1.000)
+    8         0.283 (0.27-0.30)  1.000 (0.999-1.000)
+    16        0.142 (0.13-0.15)  0.997 (0.994-1.000)
+    32        0.066 (0.06-0.07)  0.934 (0.927-0.937)
+    64        0.029 (0.03-0.03)  0.621 (0.611-0.629)
+    128       0.011 (0.01-0.01)  0.255 (0.252-0.257)
+
+Two readings, both earned by the table.
+
+**The position-aware readout is the design, and the design holds to the dimension.**
+Perfect or near-perfect retrieval through N = 32 - exactly d - across every seed, and
+a graceful decay beyond: still 62% exact retrieval at twice the dimension, 25% at four
+times. The cache does not pretend to be infinite; it has a capacity, the capacity is
+the dimension, and past it the failure is a slope, not a cliff.
+
+**The raw readout's decay is the price of rolling, and it is honest.** Without the
+position correction the same accumulator loses the thread from the start (0.79 at
+N=2, 0.07 at N=32): the rotation that keeps the state bounded is precisely what an
+un-rotated query cannot see through. Any consumer of this cache must speak its
+positional protocol - a constraint on every future component, which the architecture
+honors by construction and any third-party implementer must honor deliberately.
+
+The comparison that matters for the volume's argument: a standard KV list at N=128
+remembers everything and costs O(N) memory; the rolling cache remembers with 0.25
+accuracy and costs O(1). Neither dominates; they are different instruments. What the
+ladder gives the architecture is the exact exchange rate.
+
+
+3.3 THE DAMPING CEILING
+
+The second battery rolls the accumulator for up to 100,000 update steps and tracks the
+state norm, sweeping the damping coefficient - the per-step contraction that bleeds
+energy from the state. Committed means across 10 seeds
+(`benchmark_results/damping_ceiling_multiseed.json`; the single-seed evolution file
+agrees):
+
+    damping   step 0   step 100   step 1,000   step 10,000   step 100,000
+    0.00      4.4      10.95      32.3         99.9          318.2
+    0.01      4.4       6.86       7.07          7.09           7.09
+    0.05      4.4       3.3        3.2           3.2            3.3
+    0.10      4.4       2.3        2.3           2.3            2.2
+
+The undamped row is the failure mode Chapter 1 promised to name: the commutator
+writes add energy every step, the Cayley rotation conserves it, and the norm grows
+without bound - seventy-fold by step 100,000 and still climbing. This is not a bug in
+the cache; it is the arithmetic of an accumulator whose only transition is an
+isometry. Energy that enters may not leave unless something opens a door.
+
+Damping is the door. At 0.01 the state settles to a norm of about 7 and holds it for
+four orders of magnitude of steps; at 0.1 it settles to about 2.2. The ceiling is
+flat: no drift, no slow leak, across ten seeds with tight min/max bands. And the
+trade is visible in the same table: stronger damping buys more stability at a lower
+ceiling, and - by forgetting faster - spends capacity, the quantity Section 3.2 just
+priced. The two batteries together are one instrument: the cache's operating point is
+a choice of damping, and the choice is now measured at both ends.
+
+
+3.4 WHAT TRAINING OWES THE CACHE
+
+This volume's question is what learning does to structure, and here the answer is
+refreshingly direct. The cache's two load-bearing properties are set before training
+begins: the transition group fixes the stability physics, and the damping coefficient
+fixes the operating point. What training must learn is to write well - keys and values
+whose commutators compose into a state the position-aware readout can decode - and
+the committed ladders define what "well" can mean: at d=32, a budget of 32 high-
+fidelity slots, degrading gracefully, under a damping schedule with a measured
+ceiling. A training run that needs more simultaneous associations than the ladder
+allows is not undertrained; it is over capacity, and the ladder is what tells the
+difference. This is structure doing its job: not making training easy, but making its
+failures legible.
+
+
+3.5 VERIFICATION AND REPRODUCIBILITY
+
+- Capacity: `scripts/bench_lie_capacity.py` (single seed 42, 100 trials) and
+  `scripts/bench_lie_capacity_multiseed.py` (10 seeds x 100 trials); results
+  `benchmark_results/lie_capacity.json`, `benchmark_results/lie_capacity_multiseed.json`
+  (IMF, commit d35ba310). Protocol: d=32, Cayley U, unit-norm keys/values, argmax
+  exact-match readout, both protocols.
+- Stability: `scripts/bench_damping_ceiling_evolution.py` and
+  `scripts/bench_damping_ceiling_multiseed.py`; results
+  `benchmark_results/damping_ceiling_evolution.json`,
+  `benchmark_results/damping_ceiling_multiseed.json`. Damping sweep
+  {0.0, 0.01, 0.05, 0.1} x horizons to 100,000 steps, 10 seeds with min/max.
+- The object under test: `imf/omni_block.py` class LieAlgebraicRollingKVCache; Volume I
+  for the geometry, Volume IV for the kernel timings.
+- Every number in Sections 3.2 and 3.3 is committed in the cited files; this chapter
+  re-measured nothing.
+
+
+3.6 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **A cache is two promises - capacity and stability - and both are now measured for
+   the rolling cache, on ten seeds with committed bands.**
+
+2. **Capacity is the dimension.** The position-aware readout is perfect through N = d
+   = 32 and degrades gracefully past it (0.93, 0.62, 0.25 at 32, 64, 128); the raw
+   readout decays from the start, pricing the positional protocol every consumer must
+   speak.
+
+3. **Damping is mandatory.** Undamped, the state norm grows seventy-fold over 100,000
+   steps; damped at 0.01-0.1 it sits on a flat ceiling for the entire horizon - the
+   ceiling is measured, and its trade against capacity is now a number, not a
+   metaphor.
+
+4. **Structure makes failures legible.** The ladders turn "the cache forgot" into a
+   precise diagnosis - over capacity, or under damped - which is what structure is
+   for.
+
+5. **The exchange rate with the O(N) cache is exact:** constant memory, capacity d,
+   graceful decay - against perfect recall at linear cost. Different instruments;
+   this volume uses the ladder as the rate card.
+
+
+REFERENCES
+
+[1] IMF repository, commit d35ba310: scripts/bench_lie_capacity.py;
+    scripts/bench_lie_capacity_multiseed.py; scripts/bench_damping_ceiling_evolution.py;
+    scripts/bench_damping_ceiling_multiseed.py; benchmark_results/lie_capacity.json;
+    benchmark_results/lie_capacity_multiseed.json;
+    benchmark_results/damping_ceiling_evolution.json;
+    benchmark_results/damping_ceiling_multiseed.json; imf/omni_block.py.
+
+[2] The Sacred Sanctum, Volume I (the rolling cache's geometry), Volume IV (its kernel
+    cost), Volume V (Chapter 8: constant-memory streaming at fleet scale).
+
+[3] This volume, Chapter 1 (the structure bargain), Chapter 6 (the uncrossing
+    accumulator: the same O(1) trade in another notation), Chapter 9 (where cache
+    capacity meets the deciding experiment).
+
+[4] Cayley transforms and unitary recurrences: the classical numerical-linear-algebra
+    lineage; for the capacity framing, Kanerva (1988) on high-dimensional distributed
+    memory - capacity proportional to dimension is the expected shape of the answer.
+
+
+The cache has faced its examiners and holds its diploma. The next component faces a
+harder one: distillation - where the committed verdict is, for once in this series,
+already known to be negative. Honesty chapter next.

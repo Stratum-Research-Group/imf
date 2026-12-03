@@ -1,0 +1,25 @@
+"""exp162: imf/polytope_lattice_quantizer.py at d35ba31 (unchanged at 22fd4f2f), CPU, Triton stubbed. A) the 240 roots: norms and the set of pairwise cosines. B) quantize_matrix on Gaussian weights 256x512, 5 seeds: stats cosine, relative L2 error, versus a 1-bit sign x block-mean-abs baseline at the same 64-weight block and 16-bit scale (1.25 bits/weight, my baseline, labelled). C) same on Laplace-heavy-tailed weights. D) PolytopeLatticeLinear.from_float: output error vs the float layer, with and without bias. Captured run output, not committed."""
+import sys,types,json,math,torch,torch.nn as nn
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+sys.path.insert(0,"/downloads/imf")
+from imf.polytope_lattice_quantizer import PolytopeLatticeQuantizer as Q, PolytopeLatticeLinear as L
+q=Q();R=q.e8_roots;o={}
+G=(R@R.t()).round(decimals=4)
+o["A_roots"]={"shape":list(R.shape),"norm_min_max":[float(R.norm(dim=1).min()),float(R.norm(dim=1).max())],"pairwise_cos_values":sorted(set(G.flatten().tolist()))}
+def rel(W,Wh):return float((W-Wh).norm()/W.norm())
+def run(name,gen):
+    r=[]
+    for sd in range(5):
+        torch.manual_seed(sd);W=gen((256,512));idx,sc,st=q.quantize_matrix(W);Wh=q.dequantize(idx,sc,W.shape)
+        Wb=W.reshape(-1,64);base=(torch.sign(Wb)*Wb.abs().mean(dim=1,keepdim=True)).reshape(W.shape)
+        r.append({"stat_cos":st["angular_preservation_cosine"],"cos_recomputed":float(torch.nn.functional.cosine_similarity(W.flatten(),Wh.flatten(),dim=0)),"rel_l2_e8":rel(W,Wh),"rel_l2_sign_baseline":rel(W,base),"bpw":st["bits_per_weight"],"idx_max":int(idx.max())})
+    o[name]={k:round(sum(x[k] for x in r)/5,4) for k in r[0]}
+run("B_gaussian",lambda s:torch.randn(*s));run("C_laplace",lambda s:torch.distributions.Laplace(0,1).sample(s))
+torch.manual_seed(0);lin=nn.Linear(512,256,bias=False);x=torch.randn(32,512)
+ql=L.from_float(lin);y=lin(x);yq=ql(x)
+o["D_linear_nobias"]={"rel_out_err":float((y-yq).norm()/y.norm()),"out_cos":float(torch.nn.functional.cosine_similarity(y.flatten(),yq.flatten(),dim=0))}
+try:
+    lb=nn.Linear(512,256,bias=True);qb=L.from_float(lb);o["D_linear_bias"]="ok "+str(tuple(qb(x).shape))
+except Exception as e:o["D_linear_bias"]=type(e).__name__+": "+str(e)[:150]
+json.dump(o,open("/tmp/mat/exp162_e8quant.result.json","w"),indent=1);print(json.dumps(o,indent=1))

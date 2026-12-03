@@ -1,0 +1,30 @@
+"""exp164: imf/mega_multidomain_synthesizer.py at d35ba31 (unchanged at 22fd4f2f), seed 42, default 4000 samples. Counts and distinct texts per label; checks of what can be checked with gcc, g++, perl, sqlite3 and Python only: genomics reverse-complement lines recomputed, Schwarzschild radius recomputed, the constant-time compare compiled and run on 5 cases, the SQL CTE run on a small categories table, C/C++ syntax. Rust, Zig, assembly, HTML, Lean, CUDA/Triton, chemistry values not checked. Captured run output, not committed."""
+import sys,re,json,subprocess,tempfile,os,collections,sqlite3,ast
+sys.path.insert(0,"/downloads/imf/imf")
+import mega_multidomain_synthesizer as M
+C=M.MegaDomainSynthesizer(42).generate_corpus();by=collections.defaultdict(list)
+for t,l in C:by[l].append(t)
+o={"n":len(C),"unique_total":len({t for t,_ in C}),"labels":{l:[len(v),len(set(v))] for l,v in sorted(by.items())}}
+def run(cmd,txt,suf):
+    with tempfile.NamedTemporaryFile("w",suffix=suf,delete=False) as f:f.write(txt);p=f.name
+    r=subprocess.run(cmd+[p],capture_output=True,text=True);os.unlink(p);return r
+g=by["genomics_biology"][0]
+seqs=[l for l in g.splitlines() if re.fullmatch("[ACGT]+",l)];f,r=seqs;rc=f.translate(str.maketrans("ACGT","TGCA"))[::-1]
+o["genomics"]={"forward_len":len(f),"stated_reverse_len":len(r),"true_rc_len":len(rc),"stated_equals_true_rc":r==rc,"header_span":60,"matching_positions_prefix":sum(a==b for a,b in zip(r,rc)),"hamming_vs_true_rc_when_same_length_prefix":sum(a!=b for a,b in zip(r,rc))}
+G=6.67430e-11;c=299792458;rs=2*G*1.989e30/c**2;o["schwarzschild_m"]={"computed":rs,"comment_in_sample":2953.25}
+cr=by["cryptography_security"][0];src=cr+'\n#include <stdio.h>\nint main(){uint8_t a[4]={1,2,3,4};uint8_t b[4]={1,2,3,4};uint8_t c2[4]={1,2,3,5};uint8_t d[4]={0x81,2,3,4};uint8_t e[4]={1,2,3,4};printf("%d %d %d %d %d",crypto_verify_constant_time(a,b,4),crypto_verify_constant_time(a,c2,4),crypto_verify_constant_time(a,d,4),crypto_verify_constant_time(a,e,0),crypto_verify_constant_time(a,a,4));}'
+with tempfile.TemporaryDirectory() as d:
+    open(d+"/t.c","w").write(src);cp=subprocess.run(["gcc","-O0","-o",d+"/t",d+"/t.c"],capture_output=True,text=True)
+    o["crypto_compare_equal,differ_last,differ_high_bit,len0,same"]=subprocess.run([d+"/t"],capture_output=True,text=True).stdout if cp.returncode==0 else cp.stderr[:200]
+db=sqlite3.connect(":memory:");db.execute("create table categories(id int,parent_id int,name text)");db.executemany("insert into categories values(?,?,?)",[(1,None,"a"),(2,1,"b"),(3,1,"c"),(4,2,"d")])
+try:o["sql_cte_rows"]=len(db.execute(re.sub(r"^--.*\n","",by["sql_relational"][0]).strip().rstrip(";")).fetchall())
+except Exception as e:o["sql_cte_rows"]=str(e)[:100]
+cc=run(["gcc","-fsyntax-only","-x","c","-std=c17"],by["systems_c_cpp"][0],".c");o["c17_syntax_ok_c_cpp_sample"]=[cc.returncode==0,cc.stderr.splitlines()[:1]]
+cp2=run(["g++","-fsyntax-only","-x","c++","-std=c++20"],by["systems_c_cpp"][0],".cpp");o["cpp20_syntax_ok_c_cpp_sample"]=[cp2.returncode==0,cp2.stderr.splitlines()[:1]]
+o["perl_c_ok"]=run(["perl","-c"],by["scripting_perl"][0],".pl").returncode==0
+bad=[]
+for l in ("jax_accelerators","gpu_kernels_triton_cuda"):
+    try:ast.parse(by[l][0]);bad.append((l,True))
+    except Exception as e:bad.append((l,False))
+o["python_ast_ok"]=bad
+json.dump(o,open("/tmp/mat/exp164_mega.result.json","w"),indent=1);print(json.dumps(o,indent=1))

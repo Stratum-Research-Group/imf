@@ -1,0 +1,34 @@
+"""exp163: imf/universal_multidomain_synthesizer.py at d35ba31 (unchanged at 22fd4f2f), seed 42, 3000-sample corpus as generate_corpus() default. Counts per label, unique texts per label, unreachable sample_* methods, syntax checks (gcc -std=c17 and g++ -std=c++20 -fsyntax-only (the C++ sample uses a concept, which needs C++20; a first run with -std=c++17 failed for that reason, and is not the result reported), perl -c, ast.parse for the jax/python samples), genomics header span vs sequence length, math answers re-computed. Not run: Zig, Rust, NASM, Lean, HTML validity, anything that needs a toolchain this machine lacks. Captured run output, not committed."""
+import sys,re,json,subprocess,tempfile,ast,os,collections
+sys.path.insert(0,"/downloads/imf/imf")
+import universal_multidomain_synthesizer as U
+s=U.UniversalMultiDomainSynthesizer(42);C=s.generate_corpus()
+o={"n":len(C)};by=collections.defaultdict(list)
+for t,l in C:by[l].append(t)
+o["labels"]={l:{"count":len(v),"unique":len(set(v))} for l,v in sorted(by.items())}
+o["unique_total"]=len({t for t,_ in C})
+src=open("/downloads/imf/imf/universal_multidomain_synthesizer.py").read()
+meths=re.findall(r"def (sample_\w+)",src);gs=src.split("def generate_sample")[1].split("def generate_corpus")[0]
+o["sample_methods_never_called_by_generate_sample"]=[m for m in meths if m+"(" not in gs]
+def chk(cmd,txt,suf):
+    with tempfile.NamedTemporaryFile("w",suffix=suf,delete=False) as f:f.write(txt);p=f.name
+    r=subprocess.run(cmd+[p],capture_output=True,text=True);os.unlink(p);return r.returncode==0,(r.stderr.strip().splitlines() or [""])[0][:100]
+def chk_all(lab,cmd,suf):
+    u=sorted(set(by[lab]));res=[chk(cmd,t,suf) for t in u];bad=[r[1] for r in res if not r[0]]
+    o["syntax_"+lab]={"unique_checked":len(u),"failed":len(bad),"first_errors":bad[:2]}
+chk_all("systems_c",["gcc","-fsyntax-only","-x","c","-std=c17"],".c")
+chk_all("systems_cpp",["g++","-fsyntax-only","-x","c++","-std=c++20"],".cpp")
+chk_all("scripting_perl",["perl","-c"],".pl")
+pj=[ast.parse(t) is not None for t in sorted(set(by["jax_accelerators"]))];o["syntax_jax_ast_ok"]=sum(pj),len(pj)
+g=[];
+for t in set(by["genomics_biology"]):pass
+gl=[];hd=None
+for t in by["genomics_biology"]:
+    seq=[l for l in t.splitlines() if re.fullmatch("[ACGT]+",l)][0];hd=re.search(r"chr19:(\d+)-(\d+)",t);gl.append(len(seq))
+span=int(hd.group(2))-int(hd.group(1))+1
+o["genomics"]={"header_span_bases":span,"seq_len_min_max":[min(gl),max(gl)],"share_with_len_equal_span":sum(x==span for x in gl)/len(gl),"unique_sequences":len(set(by["genomics_biology"]))}
+ok=0;tot=0
+for t in by["symbolic_math"]:
+    m=re.search(r"stores (\d+) crates on each of (\d+) shelves. Later, (\d+)",t);a=int(re.search(r"Answer: (-?\d+)",t).group(1));tot+=1;ok+=a==int(m.group(1))*int(m.group(2))-int(m.group(3))
+o["math_answers_correct"]=[ok,tot];o["math_unique_problems"]=len(set(by["symbolic_math"]))
+json.dump(o,open("/tmp/mat/exp163_synth.result.json","w"),indent=1);print(json.dumps(o,indent=1))

@@ -1,0 +1,29 @@
+{
+ "rc": 0,
+ "stdout_tail": [
+  "      -> Created primary logo: /tmp/run179/a/b/assets/logo.jpg and /tmp/run179/a/b/assets/logo.png",
+  "[+] IMF logo created successfully!"
+ ],
+ "stderr_tail": [],
+ "size_new": [
+  1376,
+  768
+ ],
+ "size_committed": [
+  1376,
+  768
+ ],
+ "pixels_differing": 48179,
+ "max_diff": 239,
+ "total_pixels": 1056768,
+ "sha_new": "faf48bdced56d55c",
+ "sha_committed": "3827cf9203be3fa1",
+ "B_liberation": {
+  "pixels_differing": 0,
+  "max_diff": 0
+ },
+ "B_dejavu": {
+  "pixels_differing": 62565,
+  "max_diff": 239
+ }
+}

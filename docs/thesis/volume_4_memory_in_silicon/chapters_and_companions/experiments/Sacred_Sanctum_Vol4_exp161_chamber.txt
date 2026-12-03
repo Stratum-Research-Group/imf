@@ -1,0 +1,49 @@
+"""exp161: imf/hyper_lattice_chamber_store.py at d35ba31 (unchanged at 22fd4f2f if the diff is empty), CPU, small sizes (embed 64/128, hyper 4096-65536; the docstring range is 1e4-1e9, so large D is projected, not measured). A) cross-process determinism of project_to_hyperspace under PYTHONHASHSEED 1 vs 2. B) retrieval: insert 50 random facts, query with exact and noisy vectors, top-1 accuracy, reconstruction cosine and residual norm. C) cross-chamber orthogonality against sqrt(2/(pi D)). D) projection time vs hyper_dim. Captured run output, not committed."""
+import sys,json,subprocess,time,math,os
+sys.path.insert(0,"/downloads/imf")
+import types
+for n,a in (("imf.triton_unitary_ssm_kernel","fused_unitary_ssm_forward"),("imf.kernels.triton_fused_poincare_discrete_camassa_holm","triton_poincare_discrete_camassa_holm")):
+    m=types.ModuleType(n);setattr(m,a,None);sys.modules[n]=m
+if len(sys.argv)>1 and sys.argv[1]=="proj":
+    import torch;from imf.hyper_lattice_chamber_store import HyperLatticeChamberStore as H
+    s=H(embed_dim=64,hyper_dim=1024,device=torch.device("cpu"));x=torch.arange(64.).sin()
+    print(json.dumps(s.project_to_hyperspace(x,"chamber_a").tolist()));sys.exit()
+import torch,torch.nn.functional as F
+from imf.hyper_lattice_chamber_store import HyperLatticeChamberStore as H
+o={}
+outs=[]
+for hs in ("1","2","1"):
+    r=subprocess.run([sys.executable,__file__,"proj"],capture_output=True,text=True,env=dict(os.environ,PYTHONHASHSEED=hs));outs.append(json.loads(r.stdout))
+a=torch.tensor(outs[0]);b=torch.tensor(outs[1]);c=torch.tensor(outs[2])
+o["A_cross_process"]={"same_hashseed_identical":bool(torch.equal(a,c)),"different_hashseed_cosine_full_vector_D1024":float(F.cosine_similarity(a,b,dim=0))}
+torch.manual_seed(0)
+for E,D in ((64,4096),(128,16384)):
+    s=H(embed_dim=E,hyper_dim=D,active_k=24,device=torch.device("cpu"));N=50
+    X=F.normalize(torch.randn(N,E),dim=-1);cos=[];res=[]
+    for i in range(N):
+        f=s.insert_fact("c",f"k{i}",X[i]);ht=s.project_to_hyperspace(X[i],"c");cos.append(float(F.cosine_similarity(ht,f.reconstructed_vector,dim=0)));res.append(f.residual_norm)
+    acc={}
+    for name,nz in (("exact",0.0),("noise_0.5",0.5),("noise_1.0",1.0)):
+        ok=0
+        for i in range(N):
+            q=F.normalize(X[i]+nz*F.normalize(torch.randn(E),dim=-1),dim=-1)
+            ok+=s.query_chamber("c",q,1)[0][0]==f"k{i}"
+        acc[name]=ok/N
+    o[f"B_E{E}_D{D}"]={"recon_cos_mean":sum(cos)/N,"recon_cos_min":min(cos),"residual_norm_mean":sum(res)/N,"top1_acc":acc,"chance":1/N}
+    s.register_chamber("c2","x");o[f"C_E{E}_D{D}"]={"mean_abs_dot":s.measure_cross_chamber_orthogonality("c","c2",256),"sqrt_2_over_pi_D":math.sqrt(2/(math.pi*D)),"one_over_sqrtD":1/math.sqrt(D)}
+s=H(embed_dim=64,hyper_dim=4096,active_k=24,device=torch.device("cpu"));N=1000;X=F.normalize(torch.randn(N,64),dim=-1);dec=[]
+for i in range(N):
+    f=s.insert_fact("big",f"k{i}",X[i])
+    if i<100: dec.append(float(F.cosine_similarity(s.project_from_hyperspace(f.reconstructed_vector,"big"),X[i],dim=0)))
+ok={}
+for nz in (0.0,1.0):
+    hits=0
+    for i in range(0,N,10):
+        q=F.normalize(X[i]+nz*F.normalize(torch.randn(64),dim=-1),dim=-1);hits+=s.query_chamber("big",q,1)[0][0]==f"k{i}"
+    ok[str(nz)]=hits/100
+o["E_N1000_E64_D4096"]={"top1_on_100_probes":ok,"chance":0.001,"decode_back_cos_mean_first100":sum(dec)/len(dec)}
+t={}
+for D in (16384,65536,262144):
+    s=H(embed_dim=128,hyper_dim=D,device=torch.device("cpu"));x=torch.randn(1,128);t0=time.time();s.project_to_hyperspace(x,"c");t[D]=round(time.time()-t0,4)
+o["D_projection_seconds_embed128"]=t
+json.dump(o,open("/tmp/mat/exp161_chamber.result.json","w"),indent=1);print(json.dumps(o,indent=1))

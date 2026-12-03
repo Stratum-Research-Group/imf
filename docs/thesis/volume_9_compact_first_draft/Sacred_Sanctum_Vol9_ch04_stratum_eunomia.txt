@@ -1,0 +1,103 @@
+Chapter 4
+Stratum Eunomia: Governance as the Product
+
+When the platform's job is to control who can touch what, the
+trust boundaries are the architecture.
+
+
+4.1  The system
+---------------
+Stratum Eunomia is the author's combined Koinon + Nomos project,
+named by him on October 13, 2026 (Greek eunomia, "good order"),
+and defined by him as the first component of Stratum, his
+Palantir-style full-stack platform. This chapter draws on the
+project's design lineage and a dated first code review; no fresh
+review of the repository was performed for this volume. The
+component map carried over from the design phase: Nomos
+(markings, governance, audit), Eidos (ontology), Hyle (storage),
+Rhoe (pipelines), Hedra (runtime), Thea (applications),
+Logos/Paradeigma (models), Pompe (delivery), Tekmerion
+(evidence), and Akra (edge) - a data-and-ontology core with
+security, pipelines, and delivery around it.
+
+4.2  State at the first review
+------------------------------
+A first code review at commit f8c5cd4 (October 13, 2026) covered
+five Rust workspaces and described a substantial prototype short
+of production readiness. Its verified findings at that date: 222
+passing tests that did not exercise the trust boundaries;
+reproduced priority-zero issues including an unauthenticated
+session-revoke path, Restricted-marked objects leaking through
+object-set queries, a cross-tenant read in the runtime store, a
+non-isolating sandbox, and reconstructible crypto-shredding keys;
+formatting checks failing across all five workspaces; and locked
+dependencies requiring a newer Rust than the declared toolchain
+(1.85 versus 1.80). The review also left a structural question
+open: of the 62 numbered work packages (repairs, then capability
+builds, then extra tooling), whether packages 38-62 should remain
+inside Eunomia or become separate Stratum components. Which of
+these findings have since been resolved is not established here;
+this chapter does not present any of them as currently open
+blockers, only as the last verified state.
+
+4.3  What the findings teach
+----------------------------
+Marked as this volume's judgment from that one dated review: the
+priority-zero findings sit exactly on the boundaries a governance
+product exists to defend - session authority, object-level
+markings, tenant isolation, sandboxing, key lifecycle. Systems
+with enforcement duties need tests that exercise what a
+restricted principal cannot do, and a suite of 222 passing tests
+that never crosses those boundaries leaves the product's core
+claim unexercised. A passing regression test, when one is added,
+is evidence that a bounded fix held on the tested path - not
+proof of a negative generally, and this volume treats it that
+way.
+
+4.4  The operating procedure (proposed)
+---------------------------------------
+  1. Convert each reviewed finding class into an executable
+     regression test crossing the relevant boundary, and treat
+     the finding as closed when the test's committed output shows
+     the fix holding on the tested path.
+  2. Keep the work-package ledger honest in the series' sense:
+     status changes cite test outputs, not intentions.
+  3. Resolve the structural question (which packages belong to
+     Eunomia) before the capability packages grow, since it
+     decides what the component's name covers.
+  4. Gate toolchain health in CI - the formatting failures and
+     the toolchain-version mismatch are the friction that hides
+     broken builds.
+  5. Keep legacy-system integration (connectors and adapters for
+     clients' existing systems, discussed in the design phase)
+     at design stage until the core boundary tests pass.
+
+4.5  Verification and Provenance
+--------------------------------
+Sections 4.1-4.2 restate the project's design lineage and the
+dated first review (commit f8c5cd4, October 13, 2026) in ordinary
+terms. No fresh repository review was performed for this volume;
+test counts, finding severities, and workspace state are as of
+that date and not reverified. Recommendations in 4.4 are proposed
+procedures, not mandates.
+
+4.6  Chapter Summary and Formal Manifest
+----------------------------------------
+1. Stratum Eunomia is the governance-first component of the
+   author's platform, named and scoped by his decision of
+   October 13, 2026.
+2. At its one dated review: five Rust workspaces, 222 passing
+   tests not crossing trust boundaries, and priority-zero
+   findings on exactly those boundaries; later state unverified.
+3. The proposed procedure: findings become boundary-crossing
+   regression tests, ledger closure cites outputs, the structural
+   split is decided before growth, toolchain health is gated.
+
+References
+----------
+Project design lineage (Koinon/Nomos phases); first code review
+at commit f8c5cd4 (October 13, 2026). Project repository not
+inspected for this volume.
+
+Chapter 5 turns to operating the compute side of the author's
+setup: the home fleet as infrastructure, runbook included.

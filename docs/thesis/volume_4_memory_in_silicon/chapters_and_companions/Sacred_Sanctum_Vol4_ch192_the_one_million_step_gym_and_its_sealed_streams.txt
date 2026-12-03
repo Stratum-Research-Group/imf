@@ -1,0 +1,40 @@
+Vol IV - Chapter 192: The One-Million-Step Gym and Its Sealed Streams: What the Digests Prove
+
+"A digest proves that a file is the file. It does not prove what is in it."
+
+SCOPE
+This chapter audits imf/massive_1m_gym.py (240 lines, commit d35ba31; unchanged at 22fd4f2f by empty diff), the first of the million-step runners, and opens four sealed archives that are present in the pinned tree: dist/imf_megascale_1m_gym.tar.zst and the first three passes of the later 20-pass run, dist/gym_20m_corpus/gym_1m_pass_01 to 03.tar.zst. Chapter 191 said the archives were checked by SHA-256 only because no zstd decoder was installed. That is superseded here: a decoder was found in the Node runtime on this machine, the archives were unpacked into a scratch directory, and their streams were read. Experiment 171 does the unpacking and the comparison; the repository was not touched. No Lean was run.
+
+CLAIMS UNDER TEST
+The module docstring says the gym covers "10 Deep Mathematical and Theoretical Physics Families" and runs "multi-process parallel batch verification in Lean 4 with 0 axioms". The sealed signature file (dist/IMF_MEGASCALE_1M_FINAL_SIGNATURES.json, identical to dist/IMF_MEGASCALE_1M_MANIFEST.json) says 1,000,000 theorems verified, axioms_used 0, a raw stream SHA-256, an archive SHA-256 and SHA-512, 689.98 seconds and 1,449.31 steps per second.
+
+K-696. This is the same ten-statement set as Chapter 191. The ten families and their Lean templates in massive_1m_gym.py are equal, as Python data, to those in run_20x_1m_gyms.py (checked by comparison in experiment 171). So the 20-pass runner of Chapter 191 repeats this gym with a pass number in the theorem name. The conclusions of Chapter 191 K-690 and K-691, ten distinct statements and open-problem labels on one-line identities, apply to this gym as well.
+
+K-697. The sealed 1,000,000-step archive is exactly what its signature says it is. The archive's SHA-256 matches the signature. Unpacked, it holds one file of 1,000,000 JSON lines (about 181 MB, which the archive compresses by roughly 117 times, the ratio expected of one repeated record shape). The stream's SHA-256 equals the signature's raw_stream_sha256. Its 1,000,000 records have 1,000,000 distinct step numbers (1 to 1,000,000) and theorem names, 10 families at 100,000 each, and the value pair (axioms 0, certified true) in every record. The file's recorded modification time is 20:13 local on 2026-11-23, which is the signature's 18:13:59Z in the author's time zone. All of this is a measured consistency check, and it is a good one.
+
+K-698. The stream is the script's own constants and nothing else. Replaying the script's record construction gives a set of 1,000,000 records that is equal to the stream's record set, with no record in one and not the other. No line contains Lean source, Lean output, an axiom list read from Lean or a timing. The "axioms: 0" and "certified: true" in each line are the constants written by the script before any batch was verified (Chapter 191 K-692). The digest therefore proves that the committed stream is the stream the signature names. It does not show that Lean accepted a single statement, and no check made here shows that either.
+
+K-699. The same holds for the three sealed passes, and the order inside each stream shows the scheduling. Each of passes 1 to 3 has an archive digest and a stream digest that match the manifest, 1,000,000 distinct step numbers (1 to 1,000,000, then 1,000,001 to 2,000,000, then 2,000,001 to 3,000,000), 1,000,000 distinct names, 10 families and the same constant pair. Each stream's record set equals the replay of the 20x script. The records are not in step order: pass 1 starts at step 24,001 and the three streams have 132, 130 and 153 places where the next step is not the previous step plus one (the 1M gym stream has 175). That is the order in which worker batches finished, which agrees with Chapter 190 K-688. A reader cannot rebuild a stream digest by replaying the generator in step order; they can only check the committed stream, which is what was done here.
+
+K-700. The manifest's timing and version claims stay unmeasured. The 689.98 seconds and 1,449.31 steps per second in the signature, and the pass times in the 20-pass manifest, come from the author's run; this chapter reads them and does not reproduce them. The signature writes "Lean 4 Core v4.16.0 (Zero External Axioms)" as a constant string in the script. The Century 100K signature written 51 minutes earlier the same day (2026-11-23T17:22:34Z) says "Strict Lean 4.33.1 formal derivations", and the repository's lean-toolchain file says v4.33.1. Both strings cannot describe the same kernel; which is right for the run is not recoverable from these files.
+
+SUPERSEDED NOTE
+Chapter 191 K-693 says the archives were not unpacked and that their compressed sizes were consistent with repetitive lines as a judgment. The archives are now unpacked and read, and the repetition is measured (K-697). Chapter 191's other claims are unchanged. Chapter 190 K-688 is confirmed by four real streams.
+
+WHAT IS RIGHT
+The sealing is honest in the narrow sense: every digest checked here matches and every stream is complete, with no missing or duplicated step number. The runner writes the whole record set and fails loudly if Lean is unavailable. A reader can verify four million records in half a minute, which few corpora allow.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 171 runs in about 34 seconds. Captured run output, not committed in the repository. The Node zstd decoder was used because no zstd program is installed. Not run: Lean on the ten templates, the other 17 passes (archives absent), or the sealed Century 100K archives, which belong to a different generator and are read in the next chapter.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-696: the 1M gym and the 20x runner share one ten-template set.
+2. K-697: the sealed 1M archive, its stream digest, counts and timestamp all agree with the signature.
+3. K-698: the stream contains the script's constants only; no Lean text or output.
+4. K-699: passes 1 to 3 agree with their manifest; write order reflects scheduling.
+5. K-700: timings are the author's; the Lean version string (4.16.0) conflicts with 4.33.1 elsewhere.
+
+REFERENCES
+imf/massive_1m_gym.py (docstring; FAMILIES; run_1m_gym; signatures). dist/IMF_MEGASCALE_1M_FINAL_SIGNATURES.json; dist/IMF_MEGASCALE_1M_MANIFEST.json; dist/imf_megascale_1m_gym.tar.zst; dist/IMF_20M_GRAND_CORPUS_MANIFEST.json; dist/gym_20m_corpus/gym_1m_pass_01 to 03.tar.zst; dist/IMF_CENTURY_100K_FINAL_SIGNATURES.json (format string); lean-toolchain. Chapters 190, 191. Experiment 171 files.
+
+Next: Chapter 193 reads the two-thousand-step frontier gym.

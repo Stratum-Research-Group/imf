@@ -1,0 +1,30 @@
+# Exp 168: imf/multi_step_unsolved_proof_engine.py at d35ba31. Run in a scratch dir with the repo on sys.path; no Lean on this machine.
+import os,sys,re,json,tempfile,io,contextlib,shutil
+R="/downloads/imf";d=tempfile.mkdtemp();os.chdir(d);sys.path.insert(0,R)
+import types
+for n,attrs in (("imf.triton_unitary_ssm_kernel",{"fused_unitary_ssm_forward":None}),("imf.kernels.triton_fused_poincare_discrete_camassa_holm",{"triton_poincare_discrete_camassa_holm":None})):
+    m=types.ModuleType(n)
+    for k,v in attrs.items(): setattr(m,k,v)
+    sys.modules[n]=m
+from imf.multi_step_unsolved_proof_engine import MultiStepUnsolvedProofEngine as E
+e=E();buf=io.StringIO()
+with contextlib.redirect_stdout(buf):res=e.verify_all_pipelines()
+out=buf.getvalue()
+steps=[(p.pipeline_id,s) for p in e.pipelines for s in p.steps]
+syms=[s.theorem_symbol for _,s in steps]
+refs=sum(1 for _,s in steps for y in syms if y!=s.theorem_symbol and y in s.lean_code)
+doc=open(R+"/imf/multi_step_unsolved_proof_engine.py").read().split('"""')[1]
+doc_steps={"Lemma":len(re.findall(r"Lemma \d",doc)),"Theorem":len(re.findall(r"Theorem \d",doc))}
+# spot-check by brute force over small ranges (a sanity test of the statements, not a proof)
+ok=all(3*(2*k+1)+1==6*k+4 and 6*k+4==2*(3*k+2) for k in range(2000)) and all(3*(4*m+1)+1==4*(3*m+1) and (m==0 or 3*m+1<4*m+1) for m in range(2000))
+ok2=all(max(a-b,0)<=a for a in range(60) for b in range(60)) and all(a<=a+b for a in range(60) for b in range(60))
+cert_line=[l.strip() for l in out.splitlines() if "Summary:" in l or "Formally Verified" in l]
+o={"pipelines":len(e.pipelines),"steps_total":len(steps),"docstring_lemma_theorem_items":doc_steps,"docstring_items_total":sum(doc_steps.values()),
+"steps_per_pipeline":{p.pipeline_id:len(p.steps) for p in e.pipelines},"cross_step_references_in_lean_code":refs,
+"step_results":res["certified_steps"],"all_report_fully_certified":[p["fully_certified"] for p in res["pipelines"]],
+"steps_failed_lines":[l.strip()[:90] for l in out.splitlines() if "FAILED" in l][:3],"error_line_sample":[l.strip()[:140] for l in out.splitlines() if "Error:" in l][:1],
+"summary_lines_printed":cert_line,"python_spot_check_collatz_identities_2000":ok,"python_spot_check_nat_inequalities_60x60":ok2,
+"log_lines_written":len(open(d+"/data/rsi_experience_buffer/multi_step_unsolved_proofs.jsonl").read().splitlines()),
+"names_mentioning_conjecture_terms_in_lean":[s.theorem_symbol for _,s in steps if re.search(r"collatz|ns_|pnp_",s.theorem_symbol)] and len(syms),
+"lean_on_path":shutil.which("lean")}
+json.dump(o,open("/tmp/mat/exp168_multistep_engine.result.json","w"),indent=1);print(json.dumps(o,indent=1))

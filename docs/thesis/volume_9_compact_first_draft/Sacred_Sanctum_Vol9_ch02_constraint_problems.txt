@@ -1,0 +1,93 @@
+Chapter 2
+Constraint Problems: An Independent TensorSAT Case Study
+
+(A note on naming: the author's Westdene community security
+platform - Chapter 3 - is also abbreviated WCSP in his project
+materials. This chapter is an independent case study of TensorSAT's
+own CNF tooling and claims no connection to that platform.)
+
+
+2.1  The CNF front end
+----------------------
+TensorSAT ships a constraint-problem front end,
+tensorsat/cnf_preprocessor.py (156 lines), with three operations:
+from_dimacs (a token-streaming DIMACS parser with a strict mode
+that validates headers, counts, bounds, and terminal zeros),
+extract_variable_interaction_graph, and
+partition_sparse_and_dense_cliques. This chapter ran it (run record
+FM-2) before writing anything else about it. Per the library's
+design, the partition exposes which parts of an instance's
+interaction graph are dense; whether any routing based on that
+density yields a computational advantage is a complexity and
+solver question this chapter does not measure and does not assume.
+
+2.2  Run record FM-2
+--------------------
+Environment: CPU-only test environment, torch 2.14.1+cpu,
+TensorSAT @ b2e2ea3. Driver, executed verbatim:
+
+    python3 -c "
+    from tensorsat.cnf_preprocessor import CNFFormula
+    d = 'p cnf 4 4\n1 2 0\n-1 3 0\n-2 -3 4 0\n1 -4 0\n'
+    f = CNFFormula.from_dimacs(d, strict=True)
+    print(f.n_vars, f.clauses)
+    print(f.extract_variable_interaction_graph())
+    print(f.partition_sparse_and_dense_cliques())
+    "
+
+Observed outputs:
+  - Parse: 4 variables, clauses [[1,2],[-1,3],[-2,-3,4],[1,-4]] -
+    strict mode accepted the well-formed instance.
+  - Interaction graph: {1:{2,3,4}, 2:{1,3,4}, 3:{1,2,4}, 4:{1,2,3}}
+    - the complete graph K4, correct for an instance where every
+    pair of variables shares a clause.
+  - Partition: a 4-tuple ([{1,2,3,4}], [], [the four clauses], []) -
+    the toy instance classified as one dense clique with empty
+    sparse partitions.
+What FM-2 establishes: the parser and both graph operations run
+end-to-end on a small well-formed instance, with outputs matching
+hand-computed expectations at toy scale. What it does not:
+strict-mode rejection of malformed input (source-inspected, not
+exercised), behavior at SAT-competition scales, and any end-to-end
+solving or model-counting result. No committed #SAT result files
+were found at the pin (scoped search as in Chapter 1).
+
+2.3  The operating procedure the evidence supports
+--------------------------------------------------
+  1. Parse with strict=True in production; strict mode is off by
+     default (source-inspected), and silently accepted malformed
+     input is a source of silent drift.
+  2. Inspect the partition output before invoking anything
+     heavier; the tuple is small and printable, and FM-2 shows it
+     can be checked by hand at toy scale. A sparse partition is a
+     legitimate outcome, not a defect signal; the partition is
+     information, not a verdict.
+  3. Treat any end-to-end solving-time or model-count figure as
+     repository-reported until reproduced at the operator's scale;
+     the committed benchmark harnesses target attention, not #SAT.
+
+2.4  Verification and Reproducibility
+-------------------------------------
+FM-2 as recorded in 2.2 (verbatim driver, observed outputs).
+Static: cnf_preprocessor.py (strict-mode checks per the from_dimacs
+docstring; three public methods). Scoped absences: no committed
+#SAT results; strict-rejection paths unexercised.
+
+2.5  Chapter Summary and Formal Manifest
+----------------------------------------
+1. The CNF front end - strict DIMACS parsing, interaction graph,
+   sparse/dense partitioning - is present and executed successfully
+   at toy scale (FM-2, verbatim driver included).
+2. Strict parsing is opt-in; production use should enable it
+   (source-inspected default).
+3. End-to-end #SAT performance claims are repository-reported,
+   unreproduced; no committed result files found.
+
+References
+----------
+TensorSAT @ b2e2ea3: tensorsat/cnf_preprocessor.py; README.md.
+Chapter 1 of this volume (FM-1; label policy).
+
+From the library's constraint tooling to the author's own streets:
+Chapter 3 takes up WCSP - Westdene Crime Mapping - as a case study
+in operating a civic system with evidence standards.

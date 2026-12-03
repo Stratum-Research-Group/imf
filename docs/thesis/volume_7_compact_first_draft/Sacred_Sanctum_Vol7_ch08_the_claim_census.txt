@@ -1,0 +1,134 @@
+=====================================================================
+CHAPTER 8: THE CLAIM CENSUS
+=====================================================================
+
+"A ledger earns its name when every line says where to check it."
+
+Abstract
+--------
+This chapter is the census: every claim class the series has used,
+with its definition, its evidence standard, and its homes across
+Volumes IV-VII. The taxonomy is the volume's frontmatter made
+operational - seven labels, each with a checkable address - and the
+census counts what four volumes of applying it have produced. The
+result is the current shape of the project's certainty: what is
+proved, what is measured, what is reported, what is projected, and
+what is open.
+
+8.1  The seven labels, with evidence standards
+----------------------------------------------
+  measured            A number cited from a committed result file,
+                      naming generator script and repo pin. Standard:
+                      the file exists at the pin and is cited. These
+                      are repository-reported results. Independent
+                      regeneration is a stronger, separately labeled
+                      status and is claimed only where a run record
+                      exists (e.g. this volume's Ch. 6 battery run).
+  author-reported     A number from documentation only. Standard:
+                      the document is quoted; the absence of a
+                      committed artifact is verified by search.
+  projected           An estimate by arithmetic or analogy.
+                      Standard: the derivation is shown.
+  needs-measurement   Code or claims exist; the number or check has
+                      never been committed. Standard: the gap is
+                      named precisely enough to be closed.
+  proved-faithful     A kernel-checkable theorem whose statement
+                      mentions the objects of the claim, with the
+                      Chapter 4 decomposition now mandatory:
+                      statement fidelity (source-read) and kernel
+                      checking (observed run or committed artifact)
+                      are reported separately.
+  proved-vacuous      Kernel-checkable text whose statement says
+                      nothing about the claim. Standard: the file is
+                      quoted, not characterized.
+  design analysis     Reasoning about code, not an empirical claim.
+
+The labels are conjunctive where life is conjunctive: a measurement
+can rest on an author-reported baseline; a proof can be faithful and
+unobserved to compile. The census records combinations explicitly
+rather than forcing single labels.
+
+8.2  The census across four volumes
+-----------------------------------
+Counts here are of distinct ledger entries, not of every sentence;
+the ledgers are the volumes' own registers, and the homes are cited.
+
+  Volume IV (Memory in Silicon): 35,552 words; benchmark register
+  anchored to committed result files (measured); F-01..F-07 defect
+  ledger (design analysis findings, each with evidence); one
+  post-delivery erratum (F-07), published in the same format.
+
+  Volume V (The Weight of a Bit): 23,444 words; WEFT
+  findings W-01 (release-gate integrity, release-blocking) and W-02
+  (container checksum constant) - measured text and configuration
+  evidence; benchmark claims author-reported where the repo offered
+  documents without artifacts.
+
+  Volume VI (Learning Within the Operator): 15,388 words; the
+  deciding experiment published as committed and negative
+  (Transformer 0.995 vs structured 0.288-0.306 MQAR at 98.9k
+  parameters, 3 seeds - measured, R-V6-1..R-V6-9 register);
+  F-08/F-09/F-10 (design analysis with quoted source).
+
+  Volume VII (this volume): the P-series - P-01, P-02 (proved-
+  vacuous, quoted in full or by diff), P-03, P-04, P-05, P-06
+  (measured text/configuration/static reachability); the run record
+  of Chapter 6 (measured: 6 passed, 1 import-blocked); the coverage
+  cones of Chapter 4 (measured static reachability: 49/205, 84/156,
+  516/523); the proved-faithful calibration of Chapter 2
+  (statement fidelity source-read; kernel-check component resting on
+  committed repository documents, unobserved by this volume).
+
+8.3  What the census shows
+--------------------------
+Three observations fall out of lining the four volumes up.
+
+The cited spine holds. Every headline number the series has asked a
+reader to believe - the Vol VI deciding experiment, the Vol IV
+benchmark register, the T6/T7-pinned artifacts - has a committed
+result file cited behind it. Those are repository-reported results;
+independent reproduction is observed only where a run record exists,
+which today means this volume's Chapter 6 battery run (T6/T7 passing
+in this environment) and nothing broader. No wider validation is
+claimed.
+
+The proof side is where the labels bit. Five of this volume's six
+P-findings are formal-corpus findings; the taxonomy's proof labels
+(proved-faithful with its two components reported separately,
+proved-vacuous) exist because the census needed them. Before this
+volume the ledger had no row that could hold CayleyUnitarityProof.
+
+The open column is now explicit. Needs-measurement is no longer an
+absence but a list: observed compilation of the formal corpora;
+per-declaration axiom footprints; the WEFT registry-to-tree mapping;
+the scaled-Cayley correspondence; the T5 causality check in a
+triton-bearing environment; the Vol IV page-count decision. Each
+item has a named closer (a command, a run, a mapping document), which
+is what distinguishes a backlog from a fog.
+
+8.4  Verification and Reproducibility
+-------------------------------------
+1. Word counts and registers: the volumes' own frontmatter and
+   PROGRESS ledgers; Vol VI experiment numbers from its Appendix A
+   register (R-V6-1..R-V6-9) and committed result files.
+2. The P-series, cones, and run record: this volume's Ch. 3-6, each
+   with its pin and command.
+3. Classification: this chapter is a census - every entry points at
+   the chapter or artifact where its evidence lives.
+
+8.5  Chapter Summary and Formal Manifest
+----------------------------------------
+1. Seven labels, each with an evidence standard and a checkable
+   address; combinations recorded explicitly.
+2. Four volumes censused: the cited spine holds (repository-reported
+   results with committed files; independent reproduction limited to
+   the Ch. 6 run); the proof side generated five of six P-findings;
+   the open column is a named backlog, each item with a closer.
+3. The taxonomy's proof labels now decompose fidelity from kernel
+   checking; Chapter 2's calibration and Chapter 3's autopsies are
+   the two poles.
+
+References
+----------
+[1] Volumes IV-VI frontmatter, registers, and ledgers.
+[2] This volume, Ch. 2-7.

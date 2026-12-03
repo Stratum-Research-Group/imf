@@ -1,0 +1,131 @@
+Chapter 5
+The Economics: What Owned Compute Costs
+
+Running your own machine has a price, and so does renting someone
+else's. Comparing them is a measurement, not a slogan.
+
+
+5.1  The framework before the numbers
+-------------------------------------
+Owned compute (Chapter 1's S3) was defined as ownership and control.
+This chapter is about the separate question: what does it cost to
+run, and what does it replace? The honest framework has five terms,
+and this volume can fill none of them with measured values:
+
+  C_local  = (measured watts / 1000) x measured hours x the owner's
+             tariff per kWh, in an explicit currency over an
+             explicit time horizon, + hardware amortized over the
+             same horizon
+  C_api    = measured tokens x the provider's current price per
+             token, at the owner's actual usage pattern, same
+             currency and horizon
+  Break-even: the usage level where C_local < C_api
+
+Every term needs an instrument reading or a current price fetch at
+comparison time; none is a constant a document can carry. In the
+sources inspected for this chapter, none of these terms has been
+measured (scoped absence, per 5.3). This
+chapter's job is narrower: inventory what the repositories commit
+toward those terms, label it, and find whether the instruments
+exist. Static inspection throughout; no power or cost measurement
+was performed.
+
+Analogy: a car's fuel economy sticker is not your fuel bill. The
+sticker comes from a standard cycle; your bill comes from your
+driving. This chapter checks whether the fleet has a sticker, a
+fuel gauge, or only a brochure.
+
+5.2  The energy benchmark that reads no meter
+---------------------------------------------
+Finding S-10 (static). scripts/benchmark_energy_efficiency.py is
+docstringed as an "Edge Energy Consumption & Joules-per-Token
+Benchmark Engine" evaluating "real-time Joules-per-token, package
+TDP, and battery lifetime." Its body is a constant table: six rows
+of power_w and tok_s values (4.2 W at 38.4 tok/s up to 65.0 W at
+4.3 tok/s), from which the other two columns are derived by
+arithmetic this chapter verified: mj_per_tok = power_w / tok_s x
+1000 (4.2/38.4 = 109.4; 65.0/4.3 = 15,116.3 - matching the table),
+and battery_hours = 50 / power_w. Two hardcoded constants per row,
+their provenance not established, two derived columns, and no
+measurement code in the file. The
+report the script generates goes further than its data: it declares
+"Energy Accounting: Linux RAPL CPU Package & DRAM Subsystems" in
+prose, while the script contains no RAPL access at all. An
+accounting method is claimed in the output that the generator never
+performs.
+
+5.3  The real meter, committed and unrun
+----------------------------------------
+The instruments exist elsewhere in the same repository.
+scripts/profile_power_energy.py reads a hardcoded Linux powercap
+path (/sys/class/powercap/intel-rapl:0/energy_uj, lines 19-20) for
+CPU package energy, and queries GPU power by subprocess to the
+nvidia-smi binary (--query-gpu=power.draw,..., line 31-32); its
+header comment also mentions NVML, but the inspected code uses the
+nvidia-smi CLI, not an NVML API binding. Source-inspected, execution
+unobserved by this volume. scripts/run_retention_benchmark.py:36
+independently invokes nvidia-smi for power.draw. Two scoping notes.
+First, availability of the hardcoded powercap path on the
+documented fleet host (an AMD Ryzen 5 7600X, inventory-reported,
+Chapter 1) is unverified; this chapter claims nothing about its
+compatibility either way. Second, the nvidia-smi mechanism requires
+a compatible NVIDIA GPU and driver with power-query support, on any
+host. Finally, an instrument's existence establishes capability,
+not practice: no committed result file of measured watts was found
+in the inspected sources (scripts/, benchmarks/results/,
+docs/reports/). Scoped absence.
+
+5.4  What an honest economics chapter would require
+---------------------------------------------------
+Specified, not yet run (needs-measurement): (a) a power-profiled
+serving run on the fleet host using profile_power_energy.py or
+equivalent, with the run record discipline of this volume -
+commands, counters, host, date; (b) the owner's tariff per kWh
+applied to measured kWh; (c) provider prices fetched at comparison
+time, never carried as constants; (d) hardware amortized at the
+owner's actual purchase prices over the same horizon; (e) the
+break-even usage computed from (a)-(d), with the sensitivity
+stated. Until (a) exists, the energy figures in the inspected
+benchmark script (S-10) remain hardcoded constants with
+unestablished provenance; this chapter claims nothing about energy
+figures outside the inspected sources. This volume will not restate
+any of them as measurements, and no cost number appears in this
+chapter because none could be grounded.
+
+5.5  Verification and Reproducibility
+-------------------------------------
+scripts/benchmark_energy_efficiency.py: 84 lines; DATA table
+constants; derived columns verified arithmetically as in 5.2. A
+case-insensitive search for "rapl" in this file has exactly one
+hit: the string literal in the generated report prose (line 67);
+the file's code contains no powercap, sysfs, or GPU power access.
+scripts/profile_power_energy.py: powercap energy_uj read at lines
+19-20; GPU power via subprocess nvidia-smi at lines 31-32.
+scripts/run_retention_benchmark.py:36 invokes nvidia-smi
+--query-gpu=power.draw. Nothing executed.
+
+5.6  Chapter Summary and Formal Manifest
+----------------------------------------
+1. The economics of owned compute decompose into measured power,
+   tariff, current API prices, and amortization; no term is a
+   document constant, and this chapter commits none.
+2. The committed "energy benchmark engine" is a constant table
+   (provenance unestablished) with derived columns; its generated
+   report prose claims a RAPL accounting the file's code never
+   performs (S-10).
+3. A measurement harness (hardcoded powercap path + nvidia-smi CLI)
+   is committed and unrun; path availability on the fleet host is
+   unverified, and the GPU leg requires a compatible GPU/driver.
+4. The honest chapter is a protocol (5.4), not a table: no cost
+   number is stated because none could be grounded, with currency
+   and time horizon made explicit in the formula.
+
+References
+----------
+WEFT @ 04a2771: scripts/benchmark_energy_efficiency.py;
+scripts/profile_power_energy.py; scripts/run_retention_benchmark.py.
+Chapter 1 (S3 definition; fleet host inventory-reported).
+
+Cost is the last unmeasured pillar. Chapter 6 turns from what the
+machine costs to what it can become: self-modification under
+sovereign control, and the gates the repositories put around it.

@@ -1,0 +1,44 @@
+{
+ "v01": {
+  "chars": 368501,
+  "display_math": 272,
+  "inline_math": 1266,
+  "dollars_left_outside_spans": 0,
+  "code_fences": 130,
+  "fences_containing_dollar": 2,
+  "local_images": 3,
+  "local_images_found": 3,
+  "contains_placeholder_token": false,
+  "committed_pdf_pages": [
+   "168"
+  ]
+ },
+ "v02": {
+  "chars": 339358,
+  "display_math": 397,
+  "inline_math": 2221,
+  "dollars_left_outside_spans": 0,
+  "code_fences": 74,
+  "fences_containing_dollar": 1,
+  "local_images": 4,
+  "local_images_found": 4,
+  "contains_placeholder_token": false,
+  "committed_pdf_pages": [
+   "156"
+  ]
+ },
+ "v03": {
+  "chars": 285348,
+  "display_math": 285,
+  "inline_math": 1768,
+  "dollars_left_outside_spans": 2,
+  "code_fences": 73,
+  "fences_containing_dollar": 2,
+  "local_images": 0,
+  "local_images_found": 0,
+  "contains_placeholder_token": false,
+  "committed_pdf_pages": [
+   "136"
+  ]
+ }
+}

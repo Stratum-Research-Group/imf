@@ -1,0 +1,173 @@
+=====================================================================
+CHAPTER 1: THE THREE AUDITS
+=====================================================================
+
+"A check that cannot fail teaches nothing. The question is what each
+check can see."
+
+Abstract
+--------
+This chapter defines the three audits that any serious formal-methods
+claim must pass: the axiom audit (what foundations the proof uses), the
+sorry audit (whether the proof is complete), and the statement audit
+(whether the theorem says anything about the system it names). The IMF
+and WEFT repositories implement the first two and pass them. The third
+is implemented nowhere, and the rest of this volume demonstrates - by
+sampling, at both repos' current pins - why it is the audit that
+decides what a proof is worth.
+
+1.1  The certificate and the claim
+----------------------------------
+A formal verification pipeline produces a certificate: the Lean kernel
+has checked a proof term against a proposition. The certificate is
+strong. The kernel is small, the logic is standard dependent type
+theory, and the trust base is a few thousand lines of well-reviewed
+code. When lake build succeeds, the proof term really does inhabit the
+proposition.
+
+But the certificate covers the pair (proof, proposition). It says
+nothing about the third party in the room: the claim, the English or
+mathematical sentence in the docstring, the README, or the paper, that
+the proposition is supposed to express. A kernel can certify that
+"cayley_determinant dim = 1" follows from the definitions. It cannot
+certify that "cayley_determinant" deserves its name.
+
+That gap - between the certified proposition and the named claim - is
+where this volume lives. It is not a gap that more compilation can
+close. It closes with reading, and the reading has to be systematic
+enough to survive five hundred files at a time.
+
+1.2  Audit one: the axiom audit
+-------------------------------
+The axiom audit asks what a proof takes for granted. In Lean 4 with
+Mathlib, three axioms are standard: propext (propositional
+extensionality), Classical.choice (the axiom of choice in its type-
+theoretic form), and Quot.sound (the soundness of quotient types).
+These are the working foundations of essentially all mathematics
+formalized in Lean; a proof using exactly these rests on the same
+ground as the rest of the library.
+
+Anything beyond the standard three is debt. A custom axiom is an
+unproved assumption smuggled into the foundations, and in the worst
+case it is the theorem itself re-stated as an axiom - circular
+certification. The instrument for this audit is #print axioms, and IMF
+has built it into a repository-wide tool: scripts/verify_lean4_axioms.py
+runs the builds, checks the axiomatic syntax across lean/,
+lean_pilot/Pilot/, and the thesis proof trees, and emits AXIOMS.md
+(IMF @ d35ba310). The committed AXIOMS.md reports the standard three
+as the allowed set and states "Active Formal Stubs (sorryAx): strictly
+0" across the manifest.
+
+This audit is real and worth keeping. It is the one that catches a
+project quietly assuming what it claims to prove.
+
+1.3  Audit two: the sorry audit
+-------------------------------
+The sorry audit asks whether the proof is finished. Lean's sorry is an
+honest hole: it compiles, it lets development continue, and it pollutes
+the axiom report with sorryAx, which is why the axiom audit's
+"sorryAx: strictly 0" line doubles as the sorry audit. The two audits
+reinforce each other: a proof with a hole shows up in the foundations
+report.
+
+The WEFT FormalSuite states its own version of this contract in every
+file's header: "Kernel-checked with 0 sorry and 0 custom axioms under
+standard CIC foundations" (WEFT formal/*.lean @ 04a2771). Chapter 5
+audits that statement literally and finds it true: the word "sorry"
+appears once per file, inside that comment, and nowhere in proof
+position across the sampled suite.
+
+So both audits pass, at both repos, at the cited pins. The proofs are
+complete and their foundations are standard. Everything said so far is
+genuinely good news.
+
+1.4  Audit three: the statement audit
+-------------------------------------
+The statement audit asks the question neither of the others can: does
+the theorem's statement mention the mathematical objects of the system
+it claims to verify?
+
+The question is testable, and the test is almost embarrassingly simple.
+A theorem claiming to verify the Cayley transform's determinant should
+mention matrices, skew-symmetry, and a Cayley transform in its
+statement. A theorem claiming invariants of paged KV-cache quantization
+should mention pages, caches, or quantization - or, at minimum, a
+definition in the file that connects the proved objects to the named
+system. A theorem whose statement is 0 <= x^2 has no bearing on
+whatever its file is called, because 0 <= x^2 is true of everything
+and therefore about nothing.
+
+This is the audit the repositories lack, and the next two chapters show
+what it finds. Applied to IMF's corpus, it separates the genuine
+Pilot/CayleyOrthogonal.lean - whose statement quantifies over real
+matrices with A^T = -A - from lean/CayleyUnitarityProof.lean, whose
+statement quantifies over a constant. Applied to WEFT's formal suite,
+it proceeds in two steps kept distinct throughout: an exhaustive,
+measured count places the template's theorem names in 463 of the 523
+modules, and a two-file sample read in full finds byte-identical
+generic bodies under distinct names - with the 60-file minority and
+the bodies behind the counted names left open as needs-measurement.
+Neither discovery is visible to the axiom audit or the sorry audit.
+Both are visible to any reader who applies one rule: read the
+statement, and check that it mentions the system.
+
+1.5  Why the third audit is the one that scales
+-----------------------------------------------
+There is an asymmetry worth naming. The first two audits are
+machine-checkable and have been mechanized. The third is a judgment -
+whether a statement is faithful to a claim - and judgments look like
+they should not scale. But the volume of modern proof corpora makes the
+judgment the only thing that matters: when files arrive by the hundred,
+the fraction of files that could smuggle a vacuous statement past a
+syntax audit approaches one. The instrument that cannot see statements
+will report PASS on any mixture of genuine and vacuous proofs, which
+means its PASS carries no information about the mixture.
+
+The third audit scales by sampling and by rule. Sampling: a corpus that
+claims five hundred verified components can be tested on a random
+dozen; if the dozen share one template body, the claim about the corpus
+is settled. Rule: the faithfulness test itself can be mechanized in
+part - a theorem that names a system should use, in its statement, at
+least one definition from that system's model. A theorem over bare
+real numbers that claims a property of a paged cache fails that rule
+automatically. Chapter 4 returns to this as a concrete proposed
+addition to the audit instrument.
+
+1.6  Verification and Reproducibility
+-------------------------------------
+1. The axiom audit instrument: scripts/verify_lean4_axioms.py, IMF @
+   d35ba310; output AXIOMS.md at the repo root. The quoted "sorryAx:
+   strictly 0" line and the allowed-axiom list are from that committed
+   file. [exists in repo]
+2. The sorry/axiom counts for WEFT: grep -c over formal/*.lean @
+   04a2771; both words occur once per file, in the header comment
+   reproduced in Chapter 5. [exists in repo; trivially reproducible]
+3. The claim that no statement audit exists in either repository is a
+   negative claim established by reading the audit scripts
+   (verify_lean4_axioms.py, audit_lean_theorem_deduplication.py,
+   verify_fast_gate.sh): each checks build success, axioms, or sorries;
+   none inspects statement content. Reading-based; a reader can confirm
+   in one sitting.
+
+1.7  Chapter Summary and Formal Manifest
+----------------------------------------
+1. A kernel certificate covers a (proof, proposition) pair. The claim
+   the proposition is supposed to express is outside the certificate,
+   and is the point of failure this volume audits.
+2. Audit one (axioms) and audit two (sorries) are implemented in both
+   repositories and pass at the cited pins: standard foundations,
+   zero holes.
+3. Audit three (statement fidelity) is implemented nowhere and is the
+   audit that separates a verified system from a verified sentence.
+4. The third audit is not impractical: sampling settles corpus-scale
+   claims, and a partial rule - the statement must use the system's own
+   definitions - is mechanizable.
+5. Labels used from here on: a theorem passing audits one and two is
+   "kernel-checked". It earns "proved-faithful" or "proved-vacuous"
+   only from audit three.
+
+References
+----------
+[1] scripts/verify_lean4_axioms.py, AXIOMS.md, IMF @ d35ba310.
+[2] WEFT formal/ suite and header convention, WEFT @ 04a2771.
+[3] The Lean 4 kernel and #print axioms documentation, leanprover/lean4.

@@ -1,0 +1,44 @@
+# Exp 174: scripts/package_century_proof_dataset.py, scripts/auto_seal_100k_gym.py, scripts/watch_and_seal_100k.py at d35ba31, run in a scratch dir on the committed Century stream and on a failed-run stream.
+import os,sys,json,tempfile,subprocess,tarfile,importlib.util,shutil,re,io,contextlib
+R="/downloads/imf";W=tempfile.mkdtemp();os.chdir(W)
+open(W+"/dz.js","w").write("const z=require('zlib'),fs=require('fs');fs.writeFileSync(process.argv[3],z.zstdDecompressSync(fs.readFileSync(process.argv[2])));")
+subprocess.run(["node",W+"/dz.js",R+"/dist/imf_century_100k_gym.tar.zst",W+"/c.tar"],check=True)
+with tarfile.open(W+"/c.tar") as t:t.extractall(W,filter="data")
+BUF="data/rsi_experience_buffer/massive_100000_gym.jsonl";os.makedirs("dist",exist_ok=True)
+def load(name):
+    s=importlib.util.spec_from_file_location(name,R+f"/scripts/{name}.py");m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+o={}
+# A: packager on the committed stream, compare with committed manifest
+pk=load("package_century_proof_dataset");buf=io.StringIO()
+with contextlib.redirect_stdout(buf):pk.package_manifest()
+new=json.load(open("dist/IMF_CENTURY_100K_MANIFEST.json"));old=json.load(open(R+"/dist/IMF_CENTURY_100K_MANIFEST.json"))
+diff={k:(old.get(k),new.get(k)) for k in set(old)|set(new) if old.get(k)!=new.get(k)}
+o["packager_on_committed_stream"]={"keys_differing_from_committed_manifest":sorted(diff),"only_timestamp_differs":sorted(diff)==["timestamp_utc"]}
+card=open("dist/DATASET_CARD_IMF_CENTURY_100K.md").read()
+o["card_line_verification_integrity"]=re.search(r"\*\*Verification Integrity\*\*: (.*)",card).group(1)
+o["card_committed_in_dist"]=os.path.exists(R+"/dist/DATASET_CARD_IMF_CENTURY_100K.md")
+# B: a stream written by a run with no Lean (certified false, axioms -1 on every record)
+shutil.copy(BUF,BUF+".good")
+with open(BUF+".good") as f,open(BUF,"w") as g:
+    for l in f:
+        r=json.loads(l);r["certified"]=False;r["axioms"]=-1;g.write(json.dumps(r)+"\n")
+with contextlib.redirect_stdout(io.StringIO()):pk.package_manifest()
+bad=json.load(open("dist/IMF_CENTURY_100K_MANIFEST.json"));card2=open("dist/DATASET_CARD_IMF_CENTURY_100K.md").read()
+o["packager_on_all_failed_stream"]={"certified_records":bad["certified_records"],"zero_axiom_records":bad["zero_axiom_records"],"certification_rate":bad["certification_rate"],"card_verification_integrity_line":re.search(r"\*\*Verification Integrity\*\*: (.*)",card2).group(1),"card_formal_environment_line":re.search(r"\*\*Formal Environment\*\*: (.*)",card2).group(1)}
+# sealer on the all-failed stream, tar stubbed (no zstd here); and on a stream with an axiom-using record
+sl=load("auto_seal_100k_gym")
+def stub(cmd,check=True):
+    open(sl.DIST_DIR/"imf_century_100k_gym.tar.zst","wb").write(b"x")
+sl.subprocess.run=stub
+with contextlib.redirect_stdout(io.StringIO()):sl.seal_and_archive()
+s=json.load(open("dist/IMF_CENTURY_100K_FINAL_SIGNATURES.json"))
+o["sealer_on_all_failed_stream"]={"total_lines":s["total_lines"],"total_certified_theorems":s["total_certified_theorems"],"axioms_field":s["axioms"]}
+with open(BUF,"w") as g:
+    for i in range(1000):g.write(json.dumps({"step_id":i+1,"certified":True,"axioms":3})+"\n")
+with contextlib.redirect_stdout(io.StringIO()):sl.seal_and_archive()
+s=json.load(open("dist/IMF_CENTURY_100K_FINAL_SIGNATURES.json"))
+o["sealer_on_1000_records_certified_true_axioms_3"]={"total_certified_theorems":s["total_certified_theorems"],"axioms_field":s["axioms"],"reads_field_named":"axioms_count (records use 'axioms')"}
+o["committed_signature_keys"]=sorted(json.load(open(R+"/dist/IMF_CENTURY_100K_FINAL_SIGNATURES.json")))
+o["script_signature_keys"]=sorted(s)
+src=open(R+"/scripts/watch_and_seal_100k.py").read();o["watcher_completion_test"]="line count >= 100,000 only" if "steps >= TARGET_STEPS" in src and "certified" not in src.split("def watch_and_seal")[1] else "other"
+json.dump(o,open("/tmp/mat/exp174_century_packaging.result.json","w"),indent=1);print(json.dumps(o,indent=1))

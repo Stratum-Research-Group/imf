@@ -1,0 +1,153 @@
+Chapter 6
+Self-Modification and Its Gates
+
+A machine you own may change itself. Whether that is a feature or a
+breach depends entirely on the gate, so the gate is what you audit.
+
+
+6.1  The capability and the question
+------------------------------------
+Any serious deployment, owned or rented, can rewrite its own
+artifacts. What sovereignty changes is who sets the rules: on owned
+hardware, the confinement design, its enforcement, and its audit
+trail are the owner's to inspect and to verify. Both repositories
+build toward self-modification. IMF's serving script exposes
+/v1/sandbox/execute and /v1/sandbox/diff - endpoints for running
+and diffing self-produced code. WEFT's weft/autonomous_collective.py
+describes a ten-model loop of self-verification (its docstring
+claims co-execution under 1.36 GB RAM with zero external calls;
+author-reported, unobserved). The sovereignty question is not
+whether the loop exists but what stands between it and the host.
+This chapter reads the gates, and executes one small safe test
+(run record RR-6). Everything else is static inspection.
+
+Analogy: a home workshop can rebuild its own tools, which is why it
+has a fire extinguisher and a door that locks. This chapter checks
+the extinguisher's gauge.
+
+6.2  The engineered gate: IMF's isolation sandbox, read and tested
+------------------------------------------------------------------
+imf/isolated_sandbox.py (IMF @ d35ba310) implements IsolatedSandbox
+on Linux bubblewrap: namespace isolation (--unshare-all), read-only
+system mounts (/usr, /lib, /lib64), an ephemeral private tmpfs,
+a per-run scratch directory, and a timeout guard (default 15 s).
+Three findings from closer inspection and one execution:
+
+Finding S-12 (static; the stored guard that bites nothing). The
+constructor accepts max_memory_mb (default 1024) and stores it
+(lines 25-27) - and the inspected code never references it again.
+The bubblewrap command line carries no rlimit, cgroup, or prlimit
+mechanism; the memory guard is a stored default with no enforcement
+in this file. The timeout guard, by contrast, is enforced
+(subprocess.run timeout). One guard is real, one is a label.
+
+Finding S-13 (static plus execution; a status flag that does not
+report the path taken). The hardened branch (line 44) requires all
+three of the bwrap binary, a uv data directory (~/.local/share/uv),
+and a .venv; if any is missing, the fallback branch (line 64) runs
+a plain local subprocess (uv run python code_file) whose command
+contains no bwrap invocation - the fallback's lack of isolation is
+established statically, by the code. The result dict reports
+"sandboxed": bool(self.bwrap_bin) (lines 80, 91, 101), which
+reflects only whether the bwrap binary exists, not which branch
+ran. Run record RR-6 (CPU-only test environment; module loaded
+standalone via importlib; no network or host settings changed):
+  Environment: bwrap executable present (/usr/bin/bwrap); uv
+    executable present (/usr/local/bin/uv); uv data directory
+    absent; .venv absent - so line 44 is false and the fallback
+    branch is selected.
+  Command: IsolatedSandbox().execute_code("print('hello from
+    test')") via a python3 -c driver loading imf/isolated_sandbox.py
+    standalone (the package __init__ requires triton, absent here).
+  Observed result fields: success=False; exit_code=-1;
+    stderr="Execution timed out after 15s"; sandboxed=True.
+What RR-6 establishes: the fallback branch was selected and the
+result returned sandboxed=True on that branch. What it does not
+establish: the artifact's execution itself timed out, so whether
+payload code ran unconfined is unobserved - the static reading,
+not the run, is what establishes the fallback's lack of isolation.
+
+6.3  The claimed gate: a clearance the inspected script cannot
+     substantiate
+------------------------------------------------------------
+WEFT commits docs/reports/FLEET_SECURITY_AUDIT_REPORT.md: 69 model
+families, 493 .weft shards, 10 tokenizers, "Total Critical Backdoor /
+Trojan Exploits Detected: 0 (ZERO)," "Fleet Security Clearance:
+100% CLEAN / PRODUCTION CLEARED" (author-reported document, dated
+2026-11-28).
+
+Finding S-11 (static; scope precise). The repository also commits
+scripts/audit_fleet_shards.py (261 lines), whose per-file check is
+get_magic: a four-byte read classifying each shard (WEFT / PK /
+GGUF / other), with the remaining logic enumerating directories and
+formatting a table whose shape matches the report's. Whether this
+script produced that report is not established - direct provenance
+remains open. What is established: the inspected script examines no
+weight content and cannot substantiate the report's zero-exploit
+clearance; and no other instrument that scans weight content for
+tampering was found in the inspected sources (scoped absence:
+scripts/, docs/reports/). A four-byte sniff can catch a
+wrong-format file; it cannot detect a backdoored weight, and no
+committed instrument found here can either.
+
+6.4  Integrity, provenance, and behavioral safety are different
+     properties
+-------------------------------------------------------------
+The fix is not one instrument but three distinctions. Integrity:
+a checksum verifies that a file is identical to a trusted baseline -
+the project's RELEASE_CHECKSUMS.sha256 (70 entries) already does
+this for release kits, and extending it to fleet shards would let
+an owner detect any change from a pinned artifact. Provenance:
+where the baseline came from and who pinned it - currently
+documentation, not verification. Behavioral safety: whether an
+intact, well-provenanced model behaves as intended - which no hash
+can answer, because a backdoored weight hashes exactly as well as a
+clean one. S-11's clearance conflates the first with the third.
+Closing it needs a stated threat model (who tampers, where in the
+supply chain, with what access) and instruments per property:
+checksums at load for integrity, pinned provenance records, and
+behavioral evaluations for the rest. Specified here; not found
+committed. Which of these gates matters most depends on that threat
+model, and this chapter declines to rank them without one.
+
+6.5  Verification and Reproducibility
+-------------------------------------
+imf/isolated_sandbox.py: docstring; lines 25-27 (stored memory
+default, no further references); the bwrap command list (no memory
+mechanism); the fallback branch and the sandboxed flag (line-level,
+as quoted in 6.2). Run record RR-6 (CPU-only test environment;
+importlib standalone load; no network or host changes): inputs and
+outputs as in 6.2. scripts/audit_fleet_shards.py: get_magic at
+lines 17-31; table emission at line 184. FLEET_SECURITY_AUDIT_
+REPORT.md summary block as quoted. weft/autonomous_collective.py
+docstring. Nothing else executed.
+
+6.6  Chapter Summary and Formal Manifest
+----------------------------------------
+1. Sovereignty changes who owns the gates, not whether gates are
+   needed; both repositories ship self-modification machinery, and
+   this chapter audited the confinement and audit layers.
+2. IMF's sandbox has one enforced guard (timeout), one
+   stored-but-unenforced guard (memory, S-12), and a fallback
+   branch with no bwrap invocation that returns sandboxed: True
+   when bwrap merely exists - branch selection execution-confirmed
+   in RR-6, payload execution unobserved (S-13).
+3. The fleet security audit's zero-exploit clearance cannot be
+   substantiated by the inspected 4-byte magic-sniff generator;
+   direct provenance is open, and no weight-content scanning
+   instrument was found in the inspected sources (S-11).
+4. Integrity, provenance, and behavioral safety are separate
+   properties; checksums answer only the first, and a threat model
+   must precede any ranking of gates.
+
+References
+----------
+IMF @ d35ba310: imf/isolated_sandbox.py;
+scripts/serve_openai_compatible_api.py (sandbox endpoints).
+WEFT @ 04a2771: scripts/audit_fleet_shards.py;
+docs/reports/FLEET_SECURITY_AUDIT_REPORT.md;
+weft/autonomous_collective.py; RELEASE_CHECKSUMS.sha256.
+
+The gates are mapped, tested where safe, and ranked by no one.
+Chapter 7 collects what owned compute cannot do: the honest limits
+of the sovereign machine.

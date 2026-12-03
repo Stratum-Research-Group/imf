@@ -1,0 +1,137 @@
+THE SACRED SANCTUM
+Foundations of Sovereign Intelligence
+
+Volume VII
+Proof and Measure
+Formal Verification, Falsification Protocols, and the Ledger of Proved, Measured, and Projected
+
+Nicholas Charles Mynhardt
+Stratum Research Group
+
+November 30, 2026
+
+=====================================================================
+HARDWARE BASELINE (all measurements in this volume)
+=====================================================================
+Measurement host: NVIDIA GeForce RTX 4090, 24 GB GDDR6X, driver 566.x,
+CUDA 12.x, as recorded in the committed result files cited per chapter.
+Proof host: Lean 4 toolchain per lean-toolchain files (mathlib v4.33.1
+for WEFT FormalSuite; IMF toolchain per lakefile). Where a measurement
+or proof artifact comes from a different host, that host is named with it.
+
+=====================================================================
+SOFTWARE BASELINE
+=====================================================================
+IMF @ d35ba310 (github.com/Stratum-Research-Group/imf)
+WEFT @ 04a2771 (github.com/Stratum-Research-Group/weft)
+TensorSAT @ b2e2ea3 (github.com/Stratum-Research-Group/TensorSAT)
+Python 3.11+, PyTorch 2.x, Triton 3.x, Lean 4 + mathlib.
+
+=====================================================================
+SOURCE BASELINE AND MEASUREMENT POLICY
+=====================================================================
+Every claim in this volume carries one of seven labels, inherited from
+Volumes IV-VI and extended here with the proof-side distinction this
+volume exists to draw:
+
+  measured            - a number reproduced from a committed result file,
+                        citing generator script and repo pin.
+  author-reported     - a number from documentation only, with no
+                        committed artifact behind it at the cited pin.
+  projected           - an estimate by arithmetic or analogy, not run.
+  needs-measurement   - code exists but the number has never been committed.
+  proved-faithful     - a Lean theorem, kernel-checked with the standard
+                        axioms only, whose statement mentions the actual
+                        mathematical objects of the system it names.
+  proved-vacuous      - a Lean theorem that passes the axiom and sorry
+                        audits while its statement says nothing about the
+                        system it names.
+  design analysis     - reasoning about code, not an empirical claim.
+
+The word "proved" is never used unqualified in this volume. A theorem
+that passes lake build and the axiom audit has earned "kernel-checked";
+whether it has earned "proved" for a claim about a system depends on its
+statement, and that is a separate audit this volume defines and applies.
+
+=====================================================================
+PROLOGUE: THE PROOF LEDGER
+=====================================================================
+
+A proof used to be expensive. That was its recommendation.
+
+When a proof of the Cayley transform's orthogonality took an analyst a
+week with chalk, the existence of the proof meant something all by
+itself: someone had cared enough, and checked enough, to spend the week.
+The artifact was scarce, so the artifact testified.
+
+That economy is gone. In the repositories this volume audits, Lean 4
+files arrive by the hundred: one hundred eighty-four modules in IMF's
+lean/ directory, five hundred twenty-three in WEFT's formal/ suite, each
+one compiling against mathlib, each one carrying a header that reports
+zero sorries and zero custom axioms. The scarcity is inverted. A proof
+is now cheaper than the sentence that claims it.
+
+So the question of this volume is not whether the proofs compile. They
+do; the build gates run, the axiom audits pass, and Volume IV showed the
+instrument that checks. The question is the one the instrument cannot
+answer: what do the proofs say?
+
+Here is the discovery that organizes everything after it. In IMF's
+proof corpus, two files concern the same object - the Cayley transform
+of a skew-symmetric matrix, the algebraic heart of the rolling unitary
+cache that Volumes I and VI measured. One file,
+lean_pilot/Pilot/CayleyOrthogonal.lean, is a real proof: skew-symmetric
+quadratic forms vanish, so I + A is injective, so invertible, so the
+transform (I + A)^{-1}(I - A) is orthogonal, every step built from
+Mathlib's matrix library, the axioms printed at the end. The other,
+lean/CayleyUnitarityProof.lean, defines a function
+cayley_determinant (dim : N) : R := 1 and then proves the theorem that
+cayley_determinant dim = 1 - by rfl, since both sides are the same
+constant. No matrix appears in the file. No skew-symmetry. No Cayley
+transform. The docstring above it claims formal verification of exact
+determinant preservation for the unitary transition. Both files pass
+the same audit, in the same table, with the same word: PASS.
+
+This is not a scandal and this volume does not treat it as one. It is a
+taxonomy problem. The repository has two working audits - an axiom
+audit and a sorry audit - and both are doing their jobs correctly. What
+is missing is the third audit, the one that reads statements and asks
+whether they mention the system they claim to verify. The genuine proof
+and the vacuous one are indistinguishable to every instrument the
+project currently runs. They are trivially distinguishable to a reader.
+This volume builds the reader's test into a protocol.
+
+The same pattern appears at larger scale in WEFT. Its FormalSuite of
+five hundred twenty-three modules advertises zero sorries and zero
+custom axioms, and the advertisement is true - the word "sorry" appears
+once per file, inside the comment that says there are none. But two
+sampled files, read in full and diffed, prove the same five generic
+facts of real arithmetic - a square is non-negative, a positive scaling
+stays positive, E - d <= E - under different names, from paged KV-cache
+quantization to substantive component invariants; and a measured count
+finds the template's theorem names in 463 of the 523 modules, the
+remaining 60 unexamined. The theorems are true. The sampled ones are
+also the same theorem. Compilation is not certification.
+
+And here is the balance, which the volume keeps in view from the first
+page to the last: the genuine core is genuinely there. The rolling
+cache's norm preservation is proved - faithfully, with matrices and
+skew-symmetry in the statement, depending only on propext,
+Classical.choice, and Quot.sound. The forensic regression batteries
+run. The measurement ledgers of Volumes IV through VI pin their numbers
+to files. The problem is not that the project proves nothing. The
+problem is that its instruments cannot yet tell the difference between
+what it proves and what it merely names - and so, until now, neither
+could its ledger.
+
+This volume closes that gap. It defines the three audits, applies the
+third one by sampling, draws the seam between proof and kernel that no
+current artifact crosses, and finishes what Volume IV began: a complete
+claim census in which every assertion in the series carries an address
+a skeptic can visit - a faithful proof, a result file, or an honest
+label saying which is missing.
+
+A proof is no longer scarce. What is scarce is the audit that reads it.
+That audit is the subject of Volume VII.
+
+- N.C.M., Johannesburg, November 2026

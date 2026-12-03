@@ -1,0 +1,43 @@
+Vol IV - Chapter 195: The Century Sealer and Packager: An Audit That Reads the Flags the Generator Wrote
+
+"A check that reads its own answer sheet will always pass."
+
+SCOPE
+This chapter audits the three scripts that turn the Century gym's output into a sealed release: scripts/package_century_proof_dataset.py (132 lines), scripts/auto_seal_100k_gym.py (95 lines) and scripts/watch_and_seal_100k.py (44 lines), all at commit d35ba31 and unchanged at 22fd4f2f by empty diff. Chapter 194 audited the gym that writes the stream and showed the committed stream reproduces. This chapter asks what the packaging layer adds to that. Experiment 174 unpacks the committed Century stream into a scratch directory (Node zstd decoder, as in Chapter 192) and runs the packager and the sealer on it, then on two streams built to test the checks: one in which every record says certified false with axioms minus 1, and one in which records say certified true with 3 axioms. The tar and zstd step of the sealer was replaced by a stub because no zstd program is installed. No Lean was run and the repository was not touched.
+
+CLAIMS UNDER TEST
+The packager's docstring says it generates "verification statistics (axiom audit, certified count)" and a dataset card. The sealer's docstring says it counts steps "with verified certification flag and zero unauthorized axioms" and packages them with SHA-512 and SHA-256 signatures. The watcher says it waits for "100,000 Machine-Certified Deductions". The card the packager writes says "Verification Integrity: 100% Machine-Checked (no sorry / no admit)" and "Formal Environment: Lean 4.33.1 (Mathlib Core)".
+
+K-713. The packager regenerates the committed manifest. Run on the committed stream, it produced a manifest equal to dist/IMF_CENTURY_100K_MANIFEST.json in every field except the timestamp: 100,000 records, 100,000 certified, 100,000 with zero axioms, 22.22 MB, the same SHA-256 and the same five family counts. So the committed manifest is reproducible from the committed stream. That is a good property.
+
+K-714. The "audit" counts flags that the generator wrote, so it cannot fail. The packager counts a record as certified if its certified field is true and as zero-axiom if its axioms field is 0. Those two fields are constants written by the gym before verification (Chapters 191 and 194). Run on a stream in which every record says certified false and axioms minus 1, it reported 0 certified, 0 zero-axiom and a 0.00% rate; so it does read the flags. The flags are not an independent check. A stream written by a run in which Lean was missing is the case the gyms handle by writing false; for a stream from the single-pass runners of Chapters 190 to 192, which stop on failure and write nothing, the flags are true by construction.
+
+K-715. The card's integrity line is a fixed string. On the all-failed stream, with 0 certified records in the manifest, the card still said "Verification Integrity: 100% Machine-Checked (no sorry / no admit)" and "Formal Environment: Lean 4.33.1 (Mathlib Core)". Both lines are literals in the script. The card therefore states, whatever the data, that every step was machine-checked. The Mathlib mention is also a literal: the Century templates use only core natural-number and integer tactics (omega, rw, rfl), which is a reading of the source and not a statement about what Lean imported. The dataset card file is not committed in dist/ at d35ba31.
+
+K-716. The sealer's axiom test reads a field name that the records do not have. The condition tests the record's certified field (defaulting to true when absent) and a field called axioms_count, defaulting to 0. The gyms write a field called axioms. Run on 1,000 records that said certified true and axioms 3, the sealer counted all 1,000 as certified. Run on the all-failed stream it counted 0, from the certified flag alone. The axiom half of the test can never fire on these streams. The signature it writes then states axioms 0 as a constant.
+
+K-717. The committed signature file was not written by this version of the script. The script's signature has a total_lines field; the committed dist/IMF_CENTURY_100K_FINAL_SIGNATURES.json has the same keys without total_lines. Either the committed file came from an earlier version of the script or the field was removed afterwards; the repository does not say which. The digests in the committed file are correct (Chapter 194 K-710), so the difference is in provenance and not in the numbers.
+
+K-718. The watcher declares completion by counting lines. watch_and_seal_100k.py prints "MILESTONE REACHED: 100,000 VERIFIED STEPS COMPLETED" when the stream file has 100,000 lines, whatever they say, then starts the sealer, which prints "Century Proof Dataset Successfully Sealed and Certified!" when it exits without error. It launches the interpreter as "python", which not every system provides. Neither message depends on the content of a record.
+
+SUPERSEDED NOTE
+None. This chapter qualifies the weight of the packaging in Chapter 194: the byte-for-byte reproduction of the stream is real, and the packaging layers on top of it add counts of the stream's own constants and fixed text.
+
+WHAT IS RIGHT
+The packager is deterministic and reproduces the committed manifest from the committed stream, apart from the clock. It reads the certified and axioms fields and gives 0 when they say so. The sealer writes both SHA-256 and SHA-512 for the raw file and the archive, and the signatures it wrote match the files (Chapter 194). The scripts are short and do one thing each.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 174 runs in about a second. Captured run output, not committed in the repository. The synthetic failed streams were built from the committed stream by editing two fields; they test the scripts' checks and are not data from the repository. Not run: the real tar and zstd step, the watcher loop, or Lean.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-713: the packager reproduces the committed manifest except the timestamp.
+2. K-714: the audit reads generator-written flags; it correctly reports 0 for an all-failed stream, and the flags are not independent of the generator.
+3. K-715: the card says "100% Machine-Checked" and "Mathlib Core" as literals, even for an all-failed stream.
+4. K-716: the sealer tests a field name (axioms_count) the records lack; 3-axiom records were counted as certified.
+5. K-717: the committed signature lacks the total_lines field the script writes.
+6. K-718: the watcher declares completion at 100,000 lines.
+
+REFERENCES
+scripts/package_century_proof_dataset.py (package_manifest; the card text). scripts/auto_seal_100k_gym.py (seal_and_archive; the certified count condition; sig_data). scripts/watch_and_seal_100k.py (watch_and_seal). dist/IMF_CENTURY_100K_MANIFEST.json; dist/IMF_CENTURY_100K_FINAL_SIGNATURES.json. Chapters 191, 194. Experiment 174 files.
+
+Next: Chapter 196 reads the unified precision engine.

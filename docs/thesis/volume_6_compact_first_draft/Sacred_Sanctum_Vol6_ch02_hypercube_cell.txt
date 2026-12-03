@@ -1,0 +1,223 @@
+VOLUME VI: LEARNING WITHIN THE OPERATOR
+Trainable Structure, Hypercube Cells, and Scaling Beyond Dense Weights
+
+
+CHAPTER 2: THE HYPERCUBE CELL
+
+"A Russian doll holds a doll that holds a doll, and the child pays for the set once.
+Address space works the same way: a cell inside a cell inside a cell costs the maker
+three hinges and buys the owner a thousand rooms - provided the doors actually open."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+The nested hypercube cell is the smallest structured component in the OmniBlock and
+the most instructive. The design is elegant: encode a representation into the
+coordinates of a hypercube, soft-address its 2^m facets as virtual cells, recurse the
+residual into child cells D levels deep, and decode the concatenated contents back to
+model width - exponential coordinate addressability (2^(mD) virtual sub-cells) from a
+linear basis-parameter bill. This chapter presents the design, then does what this
+series always does: reads the committed implementation at IMF commit d35ba310 line by
+line. What it finds is this volume's first ledger entry. The routing line multiplies
+the coordinates by an all-ones matrix, which makes every facet's score identical, the
+softmax uniform, and the retrieved content a learned constant independent of the
+input: as committed, the cell addresses nothing (Finding F-08). A second entry
+follows: the flagship model that advertises the cells never enables them (Finding
+F-09). The repair is one line and is proposed. The design deserves the repair, and the
+chapter argues why - but it argues from the code, not the brochure.
+
+
+2.1 THE DESIGN: ENCODER, CELLS, DECODER
+
+The idea, from the committed module's own docstring (`imf/nested_hypercube_cell.py`,
+IMF commit d35ba310): "a multi-scale recursive tensor projection where latent vectors
+are decomposed hierarchically into virtual hypercube facets (cells within cells)
+across D recursive stages. Enables exponential coordinate addressability with linear
+basis parameters."
+
+Read as an encoder/decoder pair, the design has three organs:
+
+**The encoder.** At each depth stage d, a learned projection maps the running state
+from model width C into R^m - the coordinates of a point in an m-dimensional
+hypercube, squashed by tanh into [-1, 1]^m. The hypercube's 2^m vertices are the
+virtual cells: each vertex is a binary sign vector, an address. A point's coordinates
+measure its affinity to every vertex at once - soft addressing, differentiable
+everywhere.
+
+**The cells.** A learned facet basis at each depth - one content vector per vertex -
+turns addresses into content: mix the 2^m basis vectors by the addressing weights and
+the cell yields its content. Recurse: add the retrieved content to the state and
+project again - the child cell is conditioned on the parent's residual, so the address
+space nests: m=4 gives 16 facets per cell, depth D=3 nests them into 16^3 = 4,096
+virtual sub-cells, and the flagship configuration (Chapter 5) uses exactly these
+numbers.
+
+**The decoder.** The D retrieved contents concatenate, pass through a synthesis
+projection and a residual LayerNorm, and return to model width.
+
+The parameter bill is the design's beauty: D projections of C x m, a basis of D x 2^m
+x (C/D), one output projection - linear in C and D, while the addressable space grows
+as 2^(mD). Where a lookup table of 4,096 cells would cost 4,096 content vectors, the
+nested cell costs 48 basis vectors and three small projections. Address space is
+bought with hinges, not rooms.
+
+
+2.2 THE COMMITTED IMPLEMENTATION, LINE BY LINE
+
+The committed forward pass (`imf/nested_hypercube_cell.py`, IMF commit d35ba310),
+verbatim where it matters:
+
+    coords = torch.tanh(proj(curr_state))          # (B, T, m) in [-1,1]^m
+    basis_d = self.facet_basis[d_idx]              # (2^m, C // D)
+    cell_scores = torch.matmul(coords, coords.new_ones(self.hypercube_dim,
+                                                       self.n_facets))
+    cell_weights = F.softmax(cell_scores, dim=-1)  # (B, T, 2^m)
+    cell_embed = torch.matmul(cell_weights, basis_d)
+
+The comment above the scoring line describes the design: "Compute distance to all 2^m
+virtual cell vertices via matrix dot product. Each vertex is a binary sign vector in
+{-1, 1}^m." The line itself does something else.
+
+
+2.3 FINDING F-08: THE DOORS DO NOT OPEN
+
+**Finding F-08 (IMF ledger), severity: component-defining, open at commit d35ba310.**
+
+The scoring matrix is `coords.new_ones(m, 2^m)` - every entry 1. The score of facet j
+is therefore sum_i coords_i . 1, the same value for every facet: **all 2^m scores are
+identical, for every input, at every position.** Softmax over identical scores is
+uniform; the uniform mixture of the basis is its mean; and so, as committed:
+
+    cell_embed(b, t) = (1 / 2^m) . sum_j basis_d[j]      - a learned constant.
+
+The retrieved content does not depend on the input at all. The residual recursion
+adds a constant; the decoder synthesizes constants; the whole NestedHypercubeCell
+reduces, in the committed code, to a single learned constant vector added to every
+token before the LayerNorm. The 4,096 virtual rooms exist; none of the doors open,
+because the address computed is the same for every key. (Verified two ways: by
+inspection of the matmul shapes - (B,T,m) x (m,2^m) of ones - and numerically in pure
+Python: for random coordinates the scores come out identical across all 16 facets and
+the softmax comes out exactly 1/16.)
+
+The intended line is one edit away, and the comment tells us what it was: a learned or
+fixed sign-vertex codebook V of shape (m, 2^m) - the 2^m binary sign vectors - scored
+as `torch.matmul(coords, V)`, so each facet's score is its own dot product with the
+encoded point. **Proposed repair: replace the all-ones matrix with the sign-vertex
+codebook the docstring describes.** One line; the address space switches on. This
+volume does not patch repositories; the finding and the repair are registered for the
+authors.
+
+Two mitigations keep the ledger honest. First, the defect is silent but not corrupt:
+the component contributes a learned constant, which is a legal (if expensive) bias -
+training runs including it would not have crashed or NaN'd, they would simply have
+carried dead weight. Second, the component is off by default in its only caller
+(F-09, next section), so no committed result file was produced by the broken path;
+the finding costs no re-measurements.
+
+
+2.4 FINDING F-09: ADVERTISED BUT DISABLED
+
+**Finding F-09 (IMF ledger), severity: documentation mismatch, open at commit
+d35ba310.**
+
+The flagship training engine's docstring (`scripts/training/train_imf_1b_flagship.py`)
+lists "Nested Hypercube Cells: m=4, depth=3 (4,096 virtual cells)" among the
+architecture's pillars. But the flagship's model class
+(`imf/joint_recon_predictor.py`) instantiates `IMFOmniBlock` without the
+`use_nested_hypercube` flag, and that flag defaults to False in `imf/omni_block.py` -
+the only importer of the cell in the repository. On the advertised flagship path, the
+hypercube cell is not broken; it is absent.
+
+The repair is a decision, not a line: either enable the component (after F-08's fix)
+and measure it, or remove it from the flagship's advertised architecture. Chapter 5
+returns to the flagship's documentation mismatches in full; the cell is its second
+entry.
+
+
+2.5 WHY THE DESIGN DESERVES THE REPAIR
+
+It would be easy to read F-08 as an argument against exotic components. This volume
+reads it as an argument for testing them - and the design, tested on paper, holds up.
+
+The addressability arithmetic is sound: a tanh-bounded point in [-1, 1]^m genuinely
+does encode soft affinity to 2^m sign vertices through a dot product, and nesting the
+projection D deep genuinely does give 2^(mD) jointly addressable regions, because each
+child projection sees the parent's content. The parameter arithmetic is sound: 48
+basis vectors and three projections is what the committed __init__ builds, and it is
+a rounding error next to the 168 dense layers of Volume V's conversion target. And
+the role the cell plays in the OmniBlock - a content-addressed side memory with a
+constant-size footprint - is the same role Volume I's rolling cache plays at sequence
+scale, at feature scale: structure that buys capacity the dense path would pay
+parameters for.
+
+What F-08 shows is narrower and more useful: in a structured architecture, the
+docstring is a hypothesis and the kernel line is the experiment. The cell's experiment
+was never run, because the cell was never addressed, because one matrix was ones
+instead of signs. The deciding-experiment chapter (Chapter 9) will show what happens
+when structured components face a matched baseline with everything enabled; the
+hypercube cell has not yet had its turn, and this volume's register (Chapter 9,
+Section 9.5) carries the two experiments that would give it one: F-08 repaired +
+routing ablated, and F-09 enabled in the flagship sweep.
+
+
+2.6 VERIFICATION AND REPRODUCIBILITY
+
+- Component: `imf/nested_hypercube_cell.py` (IMF, commit d35ba310) - 85 lines, quoted
+  verbatim in Section 2.2; the uniform-softmax consequence is checkable by hand from
+  the matmul shapes, and was verified numerically in pure Python (no framework
+  needed: scores identical across facets, softmax exactly 2^-m).
+- Callers: `imf/omni_block.py` (the only importer; `use_nested_hypercube` defaults to
+  False); `imf/joint_recon_predictor.py` (instantiates the block without the flag);
+  `scripts/training/train_imf_1b_flagship.py` (docstring advertises the cells).
+- Findings logged: F-08 (routing is input-independent; proposed one-line repair) and
+  F-09 (advertised but disabled on the flagship path). Both open at the pin; no repo
+  writes were made.
+- The addressability claims in Sections 2.1 and 2.5 are arithmetic about the design,
+  not measurements of the committed code; they are labelled design analysis, and the
+  experiments that would make them measurements are registered in Chapter 9.
+
+
+2.7 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **The nested hypercube cell is a real design:** encode to hypercube coordinates,
+   soft-address 2^m facets, recurse D deep, decode - 4,096 virtual cells at m=4, D=3,
+   from a linear parameter bill.
+
+2. **Finding F-08 (component-defining):** the committed routing multiplies coordinates
+   by an all-ones matrix, so every facet scores identically, the softmax is uniform,
+   and the cell's output is a learned constant independent of the input. The
+   exponential addressability is unrealized as committed.
+
+3. **The repair is one line,** named and registered: score against the sign-vertex
+   codebook the docstring describes. The defect is silent-but-legal (a learned bias),
+   and no committed result file was produced through the broken path.
+
+4. **Finding F-09 (documentation mismatch):** the flagship advertises the cells; its
+   model class never enables them - the flag defaults off in the only caller.
+
+5. **In a structured architecture, the docstring is a hypothesis and the kernel line
+   is the experiment.** The cell's experiment has not been run; two experiments that
+   would run it are registered for Chapter 9.
+
+
+REFERENCES
+
+[1] IMF repository, commit d35ba310: imf/nested_hypercube_cell.py; imf/omni_block.py;
+    imf/joint_recon_predictor.py; scripts/training/train_imf_1b_flagship.py.
+
+[2] This volume, Chapter 1 (the OmniBlock the cell lives in), Chapter 5 (the flagship's
+    documentation mismatches), Chapter 9 (the experiment register).
+
+[3] The Sacred Sanctum, Volume I (the rolling cache: the same idea at sequence scale),
+    Volume V (Chapter 6: the gates that catch what docstrings miss).
+
+[4] Content-addressable memory: Graves, Wayne, and Danihelka, "Neural Turing Machines"
+    (2014) - soft addressing over a memory, the classical ancestor of the cell's
+    design; Kanerva, "Sparse Distributed Memory" (1988) - hypercube addressing proper.
+
+
+The cell is small, the finding is sharp, and the pattern is set: in this volume every
+component meets its own code. Next, the component that has met its measurements and
+survived them - the rolling cache under training.

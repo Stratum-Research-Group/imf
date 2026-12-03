@@ -1,0 +1,322 @@
+=====================================================================
+CHAPTER 4: THE AUDIT INSTRUMENT
+=====================================================================
+
+"An audit is a machine for producing confidence. Read the machine
+before trusting the confidence."
+
+Abstract
+--------
+This chapter reads the project's actual audit instrument -
+scripts/verify_lean4_axioms.py and its sibling scripts in IMF - and
+measures the instrument against its own name. Three findings result.
+First, the instrument is careful at what it does: a proper nested-
+comment stripper, whole-word hole search, per-file SHA-256 pinning.
+Second, it does less than its name says: despite being called an axiom
+verifier, it contains no kernel axiom query - no #print axioms, no
+elaboration-level inspection - and its hole scan is a source-text
+check that cannot see transitive sorry dependencies or custom axiom
+declarations. Third, its build phase covers a measured subset of the
+corpus, measured as transitive import closure: 49 of the 205 modules
+under lean/ and 84 of 156 pilot modules sit in the audit's build
+cones - and the two Cayley files this volume reads most closely are
+outside them. The chapter then
+proposes the minimal additions - stated as screening heuristics with
+known failure modes, not as closures - that would move the instrument
+toward the three-audit standard of Chapter 1.
+
+4.1  What the instrument does, measured
+---------------------------------------
+scripts/verify_lean4_axioms.py (IMF @ d35ba310, 155 lines) runs in two
+phases. Phase 1 builds: lake build at the repository root and
+lake build Pilot in lean_pilot/, exiting nonzero on failure. Phase 2
+scans: it globs every proof module across lean/, lean_pilot/Pilot/, and
+docs/thesis/volume_*/proofs/ - the committed output names this "100% of
+proof files" - and for each file computes a SHA-256 hash, counts
+declarations matching ^(theorem|def|lemma), and searches for holes:
+
+    clean_code = remove_comments_nested(text)
+    has_sorry = bool(re.search(r'\bsorry\b', clean_code)
+                  or re.search(r'\badmit\b', clean_code))
+
+remove_comments_nested is a hand-written stripper that handles Lean's
+nested /- ... -/ block comments with a depth counter, plus single-line
+-- comments; the hole search runs only on comment-free code, as whole
+words. This is exactly right as far as it goes: pointed at WEFT's
+formal suite, this instrument would NOT be fooled by header comments
+containing the word "sorry". The instrument is more careful than the
+corpus it would audit.
+
+Each module is marked FORMAL_SPEC_OK or PENDING_AUDIT, a report and
+manifest are generated with per-file hashes, and the run exits nonzero
+if any hole was found. Sibling scripts extend the discipline:
+scripts/audit_lean_theorem_deduplication.py compares theorem signatures
+across lean_pilot/ for redundancy, and
+scripts/hook_audit_milestone_ledger.py ties audit runs to the milestone
+ledger used since Volume IV.
+
+4.2  What the instrument guarantees - precisely
+-----------------------------------------------
+Precision matters here, because the instrument's outputs are quoted in
+downstream documents (several paper-authoring scripts in scripts/
+embed the phrase "0 sorry, standard Mathlib axioms per AXIOMS.md" as
+boilerplate). What a green run actually establishes:
+
+  1. Build success for the registered targets - a measured subset of
+     the corpus, computed as transitive import closure at the pin.
+     The root lakefile's five lean_lib targets name 72 root entries
+     covering 49 distinct modules that exist as files (one further
+     root, IMF, has no file in the tree). The registered roots do not
+     import sibling modules, so closure adds nothing: the phase-1
+     build cone over lean/ is 49 of the 205 modules found under
+     lean/ recursively (184 at top level). The Pilot root module's
+     import cone, transitively closed, covers 84 of the 156 pilot
+     modules (the cone equals the direct imports; pilot modules do
+     not import each other beyond the root's list). The remaining
+     156 lean/ modules and 72 pilot modules are globbed, hashed, and
+     source-scanned, but no phase-1 command statically reaches them.
+     These are static import-reachability counts, not observed
+     compilation: this volume did not run lake build (no Lean
+     toolchain in the writing environment), so whether any module
+     compiles at this pin is unobserved here and labeled
+     needs-measurement. The Lake semantics underlying the static
+     claim were verified by parsing the lakefiles: in IMF's root
+     lakefile and WEFT's lakefile, every lean_lib declares explicit
+     roots, no library uses globs, and all are @[default_target]; the
+     pilot package (lakefile.toml) declares no roots, so Lake's
+     default applies - the root is the Pilot module, which exists and
+     imports the 84-module cone. The default `lake build` target
+     graph is therefore exactly the registered or defaulted roots and
+     their import closures, and modules outside those cones are
+     outside the builds the audit would run. One detail earns its place in this ledger:
+     CayleyNormPreservation.lean and CayleyUnitarityProof.lean - the
+     genuine and vacuous files of Chapters 2 and 3 - are both
+     outside every cone: the audit lists them FORMAL_SPEC_OK while
+     no build it runs would statically reach them.
+
+  2. Absence of literal hole tokens. The comment-stripped whole-word
+     search establishes that no sorry or admit appears in the scanned
+     source text outside comments. It does NOT establish the absence
+     of transitive sorryAx dependencies: a theorem resting on an
+     upstream sorry - in a sibling module or in a dependency - is
+     invisible to a source scan and visible only to a kernel query
+     (#print axioms) on the elaborated environment. The script never
+     runs one. Nor does it scan for custom axiom declarations: the
+     word "axiom" appears in the script only in its own filename and
+     in one unused path constant. The committed AXIOMS.md's axiom
+     claims are therefore not generated by this script's mechanism at
+     this pin; their provenance is needs-measurement (no script in
+     scripts/ was found that invokes #print axioms; several cite
+     AXIOMS.md as boilerplate).
+
+  3. Content addressing. Per-file SHA-256 in the manifest pins the
+     audited bytes; a silent edit changes the manifest. This guarantee
+     is real and unaffected by the qualifications above.
+
+So a green run of the instrument, if executed, would conditionally
+establish: the registered build cone compiled (per that run's exit
+code), no literal hole tokens in the scanned sources, and a
+byte-pinned manifest. These are conditional guarantees of a
+successful run, not results this volume observed - no run was
+executed here. And even a green run would not establish
+"standard-founded" or "clean against smuggled admissions": those
+claim checks the instrument does not perform, and this volume does
+not call it that.
+
+4.3  The design gap, widened
+----------------------------
+Chapter 1 framed the gap as one line wide - no phase reads statements.
+Reading the instrument end to end widens it to three:
+
+  (i)   Statements are never compared to claims (the Chapter 1 gap;
+        the reason P-01 and P-02 pass).
+  (ii)  The instrument never queries axioms; "axiom verification" in
+        the current instrument is a source-syntax audit with an
+        aspirational name. (Scope: the audited audit script. Chapter 7
+        finds a separate registry verifier in the package that DOES
+        configure a kernel axiom query over constructed code strings;
+        it is not a corpus audit, and this reconciliation is recorded
+        in E-4.)
+  (iii) Build coverage is the measured cone - 49 of 205 lean/
+        modules, 84 of 156 pilot modules - while the audit's report
+        counts every globbed module as "audited": a module can be
+        FORMAL_SPEC_OK without ever having been compiled, and the two
+        modules this volume reads most closely are examples.
+
+All three gaps are repairable, and none requires new theory: (ii) is a
+per-theorem #print axioms pass over the build cone, (iii) is a
+lakefile registration audit or a root module that imports the full
+tree, and (i) is the statement audit, to which we now turn.
+
+4.4  The proposed addition: statement screening, honestly scoped
+----------------------------------------------------------------
+The proposal is a phase 3, stated with its failure modes included,
+because a heuristic presented as closure would repeat the mistake this
+chapter documents.
+
+Rule S1 (model reference) - a screening heuristic. At least one
+theorem in a module should mention, in its statement, a definition
+from the system's model - not bare reals, naturals, or constants
+alone. CayleyNormPreservation passes (Matrix (Fin n) (Fin n) R,
+A^T = -A, the transform); CayleyUnitarityProof fails (a constant
+function and an unused natural). S1 is mechanizable as constant
+collection over elaborated statement types, and it is a heuristic, not
+a verdict: it can be passed vacuously by wrapping the claim in an
+opaque constant whose definition hides the vacuity, or by mentioning
+an irrelevant model definition - so passing S1 says only "not caught".
+And it can be failed faithfully: a structural lemma or a more general
+theorem may serve the claim while naming only general definitions, so
+failing S1 does not condemn a file either. Its honest use is triage in
+both directions: failures queue a file for reading, passes do not
+exempt it. Closure requires reading.
+
+Rule S2 (hypothesis discharge) - a per-claim judgment, recorded once.
+For each engineering claim, a reviewer lists the hypotheses the claim
+requires (for the Cayley claim: skew-symmetry, finite dimension, real
+scalars), then checks that the proof chain discharges them - in the
+theorem's own statement, or in a strictly stronger or equivalent form
+anywhere up its dependency chain. S2 must not demand literal statement
+shape: a theorem proving orthogonality for all skew-Hermitian matrices
+discharges the skew-symmetric claim without containing the literal
+hypothesis, and an equivalent reformulation is as good as the
+canonical one. The reviewer's recorded mapping from claim hypotheses
+to proof hypotheses is the artifact; the check is against that mapping,
+not against the text.
+
+Sampling, honestly scoped. Hand application of S1/S2 to a random dozen
+files is triage: it estimates whether a full audit is warranted and
+roughly what it will find. It is not authority for categorical claims
+about a corpus. This volume's own evidence is narrower and is labeled
+as such: a targeted two-file WEFT sample (named in Appendix A, selected
+because their names advertised substance rather than at random),
+exhaustive string counts over the trees, and targeted IMF reads of the
+files this volume quotes. The random-dozen protocol is proposed, not
+executed - it is how a reader extends this volume's sample without
+waiting for the mechanized pass. Categorical claims require the
+mechanized S1 pass plus a complete S2 ledger - or an explicit label of
+needs-measurement, which is what the corpus-level questions in this
+volume carry.
+
+4.5a  What ran and what did not
+-------------------------------
+For the avoidance of doubt, the complete tool inventory of this
+volume's formal-methods evidence:
+
+  Ran (by this volume, in a shell): git clone/pin verification;
+  directory listing and file counting; python3 parsing of lakefiles,
+  import lines, and declaration counts; grep/diff string evidence;
+  full-file reads of every quoted source.
+
+  Not run (by this volume): lake build, lean, #print axioms, or any
+  other invocation of a Lean toolchain; none is installed in the
+  writing environment. Every statement in this volume about what a
+  build covers is static reachability from parsed configuration and
+  import graphs; every statement about axiom footprints is sourced
+  from committed repository documents whose generator provenance is
+  unresolved (Sec. 4.2); per-declaration axiom dependencies and
+  observed compilation are needs-measurement throughout.
+
+4.5b  Errata to delivered chapters of this volume
+-------------------------------------------------
+Recorded here per the series' policy, covering chapters delivered
+before this section existed:
+
+  E-1 (Ch. 2, labels). "Proved-faithful" as used in Chapter 2 joins
+  two components: statement fidelity, established by the source-level
+  close reading quoted there; and kernel-checking, which this volume
+  did not observe. Statically, Pilot/CayleyOrthogonal.lean is inside
+  the Pilot build cone, while lean/CayleyNormPreservation.lean is
+  outside every registered root's cone - so the audit's PASS for the
+  latter reflects a source scan only. The fidelity component stands
+  on the quoted statements; the kernel-check component rests on
+  committed repository documents, not on any compilation observed by
+  this volume.
+
+  E-2 (Ch. 1, instrument description). Chapter 1 described the
+  instrument as checking "axiomatic syntax" (the script's own
+  docstring phrase). Precisely: it performs a comment-stripped source
+  scan for hole tokens and a build of registered targets; it performs
+  no axiom query of any kind (Sec. 4.2). The committed AXIOMS.md's
+  claims have unresolved generator provenance.
+
+  E-3 (Prologue). The prologue's "the build gates run, the axiom
+  audits pass" asserted observed execution. Corrected: those are the
+  repositories' committed claims and configurations; this volume
+  observed no build or audit execution.
+
+  E-4 (Chs. 1, 4-6, repository-wide phrasings). Statements in this
+  volume that no committed script performs a kernel axiom query are
+  scoped, on review, to the two audited audit scripts
+  (scripts/verify_lean4_axioms.py, WEFT's scripts/verify_all_leans.py):
+  neither performs one. They are not true of the whole repository -
+  imf/domain_execution_verifiers.py's verify_lean4 configures a
+  subprocess lean invocation with a #print axioms parse over
+  constructed code strings (Ch. 7, execution unobserved). That
+  mechanism does not audit the corpus, so every corpus-level claim
+  stands; the universal phrasing did not, and is corrected wherever it
+  appeared.
+
+4.5  Why keep the instrument
+----------------------------
+Because its guarantees, once stated precisely, are worth having, and
+its gaps are additive repairs rather than design failures. The
+conjunctive structure of Chapter 1 stands: build coverage (extend the
+registered set), hole tokens (keep the scanner), axiom footprints (add
+the kernel query), statement fidelity (add screening plus the ledger).
+What changes is the meaning of the PASS cell and the honesty of the
+report's own arithmetic - "audited" should distinguish compiled from
+scanned. Until those repairs land, this volume's split labels
+(kernel-checked versus proved-faithful) keep the existing instrument's
+outputs from being quoted as more than they are.
+
+4.6  Verification and Reproducibility
+-------------------------------------
+1. Instrument mechanism: scripts/verify_lean4_axioms.py @ d35ba310,
+   quoted above; the absence of #print axioms or any axiom scan is
+   verifiable by grep -n "axiom" scripts/verify_lean4_axioms.py (two
+   hits: the filename comment and one unused path constant).
+2. Build coverage, measured at the pin as transitive import closure
+   over intra-package imports: 72 root entries across 5 lean_lib
+   targets naming 50 unique modules, 49 with files present (root
+   `IMF` has none); the lean/ cone is those 49 of 205 modules
+   (recursive count; roots import no siblings). Pilot cone: 84 of 156
+   modules, closure equal to direct imports. Reproducible from the
+   pinned tree by parsing the lakefile roots arrays and the import
+   lines of each module. Unregistered WEFT modules are in Chapter 5.
+3. The boilerplate citation of AXIOMS.md by paper-authoring scripts:
+   grep -rn "per AXIOMS.md" scripts/ (multiple hits, e.g.
+   scripts/author_papers_811_820.py).
+4. Classification: Sections 4.1-4.3 [exists in repo, measured];
+   Section 4.4 [theory only] - screening rules and a ledger protocol,
+   not a committed script; no corpus-wide categorical claim is made.
+
+4.7  Chapter Summary and Formal Manifest
+----------------------------------------
+1. The instrument is careful at source level: proper comment stripping,
+   whole-word hole search, SHA-256 pinning. These guarantees are real.
+2. It does not check axioms despite its name: no kernel query exists in
+   it, source scans cannot see transitive sorryAx, and custom axiom
+   declarations are not scanned for. The committed AXIOMS.md's
+   provenance is needs-measurement.
+3. Build coverage is measured transitively and statically: 49 of 205
+   lean/ modules and 84 of 156 pilot modules sit in the audit's
+   static build cones; the rest - including both Cayley files at the
+   center of this volume - are statically unreachable from the
+   phase-1 build commands. Observed compilation of any module is
+   unresolved: no build was run by this volume.
+4. Proposed phase 3: S1 (model reference) as a triage heuristic with
+   named failure modes, never closure; S2 (hypothesis discharge) as a
+   per-claim reviewer ledger permitting equivalent and stronger
+   formulations; random-dozen sampling as triage only.
+5. The repairs are additive: extend registration, add the axiom query,
+   add statement screening. The split labels of this volume bridge
+   until they land.
+
+References
+----------
+[1] scripts/verify_lean4_axioms.py, IMF @ d35ba310.
+[2] lakefile.lean, lean_pilot/lakefile.toml, lean_pilot/Pilot.lean, IMF @
+    d35ba310.
+[3] scripts/audit_lean_theorem_deduplication.py, IMF @ d35ba310.
+[4] AXIOMS.md, IMF @ d35ba310 (claims quoted; generator provenance
+    needs-measurement per Sec. 4.2).

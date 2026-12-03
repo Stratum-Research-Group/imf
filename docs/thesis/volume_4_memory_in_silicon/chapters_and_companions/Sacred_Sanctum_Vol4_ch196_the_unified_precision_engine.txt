@@ -1,0 +1,46 @@
+Vol IV - Chapter 196: The Unified Precision Engine: A Sound INT4 and INT8 Round Trip, and the Interfaces the Docstring Promises Beyond Them
+
+"Four bits is four bits. The measured error is the whole story."
+
+SCOPE
+This chapter audits imf/unified_integer_precision.py (231 lines, commit d35ba31; unchanged at 22fd4f2f by empty diff), its repository test tests/test_unified_integer_precision.py, and the one place the repository links the file to a Lean lemma (imf/self_audit_lean_integration.py). Experiment 175 runs the file's Python quantizers and linear layer on CPU with the Triton import stubbed, so the one Triton kernel in the file was not run. The repository's own three tests were run on CPU through the same stub. CPU agreement is not CUDA correctness, and nothing here says the Triton kernel gives the same numbers. Documentation wording such as "formally verified" is content under test.
+
+CLAIMS UNDER TEST
+The docstring lists INT4 (signed, range minus 8 to 7, "8 values per uint32"), INT8 (range minus 128 to 127), FP8 "E4M3 / E5M2", FP16 and BF16 and FP32, "Lean 4 formally verified interfaces", and "fused Triton JIT dequantization and matmul routines". The class docstring says "ETH Lean 4 Bounded Guarantees".
+
+K-719. The INT4 and INT8 round trips are correct and the error is what a block-scaled quantizer gives. In 5 shapes from 64 values to 512 by 512, every reconstructed value lay within half a quantization step of the original (the largest ratio of error to the half-step bound was 0.99999, over the sizes 64, 1000, 37 by 53, 512 by 512 and 4096, so the bound holds and is nearly tight). Relative Frobenius error of INT4 was 0.105 to 0.138 on Gaussian data (cosine similarity 0.994 on the test shape), and of INT8 was 0.006 to 0.0064. Odd sizes and sizes that are not a multiple of the block are padded and trimmed correctly. The repository's three tests all pass on CPU. This is a measured result.
+
+K-720. The documented INT4 format is not the implemented one. The docstring says a range of minus 8 to 7 and eight values per uint32. The code packs two values per uint8 and quantizes to the symmetric range minus 7 to 7, then adds 8, so the stored nibbles run from 1 to 15. In a 512 by 512 test the nibble 0, the code for minus 8, was never used (counts for nibbles 1 to 15 were between 3,060 and 38,642; nibble 0 had 0). One of the 16 codes is wasted; this is a design choice that costs about 0.1 bit and is not an error, but it is not what the docstring says. The INT8 range is minus 127 to 127, not minus 128 to 127.
+
+K-721. The storage claim holds once the scales are counted. INT4 stores 4.5 bits per weight (one 32-bit scale per 64 values), which is 7.11 times smaller than fp32, not 8 times. This is arithmetic and matches the measured byte counts.
+
+K-722. Precision names the code does not know silently become fp32. ETHQuantizedLinear handles "int4", "int8", "fp8" (e4m3 only, when torch has it) and "bf16", and puts every other string in the final branch, a plain fp32 weight. With precision "fp16" and with "int2" the layer held a float32 weight and its output was identical to the fp32 layer (relative difference 0.0). The docstring's FP16 and E5M2 interfaces are not in the code (no E5M2 anywhere, no fp16 branch). A user who asks for a precision that does not exist gets full precision and no message. For comparison, the layers that exist gave relative output error of 0.0064 (int8), 0.0268 (fp8 e4m3) and 0.105 (int4) against the same-seed fp32 layer.
+
+K-723. The bf16 layer fails on float32 input. With precision "bf16" the weight is a bfloat16 parameter, and calling the layer with a float32 tensor raised a dtype mismatch error from the matrix multiply; with a bfloat16 input it ran and returned bfloat16. The int4, int8 and fp8 paths convert the dequantized weight to the input's dtype, and this path does not. This is a one-line difference between branches.
+
+K-724. The "fused matmul" is not there. The file defines one Triton kernel, which unpacks nibbles and multiplies by the block scale. The layer then dequantizes the whole weight matrix to a float tensor on each forward call and calls an ordinary matmul. So the INT4 layer saves memory at rest and spends compute and a temporary full-size float weight on every call. The docstring's "fused ... matmul routines" describes something that is not in the file. The Triton kernel was not run here.
+
+K-725. The Lean link is a placeholder identity. The file has no Lean text of its own. The one place the repository ties it to Lean is a list in imf/self_audit_lean_integration.py, which pairs it with the lemma "atiyah_singer (idx : Int) : idx - idx = 0" and the role "strict topological zero-residual cancellation in fixed-point integer arithmetic". The file has no fixed-point arithmetic (the word does not appear), and x minus x equals 0 holds for every integer by one-line arithmetic (judgment: it says nothing about this module). No Lean statement about quantization error is attached to this module by that list. A separate file, lean/UnbiasedQuantizationProof.lean, proves that an antipodal pair sums to zero; whether it bears on this module was not examined beyond reading its header.
+
+SUPERSEDED NOTE
+None. None.
+
+WHAT IS RIGHT
+The quantizers are short, correct and tested. The half-step error bound holds. Padding and trimming work for any size that is a multiple of the block or not. The repository's tests check the ranges that matter (packed size, cosine similarity).
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 175 runs in about one second. Captured run output, not committed in the repository. Not run: the Triton kernel, any GPU path, the fp8 e5m2 format (absent), or the training script that uses the layer. One further failure was found: an INT4 block size that makes the padded length odd (3 or 63) raises a size mismatch error in the packing step, and the default sizes avoid it.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-719: INT4 and INT8 round trips are correct, with relative error 0.105 to 0.138 and 0.006; the repository's tests pass on CPU.
+2. K-720: the implemented INT4 is two values per byte over minus 7 to 7 (nibble 0 unused), not the documented format.
+3. K-721: INT4 costs 4.5 bits per weight, 7.11 times smaller than fp32.
+4. K-722: unknown precision names, including fp16 and int2, silently give fp32.
+5. K-723: the bf16 layer fails on float32 input.
+6. K-724: no fused matmul; the layer dequantizes the full weight each call.
+7. K-725: the Lean link is the identity x minus x equals 0, attached to code that has no fixed-point arithmetic.
+
+REFERENCES
+imf/unified_integer_precision.py (docstring; int4_unpack_and_scale_kernel; UnifiedIntegerQuantizer; ETHQuantizedLinear). tests/test_unified_integer_precision.py. imf/self_audit_lean_integration.py (architectural_matches). lean/UnbiasedQuantizationProof.lean.  Experiment 175 files.
+
+Next: Chapter 197 reads the Pass 2 sealer.

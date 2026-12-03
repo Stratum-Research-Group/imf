@@ -1,0 +1,144 @@
+{
+ "megascale_1m": {
+  "records": 1000000,
+  "sha256_matches_manifest": true,
+  "key_sets": [
+   [
+    "step_id",
+    "family",
+    "problem",
+    "theorem",
+    "axioms",
+    "certified"
+   ]
+  ],
+  "axioms_certified_values": {
+   "(0, True)": 1000000
+  },
+  "distinct_step_ids": 1000000,
+  "min_max_step_id": [
+   1,
+   1000000
+  ],
+  "distinct_theorem_names": 1000000,
+  "families": 10,
+  "records_per_family_min_max": [
+   100000,
+   100000
+  ],
+  "adjacent_order_breaks": 175,
+  "first_step_id": 1,
+  "record_set_equals_replay": true,
+  "in_stream_not_in_replay": 0,
+  "in_replay_not_in_stream": 0,
+  "archive_sha256_matches": true,
+  "manifest_timestamp": "2026-11-23T18:13:59Z",
+  "manifest_seconds": 689.98,
+  "manifest_engine_string": "Lean 4 Core v4.16.0 (Zero External Axioms)"
+ },
+ "pass1": {
+  "records": 1000000,
+  "sha256_matches_manifest": true,
+  "key_sets": [
+   [
+    "step_id",
+    "pass_num",
+    "family",
+    "problem",
+    "theorem",
+    "axioms",
+    "certified"
+   ]
+  ],
+  "axioms_certified_values": {
+   "(0, True)": 1000000
+  },
+  "distinct_step_ids": 1000000,
+  "min_max_step_id": [
+   1,
+   1000000
+  ],
+  "distinct_theorem_names": 1000000,
+  "families": 10,
+  "records_per_family_min_max": [
+   100000,
+   100000
+  ],
+  "adjacent_order_breaks": 132,
+  "first_step_id": 24001,
+  "record_set_equals_replay": true,
+  "in_stream_not_in_replay": 0,
+  "in_replay_not_in_stream": 0
+ },
+ "pass2": {
+  "records": 1000000,
+  "sha256_matches_manifest": true,
+  "key_sets": [
+   [
+    "step_id",
+    "pass_num",
+    "family",
+    "problem",
+    "theorem",
+    "axioms",
+    "certified"
+   ]
+  ],
+  "axioms_certified_values": {
+   "(0, True)": 1000000
+  },
+  "distinct_step_ids": 1000000,
+  "min_max_step_id": [
+   1000001,
+   2000000
+  ],
+  "distinct_theorem_names": 1000000,
+  "families": 10,
+  "records_per_family_min_max": [
+   100000,
+   100000
+  ],
+  "adjacent_order_breaks": 130,
+  "first_step_id": 1000001,
+  "record_set_equals_replay": true,
+  "in_stream_not_in_replay": 0,
+  "in_replay_not_in_stream": 0
+ },
+ "pass3": {
+  "records": 1000000,
+  "sha256_matches_manifest": true,
+  "key_sets": [
+   [
+    "step_id",
+    "pass_num",
+    "family",
+    "problem",
+    "theorem",
+    "axioms",
+    "certified"
+   ]
+  ],
+  "axioms_certified_values": {
+   "(0, True)": 1000000
+  },
+  "distinct_step_ids": 1000000,
+  "min_max_step_id": [
+   2000001,
+   3000000
+  ],
+  "distinct_theorem_names": 1000000,
+  "families": 10,
+  "records_per_family_min_max": [
+   100000,
+   100000
+  ],
+  "adjacent_order_breaks": 153,
+  "first_step_id": 2016001,
+  "record_set_equals_replay": true,
+  "in_stream_not_in_replay": 0,
+  "in_replay_not_in_stream": 0
+ },
+ "massive_1m_gym_FAMILIES_equal_run_20x_FAMILIES": true,
+ "stream_fields_include_lean_text_or_output": false,
+ "note": "the stream holds the script's own record constants; Lean source and Lean output are not in the stream"
+}

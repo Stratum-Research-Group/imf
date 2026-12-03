@@ -1,0 +1,121 @@
+Chapter 7
+The Honest Limits
+
+A sovereign machine that cannot be checked is just a smaller cloud
+you trust more for less reason.
+
+
+7.1  Why a limits chapter exists
+--------------------------------
+Every preceding volume in this series ends its audit with a ledger,
+and the ledger has never been empty. This chapter is the limits
+section pulled out to full length, because in this volume's
+judgment sovereignty is the claim most easily accepted without
+evidence. What follows mixes located gaps (each with its label) and
+this volume's stated judgments; the two are marked as such. Some
+gaps are the project's; some belong to the approach itself.
+
+7.2  The evidence limits: what has never been measured
+------------------------------------------------------
+The deepest limit is evidential, and this volume has documented it
+chapter by chapter. No fleet-scale quality measurement was found in
+the inspected sources (Chapter 3; the one repository-reported
+result file covers 80M parameters and is not independently
+reproduced). No power or cost measurement was found in the
+inspected sources (Chapter 5). This volume has not run an offline
+execution test (Chapter 4's protocol is specified, unrun); whether
+the project has run one is not established. No fleet artifact's
+provenance - which converter wrote it, from which weights - is
+established (Chapter 2). Scoped absences all, and their consequence
+is precise: in the inspected sources, every performance, quality,
+and cost property of the sovereign fleet is carried by documents,
+not instruments. This does not make the claims false. It makes
+them pending. This volume's judgment: a deployment whose properties
+rest on documents asks for the same kind of trust that sovereignty
+was meant to replace - from a closer party.
+
+7.3  The capacity limits: what the hardware cannot be
+-----------------------------------------------------
+Owned compute has some ceiling, and the inspected sources do not
+locate it. The fleet host is documented as a consumer desktop
+(inventory-reported: Ryzen 5 7600X, RTX 5060 Ti; host-verified
+by no one in this volume). The one repository-reported result file
+covers 100.3 tokens/s on an 80M-parameter model. Fleet-scale
+throughput, latency under load, multi-user serving, and training
+of any scale are unmeasured in the inspected sources. The operating
+envelope - what this hardware can actually sustain, for how many
+users, where - is therefore an open measurement question, not an
+established limit. This volume frames no capacity verdict; it notes
+that the documents imply a large fleet on modest hardware and that
+nothing inspected measures the gap.
+
+7.4  The operational limits: one mount, one user, one machine
+-------------------------------------------------------------
+Chapter 1 logged the fleet root at a user-specific /run/media path
+(S-04). The actual deployment topology - how many machines, what
+redundancy, what backup state - was not verified by this volume.
+What the inspected sources support is a conditional risk statement:
+if the documented single-path configuration is the deployment, then
+hardware failure or an unmounted drive is an outage, and no backup,
+restore, or relocation procedure was found in the inspected
+inventory, serving, or converter files (scoped absence). Whether
+that condition holds is for the operator to confirm.
+
+7.5  The assurance limits: gates that do not yet gate
+-----------------------------------------------------
+Chapters 4 and 6 inspected the assurance layer at specific points.
+The security audit's clearance cannot be substantiated by the
+inspected generator (S-11). The sandbox's fallback branch was
+selected in this volume's test environment and returned
+sandboxed: True on that branch; payload execution was unobserved,
+and the branch's lack of bwrap is established statically (S-13).
+The sandbox stores a memory limit its inspected code never enforces
+(S-12). The serving stack's private endpoint ships a permissive
+CORS configuration whose risk is untested (S-01). None of these is
+proof of compromise. At the named points, mechanisms and their
+status reporting diverge from their documentation; how far that
+pattern extends beyond the inspected points is not established.
+
+7.6  The epistemic limit: checking is a skill and a cost
+--------------------------------------------------------
+The last limit belongs to the approach. Sovereignty replaces
+"trust the provider" with "verify the machine," and verification
+is work: the run-record discipline, the label taxonomy, the offline
+protocol, the checksum practice. A sovereign deployment transfers
+operations and assurance work from a provider to the owner, and the
+transfer completes only when the owner (or the owner's instruments)
+does it. The inspected repositories contain both instruments for
+that work and claims whose evidence is pending; how much of the
+work the project itself has done is established only at the points
+this volume inspected.
+
+7.7  Chapter Summary and Formal Manifest
+----------------------------------------
+1. Evidential (scoped absences): fleet-scale quality, power, cost,
+   offline operation, and artifact provenance were not found
+   measured or established in the inspected sources; such claims
+   are pending, not false.
+2. Capacity: the operating envelope is unmeasured, not bounded by
+   this volume; the documents imply more than the inspected
+   measurements cover.
+3. Operational (conditional): if the documented single-path
+   configuration is the deployment, it carries single-host outage
+   risk, and no redundancy or relocation procedure was found in the
+   inspected sources; actual topology unverified.
+4. Assurance: at the named points (S-01, S-11, S-12, S-13),
+   documentation and mechanism diverge; extension beyond those
+   points is not established.
+5. Epistemic (this volume's judgment): verification is work, and
+   sovereignty transfers it to the owner; the transfer completes
+   only when the work is done.
+
+References
+----------
+Chapters 1-6 of this volume and their findings (S-01 through S-13);
+Volume VII, Ch. 7 (the seam); WEFT @ 04a2771 and IMF @ d35ba310
+as cited per chapter.
+
+The limits are the price of ownership, stated. Chapter 8 closes the
+volume with the other side of the ledger: what a sovereign machine,
+checked and measured, would actually be worth - and the checklist
+that gets there.

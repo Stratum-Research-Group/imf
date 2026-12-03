@@ -521,6 +521,66 @@ Expansion chapters:
   Vol IV - Chapter 177: The SAVG Adjoint: Exact Gradients, Not Low Memory
     file: Sacred_Sanctum_Vol4_ch177_savg_adjoint_exact_not_low_memory.txt | 917 words | sends: 0
     companions: Sacred_Sanctum_Vol4_exp156_savg_adjoint.txt; Sacred_Sanctum_Vol4_exp156_savg_adjoint_result.txt
+  Vol IV - Chapter 178: The Volume I-III PDF Renderer
+    file: Sacred_Sanctum_Vol4_ch178_thesis_pdf_renderer.txt | 734 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp157_thesis_render.txt; Sacred_Sanctum_Vol4_exp157_thesis_render_result.txt
+  Vol IV - Chapter 179: The Preprint Builder: "Three Reports" That Are 1,302 Papers
+    file: Sacred_Sanctum_Vol4_ch179_preprint_builder_1302_papers.txt | 780 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp158_preprint.txt; Sacred_Sanctum_Vol4_exp158_preprint_result.txt
+  Vol IV - Chapter 180: The Logo Builder: A Bit-Exact Reproduction, With One Silent Fallback
+    file: Sacred_Sanctum_Vol4_ch180_logo_builder_bit_exact.txt | 705 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp159_logo.txt; Sacred_Sanctum_Vol4_exp159_logo_result.txt
+  Vol IV - Chapter 181: The Domain-Team Orchestrator: A Dead Branch, a Canned Reply, and Its Replacement
+    file: Sacred_Sanctum_Vol4_ch181_domain_team_orchestrator.txt | 982 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp160_orchestrator.txt; Sacred_Sanctum_Vol4_exp160_orchestrator_result.txt
+  Vol IV - Chapter 182: The Hyper-Lattice Chamber Store: Retrieval That Works, a Seed That Does Not Persist
+    file: Sacred_Sanctum_Vol4_ch182_hyper_lattice_chamber_store.txt | 1,038 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp161_chamber.txt; Sacred_Sanctum_Vol4_exp161_chamber_result.txt
+  Vol IV - Chapter 183: The E8 Quantizer Against a One-Bit Sign Baseline
+    file: Sacred_Sanctum_Vol4_ch183_e8_quantizer_vs_sign_baseline.txt | 884 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp162_e8quant.txt; Sacred_Sanctum_Vol4_exp162_e8quant_result.txt
+  Vol IV - Chapter 184: The Universal Multi-Domain Synthesizer: 462 Distinct Texts in 3,000 Samples
+    file: Sacred_Sanctum_Vol4_ch184_universal_synthesizer_462_of_3000.txt | 832 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp163_synth.txt; Sacred_Sanctum_Vol4_exp163_synth_result.txt
+  Vol IV - Chapter 185: The Mega Synthesizer: 200 Distinct Texts in 4,000 Samples
+    file: Sacred_Sanctum_Vol4_ch185_mega_synthesizer_200_of_4000.txt | 744 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp164_mega.txt; Sacred_Sanctum_Vol4_exp164_mega_result.txt
+  Vol IV - Chapter 186: The Paper-Authoring Scripts: Thirty-Six of Fifty Cannot Run Here, Seventy of 150 Outputs Differ
+    file: Sacred_Sanctum_Vol4_ch186_paper_authoring_scripts.txt | 859 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp165_author.txt; Sacred_Sanctum_Vol4_exp165_author_result.txt
+  Vol IV - Chapter 187: The Consolidated Milestones Ledger: A Stale Header and 1.4 Billion Steps of Manifest for 5.6 Billion Claimed
+    file: Sacred_Sanctum_Vol4_ch187_the_consolidated_milestones_ledger.txt | 1,186 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp166_ledger.txt; Sacred_Sanctum_Vol4_exp166_ledger_result.txt
+  Vol IV - Chapter 188: The Leech Chapter Expander: A Script Titled "Zero Sorry" That Writes a Sorry
+    file: Sacred_Sanctum_Vol4_ch188_the_leech_chapter_expander.txt | 753 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp167_leech_expander.txt; Sacred_Sanctum_Vol4_exp167_leech_expander_result.txt
+  Vol IV - Chapter 189: The Multi-Step Unsolved Proof Engine: Ten Identities, Zero Chained, and a Summary That Prints "Verified" After 0 of 10
+    file: Sacred_Sanctum_Vol4_ch189_the_multi_step_unsolved_proof_engine.txt | 919 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp168_multistep_engine.txt; Sacred_Sanctum_Vol4_exp168_multistep_engine_result.txt
+  Vol IV - Chapter 190: The 32-Billion-Step Runner: One Million Distinct Theorems per Block, Four Templates, and an Honest Failure Path
+    file: Sacred_Sanctum_Vol4_ch190_the_megagym_32b_runner.txt | 1,272 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp169_megagym_runner.txt; Sacred_Sanctum_Vol4_exp169_megagym_runner_result.txt
+  Vol IV - Chapter 191: The 20x Million-Step Orchestrator: Twenty Million Steps, Ten Statements
+    file: Sacred_Sanctum_Vol4_ch191_the_20x_million_step_orchestrator.txt | 1,111 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp170_run20x.txt; Sacred_Sanctum_Vol4_exp170_run20x_result.txt
+  Vol IV - Chapter 192: The One-Million-Step Gym and Its Sealed Streams: What the Digests Prove
+    file: Sacred_Sanctum_Vol4_ch192_the_one_million_step_gym_and_its_sealed_streams.txt | 1,041 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp171_committed_streams.txt; Sacred_Sanctum_Vol4_exp171_committed_streams_result.txt
+  Vol IV - Chapter 193: The Two-Thousand-Step Frontier Gym: Fifteen Collatz Statements in Five Hundred Steps, a Goldbach Without Primes
+    file: Sacred_Sanctum_Vol4_ch193_the_two_thousand_step_frontier_gym.txt | 1,137 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp172_frontier_gym2000.txt; Sacred_Sanctum_Vol4_exp172_frontier_gym2000_result.txt
+  Vol IV - Chapter 194: The Century Gyms and the Streams That Reproduce: A Sequential Writer Earns a Byte-for-Byte Check
+    file: Sacred_Sanctum_Vol4_ch194_the_century_gyms_and_the_streams_that_reproduce.txt | 1,171 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp173_century_gyms.txt; Sacred_Sanctum_Vol4_exp173_century_gyms_result.txt
+  Vol IV - Chapter 195: The Century Sealer and Packager: An Audit That Reads the Flags the Generator Wrote
+    file: Sacred_Sanctum_Vol4_ch195_the_century_sealer_and_packager.txt | 1,078 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp174_century_packaging.txt; Sacred_Sanctum_Vol4_exp174_century_packaging_result.txt
+  Vol IV - Chapter 196: The Unified Precision Engine: A Sound INT4 and INT8 Round Trip, and the Interfaces the Docstring Promises Beyond Them
+    file: Sacred_Sanctum_Vol4_ch196_the_unified_precision_engine.txt | 1,147 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp175_unified_precision.txt; Sacred_Sanctum_Vol4_exp175_unified_precision_result.txt
+  Vol IV - Chapter 197: The Pass 2 Sealer: A Count Becomes a Certificate
+    file: Sacred_Sanctum_Vol4_ch197_the_pass2_sealer.txt | 629 words | sends: 0
+    companions: Sacred_Sanctum_Vol4_exp176_pass2_packager.txt; Sacred_Sanctum_Vol4_exp176_pass2_packager_result.txt
 
 3. Errata and replaced claims
 -----------------------------
@@ -15890,6 +15950,916 @@ REFERENCES
 triton_savg_kernel.py lines 2-7, 247-273, 276-332, 365-407, 507-540 (commit d35ba31, unchanged at 03e899c0 and 22fd4f2f). Experiment 156 files. Chapter 170.
 
 Next: Chapter 178 reads the thesis PDF generator.
+
+
+---
+
+
+VOLUME IV: MEMORY IN SILICON
+Kernels, Cache Geometry, and the Hardware Foundations of Structured Memory
+
+
+Vol IV - Chapter 178: The Volume I-III PDF Renderer
+
+"A build script is a claim about its inputs. Count them."
+
+SCOPE
+This chapter reads scripts/generate_thesis_pdfs.py (505 lines; commit d35ba31, unchanged at 22fd4f2f per an empty diff) and runs one static-input test on the three source files it renders. Chromium is not installed on the machine used, so the render itself was not run, and nothing here says how the committed PDFs look. Experiment 157 uses the script's own math-protection regular expressions on the Volume I-III sources. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The module docstring (lines 2-4) says the script renders the three master volumes into "publication-quality PDF documents using Chromium headless with KaTeX and high-DPI full-bleed covers". The main function ends with "ALL THREE MASTER THESIS VOLUMES COMPILED TO HIGH-DPI PDF SUCCESSFULLY" when each Chromium call returns exit code zero and the output file exists.
+
+K-625. The script depends on the network at render time. The HTML it writes loads the KaTeX stylesheet, script and auto-render extension from a public CDN (cdn.jsdelivr.net, version 0.16.8, lines 423-425 of the script), and Chromium is given a virtual-time budget of 8,000 ms (line 467). Whether the formulas are typeset therefore depends on the CDN answering inside that budget. Offline, the math would stay as raw dollar-delimited text while the script still exits zero and still prints its success line, because it checks the exit code and file existence only. That outcome is a reading of the code, not a run (needs-measurement).
+
+K-626. The success line is not a quality check. Nothing in the script inspects the PDF: no page count, no check that formulas rendered, no check that the covers landed on the first and last page. The word "publication-quality" in the docstring is a description of intent.
+
+K-627. The math-protection step works on the committed sources with two small exceptions. The script swaps display and inline math for placeholder tokens before Markdown conversion. Experiment 157 applied the same two expressions to the sources: Volume I holds 272 display and 1,266 inline spans, Volume II 397 and 2,221, Volume III 285 and 1,768. No source contains the placeholder token itself, and no stray dollar sign was left outside a span in Volumes I and II. Volume III leaves 2 dollar signs outside spans (cause not inspected). Separately, the stash does not skip fenced code: 2, 1 and 2 of the 130, 74 and 73 code fences in Volumes I, II and III contain a dollar sign, and those would be handed to KaTeX as math if two dollar signs pair up inside the page (judgment from the code; not rendered).
+
+K-628. Image embedding: the local image links in the sources all resolve (3 of 3 in Volume I, 4 of 4 in Volume II, none in Volume III), so the embedding step would find them. Covers are read from paths with a space in the file name, which is correct as written.
+
+K-629. The committed PDFs have 168 (Volume I), 156 (Volume II) and 136 (Volume III) pages by pdfinfo, from sources of about 368,500, 339,400 and 285,300 characters. These page counts are the committed files' own, counted here; they were not regenerated, so they are not evidence that this script produced them.
+
+SUPERSEDED NOTE
+Earlier chapters that cite Volume I-III lengths should use pdfinfo for the committed PDFs (above) and keep word-based estimates labelled as estimates.
+
+WHAT IS RIGHT
+Protecting math from Markdown emphasis is the correct design, the regular expression leaves nothing behind in two of three sources, and images are embedded as data URIs so the HTML is self-contained apart from KaTeX.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 157 is deterministic and reads the pinned sources. Not run: Chromium, any render, any comparison of the committed PDFs with the sources, the 2 stray dollar signs in Volume III.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-625: KaTeX loads from a CDN within an 8 s virtual-time budget; offline failure would still print success (code reading).
+2. K-626: success means exit code zero and a file exists.
+3. K-627: math stash covers spans counted per volume; 2 stray dollars in Volume III; fenced code not skipped.
+4. K-628: all local images resolve.
+5. K-629: committed PDFs are 168, 156 and 136 pages (pdfinfo).
+
+REFERENCES
+scripts/generate_thesis_pdfs.py (d35ba31; unchanged at 22fd4f2f). docs/thesis sources and PDFs. Experiment 157 files.
+
+Next: Chapter 179 reads the preprint builder script.
+
+---
+
+
+Vol IV - Chapter 179: The Preprint Builder: "Three Reports" That Are 1,302 Papers
+
+"A description that has stopped matching the program is a small lie that travels."
+
+SCOPE
+This chapter reads scripts/build_preprint.py (311 lines; commit d35ba31, unchanged at 22fd4f2f by empty diff) and the PDF it writes, dist/imf_preprint.pdf, as committed. Chromium is not installed on the machine used, so the build was not run and the committed PDF was not regenerated. Experiment 158 is read-only: it re-applies the script's file-selection rule to the papers directory and inspects the committed PDF with pdfinfo and pdftotext. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 3-4) says the script "compiles the three IMF technical reports into a unified, formal research preprint PDF", and the abstract box in the template (line 243) says the compendium "brings together the three foundational reports". The docstring also lists "Academic two-column or clean single-column" typography and MathJax 3 rendering of the equations.
+
+K-630. The script does not compile three reports. Its selection rule (lines 256-260) takes every Markdown file under papers/phase_*/ whose name starts with a number (optionally after "paper_") and does not start with "appendix_". Experiment 158 applied that rule: 1,302 files are selected out of 1,307 in those directories, with no duplicate numbers. They split as 78, 52, 69, 86, 186 and 831 across phases 1 to 6. The five skipped files are four whose names start with "STREAM_" and one appendix. So the abstract's "three" is out of date with the code, by a factor of about 400 (measured count; why the text still says three is not known).
+
+K-631. The size follows. The 1,302 selected files hold 583,410 whitespace-separated words (experiment 158). The committed PDF has 1,783 US-letter pages and 35,078,536 bytes (pdfinfo, ls), 594,087 words by the same split on its extracted text. That is about 333 words per page on the PDF's own layout. This figure is a property of one committed PDF and does not bear on the volumes of this manuscript, which use a different layout and a 250-words-per-page estimate.
+
+K-632. The committed PDF contains the strings "Math input error" 35 times (pdftotext). The first is in the executive summary, in the sentence about Lie algebra on page 1 (confirmed by extracting page 1 alone), so the rendering step that the docstring advertises left visible error text in the abstract. The others are scattered in the body, one of them in the middle of a Hamiltonian expression. Whether each case is a MathJax parse failure for a malformed source formula or a rendering problem in the build is not established here (needs-measurement: render with MathJax and compare against the source). Thirty-five bad spots among the 1,302 papers is small, but they are in the front page.
+
+K-633. The "two-column" option is not implemented. The script contains no column-count rule (grep, zero hits), so the single-column layout is the only one it can produce. The docstring says "two-column or single-column", which reads as a menu; only one item exists. This is a minor point of wording.
+
+K-634. Like the thesis renderer (Chapter 178, K-625), the page depends on CDNs (MathJax from jsdelivr, highlight.js from cdnjs, lines 44-50) with a 5,000 ms virtual-time budget (line 295, in the Chromium arguments). The committed PDF shows that when it was built the math did render in most places (35 failures aside) and the code was highlighted; for a rebuild, network and time are assumptions. The 1,302 papers in 5 s of virtual time rely on the typesetting finishing inside the budget; the committed file shows it did on that build.
+
+SUPERSEDED NOTE
+Chapter 178 K-626 (success means exit code zero and a file exists) applies here too: the script raises only for a Chromium nonzero exit or a missing file, so the 35 error strings passed.
+
+WHAT IS RIGHT
+Selecting by filename number, skipping appendices, keeping paper order and failing loudly on a missing file are sensible. The committed PDF is a real, large, single document with covers and page numbers. The file selection is deterministic.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 158 is deterministic and read-only. Not run: Chromium, MathJax, any rebuild, a check of the 35 error sites against their source formulas, the page layout.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-630: selects 1,302 papers, not three.
+2. K-631: committed PDF 1,783 pages, 35.1 MB, about 594k words.
+3. K-632: 35 "Math input error" strings, first on page 1.
+4. K-633: two-column typography is not implemented.
+5. K-634: CDN and 5 s budget assumptions.
+
+REFERENCES
+scripts/build_preprint.py lines 3-4, 44-50, 243, 256-260, 295 (d35ba31, unchanged at 22fd4f2f). dist/imf_preprint.pdf. Experiment 158 files. Chapter 178.
+
+Next: Chapter 180 reads the logo builder script.
+
+---
+
+
+Vol IV - Chapter 180: The Logo Builder: A Bit-Exact Reproduction, With One Silent Fallback
+
+"The best result in a repository is the one a stranger can rebuild to the last pixel."
+
+SCOPE
+This chapter reads and runs scripts/build_imf_logos.py (564 lines; commit d35ba31, unchanged at 22fd4f2f by empty diff) and compares its output with the committed assets/logo.png. It is a build script for a 1376 by 768 logo, so the claims are small and fully checkable. Experiment 159 ran the script unchanged from a scratch copy so that the repository's assets were not touched. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 2-14) says the script generates the primary logo "matching the dimensions, typography, layout, and studio line-art aesthetic (1376x768)", with an emblem on the left and the text IMF / Stratum / Research / Group on the right, and writes assets/logo.png and assets/logo.jpg. The emblem functions are named for polytope projections (for example "Enneazetton 9D Polytope", "Decayotton 10D Decagonal Projection").
+
+K-635. The script runs and produces a logo of the claimed size. In the scratch copy it exited with code zero, printed its success line and wrote a 1376 by 768 PNG (measured, experiment 159).
+
+K-636. Rebuilt with the right font, the output is bit-identical to the committed logo. With the environment variable IMF_FONT_PATH pointing at Liberation Sans Bold, all 1,056,768 pixels of the new PNG equal the committed assets/logo.png (zero differing pixels, maximum difference 0). The background grain is seeded (seed 2026, line 528), which is why the result is deterministic. This is a strong, reproduced result: the committed logo is the output of this script and of that font, not a hand-edited image. It is the cleanest reproduction in this volume.
+
+K-637. The font fallback is silent, and on this machine it changes the logo. The font search list (lines 46-53) names six paths, none of which exist on a Debian-style system where Liberation Sans lives under /usr/share/fonts/truetype/liberation2/. When no candidate exists, the function _get_font (lines 57-63) returns Pillow's built-in default font without any message. Run with no environment variable, the script printed its normal success line and produced a PNG in which 48,179 pixels (4.6 per cent) differ from the committed file, with a maximum difference of 239. All the differences lie in the text region on the right (x from 686 to 1029); the left emblem region has zero differing pixels. With DejaVu Sans Bold instead, 62,565 pixels differ. So the identical emblem is protected by seeds and geometry, the typography is not protected from the machine, and nothing in the output says which font was used.
+
+K-638. The emblem names are labels for 2-D drawings, as the docstrings say ("projection"). The 9D emblem is drawn from a regular 9-gon of outer vertices with an inner 9-gon and chords (read from the code, lines 107-135); that is a flat figure that one may call a projection but it is not a computation of a 9-dimensional polytope. This is a judgment on naming, not a defect for a logo.
+
+SUPERSEDED NOTE
+None. This is the first chapter on the logo script. Chapter 178 and Chapter 179 found rendering scripts whose success lines did not test the output; this script has the same property (K-637), but its output can be compared with a committed file, and does match.
+
+WHAT IS RIGHT
+The script is deterministic, writes only where the docstring says (plus an optional copy to a branding directory if it exists), and reproduces the committed logo exactly when the font is available. It also has an environment override for the font, which is what allowed the check.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 159 takes about two seconds per run. Not run: the other six emblem concepts (only concept 1 is selected by main), the JPEG output, the branding copy.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-635: runs, 1376 by 768.
+2. K-636: bit-identical to the committed logo with Liberation Sans Bold.
+3. K-637: silent default-font fallback gives 4.6 per cent differing pixels, all in the text.
+4. K-638: polytope names label 2-D drawings.
+
+REFERENCES
+scripts/build_imf_logos.py lines 2-14, 46-53, 57-63, 107-135, 528. assets/logo.png. Experiment 159 files. Chapters 178 and 179.
+
+Next: Chapter 181 reads the domain-team orchestrator at two commits.
+
+---
+
+
+Vol IV - Chapter 181: The Domain-Team Orchestrator: A Dead Branch, a Canned Reply, and Its Replacement
+
+"When a docstring says 'zero templates', go and look for the template."
+
+SCOPE
+This chapter compares two versions of imf/domain_team_orchestrator.py: the 659-line file at d35ba31 and the 174-line file at 03e899c0, which is the same at 22fd4f2f (origin/main in the clone used here). The first version is the historical finding; the second is the current code. They are kept apart on purpose. Experiment 160 ran both on CPU without any model server, with a stub standing in for model loading. No weights, checkpoints or tokenizer are present, so no generated text from either version exists in this chapter. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+At d35ba31 the docstrings say the manager answers by "a true autoregressive forward pass on the GPU with zero canned templates" (line 103) and that the path has "zero hardcoded responses or question heuristics" (line 631). The squad registry lists model names such as "Qwen3-Coder-Next (80B Frontier)" for managers and specialists. At 03e899c0 the docstring says squads load "dedicated IMF weights", raise an error when none are mapped, and use "zero stock-model (Ollama / HuggingFace) fallbacks and zero template strings".
+
+HISTORICAL FINDINGS (d35ba31)
+
+K-639. The Hugging Face branch could never run. In generate_dynamic_manager_response the "Priority 2" block (a try that builds a prompt and calls model.generate, starting at line 174) is indented inside the body of "if ollama_reply:" (lines 164-241), directly after that block's return statement (line 171). Experiment 160 confirmed it by syntax tree (the try's parent is the if) and by running: with no Ollama server and a stub generator that counts calls, get_live_generator was called twice (once per query, line 111) and model.generate was called zero times. When Ollama replied, the function returned at line 171. So the loaded model was never used (measured).
+
+K-640. With no Ollama server, the function returns a canned reply built from the user's words and the registry. The reply for an ordinary query is a fixed three-step plan with the query pasted in; the reply for an approval word ("yes", "proceed" and others, matched by substring, line 119) says the team "has finalized the technical components" and ends with "All verification and safety checks have passed" (line 252). Nothing was executed or verified: the reply was generated with no model and no check (measured, experiment 160 part A). This is the same pattern as the success banners of Chapters 178 and 179, here shown to a user as if it were work done.
+
+K-641. The names do not describe the weights. The first model is Ollama's qwen2.5:14b (line 163), reached over local HTTP, and the intended fallback loads DeepSeek-R1-Distill-Qwen-1.5B or two Qwen models (lines 59-90). Neither is IMF; the registry's manager and specialist model names are labels that no code loads. The docstring "Dedicated Team Manager" and the product name imply IMF-based teams that the code does not contain at that commit (code reading).
+
+CURRENT CODE (22fd4f2f)
+
+K-642. The replacement closes those three. Experiment 160 part E ran the current file: with no checkpoint map, a name that matches no squad ("gpt-4"), a map pointing at a missing file, and a map file that does not exist, the call raised an error (SquadWeightsNotFoundError) in each case instead of returning text; the serving script catches that class (scripts/serve_openai_compatible_api.py line 723). The current file contains no Ollama or Hugging Face call and no template reply (read, 174 lines). This is the correct fix for K-639 to K-641. It is a change in behaviour, so the old behaviour is not current.
+
+K-643. What the current path does when weights are present is not tested here. It builds a 16-layer, 576-wide model with 16 experts, loads a checkpoint with strict=False and rejects unexpected keys, and then samples tokens with a full forward pass on the growing context each step (lines 88-174). Whether a checkpoint exists that loads is unknown (the tokenizer file checkpoints/hybrid_bpe_tokenizer_4k.json is present in the checkout, but no checkpoints/squad_checkpoints.json map and no squad weight file were found in the inspected sources). The loop recomputes the whole context each token, a cost judgment from the code, not a measurement. The function accepts a history argument and never uses it (grep: the word appears once, in the signature, line 136), so multi-turn conversation, which the old file's docstring was built around, is not supported by the new one.
+
+K-644. Routing of names is permissive. An unknown model name is kept as its own squad key (for "gpt-4" the key is "gpt-4"), where the old file silently sent it to the coders squad; with the new rule it fails at the weights lookup, which is the safer behaviour (measured).
+
+SUPERSEDED NOTE
+K-639 to K-641 describe d35ba31 only. K-642 supersedes them for 22fd4f2f. A reader citing "the orchestrator" must say which commit.
+
+WHAT IS RIGHT
+The current design refuses to answer when it has no IMF weights, the error type is specific, and the server maps it to a clear HTTP error. The old file's Ollama call had a 45-second timeout.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 160 is deterministic and needs no GPU. Not run: any real generation, any checkpoint loading, the server route, Ollama itself.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-639: the Hugging Face branch was unreachable at d35ba31 (0 generate calls).
+2. K-640: the no-model reply claimed "verification and safety checks have passed".
+3. K-641: model names in the registry were labels; the real backends were stock models.
+4. K-642: current code raises when no IMF weights exist; no stock fallback.
+5. K-643: current generation untested; history argument unused.
+6. K-644: unknown names no longer fall back silently.
+
+REFERENCES
+imf/domain_team_orchestrator.py at d35ba31 (lines 59-90, 103, 111, 119, 163-171, 174, 241-252, 631) and at 03e899c0 / 22fd4f2f (174 lines). scripts/serve_openai_compatible_api.py lines 716-723 at 22fd4f2f. Experiment 160 files.
+
+Next: Chapter 182 reads the hyper-lattice chamber store.
+
+---
+
+
+Vol IV - Chapter 182: The Hyper-Lattice Chamber Store: Retrieval That Works, a Seed That Does Not Persist
+
+"A memory that cannot be reopened tomorrow is a cache."
+
+SCOPE
+This chapter tests imf/hyper_lattice_chamber_store.py (commit d35ba31; the file and the quantizer it imports are unchanged at 22fd4f2f by empty diff) at small sizes on CPU, with Triton stubbed. The docstring's range is D = 10^4 to 10^9; the tests use embedding sizes 64 and 128 and hyper dimensions 1,024 to 262,144. Anything at the docstring's larger sizes is projected from measured scaling and labelled so. Experiment 161. Captured run output, not committed. The store is used by scripts/consolidate_model_reasoning_core.py and tests/test_hyper_lattice_chronology.py; neither was run.
+
+CLAIMS UNDER TEST
+The module docstring (lines 1-10) says: pure index bit-rate vanishes as O(log D / D); random domain projection bases are almost orthogonal, with inner product about N(0, 1/D); and "discrete algebraic root coordinates prevent continuous hallucinations". The class docstring says chambers are isolated, orthogonal hyper-spaces for D up to 10^9 without parameter interference. A method docstring (measure_cross_chamber_orthogonality) says the mean absolute inner product is at most the square root of 1/D.
+
+K-645. Cross-chamber orthogonality holds as stated. Two chambers' projections of independent unit vectors gave a mean absolute dot of 0.01289 at D=4,096 (expected for a Gaussian, sqrt(2/(pi D)) = 0.01247; the bound 1/sqrt(D) = 0.01563) and 0.00568 at D=16,384 (expected 0.00623; bound 0.00781), 256 pairs each, one seed. Both are below the stated bound. This is a reproduced, small-scale result, as expected from random projection; it is not evidence about 10^9.
+
+K-646. Retrieval of stored facts works easily at the sizes tested. Fifty random facts stored at E=64, D=4,096 and at E=128, D=16,384 were retrieved top-1 at 100 per cent from an exact query and from a query with added noise of equal norm to the vector (so cosine to the stored vector about 0.7), against a chance rate of 2 per cent. At 1,000 facts (E=64, D=4,096), 100 probes also scored 100 per cent top-1 at both noise levels, chance 0.1 per cent. Random Gaussian facts are well separated in this space, so this is an easy test: it does not show retrieval of related or overlapping facts (needs-measurement).
+
+K-647. The sparse "lattice" code keeps little of the stored vector, and the store's own residual says so. With k = 24 active coordinates, the reconstruction's cosine with the projected target was 0.233 mean (minimum 0.220) at D=4,096 and 0.132 mean at D=16,384; the residual norm returned by insert_fact was 0.973 and 0.994 for unit-norm targets. So about 95 to 98 per cent of the squared norm is not represented, and it falls as D grows with k fixed. Retrieval still wins because nearest-neighbour search needs only a small signal against well-separated keys. The decode back to the dense embedding (project_from_hyperspace of the reconstruction) had cosine 0.886 with the original on the first 100 of the 1,000 facts, so a usable sketch is recoverable at that size. The docstring's "prevent continuous hallucinations" is a statement about the discreteness of coordinates; with 95 per cent or more of the vector discarded, what is retrieved is a sketch, not the stored fact. That is a judgment on the wording.
+
+K-648. The chamber projection is not reproducible across Python processes. Both projection methods seed their generator from abs(hash(chamber_id)) (lines 112 and 149). In Python the string hash changes from process to process unless PYTHONHASHSEED is fixed. Experiment 161 projected one fixed vector in chamber "chamber_a" in three subprocesses: the two with hash seed 1 matched exactly; the one with seed 2 had cosine -0.016 with them (full 1,024-element vectors). The docstring calls the hashing "deterministic". Within one process it is; across processes it is not. The store keeps its facts only in a Python dictionary and has no save or load method (grep: no torch.save, json.dump or state_dict). So a store written and reopened in a new process, if someone added persistence of the sparse indices alone, would project new queries into a different space and lose all facts. As the file stands, nothing persists, so the failure is latent (reading from the code and the measured seed dependence).
+
+K-649. Cost at the docstring's sizes is not practical for the dense path, projected from measurement. The projection regenerates a random E by block matrix for every block of E columns on every call and materialises a dense vector of D floats. On this CPU at E=128 the call took 0.0080 s at D=16,384, 0.0286 s at 65,536 and 0.1073 s at 262,144: linear in D. The cost per matrix element is about 3.2e-9 s; scaled to E=4,096 and D=10^6 that is about 13 s per projection, and to D=10^9 about 3.6 hours, with 4 GB for one float32 vector (arithmetic). These are projections, not measurements, on one CPU; a GPU would change the constant, not the growth. The docstring's O(log D / D) index bit-rate concerns storage of the 24 indices, which is true by construction; the time to get them is O(E x D).
+
+SUPERSEDED NOTE
+None: this is the first chapter on this file. K-647's low reconstruction cosine is a property of k=24 on a dense Gaussian target and does not by itself fault the quantizer, which Chapter 183 reads on its own.
+
+WHAT IS RIGHT
+The projection is correctly normalised, cross-chamber isolation behaves as the maths predicts, retrieval is exact on separated keys, and the sparse record is small and serialisable (index and weight lists).
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 161 ran on CPU in under a minute, with fixed torch seeds except the hash-seed test, which is the point. Not run: sizes above 262,144, GPU, related-fact retrieval, the two consumer files, other active_k values.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-645: cross-chamber dot below 1/sqrt(D).
+2. K-646: top-1 100 per cent for 50 and 1,000 random facts.
+3. K-647: k=24 sketch keeps cosine 0.13 to 0.23, residual 0.97 to 0.99.
+4. K-648: hash-seeded projection differs across processes (cosine -0.016); no persistence.
+5. K-649: projection time linear in D; 10^9 projected at hours.
+
+REFERENCES
+imf/hyper_lattice_chamber_store.py lines 1-10, 54-72, 98-134, 112, 136-169, 149, 217-264, 266-309, 311-327 (d35ba31, unchanged at 22fd4f2f). Experiment 161 files.
+
+Next: Chapter 183 reads the E8 quantizer against a sign baseline.
+
+---
+
+
+Vol IV - Chapter 183: The E8 Quantizer Against a One-Bit Sign Baseline
+
+"A new lattice has to beat the cheap trick it replaces, at the same price."
+
+SCOPE
+This chapter tests imf/polytope_lattice_quantizer.py (commit d35ba31, unchanged at 22fd4f2f by empty diff), the E8 part: quantize_matrix, dequantize and PolytopeLatticeLinear. The high-dimensional pursuit routine in the same file was exercised through the chamber store in Chapter 182 (K-647) and is not repeated. Experiment 162 ran on CPU with Triton stubbed, on synthetic weights; the Triton GEMV path, real model weights and any model-quality effect were not tested. The baseline in part B is my own, defined below. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The module docstring (lines 1-26) says the E8 Gosset polytope lattice (240 root vertices in R^8) replaces "standard 1D scalar/SVD sign-clipping (e.g. LittleBit-2) with true higher-dimensional polytope geometric quantization"; that root pairwise cosines lie in {-1, -1/2, 0, 1/2, 1}; and that each 8-weight slice is stored as one 8-bit index. The code states 1.25 bits per weight (line 208) and a compression ratio of 16 over that.
+
+K-650. The root geometry is as described. The 240 vectors have unit norm and their pairwise cosines take exactly the five values -1, -1/2, 0, 1/2 and 1 (computed, experiment 162 part A). Index values reach 239 as expected.
+
+K-651. The storage arithmetic is right. One byte per 8 weights is 1 bit per weight, and one float16 scale per 64 weights adds 0.25, so 1.25 bits per weight and a 12.8 times reduction from float16 (arithmetic, matches the stats field). For a 256 by 512 matrix that is 16,384 bytes of indices and 4,096 bytes of scales against 262,144 bytes in float16.
+
+K-652. At the same 1.25 bits per weight, the E8 code is about as accurate as a plain sign code with a block scale. My baseline keeps the sign of each weight and one scale per 64-weight block equal to the block's mean absolute value, which uses 1 bit per weight plus the same 16-bit block scale. On Gaussian weights (256 by 512, five seeds, means) the E8 quantizer had relative L2 error 0.588 and cosine 0.827, and the sign baseline had relative L2 error 0.598: a 1.6 per cent lower error for E8. On heavy-tailed Laplace weights the figures were 0.618 for E8 (cosine 0.809) and 0.702 for the baseline, 12 per cent lower. So the lattice helps a little on Gaussian data and more on heavy tails, and it does not give a step change at this bit budget. Error energy is 0.346 of the weight energy for E8 on Gaussian data (the square of 0.588, arithmetic), so about a third of the signal is lost. The docstring's "true higher-dimensional" geometry is accurate as a description of the method; the comparison with sign clipping says the benefit, at this budget, is small. The sign baseline is the best one-bit scalar for each block, so it is a fair, not a weak, comparison. Not tested: how any of this changes a language model's quality.
+
+K-653. The block structure discards within-block norm differences. The code normalises each 8-vector to unit length before choosing a root (line 174) and then rescales every vector in a 64-weight block by one block scale (lines 169, 193-201). Two 8-vectors in a block with very different norms get the same length after reconstruction. This is part of why the error in K-652 is as large as it is; it is a design choice that the docstring does not mention (code reading, with the error as the measured consequence; no ablation was run).
+
+K-654. The linear layer's CPU path matches the quantizer. PolytopeLatticeLinear.from_float on a 512 by 256 layer with random inputs gave a relative output error of 0.539 and output cosine 0.855 against the float layer, with and without a bias (assigning the bias over the registered buffer works; measured). That is consistent with K-652: a forward pass through the quantized layer carries roughly the weight error, not a smaller one. The CUDA path (fused_e8_gemv) is not run here.
+
+SUPERSEDED NOTE
+None for this file. Chapter 182 K-647 found a low cosine for the k-sparse pursuit with a different structure (a cross-polytope code of a projected vector); the two codes should not be compared as if they were the same method.
+
+WHAT IS RIGHT
+The root set, the byte layout, the bits-per-weight accounting and the chunked nearest-root search are correct and clearly written. The module reports its own cosine honestly in its stats field, and the value it reports equals the value recomputed independently (0.827 both ways).
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 162 runs in about two seconds with seeds 0 to 4. Not run: real weight matrices, any task metric, the CUDA kernel, other block sizes, the pursuit routine at scale.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-650: 240 unit roots, five cosine values.
+2. K-651: 1.25 bits per weight, 12.8 times versus float16 (arithmetic).
+3. K-652: E8 error 0.588 vs 0.598 for a sign baseline (Gaussian); 0.618 vs 0.702 (Laplace).
+4. K-653: one scale per 64 weights removes within-block norm differences.
+5. K-654: quantized layer output error 0.539, cosine 0.855.
+
+REFERENCES
+imf/polytope_lattice_quantizer.py lines 1-26, 40-46, 151-231, 234-330 (d35ba31, unchanged at 22fd4f2f). Experiment 162 files. Chapter 182.
+
+Next: Chapter 184 reads the universal multi-domain synthesizer.
+
+---
+
+
+Vol IV - Chapter 184: The Universal Multi-Domain Synthesizer: 462 Distinct Texts in 3,000 Samples
+
+"A corpus is counted in distinct documents, not in rows."
+
+SCOPE
+This chapter runs imf/universal_multidomain_synthesizer.py (397 lines; commit d35ba31, unchanged at 22fd4f2f by empty diff) with its default seed and corpus size and counts what comes out. Experiment 163 ran on CPU. The syntax checks used only toolchains present on the machine: gcc, g++ and perl, plus Python's parser. Zig, Rust, assembly, Lean and HTML samples were not compiled or checked, so nothing here says whether they are valid. No file under the inspected sources imports this module other than itself (grep). Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The module docstring (lines 1-17) lists eight domain groups: systems languages, assembly for x86-64, ARM64 and RISC-V, accelerator code, "Rust (borrow checker, lifetime invariants, atomics), Go (goroutines, channels)", web and scripting, genomics (reverse complements, ORFs, splice junctions, binding sites), Lean 4 proofs and symbolic maths with explicit thought registers. generate_corpus (line 396) defaults to 3,000 samples.
+
+K-655. Most of the corpus is repetition. With seed 42 and 3,000 samples, there are 462 distinct texts. Nine of the eleven categories draw from a fixed list of templates: assembly 323 samples, 2 distinct texts; Lean 4 145, 2; hardware and firmware 340, 2; JAX 296, 2; C 298, 2; Perl 283, 1; C++ 298, 1; Zig 292, 1; HTML 277, 1. Only genomics (296 samples, 296 distinct) and symbolic maths (152 samples, 152 distinct) vary. So 2,552 of the 3,000 samples (the sum of those nine counts) are exact copies of 14 texts. Used as training data, that is memorisation of 14 documents; used as an evaluation or a count of "domains covered", the number 3,000 is misleading (measured).
+
+K-656. Two writers in the file can never be called. generate_sample (lines 371-394) picks among eleven writers by fixed probability bands; sample_python (line 305) and sample_rust (line 322) are defined but absent from those bands (static check plus the corpus counts above). The docstring's Rust group therefore does not appear in any generated corpus. The docstring's Go and Bash items are not produced by any reachable writer either (the only match for Go terms in the file is the docstring line itself), and RISC-V does not appear in the reachable assembly samples (the only RISC-V match is the docstring; the assembly samples are x86-64 and ARM64). These are scope absences in the inspected file.
+
+K-657. What does vary is checked and mostly correct. The 152 symbolic-maths problems have their answers recomputed: all 152 are right (a product minus a subtraction, with the steps spelled out). The genomics sequences are correct reverse complements by construction. The C samples (2 distinct) pass gcc -fsyntax-only with the C17 standard, the Perl sample passes perl -c, the two JAX samples parse as Python, and the C++ sample passes g++ with C++20 (it uses a concept; a first check under C++17 failed for that reason and is not the reported result). No runtime behaviour was tested.
+
+K-658. The genomics header does not match the sequence. Every genomics sample carries the header "chr19:588581-588640", a span of 60 bases, but the sequence is 47 to 63 bases long; only 6.1 per cent of the 296 samples have length 60. The header also never changes, and the "forward strand" and "reverse strand" lines are labelled with the same coordinates. Anything trained on this learns a coordinate header that is unrelated to the length that follows. The reverse-complement relation itself is correct (K-657). That header is a label-quality fault, not a biology fault.
+
+K-659. Seeding is global. The constructor calls random.seed(seed) (line 25), which sets Python's global generator, so creating a synthesizer changes the random state of anything else in the process, and two synthesizers with different seeds interleave if used together (code reading).
+
+SUPERSEDED NOTE
+None. This is the first chapter on this module; the sibling "mega" synthesizer is read in Chapter 185.
+
+WHAT IS RIGHT
+Where the generator computes something (arithmetic answers, reverse complements) it is exact, and the samples that could be compiled here compile. The file is short and easy to audit.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 163 runs in under a second and is deterministic for seed 42. Not run: other seeds (the label counts will vary a little; the distinct counts for template categories cannot exceed the template count), any toolchain absent here, any training on the output.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-655: 3,000 samples, 462 distinct; 14 texts cover 2,552 samples.
+2. K-656: sample_python and sample_rust unreachable; Go, Bash and RISC-V not produced by reachable writers.
+3. K-657: the varying parts are correct (152 of 152 sums; C, C++20, Perl and JAX samples parse).
+4. K-658: genomics header says 60 bases; 6.1 per cent of sequences are 60 long.
+5. K-659: seeding is global.
+
+REFERENCES
+imf/universal_multidomain_synthesizer.py lines 1-17, 25, 265-283, 305, 322, 355-369, 371-398 (d35ba31, unchanged at 22fd4f2f). Experiment 163 files. Chapter 185.
+
+Next: Chapter 185 reads the mega multi-domain synthesizer.
+
+---
+
+
+Vol IV - Chapter 185: The Mega Synthesizer: 200 Distinct Texts in 4,000 Samples
+
+"Sixteen domains, fifteen paragraphs."
+
+SCOPE
+This chapter runs imf/mega_multidomain_synthesizer.py (349 lines; commit d35ba31, unchanged at 22fd4f2f by empty diff), the sibling of the module in Chapter 184, with its default seed and corpus size. Experiment 164 ran on CPU. Checks were limited to gcc 11, g++ 11, perl, sqlite3 and Python on this machine; Rust, Zig, assembly, HTML, Lean, CUDA and Triton samples and the chemistry values were not checked. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 1-21) says the module "defines 16 specialized domain expert generators", from C and C++ systems to symbolic mathematics, and generate_corpus (line 348) defaults to 4,000 samples. The chemistry sample presents aspirin's properties as a cheminformatics example, the astrophysics sample gives a Schwarzschild radius, and the genomics sample says it shows Watson-Crick reverse complementation.
+
+K-660. Fifteen of the sixteen writers return one fixed text. With seed 42 the 4,000-sample corpus has 200 distinct texts: 15 single texts and 185 distinct arithmetic problems out of 187 drawn (two were repeated). So 3,813 samples (4,000 minus 187) are copies of 15 documents, and the docstring's "16 specialized generators" is 15 constants and one generator (measured). The universal module of Chapter 184 had 462 distinct texts in 3,000 samples; this one is more repetitive, in a larger corpus.
+
+K-661. The genomics sample's reverse strand is wrong. The forward line is 60 bases (matching the header span 588581-588640) and the stated reverse line is 56 bases, and the reverse complement of the forward line, computed here, is 60 bases and does not equal it (measured). The docstring names reverse complementation as the point of this sample. The universal module (Chapter 184 K-657) computes this relation correctly; this one hard-codes it, and incorrectly. The codon and ORF content listed in the docstring does not appear in the sample (grep: those words occur only in the docstring).
+
+K-662. The astrophysics sample's comment is slightly off. The code computes the Schwarzschild radius 2GM/c squared with its own constants (G = 6.67430e-11, c = 299,792,458, M = 1.989e30) and the comment says "~2953.25 meters"; computing it gives 2,954.13 m, a 0.03 per cent difference (why the comment differs is not known).
+
+K-663. Samples that could be checked mostly pass. The constant-time comparison compiled with gcc and returned 0 for equal arrays, -1 for a difference in the last byte and -1 for a difference in the top bit of the first byte, and 0 for a zero-length comparison and for an array compared with itself (five runs; measured on the code as written). The SQL common table expression ran in sqlite3 against a four-row test table and returned four rows. The Perl sample passes perl -c, the JAX and Triton samples parse as Python, and the "C17 / C++20" sample passes as C17. It does not compile as C++20 on this machine: the include of the C atomic header fails under g++ 11 with errors about the _Atomic type. Whether a newer C++ standard or compiler accepts it was not tested; the sample's own label claims both standards.
+
+K-664. Chemistry values are not verified here. The sample prints aspirin's weight as 180.16, logP 1.19 labelled "cLogP", 1 donor and 4 acceptors. No cheminformatics library is installed on this machine, so none of these were recomputed. Treat all four as unverified (needs-measurement against a cheminformatics library or a cited source).
+
+SUPERSEDED NOTE
+None. K-660 sharpens Chapter 184 K-655 for the sibling module.
+
+WHAT IS RIGHT
+The crypto comparison and the SQL query are correct as written; the arithmetic problems are well formed. The domain list is broad, and the samples are short enough to read in a few minutes.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 164 runs in under a second and is deterministic for seed 42. Not run: other seeds, Rust, Zig, assembly, Lean, CUDA, RDKit.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-660: 4,000 samples, 200 distinct; 3,813 are copies of 15 texts.
+2. K-661: the genomics reverse strand is 56 bases against a true 60, and is not the reverse complement.
+3. K-662: Schwarzschild comment 2953.25 against 2954.13 computed.
+4. K-663: crypto compare, SQL, Perl and Python samples pass; the "C17 / C++20" sample fails as C++20 here.
+5. K-664: chemistry values unverified.
+
+REFERENCES
+imf/mega_multidomain_synthesizer.py lines 1-21, 176-185, 187-198, 200-212, 214-228, 269-283, 313-350 (d35ba31, unchanged at 22fd4f2f). Experiment 164 files. Chapter 184.
+
+Next: Chapter 186 reads the paper-authoring scripts.
+
+---
+
+
+Vol IV - Chapter 186: The Paper-Authoring Scripts: Thirty-Six of Fifty Cannot Run Here, Seventy of 150 Outputs Differ
+
+"A paper that a script wrote is only as reproducible as the script's path."
+
+SCOPE
+This chapter audits the 50 files scripts/author_papers_*.py (commit d35ba31; the paper-writing scripts are not in the files diffed for the newer heads, so this chapter is pinned to d35ba31 only). Each script holds the text of up to ten papers as Python strings and writes them as Markdown files under papers/. Experiment 165 ran every script unchanged in its own scratch directory, so any relative output path landed in scratch and the repository stayed clean (git status printed nothing). It then compared the written files with the committed papers byte for byte. It does not judge the mathematics inside the papers and does not check whether the figures the papers state are true of the repository. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+Each script's docstring says it authors a numbered group of "super comprehensive scientific treatises". The committed papers directory tracks 1,226 files named paper_*.md. The question for this chapter is narrow: can the scripts regenerate what is committed?
+
+K-665. Thirty-six of the 50 scripts fail on this machine because their output directory is an absolute path on the author's own machine. Thirty-six scripts set PAPERS_DIR to a fixed path under /home/akarta/Projects/0.WiP/IMF/papers/..., and 14 use the relative path papers/phase_6_.... Run here, the 36 absolute-path scripts exit with a permission error before writing anything; the 14 relative-path scripts run (measured: 36 non-zero exits, the same 36 as the absolute-path count by grep). A reader cloning the repository cannot regenerate those papers from their scripts without editing every script, and a run on the author's own machine would write into that checkout rather than the clone.
+
+K-666. The 14 scripts that run write 150 papers, of which 80 are byte-identical to the committed files and 70 are not. The 70 are all in the groups numbered 1231 to 1300: the script output starts with a YAML front-matter block (title, paper number, topic, badge, status, steps covered, accumulated steps, the Lean module, CUDA kernel and io_uring engine names) where the committed file starts differently. So the committed files for those 70 were edited or regenerated after the script, or by another route, and the scripts are not the source of truth for them. Which file is the later version, and why they differ, was not investigated beyond the first diff (the committed file for paper 1231 last changed in commit 157cc73). For the remaining 80, the committed text is exactly what the script writes.
+
+K-667. The milestone figures inside the generated papers are internally consistent in arithmetic and in a pattern worth naming. The text states certified-step totals from 840,000,000 to 1,000,000,000 in steps of 10 million, treatise counts of 1,165 to 1,230, and Lean module and CUDA kernel counts of 68 to 71 where, in each paper that mentions them, the two numbers are equal (for example "69 certified modules" and "69 fused kernels"). The percentage claim checks: 850 million of 32 billion is 2.65625 per cent (arithmetic). Equal module and kernel counts at every epoch is a pattern in the text; it may reflect one module per kernel by design, or a counter reused for both, and the scripts do not say which (judgment; not checked against the repository's files here).
+
+K-668. The figures are asserted, not computed. The scripts embed the numbers in the strings; nothing reads a ledger or counts files. Whether 850 blocks of 1,000,000 steps were run, or 69 Lean modules exist with no unfinished proofs, is a question for the ledger and the Lean tree, and is not answered by these scripts. Earlier chapters that tested those claims remain the evidence; this chapter adds only that the papers repeat them as text.
+
+SUPERSEDED NOTE
+None for earlier chapters. Any reader citing a paper's milestone numbers as measurements should cite this chapter's K-668 with it.
+
+WHAT IS RIGHT
+The 80 papers that regenerate byte for byte show the intended workflow works when the path is right. The scripts are plain Python with no dependencies and are easy to fix; the same body text and template are used throughout, which keeps the papers uniform.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 165 runs in about two seconds. Not run: the 36 absolute-path scripts with their path edited (this would write 360 further papers whose comparison with the committed files is the obvious next measurement), any content check of the papers.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-665: 36 of 50 scripts use an absolute path on the author's machine and fail elsewhere.
+2. K-666: of 150 papers the 14 working scripts write, 80 are identical to the committed files and 70 (groups 1231 to 1300) differ.
+3. K-667: stated totals are consistent in arithmetic; module and kernel counts are equal at every epoch (pattern, judgment).
+4. K-668: the figures are embedded text, not computed.
+
+REFERENCES
+scripts/author_papers_*.py (50 files; PAPERS_DIR definitions; writer loop at the end of each file). papers/phase_6_blackwell_kernels_and_dma_engines/ committed papers. Experiment 165 files.
+
+Next: Chapter 187 reads the consolidated steps and milestones ledger.
+
+---
+
+
+Vol IV - Chapter 187: The Consolidated Milestones Ledger: A Stale Header and 1.4 Billion Steps of Manifest for 5.6 Billion Claimed
+
+"A ledger earns trust by what it lets you check, not by what it calls itself."
+
+SCOPE
+This chapter audits docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md at commit d35ba31 (253 lines), together with the manifest dist/IMF_32B_GRAND_CORPUS_MANIFEST.json that the ledger's block digests point to. The file at origin/main (22fd4f2f) is 255 lines; the difference from d35ba31 is two added lines, and the header is unchanged. The history of the file includes commits e29758a, f8213bb and b18306d, which advanced the logged milestone to 5.45B, 5.50B and 5.55B. All step counts below are author-reported unless stated. The ledger's own epistemic note says so, and its header concedes that only 11 million steps are fully measured with raw archives. The ledger calls itself authoritative and carries a policy sign-off. Those are statements inside a file, and this chapter treats them as content to be tested, not as authority. Experiment 166 is a static read and scan. It does not run Lean and does not run any training.
+
+CLAIMS UNDER TEST
+The ledger presents a table of epochs with cumulative steps, block ranges, dates, hardware and temperature, a list of SHA-256 block digests, an inventory of formal invariants, and a 32,000,000,000 step target. The questions are: is the table consistent with itself, is the header consistent with the table, and do the manifest and the files it names exist.
+
+K-669. The table is arithmetically tidy. It has 91 data rows, 89 plain and 2 bold milestone rows (a first parse that skipped the two bold rows reported a false block gap; the rows are present at lines 56 and 57). In every row the cumulative step count equals one million times the last block number. Dates never go backwards, from 2026-11-20 to 2026-11-29. Of the 82 rows that give a temperature, the range is 46.5 to 64.1 C. Most of the table was logged late: 34 epochs are dated 11-28 and 46 are dated 11-29, at 50 million steps each. That is a pace of 1.7 billion and 2.3 billion logged steps in single days. The manifest's own timing column does not support that pace as measured (see K-672). This is the point of the ledger that a reader should hold apart from its tidiness.
+
+K-670. The header is stale against the table. The header says the current logged milestone is 5,050,000,000. The last table row is Epoch LXXIX at 5,550,000,000, dated 2026-11-29. A bold row labelled "Current Sealed State" reads 3,050,000,000 in the middle of the table (line 57), a label that was true when written and was never relabelled. Three things called current therefore coexist: 3.05B, 5.05B and 5.55B. The manifest says 5,600,000,000. None of these are measurements; they are the author's own markers, and they disagree with each other.
+
+K-671. No block range is missing. Epoch XXIX ends at block 2950 and Epoch XXX begins at 3051, and the two bold rows between them (Three Billion Landmark, blocks 2951 to 3000, and Current Sealed State, blocks 3001 to 3050) cover the rest. With them the block ranges are continuous. The one irregularity is the labels: those two rows are bold milestone rows in a table of "Intermediate Epoch" rows, which is what made a first parse miss them.
+
+K-672. The manifest is much smaller than its totals. It states total_logged_steps 5,600,000,000, sealed_blocks 5,600 and measured_blocks_completed 4,750. Its blocks list holds 1,400 entries, indices 1 to 1,400, summing to 1,400,000,000 steps. Of those, 11 have status fully_measured_archive and 1,389 have status placeholder_telemetry_scaffold. The sum of elapsed seconds over all entries is 4.12 hours. Not one of the 1,400 named archive files exists in the pinned tree, so no digest could be checked. The ledger's list of five digests (blocks 1, 100, 500, 1000, 1400) was searched for: the block 1 digest appears in the manifest, and the block 1400 entry in the ledger is itself truncated ("f11f7d..."). The manifest's claimed 4,750 measured blocks has no entries behind it.
+
+K-673. A static scan of the 447 Lean files finds no sorry once block comments and strings are removed. A first count that stripped only line comments gave 209 and was wrong, because those were inside block comments. The corrected count is 0, which agrees with the earlier static scan in this volume. No axiom declarations were found. All 73 Lean module names that the ledger mentions exist as files. This is a text scan. It is not a Lean build, and an absence of sorry says nothing about whether the files compile or whether the statements say what their names say.
+
+K-674. The ledger and the paper scripts are one system. Chapter 186 (K-667 and K-668) found that the milestone numbers inside the generated papers are embedded text. This ledger is where those numbers are recorded by hand, and its "Consolidation Policy Sign-Off" tells the author to commit all later progress here. That is a workflow, not evidence. Its epistemic note is more candid than the header: it says the compacted blocks hold reproducible token index records and synthetic evaluation trajectories, not self-contained proof trees.
+
+SUPERSEDED NOTE
+None for earlier chapters. Where an earlier chapter cites the 1,400 block manifest, read it with K-672. Where a chapter in this volume quotes the Lean module count as 444, this chapter's static scan found 447 at d35ba31; the difference was not traced.
+
+WHAT IS RIGHT
+The epistemic note is honest and specific, and the header's parenthesis about 11 million measured steps is the most important sentence in the file. The 11 fully measured blocks are labelled as such in the manifest, not hidden. Every Lean module the ledger names exists. The table is monotonic in date and exact in arithmetic. The block ranges are continuous once the bold rows are counted.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 166 runs in under a second. Captured run output, not committed in the repository. The pinned tree is unchanged (git status prints nothing). Not run: Lean, any training, or any check of the archives, which are absent. Needs measurement: how many of the 5.55 billion logged steps correspond to a re-runnable process.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-669: the table is exact in arithmetic and monotonic in date; 80 of its epochs are dated in the last two days.
+2. K-670: the header (5.05B), the table's last row (5.55B) and an old "Current Sealed State" row (3.05B) disagree.
+3. K-671: block ranges are continuous; a first parse's apparent gap came from two bold rows.
+4. K-672: the manifest lists 1,400 of the 5,600 blocks it claims; 11 are measured; no archive file is present.
+5. K-673: 0 sorry and 0 axiom declarations in a static scan of 447 Lean files; 73 of 73 named modules exist.
+6. K-674: the ledger records by hand the figures that the paper scripts embed; it is a workflow, not evidence.
+
+REFERENCES
+docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md (header, section 1 table, section 2 note and digests, section 3 sign-off). dist/IMF_32B_GRAND_CORPUS_MANIFEST.json. Commits e29758a, f8213bb, b18306d. Chapter 186. Experiment 166 files.
+
+Next: Chapter 188 reads the Leech chapter expander script.
+
+---
+
+
+Vol IV - Chapter 188: The Leech Chapter Expander: A Script Titled "Zero Sorry" That Writes a Sorry
+
+"A heading is a claim; the line under it is the evidence."
+
+SCOPE
+This chapter audits scripts/expand_chapter_04_leech_lattice.py (295 lines, commit d35ba31) and the Volume II chapter file it writes. The script and the chapter are unchanged except for one line of the chapter at origin/main (22fd4f2f), a figure caption that now names scripts/generate_polytope_visualizers.py. The script is a text generator: it holds the whole chapter as one raw string and writes it to a fixed relative path. Experiment 167 runs it in a scratch directory and compares the output with the committed chapter. It does not build Lean. Repository phrases such as "Certified" and "formally verified" are content to be tested here, not findings.
+
+CLAIMS UNDER TEST
+The docstring says the script expands the chapter to about 8,000 words "with complete mathematical rigor" and covers the Golay code, the kissing number 196,560, the Conway groups, a CUDA kernel and Lean 4. The generated chapter's status line says "Certified Implementation & Formal Verification Core", section 6 is headed "Formal Verification in Lean 4: Zero Sorry Machine Certification", and the theorem it shows is said to be proved "in Pilot.LeechLatticeConway".
+
+K-675. The generated text is about 2,800 words by a plain whitespace count (2,801), not about 8,000. The committed chapter is about 7,570 words by the same count (7,566), so the committed file was extended or replaced after the script was written; the script is an earlier, shorter draft. Neither count is a quality measure.
+
+K-676. The generated chapter does not match the committed one. Running the script does not reproduce the committed file (not identical). The two differ in the status line (generated: "Certified Implementation & Formal Verification Core"; committed: "Verified Implementation & Formal Specification") and in the abstract. The committed wording is the more careful one. So the script is not a build step for the chapter; nothing in the scripts directory calls it (no caller found in the 2 expand_chapter scripts and the rest of scripts/*.py).
+
+K-677. Under the heading "Zero Sorry Machine Certification" the generated chapter shows a Lean theorem whose proof is the single word sorry, with the comment "Full proof certified in Pilot.LeechLatticeConway". The theorem states that a finite set of 196,560 vectors of squared norm 32 exists. The generated chapter therefore contains one sorry, under a heading that says zero. The committed chapter contains none by the same count. The file it names, docs/thesis/volume_2_higher_dimensional_spaces/proofs/LeechLatticeConway.lean, is not present at d35ba31, and the name Pilot.LeechLatticeConway is not found in inspected .lean sources. The only Leech-named Lean file found is lean/LeechSpherePackingProof.lean, which uses the namespace IMF.LeechLattice and a norm-bound lemma. Its content was not shown to prove the kissing number, and this chapter does not claim that it does or does not.
+
+K-678. The arithmetic example in the text is correct: the sum of squares 1 to 24 is 4,900, which is 70 squared (computed in experiment 167). Everything else in the text about the Leech lattice, Golay code and Conway groups is stated from the repository's text and was not independently checked in this chapter. It is not repeated here as a finding.
+
+SUPERSEDED NOTE
+None. If an earlier chapter in this volume quoted the Volume II Leech chapter's status or Lean claims, read that quotation with K-676 and K-677.
+
+WHAT IS RIGHT
+The committed chapter dropped the word "Certified" and the sorry. The script's own mathematics example is right. The script is plain, has no dependencies, and fails nowhere on a clean tree (it ran and wrote its file).
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 167 runs in about two seconds in a scratch directory, so the repository stays unchanged (git status prints nothing). Captured run output, not committed in the repository. Not run: Lean. Needs measurement: whether lean/LeechSpherePackingProof.lean builds, and what the 196,560 statement would take to prove.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-675: generated text is about 2,800 words, not 8,000; committed is about 7,570.
+2. K-676: running the script does not reproduce the committed chapter; the committed status line is more careful; no caller found.
+3. K-677: the generated chapter has one sorry under a "Zero Sorry" heading; the named proof file is absent.
+4. K-678: the 1 to 24 sum of squares example is correct (4,900 = 70 squared); other mathematics not checked here.
+
+REFERENCES
+scripts/expand_chapter_04_leech_lattice.py (docstring, raw-string body, sections 6 and 7, final write). docs/thesis/volume_2_higher_dimensional_spaces/chapter_04_the_leech_lattice_lambda_24_and_conway_sporadic_symmetry.md. lean/LeechSpherePackingProof.lean. Experiment 167 files.
+
+Next: Chapter 189 reads the multi-step unsolved proof engine.
+
+---
+
+
+Vol IV - Chapter 189: The Multi-Step Unsolved Proof Engine: Ten Identities, Zero Chained, and a Summary That Prints "Verified" After 0 of 10
+
+"A chain is more than a list: each link has to hold the one before it."
+
+SCOPE
+This chapter audits imf/multi_step_unsolved_proof_engine.py (279 lines, commit d35ba31; unchanged at 22fd4f2f by empty diff). The file defines three "multi-step pipelines" for the Collatz conjecture, Navier-Stokes and P versus NP. Each step is a short Lean 4 snippet sent to verify_lean4 in imf/domain_execution_verifiers.py (read in earlier chapters of this volume). Experiment 168 imports the engine with the GPU kernel modules stubbed, runs it in a scratch directory and records the result. Lean is not installed on this machine, so no snippet was type-checked here. The repository's "certified" wording is content to be tested.
+
+CLAIMS UNDER TEST
+The docstring says the engine "decomposes open problems into formal, multi-stage lemma pipelines where each step is individually proved and mechanically chained in Lean 4 with ZERO axioms", lists 12 items (four per pipeline), and the closing banner says all pipelines are "Formally Verified".
+
+K-679. The script has 10 steps, not 12. The Collatz pipeline has 4, the Navier-Stokes and P versus NP pipelines have 3 each. The docstring lists 9 lemmas and 3 theorems; the two shorter pipelines are missing their fourth item, "Theorem 4 (Chained Energy Dissipation)" and "Theorem 4 (Chained Complexity Separation)". Those two are the items that would have carried the headline claims. The docstring lemma "deg(Parity) >= sqrt(n)" is also not among the code's steps.
+
+K-680. Nothing is chained. No step's Lean code mentions another step's theorem name (0 cross references among the 10 symbols). Each snippet is a stand-alone statement. The word "chained" describes the order of a Python list.
+
+K-681. The statements are small arithmetic facts, and the names carry the weight. The Collatz identities are correct (3(2k+1)+1 = 6k+4; 6k+4 = 2(3k+2); 3(4m+1)+1 = 4(3m+1); 3m+1 < 4m+1 for m > 0). A brute-force check over 2,000 values found no counterexample, but that is a sanity test and not a proof, and the Lean text was not compiled. The residue-1 mod 4 step is a standard observation and covers one residue class; the conjecture is about all of them. The Navier-Stokes steps are: flux = 0 gives flux times 100 = 0; 0 is at most 2 times nu times a square (natural numbers); and E0 minus d is at most E0 (truncated natural-number subtraction). The P versus NP steps are: a is at most a plus b; a hypothesis "deg_ac0 < deg_parity" gives "deg_parity minus deg_ac0 is positive"; and a number is at most twice itself. None mentions a fluid, a circuit or a polynomial except by name. In particular the last is called an "exponential gate lower bound deduction" and says size is at most 2 times size. This is a judgment about how well the snippets match their labels, and it is a strong one: the labels describe research results and the statements prove school-level arithmetic.
+
+K-682. The run reports 0 of 10 steps certified, and still prints that all three pipelines are formally verified. On this machine the call to verify_lean4 returned an "UNVERIFIED: Lean 4 compiler unavailable" message for every step (the error was a permission error on the lean executable), so all 3 pipeline reports say fully_certified false. The final banner then printed "Summary: 0/10 Individual Proof Steps Machine-Certified (100% Zero Axioms)" and, on the next line, "All 3 Multi-Step Deductive Pipelines Formally Verified." The "100% Zero Axioms" and "Formally Verified" strings are constants in the source; they are not computed from the results. This agrees with the pattern in this volume's earlier chapters: a missing toolchain looks like failure in the data and like success in the banner.
+
+K-683. The experience-buffer log is appended to on every run, and the run wrote 3 log lines to a relative path. The logged reports carry fully_certified false in this run. A reader of data/rsi_experience_buffer/multi_step_unsolved_proofs.jsonl can use that field; a reader of the banner cannot. The repository tree was left unchanged, because the run was in a scratch directory.
+
+SUPERSEDED NOTE
+None for earlier chapters. Where a later or earlier chapter cites "multi-step pipelines" as proofs toward an open problem, read it with K-680 and K-681.
+
+WHAT IS RIGHT
+The verifier path is sound in one respect: verify_lean4 rejects text containing sorry, admit or unsafe and returns False when it cannot run Lean, so the per-step result is honest. The Collatz identities are right. The per-step `#print axioms` line is a sensible design that would give a useful signal if Lean ran. The log records the true per-pipeline status.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 168 runs in about one second. Captured run output, not committed in the repository. Needs measurement: the ten snippets under a real Lean 4 and Mathlib toolchain, with the axiom lines read. Not run: that, or any step toward the conjectures.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-679: 10 steps in code against 12 items in the docstring; the two closing theorems are absent.
+2. K-680: 0 of 10 snippets refer to another; "chained" is list order.
+3. K-681: statements are correct small arithmetic facts, labelled as research steps (judgment).
+4. K-682: the run certified 0 of 10 and printed "Formally Verified" for all three pipelines.
+5. K-683: the log records fully_certified false; the banner does not.
+
+REFERENCES
+imf/multi_step_unsolved_proof_engine.py (docstring; _build_pipelines; verify_all_pipelines, final prints). imf/domain_execution_verifiers.py verify_lean4 (lines 351-388). Experiment 168 files.
+
+Next: Chapter 190 reads the 32-billion-step runner.
+
+---
+
+
+Vol IV - Chapter 190: The 32-Billion-Step Runner: One Million Distinct Theorems per Block, Four Templates, and an Honest Failure Path
+
+"Every number was real. The question was what it was a number of."
+
+SCOPE
+This chapter audits imf/run_megagym_32b.py (272 lines, commit d35ba31) with the two modules it calls, imf/gym_32_families.py (104 lines) and imf/gpu_accelerated_candidate_generator.py (78 lines). The runner is the script behind the "MegaGym" step counts quoted in the ledger of Chapter 187. At origin/main (22fd4f2f) the runner changed by 44 insertions and 28 deletions (batch size 4,000 instead of 1,000, 12 workers instead of 10, a per-block status field, a --block-id option); the other two files are read at d35ba31 and were not diffed. Experiment 169 imports the real generator and the real verify_batch_worker with GPU modules stubbed, and runs the worker against fake lean executables that behave as stated in each case. No Lean and no GPU were used, so nothing here says a theorem was or was not accepted by a real Lean. Statements about the committed manifest are statements about its text.
+
+CLAIMS UNDER TEST
+The docstring says the runner "partitions theorem deduction evenly across 32 concrete domains", that "every theorem statement is uniquely generated with distinct parameterisations and statement hashes", that only certified records carry "certified": True after Lean ran, and that a block is 1,000,000 steps. The banner for each block says "EXECUTING 1,000,000 FORMALLY CERTIFIED PROOF STEPS".
+
+K-684. The generation claims hold at the level of counting. Replaying the runner's indexing for block 1 gave 1,000,000 records with 1,000,000 distinct step numbers, theorem names, statements and statement hashes, and exactly 31,250 records for each of the 32 families. The sixteen-hex-digit statement hash is a truncated SHA-256 and showed no collision in the million. "Distinct" is therefore a measured fact for block 1. It is a fact about text, not about difficulty.
+
+K-685. The 32 domains are 32 labels on four templates. A record's template is chosen by the family number modulo 4, so each template serves 8 families. In block 1, 250,000 records each are: a concrete residue (a product mod m equals a number, proved by decide), a gcd of two concrete numbers (decide), "for all n at least c1, n plus c2 exceeds c1" (omega), and "x at most y implies c1 x plus c2 at most c1 y plus c2" (omega). Half the proofs are decide on closed numerals and half are omega on linear statements, and all four statements are true by construction (the generator computes the answer or states a trivial order fact). The family names, such as the cryptographic hash soundness one, appear only in the "family" and "problem" fields. This is a measured description of the generator, and calling the result "32 mathematical families" is a judgment the code does not support.
+
+K-686. The "GPU candidate filter" filters nothing and checks only what the CPU wrote. The function returns every record it generated, no records are removed, and for the residue template only (8 of the 32 families) it re-computes the product mod m on the GPU and asserts agreement with the number the CPU generator wrote from the same formula. A failed assertion would stop the run; a pass cannot mean the statements are hard or the proofs found. The GPU result is a check of a computation against itself. CPU agreement is not a Lean result, and this is not one either.
+
+K-687. The certification rule is mostly right and has one soft spot, both measured with the real worker. Case 1, a fake lean that exits 0 and prints nothing: the worker returned success and marked all 3 records certified with an empty axiom list, because a theorem with no printed axiom line is treated as having none. Case 2, a fake lean that reports Classical.choice for each theorem: the worker rejected the batch and certified none. Case 3, no lean on the path: the worker returned a failure with the operating-system message, and the runner exits with a failure status. So an unauthorised axiom is caught and a missing toolchain cannot produce a certificate. The remaining gap is a lean that exits 0 and prints nothing for some theorem, which is read as zero axioms. Whether a real Lean ever does that for these snippets was not tested here.
+
+K-688. The block's raw digest cannot be reproduced from the generator alone. The runner writes records as batches finish (imap_unordered), so the order in the stream file depends on scheduling. Writing block 1 in step order, with either no axioms or propext for the omega proofs, did not give the manifest's block 1 raw digest (00495807...). This does not show the digest is wrong; it shows a reader cannot check it without the stream, and the archive files are absent (Chapter 187, K-672). The archive is the thing the digest would be checked against.
+
+K-689. The measured pace and the ledger's pace differ by about 19 to 26 times. The 11 manifest blocks with status fully_measured_archive took 864 to 1,126 seconds each (about 2.94 hours in total, 888 to 1,157 steps per second, about 90 million steps per day at the mean). The ledger of Chapter 187 logs 34 and 46 epochs of 50 million steps on 11-28 and 11-29, which is 1.7 and 2.3 billion steps per day. The placeholder-status blocks in the same manifest have elapsed times such as 3.16 seconds for a block (115,075 to 363,636 steps per second), faster than the measured blocks by about 100 to 350 times. The manifest labels those blocks placeholder_telemetry_scaffold, so the ledger's later totals rest on figures labelled by the manifest itself as non-measurements.
+
+SUPERSEDED NOTE
+Chapter 187 K-672 says the manifest lists 1,400 entries, 11 measured and 1,389 placeholder; this chapter adds the pace comparison and the generator facts. The older chapter's counts stand.
+
+WHAT IS RIGHT
+The runner fails loudly: a missing Lean, a Lean error, a timeout, or an unauthorised axiom stops the run, so a run that completes did what it says. The generator is deterministic and its million statements per block really are distinct. Writing a stream, hashing it, compressing it and recording sizes is a sound sealing design. The newer runner at origin/main adds a per-block status field and keeps measured and non-measured counts apart, which is the right correction.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 169 runs in about ten seconds. Captured run output, not committed in the repository. Not run: real Lean on any record, the GPU kernel, or a rebuild of a block (the 11 measured blocks took about 15 minutes each on the author's hardware, per the manifest, and are projected, not reproduced, here). Needs measurement: one real block under Lean, with the axiom lines read and the stream hashed in the order written.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-684: block 1 has 1,000,000 distinct statements, names and hashes; 31,250 per family.
+2. K-685: the 32 families are four templates, 8 families each; all statements true by construction.
+3. K-686: the GPU stage filters nothing and re-checks the generator's own residue formula for 8 of 32 families.
+4. K-687: unauthorised axioms and a missing Lean are rejected; a silent exit-0 Lean reads as zero axioms.
+5. K-688: the raw block digest depends on write order; not reproducible from the generator, and the archives are absent.
+6. K-689: ledger pace is about 19 to 26 times the measured pace; placeholder blocks claim 100 to 350 times the measured speed.
+
+REFERENCES
+imf/run_megagym_32b.py (docstring; verify_batch_worker; run_single_block; main). imf/gym_32_families.py (GYM_32_FAMILY_SPECS; generate_step_theorem). imf/gpu_accelerated_candidate_generator.py. dist/IMF_32B_GRAND_CORPUS_MANIFEST.json (blocks 1 to 12). Chapter 187. Experiment 169 files.
+
+Next: Chapter 191 reads the 20x million-step orchestrator.
+
+---
+
+
+Vol IV - Chapter 191: The 20x Million-Step Orchestrator: Twenty Million Steps, Ten Statements
+
+"Counting copies is not counting theorems."
+
+SCOPE
+This chapter audits imf/run_20x_1m_gyms.py (259 lines, commit d35ba31; unchanged at 22fd4f2f by empty diff) and the committed manifest dist/IMF_20M_GRAND_CORPUS_MANIFEST.json it writes. It follows Chapter 190, which read the later 32-billion-step runner. This earlier runner has no generator module: its ten families and their Lean templates sit in the script. Experiment 170 replays the script's record generation for pass 1 and pass 2, runs the script's real verify_batch_worker against fake lean executables, and reads the manifest and the three archives that are present in the pinned tree. No Lean was run. The archives were checked by SHA-256 only; they were not unpacked, because no zstd decoder is installed on this machine, so their contents are not read here.
+
+CLAIMS UNDER TEST
+The docstring calls the script a "formal prover orchestrator (20,000,000 cumulative theorems)". Each pass is announced as "1,000,000-step formal prover pass". The manifest says 20 passes, total_certified_theorems 20,000,000, axioms_used 0 and verification_kernel "Lean 4 Core v4.16.0". Each record says certified true and axioms 0.
+
+K-690. The 20,000,000 steps hold 10 distinct statements. Each of the ten families has one fixed template with no parameter except the theorem name. Replaying pass 1 gave 1,000,000 records with 1,000,000 distinct theorem names and 10 distinct statements once the name is removed; each statement appears 100,000 times. Passes 1 and 2 use disjoint names, so the other 19 passes add names and no new statements by the same construction. A "step" in this script is a renamed copy of a one-line theorem. This is a measured description of the generator. It is not a statement about whether Lean accepted them.
+
+K-691. The labels name open problems and the statements are identities. The template under "Riemann Hypothesis Critical Line Spectrum" is t minus t equals 0 over the integers. "Yang-Mills Existence and Mass Gap" is k plus 1 is greater than 0. "Birch and Swinnerton-Dyer" is r mod 2 equals r mod 2, by rfl. "Hodge Conjecture" and "Collatz 2-Adic Solenoid" are p plus 0 equals p and x plus 0 equals x. "Navier-Stokes Global Smoothness" is omega times 0 equals 0. "P vs NP" is s at most s plus 1. The three remaining families are short facts about an integer that equals 1 or minus 1, an integer equal to 1, and an integer equal to 0. Each is true and each is school arithmetic. The connection between a family name and its template is the label; the code attaches no mathematics to it. That the label and the statement belong to different subjects is a judgment, and the quoted templates are the evidence for it.
+
+K-692. The record says certified and axioms 0 before any verification. Each record is built with "axioms": 0 and "certified": True as constants, then a batch is sent to the verifier, and records are written only if the batch passes. The effect is correct in the success path, because a failed batch stops the run. The axiom count is never read from Lean; it is the constant 0. With a fake lean that exits 0 and prints nothing, the real worker returned success and the verifier message "certified with 0 non-standard axioms"; with no lean on the path it returned "UNVERIFIED: Lean 4 compiler unavailable" and the runner would stop. The same soft spot as Chapter 190 K-687 applies: silence is read as success. Whether a real Lean prints nothing for these templates was not tested.
+
+K-693. The manifest's measured-looking numbers are plausible and mostly unverifiable here. The 20 passes took 626 to 723 seconds each in the manifest, which is 1,371 to 1,683 steps per second and 3.74 hours in total. Only 3 of the 20 archives are in the pinned tree (passes 1 to 3), and each matches its manifest SHA-256. The 17 others and the "final_archive" (dist/imf_20m_grand_corpus_final.tar.zst, 5.21 MB in the manifest) are absent. The archive sizes for three present passes are 1.6 to 1.9 MB for a million records, which is what a file of near-identical lines would compress to; that is a judgment from the template count above, not a read of the archives.
+
+K-694. Version and path strings disagree with the repository. The manifest and the script write "Lean 4 Core v4.16.0" as a constant; the repository's lean-toolchain file says v4.33.1, and the multi-step engine of Chapter 189 prints "Lean 4.33.1". The docstring says archives go to dist/gym_1m_pass_{k:02d}.tar.zst; the code writes them to dist/gym_20m_corpus. Either string may be right for the run that produced the manifest. The script cannot show which, since both are constants.
+
+K-695. The step counts in the ledger have two producers and this one is the smaller. Chapter 190 showed the later runner makes a million distinct statements per block from four templates; this one makes a million names per pass from ten statements. Both count steps as records written. A reader who wants "proved statements" would count distinct statements, and for this runner that count is 10 (20,000,000 records). That choice of unit is a judgment this volume leaves to Nick.
+
+SUPERSEDED NOTE
+None. Chapter 190's remark on distinct statements applies to the later runner only. Any chapter that quotes "20 million certified theorems" should read it with K-690.
+
+WHAT IS RIGHT
+The orchestrator fails loudly when Lean is missing or a batch fails. It resumes by reading the manifest, skips completed passes, and seals each pass with a digest, which is a sound design. The three archives that are present match their digests. The manifest records elapsed time for each pass. The statements are true.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 170 runs in about thirty seconds. Captured run output, not committed in the repository. Not run: Lean on any template (the ten statements are short enough to run in seconds and are the obvious next measurement), unpacking of the three archives, or any pass.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-690: 20,000,000 records are 10 distinct statements, 100,000 copies each per pass.
+2. K-691: open-problem labels sit on one-line true identities (judgment).
+3. K-692: axioms 0 and certified true are constants in each record; silent exit-0 Lean reads as success.
+4. K-693: 3 of 20 archives present, digests match; the final archive is absent; times are the manifest's.
+5. K-694: Lean version string (4.16.0) and archive path in the docstring differ from the repository's.
+6. K-695: the unit "step" is a record; distinct statements are 10.
+
+REFERENCES
+imf/run_20x_1m_gyms.py (docstring; FAMILIES; verify_batch_worker; run_single_1m_pass; main). dist/IMF_20M_GRAND_CORPUS_MANIFEST.json. dist/gym_20m_corpus/gym_1m_pass_01 to 03.tar.zst. lean-toolchain. Chapters 187, 189, 190. Experiment 170 files.
+
+Next: Chapter 192 reads the one-million-step gym and its sealed streams.
+
+---
+
+
+Vol IV - Chapter 192: The One-Million-Step Gym and Its Sealed Streams: What the Digests Prove
+
+"A digest proves that a file is the file. It does not prove what is in it."
+
+SCOPE
+This chapter audits imf/massive_1m_gym.py (240 lines, commit d35ba31; unchanged at 22fd4f2f by empty diff), the first of the million-step runners, and opens four sealed archives that are present in the pinned tree: dist/imf_megascale_1m_gym.tar.zst and the first three passes of the later 20-pass run, dist/gym_20m_corpus/gym_1m_pass_01 to 03.tar.zst. Chapter 191 said the archives were checked by SHA-256 only because no zstd decoder was installed. That is superseded here: a decoder was found in the Node runtime on this machine, the archives were unpacked into a scratch directory, and their streams were read. Experiment 171 does the unpacking and the comparison; the repository was not touched. No Lean was run.
+
+CLAIMS UNDER TEST
+The module docstring says the gym covers "10 Deep Mathematical and Theoretical Physics Families" and runs "multi-process parallel batch verification in Lean 4 with 0 axioms". The sealed signature file (dist/IMF_MEGASCALE_1M_FINAL_SIGNATURES.json, identical to dist/IMF_MEGASCALE_1M_MANIFEST.json) says 1,000,000 theorems verified, axioms_used 0, a raw stream SHA-256, an archive SHA-256 and SHA-512, 689.98 seconds and 1,449.31 steps per second.
+
+K-696. This is the same ten-statement set as Chapter 191. The ten families and their Lean templates in massive_1m_gym.py are equal, as Python data, to those in run_20x_1m_gyms.py (checked by comparison in experiment 171). So the 20-pass runner of Chapter 191 repeats this gym with a pass number in the theorem name. The conclusions of Chapter 191 K-690 and K-691, ten distinct statements and open-problem labels on one-line identities, apply to this gym as well.
+
+K-697. The sealed 1,000,000-step archive is exactly what its signature says it is. The archive's SHA-256 matches the signature. Unpacked, it holds one file of 1,000,000 JSON lines (about 181 MB, which the archive compresses by roughly 117 times, the ratio expected of one repeated record shape). The stream's SHA-256 equals the signature's raw_stream_sha256. Its 1,000,000 records have 1,000,000 distinct step numbers (1 to 1,000,000) and theorem names, 10 families at 100,000 each, and the value pair (axioms 0, certified true) in every record. The file's recorded modification time is 20:13 local on 2026-11-23, which is the signature's 18:13:59Z in the author's time zone. All of this is a measured consistency check, and it is a good one.
+
+K-698. The stream is the script's own constants and nothing else. Replaying the script's record construction gives a set of 1,000,000 records that is equal to the stream's record set, with no record in one and not the other. No line contains Lean source, Lean output, an axiom list read from Lean or a timing. The "axioms: 0" and "certified: true" in each line are the constants written by the script before any batch was verified (Chapter 191 K-692). The digest therefore proves that the committed stream is the stream the signature names. It does not show that Lean accepted a single statement, and no check made here shows that either.
+
+K-699. The same holds for the three sealed passes, and the order inside each stream shows the scheduling. Each of passes 1 to 3 has an archive digest and a stream digest that match the manifest, 1,000,000 distinct step numbers (1 to 1,000,000, then 1,000,001 to 2,000,000, then 2,000,001 to 3,000,000), 1,000,000 distinct names, 10 families and the same constant pair. Each stream's record set equals the replay of the 20x script. The records are not in step order: pass 1 starts at step 24,001 and the three streams have 132, 130 and 153 places where the next step is not the previous step plus one (the 1M gym stream has 175). That is the order in which worker batches finished, which agrees with Chapter 190 K-688. A reader cannot rebuild a stream digest by replaying the generator in step order; they can only check the committed stream, which is what was done here.
+
+K-700. The manifest's timing and version claims stay unmeasured. The 689.98 seconds and 1,449.31 steps per second in the signature, and the pass times in the 20-pass manifest, come from the author's run; this chapter reads them and does not reproduce them. The signature writes "Lean 4 Core v4.16.0 (Zero External Axioms)" as a constant string in the script. The Century 100K signature written 51 minutes earlier the same day (2026-11-23T17:22:34Z) says "Strict Lean 4.33.1 formal derivations", and the repository's lean-toolchain file says v4.33.1. Both strings cannot describe the same kernel; which is right for the run is not recoverable from these files.
+
+SUPERSEDED NOTE
+Chapter 191 K-693 says the archives were not unpacked and that their compressed sizes were consistent with repetitive lines as a judgment. The archives are now unpacked and read, and the repetition is measured (K-697). Chapter 191's other claims are unchanged. Chapter 190 K-688 is confirmed by four real streams.
+
+WHAT IS RIGHT
+The sealing is honest in the narrow sense: every digest checked here matches and every stream is complete, with no missing or duplicated step number. The runner writes the whole record set and fails loudly if Lean is unavailable. A reader can verify four million records in half a minute, which few corpora allow.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 171 runs in about 34 seconds. Captured run output, not committed in the repository. The Node zstd decoder was used because no zstd program is installed. Not run: Lean on the ten templates, the other 17 passes (archives absent), or the sealed Century 100K archives, which belong to a different generator and are read in the next chapter.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-696: the 1M gym and the 20x runner share one ten-template set.
+2. K-697: the sealed 1M archive, its stream digest, counts and timestamp all agree with the signature.
+3. K-698: the stream contains the script's constants only; no Lean text or output.
+4. K-699: passes 1 to 3 agree with their manifest; write order reflects scheduling.
+5. K-700: timings are the author's; the Lean version string (4.16.0) conflicts with 4.33.1 elsewhere.
+
+REFERENCES
+imf/massive_1m_gym.py (docstring; FAMILIES; run_1m_gym; signatures). dist/IMF_MEGASCALE_1M_FINAL_SIGNATURES.json; dist/IMF_MEGASCALE_1M_MANIFEST.json; dist/imf_megascale_1m_gym.tar.zst; dist/IMF_20M_GRAND_CORPUS_MANIFEST.json; dist/gym_20m_corpus/gym_1m_pass_01 to 03.tar.zst; dist/IMF_CENTURY_100K_FINAL_SIGNATURES.json (format string); lean-toolchain. Chapters 190, 191. Experiment 171 files.
+
+Next: Chapter 193 reads the two-thousand-step frontier gym.
+
+---
+
+
+Vol IV - Chapter 193: The Two-Thousand-Step Frontier Gym: Fifteen Collatz Statements in Five Hundred Steps, a Goldbach Without Primes
+
+"If the hypothesis says nothing about primes, the theorem is not about primes."
+
+SCOPE
+This chapter audits imf/massive_frontier_proof_gym.py (211 lines, commit d35ba31; unchanged at 22fd4f2f by empty diff), the 2,000-step gym that precedes the million-step runners of Chapters 190 to 192. It is the only one of those gyms whose Lean text is generated per step with a parameter in each statement, so it can be read statement by statement. Experiment 172 generates its 2,000 steps, computes the Collatz derivation text for small cases, and runs the real gym in a scratch directory with no Lean on the path. No Lean was run and no statement was type-checked here. Repository claims such as "Machine-Certified" are content under test.
+
+CLAIMS UNDER TEST
+The docstring says the gym "decomposes 4 major open mathematical frontiers into parameterized residue families, moduli expansions, Sobolev enstrophy layers, and metric approximations across 2,000 granular, individually certified deduction steps", that the Collatz family covers "mod 2^k for k in {2..10}" with 500 steps, that the Goldbach family "proves complementation, metric gap preservation, and non-trivial remainder bounds for even values 2n = p1 + p2", and that the run ends with "Zero Axioms (#print axioms passed on all 2,000 theorems)".
+
+K-701. The Collatz family is 15 statements, not 500, and its range is not the one documented. The code loops k from 2 to 501 but sets the modulus to 2 to the power min(k, 16). Steps with k of 16 or more, 486 of the 500, all state the same inequality (3m + 1 is less than 65,536 m + 1) under different names. The docstring's range is k from 2 to 10. Across the four families the 2,000 steps hold 1,515 distinct statements once the theorem name is removed (15 + 500 + 500 + 500).
+
+K-702. The derivation text attached to each Collatz step does not describe what the Lean statement is about, for k of 3 or more. Each record says that for n equal to 2^k m plus 1 "dividing after Syracuse odd steps yields 3m+1". Computed over m from 1 to 39, one odd step and exactly two halvings of 3n + 1 give 3m + 1 for k = 2 (39 of 39) and for none of the cases k = 3 to 10 (0 of 39 each); halving to an odd number gives 3m + 1 in 19 of 39 cases for k = 2 and in none for k = 3 to 10. The Lean statement itself, 3m + 1 is less than 2^k m + 1 for m positive, is true (checked for k from 2 to 10 and m up to 2,000) and does not depend on the derivation. So the proof object is right and the sentence beside it is wrong for most of its cases. The k = 2 case is the usual textbook step.
+
+K-703. The Goldbach family has no prime in it. Each statement takes two natural numbers p1 and p2 with an even number equal to p1 + p2 and concludes that the even number minus p1 equals p2. Nothing says p1 or p2 is prime, and no statement in the family mentions primes. It is a subtraction identity over the naturals with 500 values of the even number. A statement of Goldbach's conjecture would have to assert that primes with that sum exist. The family names the problem and does not state it.
+
+K-704. The Navier-Stokes and circuit families are trivial order facts with a parameter. The Navier-Stokes statements say zero is at most 2 nu grad_sq times a frequency, over the naturals. The circuit statements say a number is at most itself plus a depth. All 500 of each differ in the numeral only. This is a judgment from the statements printed above; the same remark was made for the engine of Chapter 189.
+
+K-705. When no Lean is available the log is honest and the banner is not. Run with no lean on the path, the gym attempted 2,000 steps, wrote 2,000 log lines each with certified false and axioms minus 1, and returned 0 certified of 2,000. It then printed "Completed Massive Prover Gym: 0/2000 steps formally certified in Lean 4" and, on the next line, "Epistemic Guarantee: Zero Axioms (#print axioms passed on all 2,000 theorems)". The progress lines print "Certified: 0 (100.0%)": the percentage is a literal in the format string. The step results are right; the guarantee line and the percentage are constants. This is the same banner pattern as Chapter 189 K-682.
+
+K-706. The fallback path is better designed than the single-pass runners. A failed batch of 50 is retried theorem by theorem and each outcome is logged with its own certified value, so a bad statement does not condemn its neighbours and a log reader can tell which steps passed. The million-step runners of Chapters 190 to 192 stop at the first failed batch and write no per-step result. The cost is that this gym's log is the only place the failure is visible.
+
+SUPERSEDED NOTE
+None. Chapter 189 K-681's remark that the multi-step engine's statements are small arithmetic facts also applies to the Navier-Stokes and circuit families here.
+
+WHAT IS RIGHT
+The theorem text is true wherever it was checked. The Goldbach, Navier-Stokes and circuit families give 500 distinct statements each, which the later gyms do not. The log records per-step outcomes and marks failures with a negative axiom count. The generator is deterministic and short enough to audit by eye, which this chapter did.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 172 runs in about two seconds. Captured run output, not committed in the repository. The pinned tree has no data/rsi_experience_buffer directory, so no committed log of this gym exists to compare against. Not run: Lean on the 1,515 distinct statements, which are short enough to check in a minute and are the obvious next measurement.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-701: the Collatz family has 15 distinct statements (486 identical at modulus 65,536); 1,515 distinct statements across the 2,000 steps.
+2. K-702: the derivation sentence holds for k = 2 and for none of k = 3 to 10; the Lean inequality is true.
+3. K-703: the Goldbach family states a subtraction identity with no prime in it.
+4. K-704: Navier-Stokes and circuit families are trivial order facts with a parameter (judgment).
+5. K-705: with no Lean, 0 of 2,000 certified, and the banner still prints a zero-axiom guarantee and "100.0%".
+6. K-706: per-theorem fallback logging is good design.
+
+REFERENCES
+imf/massive_frontier_proof_gym.py (docstring; generate_theorems families 1 to 4; run_massive_gym banner; _verify_batch fallback). Chapters 189 to 192. Experiment 172 files.
+
+Next: Chapter 194 reads the Century gyms and the streams that reproduce.
+
+---
+
+
+Vol IV - Chapter 194: The Century Gyms and the Streams That Reproduce: A Sequential Writer Earns a Byte-for-Byte Check
+
+"The strongest thing a corpus can offer is a way to rebuild it."
+
+SCOPE
+This chapter audits two 100,000-step gyms: imf/massive_100000_step_frontier_gym.py (201 lines, "Century", five families) and imf/massive_100k_gym_pass2.py (124 lines, "Pass 2", five families), both at commit d35ba31 and both unchanged at 22fd4f2f by empty diff. It also audits their sealed outputs in the pinned tree: dist/imf_century_100k_gym.tar.zst, dist/imf_century_pass2_100k_gym.tar.zst, their signature files and the unified manifest dist/IMF_CENTURY_200K_UNIFIED_MANIFEST.json. The archives were unpacked into a scratch directory with the Node zstd decoder, as in Chapter 192. Experiment 173 regenerates both streams from the scripts and compares them with the committed ones. No Lean was run, and the repository was not touched. The structure of the logging code is the same as the gym of Chapter 193 (the progress line prints a literal "100.0%", and the closing banner states a zero-axiom guarantee as a constant); that was read here and not re-run.
+
+CLAIMS UNDER TEST
+The Century docstring says it decomposes "5 major mathematical problem spaces into 100,000 granular, individually certified deductive steps in Lean 4", with the families Collatz moduli, Goldbach, Navier-Stokes, P versus NP circuits and Donaldson-Witten instanton moduli at 20,000 steps each. The Pass 2 docstring says it certifies Yang-Mills, Birch and Swinnerton-Dyer, Hodge, Langlands and Riemann. The signatures say 100,000 certified theorems each with zero axioms, and the unified manifest says 200,000.
+
+K-707. In the Century gym the 100,000 statements are distinct, and there are 5 shapes. Generating the steps gave 100,000 distinct theorem names and 100,000 distinct statement texts, each family 20,000. With the numerals blanked, the statements fall into exactly 5 shapes, one per family. So the gym is five identities with a counter in each, which is more variety than the ten-statement gyms of Chapters 190 to 192 and less than the labels suggest. The identities were checked in Python over ranges (Collatz, truncated-subtraction Goldbach, and the instanton line given its hypothesis), and all hold; the Lean text itself was not compiled.
+
+K-708. The Collatz derivation text names a modulus the statement does not use. Each record says "Linearized residue decomposition for modulus 2^k", for k from 2 to 20,001 (the last record says 2 to the 20,001). The Lean statement is that 3 times (k m + 1) plus 1 equals 3 k m plus 4, with k an ordinary multiplier. In none of the 20,000 steps does the multiplier equal 2^k. The identity is true for any multiplier and does not involve a residue class, a halving or a modulus.
+
+K-709. The other families are labels on arithmetic, as in the earlier gyms. The Goldbach statements take n equal to a given numeral and conclude that 2n minus a numeral equals n plus (n minus that numeral), with truncated subtraction; no statement mentions a prime. The Navier-Stokes statements say nu times a square times omega_k is at least 0 over the naturals, and the circuit statements say that A plus B plus d is at least A plus d. The instanton statements are labelled "Atiyah-Hitchin-Singer virtual dimension" and say that (8k minus 3(1 plus b)) plus 3(1 plus b) equals 8k when 8k is at least 3(1 plus b): the general fact that subtraction followed by addition returns the number, with the formula's constants written in. That the labels describe research objects and the statements do not is a judgment, and the quoted shapes are the evidence.
+
+K-710. Both sealed streams reproduce byte for byte. This is the chapter's main positive result. The Century stream and the Pass 2 stream are each written by a single loop in step order, so the generator can be replayed in order. Doing that gave a stream whose SHA-256 equals the signature's raw-file digest in both cases (and whose size matches the signature). The archive digests match their signatures, the streams have 100,000 records each in strict step order, and every record carries the pair (axioms 0, certified true). The million-step streams of Chapter 192 cannot be checked this way, because their write order depends on worker scheduling. A reader can rebuild these two corpora from the scripts alone and compare digests, and that check was done.
+
+K-711. Pass 2 is five templates, four of them seen before. Its families are Yang-Mills, Birch and Swinnerton-Dyer, Hodge, Langlands and Riemann. Four of the five statement templates are identical to templates in the million-step gym of Chapter 192 (k plus 1 is positive, r mod 2 equals r mod 2, p plus 0 equals p, t minus t equals 0). The fifth, labelled Langlands, says dim_v minus 0 equals dim_v. Each family is 20,000 copies of its statement under different names, so the 100,000 steps hold 5 distinct statements.
+
+K-712. The unified 200,000-step manifest contradicts itself on the Lean version and counts a unit the earlier chapters question. Its top-level verification_engine is "Lean 4 Core v4.16.0 (Zero External Axioms)"; the two milestone blocks embedded in the same file say "Strict Lean 4.33.1 formal derivations", and the repository's lean-toolchain says v4.33.1. The same string conflict was found in Chapter 192 K-700. The 200,000 figure is 100,000 distinct statements from the Century gym plus 100,000 renamed copies of 5 statements from Pass 2.
+
+SUPERSEDED NOTE
+Chapter 192 said a reader cannot rebuild a stream digest from the generator. That holds for the parallel runners only; the sequential Century and Pass 2 gyms are an exception, measured in K-710.
+
+WHAT IS RIGHT
+These two corpora are the most checkable in the volume. The generators are deterministic and sequential, the streams match their digests and their replays exactly, the counts are right, and the Century gym has a distinct statement for each step. The signature files give size and digests in both SHA-256 and SHA-512 for the stream and the archive.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 173 runs in about three seconds. Captured run output, not committed in the repository. The comparison is between the scripts' own records and the committed files; it says nothing about Lean. Not run: Lean on the 100,000 Century statements (each is short, and 100,000 of them in batches of 1,000 is the author's own configuration), or the two scripts' end-of-run banners.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-707: Century gym has 100,000 distinct statements in 5 shapes; checked identities hold.
+2. K-708: Collatz derivation says modulus 2^k; the statement uses multiplier k in 0 of 20,000 steps.
+3. K-709: Goldbach has no prime; other families are order facts and a subtraction identity (judgment).
+4. K-710: both sealed streams reproduce byte for byte from the scripts; digests and archives match.
+5. K-711: Pass 2 is five templates, four shared with the million-step gym; 5 distinct statements.
+6. K-712: the unified manifest names Lean 4.16.0 and 4.33.1 in one file.
+
+REFERENCES
+imf/massive_100000_step_frontier_gym.py (docstring; generate_theorems; _verify_batch; run_gym banner). imf/massive_100k_gym_pass2.py (FAMILIES; run_gym_pass2). dist/IMF_CENTURY_100K_FINAL_SIGNATURES.json; dist/IMF_CENTURY_PASS2_100K_FINAL_SIGNATURES.json; dist/IMF_CENTURY_100K_MANIFEST.json; dist/IMF_CENTURY_200K_UNIFIED_MANIFEST.json; dist/imf_century_100k_gym.tar.zst; dist/imf_century_pass2_100k_gym.tar.zst; lean-toolchain. Chapters 190 to 193. Experiment 173 files.
+
+Next: Chapter 195 reads the Century sealer and packager.
+
+---
+
+
+Vol IV - Chapter 195: The Century Sealer and Packager: An Audit That Reads the Flags the Generator Wrote
+
+"A check that reads its own answer sheet will always pass."
+
+SCOPE
+This chapter audits the three scripts that turn the Century gym's output into a sealed release: scripts/package_century_proof_dataset.py (132 lines), scripts/auto_seal_100k_gym.py (95 lines) and scripts/watch_and_seal_100k.py (44 lines), all at commit d35ba31 and unchanged at 22fd4f2f by empty diff. Chapter 194 audited the gym that writes the stream and showed the committed stream reproduces. This chapter asks what the packaging layer adds to that. Experiment 174 unpacks the committed Century stream into a scratch directory (Node zstd decoder, as in Chapter 192) and runs the packager and the sealer on it, then on two streams built to test the checks: one in which every record says certified false with axioms minus 1, and one in which records say certified true with 3 axioms. The tar and zstd step of the sealer was replaced by a stub because no zstd program is installed. No Lean was run and the repository was not touched.
+
+CLAIMS UNDER TEST
+The packager's docstring says it generates "verification statistics (axiom audit, certified count)" and a dataset card. The sealer's docstring says it counts steps "with verified certification flag and zero unauthorized axioms" and packages them with SHA-512 and SHA-256 signatures. The watcher says it waits for "100,000 Machine-Certified Deductions". The card the packager writes says "Verification Integrity: 100% Machine-Checked (no sorry / no admit)" and "Formal Environment: Lean 4.33.1 (Mathlib Core)".
+
+K-713. The packager regenerates the committed manifest. Run on the committed stream, it produced a manifest equal to dist/IMF_CENTURY_100K_MANIFEST.json in every field except the timestamp: 100,000 records, 100,000 certified, 100,000 with zero axioms, 22.22 MB, the same SHA-256 and the same five family counts. So the committed manifest is reproducible from the committed stream. That is a good property.
+
+K-714. The "audit" counts flags that the generator wrote, so it cannot fail. The packager counts a record as certified if its certified field is true and as zero-axiom if its axioms field is 0. Those two fields are constants written by the gym before verification (Chapters 191 and 194). Run on a stream in which every record says certified false and axioms minus 1, it reported 0 certified, 0 zero-axiom and a 0.00% rate; so it does read the flags. The flags are not an independent check. A stream written by a run in which Lean was missing is the case the gyms handle by writing false; for a stream from the single-pass runners of Chapters 190 to 192, which stop on failure and write nothing, the flags are true by construction.
+
+K-715. The card's integrity line is a fixed string. On the all-failed stream, with 0 certified records in the manifest, the card still said "Verification Integrity: 100% Machine-Checked (no sorry / no admit)" and "Formal Environment: Lean 4.33.1 (Mathlib Core)". Both lines are literals in the script. The card therefore states, whatever the data, that every step was machine-checked. The Mathlib mention is also a literal: the Century templates use only core natural-number and integer tactics (omega, rw, rfl), which is a reading of the source and not a statement about what Lean imported. The dataset card file is not committed in dist/ at d35ba31.
+
+K-716. The sealer's axiom test reads a field name that the records do not have. The condition tests the record's certified field (defaulting to true when absent) and a field called axioms_count, defaulting to 0. The gyms write a field called axioms. Run on 1,000 records that said certified true and axioms 3, the sealer counted all 1,000 as certified. Run on the all-failed stream it counted 0, from the certified flag alone. The axiom half of the test can never fire on these streams. The signature it writes then states axioms 0 as a constant.
+
+K-717. The committed signature file was not written by this version of the script. The script's signature has a total_lines field; the committed dist/IMF_CENTURY_100K_FINAL_SIGNATURES.json has the same keys without total_lines. Either the committed file came from an earlier version of the script or the field was removed afterwards; the repository does not say which. The digests in the committed file are correct (Chapter 194 K-710), so the difference is in provenance and not in the numbers.
+
+K-718. The watcher declares completion by counting lines. watch_and_seal_100k.py prints "MILESTONE REACHED: 100,000 VERIFIED STEPS COMPLETED" when the stream file has 100,000 lines, whatever they say, then starts the sealer, which prints "Century Proof Dataset Successfully Sealed and Certified!" when it exits without error. It launches the interpreter as "python", which not every system provides. Neither message depends on the content of a record.
+
+SUPERSEDED NOTE
+None. This chapter qualifies the weight of the packaging in Chapter 194: the byte-for-byte reproduction of the stream is real, and the packaging layers on top of it add counts of the stream's own constants and fixed text.
+
+WHAT IS RIGHT
+The packager is deterministic and reproduces the committed manifest from the committed stream, apart from the clock. It reads the certified and axioms fields and gives 0 when they say so. The sealer writes both SHA-256 and SHA-512 for the raw file and the archive, and the signatures it wrote match the files (Chapter 194). The scripts are short and do one thing each.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 174 runs in about a second. Captured run output, not committed in the repository. The synthetic failed streams were built from the committed stream by editing two fields; they test the scripts' checks and are not data from the repository. Not run: the real tar and zstd step, the watcher loop, or Lean.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-713: the packager reproduces the committed manifest except the timestamp.
+2. K-714: the audit reads generator-written flags; it correctly reports 0 for an all-failed stream, and the flags are not independent of the generator.
+3. K-715: the card says "100% Machine-Checked" and "Mathlib Core" as literals, even for an all-failed stream.
+4. K-716: the sealer tests a field name (axioms_count) the records lack; 3-axiom records were counted as certified.
+5. K-717: the committed signature lacks the total_lines field the script writes.
+6. K-718: the watcher declares completion at 100,000 lines.
+
+REFERENCES
+scripts/package_century_proof_dataset.py (package_manifest; the card text). scripts/auto_seal_100k_gym.py (seal_and_archive; the certified count condition; sig_data). scripts/watch_and_seal_100k.py (watch_and_seal). dist/IMF_CENTURY_100K_MANIFEST.json; dist/IMF_CENTURY_100K_FINAL_SIGNATURES.json. Chapters 191, 194. Experiment 174 files.
+
+Next: Chapter 196 reads the unified precision engine.
+
+---
+
+
+Vol IV - Chapter 196: The Unified Precision Engine: A Sound INT4 and INT8 Round Trip, and the Interfaces the Docstring Promises Beyond Them
+
+"Four bits is four bits. The measured error is the whole story."
+
+SCOPE
+This chapter audits imf/unified_integer_precision.py (231 lines, commit d35ba31; unchanged at 22fd4f2f by empty diff), its repository test tests/test_unified_integer_precision.py, and the one place the repository links the file to a Lean lemma (imf/self_audit_lean_integration.py). Experiment 175 runs the file's Python quantizers and linear layer on CPU with the Triton import stubbed, so the one Triton kernel in the file was not run. The repository's own three tests were run on CPU through the same stub. CPU agreement is not CUDA correctness, and nothing here says the Triton kernel gives the same numbers. Documentation wording such as "formally verified" is content under test.
+
+CLAIMS UNDER TEST
+The docstring lists INT4 (signed, range minus 8 to 7, "8 values per uint32"), INT8 (range minus 128 to 127), FP8 "E4M3 / E5M2", FP16 and BF16 and FP32, "Lean 4 formally verified interfaces", and "fused Triton JIT dequantization and matmul routines". The class docstring says "ETH Lean 4 Bounded Guarantees".
+
+K-719. The INT4 and INT8 round trips are correct and the error is what a block-scaled quantizer gives. In 5 shapes from 64 values to 512 by 512, every reconstructed value lay within half a quantization step of the original (the largest ratio of error to the half-step bound was 0.99999, over the sizes 64, 1000, 37 by 53, 512 by 512 and 4096, so the bound holds and is nearly tight). Relative Frobenius error of INT4 was 0.105 to 0.138 on Gaussian data (cosine similarity 0.994 on the test shape), and of INT8 was 0.006 to 0.0064. Odd sizes and sizes that are not a multiple of the block are padded and trimmed correctly. The repository's three tests all pass on CPU. This is a measured result.
+
+K-720. The documented INT4 format is not the implemented one. The docstring says a range of minus 8 to 7 and eight values per uint32. The code packs two values per uint8 and quantizes to the symmetric range minus 7 to 7, then adds 8, so the stored nibbles run from 1 to 15. In a 512 by 512 test the nibble 0, the code for minus 8, was never used (counts for nibbles 1 to 15 were between 3,060 and 38,642; nibble 0 had 0). One of the 16 codes is wasted; this is a design choice that costs about 0.1 bit and is not an error, but it is not what the docstring says. The INT8 range is minus 127 to 127, not minus 128 to 127.
+
+K-721. The storage claim holds once the scales are counted. INT4 stores 4.5 bits per weight (one 32-bit scale per 64 values), which is 7.11 times smaller than fp32, not 8 times. This is arithmetic and matches the measured byte counts.
+
+K-722. Precision names the code does not know silently become fp32. ETHQuantizedLinear handles "int4", "int8", "fp8" (e4m3 only, when torch has it) and "bf16", and puts every other string in the final branch, a plain fp32 weight. With precision "fp16" and with "int2" the layer held a float32 weight and its output was identical to the fp32 layer (relative difference 0.0). The docstring's FP16 and E5M2 interfaces are not in the code (no E5M2 anywhere, no fp16 branch). A user who asks for a precision that does not exist gets full precision and no message. For comparison, the layers that exist gave relative output error of 0.0064 (int8), 0.0268 (fp8 e4m3) and 0.105 (int4) against the same-seed fp32 layer.
+
+K-723. The bf16 layer fails on float32 input. With precision "bf16" the weight is a bfloat16 parameter, and calling the layer with a float32 tensor raised a dtype mismatch error from the matrix multiply; with a bfloat16 input it ran and returned bfloat16. The int4, int8 and fp8 paths convert the dequantized weight to the input's dtype, and this path does not. This is a one-line difference between branches.
+
+K-724. The "fused matmul" is not there. The file defines one Triton kernel, which unpacks nibbles and multiplies by the block scale. The layer then dequantizes the whole weight matrix to a float tensor on each forward call and calls an ordinary matmul. So the INT4 layer saves memory at rest and spends compute and a temporary full-size float weight on every call. The docstring's "fused ... matmul routines" describes something that is not in the file. The Triton kernel was not run here.
+
+K-725. The Lean link is a placeholder identity. The file has no Lean text of its own. The one place the repository ties it to Lean is a list in imf/self_audit_lean_integration.py, which pairs it with the lemma "atiyah_singer (idx : Int) : idx - idx = 0" and the role "strict topological zero-residual cancellation in fixed-point integer arithmetic". The file has no fixed-point arithmetic (the word does not appear), and x minus x equals 0 holds for every integer by one-line arithmetic (judgment: it says nothing about this module). No Lean statement about quantization error is attached to this module by that list. A separate file, lean/UnbiasedQuantizationProof.lean, proves that an antipodal pair sums to zero; whether it bears on this module was not examined beyond reading its header.
+
+SUPERSEDED NOTE
+None. None.
+
+WHAT IS RIGHT
+The quantizers are short, correct and tested. The half-step error bound holds. Padding and trimming work for any size that is a multiple of the block or not. The repository's tests check the ranges that matter (packed size, cosine similarity).
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 175 runs in about one second. Captured run output, not committed in the repository. Not run: the Triton kernel, any GPU path, the fp8 e5m2 format (absent), or the training script that uses the layer. One further failure was found: an INT4 block size that makes the padded length odd (3 or 63) raises a size mismatch error in the packing step, and the default sizes avoid it.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-719: INT4 and INT8 round trips are correct, with relative error 0.105 to 0.138 and 0.006; the repository's tests pass on CPU.
+2. K-720: the implemented INT4 is two values per byte over minus 7 to 7 (nibble 0 unused), not the documented format.
+3. K-721: INT4 costs 4.5 bits per weight, 7.11 times smaller than fp32.
+4. K-722: unknown precision names, including fp16 and int2, silently give fp32.
+5. K-723: the bf16 layer fails on float32 input.
+6. K-724: no fused matmul; the layer dequantizes the full weight each call.
+7. K-725: the Lean link is the identity x minus x equals 0, attached to code that has no fixed-point arithmetic.
+
+REFERENCES
+imf/unified_integer_precision.py (docstring; int4_unpack_and_scale_kernel; UnifiedIntegerQuantizer; ETHQuantizedLinear). tests/test_unified_integer_precision.py. imf/self_audit_lean_integration.py (architectural_matches). lean/UnbiasedQuantizationProof.lean.  Experiment 175 files.
+
+Next: Chapter 197 reads the Pass 2 sealer.
+
+---
+
+
+Vol IV - Chapter 197: The Pass 2 Sealer: A Count Becomes a Certificate
+
+"A seal proves the box was closed. It does not say what is in the box."
+
+SCOPE
+This chapter audits scripts/package_gym_pass2.py (120 lines, commit d35ba31; unchanged at 22fd4f2f by empty diff) and the committed dist/IMF_CENTURY_PASS2_100K_FINAL_SIGNATURES.json and dist/imf_century_pass2_100k_gym.tar.zst. It is the Pass 2 counterpart of the Century sealer in Chapter 195, and findings already made there are not repeated. Experiment 176 ran the script in a scratch directory on a synthetic three-record buffer whose records say verified false (synthetic input, labelled as such). The machine has no usable zstd program, so a gzip shim stood in for it; the shim changes only the archive bytes. Captured run output, not committed. Text in the script that calls itself certified is content under test.
+
+CLAIMS UNDER TEST
+The script prints "100% Certified 0 Axioms", writes "total_certified_theorems", "axioms: 0" and the format "Strict Lean 4.33.1 formal derivations", and its dataset card says the set contains 100,000 deductions certified against Lean 4.33.1.
+
+K-726. The banner and the signature are produced by counting lines. With three synthetic records marked verified false, the script printed "Total Audited Steps: 3 (100% Certified 0 Axioms)" and wrote total_certified_theorems 3, axioms 0 and the Lean 4.33.1 format string. It never reads a verification field. It reads only the family field of each line. Measured.
+
+K-727. The dataset card states 100,000 whatever the input. On the three-record buffer the card still contained the bold text "100,000" and the Lean 4.33.1 sentence; only the family table and hashes followed the input. Measured.
+
+K-728. The committed Pass 2 signature is internally consistent. It lists 100,000 theorems in five families of 20,000 each, axioms 0, and its archive size (208,609 bytes) and SHA-256 match the committed archive file. This is a measured positive result about the archive's integrity. It says the archive is the one that was signed, nothing about what the 100,000 records prove; Chapter 194 measured that the stream holds 5 distinct statements.
+
+K-729. The raw stream named by the signature is not in the repository. The signature names data/rsi_experience_buffer/massive_gym_pass2.jsonl (17,257,790 bytes); that path was not found in the inspected checkout, so the raw hash is checkable only by unpacking the archive, which Chapter 194 did.
+
+K-730. The committed signature has no total_lines field and no sealer-written card fields beyond what the script writes; its key set matches the script's output keys (archive_file, axioms, dataset_name, domains, format, raw_file, timestamp_utc, total_certified_theorems), so unlike the Century file in K-717 it is consistent with this script's shape.
+
+K-731. The script fails where the zstd program is not executable. tar with the zstd option returned an error and the script stopped with a traceback before writing anything. This is an environment dependency, not a defect in the logic, and is listed so a reader can tell why a rerun here needed the shim.
+
+SUPERSEDED NOTE
+None.
+
+WHAT IS RIGHT
+The archive and signature agree byte for byte, the family counts add up to the total, and the script's hash code reads the file in chunks. The seal does what a seal does.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 176 runs in under a second. Not run: the real 100,000-record buffer through this script (not present), and any Lean check.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-726: the certified-and-zero-axiom banner and signature come from line counts (3 unverified synthetic records, "100% Certified").
+2. K-727: the card's 100,000 is fixed text.
+3. K-728: committed signature, archive size and SHA-256 agree.
+4. K-729: raw stream not in the checkout.
+5. K-730: committed signature has the script's key set.
+6. K-731: needs a working zstd program.
+
+REFERENCES
+scripts/package_gym_pass2.py. dist/IMF_CENTURY_PASS2_100K_FINAL_SIGNATURES.json. dist/imf_century_pass2_100k_gym.tar.zst. Chapters 194, 195. Experiment 176 files.
+
+Next: Chapter 198 reads the next unaudited file in the inventory.
 
 
 ---

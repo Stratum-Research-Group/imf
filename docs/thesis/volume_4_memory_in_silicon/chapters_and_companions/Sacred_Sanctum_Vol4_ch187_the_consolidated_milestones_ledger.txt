@@ -1,0 +1,43 @@
+Vol IV - Chapter 187: The Consolidated Milestones Ledger: A Stale Header and 1.4 Billion Steps of Manifest for 5.6 Billion Claimed
+
+"A ledger earns trust by what it lets you check, not by what it calls itself."
+
+SCOPE
+This chapter audits docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md at commit d35ba31 (253 lines), together with the manifest dist/IMF_32B_GRAND_CORPUS_MANIFEST.json that the ledger's block digests point to. The file at origin/main (22fd4f2f) is 255 lines; the difference from d35ba31 is two added lines, and the header is unchanged. The history of the file includes commits e29758a, f8213bb and b18306d, which advanced the logged milestone to 5.45B, 5.50B and 5.55B. All step counts below are author-reported unless stated. The ledger's own epistemic note says so, and its header concedes that only 11 million steps are fully measured with raw archives. The ledger calls itself authoritative and carries a policy sign-off. Those are statements inside a file, and this chapter treats them as content to be tested, not as authority. Experiment 166 is a static read and scan. It does not run Lean and does not run any training.
+
+CLAIMS UNDER TEST
+The ledger presents a table of epochs with cumulative steps, block ranges, dates, hardware and temperature, a list of SHA-256 block digests, an inventory of formal invariants, and a 32,000,000,000 step target. The questions are: is the table consistent with itself, is the header consistent with the table, and do the manifest and the files it names exist.
+
+K-669. The table is arithmetically tidy. It has 91 data rows, 89 plain and 2 bold milestone rows (a first parse that skipped the two bold rows reported a false block gap; the rows are present at lines 56 and 57). In every row the cumulative step count equals one million times the last block number. Dates never go backwards, from 2026-11-20 to 2026-11-29. Of the 82 rows that give a temperature, the range is 46.5 to 64.1 C. Most of the table was logged late: 34 epochs are dated 11-28 and 46 are dated 11-29, at 50 million steps each. That is a pace of 1.7 billion and 2.3 billion logged steps in single days. The manifest's own timing column does not support that pace as measured (see K-672). This is the point of the ledger that a reader should hold apart from its tidiness.
+
+K-670. The header is stale against the table. The header says the current logged milestone is 5,050,000,000. The last table row is Epoch LXXIX at 5,550,000,000, dated 2026-11-29. A bold row labelled "Current Sealed State" reads 3,050,000,000 in the middle of the table (line 57), a label that was true when written and was never relabelled. Three things called current therefore coexist: 3.05B, 5.05B and 5.55B. The manifest says 5,600,000,000. None of these are measurements; they are the author's own markers, and they disagree with each other.
+
+K-671. No block range is missing. Epoch XXIX ends at block 2950 and Epoch XXX begins at 3051, and the two bold rows between them (Three Billion Landmark, blocks 2951 to 3000, and Current Sealed State, blocks 3001 to 3050) cover the rest. With them the block ranges are continuous. The one irregularity is the labels: those two rows are bold milestone rows in a table of "Intermediate Epoch" rows, which is what made a first parse miss them.
+
+K-672. The manifest is much smaller than its totals. It states total_logged_steps 5,600,000,000, sealed_blocks 5,600 and measured_blocks_completed 4,750. Its blocks list holds 1,400 entries, indices 1 to 1,400, summing to 1,400,000,000 steps. Of those, 11 have status fully_measured_archive and 1,389 have status placeholder_telemetry_scaffold. The sum of elapsed seconds over all entries is 4.12 hours. Not one of the 1,400 named archive files exists in the pinned tree, so no digest could be checked. The ledger's list of five digests (blocks 1, 100, 500, 1000, 1400) was searched for: the block 1 digest appears in the manifest, and the block 1400 entry in the ledger is itself truncated ("f11f7d..."). The manifest's claimed 4,750 measured blocks has no entries behind it.
+
+K-673. A static scan of the 447 Lean files finds no sorry once block comments and strings are removed. A first count that stripped only line comments gave 209 and was wrong, because those were inside block comments. The corrected count is 0, which agrees with the earlier static scan in this volume. No axiom declarations were found. All 73 Lean module names that the ledger mentions exist as files. This is a text scan. It is not a Lean build, and an absence of sorry says nothing about whether the files compile or whether the statements say what their names say.
+
+K-674. The ledger and the paper scripts are one system. Chapter 186 (K-667 and K-668) found that the milestone numbers inside the generated papers are embedded text. This ledger is where those numbers are recorded by hand, and its "Consolidation Policy Sign-Off" tells the author to commit all later progress here. That is a workflow, not evidence. Its epistemic note is more candid than the header: it says the compacted blocks hold reproducible token index records and synthetic evaluation trajectories, not self-contained proof trees.
+
+SUPERSEDED NOTE
+None for earlier chapters. Where an earlier chapter cites the 1,400 block manifest, read it with K-672. Where a chapter in this volume quotes the Lean module count as 444, this chapter's static scan found 447 at d35ba31; the difference was not traced.
+
+WHAT IS RIGHT
+The epistemic note is honest and specific, and the header's parenthesis about 11 million measured steps is the most important sentence in the file. The 11 fully measured blocks are labelled as such in the manifest, not hidden. Every Lean module the ledger names exists. The table is monotonic in date and exact in arithmetic. The block ranges are continuous once the bold rows are counted.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 166 runs in under a second. Captured run output, not committed in the repository. The pinned tree is unchanged (git status prints nothing). Not run: Lean, any training, or any check of the archives, which are absent. Needs measurement: how many of the 5.55 billion logged steps correspond to a re-runnable process.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-669: the table is exact in arithmetic and monotonic in date; 80 of its epochs are dated in the last two days.
+2. K-670: the header (5.05B), the table's last row (5.55B) and an old "Current Sealed State" row (3.05B) disagree.
+3. K-671: block ranges are continuous; a first parse's apparent gap came from two bold rows.
+4. K-672: the manifest lists 1,400 of the 5,600 blocks it claims; 11 are measured; no archive file is present.
+5. K-673: 0 sorry and 0 axiom declarations in a static scan of 447 Lean files; 73 of 73 named modules exist.
+6. K-674: the ledger records by hand the figures that the paper scripts embed; it is a workflow, not evidence.
+
+REFERENCES
+docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md (header, section 1 table, section 2 note and digests, section 3 sign-off). dist/IMF_32B_GRAND_CORPUS_MANIFEST.json. Commits e29758a, f8213bb, b18306d. Chapter 186. Experiment 166 files.
+
+Next: Chapter 188 reads the Leech chapter expander script.

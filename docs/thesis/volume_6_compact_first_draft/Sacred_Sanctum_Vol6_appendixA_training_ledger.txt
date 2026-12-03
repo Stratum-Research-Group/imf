@@ -1,0 +1,110 @@
+VOLUME VI: LEARNING WITHIN THE OPERATOR
+Trainable Structure, Hypercube Cells, and Scaling Beyond Dense Weights
+
+
+APPENDIX A: THE TRAINING LEDGER
+
+The volume's evidence index. Every artifact cited, sorted by kind, with its pin and
+its label. Pins: IMF commit d35ba310; TensorSAT commit b2e2ea3; WEFT commit 04a2771
+(background only this volume). Nothing in this appendix is a new measurement.
+
+
+A.1 COMMITTED RESULT FILES (MEASURED)
+
+    file                                              finding it grounds
+    IMF benchmark_results/lie_capacity.json           capacity ladder, single seed (Ch3)
+    IMF benchmark_results/lie_capacity_multiseed.json capacity ladder, 10 seeds x 100
+                                                      trials, min/max bands (Ch3)
+    IMF benchmark_results/damping_ceiling_evolution.json    damping ceiling, single seed (Ch3)
+    IMF benchmark_results/damping_ceiling_multiseed.json    damping ceiling, 10 seeds (Ch3)
+    IMF benchmark_results/distill_heldout.json        controlled distillation; verdict:
+                                                      CE control beat distillation 1.90%
+                                                      (Ch4); pinned by forensic test T6
+    IMF benchmark_results/architecture_ablations.json the deciding experiment (Ch9):
+                                                      Transformer 0.995 vs structured
+                                                      0.288-0.306 at 98.9k params
+
+
+A.2 COMMITTED GENERATOR SCRIPTS (THE INSTRUMENTS)
+
+    IMF scripts/bench_lie_capacity.py, bench_lie_capacity_multiseed.py
+    IMF scripts/bench_damping_ceiling_evolution.py, bench_damping_ceiling_multiseed.py
+    IMF scripts/run_distillation_heldout_benchmark.py (models: build_small_lm,
+        generic causal transformers - NOT the structured stack)
+    IMF scripts/run_architecture_ablations.py (MQAR generator; 5 lanes; 3 seeds)
+    IMF tests/test_benchmark_forensic_regressions.py (T6 pins distill_heldout.json;
+        T7 pins soliton_downstream_metric.json; causality test T- prefix family)
+    TensorSAT benchmark_rigorous.py, benchmark_production.py,
+        benchmark_comprehensive.py, benchmark_contraction.py
+        (rigorous harnesses; write no result files - the label gap of Ch7)
+
+
+A.3 COMMITTED TRAINING MACHINERY (OUTCOMES NEEDS-MEASUREMENT)
+
+    IMF scripts/training/train_imf_1b_flagship.py      565M actual / 1.10B docstring (F-10)
+    IMF scripts/training/train_1b_foundation_model.py, train_1b_curriculum_deepening.py,
+        train_1b_sft_finetuning.py, train_sft_instruct.py, train_grpo_rl_reasoning.py,
+        train_execution_grounded_rl.py, train_235m_lie_riemannian.py,
+        train_distillation_drafter.py, train_imf_250m.py, train_scaled_imf.py,
+        train_omni_lm.py, train_mope_reasoning.py, train_hybrid_fluency_lm.py,
+        train_high_density_code.py, train_flagship_omnilm_mope.py,
+        train_flagship_omnilm_100_k4.py, train_scaled_125m_omni118.py,
+        train_distributed_imf.py, train_imf_corpus.py
+    IMF distill_4k_drafter.py (15M drafter from 129.8M target), pretrain_imf_lm.py,
+        fine_tune_gsm_symbolic.py, finetune_expanded_fluency.py
+    IMF imf/cut_rsi_8bit_adamw.py (Cut-RSI 8-bit AdamW; Lean-verified invariants
+        claimed - audit assigned to Vol VII)
+
+
+A.4 DEFECT LEDGER (IMF SIDE, CONTINUING VOLUME IV'S F-SERIES)
+
+    F-08  Component-defining, open. NestedHypercubeCell routing multiplies
+          coordinates by an all-ones matrix: scores identical across facets, softmax
+          uniform, output a learned constant independent of input. Exponential
+          addressability unrealized. Repair proposed: score against the sign-vertex
+          codebook the docstring describes (one line). Logged Ch2.
+    F-09  Documentation mismatch, open. Flagship docstring advertises nested
+          hypercube cells (m=4, D=3); the flagship model class instantiates
+          IMFOmniBlock with use_nested_hypercube defaulting False in the only
+          caller. Logged Ch2.
+    F-10  Documentation mismatch, open. train_imf_1b_flagship.py docstring/banner:
+          1.10B params, 16 layers, 32 experts; instantiation: 565M, 10, 16. Banner
+          print and checkpoint name accurate; doubling confined to the docstring
+          and one print. Logged Ch5.
+
+
+A.5 THE EXPERIMENT REGISTER (COMPLETE)
+
+    id       logged in   item                                        closing artifact
+    R-V6-1   Ch2/Ch9     F-08 repair + routing ablation               ablation JSON, routing on/off
+    R-V6-2   Ch9         Enable cells on flagship path (F-09)         flagship ablation, cells on
+    R-V6-3   Ch9         Ablation rerun with Riemannian arm           architecture_ablations + arm
+    R-V6-4   Ch9         Ablation at flagship scale (>=100M)          same schema, larger params
+    R-V6-5   Ch9         Deciding suite: strength tasks beside MQAR   suite JSON, both columns
+    R-V6-6   Ch7         TensorSAT harness output committed           result JSON from
+                                                                      benchmark_rigorous.py
+    R-V6-7   Ch8         Long-context run past the measured fence     committed N >= 100k run
+    R-V6-8   Ch4         Structured-student distillation              drafter_distill_heldout.json
+                         (plus teacher-scale rerun and drafter        (and siblings: teacher-scale
+                         acceptance-rate benchmark)                    rerun; acceptance-rate JSON)
+    R-V6-9   Ch5         Flagship/curriculum training outcomes        committed loss curves + evals
+
+
+A.6 LABELS IN FORCE AT THE PINS
+
+    author-reported:   TensorSAT README benchmark tables A/C/D (measured-marked rows),
+                       flagship "~4.1 GB static VRAM" (author-computed, consistent),
+                       Lean-verified claims at both repos' seams (audit in Vol VII)
+    projected:         TensorSAT README rows >= 100k tokens and the 1B badge
+    theory only:       the trillion-entry scaling argument (Ch8)
+    needs-measurement: all training outcomes (A.3), structured distillation (Ch4),
+                       the TensorSAT harness outputs (Ch7)
+    design analysis:   hypercube addressability arithmetic (Ch2), 32 KiB accumulator
+                       size (Ch8), optimizer VRAM arithmetic (Ch5)
+
+
+END OF VOLUME VI
+
+The Sacred Sanctum: Volumes IV-IX, extending the IMF Magnum Opus Trilogy.
+Volume VII - Proof and Measure: the formal verification audit, the falsification
+protocols, and the complete ledger of proved, measured, and projected.

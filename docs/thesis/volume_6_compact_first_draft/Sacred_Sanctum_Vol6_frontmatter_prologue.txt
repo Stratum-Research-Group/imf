@@ -1,0 +1,77 @@
+# THE SACRED SANCTUM: FOUNDATIONS OF SOVEREIGN INTELLIGENCE
+## Volume VI: Learning Within the Operator
+### Trainable Structure, Hypercube Cells, and Scaling Beyond Dense Weights
+
+**Series:** The Sacred Sanctum: Foundations of Sovereign Intelligence (Volumes IV-IX, extending the IMF Magnum Opus Trilogy)
+**Author:** Nicholas Charles Mynhardt
+**Organization:** Stratum Research Group (SRG)
+**Date:** November 30, 2026
+**Status:** Preprint, not independently reviewed
+**Formal Specification:** Algebraic pilot specifications under Lean 4 Mathlib (specified in Lean 4; formal axiom audit pending in CI)
+**Hardware Baseline:** Single-machine physical evaluation (AMD Ryzen 5 7600X 6C/12T, NVIDIA GeForce RTX 5060 Ti 16GB GDDR7, Blackwell SM 12.0)
+**Software Baseline:** Omarchy Linux (Kernel 7.2.15-1-omarchy), CUDA 13.5.37, PyTorch 2.15.0+cu132, Triton 3.9.0
+**Source Baselines:** IMF repository at commit d35ba310; WEFT repository at commit 04a2771; TensorSAT repository at commit b2e2ea3. Every file path in this volume resolves against one of these three pins.
+**Measurement Policy:** Every performance number in this volume names the script that produced it, the commit it was produced at, and the result file where it is committed. Numbers that exist only in documentation are labelled author-reported; numbers that have not been measured are labelled projected or needs-measurement. Negative results are published with the same prominence as positive ones.
+
+---
+
+# Volume VI Prologue: The Operator Goes to School
+
+> *"A fixed rule can be wise, but it cannot learn. Hand the rule to the student and let
+> the student hand back a better rule: that is the whole of machine learning, and the
+> beginning of this volume."*
+> — Stratum Research Group Systems Engineering Axiom
+
+Volumes I through III built the geometry. Volume IV proved the geometry has a cost in
+silicon, and measured it. Volume V compressed the weights to less than a bit each, and
+published what that cost in quality - including the chapters where the gates said no.
+Through all of it, one assumption held quietly in place: the structure was designed,
+and the numbers inside it were learned. The architect drew the operator; gradient
+descent filled in its parameters.
+
+**Volume VI: Learning Within the Operator** removes that assumption. Here the
+structure itself goes to school: the tensor-attention factors, the hypercube cells,
+the rolling cache's coordinates, the uncrossing identity's slices - all of them are
+objects with gradients, and the question of the volume is what becomes of them when
+training is allowed to shape the shape.
+
+The question is asked with the same discipline the series has carried since Volume IV:
+every claim is measured, labelled, or refused. The reader should know the shape of the
+answer before opening Chapter 1, because this volume does not hide it:
+
+- Some of what training does to structure is measured and encouraging. The rolling
+  cache's positional readout holds perfectly to thirty-two times its nominal capacity;
+  the damping schedule tames state explosion across a hundred thousand steps; the
+  hypercube cell addresses four thousand virtual cells with a linear parameter bill.
+- Some of it is measured and humbling. The committed distillation run loses to its own
+  control. The deciding experiment - parameter-matched, three seeds, committed - puts
+  every structured variant at chance while the matched Transformer learns the task
+  almost perfectly. This volume prints those tables in full, because a series that
+  published Volume V's failing gates has already made its pact with the reader.
+- And some of it is still only argument. The trillion-entry scaling claim is exactly
+  that - an argument, tagged theory-only, with the artifact named that would make it
+  evidence.
+
+A cathedral school does not only teach its students; it examines them, and keeps the
+examination papers. This volume is the school and the papers both.
+
+The volumes that follow return to proof (Volume VII), to the case for owning the
+machine (Volume VIII), and to the field manual for everything built so far (Volume
+IX). But first, the operator goes to school.
+
+---
+
+## Table of Contents
+
+| Chapter | Title | Focus & Technical Deliverables |
+|---|---|---|
+| **1** | Weights That Are Structure | Trainable factors inside the IMF structured operator: sym2/wedge2 tensor attention, the omni-block, the polytope MoE. |
+| **2** | The Hypercube Cell | The nested hypercube cell as encoder/decoder; exponential addressability from linear basis parameters. |
+| **3** | Teaching the Cache | The committed Lie capacity ladder and the damping ceiling: what training does to the rolling memory. |
+| **4** | Distillation, Honestly | The committed negative distillation result and what it teaches. |
+| **5** | The Flagship Recipe | The 1.10B flagship training engine, Cut-RSI 8-bit AdamW, and the curriculum family. |
+| **6** | The Uncrossing Identity as a Learning Operator | TensorSAT's singlet-swap decomposition as an exact, learnable linear operator. |
+| **7** | Linear Attention Measured Against Flash | The TensorSAT head-to-head tables, with author-reported labels and the measured/projected split. |
+| **8** | The Trillion-Entry Scaling Argument | Theory only: the constant-state scaling claim and what would make it evidence. |
+| **9** | The Deciding Experiment | The committed parameter-matched ablation, published as it stands, and the follow-up register. |
+| **A** | Appendix A: The Training Ledger | The volume's evidence index: scripts, configs, and result files. |

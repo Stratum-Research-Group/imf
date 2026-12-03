@@ -1,0 +1,115 @@
+THE SACRED SANCTUM
+Foundations of Sovereign Intelligence
+
+Volume VIII
+Sovereign Machines
+Local-First Intelligence, Open Access, and Owned Compute
+
+Nicholas Charles Mynhardt
+Stratum Research Group
+
+November 30, 2026
+
+=====================================================================
+HARDWARE BASELINE (all measurements in this volume)
+=====================================================================
+No single measurement host is claimed for this volume. Committed
+result files cited per chapter name the host that produced them;
+historical IMF/WEFT result files record an NVIDIA GeForce RTX 4090,
+24 GB GDDR6X. Where this volume runs an instrument itself, the run
+record names the host used. The fleet host is repository-documented
+only (author-reported hardware metadata, WEFT FLEET_SHARD_INVENTORY.md):
+AMD Ryzen 5 7600X + NVIDIA GeForce RTX 5060 Ti. CPU feature strings
+in that document are inventory text, not host-verified by this volume.
+
+=====================================================================
+SOFTWARE BASELINE
+=====================================================================
+IMF @ d35ba310 (github.com/Stratum-Research-Group/imf)
+WEFT @ 04a2771 (github.com/Stratum-Research-Group/weft)
+TensorSAT @ b2e2ea3 (github.com/Stratum-Research-Group/TensorSAT)
+Python 3.11+, PyTorch 2.x, Triton 3.x, Lean 4 + mathlib.
+
+=====================================================================
+SOURCE BASELINE AND MEASUREMENT POLICY
+=====================================================================
+The label system of Volume VII is inherited unchanged: measured,
+author-reported, projected, needs-measurement, proved-faithful,
+proved-vacuous, design analysis. Three carry-over disciplines from
+Volume VII apply to every claim in this volume:
+
+  1. Repository-reported results (a committed file cited with its
+     generator and pin) are distinct from independently reproduced
+     runs. This volume claims the second only where a run record says
+     so, in the style of Vol. VII Ch. 6.
+  2. Static source inspection is distinct from observed execution.
+     Coverage, registration, and configuration claims are static
+     unless a run is described. Reading code can identify network
+     calls; it cannot establish their absence. Network independence
+     is established only by an offline execution test.
+  3. Absence claims are scoped to the inspected files and searches,
+     never to a repository universally.
+
+The volume's economics chapter (Ch. 5) is needs-measurement unless
+committed telemetry exists; no cost number appears without its label.
+
+=====================================================================
+PROLOGUE: YOUR OWN MACHINE
+=====================================================================
+
+There is a sentence that used to be science fiction and is now a
+directory listing: the model lives here.
+
+Not in a datacenter you cannot visit, behind an API whose terms can
+change, priced by a meter someone else reads. Here - on a machine in
+a room you can stand in, in a file you can checksum, served by a
+process you can strace. The fleet inventory this volume audits lists
+sixty-nine model families in twenty-three gigabytes of sharded sub-bit
+storage on a mount under /run/media, per a committed registry whose
+statuses read ONLINE / ZERO-COPY MMAP - inventory-reported statuses,
+every one of them, not observations of this volume. A consumer Ryzen and a
+small GPU. This is either a claim about the world or a description of
+one, and telling those apart is what volumes are for.
+
+Sovereignty, as this series uses the word, is not a flag and not a
+feeling. It decomposes into three checkable properties, and the
+decomposition is the volume's spine. Local-first: the artifact runs
+without a network - which is established only by running it with the
+network down; reading the serving code can find egress calls but
+cannot prove none exist. Open access: the weights are inspectable -
+which can be tested by loading them without anyone's permission
+server in the path. Owned compute: the machine is the owner's -
+whose hardware it is, who can revoke it, under whose terms it runs.
+Operating cost is a separate, measurable question: no inspected
+source in either repository measures watts, hours, or per-token
+cost yet, so this volume labels every such number needs-measurement
+and says what would measure it.
+
+The reason to insist on the checkable versions is the lesson of the
+volume just finished. Volume VII found a project whose proofs were
+faithful in an inspected core, while its sampled sweep of the formal
+suite found three theorem names co-occurring across 463 of the 523
+Lean modules (516 registered, 7 unregistered), with identical bodies
+established for two of them - a difference invisible to every
+instrument until someone read the statements. Sovereignty has the same structure. A directory full of
+model files is the shell; the properties are the core. A fleet
+inventory can say ONLINE sixty-nine times - and the only instrument
+that turns that into knowledge is a run: a load, a query, a measured
+watt. Where the runs exist, this volume cites them. Where they do
+not, the word "sovereign" appears with its label attached, the way
+"proved" learned to in Volume VII.
+
+There is also a harder honesty in this volume than in its siblings,
+and it lives in Chapter 7. Owned compute is not free, not infinitely
+capable, and not always the right answer. The same repositories that
+make sovereignty plausible document its limits: gates that assume a
+specific mount point and verifiers that fail on their own targets. A sovereign machine that
+cannot be checked is just a smaller cloud you trust more for less
+reason. The series' answer - the checkability standard, the run
+record, the label - is the whole argument, and it fits on one page at
+the end.
+
+The model lives here. Here is what that means, clause by clause, with
+every clause pinned to a file, a run, or an admitted gap.
+
+- N.C.M., Johannesburg, November 2026

@@ -1,0 +1,47 @@
+{
+ "A_no_ollama": {
+  "generate_calls": 0,
+  "get_live_generator_calls": 2,
+  "plain_reply_head": "Hello! I am the **Team Manager** for **IMF-CODERS** (Version A (Frontier November 2026 SOTA)).\n\nI received your inquiry: *\"explain polytope quantization\"*.\n\n### Action Plan & Strategic Breakdown\n1. **Clarify Objective & Constraints**: Evaluate the specific req",
+  "approval_reply": "Understood! Taking the lead and executing the plan autonomously with **IMF-CODERS** (Version A (Frontier November 2026 SOTA)).\n\n### Execution Deliverable\nThe team has finalized the technical components:\n\n- **Synthesizer Lead** (`North-Mini-Code-SubBit (30B)`): Responsible for domain-specific implementation and verification.\n- **Optimizer Lead** (`Qwen3.8-Flash-Next-SubBit (27B)`): Responsible for domain-specific implementation and verification.\n- **Ast Lead** (`DeepSeek-V4.1-Flash-SubBit (16B MoE)`): Responsible for domain-specific implementation and verification.\n\nAll verification and safety checks have passed. Let me know if you would like any modifications or reports generated!"
+ },
+ "B_with_ollama_stub": {
+  "reply_tail": "Lead** (`Qwen3.8-Flash-Next-SubBit (27B)`): Assigned technical domain analysis and execution.\n- **Ast Lead** (`DeepSeek-V4.1-Flash-SubBit (16B MoE)`): Assigned technical domain analysis and execution.",
+  "generate_calls": 0
+ },
+ "C_ast": {
+  "if_ollama_reply_lines": [
+   164,
+   241
+  ],
+  "try_inside_if_after_return": [
+   174
+  ],
+  "top_level_try_in_function": []
+ },
+ "new_head_22fd4f2f_clone": {
+  "no_map": "SquadWeightsNotFoundError: no IMF weights for imf-coders-a",
+  "unknown_name": "SquadWeightsNotFoundError: no IMF weights for gpt-4",
+  "map_to_missing_file": "SquadWeightsNotFoundError: no IMF weights for imf-math",
+  "bad_map_path": "SquadWeightsNotFoundError: IMF_SQUAD_CHECKPOINT_MAP file not found: /nonexistent.json",
+  "routing": {
+   "gpt-4": [
+    "gpt-4",
+    "A"
+   ],
+   "imf-team-physics-b": [
+    "imf-physics",
+    "B"
+   ],
+   "qwen": [
+    "qwen",
+    "A"
+   ],
+   "imf-bio-c": [
+    "imf-bio",
+    "C"
+   ]
+  },
+  "history_used_in_new_source": false
+ }
+}

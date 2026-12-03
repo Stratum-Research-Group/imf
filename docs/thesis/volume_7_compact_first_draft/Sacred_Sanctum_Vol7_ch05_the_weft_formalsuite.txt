@@ -1,0 +1,215 @@
+=====================================================================
+CHAPTER 5: THE WEFT FORMALSUITE
+=====================================================================
+
+"Count the files. Count the claims. Where the numbers disagree, the
+documentation is a finding; where they merely diverge in kind, the
+finding is that nobody reconciled them."
+
+Abstract
+--------
+This chapter audits the WEFT FormalSuite as an artifact: its build
+configuration, its release gate, its README claims, and its independent
+verification script - all at WEFT @ 04a2771, all by static inspection
+(no Lean toolchain was run; every coverage claim is import-reachability
+from parsed sources). Three findings are recorded. P-03: the release
+gate prints "Zero non-standard axioms, Zero sorry" after a build step
+that checks neither. P-04: of 523 modules in the tree, 516 are
+registered build roots and 7 named modules are unreachable, verified by
+transitive closure. P-05: the repository's independent verifier fails
+on its own first target at the pin, because its sorry search runs on
+unstripped source and every target file's header comment contains the
+word "sorry". The README's count and foundation claims are examined
+with the distinction this volume now insists on: some are contradicted
+by the tree (the file count), some are unverifiable from source text
+and remain needs-measurement (the axiom footprint), and none is
+established by any script committed at the pin.
+
+5.1  The suite and its registration (static reachability)
+---------------------------------------------------------
+The WEFT FormalSuite is a Lake package (lakefile.lean, WEFT @ 04a2771)
+requiring mathlib at v4.33.1, with one @[default_target] library,
+FormalSuite, srcDir formal, and an explicit roots array. Parsing at
+the pin: 516 registered roots against 523 .lean modules in formal/
+(Chapter 3 records the 525 directory-entry correction). Because every
+suite module imports Mathlib alone - no suite module imports another,
+measured across all 523 files - the import closure adds nothing: the
+static build cone equals the registered root set exactly, 516 of 523.
+The seven modules in the tree but outside the cone:
+
+    AdvancedPhysicalBiologicalInvariants
+    AneuronicFusionMHDInvariants
+    ElectrodynamicLevitationInvariants
+    GlobalSolutionsThermodynamics
+    UniversalPhysicsBiologyInvariants
+    UniversalTomesInvariantsPhase2
+    UniversalTomesInvariantsPhase3
+
+This is a static claim: lake build FormalSuite, if run, would be asked
+to compile exactly the 516-module cone (the lakefile uses explicit
+roots and no globs, so Lake's discovery adds nothing). Whether that
+build has ever succeeded at this pin is unobserved in this volume and
+labeled needs-measurement; nothing here characterizes the corpus as
+compilable. Finding P-04 is the reachability fact: seven named modules
+are outside what the build would attempt.
+
+5.2  Finding P-03: the gate's PASS asserts what the step cannot check
+---------------------------------------------------------------------
+scripts/verify_fast_gate.sh is WEFT's release gate. Its step [2/5]:
+
+    echo -e "\n[2/5] Compiling Formal Lean 4 Invariants..."
+    lake build FormalSuite
+    echo "[PASS] Lean 4 Theorems verified (Zero non-standard axioms,
+            Zero sorry)."
+
+The echo asserts two properties - zero non-standard axioms, zero
+sorries - that the step it follows does not check. A Lean build
+succeeds with sorry present (the kernel warns; it does not refuse),
+and no build system queries axiom footprints unless asked. The gate
+runs no other formal-verification script - measured: its steps are two
+pytest files, the lake build, model-dependent CLI/GGUF/perplexity
+checks, and a server health check - so nothing in the gate establishes
+the printed claim. Finding P-03 is precisely this: the release gate's
+most quoted assurance is printed, not verified. (The gate's
+machine-specific storage floor under /run/media/akarta/AI and its
+two-file "Core Unit Test Suite" are consistent with the W-series of
+Volume V and noted without re-litigation.)
+
+5.3  The README's numbers: contradicted, unclear, and unverifiable
+------------------------------------------------------------------
+The README (WEFT @ 04a2771) makes count claims that must be separated
+by unit, because they fare differently against measurement.
+
+Files. The README describes formal/ as "427 Lean 4 formal verification
+source files". Measured at the pin: 523 modules. This claim is
+contradicted as a description of the current tree; it reads as a
+snapshot from an earlier corpus size.
+
+Theorems. The README states "427/427 theorems verified clean" and its
+badge reads "427 Verified Theorems (0 Axioms)". Measured at the pin:
+2,574 theorem/lemma declarations across the 523 files (485 files carry
+exactly 5). But the README elsewhere names the unit: its verification
+box refers to "Targets #333 to #427", and scripts/verify_all_leans.py
+embeds the same registry ("Targets #333 - #427", 95 co-authored
+neurobiology targets). So "427" is the endpoint of a target registry,
+not a declaration count - and no committed document at the pin maps
+the registry onto the tree's 2,574 declarations. The theorem claim's
+referent is unclear, not disproved: needs-measurement in the form of a
+published registry mapping.
+
+Foundations. The README states "Axiom Footprint: Zero (Strict
+Constructive / Intuitionistic Proofs)" alongside the badge's "(0
+Axioms)", while every sampled file's header reads "0 sorry and 0
+custom axioms under standard CIC foundations". These are distinct
+claims, and precision requires not conflating them. The header denies
+custom axioms under a foundation that permits the standard three
+(propext, Classical.choice, Quot.sound); the README denies any axiom
+footprint at all. Both can be true of the same theorem - a
+declaration proved from nothing but the Calculus of Inductive
+Constructions has a zero axiom footprint under standard foundations. Which declarations, if
+any, actually have that footprint is a per-declaration dependency
+query (#print axioms) that neither audited verification script
+performs and this volume did not run. The README's foundation claim is therefore
+unverified at the pin: needs-measurement, per declaration, across the
+build cone.
+
+5.4  Finding P-05: the verifier that fails its own first target
+---------------------------------------------------------------
+scripts/verify_all_leans.py is positioned as the check the gate skips.
+Read end to end at the pin, it: verifies the 95 co-authored target
+files exist; regex-scans each for \bsorry\b and \baxiom\b on the RAW
+text, failing the run if either count is positive; runs
+lake build FormalSuite; then prints a "Mathlib Modular Compatibility
+Check" block and "AUTOMATED VERIFICATION PIPELINE COMPLETED: 100%
+OPERATIONAL".
+
+The failure is mechanical and measured. Every target file's header
+contains the sentence "Kernel-checked with 0 sorry and 0 custom
+axioms under standard CIC foundations." The word "sorry" appears there
+in the singular, so \bsorry\b matches once per file (verified:
+formal/BasalGangliaAttractorInvariants.lean yields sorry count 1,
+axiom count 0 - "axioms" in the plural does not match \baxiom\b). The
+script strips no comments, so the check s_count > 0 fires on the
+first target and the script exits 1. As committed at the pin, the
+independent verifier cannot reach its own "[PASS] ... 0 axioms, 0
+sorries (100% verified)" line for any target, cannot reach the build
+step, and its closing "Axiom-Free Guarantee" is in any case an
+unconditional print, not a result. Finding P-05: the repository's
+strongest verification artifact is non-functional as committed, and
+its success output is printed rather than computed.
+
+Two qualifications, in the volume's now-standard form. First, the
+repair is one function away (IMF's comment stripper would do), and
+with it the script would be a real source-level hole scan - but still
+source-level: no regex pass, however careful, establishes freedom from
+transitive sorryAx or measures axiom footprints; only kernel queries
+do. Second, the script's docstring claims it audits "all formal
+targets"; its sorry scan covers the 95-target registry only, with the
+rest of the 523-module tree reached solely by the build step.
+
+5.5  Finding P-04 and the honest status line
+--------------------------------------------
+P-04 collects the reachability facts, all static and measured at the
+pin: 523 modules in the tree; 516 registered roots; zero intra-suite
+imports, so the cone equals the roots; 7 named modules outside the
+cone; the template-name co-occurrence count of Chapter 3 (463 of 523)
+is registration-independent string evidence.
+
+The honest one-line summary for the suite: a large corpus, 516 of 523
+modules registered to the build target, whose observed compilability
+is unresolved (no build run by this volume), whose README file-count
+claim is contradicted by the tree, whose theorem-count claim has an
+undocumented registry referent, whose foundation claim is
+per-declaration needs-measurement, whose release gate prints
+assurances its steps cannot verify (P-03), and whose independent
+verifier fails on its own first target as committed (P-05). Every
+clause of that sentence is measured text or parsed configuration;
+every question it leaves open is labeled needs-measurement.
+
+5.6  Verification and Reproducibility
+-------------------------------------
+1. Registration and cone: parse lakefile.lean's roots array; parse all
+   523 modules' import lines (zero non-Mathlib imports found); cone =
+   516 roots. Static reachability; no build run. WEFT @ 04a2771.
+2. Gate text: scripts/verify_fast_gate.sh step [2/5], quoted above;
+   full step inventory read from the same file.
+3. README claims quoted from README.md @ 04a2771; declaration count
+   2,574 measured by regex ^(theorem|lemma) over all 523 files; the
+   485-file mode of exactly 5 declarations is the same measurement.
+4. P-05: scripts/verify_all_leans.py quoted (raw-text regex, FAIL
+   branch, unconditional closing prints); header match counts measured
+   with the script's own patterns on its own target list.
+5. Classification: counts, reachability, and script behavior
+   [measured at pin, static]; observed compilation, per-declaration
+   axiom footprints, and the registry-to-tree mapping
+   [needs-measurement].
+
+5.7  Chapter Summary and Formal Manifest
+----------------------------------------
+1. Finding P-03: verify_fast_gate.sh [2/5] prints "Zero non-standard
+   axioms, Zero sorry" after lake build FormalSuite; the build checks
+   neither, and no other gate step does.
+2. Finding P-04: 516 of 523 modules registered; 7 named modules
+   outside the build cone; reachability verified transitively and
+   statically.
+3. Finding P-05: verify_all_leans.py regex-scans raw text, so every
+   target file's own header comment ("0 sorry") fails the check on the
+   first target; the verifier cannot pass as committed, and its
+   success lines are unconditional prints.
+4. The README's "427 source files" is contradicted by the tree (523);
+   "427 theorems" refers to a target registry with no documented
+   mapping to the tree's 2,574 declarations; "Axiom Footprint: Zero"
+   is a per-declaration claim neither audited script checks. The first is
+   disproved; the other two are needs-measurement.
+5. No regex verifier, repaired or not, establishes transitive
+   sorry-freedom or axiom footprints; that requires kernel queries,
+   which neither audited script performs (IMF's package-level
+   registry verifier configures such a query over constructed code
+   strings - see Vol. VII Ch. 7 - but is not a corpus audit).
+
+References
+----------
+[1] lakefile.lean, formal/, WEFT @ 04a2771.
+[2] scripts/verify_fast_gate.sh, scripts/verify_all_leans.py, WEFT @
+    04a2771.
+[3] README.md, WEFT @ 04a2771.

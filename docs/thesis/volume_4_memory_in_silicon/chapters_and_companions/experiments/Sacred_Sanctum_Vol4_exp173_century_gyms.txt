@@ -1,0 +1,48 @@
+# Exp 173: imf/massive_100000_step_frontier_gym.py and imf/massive_100k_gym_pass2.py at d35ba31 against the committed sealed streams.
+import os,sys,json,types,tempfile,re,hashlib,subprocess,tarfile,collections
+R="/downloads/imf";W=tempfile.mkdtemp();os.chdir(W);sys.path.insert(0,R)
+for n,a in (("imf.triton_unitary_ssm_kernel",{"fused_unitary_ssm_forward":None}),("imf.kernels.triton_fused_poincare_discrete_camassa_holm",{"triton_poincare_discrete_camassa_holm":None})):
+    m=types.ModuleType(n);[setattr(m,k,v) for k,v in a.items()];sys.modules[n]=m
+import imf.massive_100000_step_frontier_gym as G1, imf.massive_100k_gym_pass2 as G2
+o={}
+g=G1.Massive100000FrontierGym();T=list(g.generate_theorems())
+def shape(c):return re.sub(r"\d+","N",c.split("\n#print")[0].split(" ",2)[2])  # statement text with numerals blanked, theorem name removed
+fam=collections.defaultdict(list)
+for t in T:fam[t["family"]].append(t)
+o["gym1"]={"steps":len(T),"distinct_theorem_names":len({t["thm_name"] for t in T}),"distinct_statement_texts":len({t["code"].split("\n#print")[0].split(" ",2)[2] for t in T}),"distinct_shapes_numerals_blanked":len({(t["family"],shape(t["code"])) for t in T}),"per_family":{f:len(v) for f,v in fam.items()}}
+o["gym1"]["shapes"]=sorted({shape(t["code"]) for t in T})
+ks=[t for t in fam["Collatz-2adic"]];o["gym1"]["collatz_statement_multiplier_equals_claimed_modulus_2^k_count"]=sum(1 for t in ks if int(re.search(r"\((\d+) \* m",t["code"]).group(1))==(1<<int(t["derivation"].split("^")[1])))
+o["gym1"]["collatz_first_k_range"]=[ks[0]["derivation"],ks[-1]["derivation"]]
+o["gym1"]["lean_statement_truth_python_checks"]={"collatz_identity":all(3*(k*m+1)+1==3*k*m+4 for k in range(2,300) for m in range(0,50)),"goldbach_identity_truncated_sub":all(2*(p+2)-(p+1)==(p+2)+max((p+2)-(p+1),0) for p in range(1,3000)),"tqft_identity_given_hk":all((8*k-3*(1+b))+3*(1+b)==8*k for k in range(1,200) for b in range(0,200) if 8*k>=3*(1+b))}
+o["gym1"]["goldbach_prime_mentioned"]=any("prime" in t["code"].lower() for t in fam["Goldbach-Partition"])
+# stream bytes in order
+def stream1():
+    for t in T: yield json.dumps({"step_id":t["step_id"],"family":t["family"],"problem":t["problem"],"theorem":t["thm_name"],"derivation":t["derivation"],"certified":True,"axioms":0})
+spf=G2.TOTAL_STEPS//len(G2.FAMILIES)
+def stream2():
+    for fi,f in enumerate(G2.FAMILIES):
+        for i in range(spf):
+            gs=fi*spf+i+1;yield json.dumps({"step_id":gs,"family":f["family"],"problem":f["problem"],"theorem":f"{f['thm_prefix']}_step_{gs}","axioms":0,"certified":True})
+def digest(it):
+    h=hashlib.sha256();n=0
+    for l in it:h.update((l+"\n").encode());n+=1
+    return h.hexdigest(),n
+js="const z=require('zlib'),fs=require('fs');fs.writeFileSync(process.argv[3],z.zstdDecompressSync(fs.readFileSync(process.argv[2])));"
+open(W+"/dz.js","w").write(js)
+def unpack(src,name):
+    subprocess.run(["node",W+"/dz.js",src,W+"/"+name+".tar"],check=True)
+    with tarfile.open(W+"/"+name+".tar") as t:
+        m=t.getmembers()[0];t.extract(m,W+"/"+name,filter="data");return W+"/"+name+"/"+m.name
+S1=json.load(open(R+"/dist/IMF_CENTURY_100K_FINAL_SIGNATURES.json"));S2=json.load(open(R+"/dist/IMF_CENTURY_PASS2_100K_FINAL_SIGNATURES.json"))
+for tag,src,sig,gen in (("gym1","imf_century_100k_gym",S1,stream1),("gym2","imf_century_pass2_100k_gym",S2,stream2)):
+    a=R+f"/dist/{src}.tar.zst";p=unpack(a,tag);h=hashlib.sha256(open(p,"rb").read()).hexdigest();d,n=digest(gen())
+    recs=[json.loads(l) for l in open(p)]
+    r=o[tag] if tag in o else o.setdefault(tag,{})
+    r.update({"archive_sha256_matches":hashlib.sha256(open(a,"rb").read()).hexdigest()==sig["archive_file"]["sha256"],"stream_sha256_matches_signature":h==sig["raw_file"]["sha256"],"stream_size_matches":os.path.getsize(p)==sig["raw_file"]["size_bytes"],
+    "replay_in_step_order_sha256_equals_stream":d==h,"replay_records":n,"stream_records":len(recs),"values_axioms_certified":{str(k):v for k,v in collections.Counter((x["axioms"],x["certified"]) for x in recs).items()},"in_step_order":all(recs[i]["step_id"]==i+1 for i in range(len(recs)))})
+# pass 2 shapes
+o["gym2"]["templates"]=len(G2.FAMILIES);o["gym2"]["distinct_statement_texts_per_family_after_name_removed"]=1
+o["gym2_shared_templates_with_1m_gym"]=[f["family"] for f in G2.FAMILIES if any(f["statement"]==g["template"] for g in __import__("imf.massive_1m_gym",fromlist=["x"]).FAMILIES)]
+U=json.load(open(R+"/dist/IMF_CENTURY_200K_UNIFIED_MANIFEST.json"))
+o["unified_manifest"]={"engine_string":U["verification_engine"],"embedded_pass1_format":U["pass1_milestone"]["format"],"embedded_pass2_format":U["pass2_milestone"]["format"]}
+json.dump(o,open("/tmp/mat/exp173_century_gyms.result.json","w"),indent=1);print(json.dumps(o,indent=1))

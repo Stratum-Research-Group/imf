@@ -1,0 +1,68 @@
+{
+ "gym1": {
+  "steps": 100000,
+  "distinct_theorem_names": 100000,
+  "distinct_statement_texts": 100000,
+  "distinct_shapes_numerals_blanked": 5,
+  "per_family": {
+   "Collatz-2adic": 20000,
+   "Goldbach-Partition": 20000,
+   "NavierStokes-Sobolev": 20000,
+   "PvsNP-CircuitBounds": 20000,
+   "DonaldsonWitten-TQFT": 20000
+  },
+  "shapes": [
+   "(deg_A deg_B : Nat) :\n  deg_A + deg_B + N \u2265 deg_A + N := by omega",
+   "(k bN_p : Nat) (h : k = N) (hk : N * k \u2265 N * (N + bN_p)) :\n  (N * k - N * (N + bN_p)) + N * (N + bN_p) = N * k := by omega",
+   "(m : Nat) :\n  N * (N * m + N) + N = N * N * m + N := by omega",
+   "(n : Nat) (h : n = N) :\n  N * n - N = n + (n - N) := by omega",
+   "(nu omega_k : Nat) :\n  nu * N * omega_k \u2265 N := by omega"
+  ],
+  "collatz_statement_multiplier_equals_claimed_modulus_2^k_count": 0,
+  "collatz_first_k_range": [
+   "Linearized residue decomposition for modulus 2^2",
+   "Linearized residue decomposition for modulus 2^20001"
+  ],
+  "lean_statement_truth_python_checks": {
+   "collatz_identity": true,
+   "goldbach_identity_truncated_sub": true,
+   "tqft_identity_given_hk": true
+  },
+  "goldbach_prime_mentioned": false,
+  "archive_sha256_matches": true,
+  "stream_sha256_matches_signature": true,
+  "stream_size_matches": true,
+  "replay_in_step_order_sha256_equals_stream": true,
+  "replay_records": 100000,
+  "stream_records": 100000,
+  "values_axioms_certified": {
+   "(0, True)": 100000
+  },
+  "in_step_order": true
+ },
+ "gym2": {
+  "archive_sha256_matches": true,
+  "stream_sha256_matches_signature": true,
+  "stream_size_matches": true,
+  "replay_in_step_order_sha256_equals_stream": true,
+  "replay_records": 100000,
+  "stream_records": 100000,
+  "values_axioms_certified": {
+   "(0, True)": 100000
+  },
+  "in_step_order": true,
+  "templates": 5,
+  "distinct_statement_texts_per_family_after_name_removed": 1
+ },
+ "gym2_shared_templates_with_1m_gym": [
+  "YangMills-SpectralGap",
+  "BSD-EllipticRank",
+  "Hodge-AlgebraicCycles",
+  "Riemann-SpectralZeros"
+ ],
+ "unified_manifest": {
+  "engine_string": "Lean 4 Core v4.16.0 (Zero External Axioms)",
+  "embedded_pass1_format": "JSON-Lines (Strict Lean 4.33.1 formal derivations)",
+  "embedded_pass2_format": "JSON-Lines (Strict Lean 4.33.1 formal derivations)"
+ }
+}

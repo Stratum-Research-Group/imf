@@ -1,0 +1,40 @@
+Vol IV - Chapter 179: The Preprint Builder: "Three Reports" That Are 1,302 Papers
+
+"A description that has stopped matching the program is a small lie that travels."
+
+SCOPE
+This chapter reads scripts/build_preprint.py (311 lines; commit d35ba31, unchanged at 22fd4f2f by empty diff) and the PDF it writes, dist/imf_preprint.pdf, as committed. Chromium is not installed on the machine used, so the build was not run and the committed PDF was not regenerated. Experiment 158 is read-only: it re-applies the script's file-selection rule to the papers directory and inspects the committed PDF with pdfinfo and pdftotext. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The docstring (lines 3-4) says the script "compiles the three IMF technical reports into a unified, formal research preprint PDF", and the abstract box in the template (line 243) says the compendium "brings together the three foundational reports". The docstring also lists "Academic two-column or clean single-column" typography and MathJax 3 rendering of the equations.
+
+K-630. The script does not compile three reports. Its selection rule (lines 256-260) takes every Markdown file under papers/phase_*/ whose name starts with a number (optionally after "paper_") and does not start with "appendix_". Experiment 158 applied that rule: 1,302 files are selected out of 1,307 in those directories, with no duplicate numbers. They split as 78, 52, 69, 86, 186 and 831 across phases 1 to 6. The five skipped files are four whose names start with "STREAM_" and one appendix. So the abstract's "three" is out of date with the code, by a factor of about 400 (measured count; why the text still says three is not known).
+
+K-631. The size follows. The 1,302 selected files hold 583,410 whitespace-separated words (experiment 158). The committed PDF has 1,783 US-letter pages and 35,078,536 bytes (pdfinfo, ls), 594,087 words by the same split on its extracted text. That is about 333 words per page on the PDF's own layout. This figure is a property of one committed PDF and does not bear on the volumes of this manuscript, which use a different layout and a 250-words-per-page estimate.
+
+K-632. The committed PDF contains the strings "Math input error" 35 times (pdftotext). The first is in the executive summary, in the sentence about Lie algebra on page 1 (confirmed by extracting page 1 alone), so the rendering step that the docstring advertises left visible error text in the abstract. The others are scattered in the body, one of them in the middle of a Hamiltonian expression. Whether each case is a MathJax parse failure for a malformed source formula or a rendering problem in the build is not established here (needs-measurement: render with MathJax and compare against the source). Thirty-five bad spots among the 1,302 papers is small, but they are in the front page.
+
+K-633. The "two-column" option is not implemented. The script contains no column-count rule (grep, zero hits), so the single-column layout is the only one it can produce. The docstring says "two-column or single-column", which reads as a menu; only one item exists. This is a minor point of wording.
+
+K-634. Like the thesis renderer (Chapter 178, K-625), the page depends on CDNs (MathJax from jsdelivr, highlight.js from cdnjs, lines 44-50) with a 5,000 ms virtual-time budget (line 295, in the Chromium arguments). The committed PDF shows that when it was built the math did render in most places (35 failures aside) and the code was highlighted; for a rebuild, network and time are assumptions. The 1,302 papers in 5 s of virtual time rely on the typesetting finishing inside the budget; the committed file shows it did on that build.
+
+SUPERSEDED NOTE
+Chapter 178 K-626 (success means exit code zero and a file exists) applies here too: the script raises only for a Chromium nonzero exit or a missing file, so the 35 error strings passed.
+
+WHAT IS RIGHT
+Selecting by filename number, skipping appendices, keeping paper order and failing loudly on a missing file are sensible. The committed PDF is a real, large, single document with covers and page numbers. The file selection is deterministic.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 158 is deterministic and read-only. Not run: Chromium, MathJax, any rebuild, a check of the 35 error sites against their source formulas, the page layout.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-630: selects 1,302 papers, not three.
+2. K-631: committed PDF 1,783 pages, 35.1 MB, about 594k words.
+3. K-632: 35 "Math input error" strings, first on page 1.
+4. K-633: two-column typography is not implemented.
+5. K-634: CDN and 5 s budget assumptions.
+
+REFERENCES
+scripts/build_preprint.py lines 3-4, 44-50, 243, 256-260, 295 (d35ba31, unchanged at 22fd4f2f). dist/imf_preprint.pdf. Experiment 158 files. Chapter 178.
+
+Next: Chapter 180 reads the logo builder script.

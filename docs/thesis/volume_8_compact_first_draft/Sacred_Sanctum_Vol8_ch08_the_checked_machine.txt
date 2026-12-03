@@ -1,0 +1,123 @@
+Chapter 8
+The Checked Machine
+
+Trust, verified locally.
+
+
+8.1  The state of the three properties
+--------------------------------------
+Chapter 1 gave sovereignty three checkable clauses. After seven
+chapters of reading and six small runs, here is what this review
+established - and what it did not - for this fleet at these pins.
+"Not established" means this review found no evidence; it does not
+mean none exists.
+
+S1, local-first: unproven here. The committed serving configuration
+binds loopback; the inspected clients point inward; one package-
+level egress URL is named (S-09); no telemetry pattern was found in
+the inspected serving files. The converting offline execution test
+is specified (Chapter 4) and was not run in this review; whether
+the project has run one is not established. Label:
+repository-reported design, needs-measurement by the Chapter 4
+protocol.
+
+S2, open access: partially established. What is execution-verified:
+the Python package's container writer/reader roundtrip on a
+synthetic tensor (RR-5). What is not: any load of an actual fleet
+artifact - this review loaded none - and the provenance of the
+fleet's artifacts, whose inventory sizes show an unexplained
+repetition (S-02) and two of whose committed converter scripts
+fabricate containers without weights (S-05, S-06). The inspected
+security-audit generator cannot substantiate the fleet's clearance
+(S-11). So: loading is demonstrated for a synthetic container;
+loading and provenance for the fleet itself remain open.
+
+S3, owned compute: the hardware description is inventory-reported
+(S-04 context); ownership and control of the actual deployment were
+not verified. Operating cost is a separate question and is
+unmeasured in the inspected sources (Chapter 5); the measurement
+instrument is committed and unrun.
+
+8.2  What a checked machine would offer - conditionally
+-------------------------------------------------------
+Marked as this volume's judgment, and conditional throughout: a
+fleet that passed its own protocols for the tested workflows could
+offer inference without per-call billing for those workflows,
+weights under the owner's physical control to the extent isolation
+testing demonstrates, availability independent of a provider's
+terms to the extent redundancy is actually built, and an audit
+trail the owner can produce directly. None of these is a guarantee:
+offline tests cover tested workflows, physical control covers
+threats the owner actually defends against, and availability covers
+failures the owner actually engineered for. Against Chapter 7's
+conditional risks and the owner's operations burden, the exchange
+is favorable when privacy, continuity, or independence outweighs
+elasticity and outsourced operations - a judgment each owner makes
+for their own case. The repositories' ambition serves that case.
+At the inspected points, the evidence for it is not yet
+established.
+
+8.3  A proposed, dependency-aware order
+---------------------------------------
+The gap between blueprint and machine is a set of runs and repairs.
+The order below is proposed, not mandated; it follows two
+dependencies: security-critical gate repairs should precede
+executing or serving artifacts the owner cannot yet trust, and
+safe preparation work is independent and can start anytime.
+
+  Preparation (independent of the rest):
+  P1. Define the inventory's size metric first (RAM, VRAM, mapped
+      bytes, or disk usage - currently unstated, S-02 context),
+      then measure the matching quantity and reconcile the column.
+  P2. Record provenance per artifact: source weights, converter,
+      converter version. Separate from integrity: add shard
+      checksums to the RELEASE_CHECKSUMS discipline, which
+      establishes identity against a trusted baseline, not
+      behavioral safety.
+  Gate repairs (before untrusted execution or serving):
+  G1. Enforce or remove the sandbox's stored memory default (S-12);
+      make the sandboxed flag report the branch taken (S-13);
+      resolve the permissive CORS configuration (S-01); rebuild the
+      security audit on instruments that read what they judge
+      (S-11).
+  Runs (on the repaired stack):
+  R1. The offline test (Chapter 4 protocol), converting S1 from
+      design to observed for the tested workflows.
+  R2. The power run (Chapter 5 instrument) and the cost arithmetic
+      it feeds - the cost question, kept separate from ownership.
+  R3. The quality ladder (eval_wikitext2_ppl.py across fleet
+      models, raw JSON committed), replacing the generator-free
+      matrix (S-03) with measurements.
+
+None of these requires new mathematics or new claims; each applies
+instruments that exist in the repositories to surfaces they have
+not covered. Effort estimates are the operator's to make; this
+volume estimates none.
+
+8.4  Chapter Summary and Formal Manifest
+----------------------------------------
+1. S1 unproven in this review; S2 partially established (synthetic
+   roundtrip verified; fleet loads and provenance open); S3
+   ownership unverified, cost a separate unmeasured question.
+   "Not established" means this review found no evidence, not that
+   none exists.
+2. A checked machine's value is conditional on tested scope and
+   the owner's threat model; this volume states the judgment and
+   its conditions, not guarantees.
+3. The proposed path separates independent preparation (P1-P2),
+   gate repairs that precede untrusted execution (G1), and runs on
+   the repaired stack (R1-R3); the order is dependency-driven, not
+   a mandate.
+4. This volume's closing judgment: sovereignty is not a property
+   of a repository. It is a property of a deployment whose
+   instruments have been run, within the scope they were run.
+
+References
+----------
+Chapters 1-7 of this volume; run records RR-1 through RR-6;
+findings S-01 through S-13; WEFT @ 04a2771; IMF @ d35ba310.
+
+The appendix that follows compresses the volume into the page an
+operator works from: the Sovereign Deployment Checklist - a
+proposed framework, within whose tested scope its items mean what
+they say.

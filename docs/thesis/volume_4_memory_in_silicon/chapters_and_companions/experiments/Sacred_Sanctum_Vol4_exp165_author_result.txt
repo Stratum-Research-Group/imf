@@ -1,0 +1,71 @@
+{
+ "scripts": 50,
+ "nonzero_exit": [
+  "author_papers_1001_1010.py",
+  "author_papers_1011_1020.py",
+  "author_papers_1021_1030.py"
+ ],
+ "papers_written": 150,
+ "identical": 80,
+ "differs": [
+  "phase_6_blackwell_kernels_and_dma_engines/paper_1240_unification_of_algebraic_geometry_elliptic_cohomology_and_gpu_harness.md",
+  "phase_6_blackwell_kernels_and_dma_engines/paper_1232_motivic_weierstrass_curves_and_the_spectral_sheaf_of_ell_curves.md",
+  "phase_6_blackwell_kernels_and_dma_engines/paper_1236_chromatic_level_two_and_the_height_two_morava_k_theory_functors.md",
+  "phase_6_blackwell_kernels_and_dma_engines/paper_1235_modular_forms_of_level_one_and_descent_spectral_sequence.md",
+  "phase_6_blackwell_kernels_and_dma_engines/paper_1234_motivic_witten_genus_and_string_orientation_of_motivic_mstring.md"
+ ],
+ "missing_committed": [],
+ "n_differs": 70,
+ "differs_by_script_group": {
+  "124x": 10,
+  "123x": 9,
+  "125x": 10,
+  "126x": 10,
+  "127x": 10,
+  "128x": 10,
+  "129x": 10,
+  "130x": 1
+ },
+ "n_nonzero_exit": 36,
+ "nonzero_exit_cause_sample": "PermissionError: [Errno 13] Permission denied: '/home/akarta'",
+ "figures_found": {
+  "certified_steps_figures": [
+   "840,000,000",
+   "850,000,000",
+   "860,000,000",
+   "870,000,000",
+   "880,000,000",
+   "890,000,000",
+   "900,000,000",
+   "910,000,000",
+   "920,000,000",
+   "930,000,000",
+   "940,000,000",
+   "950,000,000",
+   "960,000,000",
+   "970,000,000",
+   "1,000,000,000"
+  ],
+  "treatise_counts": [
+   "1,165",
+   "1,180",
+   "1,190",
+   "1,210",
+   "1,220",
+   "1,230"
+  ],
+  "lean_modules": [
+   "68",
+   "69",
+   "70",
+   "71"
+  ],
+  "cuda_kernels": [
+   "68",
+   "69",
+   "70",
+   "71"
+  ]
+ },
+ "percent_check_850_of_32000": 2.65625
+}

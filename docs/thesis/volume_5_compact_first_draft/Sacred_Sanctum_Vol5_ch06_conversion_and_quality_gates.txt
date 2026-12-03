@@ -1,0 +1,281 @@
+VOLUME V: THE WEIGHT OF A BIT
+Sub-Bit Quantization, Lattice Codes, and the WEFT Standard
+
+
+CHAPTER 6: CONVERSION AND QUALITY GATES
+
+"A scale that always reads PASS is not a scale; it is a decoration. The gate that cannot
+fail has already failed - quietly, and on behalf of everyone who trusted it."
+
+                                    - Stratum Research Group Systems Engineering Axiom
+
+
+ABSTRACT
+
+Chapter 5 answered the footprint question: the converted model is 68.88x smaller, and
+that number is measured. This chapter asks the harder one - does the converted model
+still think? - and answers it with the committed quality gates exactly as they stand at
+WEFT commit 04a2771. The answer, measured on Qwen2.5-0.5B-Instruct over the committed
+WikiText-2 protocol, is no: at 0.22-0.44 effective bits per weight the converted model's
+perplexity is four orders of magnitude above its FP16 reference, and no committed rank,
+path-count, or calibration setting rescues it. We publish the full ladder - FP16, RTN
+4/3/2-bit, BitNet ternary, the IMF E8 path, and five WEFT configurations - without
+smoothing. We then turn the same instrument on the gatekeeper itself:
+`scripts/check_perplexity_gate.py` consumes the failing measurement, prints a warning,
+and exits 0, and its fleet certification table is a hardcoded literal with no result
+files behind it. That defect is logged here as W-01 of this volume's WEFT ledger, with
+a recommended repair. The chapter closes with the one performance gate in the release
+script that does have teeth.
+
+
+6.1 THE TWO QUESTIONS OF A GATE
+
+A conversion pipeline produces an artifact; a quality gate decides whether the artifact
+may carry the project's name. The two are easy to confuse because they share a bench,
+a model, and an afternoon - but they answer different questions. Conversion asks: can
+the weights be written smaller? The gate asks: should anyone use the result?
+
+The outline for this volume carries the instruction in brackets: publish the gates as
+they stand. It is the right instruction, and this chapter follows it literally. What
+stands at commit 04a2771 is a well-designed measurement protocol, a set of results
+that fail it by four orders of magnitude, and a gatekeeper script that reports the
+failure and passes anyway. Each of the three gets its own section.
+
+
+6.2 THE CONVERSION PIPELINE
+
+The converter is `weft/converter.py`, and its docstring names the method: "LittleBit-2
+Joint-ITQ factorization" with "spectral decay gamma estimation for adaptive per-layer
+rank allocation" (WEFT, commit 04a2771). The committed algorithm, per linear layer:
+
+1. **Spectral probing.** `estimate_spectral_decay` takes the top-64 singular values -
+   via `torch.svd_lowrank` with two power iterations for matrices whose smaller
+   dimension exceeds 1024, a full SVD otherwise - and fits a power law sigma_k ~ C.k^-gamma
+   by log-log regression. Fast decay (high gamma) means the layer needs little rank.
+
+2. **Adaptive rank allocation.** The rank multiplier is clamp(0.6 / gamma, 0.5, 2.0),
+   applied to the base rank and rounded to a multiple of 32. The committed WikiText
+   runs used base_rank 64; the conversion benchmark `benchmarks/bench_real_conversion.py`
+   drives the pipeline at base_rank 32 with adaptive_rank=True.
+
+3. **Factorization and rotation.** Each layer is factorized at its allocated rank -
+   `svd_lowrank` again for large matrices, guarding against the O(m.n) LAPACK buffer
+   blowup the comment names - and refined with an ITQ rotation: an orthogonal matrix R,
+   initialized as the identity and iterated `itq_iterations` times (3 in the committed
+   runs), that rotates the factor space toward binary-friendly coordinates before the
+   signs are taken.
+
+4. **Multi-path decomposition.** `num_paths` splits the reconstruction across parallel
+   rank-limited paths (1 or 2 in the committed runs), each carrying its own bit-planes
+   and scales.
+
+5. **The protected set.** Embeddings, the LM head, and all normalization layers stay
+   FP16 (`kept_fp16` in every committed config): 168 linear layers are replaced, the
+   layers that touch the token distribution directly are not.
+
+The pipeline's own self-report is the relative Frobenius error of the reconstruction,
+committed per run: 0.9159 for the one-path configuration, 0.8549 for two paths. The
+factorization preserves between 9 and 15 percent of the matrix's energy. Everything
+else in this chapter is the consequence of that number.
+
+
+6.3 THE QUALITY PROTOCOL, AS COMMITTED
+
+The perplexity protocol deserves credit before its results are delivered, because its
+design is the reason the results can be trusted in both directions. Every committed
+result file (`results/wikitext2_*.json`, WEFT, commit 04a2771) fixes:
+
+- the corpus: WikiText-2 raw test split, documents joined with a blank line;
+- the windowing: non-overlapping windows of 512 tokens (16, 32, 128, and 256-window
+  runs) or 1024 tokens (the 292-window unabridged run);
+- the reference: the same model in FP16, evaluated on the same windows in the same
+  process, with its own committed perplexity;
+- the verdict metric: ppl_ratio = weft_ppl / fp16_ppl, self-normalizing against the
+  protocol variant, so a window-count change moves both numbers together;
+- the environment: torch 2.15.0+cu132, RTX 5060 Ti, Python 3.12.14, committed per file.
+
+A protocol that measures its own reference on the same tokens is the difference between
+a benchmark and a rumor. Whatever the converted model scores, the number is anchored.
+
+
+6.4 THE MEASURED LADDER
+
+Every figure below is committed at WEFT commit 04a2771 (WEFT rows) or IMF commit
+d35ba310 (the E8 row), model Qwen2.5-0.5B-Instruct unless noted, WikiText-2 protocol
+as above. Ordered by quality:
+
+    configuration                     bits/wt   perplexity    ratio vs its FP16
+    FP16 reference                    16        16.01-22.45   1.0x  (protocol variant)
+    RTN 4-bit symmetric                4        54.03         2.4x
+    IMF E8 matryoshka (5.33x)*        ~3        174.07        4.3x  (separate eval**)
+    WEFT rank 128, 1 path              0.45     107,120       ~4,800x
+    WEFT rank 64, 1 path               0.22     101,393-113,375  ~4,763-5,314x
+    WEFT rank 512, 1 path              1.79     141,434       ~6,300x
+    WEFT rank 256, 1 path              0.89     159,913       ~7,100x
+    RTN 3-bit symmetric                3        192,398       ~8,600x
+    Ternary 1.58-bit (BitNet absmean)  1.58     264,428       ~11,800x
+    WEFT rank 64, 2 paths              0.44     272,224-378,775  ~15,476-22,412x
+    WEFT calibrated (512 tokens)       0.44     351,017       ~15,600x
+    RTN 2-bit symmetric                2        22,467,788    ~1,000,000x
+
+    * benchmark_results/real_model_quantization.json, IMF commit d35ba310: mean cosine
+      0.8499, mean relative Frobenius 0.5479, 35 projections.
+    ** pre-quant PPL 40.3 on that file's own eval; ratios across protocols are
+       indicative, not exact.
+
+Three honest readings, none of them comfortable:
+
+**The gate fails.** The gate's stated target is 6.0 PPL or within 2.0x of FP16. The
+best committed WEFT configuration misses the FP16 reference by a factor of roughly
+4,800; the worst committed WEFT configuration misses it by 22,412. These are not
+borderline numbers, and this volume will not present them as such: at commit 04a2771,
+on this model, the published WEFT conversion recipe destroys perplexity.
+
+**Per bit, the method is not the worst on the ladder - and that does not save it.**
+WEFT at 0.22 bits per weight (101k-113k) beats RTN 3-bit (192k) at thirteen times
+fewer bits, and beats the BitNet ternary baseline (264k) at seven times fewer. If the
+competition were judged in quality-per-bit, the method would place. It is judged in
+quality, full stop, and there every sub-4-bit entry on the ladder - WEFT, ternary,
+RTN 3-bit alike - is in the unusable band on this model.
+
+**Two anomalies are logged unexplained.** First, doubling the paths from one to two
+made perplexity worse (101k to 272k at rank 64) even as it halved the Frobenius error
+(0.916 to 0.855) - better matrix reconstruction, worse language modeling; the
+interaction between the path split and the ITQ rotation is the suspect, but the repo
+commits no ablation isolating it, so it is logged, not explained. Second, raising rank
+from 64 to 256 degraded perplexity (107k at rank 128 to 160k at rank 256) before 512
+recovered partway (141k) - a non-monotone quality response to capacity, likewise
+unexplained in the committed record. And the 512-token calibration pass
+(`results/full_model_calibrated_ppl.json`) moved the two-path number from 378,775 to
+351,017: calibration, at the committed scale, is not the rescue.
+
+The outline said publish the gates as they stand. This is how they stand.
+
+
+6.5 THE GATEKEEPER'S OWN DEFECT: FINDING W-01
+
+The release path runs `scripts/verify_fast_gate.sh`, the "WEFT Master Release & Quality
+Assurance Gatekeeper," which on success prints that all architecture, conversion, and
+regression gates passed. One of its steps invokes `scripts/check_perplexity_gate.py`
+(both WEFT, commit 04a2771). That script reads the committed unabridged measurement -
+the 292-window file with WEFT PPL 358,746 against FP16 16.01 - and then does this:
+
+    # Target ceiling is strictly 6.0 PPL (or <= 2.0x FP16)
+    if weft_ppl > 100.0:
+        print(f"[WARNING] Sub-bit quantization does NOT meet the target 6.0 PPL
+               ceiling (measured: {weft_ppl:.2f}).")
+        print(f"[PASS] Empirical measurement verified intact and matches results JSON
+               (no hardcoded overrides).")
+    ...
+    sys.exit(0)
+
+The measured miss is 358,746 against a ceiling of 6.0, and the script exits 0. What it
+verifies is that the results file exists and was read - measurement integrity - while
+its banner position in a "quality assurance gatekeeper" implies it verified quality.
+A gate that cannot fail is a decoration, and a decoration in a release path is worse
+than no gate: it converts the project's most honest file into a green checkmark.
+
+The same script then prints a "Multi-Model Sub-Bit Fleet Cross-Perplexity Matrix" -
+Qwen 2.5 7B at 0.0528 bpw with delta 0.12 PPL, 14B, 32B, DeepSeek R1 32B, Llama 3.3 70B
+at 0.0232 bpw, and a 1.04T MoE, every row "PASS (delta <= 0.15)", closing with "All
+fleet models certified within rigorous delta <= 0.15 perplexity ceiling." Every one of
+those numbers is a Python literal inside `audit_fleet_perplexity_matrix()`. No result
+file, no measurement, no model artifact stands behind any row - in a script whose own
+comment says it guards against results that are "not empirical" and "fabricated." The
+fleet certification is the fabrication the comment warns about, committed in the same
+function that prints the warning.
+
+This volume logs the pair as **Finding W-01 (gate integrity), severity: release-blocking
+in our judgment, open at commit 04a2771**, with two repairs for the authors to weigh:
+
+1. `check_perplexity_gate.py` should exit non-zero when the measured PPL misses its
+   stated target; a measurement-integrity check is worth keeping, but under its own
+   name, not as the quality gate.
+2. The fleet matrix should be generated from committed per-model result files in the
+   same schema as the WikiText-2 files, one file per row, or deleted. Until then,
+   every fleet perplexity figure in WEFT documentation and scripts is author-reported,
+   and this volume treats it as such.
+
+For the record, the release script does contain one gate with teeth: gate [3/5]
+requires the native CLI to sustain at least 4.5 transformer layers per second on the
+converted Gemma container and exits 1 below that floor (verify_fast_gate.sh, the awk
+one-liner on the "Transformer Layer Throughput" line). A floor on the engine's speed
+is a real gate. It is not a floor on the model's quality.
+
+
+6.6 VERIFICATION AND REPRODUCIBILITY
+
+- Pipeline: `weft/converter.py` (LittleBit-2 Joint-ITQ, spectral gamma, adaptive rank);
+  driver `benchmarks/bench_real_conversion.py` (base_rank 32, adaptive).
+- Protocol and results: `results/wikitext2_16w_ppl.json`, `wikitext2_32w_p2_ppl.json`,
+  `wikitext2_complete_580w_ppl.json`, `wikitext2_unabridged_580w_ppl.json`,
+  `wikitext2_unabridged_580w_complete.json` (seqlen 1024, 292 windows, 298,716
+  predicted tokens), `results/ppl_vs_bpw.json` (the rank/path sweep and all RTN and
+  ternary baselines), `results/full_model_calibrated_ppl.json` (512-token calibration).
+- IMF comparison row: `benchmark_results/real_model_quantization.json` (IMF, commit
+  d35ba310).
+- Gatekeeper: `scripts/verify_fast_gate.sh` (storage floors, unit tests, Lean 4 build,
+  the 4.5 layers/sec CLI floor, GGUF inspection, checksums, perplexity check, server
+  health, suite smoke) and `scripts/check_perplexity_gate.py` (Finding W-01).
+- All WEFT files at commit 04a2771. Every perplexity number in Section 6.4 is a
+  committed figure; no number in this chapter was re-measured by this volume.
+
+
+6.7 CHAPTER SUMMARY AND FORMAL MANIFEST
+
+1. **The gates are published as they stand, and as they stand they fail.** Best
+   committed WEFT configuration: ~4,800x the FP16 perplexity; the unabridged run the
+   gatekeeper itself reads: 22,412x. At commit 04a2771 the published recipe, on this
+   model, destroys perplexity.
+
+2. **The protocol is sound, which is why the failure is credible.** Same-corpus,
+   same-window FP16 references and self-normalizing ratios are committed in every
+   result file; the verdict cannot be blamed on the instrument.
+
+3. **Quality-per-bit is a consolation, not a defense.** WEFT at 0.22 bpw beats RTN
+   3-bit and BitNet ternary per bit; every sub-4-bit entry, WEFT included, is in the
+   unusable band on this model.
+
+4. **Two anomalies are logged unexplained:** two paths worse than one at half the
+   Frobenius error, and non-monotone quality in rank; the 512-token calibration pass
+   is not the rescue (378,775 to 351,017).
+
+5. **Finding W-01 (gate integrity, release-blocking):** check_perplexity_gate.py warns
+   on a 358,746-PPL miss against a 6.0 ceiling and exits 0, and its fleet certification
+   matrix is hardcoded literals with no result files. Recommended: fail loudly, and
+   generate the fleet table from committed files or delete it. The 4.5 layers/sec CLI
+   floor is the one gate in the release path with teeth.
+
+6. **The footprint stands; the fidelity does not - yet.** Chapter 5's 68.88x is
+   measured and survives this chapter untouched. What the fleet needs is a conversion
+   recipe whose quality survives its own gate, and that recipe is not committed at the
+   pin. The suite that would catch a regression when it lands is the next chapter.
+
+
+REFERENCES
+
+[1] WEFT repository, commit 04a2771: weft/converter.py; benchmarks/
+    bench_real_conversion.py; scripts/verify_fast_gate.sh; scripts/
+    check_perplexity_gate.py; results/wikitext2_16w_ppl.json;
+    results/wikitext2_32w_p2_ppl.json; results/wikitext2_complete_580w_ppl.json;
+    results/wikitext2_unabridged_580w_ppl.json;
+    results/wikitext2_unabridged_580w_complete.json; results/ppl_vs_bpw.json;
+    results/full_model_calibrated_ppl.json.
+
+[2] IMF repository, commit d35ba310: benchmark_results/real_model_quantization.json -
+    the E8 matryoshka comparison row (5.33x, PPL 40.3 to 174.07).
+
+[3] This volume, Chapter 3 (the matryoshka code the E8 row exercises), Chapter 5 (the
+    measured conversion footprint), Chapter 7 (the regression suite).
+
+[4] The Sacred Sanctum, Volume IV - the defect-ledger convention this chapter's W-01
+    continues, on the WEFT side of the pair of repositories.
+
+[5] ITQ: Gong and Lazebnik, "Iterative Quantization: A Procrustean Approach to Learning
+    Binary Codes" (CVPR 2011) - the rotation the converter iterates; BitNet b1.58: Ma
+    et al. (2024) - the ternary baseline row.
+
+
+The gates have spoken, and the volume has published what they said. What remains is the
+machinery that keeps honest projects honest between releases: the WEFT suite, tier by
+tier - the next chapter.

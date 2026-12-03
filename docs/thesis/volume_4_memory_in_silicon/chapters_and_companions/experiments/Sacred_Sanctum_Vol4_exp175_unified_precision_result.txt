@@ -1,0 +1,178 @@
+{
+ "torch": "2.14.1+cpu",
+ "device": "cpu",
+ "static": {
+  "triton_kernels_defined": [
+   "int4_unpack_and_scale_kernel"
+  ],
+  "docstring_mentions_fused_matmul": true,
+  "docstring_int4_range": "INT4 / Q4: 4-bit packed signed integer [-8, 7] (8 values per uint32).",
+  "docstring_fp8_formats": "FP8: E4M3 / E5M2 standard formats.",
+  "lean_mentions_in_file": 2,
+  "fp16_branch_in_linear": false,
+  "e5m2_in_code": false
+ },
+ "int4_roundtrip": [
+  {
+   "shape": [
+    64
+   ],
+   "rel_fro_err": 0.138044074177742,
+   "max_abs_err_over_half_scale_bound": 0.9849313497543335,
+   "packed_bytes": 32,
+   "scale_bytes": 4,
+   "fp32_bytes": 256
+  },
+  {
+   "shape": [
+    1000
+   ],
+   "rel_fro_err": 0.11359015852212906,
+   "max_abs_err_over_half_scale_bound": 0.9984672665596008,
+   "packed_bytes": 512,
+   "scale_bytes": 64,
+   "fp32_bytes": 4000
+  },
+  {
+   "shape": [
+    37,
+    53
+   ],
+   "rel_fro_err": 0.10733187943696976,
+   "max_abs_err_over_half_scale_bound": 0.9999159574508667,
+   "packed_bytes": 992,
+   "scale_bytes": 124,
+   "fp32_bytes": 7844
+  },
+  {
+   "shape": [
+    512,
+    512
+   ],
+   "rel_fro_err": 0.10751654207706451,
+   "max_abs_err_over_half_scale_bound": 0.9999926686286926,
+   "packed_bytes": 131072,
+   "scale_bytes": 16384,
+   "fp32_bytes": 1048576
+  },
+  {
+   "shape": [
+    4096
+   ],
+   "rel_fro_err": 0.10488779097795486,
+   "max_abs_err_over_half_scale_bound": 0.9999905228614807,
+   "packed_bytes": 2048,
+   "scale_bytes": 256,
+   "fp32_bytes": 16384
+  }
+ ],
+ "int4_nibble_histogram": [
+  0,
+  3178,
+  3686,
+  7307,
+  12779,
+  20351,
+  28669,
+  35810,
+  38642,
+  35556,
+  29029,
+  20460,
+  12747,
+  7216,
+  3654,
+  3060
+ ],
+ "int4_nibble_0_used": false,
+ "int4_effective_bits_per_weight": 4.5,
+ "int4_compression_vs_fp32_x": 7.111111111111111,
+ "int8_roundtrip": [
+  {
+   "shape": [
+    128
+   ],
+   "rel_fro_err": 0.006028680130839348,
+   "qmin": -127,
+   "qmax": 107
+  },
+  {
+   "shape": [
+    1000
+   ],
+   "rel_fro_err": 0.0060215117409825325,
+   "qmin": -127,
+   "qmax": 127
+  },
+  {
+   "shape": [
+    512,
+    512
+   ],
+   "rel_fro_err": 0.0064321840181946754,
+   "qmin": -127,
+   "qmax": 127
+  }
+ ],
+ "int4_odd_block_size": {
+  "3": "RuntimeError: The size of tensor a (26) must match the size of tensor b (25) at non-singleton ",
+  "63": "RuntimeError: The size of tensor a (32) must match the size of tensor b (31) at non-singleton "
+ },
+ "linear": {
+  "fp32": {
+   "state": {
+    "weight": "torch.float32"
+   },
+   "out_dtype": "torch.float32"
+  },
+  "bf16": {
+   "error": "RuntimeError: expected m1 and m2 to have the same dtype, but got: float != c10::BFloat16"
+  },
+  "int8": {
+   "state": {
+    "q_weight": "torch.int8",
+    "scales": "torch.float32"
+   },
+   "out_dtype": "torch.float32",
+   "rel_err_vs_fp32_same_seed": 0.006438789423555136
+  },
+  "int4": {
+   "state": {
+    "packed_weight": "torch.uint8",
+    "scales": "torch.float32"
+   },
+   "out_dtype": "torch.float32",
+   "rel_err_vs_fp32_same_seed": 0.10514066368341446
+  },
+  "fp8": {
+   "state": {
+    "fp8_weight": "torch.float8_e4m3fn"
+   },
+   "out_dtype": "torch.float32",
+   "rel_err_vs_fp32_same_seed": 0.02676606923341751
+  },
+  "fp16": {
+   "state": {
+    "weight": "torch.float32"
+   },
+   "out_dtype": "torch.float32",
+   "rel_err_vs_fp32_same_seed": 0.0
+  },
+  "int2": {
+   "state": {
+    "weight": "torch.float32"
+   },
+   "out_dtype": "torch.float32",
+   "rel_err_vs_fp32_same_seed": 0.0
+  }
+ },
+ "repo_tests_cpu": {
+  "test_unified_int4_quantization_roundtrip": "passed (CPU)",
+  "test_unified_int8_quantization_roundtrip": "passed (CPU)",
+  "test_eth_quantized_linear_forward": "passed (CPU)"
+ },
+ "int4_cosine_similarity_test_shape": 0.9942183494567871,
+ "bf16_layer_with_bf16_input": "ok out_dtype=torch.bfloat16",
+ "fixed_point_mentions_in_file": 0,
+ "self_audit_lemma_for_this_file": "theorem atiyah_singer (idx : Int) : idx - idx = 0"
+}

@@ -1,0 +1,197 @@
+=====================================================================
+CHAPTER 7: THE SEAM BETWEEN PROOF AND KERNEL
+=====================================================================
+
+"The theorem lives in one repository directory, the kernel in another,
+and the relationship between them is a sentence someone wrote."
+
+Abstract
+--------
+The rolling cache's conservation law is faithful at the statement
+level by source inspection, its kernel-check status resting on the
+repositories' committed documents and unobserved by this volume
+(Chapter 2; Chapter 4, erratum E-1); the rolling cache's shipped
+kernels are separate artifacts. This
+chapter inventories the links between the two sides found by source
+inspection and search at IMF @ d35ba310 - Chapter 4's distinction
+applies throughout: everything here is source-inspected, and no kernel
+execution was observed by this volume. In the inspected files, three
+link kinds appear: no link, a docstring link, and a registry link
+whose source configures a real Lean-kernel invocation over statements
+whose content does not match their own explanations (finding P-06).
+Absence claims are scoped to the inspected files and searches, not to
+the repository universally. The general shape - the extraction gap
+between verified mathematics and shipped code - is described with the
+standard remedies named and the label that applies until one is
+committed.
+
+7.1  The kernel side
+--------------------
+Two committed kernels implement the unitary transition, and both are
+quoted from the pinned tree.
+
+imf/triton_unitary_ssm_kernel.py executes the recurrence
+
+    M_t = U M_{t-1} U^T + (v_t k_t^T - k_t v_t^T)
+
+with U arriving as an input pointer: the kernel consumes a unitary
+matrix; it does not construct one and cannot certify one. Its
+docstring describes "unitary state transitions on SO(d_h)". Within
+this file, a search for Cayley, Lean, or orthogonality-proof
+references finds nothing - an absence in the inspected file, not a
+repository-wide claim.
+
+imf/triton_autoregressive_cayley.py fuses the construction itself:
+its docstring reads "Fuses skew-symmetric Cayley projection
+(I - dt/2 A)^{-1} (I + dt/2 A) directly with autoregressive
+feedforward gemm". Note the parameter: the proved statement of
+Chapter 2 covers the unscaled map (1 + A)^{-1}(1 - A); the kernel
+implements a scaled (and sign-arranged) variant. Mathematically this
+is a routine specialization, not a new theorem: with
+C(B) = (I + B)^{-1}(I - B), the kernel's (I - cA)^{-1}(I + cA),
+c = dt/2, is C(-cA), and B = -cA of a skew-symmetric A is again
+skew-symmetric - so substituting B = -(dt/2)A into the existing
+universal statement yields the kernel's case directly,
+provided the hypothesis is instantiated - a step someone must write
+down, but bookkeeping, not mathematics. What is missing is not a
+proof but executable correspondence evidence: in the inspected files
+and searches, no committed artifact instantiates the theorem at the
+kernel's scaling, and no committed test links the kernel's
+construction to the theorem's statement. That missing evidence - not
+missing mathematics - is the needs-measurement item here, and it is
+small: an instantiation line and a correspondence test.
+
+7.2  The three kinds of link at the pin
+---------------------------------------
+Inventory of proof-to-code links, measured by search and read at the
+pin:
+
+  Link kind 1 - none found. The kernels: no reference in the
+  inspected files or searches (Sec. 7.1). The unitarity of U is
+  assumed by the kernel and established (for the unscaled map) by a
+  proof the inspected kernel sources never name.
+
+  Link kind 2 - docstring. imf/cut_rsi_8bit_adamw.py's header claims
+  operation "under Lean 4 verified bounded quantization invariants".
+  The file contains no import, extraction, test, or artifact reference
+  that would make the phrase checkable; the link is a sentence.
+
+  Link kind 3 - registry. imf/cayley_isometry_pipeline.py is titled
+  "Formal Lean 4 Certification of Cayley Orthogonal Inversion & Metric
+  Isometry" and claims guarantees "with strict zero axioms". Read
+  closely, it is two things at once, and the two must be separated.
+
+  The mechanism is real as configured, from source: CayleyLemma
+  records are assembled into Lean source, passed to
+  DomainExecutionVerifierRegistry.verify_lean4, which writes a
+  temporary file, invokes the `lean` binary as a subprocess, rejects
+  sorry/admit/sorryAx/unsafe by string scan, and parses the
+  #print axioms output, rejecting any dependency beyond
+  {propext, Quot.sound}. This volume did not observe an execution -
+  no lean binary exists in its environment - so the claim is exactly:
+  the committed source configures a genuine kernel query. Whether any
+  run of the pipeline has ever executed it is unobserved and labeled
+  accordingly.
+
+  The content is vacuous - and this is finding P-06. The registry's
+  "lean_statement" fields, quoted verbatim from the committed file,
+  are integer arithmetic: "theorem cayley_commutation (x : Int) :
+  (1 - x) * (1 + x) = (1 + x) * (1 - x)"; "theorem
+  skew_negation_involution (omega : Int) : - -omega = omega";
+  "theorem cayley_norm_conservation (x : Int) : (-x) * (-x) = x * x".
+  Their "explanation" fields then describe matrix facts: the first is
+  glossed "The factors (I - Omega) and (I + Omega)^{-1} commute
+  identically for any skew-symmetric generator"; the third as
+  "Rotations on SO(N) preserve ... ||R x|| = ||x||". A genuine
+  kernel-query mechanism wrapped around scalar integer identities is
+  presented as certifying SO(N) isometry. P-06 is the registry form
+  of P-01: mechanism real, statement faithful to nothing in its own
+  claim - and it is the more instructive finding, because it shows
+  that even a correct kernel-query MECHANISM, if run, would certify
+  whatever statements it is fed. Statement fidelity is a separate
+  axis from execution; nothing on the execution axis can supply it.
+
+  One policy observation falls out of the same read: verify_lean4's
+  gate admits only {propext, Quot.sound} - a narrower allowlist than
+  the standard CIC foundations (which also permit Classical.choice)
+  that both repositories' audit documents state for the corpus. The
+  scopes differ - a runtime gate over constructed code strings versus
+  a corpus foundation policy - so this is recorded as a narrower
+  allowlist, not a contradiction; a concrete conflict would require
+  the same scope disagreeing, which was not found.
+
+7.3  The honest framing: what a real link costs
+-----------------------------------------------
+The gap found here is not exotic; it is the standard seam between
+verified mathematics and shipped systems, and the field's remedies
+are known and nameable. Extraction: generate the code from the proof
+development, so the correspondence is by construction (Lean 4 itself
+is compilable; mathlib is not a kernel source for Triton). Translation
+validation: prove per-artifact that this kernel refines this
+specification, the approach of verified-toolchain practice. Embedded
+specification testing: the cheap middle path - property tests that
+execute the kernel and check the proved invariant numerically
+(orthogonality of the constructed U to float tolerance). The logic
+runs one way: a failed property falsifies a specific correspondence
+claim; passing tests cannot prove it - they bound the search for a
+counterexample, nothing more. The repository's
+own measurement culture (Volumes I, VI) already runs the third kind
+informally; what is missing is the artifact that says so: a committed
+test pinning kernel output to the theorem's statement, labeled as
+empirical correspondence, distinct from proof.
+
+Until one of these is committed, the correct label for the inspected
+proof-to-kernel claims in the repositories is the one this volume has
+used throughout: the mathematics is proved-faithful where Chapter 2
+says it is; the kernels are measured where Volumes I and VI say they
+are; the correspondence between them is needs-measurement, and no
+stronger sentence survives contact with the pinned tree.
+
+7.4  Verification and Reproducibility
+-------------------------------------
+1. Kernel quotations: imf/triton_unitary_ssm_kernel.py and
+   imf/triton_autoregressive_cayley.py @ d35ba310, docstrings quoted;
+   absence claims are grep results scoped to the named files and
+   stated searches.
+2. cut_rsi_8bit_adamw.py header phrase quoted from the committed
+   file; absence of mechanical links verified by read.
+3. P-06: cayley_isometry_pipeline.py quoted verbatim (lemma records
+   and explanations); verify_lean4's mechanism quoted from
+   imf/domain_execution_verifiers.py @ d35ba310 (subprocess `lean`
+   invocation, escape-hatch scan, axiom gate restricted to
+   {propext, Quot.sound}). The mechanism was read, not executed (no
+   lean binary in this volume's environment).
+4. Classification: Sec. 7.1-7.2 [exists in repo, measured text];
+   Sec. 7.3 [theory only] - remedies named, none committed.
+
+7.5  Chapter Summary and Formal Manifest
+----------------------------------------
+1. The shipped kernels consume or construct the unitary transition
+   with no reference to its proof in the inspected files and
+   searches; the construction kernel implements a scaled variant of
+   the proved unscaled map, and no inspected artifact records the
+   correspondence. Needs-measurement, precisely scoped.
+2. Three link kinds found in the inspected files and searches: none
+   found, docstring, registry. Only the registry configures a kernel
+   invocation; execution unobserved.
+3. Finding P-06: the registry configures a real kernel-query
+   mechanism (source-inspected, execution unobserved) and its content
+   is vacuous - integer arithmetic presented in the name of SO(N)
+   isometry. Execution and fidelity are independent axes; no amount
+   of the first supplies the second.
+4. verify_lean4's axiom gate ({propext, Quot.sound} only) is a
+   narrower allowlist than the repositories' stated CIC foundations;
+   the scopes differ (runtime code-string gate vs corpus policy), so
+   no contradiction is claimed.
+5. The remedies are known (extraction, translation validation,
+   committed correspondence tests); until one lands, proof-side and
+   kernel-side claims carry separate labels and neither borrows the
+   other's strength.
+
+References
+----------
+[1] imf/triton_unitary_ssm_kernel.py, imf/triton_autoregressive_cayley.py,
+    IMF @ d35ba310.
+[2] imf/cayley_isometry_pipeline.py, imf/domain_execution_verifiers.py,
+    IMF @ d35ba310.
+[3] imf/cut_rsi_8bit_adamw.py, IMF @ d35ba310.

@@ -1,0 +1,156 @@
+Chapter 8
+The IMF Deployment Checklist
+
+Everything before this page is why. This page is what you do.
+
+
+8.1  How to use this chapter
+----------------------------
+This checklist assembles the manual's procedures into one ordered
+pass over an IMF deployment. It inherits Volume VIII's Appendix A
+rather than repeating it (sovereignty properties, their evidence
+standards, and their current PENDING states); what it adds is the
+IMF-specific sequence and the evidence each step must leave behind.
+An item is DONE when its named evidence exists in a committed
+result file; PARTIAL and PENDING mean evidence not established by
+this review, not evidence absent from the deployment. The order is
+dependency-aware, not a mandate: repair gates before untrusted
+execution, measure before claiming, and prepare what is independent
+in parallel.
+
+8.2  Phase 0: Pins and isolation (independent preparation)
+----------------------------------------------------------
+  0.1. Record the pins: IMF @ d35ba310, WEFT @ 04a2771, TensorSAT @
+       b2e2ea3. Evidence: the pin list in the deployment record.
+  0.2. Stand up an isolated reproduction environment (no shared
+       state, no production data). Evidence: environment record
+       with OS, Python, torch, and accelerator presence.
+  0.3. Run the reproducible suites and archive outputs: TensorSAT's
+       pytest (FM-1's command; note the CUDA self-skip), the stub
+       converter confirmations if converter provenance is in scope
+       (RR-1/RR-2), the container roundtrip (RR-5). Evidence:
+       committed outputs with environment.
+
+8.3  Phase 1: Gates (before untrusted execution or serving)
+-----------------------------------------------------------
+  1.1. Sandbox: enforce or remove the stored memory limit (S-12);
+       make status fields report the execution path taken (S-13);
+       verify the hardened branch's prerequisites on the deployment
+       host (bubblewrap, the runtime environment it binds).
+       Evidence: mechanism per guard + branch test outputs.
+  1.2. Serving surface: choose the bind, authentication, and
+       cross-origin policy for the actual exposure (S-01).
+       Evidence: configuration + observed socket listing +
+       browser-behavior test where a browser is in scope.
+  1.3. Status endpoints: wire or remove the hardcoded certification
+       and diagnostics literals (M-02, M-03). Evidence: endpoint
+       output traced to stage results.
+  1.4. Weight assurance: rebuild the fleet audit on instruments
+       that read what they judge (S-11); until then, no clearance
+       claim. Evidence: audit instrument source + coverage.
+
+8.4  Phase 2: Provenance and integrity (preparation independent
+     of Phase 1; loading is execution and waits on the gates)
+---------------------------------------------------------------
+  2.1. Define the inventory's size metric, then measure and
+       reconcile (S-02). Evidence: metric definition + measurement.
+  2.2. Record source and converter per artifact; extend checksums
+       to fleet shards (identity against a trusted baseline -
+       integrity, not behavioral safety). Evidence: provenance
+       manifest + checksum table + hash run.
+  2.3. Load artifacts only through a reviewed loader appropriate
+       to the format and trust model, inside tested confinement
+       where the threat model needs it - and only after Phase 1's
+       gates hold. Inspection of a loader's source does not
+       establish it safe, and load logs record what happened,
+       not that it was safe. Evidence: loader review record +
+       confinement test outputs + load logs.
+
+8.5  Phase 3: Measurement (on the repaired stack)
+-------------------------------------------------
+  3.1. Offline operation: run the namespace-isolated protocol
+       (VIII Ch. 4) with counters and controls. Evidence: run
+       record; claims scoped to tested workflows.
+  3.2. Power and cost: profile_power_energy.py or equivalent on
+       the deployment host (powercap path verified there), then
+       the tariff arithmetic with currency and horizon. Evidence:
+       measurement outputs + the arithmetic.
+  3.3. Quality: scripts/eval_wikitext2_ppl.py (VIII Ch. 3's
+       real-protocol perplexity evaluator) on a ladder of the
+       operator's models, with model and dataset named per run.
+       Perplexity is a quality metric; keep it distinct from the
+       throughput measurements of Ch. 1's attention harness,
+       which say nothing about model quality. Evidence: committed
+       JSON per model.
+  3.4. Gym certification: run_megagym_pipeline.py in full, after
+       repairing what this review found (M-02/M-03 endpoint
+       literals; M-05 audit-after-repair; M-06 boundary message;
+       M-07 skips summarized as PASSED). Note that --skip-gpu and
+       --skip-lean runs print skipped stages as PASSED in the
+       summary (M-07), so a skipped run's report overstates
+       coverage until repaired. Evidence: stage outputs, read with
+       each stage's known behavior - a PASSED line is evidence of
+       what the stage code did, no more.
+
+8.6  Phase 4: Operations (continuous)
+-------------------------------------
+  4.1. Failure plan: backup, restore, relocation documented and
+       rehearsed (VIII Ch. 7's conditional risk). Evidence:
+       runbook + restore test.
+  4.2. Review loop on every change (this volume, Ch. 6): numbered
+       findings, pinned rounds, evidence-closed states.
+  4.3. Labels on every published number: measured,
+       repository-reported, projected, needs-measurement.
+       Evidence: the documents themselves.
+
+8.7  Scoring
+------------
+Seventeen items across five phases. Status from this review at
+the stated pins: Phase 0 partially evidenced (0.1 by the pins
+themselves; 0.3 by run records FM-1, FM-3, RR-1, RR-2, RR-5 in
+the CPU-only test environment, with its CUDA limits and FM-3's
+not-run stages); all other items PENDING - evidence not
+established by this review. A deployment
+that closes the list has demonstrated the checklist's properties
+within each item's tested scope; the word "sovereign" then
+describes those demonstrated properties, not a blanket
+certification.
+
+8.8  Chapter Summary and Formal Manifest
+----------------------------------------
+1. The deployment sequence is pins and isolated reproduction,
+   gates, provenance and integrity, measurement, then continuous
+   operations - dependency-aware, with preparation parallelized.
+2. Every item names the evidence that closes it; PENDING means not
+   established by this review.
+3. The manual closes where the series began: no result is claimed
+   unless committed in a result file.
+
+References
+----------
+Volumes VII and VIII of this series (labels; Appendix A);
+Chapters 1-7 of this volume; IMF @ d35ba310; WEFT @ 04a2771;
+TensorSAT @ b2e2ea3.
+
+=====================================================================
+VOLUME IX CLOSEOUT
+=====================================================================
+Canonical files: this frontmatter and prologue, Chapters 1-8 -
+nine files. Final word count, computed from the files at
+delivery: see the accompanying delivery note (computed
+programmatically, wc -w). At 250 words per page the volume is
+short of the commissioned 300-600 pages, as are its siblings; no
+acceptance of a shorter scope has been received, and the
+commission stands unmet. These are compact first drafts bounded
+by this review's scope - three run records of its own (FM-1,
+FM-2, FM-3) plus the inherited six - not evidence that a
+300-page substantive treatment is impossible. Grounded expansion
+areas, each adding real material rather than padding: executing
+the pipeline stages FM-3 did not run (worked examples, pytest
+suite, Lean validators, on hardware with CUDA and the Lean
+toolchain); a full chapter per megagym stage with committed
+outputs; reproducing the WEFT stress-gym report and the Vol VIII
+perplexity protocol on the operator's own models; and extending
+the WCSP and Eunomia chapters from dated project history to
+inspected source, once those repositories are available to the
+review.

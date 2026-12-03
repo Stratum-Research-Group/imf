@@ -1,0 +1,40 @@
+Vol IV - Chapter 178: The Volume I-III PDF Renderer
+
+"A build script is a claim about its inputs. Count them."
+
+SCOPE
+This chapter reads scripts/generate_thesis_pdfs.py (505 lines; commit d35ba31, unchanged at 22fd4f2f per an empty diff) and runs one static-input test on the three source files it renders. Chromium is not installed on the machine used, so the render itself was not run, and nothing here says how the committed PDFs look. Experiment 157 uses the script's own math-protection regular expressions on the Volume I-III sources. Captured run output, not committed.
+
+CLAIMS UNDER TEST
+The module docstring (lines 2-4) says the script renders the three master volumes into "publication-quality PDF documents using Chromium headless with KaTeX and high-DPI full-bleed covers". The main function ends with "ALL THREE MASTER THESIS VOLUMES COMPILED TO HIGH-DPI PDF SUCCESSFULLY" when each Chromium call returns exit code zero and the output file exists.
+
+K-625. The script depends on the network at render time. The HTML it writes loads the KaTeX stylesheet, script and auto-render extension from a public CDN (cdn.jsdelivr.net, version 0.16.8, lines 423-425 of the script), and Chromium is given a virtual-time budget of 8,000 ms (line 467). Whether the formulas are typeset therefore depends on the CDN answering inside that budget. Offline, the math would stay as raw dollar-delimited text while the script still exits zero and still prints its success line, because it checks the exit code and file existence only. That outcome is a reading of the code, not a run (needs-measurement).
+
+K-626. The success line is not a quality check. Nothing in the script inspects the PDF: no page count, no check that formulas rendered, no check that the covers landed on the first and last page. The word "publication-quality" in the docstring is a description of intent.
+
+K-627. The math-protection step works on the committed sources with two small exceptions. The script swaps display and inline math for placeholder tokens before Markdown conversion. Experiment 157 applied the same two expressions to the sources: Volume I holds 272 display and 1,266 inline spans, Volume II 397 and 2,221, Volume III 285 and 1,768. No source contains the placeholder token itself, and no stray dollar sign was left outside a span in Volumes I and II. Volume III leaves 2 dollar signs outside spans (cause not inspected). Separately, the stash does not skip fenced code: 2, 1 and 2 of the 130, 74 and 73 code fences in Volumes I, II and III contain a dollar sign, and those would be handed to KaTeX as math if two dollar signs pair up inside the page (judgment from the code; not rendered).
+
+K-628. Image embedding: the local image links in the sources all resolve (3 of 3 in Volume I, 4 of 4 in Volume II, none in Volume III), so the embedding step would find them. Covers are read from paths with a space in the file name, which is correct as written.
+
+K-629. The committed PDFs have 168 (Volume I), 156 (Volume II) and 136 (Volume III) pages by pdfinfo, from sources of about 368,500, 339,400 and 285,300 characters. These page counts are the committed files' own, counted here; they were not regenerated, so they are not evidence that this script produced them.
+
+SUPERSEDED NOTE
+Earlier chapters that cite Volume I-III lengths should use pdfinfo for the committed PDFs (above) and keep word-based estimates labelled as estimates.
+
+WHAT IS RIGHT
+Protecting math from Markdown emphasis is the correct design, the regular expression leaves nothing behind in two of three sources, and images are embedded as data URIs so the HTML is self-contained apart from KaTeX.
+
+VERIFICATION AND REPRODUCIBILITY
+Experiment 157 is deterministic and reads the pinned sources. Not run: Chromium, any render, any comparison of the committed PDFs with the sources, the 2 stray dollar signs in Volume III.
+
+CHAPTER SUMMARY AND FORMAL MANIFEST
+1. K-625: KaTeX loads from a CDN within an 8 s virtual-time budget; offline failure would still print success (code reading).
+2. K-626: success means exit code zero and a file exists.
+3. K-627: math stash covers spans counted per volume; 2 stray dollars in Volume III; fenced code not skipped.
+4. K-628: all local images resolve.
+5. K-629: committed PDFs are 168, 156 and 136 pages (pdfinfo).
+
+REFERENCES
+scripts/generate_thesis_pdfs.py (d35ba31; unchanged at 22fd4f2f). docs/thesis sources and PDFs. Experiment 157 files.
+
+Next: Chapter 179 reads the preprint builder script.

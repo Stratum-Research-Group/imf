@@ -1,0 +1,84 @@
+{
+ "families": 32,
+ "distinct_family_ids": 32,
+ "templates_by_fam_mod_4": 4,
+ "block1": {
+  "records": 1000000,
+  "distinct_step_ids": 1000000,
+  "distinct_theorem_names": 1000000,
+  "distinct_statements": 1000000,
+  "distinct_stmt_hash": 1000000,
+  "templates": {
+   "residue": 250000,
+   "gcd": 250000,
+   "n>=c1": 250000,
+   "monotone": 250000
+  },
+  "proof_tactics": {
+   "by decide": 500000,
+   "by omega": 500000
+  }
+ },
+ "families_per_template": {
+  "0": 8,
+  "1": 8,
+  "2": 8,
+  "3": 8
+ },
+ "raw_sha256_reproduction": {
+  "manifest_block1": "00495807b3454a9be6f2a5d918eb7f01e5b8d5074fccd86feeca8b838e62b050",
+  "in_order_omega_no_axioms": false,
+  "in_order_omega_propext": false,
+  "note": "imap_unordered writes in completion order, so the real stream order depends on scheduling"
+ },
+ "verify_batch_worker_cases": {
+  "lean_prints_nothing_exit0": {
+   "ok": true,
+   "diag": "OK",
+   "certified_records": 3,
+   "axioms_field": [
+    [],
+    [],
+    []
+   ]
+  },
+  "lean_prints_classical_choice": {
+   "ok": false,
+   "diag": "Unauthorized axioms in mod_res_b1_1: {'Classical.choice'}",
+   "certified_records": 0,
+   "axioms_field": []
+  },
+  "lean_missing_on_path": {
+   "ok": false,
+   "diag": "[Errno 2] No such file or directory: 'lean'",
+   "certified_records": 0,
+   "axioms_field": []
+  }
+ },
+ "pace": {
+  "measured_blocks": 11,
+  "measured_total_hours": 2.9447888888888887,
+  "measured_steps_per_sec_min_max": [
+   888.49,
+   1157.34
+  ],
+  "measured_steps_per_day_at_mean": 90162405.81818183,
+  "placeholder_block_example": {
+   "block_idx": 12,
+   "elapsed_seconds": 3.16,
+   "steps_per_sec": 316455.7
+  },
+  "placeholder_steps_per_sec_min_max": [
+   115074.8,
+   363636.36
+  ],
+  "ledger_claim_steps_per_day": [
+   1700000000,
+   2300000000
+  ],
+  "ledger_over_measured_pace_x": [
+   18.85486511338392,
+   25.509523388695893
+  ]
+ }
+}

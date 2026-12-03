@@ -1,0 +1,95 @@
+=====================================================================
+APPENDIX A: THE PROOF INDEX
+=====================================================================
+
+Scope and method. All entries derive from static source inspection and
+parsing at IMF @ d35ba310 and WEFT @ 04a2771. No Lean toolchain was
+run by this volume anywhere: every coverage number is static
+import-reachability, every fidelity verdict is a source read, and
+kernel-check status is per the repositories' committed documents only.
+Commands: directory listing and counting (ls/glob), python3 parsing of
+lakefiles and import lines, grep/diff string evidence, full-file reads
+of every quoted source.
+
+A.1  Corpora at a glance (measured)
+-----------------------------------
+  IMF lean/                    205 modules (recursive; 184 top level)
+    registered build roots     72 root entries, 50 unique modules,
+                               49 with files present (root `IMF` has none)
+    static build cone          49 of 205 (roots import no siblings)
+  IMF lean_pilot/Pilot/        156 modules
+    Pilot root module imports  84; transitive closure adds 0
+    static build cone          84 of 156
+  WEFT formal/                 523 modules (525 directory entries)
+    registered roots           516; zero intra-suite imports
+    static build cone          516 of 523 (7 unregistered, named in Ch. 5)
+    template-name prevalence   463 of 523 contain all three of
+                               dissipation_density_nonneg,
+                               convex_mixture_bound, lyapunov_energy_decay
+                               (exhaustive string count)
+    declaration count          2,574 theorem/lemma declarations;
+                               485 files declare exactly 5
+
+A.2  Files read in full, with verdicts
+--------------------------------------
+  IMF lean_pilot/Pilot/CayleyOrthogonal.lean
+    Verdict (statement fidelity, source-read): FAITHFUL. Skew-
+    symmetric Cayley orthogonality with full development (Ch. 2).
+    Kernel-check status: statically inside the Pilot cone; compilation
+    not observed by this volume; repo audit documents claim PASS with
+    unresolved generator provenance.
+  IMF lean/CayleyNormPreservation.lean
+    Verdict: FAITHFUL (Ch. 2). Statically outside every registered
+    cone (P-relevant; Ch. 4).
+  IMF lean/CayleyUnitarityProof.lean
+    Verdict: VACUOUS (P-01, quoted in full in Ch. 3). Constant
+    determinant proved by rfl/norm_num. Statically outside every
+    registered cone.
+  WEFT formal/PagedKVCacheQuantization.lean
+    Verdict: VACUOUS (P-02 sample 1). Five generic real-arithmetic
+    lemmas; no paged/KV/quantization content.
+  WEFT formal/SubstantiveComponentInvariants.lean
+    Verdict: VACUOUS (P-02 sample 2). Byte-identical body to sample 1
+    apart from the namespace line (diff reproduced in Ch. 3).
+  IMF imf/cayley_isometry_pipeline.py (registry; Python, not Lean)
+    Verdict: VACUOUS content over a REAL configured kernel-query
+    mechanism (P-06, Ch. 7).
+
+A.3  Sample method, stated exactly
+----------------------------------
+The WEFT sample was targeted, not random: two files selected because
+their names advertised substance (a paged-KV-cache module and the
+module literally named SubstantiveComponentInvariants). The IMF reads
+were targeted at the object the engineering claims most depend on
+(the Cayley/rolling-cache chain). Exhaustive counts (template names,
+declarations, reachability) cover the full trees as stated in A.1.
+No corpus-wide fidelity verdict is given; the random-dozen protocol
+of Chapter 4 is proposed, not executed. The 60 WEFT modules lacking
+the template names are unexamined.
+
+A.4  Module family overview (names as registered; not individually
+     audited)
+------------------------------------------------------------------
+IMF lean/ (top-level families by name): Cayley*, DiscreteToContinuous*,
+ContinuousCrossingBounds, PolytopeBarycentric, RecursiveSelfImprovementETH,
+AtiyahSingerProof, BottPeriodicityProof, BlochKatoConjectureProof, and
+~175 further single-theorem-named modules. IMF lean_pilot/Pilot/: 156
+modules spanning algebra, geometry, topology, and analysis names
+(CayleyOrthogonal, HodgeIndexCore, LieJacobiBCH, GrothendieckRiemannRoch,
+BirchSwinnertonDyer, ...). WEFT formal/: 523 modules spanning systems,
+neurobiology (the 95-target co-authored registry, #333-#427), physics,
+and mathematics names.
+Fidelity verdicts exist ONLY for A.2's files. Everything in A.4 is
+needs-measurement at the statement level.
+
+A.5  Errata register for this volume
+------------------------------------
+  E-1  Ch. 2 label decomposition (Ch. 4, Sec. 4.5b).
+  E-2  Ch. 1 instrument description (Ch. 4, Sec. 4.5b).
+  E-3  Prologue execution phrasing (Ch. 4, Sec. 4.5b).
+  E-4  Repository-wide "no kernel axiom query" phrasings scoped to the
+       two audited scripts (Ch. 4, Sec. 4.5b).
+  (Register policy: errata are recorded only for claims actually
+   delivered; drafting-stage corrections are absorbed silently.)
+  E-5  WEFT module count: 525 directory entries vs 523 .lean modules
+       (Ch. 3, Sec. 3.3).
