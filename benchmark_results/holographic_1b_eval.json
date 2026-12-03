@@ -1,63 +1,48 @@
 {
   "model": {
     "name": "HolographicMoELM-1.14B",
-    "params": 1134920720,
+    "params": 1135051808,
     "dim": 1024,
     "num_layers": 16,
     "num_experts": 16,
     "top_k_experts": 2,
-    "steps": 600,
-    "tokens_seen": 614400,
-    "elapsed_s": 849.44,
-    "tokens_per_sec": 723.3,
+    "steps": 150,
+    "tokens_seen": 153600,
+    "elapsed_s": 34.74,
+    "tokens_per_sec": 4421.5,
     "peak_vram_gb": 8.65,
-    "final_val_ppl": 179.62,
-    "checkpoint": "checkpoints/holographic_moe_1b.pt"
+    "final_val_ppl": 361.94,
+    "checkpoint": "checkpoints/holographic_moe_1b_leech.pt"
   },
   "history": [
     {
+      "step": 50,
+      "train_loss": 7.6913,
+      "val_ppl": 1685.36
+    },
+    {
       "step": 100,
-      "train_loss": 7.4928,
-      "val_ppl": 905.81
+      "train_loss": 6.8007,
+      "val_ppl": 549.04
     },
     {
-      "step": 200,
-      "train_loss": 6.197,
-      "val_ppl": 336.47
-    },
-    {
-      "step": 300,
-      "train_loss": 5.5999,
-      "val_ppl": 237.43
-    },
-    {
-      "step": 400,
-      "train_loss": 5.3364,
-      "val_ppl": 195.99
-    },
-    {
-      "step": 500,
-      "train_loss": 5.1996,
-      "val_ppl": 191.36
-    },
-    {
-      "step": 600,
-      "train_loss": 5.1255,
-      "val_ppl": 179.62
+      "step": 150,
+      "train_loss": 6.0403,
+      "val_ppl": 361.94
     }
   ],
   "sample_completions": [
     {
       "prompt": "### Instruction:\nWhat are the three primary colors?\n### Response:\n",
-      "completion": "### Response:\n### the to << the a of to the to and is = = = and Response:\n\n### = the a in = the the the the Response:\n### and"
+      "completion": "### Response:\n### the to Response:\n\n### a Response:\n\n### to Con[i Response:\n### the of Response:\n### Response:\n\n\n\n### of a a the the the to = a "
     },
     {
       "prompt": "### Instruction:\nWrite a Python function to check if a number is even.\n### Response:\n",
-      "completion": "### to to of the the Instruction:\n### = a a = in = and \"\n### to the Instruction:\n\n### Response:\n\n### Response:\n### in in the = = in "
+      "completion": "### to to to the the Response:\n### = a a = to = \n### the the the = the Instruction:\n### the the the \n\n\n\n\n\n\n### and\n### "
     },
     {
       "prompt": "### Question:\nTom has 5 apples and buys 7 more. How many apples does he have?\n### Reasoning:\n",
-      "completion": "### and a be = and Response:\n### in of of in = of = b to the of the the of the the of of and to of and = the "
+      "completion": "### the a a = the Response:\n### in of of in = of = Response:\n### the b the the to Response:\n### = a = to = to = \n###"
     }
   ]
 }

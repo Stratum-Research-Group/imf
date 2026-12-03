@@ -15,6 +15,7 @@ from imf.holographic_hrr_layer import HolographicSequenceBlock
 from imf.holographic_hybrid_router import HybridHolographicLiteralLayer
 from imf.holographic_leech_ecc import HolographicGolayECC
 from imf.holographic_mera_bulk import CausalHolographicMERABulk, HolographicMERABulk
+from imf.leech_lattice import generate_extended_golay_codewords
 
 
 class HolographicTransformerLayer(nn.Module):
@@ -95,7 +96,9 @@ class HolographicLM(nn.Module):
 
 class SparseSwiGLUMoE(nn.Module):
     """
-    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN with:
+      1. 24D Golay/Leech geometric router centroids (preventing routing collapse).
+      2. Zero-sync torch._grouped_mm CUDA dispatch (with PyTorch split fallback).
     """
 
     def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
@@ -103,7 +106,16 @@ class SparseSwiGLUMoE(nn.Module):
         self.dim = dim
         self.num_experts = num_experts
         self.top_k = top_k
-        self.router = nn.Linear(dim, num_experts, bias=False)
+
+        # Anchor expert centroids to maximally separated G_24 codewords in R^24
+        cw = generate_extended_golay_codewords()  # (4096, 24)
+        step = max(1, len(cw) // num_experts)
+        bipolar = torch.from_numpy(1.0 - 2.0 * cw[::step][:num_experts]).float()
+        bipolar = F.normalize(bipolar, dim=-1)
+        self.register_buffer("leech_centroids", bipolar)  # [E, 24]
+        self.router_proj = nn.Linear(dim, 24, bias=False)
+        self.router_scale = nn.Parameter(torch.tensor(8.0))
+
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
@@ -112,34 +124,41 @@ class SparseSwiGLUMoE(nn.Module):
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
         n_tok = flat.shape[0]
-        logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
-        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
-        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
+        logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
+
         flat_experts = top_idx.reshape(-1)  # [N * K]
         flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
         tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
 
         order = torch.argsort(flat_experts, stable=False)
         sorted_experts = flat_experts[order]
-        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_tok_ids = tok_ids[order]
+        sorted_inp = flat[sorted_tok_ids]  # [N * K, D]
         sorted_w = flat_weights[order]     # [N * K, 1]
 
-        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
-        chunks = torch.split(sorted_inp, counts, dim=0)
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts)
 
-        expert_outs = []
-        for e, inp in enumerate(chunks):
-            if inp.shape[0] == 0:
-                expert_outs.append(inp)
-            else:
-                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-                expert_outs.append(h @ self.w2[e])
+        if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
+            offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
+            h = F.silu(torch._grouped_mm(sorted_inp, self.w1, offs=offs)) * torch._grouped_mm(sorted_inp, self.w3, offs=offs)
+            gathered_out = torch._grouped_mm(h, self.w2, offs=offs) * sorted_w
+        else:
+            chunks = torch.split(sorted_inp, counts.tolist(), dim=0)
+            expert_outs = []
+            for e, inp in enumerate(chunks):
+                if inp.shape[0] == 0:
+                    expert_outs.append(inp)
+                else:
+                    h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                    expert_outs.append(h @ self.w2[e])
+            gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
 
-        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        out.index_add_(0, tok_ids[order], gathered_out)
+        out.index_add_(0, sorted_tok_ids, gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -312,7 +331,9 @@ class HolographicLMFast(nn.Module):
 
 class SparseSwiGLUMoE(nn.Module):
     """
-    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN with:
+      1. 24D Golay/Leech geometric router centroids (preventing routing collapse).
+      2. Zero-sync torch._grouped_mm CUDA dispatch (with PyTorch split fallback).
     """
 
     def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
@@ -320,7 +341,16 @@ class SparseSwiGLUMoE(nn.Module):
         self.dim = dim
         self.num_experts = num_experts
         self.top_k = top_k
-        self.router = nn.Linear(dim, num_experts, bias=False)
+
+        # Anchor expert centroids to maximally separated G_24 codewords in R^24
+        cw = generate_extended_golay_codewords()  # (4096, 24)
+        step = max(1, len(cw) // num_experts)
+        bipolar = torch.from_numpy(1.0 - 2.0 * cw[::step][:num_experts]).float()
+        bipolar = F.normalize(bipolar, dim=-1)
+        self.register_buffer("leech_centroids", bipolar)  # [E, 24]
+        self.router_proj = nn.Linear(dim, 24, bias=False)
+        self.router_scale = nn.Parameter(torch.tensor(8.0))
+
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
@@ -329,34 +359,41 @@ class SparseSwiGLUMoE(nn.Module):
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
         n_tok = flat.shape[0]
-        logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
-        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
-        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
+        logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
+
         flat_experts = top_idx.reshape(-1)  # [N * K]
         flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
         tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
 
         order = torch.argsort(flat_experts, stable=False)
         sorted_experts = flat_experts[order]
-        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_tok_ids = tok_ids[order]
+        sorted_inp = flat[sorted_tok_ids]  # [N * K, D]
         sorted_w = flat_weights[order]     # [N * K, 1]
 
-        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
-        chunks = torch.split(sorted_inp, counts, dim=0)
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts)
 
-        expert_outs = []
-        for e, inp in enumerate(chunks):
-            if inp.shape[0] == 0:
-                expert_outs.append(inp)
-            else:
-                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-                expert_outs.append(h @ self.w2[e])
+        if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
+            offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
+            h = F.silu(torch._grouped_mm(sorted_inp, self.w1, offs=offs)) * torch._grouped_mm(sorted_inp, self.w3, offs=offs)
+            gathered_out = torch._grouped_mm(h, self.w2, offs=offs) * sorted_w
+        else:
+            chunks = torch.split(sorted_inp, counts.tolist(), dim=0)
+            expert_outs = []
+            for e, inp in enumerate(chunks):
+                if inp.shape[0] == 0:
+                    expert_outs.append(inp)
+                else:
+                    h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                    expert_outs.append(h @ self.w2[e])
+            gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
 
-        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        out.index_add_(0, tok_ids[order], gathered_out)
+        out.index_add_(0, sorted_tok_ids, gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -564,7 +601,9 @@ class HolographicLMv3(nn.Module):
 
 class SparseSwiGLUMoE(nn.Module):
     """
-    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN with:
+      1. 24D Golay/Leech geometric router centroids (preventing routing collapse).
+      2. Zero-sync torch._grouped_mm CUDA dispatch (with PyTorch split fallback).
     """
 
     def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
@@ -572,7 +611,16 @@ class SparseSwiGLUMoE(nn.Module):
         self.dim = dim
         self.num_experts = num_experts
         self.top_k = top_k
-        self.router = nn.Linear(dim, num_experts, bias=False)
+
+        # Anchor expert centroids to maximally separated G_24 codewords in R^24
+        cw = generate_extended_golay_codewords()  # (4096, 24)
+        step = max(1, len(cw) // num_experts)
+        bipolar = torch.from_numpy(1.0 - 2.0 * cw[::step][:num_experts]).float()
+        bipolar = F.normalize(bipolar, dim=-1)
+        self.register_buffer("leech_centroids", bipolar)  # [E, 24]
+        self.router_proj = nn.Linear(dim, 24, bias=False)
+        self.router_scale = nn.Parameter(torch.tensor(8.0))
+
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
@@ -581,34 +629,41 @@ class SparseSwiGLUMoE(nn.Module):
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
         n_tok = flat.shape[0]
-        logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
-        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
-        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
+        logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
+
         flat_experts = top_idx.reshape(-1)  # [N * K]
         flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
         tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
 
         order = torch.argsort(flat_experts, stable=False)
         sorted_experts = flat_experts[order]
-        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_tok_ids = tok_ids[order]
+        sorted_inp = flat[sorted_tok_ids]  # [N * K, D]
         sorted_w = flat_weights[order]     # [N * K, 1]
 
-        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
-        chunks = torch.split(sorted_inp, counts, dim=0)
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts)
 
-        expert_outs = []
-        for e, inp in enumerate(chunks):
-            if inp.shape[0] == 0:
-                expert_outs.append(inp)
-            else:
-                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-                expert_outs.append(h @ self.w2[e])
+        if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
+            offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
+            h = F.silu(torch._grouped_mm(sorted_inp, self.w1, offs=offs)) * torch._grouped_mm(sorted_inp, self.w3, offs=offs)
+            gathered_out = torch._grouped_mm(h, self.w2, offs=offs) * sorted_w
+        else:
+            chunks = torch.split(sorted_inp, counts.tolist(), dim=0)
+            expert_outs = []
+            for e, inp in enumerate(chunks):
+                if inp.shape[0] == 0:
+                    expert_outs.append(inp)
+                else:
+                    h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                    expert_outs.append(h @ self.w2[e])
+            gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
 
-        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        out.index_add_(0, tok_ids[order], gathered_out)
+        out.index_add_(0, sorted_tok_ids, gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -781,7 +836,9 @@ class HolographicLMFast(nn.Module):
 
 class SparseSwiGLUMoE(nn.Module):
     """
-    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN with:
+      1. 24D Golay/Leech geometric router centroids (preventing routing collapse).
+      2. Zero-sync torch._grouped_mm CUDA dispatch (with PyTorch split fallback).
     """
 
     def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
@@ -789,7 +846,16 @@ class SparseSwiGLUMoE(nn.Module):
         self.dim = dim
         self.num_experts = num_experts
         self.top_k = top_k
-        self.router = nn.Linear(dim, num_experts, bias=False)
+
+        # Anchor expert centroids to maximally separated G_24 codewords in R^24
+        cw = generate_extended_golay_codewords()  # (4096, 24)
+        step = max(1, len(cw) // num_experts)
+        bipolar = torch.from_numpy(1.0 - 2.0 * cw[::step][:num_experts]).float()
+        bipolar = F.normalize(bipolar, dim=-1)
+        self.register_buffer("leech_centroids", bipolar)  # [E, 24]
+        self.router_proj = nn.Linear(dim, 24, bias=False)
+        self.router_scale = nn.Parameter(torch.tensor(8.0))
+
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
@@ -798,34 +864,41 @@ class SparseSwiGLUMoE(nn.Module):
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
         n_tok = flat.shape[0]
-        logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
-        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
-        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
+        logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
+
         flat_experts = top_idx.reshape(-1)  # [N * K]
         flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
         tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
 
         order = torch.argsort(flat_experts, stable=False)
         sorted_experts = flat_experts[order]
-        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_tok_ids = tok_ids[order]
+        sorted_inp = flat[sorted_tok_ids]  # [N * K, D]
         sorted_w = flat_weights[order]     # [N * K, 1]
 
-        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
-        chunks = torch.split(sorted_inp, counts, dim=0)
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts)
 
-        expert_outs = []
-        for e, inp in enumerate(chunks):
-            if inp.shape[0] == 0:
-                expert_outs.append(inp)
-            else:
-                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-                expert_outs.append(h @ self.w2[e])
+        if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
+            offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
+            h = F.silu(torch._grouped_mm(sorted_inp, self.w1, offs=offs)) * torch._grouped_mm(sorted_inp, self.w3, offs=offs)
+            gathered_out = torch._grouped_mm(h, self.w2, offs=offs) * sorted_w
+        else:
+            chunks = torch.split(sorted_inp, counts.tolist(), dim=0)
+            expert_outs = []
+            for e, inp in enumerate(chunks):
+                if inp.shape[0] == 0:
+                    expert_outs.append(inp)
+                else:
+                    h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                    expert_outs.append(h @ self.w2[e])
+            gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
 
-        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        out.index_add_(0, tok_ids[order], gathered_out)
+        out.index_add_(0, sorted_tok_ids, gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -1020,7 +1093,9 @@ class HolographicLMv2(nn.Module):
 
 class SparseSwiGLUMoE(nn.Module):
     """
-    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN with:
+      1. 24D Golay/Leech geometric router centroids (preventing routing collapse).
+      2. Zero-sync torch._grouped_mm CUDA dispatch (with PyTorch split fallback).
     """
 
     def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
@@ -1028,7 +1103,16 @@ class SparseSwiGLUMoE(nn.Module):
         self.dim = dim
         self.num_experts = num_experts
         self.top_k = top_k
-        self.router = nn.Linear(dim, num_experts, bias=False)
+
+        # Anchor expert centroids to maximally separated G_24 codewords in R^24
+        cw = generate_extended_golay_codewords()  # (4096, 24)
+        step = max(1, len(cw) // num_experts)
+        bipolar = torch.from_numpy(1.0 - 2.0 * cw[::step][:num_experts]).float()
+        bipolar = F.normalize(bipolar, dim=-1)
+        self.register_buffer("leech_centroids", bipolar)  # [E, 24]
+        self.router_proj = nn.Linear(dim, 24, bias=False)
+        self.router_scale = nn.Parameter(torch.tensor(8.0))
+
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
@@ -1037,34 +1121,41 @@ class SparseSwiGLUMoE(nn.Module):
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
         n_tok = flat.shape[0]
-        logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
-        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
-        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
+        logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
+
         flat_experts = top_idx.reshape(-1)  # [N * K]
         flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
         tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
 
         order = torch.argsort(flat_experts, stable=False)
         sorted_experts = flat_experts[order]
-        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_tok_ids = tok_ids[order]
+        sorted_inp = flat[sorted_tok_ids]  # [N * K, D]
         sorted_w = flat_weights[order]     # [N * K, 1]
 
-        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
-        chunks = torch.split(sorted_inp, counts, dim=0)
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts)
 
-        expert_outs = []
-        for e, inp in enumerate(chunks):
-            if inp.shape[0] == 0:
-                expert_outs.append(inp)
-            else:
-                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-                expert_outs.append(h @ self.w2[e])
+        if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
+            offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
+            h = F.silu(torch._grouped_mm(sorted_inp, self.w1, offs=offs)) * torch._grouped_mm(sorted_inp, self.w3, offs=offs)
+            gathered_out = torch._grouped_mm(h, self.w2, offs=offs) * sorted_w
+        else:
+            chunks = torch.split(sorted_inp, counts.tolist(), dim=0)
+            expert_outs = []
+            for e, inp in enumerate(chunks):
+                if inp.shape[0] == 0:
+                    expert_outs.append(inp)
+                else:
+                    h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                    expert_outs.append(h @ self.w2[e])
+            gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
 
-        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        out.index_add_(0, tok_ids[order], gathered_out)
+        out.index_add_(0, sorted_tok_ids, gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -1237,7 +1328,9 @@ class HolographicLMFast(nn.Module):
 
 class SparseSwiGLUMoE(nn.Module):
     """
-    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN with:
+      1. 24D Golay/Leech geometric router centroids (preventing routing collapse).
+      2. Zero-sync torch._grouped_mm CUDA dispatch (with PyTorch split fallback).
     """
 
     def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
@@ -1245,7 +1338,16 @@ class SparseSwiGLUMoE(nn.Module):
         self.dim = dim
         self.num_experts = num_experts
         self.top_k = top_k
-        self.router = nn.Linear(dim, num_experts, bias=False)
+
+        # Anchor expert centroids to maximally separated G_24 codewords in R^24
+        cw = generate_extended_golay_codewords()  # (4096, 24)
+        step = max(1, len(cw) // num_experts)
+        bipolar = torch.from_numpy(1.0 - 2.0 * cw[::step][:num_experts]).float()
+        bipolar = F.normalize(bipolar, dim=-1)
+        self.register_buffer("leech_centroids", bipolar)  # [E, 24]
+        self.router_proj = nn.Linear(dim, 24, bias=False)
+        self.router_scale = nn.Parameter(torch.tensor(8.0))
+
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
@@ -1254,34 +1356,41 @@ class SparseSwiGLUMoE(nn.Module):
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
         n_tok = flat.shape[0]
-        logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
-        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
-        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
+        logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
+
         flat_experts = top_idx.reshape(-1)  # [N * K]
         flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
         tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
 
         order = torch.argsort(flat_experts, stable=False)
         sorted_experts = flat_experts[order]
-        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_tok_ids = tok_ids[order]
+        sorted_inp = flat[sorted_tok_ids]  # [N * K, D]
         sorted_w = flat_weights[order]     # [N * K, 1]
 
-        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
-        chunks = torch.split(sorted_inp, counts, dim=0)
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts)
 
-        expert_outs = []
-        for e, inp in enumerate(chunks):
-            if inp.shape[0] == 0:
-                expert_outs.append(inp)
-            else:
-                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-                expert_outs.append(h @ self.w2[e])
+        if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
+            offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
+            h = F.silu(torch._grouped_mm(sorted_inp, self.w1, offs=offs)) * torch._grouped_mm(sorted_inp, self.w3, offs=offs)
+            gathered_out = torch._grouped_mm(h, self.w2, offs=offs) * sorted_w
+        else:
+            chunks = torch.split(sorted_inp, counts.tolist(), dim=0)
+            expert_outs = []
+            for e, inp in enumerate(chunks):
+                if inp.shape[0] == 0:
+                    expert_outs.append(inp)
+                else:
+                    h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                    expert_outs.append(h @ self.w2[e])
+            gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
 
-        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        out.index_add_(0, tok_ids[order], gathered_out)
+        out.index_add_(0, sorted_tok_ids, gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -1489,7 +1598,9 @@ class HolographicLMv3(nn.Module):
 
 class SparseSwiGLUMoE(nn.Module):
     """
-    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN with:
+      1. 24D Golay/Leech geometric router centroids (preventing routing collapse).
+      2. Zero-sync torch._grouped_mm CUDA dispatch (with PyTorch split fallback).
     """
 
     def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
@@ -1497,7 +1608,16 @@ class SparseSwiGLUMoE(nn.Module):
         self.dim = dim
         self.num_experts = num_experts
         self.top_k = top_k
-        self.router = nn.Linear(dim, num_experts, bias=False)
+
+        # Anchor expert centroids to maximally separated G_24 codewords in R^24
+        cw = generate_extended_golay_codewords()  # (4096, 24)
+        step = max(1, len(cw) // num_experts)
+        bipolar = torch.from_numpy(1.0 - 2.0 * cw[::step][:num_experts]).float()
+        bipolar = F.normalize(bipolar, dim=-1)
+        self.register_buffer("leech_centroids", bipolar)  # [E, 24]
+        self.router_proj = nn.Linear(dim, 24, bias=False)
+        self.router_scale = nn.Parameter(torch.tensor(8.0))
+
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
@@ -1506,34 +1626,41 @@ class SparseSwiGLUMoE(nn.Module):
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
         n_tok = flat.shape[0]
-        logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
-        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
-        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
+        logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
+
         flat_experts = top_idx.reshape(-1)  # [N * K]
         flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
         tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
 
         order = torch.argsort(flat_experts, stable=False)
         sorted_experts = flat_experts[order]
-        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_tok_ids = tok_ids[order]
+        sorted_inp = flat[sorted_tok_ids]  # [N * K, D]
         sorted_w = flat_weights[order]     # [N * K, 1]
 
-        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
-        chunks = torch.split(sorted_inp, counts, dim=0)
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts)
 
-        expert_outs = []
-        for e, inp in enumerate(chunks):
-            if inp.shape[0] == 0:
-                expert_outs.append(inp)
-            else:
-                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-                expert_outs.append(h @ self.w2[e])
+        if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
+            offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
+            h = F.silu(torch._grouped_mm(sorted_inp, self.w1, offs=offs)) * torch._grouped_mm(sorted_inp, self.w3, offs=offs)
+            gathered_out = torch._grouped_mm(h, self.w2, offs=offs) * sorted_w
+        else:
+            chunks = torch.split(sorted_inp, counts.tolist(), dim=0)
+            expert_outs = []
+            for e, inp in enumerate(chunks):
+                if inp.shape[0] == 0:
+                    expert_outs.append(inp)
+                else:
+                    h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                    expert_outs.append(h @ self.w2[e])
+            gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
 
-        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        out.index_add_(0, tok_ids[order], gathered_out)
+        out.index_add_(0, sorted_tok_ids, gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -1706,7 +1833,9 @@ class HolographicLMFast(nn.Module):
 
 class SparseSwiGLUMoE(nn.Module):
     """
-    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN with:
+      1. 24D Golay/Leech geometric router centroids (preventing routing collapse).
+      2. Zero-sync torch._grouped_mm CUDA dispatch (with PyTorch split fallback).
     """
 
     def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
@@ -1714,7 +1843,16 @@ class SparseSwiGLUMoE(nn.Module):
         self.dim = dim
         self.num_experts = num_experts
         self.top_k = top_k
-        self.router = nn.Linear(dim, num_experts, bias=False)
+
+        # Anchor expert centroids to maximally separated G_24 codewords in R^24
+        cw = generate_extended_golay_codewords()  # (4096, 24)
+        step = max(1, len(cw) // num_experts)
+        bipolar = torch.from_numpy(1.0 - 2.0 * cw[::step][:num_experts]).float()
+        bipolar = F.normalize(bipolar, dim=-1)
+        self.register_buffer("leech_centroids", bipolar)  # [E, 24]
+        self.router_proj = nn.Linear(dim, 24, bias=False)
+        self.router_scale = nn.Parameter(torch.tensor(8.0))
+
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
@@ -1723,34 +1861,41 @@ class SparseSwiGLUMoE(nn.Module):
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
         n_tok = flat.shape[0]
-        logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
-        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
-        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
+        logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
+
         flat_experts = top_idx.reshape(-1)  # [N * K]
         flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
         tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
 
         order = torch.argsort(flat_experts, stable=False)
         sorted_experts = flat_experts[order]
-        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_tok_ids = tok_ids[order]
+        sorted_inp = flat[sorted_tok_ids]  # [N * K, D]
         sorted_w = flat_weights[order]     # [N * K, 1]
 
-        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
-        chunks = torch.split(sorted_inp, counts, dim=0)
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts)
 
-        expert_outs = []
-        for e, inp in enumerate(chunks):
-            if inp.shape[0] == 0:
-                expert_outs.append(inp)
-            else:
-                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-                expert_outs.append(h @ self.w2[e])
+        if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
+            offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
+            h = F.silu(torch._grouped_mm(sorted_inp, self.w1, offs=offs)) * torch._grouped_mm(sorted_inp, self.w3, offs=offs)
+            gathered_out = torch._grouped_mm(h, self.w2, offs=offs) * sorted_w
+        else:
+            chunks = torch.split(sorted_inp, counts.tolist(), dim=0)
+            expert_outs = []
+            for e, inp in enumerate(chunks):
+                if inp.shape[0] == 0:
+                    expert_outs.append(inp)
+                else:
+                    h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                    expert_outs.append(h @ self.w2[e])
+            gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
 
-        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        out.index_add_(0, tok_ids[order], gathered_out)
+        out.index_add_(0, sorted_tok_ids, gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
