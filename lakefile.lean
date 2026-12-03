@@ -28,6 +28,11 @@ lean_lib «RecursiveSelfImprovementETH» where
   roots := #[`RecursiveSelfImprovementETH]
 
 @[default_target]
+lean_lib «HolographicNormInvariant» where
+  srcDir := "lean"
+  roots := #[`HolographicNormInvariant]
+
+@[default_target]
 lean_lib «Pilot» where
   srcDir := "lean_pilot"
   roots := #[
