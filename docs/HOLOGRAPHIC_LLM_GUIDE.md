@@ -270,4 +270,5 @@ Script: [train_holographic_moe_1b.py](file:///home/akarta/Projects/0.WiP/IMF/ben
 - **Convergence:**
   - Initial `1,200`-step run (`286.55s`, `1.23M` tokens): `val_ppl` dropped `162.80` $\to$ **`48.67`**.
   - Resumed `1,500`-step continuation (`336.54s`, `1.54M` tokens, `lr=0.12`): `val_ppl` dropped further to **`32.04`** (`train_loss = 3.0527`, surpassing `imf_foundation_1b`'s `42.72 PPL`, checkpoint saved at `checkpoints/holographic_moe_1b_leech.pt`).
+  - Overnight `15,000`-step run (`run_overnight_1b_pretrain.py`, `15.36M` tokens): `val_ppl` reached **`best = 22.67`** at step `5750`, then plateaued (`22.67–23.94`) while `train_loss` fell to `1.2333`—showing that `6.06M` unique tokens saturates `1.14B` generalization at `22.67 PPL` and breaking `< 12 PPL` requires a larger unique-token corpus (`50M–500M+` tokens).
 - **Full Regression Gate:** `.venv/bin/pytest tests/test_holographic_*.py -v` — **23 passed** (`0` failed, `0` skipped) in `4.89s`.
