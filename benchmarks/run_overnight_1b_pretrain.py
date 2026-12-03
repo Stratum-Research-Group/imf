@@ -48,7 +48,7 @@ def main() -> None:
     ap.add_argument("--eval-every", type=int, default=250)
     ap.add_argument("--target-ppl", type=float, default=12.0)
     ap.add_argument("--lr", type=float, default=0.08)
-    ap.add_argument("--weight-decay", type=float, default=0.05)
+    ap.add_argument("--weight-decay", type=float, default=1e-4)
     ap.add_argument("--reset-best", action="store_true", help="Reset best_ppl tracking when switching validation sets")
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--seq-len", type=int, default=128)
