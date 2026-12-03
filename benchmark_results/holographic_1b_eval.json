@@ -6,43 +6,58 @@
     "num_layers": 16,
     "num_experts": 16,
     "top_k_experts": 2,
-    "steps": 150,
-    "tokens_seen": 153600,
-    "elapsed_s": 34.74,
-    "tokens_per_sec": 4421.5,
+    "steps": 1200,
+    "tokens_seen": 1228800,
+    "elapsed_s": 286.55,
+    "tokens_per_sec": 4288.2,
     "peak_vram_gb": 8.65,
-    "final_val_ppl": 361.94,
+    "final_val_ppl": 48.67,
     "checkpoint": "checkpoints/holographic_moe_1b_leech.pt"
   },
   "history": [
     {
-      "step": 50,
-      "train_loss": 7.6913,
-      "val_ppl": 1685.36
+      "step": 200,
+      "train_loss": 5.8944,
+      "val_ppl": 162.8
     },
     {
-      "step": 100,
-      "train_loss": 6.8007,
-      "val_ppl": 549.04
+      "step": 400,
+      "train_loss": 4.8456,
+      "val_ppl": 98.03
     },
     {
-      "step": 150,
-      "train_loss": 6.0403,
-      "val_ppl": 361.94
+      "step": 600,
+      "train_loss": 4.4697,
+      "val_ppl": 73.61
+    },
+    {
+      "step": 800,
+      "train_loss": 4.1239,
+      "val_ppl": 58.99
+    },
+    {
+      "step": 1000,
+      "train_loss": 3.8646,
+      "val_ppl": 50.85
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.7212,
+      "val_ppl": 48.67
     }
   ],
   "sample_completions": [
     {
       "prompt": "### Instruction:\nWhat are the three primary colors?\n### Response:\n",
-      "completion": "### Response:\n### the to Response:\n\n### a Response:\n\n### to Con[i Response:\n### the of Response:\n### Response:\n\n\n\n### of a a the the the to = a "
+      "completion": "def Response:\n### Instruction:\nimport a Question:\ndef of tooks to the with the from of a in the of in the of a of the total of the of of "
     },
     {
       "prompt": "### Instruction:\nWrite a Python function to check if a number is even.\n### Response:\n",
-      "completion": "### to to to the the Response:\n### = a a = to = \n### the the the = the Instruction:\n### the the the \n\n\n\n\n\n\n### and\n### "
+      "completion": "Write Input:\nimport Question:\ndef the find busose in in the the of of the of the that of that the Input:\n### Response:\n\n### Instruction:\ndef a = the "
     },
     {
       "prompt": "### Question:\nTom has 5 apples and buys 7 more. How many apples does he have?\n### Reasoning:\n",
-      "completion": "### the a a = the Response:\n### in of of in = of = Response:\n### the b the the to Response:\n### = a = to = to = \n###"
+      "completion": "The the of number of of in the in of of in the of the of of the of the the of the given of of the the of the of the "
     }
   ]
 }

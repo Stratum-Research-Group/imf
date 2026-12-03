@@ -61,9 +61,9 @@ def main() -> None:
     params = sum(p.numel() for p in model.parameters())
     print(f"[Model] HolographicMoELM-1.14B params={params:,}", flush=True)
 
-    steps, batch_size, seq_len = 150, 8, 128
+    steps, batch_size, seq_len = 1200, 8, 128
     opt = torch.optim.SGD(model.parameters(), lr=0.25, momentum=0.9, weight_decay=1e-4)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps, eta_min=0.05)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps, eta_min=0.02)
 
     os.makedirs("checkpoints", exist_ok=True)
     ckpt_path = "checkpoints/holographic_moe_1b_leech.pt"
@@ -87,8 +87,8 @@ def main() -> None:
         sched.step()
         running_loss += loss.item()
 
-        if step % 50 == 0:
-            avg_loss = running_loss / 50.0
+        if step % 200 == 0:
+            avg_loss = running_loss / 200.0
             running_loss = 0.0
             torch.manual_seed(999)
             val_ppl = _eval_ppl(model, val_data, tok.vocab_size, batch_size, seq_len, device)
