@@ -282,15 +282,24 @@ def sp_sparse2(rng, N, D):
         K[i, ix] = rng.choice([-1.0, 1.0], 2)
     return nrm(K)
 def sp_dnroots(rng, N, D):
-    P = []
-    for i in range(D):
-        for j in range(i + 1, D):
-            for s1 in (-1.0, 1.0):
-                for s2 in (-1.0, 1.0):
-                    v = np.zeros(D)
-                    v[i], v[j] = s1, s2
-                    P.append(v)
-    return _pick(rng, nrm(np.array(P)), N) @ rot(rng, D).T
+    total = 2 * D * (D - 1)
+    if total <= 4096 or N >= total:
+        P = []
+        for i in range(D):
+            for j in range(i + 1, D):
+                for s1 in (-1.0, 1.0):
+                    for s2 in (-1.0, 1.0):
+                        v = np.zeros(D)
+                        v[i], v[j] = s1, s2
+                        P.append(v)
+        return _pick(rng, nrm(np.array(P)), N) @ rot(rng, D).T
+    K = np.zeros((N, D))
+    inv_sqrt2 = 1.0 / math.sqrt(2.0)
+    for k in range(N):
+        i, j = rng.choice(D, 2, replace=False)
+        K[k, i] = rng.choice((-inv_sqrt2, inv_sqrt2))
+        K[k, j] = rng.choice((-inv_sqrt2, inv_sqrt2))
+    return K @ rot(rng, D).T
 def sp_prodsphere(rng, N, D):
     d1 = D // 2
     return nrm(np.concatenate([nrm(rng.standard_normal((N, d1))), nrm(rng.standard_normal((N, D - d1)))], axis=1))
@@ -408,7 +417,8 @@ def run_trial(rng, space, D, N, noise, read_name, bits):
         elif read_name == "pinv_1e-1":
             lam = 1e-1
         G = K_op.T @ K_op + lam * np.eye(D)
-        cond = float(np.linalg.cond(G))
+        ev = np.linalg.eigvalsh(G)
+        cond = float(ev[-1] / max(ev[0], 1e-12))
         W = (V.T @ K_op) @ np.linalg.inv(G)
         if bits < 64:
             W = quantize_uniform(W, bits)
@@ -650,18 +660,30 @@ def main():
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     ap.add_argument("--quick", action="store_true")
-    ap.add_argument("--out-json", default="benchmark_results/memory_dimension_atlas_v14.json")
+    ap.add_argument("--out-json", default="benchmarks/memory_dimension_atlas_v14.json")
     ap.add_argument("--out-md", default="docs/manuals/MEMORY_DIMENSION_ATLAS.md")
-    ap.add_argument("--out-csv", default="benchmark_results/memory_dimension_boundaries_v14.csv")
+    ap.add_argument("--out-csv", default="benchmarks/memory_dimension_boundaries_v14.csv")
     args = ap.parse_args()
 
     dims = [int(x) for x in args.dims.split(",")]
     t0 = time.time()
     print(f"[*] Running IMF Memory Dimension Atlas {VERSION} across dims={dims}, seeds={args.seeds}, jobs={args.jobs}")
+    partial_dir = os.path.join(os.path.dirname(args.out_json) or ".", ".atlas_v14_partial")
+    os.makedirs(partial_dir, exist_ok=True)
     rows = []
-    with ProcessPoolExecutor(max_workers=args.jobs) as ex:
-        for chunk in ex.map(eval_dim, [(D, args.seeds, args.quick) for D in dims]):
-            rows.extend(chunk)
+    todo = []
+    for D in dims:
+        pfile = os.path.join(partial_dir, f"D{D:03d}.json")
+        if os.path.exists(pfile):
+            rows.extend(json.load(open(pfile)))
+        else:
+            todo.append(D)
+    if todo:
+        with ProcessPoolExecutor(max_workers=args.jobs) as ex:
+            for D, chunk in zip(todo, ex.map(eval_dim, [(D, args.seeds, args.quick) for D in todo])):
+                with open(os.path.join(partial_dir, f"D{D:03d}.json"), "w") as pf:
+                    json.dump(chunk, pf)
+                rows.extend(chunk)
 
     cap, noise_tol = extract_boundaries(rows)
     os.makedirs(os.path.dirname(args.out_json), exist_ok=True)

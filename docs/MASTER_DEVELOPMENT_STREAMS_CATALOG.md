@@ -220,5 +220,7 @@ To resolve paper fragmentation from micro-milestones (<300 words), all 1,301 res
 
 | `phase_6_blackwell_kernels_and_dma_engines` | [`STREAM_2171_2180_PAPER_2171_SINGLET_SWAP_UNCROSSING_ISOMETRIES.md`](papers/phase_6_blackwell_kernels_and_dma_engines/streams/STREAM_2171_2180_PAPER_2171_SINGLET_SWAP_UNCROSSING_ISOMETRIES.md) | Papers 2171–2180 | 632 | Singlet-Swap Uncrossing Decomposition and Sub |
 
-**Total Consolidated Volume:** 508,827 words across 201 streams.
+| `phase_6_blackwell_kernels_and_dma_engines` | [`STREAM_2181_2190_PAPER_2181_POLYNOMIAL_COMPLEXITY_REDUCIBILITY.md`](papers/phase_6_blackwell_kernels_and_dma_engines/streams/STREAM_2181_2190_PAPER_2181_POLYNOMIAL_COMPLEXITY_REDUCIBILITY.md) | Papers 2181–2190 | 607 | Polynomial Complexity Foundations and Many-On |
+
+**Total Consolidated Volume:** 510,197 words across 202 streams.
 

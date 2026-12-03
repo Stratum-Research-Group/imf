@@ -11,7 +11,7 @@ preventing long-horizon forgetting of exact syntax, variable identities, and AST
 """
 
 import math
-from typing import Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -181,3 +181,44 @@ class IMFJointReconPredictorLM(nn.Module):
             }
 
         return pred_logits, recon_logits, metrics
+
+    def forward_with_states(
+        self,
+        input_ids: torch.Tensor,
+        past_states: Optional[List[torch.Tensor]] = None,
+        pos_offset: int = 0,
+    ) -> Tuple[torch.Tensor, List[torch.Tensor]]:
+        """
+        Incremental O(1) SSM-state forward pass for autoregressive decoding.
+        Prefill (`past_states is None`) processes `[B, T]` and returns per-layer states.
+        Decode (`past_states` provided) processes `[B, 1]` using the cached SSM states.
+        """
+        B, T = input_ids.shape
+        max_pos = self.pos_embed.size(1)
+        if pos_offset == 0 and T > max_pos:
+            pos = F.interpolate(
+                self.pos_embed.permute(0, 2, 1),
+                size=T,
+                mode="linear",
+                align_corners=False,
+            ).permute(0, 2, 1)
+            x = self.tok_embed(input_ids) + pos
+        elif pos_offset + T <= max_pos:
+            x = self.tok_embed(input_ids) + self.pos_embed[:, pos_offset : pos_offset + T, :]
+        else:
+            pos_idx = torch.arange(pos_offset, pos_offset + T, device=input_ids.device) % max_pos
+            x = self.tok_embed(input_ids) + self.pos_embed[:, pos_idx, :]
+
+        res_scale = 1.0 / math.sqrt(2.0 * len(self.layers)) if len(self.layers) > 4 else 1.0
+        new_states: List[torch.Tensor] = []
+        for idx, (omni, moe, ln1, ln2) in enumerate(zip(self.layers, self.moe_layers, self.layer_norms, self.moe_norms)):
+            init_s = past_states[idx] if past_states is not None else None
+            omni_out, state_i = omni(ln1(x), initial_ssm_state=init_s, return_final_state=True)
+            x = x + res_scale * omni_out
+            moe_out, _ = moe(ln2(x))
+            x = x + res_scale * moe_out
+            new_states.append(state_i)
+
+        latents = self.ln_f(x)
+        pred_logits = self.pred_head(latents)
+        return pred_logits, new_states

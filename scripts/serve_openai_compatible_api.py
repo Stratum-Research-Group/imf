@@ -189,7 +189,7 @@ def get_engine():
         if unexpected or non_scale_missing:
             print(f"[-] Checkpoint key mismatch! Missing: {non_scale_missing[:10]} (total missing={len(res.missing_keys)}), Unexpected: {unexpected[:10]} (total unexpected={len(unexpected)})")
             sys.exit(1)
-        print(f"[!] Warning: Checkpoint loaded with non-fatal missing .scale buffers: {res.missing_keys[:5]} (total {len(res.missing_keys)} keys)")
+        print(f"[*] Initialized {len(res.missing_keys)} default 1.0 .scale buffers for legacy checkpoint compatibility.")
         _WEIGHTS_LOADED = True
     finally:
         del sd
@@ -809,20 +809,25 @@ async def chat_completions(req: ChatCompletionRequest):
         def _run_sync_gen(c, ids, gen_len):
             use_cuda_amp = (c.device.type == "cuda")
             with torch.inference_mode():
-                for _ in range(gen_len):
+                pos_offset = 0
+                past_states = None
+                curr_tok = c
+                for step in range(gen_len):
                     if use_cuda_amp:
                         with torch.amp.autocast("cuda", dtype=torch.bfloat16):
-                            pred_logits, recon_logits, metrics = model(c)
+                            pred_logits, past_states = model.forward_with_states(
+                                curr_tok, past_states=past_states, pos_offset=pos_offset
+                            )
                     else:
-                        pred_logits, recon_logits, metrics = model(c)
+                        pred_logits, past_states = model.forward_with_states(
+                            curr_tok, past_states=past_states, pos_offset=pos_offset
+                        )
+                    pos_offset += curr_tok.size(1)
                     logits = pred_logits[:, -1, :].float() / max(req.temperature or 0.7, 1e-4)
                     probs = torch.softmax(logits, dim=-1)
                     next_tok = torch.multinomial(probs, num_samples=1)
-                    tok_id = next_tok.item()
-                    ids.append(tok_id)
-                    c = torch.cat([c, next_tok], dim=1)
-                    if c.size(1) > 512:
-                        c = c[:, -512:]
+                    ids.append(next_tok.item())
+                    curr_tok = next_tok
             return ids
 
         generated = await asyncio.to_thread(_run_sync_gen, curr, generated, max_gen)
