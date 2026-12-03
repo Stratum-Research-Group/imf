@@ -1,0 +1,135 @@
+-- imf:keep-core
+import Mathlib
+import Pilot.CayleyOrthogonal
+
+open Matrix
+
+namespace IMF.SymplecticClutch
+
+/-!
+# Symplectic Block Clutch Invariant (Closes K-489)
+
+Proves that coupling two dimensional layers `h₁ : Fin m → ℝ` and `h₂ : Fin n → ℝ`
+via skew-symmetric generators `Ω₁`, `Ω₂` and an arbitrary coupling matrix `C : Matrix (Fin n) (Fin m) ℝ`
+forms a skew-symmetric block generator:
+
+  Ω_clutch = [[Ω₁, -Cᵀ], [C, Ω₂]]
+
+and that its rational Cayley transform `U = (1 + Ω_clutch)⁻¹ * (1 - Ω_clutch)`
+is orthogonal and conserves total coupled energy `(U *ᵥ z) ⬝ᵥ (U *ᵥ z) = z ⬝ᵥ z`.
+-/
+
+/-- The coupled block generator `[[Ω₁, -Cᵀ], [C, Ω₂]]` is skew-symmetric whenever `Ω₁` and `Ω₂` are. -/
+theorem symplectic_clutch_skew {m n : ℕ}
+    (Ω₁ : Matrix (Fin m) (Fin m) ℝ) (hΩ₁ : Ω₁ᵀ = -Ω₁)
+    (Ω₂ : Matrix (Fin n) (Fin n) ℝ) (hΩ₂ : Ω₂ᵀ = -Ω₂)
+    (C : Matrix (Fin n) (Fin m) ℝ) :
+    (Matrix.fromBlocks Ω₁ (-Cᵀ) C Ω₂)ᵀ = -Matrix.fromBlocks Ω₁ (-Cᵀ) C Ω₂ := by
+  rw [Matrix.fromBlocks_transpose, Matrix.fromBlocks_neg]
+  rw [hΩ₁, hΩ₂, Matrix.transpose_neg, Matrix.transpose_transpose, neg_neg]
+
+/-- The Cayley transform of the symplectic block clutch is orthogonal (`Uᵀ * U = 1`). -/
+theorem symplectic_clutch_cayley_orthogonal {m n : ℕ}
+    (Ω₁ : Matrix (Fin m) (Fin m) ℝ) (hΩ₁ : Ω₁ᵀ = -Ω₁)
+    (Ω₂ : Matrix (Fin n) (Fin n) ℝ) (hΩ₂ : Ω₂ᵀ = -Ω₂)
+    (C : Matrix (Fin n) (Fin m) ℝ) :
+    let Ω : Matrix (Fin (m + n)) (Fin (m + n)) ℝ :=
+      (Matrix.fromBlocks Ω₁ (-Cᵀ) C Ω₂).reindex finSumFinEquiv finSumFinEquiv
+    let U := (1 + Ω)⁻¹ * (1 - Ω)
+    Uᵀ * U = 1 := by
+  intro Ω U
+  have hskew_sum : (Matrix.fromBlocks Ω₁ (-Cᵀ) C Ω₂)ᵀ = -Matrix.fromBlocks Ω₁ (-Cᵀ) C Ω₂ :=
+    symplectic_clutch_skew Ω₁ hΩ₁ Ω₂ hΩ₂ C
+  have hskew : Ωᵀ = -Ω := by
+    ext i j
+    have hij := congr_fun (congr_fun hskew_sum (finSumFinEquiv.symm i)) (finSumFinEquiv.symm j)
+    simpa [Ω, Matrix.reindex_apply, Matrix.transpose_apply] using hij
+  exact cayley_orthogonal Ω hskew
+
+/-- The symplectic block clutch conserves total coupled energy `‖h₁‖² + ‖h₂‖²` identically. -/
+theorem symplectic_clutch_energy_conservation {m n : ℕ}
+    (Ω₁ : Matrix (Fin m) (Fin m) ℝ) (hΩ₁ : Ω₁ᵀ = -Ω₁)
+    (Ω₂ : Matrix (Fin n) (Fin n) ℝ) (hΩ₂ : Ω₂ᵀ = -Ω₂)
+    (C : Matrix (Fin n) (Fin m) ℝ)
+    (z : Fin (m + n) → ℝ) :
+    let Ω : Matrix (Fin (m + n)) (Fin (m + n)) ℝ :=
+      (Matrix.fromBlocks Ω₁ (-Cᵀ) C Ω₂).reindex finSumFinEquiv finSumFinEquiv
+    let U := (1 + Ω)⁻¹ * (1 - Ω)
+    (U *ᵥ z) ⬝ᵥ (U *ᵥ z) = z ⬝ᵥ z := by
+  intro Ω U
+  have hU : Uᵀ * U = 1 := symplectic_clutch_cayley_orthogonal Ω₁ hΩ₁ Ω₂ hΩ₂ C
+  have h1 : (U *ᵥ z) ⬝ᵥ (U *ᵥ z) = (vecMul (U *ᵥ z) U) ⬝ᵥ z := by
+    rw [dotProduct_mulVec]
+  have h2 : vecMul (U *ᵥ z) U = (Uᵀ * U) *ᵥ z := by
+    rw [← mulVec_transpose, mulVec_mulVec]
+  rw [h1, h2, hU, one_mulVec]
+
+/-- Impedance-matched amplifier encoder/decoder round-trip:
+    for any orthonormal lift `Q` (`Qᵀ * Q = 1`) and non-zero gain `α ≠ 0`,
+    decoding `(α⁻¹ • Qᵀ)` after encoding `(α • Q)` recovers `x` identically. -/
+theorem amplifier_codec_roundtrip {d_low d_high : ℕ}
+    (Q : Matrix (Fin d_high) (Fin d_low) ℝ) (hQ : Qᵀ * Q = 1)
+    (α : ℝ) (hα : α ≠ 0) (x : Fin d_low → ℝ) :
+    (α⁻¹ • Qᵀ) *ᵥ ((α • Q) *ᵥ x) = x := by
+  rw [Matrix.mulVec_mulVec, Matrix.mul_smul, Matrix.smul_mul, smul_smul, mul_inv_cancel₀ hα,
+    one_smul, hQ, Matrix.one_mulVec]
+
+/-- Strict contraction of a dissipative step `(1 - ε) • z` vs. symplectic energy conservation:
+    for `0 < ε < 1` and `z ≠ 0`, dissipative energy is strictly less than `z ⬝ᵥ z`. -/
+theorem dissipative_strict_contraction {n : ℕ}
+    (ε : ℝ) (hε0 : 0 < ε) (hε1 : ε < 1)
+    (z : Fin n → ℝ) (hz : z ⬝ᵥ z > 0) :
+    ((1 - ε) • z) ⬝ᵥ ((1 - ε) • z) < z ⬝ᵥ z := by
+  have hdot : ((1 - ε) • z) ⬝ᵥ ((1 - ε) • z) = (1 - ε) ^ 2 * (z ⬝ᵥ z) := by
+    simp [dotProduct_smul, smul_dotProduct, sq, mul_assoc]
+  rw [hdot]
+  have hsq : (1 - ε) ^ 2 < 1 := by nlinarith
+  nlinarith
+
+/-- Skew-symmetric Padé-(2,2) / Neumann-3 algebraic error identity:
+    If `Aᵀ = -A`, then `P = 1 + 2 * (A + A^2 + A^3)` satisfies
+    `Pᵀ * P = 1 - 4 * A^4 - 4 * A^6` (unitary up to `O(A^4)`). -/
+theorem pade2_skew_unitarity_error {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ) (hA : Aᵀ = -A) :
+    let P := 1 + 2 * (A + A ^ 2 + A ^ 3)
+    Pᵀ * P = 1 - 4 * A ^ 4 - 4 * A ^ 6 := by
+  intro P
+  have hA2 : (A ^ 2)ᵀ = A ^ 2 := by
+    rw [sq, Matrix.transpose_mul, hA, neg_mul_neg, ← sq]
+  have hA3 : (A ^ 3)ᵀ = -A ^ 3 := by
+    have h3 : A ^ 3 = A ^ 2 * A := by noncomm_ring
+    rw [h3, Matrix.transpose_mul, hA, hA2, neg_mul]
+    noncomm_ring
+  have hPT : Pᵀ = 1 + 2 * (-A + A ^ 2 - A ^ 3) := by
+    dsimp [P]
+    simp only [Matrix.transpose_add, Matrix.transpose_one, Matrix.transpose_mul,
+      Matrix.transpose_ofNat, hA, hA2, hA3]
+    noncomm_ring
+  dsimp [P]
+  rw [hPT]
+  noncomm_ring
+
+/-- Gated clutch convex norm bound: for any `0 ≤ β ≤ 1` and norm-preserving
+    `x_c` (`‖x_c‖ = ‖x‖`), the ReZero / convex blend `(1 - β) • x + β • x_c`
+    satisfies `‖(1 - β) • x + β • x_c‖ ≤ ‖x‖`. -/
+theorem gated_clutch_convex_norm_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (β : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
+    (x x_c : E) (hnorm : ‖x_c‖ = ‖x‖) :
+    ‖(1 - β) • x + β • x_c‖ ≤ ‖x‖ := by
+  calc
+    ‖(1 - β) • x + β • x_c‖
+        ≤ ‖(1 - β) • x‖ + ‖β • x_c‖ := norm_add_le _ _
+    _ = |1 - β| * ‖x‖ + |β| * ‖x_c‖ := by rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs]
+    _ = (1 - β) * ‖x‖ + β * ‖x‖ := by
+          rw [abs_of_nonneg (sub_nonneg.mpr hβ1), abs_of_nonneg hβ0, hnorm]
+    _ = ‖x‖ := by ring
+
+#print axioms symplectic_clutch_skew
+#print axioms symplectic_clutch_cayley_orthogonal
+#print axioms symplectic_clutch_energy_conservation
+#print axioms amplifier_codec_roundtrip
+#print axioms dissipative_strict_contraction
+#print axioms pade2_skew_unitarity_error
+#print axioms gated_clutch_convex_norm_bound
+
+end IMF.SymplecticClutch

@@ -65,6 +65,7 @@ def run_single_training_run(
     resume_ckpt: str = "",
     use_molt_kv: bool = False,
     molt_loops: int = 2,
+    use_symplectic_clutch: bool = False,
 ) -> Dict[str, Any]:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.manual_seed(42)
@@ -81,6 +82,7 @@ def run_single_training_run(
         max_seq_len=seq_len,
         use_nextgen_geometry=use_nextgen_geometry,
         jepa_weight=0.1 if use_nextgen_geometry else 0.0,
+        use_symplectic_clutch=use_symplectic_clutch,
     ).to(device)
     if resume_ckpt and os.path.exists(resume_ckpt):
         from imf.imf_container import IMFReader
@@ -203,6 +205,8 @@ def main():
     ap.add_argument("--resume-ckpt", default="", help="Optional .imf v2 checkpoint to resume weights from")
     ap.add_argument("--grad-accum", type=int, default=4, help="Gradient accumulation steps")
     ap.add_argument("--ablate", action="store_true")
+    ap.add_argument("--ablate-clutch", action="store_true", help="A/B compare NextGen Polytope LM with vs. without SymplecticCayleyClutch")
+    ap.add_argument("--use-symplectic-clutch", action="store_true", help="Enable SymplecticCayleyClutch + ImpedanceMatchedAmplifierCodec")
     ap.add_argument("--stream-mix", action="store_true", help="Blend multi-domain prose, instructions, Lean 4, and Python into a packed token stream")
     ap.add_argument("--hf-stream", action="store_true", help="Optional HuggingFace streaming (FineWeb-Edu/OpenHermes) with local fallback")
     ap.add_argument("--use-molt-kv", action="store_true", help="Enable MoLTKVMemory cross-loop KV reuse during training")
@@ -265,6 +269,30 @@ def main():
         with open("benchmark_results/nextgen_polytope_training_ablation.json", "w") as f:
             json.dump(report, f, indent=2)
         print("[+] Saved ablation report to benchmark_results/nextgen_polytope_training_ablation.json")
+    elif args.ablate_clutch:
+        no_clutch = run_single_training_run(
+            "NextGen_Polytope_NoClutch", True, train_tokens, val_tokens, vocab_size,
+            steps=args.steps, d_model=args.d_model, num_layers=args.num_layers,
+            use_symplectic_clutch=False,
+        )
+        with_clutch = run_single_training_run(
+            "NextGen_Polytope_SymplecticClutch", True, train_tokens, val_tokens, vocab_size,
+            steps=args.steps, d_model=args.d_model, num_layers=args.num_layers,
+            use_symplectic_clutch=True,
+            save_prefix=args.save_prefix,
+        )
+        report = {
+            "measurement_class": "MEASURED_HARDWARE",
+            "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
+            "corpus": args.tokens,
+            "no_clutch": no_clutch,
+            "symplectic_clutch": with_clutch,
+            "val_ppl_delta": round(no_clutch["final_val_ppl"] - with_clutch["final_val_ppl"], 2),
+        }
+        os.makedirs("benchmark_results", exist_ok=True)
+        with open("benchmark_results/nextgen_symplectic_clutch_ablation.json", "w") as f:
+            json.dump(report, f, indent=2)
+        print("[+] Saved clutch ablation report to benchmark_results/nextgen_symplectic_clutch_ablation.json")
     else:
         run_single_training_run(
             "NextGen_Polytope_LM", True, train_tokens, val_tokens, vocab_size,
@@ -273,6 +301,7 @@ def main():
             resume_ckpt=args.resume_ckpt,
             use_molt_kv=args.use_molt_kv,
             molt_loops=args.molt_loops,
+            use_symplectic_clutch=args.use_symplectic_clutch,
         )
 
 

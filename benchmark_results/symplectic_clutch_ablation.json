@@ -1,0 +1,29 @@
+[
+  {
+    "mode": "uncoupled",
+    "device": "cuda",
+    "eval_loss": 3.2515140771865845,
+    "eval_acc": 0.17578125,
+    "clutch_norm_drift": 0.0,
+    "mean_gate_k": 0.0,
+    "train_sec": 4.08
+  },
+  {
+    "mode": "dissipative",
+    "device": "cuda",
+    "eval_loss": 3.307066887617111,
+    "eval_acc": 0.162109375,
+    "clutch_norm_drift": 0.722395870834589,
+    "mean_gate_k": 0.4620429798960686,
+    "train_sec": 3.01
+  },
+  {
+    "mode": "symplectic",
+    "device": "cuda",
+    "eval_loss": 3.2943595200777054,
+    "eval_acc": 0.173828125,
+    "clutch_norm_drift": 3.568000312981212e-07,
+    "mean_gate_k": 0.8022629469633102,
+    "train_sec": 2.88
+  }
+]

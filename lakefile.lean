@@ -378,6 +378,7 @@ lean_lib «IMF» where
     `IMF.RiemannianAdamW,
     `IMF.RussianDollCrossPolytopeSpec,
     `IMF.SpeculativeAcceptanceSpec,
+    `IMF.SymplecticClutchSpec,
     `IMF.UnifiedIntegerPrecisionETH,
     `JordanHolderTheoremProof,
     `KodairaSpencerProof,
