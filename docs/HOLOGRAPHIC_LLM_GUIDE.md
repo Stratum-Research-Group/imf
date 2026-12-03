@@ -167,3 +167,21 @@ Implemented and verified in [test_holographic_research_frontiers.py](file:///hom
    - Reduces mean phase error from `0.4853 rad` (naive real $E_8$) down to `0.3849 rad` (2-bit), `0.1953 rad` (3-bit), and **`0.0926 rad`** (4-bit, **5.2x lower**).
 5. **Noisy / Occluded Modality PPL (`data/real_text_sample.txt`):**
    - `HolographicLM` achieves `12.87` clean PPL (vs. `13.12` `IMFCayleyLM`) and holds at `13.17` (30% ASR dropout), `13.09` (20% OCR substitution), and `13.16` (25% packet-loss burst).
+
+---
+
+## 8. `HolographicLMv2` Head-to-Head & Alpaca Evaluation
+
+Implemented in [holographic_lm.py](file:///home/akarta/Projects/0.WiP/IMF/imf/models/holographic_lm.py) and evaluated in [train_and_eval_holographic_v2.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/train_and_eval_holographic_v2.py) ([holographic_v2_eval.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_v2_eval.json)):
+
+### 8.1 Head-to-Head on `data/real_text_sample.txt` (`dim=192, 2 layers, 150 steps`)
+
+| Model | Params | Train Throughput | Clean Val PPL | 20%-Erased Val PPL |
+| :--- | :---: | :---: | :---: | :---: |
+| **`IMFCayleyLM`** | 420,864 | 27,661.2 tok/s | 13.01 | 13.01 |
+| **`HolographicLM_v1`** | 1,750,274 | 7,361.0 tok/s | 11.92 | 11.99 |
+| **`HolographicLM_v2`** | 2,046,338 | 7,085.6 tok/s | **11.70** | **11.73** |
+
+### 8.2 Scaled `HolographicLMv2` on `alpaca_instructions_2k.json` (`dim=288, 3 layers, 6.81M params, 400 steps`)
+- **Validation PPL:** `8.67` (`elapsed_s = 79.74s`, `3,852.5 tok/s`, checkpoint saved to `checkpoints/holographic_lm_v2_alpaca.pt`).
+- **Observed Prompt Quality:** At 6.8M byte-level parameters / 400 steps (~307k tokens seen), the model learns Alpaca prompt/response formatting (`### Response:`) and English word/punctuation statistics, but produces non-semantic English-like babble—meaning true semantic instruction-following requires BPE tokenization and multi-epoch pretraining just like a standard Transformer.

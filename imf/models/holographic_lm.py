@@ -12,8 +12,9 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from imf.holographic_hrr_layer import HolographicSequenceBlock
+from imf.holographic_hybrid_router import HybridHolographicLiteralLayer
 from imf.holographic_leech_ecc import HolographicGolayECC
-from imf.holographic_mera_bulk import HolographicMERABulk
+from imf.holographic_mera_bulk import CausalHolographicMERABulk, HolographicMERABulk
 
 
 class HolographicTransformerLayer(nn.Module):
@@ -84,5 +85,101 @@ class HolographicLM(nn.Module):
         for _ in range(max_new_tokens):
             logits = self(ids)
             next_tok = logits[:, -1, :].argmax(dim=-1, keepdim=True)
+            ids = torch.cat([ids, next_tok], dim=1)
+        return ids
+
+
+class HolographicTransformerLayerV2(nn.Module):
+    """
+    Unified v2 layer combining all 5 research frontiers:
+      1. O(log L) ParallelComplexHRRState + sparse top-K literal cache (HybridHolographicLiteralLayer)
+      2. Strictly Causal MERA Bulk on D_kappa^n (CausalHolographicMERABulk)
+      3. G_24 Golay ECC projection (HolographicGolayECC, soft in train, hard in eval)
+      4. Pre-norm GELU FFN
+    """
+
+    def __init__(self, dim: int, num_scales: int = 2, top_k: int = 8, init_decay: float = 0.95):
+        super().__init__()
+        self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k, init_decay=init_decay)
+        self.causal_mera = CausalHolographicMERABulk(dim=dim, num_scales=num_scales)
+        self.golay_ecc = HolographicGolayECC(dim=dim)
+        self.ffn_norm = nn.LayerNorm(dim)
+        self.ffn = nn.Sequential(
+            nn.Linear(dim, dim * 2),
+            nn.GELU(),
+            nn.Linear(dim * 2, dim),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.hybrid(x)
+        x = self.causal_mera(x)
+        x = self.golay_ecc(x, hard=not self.training)
+        x = x + self.ffn(self.ffn_norm(x))
+        return x
+
+
+class HolographicLMv2(nn.Module):
+    """
+    Upgraded Holographic Language Model (v2) with O(log L) parallel complex scan,
+    strictly causal MERA bulk, sparse literal router, and G_24 Golay ECC.
+    """
+
+    def __init__(
+        self,
+        vocab_size: int = 256,
+        dim: int = 384,
+        num_layers: int = 3,
+        num_scales: int = 2,
+        top_k: int = 8,
+        init_decay: float = 0.95,
+    ):
+        super().__init__()
+        if dim % 24 != 0:
+            raise ValueError(f"dim must be divisible by 24 for Golay ECC, got {dim}")
+        self.vocab_size = vocab_size
+        self.dim = dim
+
+        self.tok_emb = nn.Embedding(vocab_size, dim)
+        self.layers = nn.ModuleList(
+            [
+                HolographicTransformerLayerV2(
+                    dim=dim, num_scales=num_scales, top_k=top_k, init_decay=init_decay
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.norm_f = nn.LayerNorm(dim)
+        self.lm_head = nn.Linear(dim, vocab_size, bias=False)
+        self.lm_head.weight = self.tok_emb.weight
+
+    def forward(self, input_ids: torch.Tensor, prompt_mask: torch.Tensor | None = None) -> torch.Tensor:
+        h = self.tok_emb(input_ids)
+        if prompt_mask is not None:
+            h = h * prompt_mask.unsqueeze(-1)
+        for layer in self.layers:
+            h = layer(h)
+        return self.lm_head(self.norm_f(h))
+
+    @torch.no_grad()
+    def generate(
+        self,
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 64,
+        temperature: float = 0.8,
+        top_k: int = 20,
+    ) -> torch.Tensor:
+        self.eval()
+        ids = prompt_ids
+        for _ in range(max_new_tokens):
+            logits = self(ids)[:, -1, :]
+            if temperature <= 0.0:
+                next_tok = logits.argmax(dim=-1, keepdim=True)
+            else:
+                logits = logits / temperature
+                if top_k > 0:
+                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                    logits[logits < v[:, [-1]]] = float("-inf")
+                probs = F.softmax(logits, dim=-1)
+                next_tok = torch.multinomial(probs, num_samples=1)
             ids = torch.cat([ids, next_tok], dim=1)
         return ids
