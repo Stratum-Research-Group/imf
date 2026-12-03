@@ -506,13 +506,11 @@ class BlockDiagonalSymplecticClutch(nn.Module):
         return self.dt_max * torch.sigmoid(self.raw_dt)
 
     def _butterfly_mix(self, hh: torch.Tensor, hl: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
-        # Orthogonal cross-block permutation: transpose block & channel axes (or cyclic shift)
+        # Global orthogonal stride/transpose permutation across (num_blocks, block_dim):
+        # strictly norm-preserving (P^T P = I) while mixing every block globally in 1 step.
         N = hh.shape[0]
-        hh_b = hh.view(N, self.num_blocks, self.b_high)
-        hl_b = hl.view(N, self.num_blocks, self.b_low)
-        # Cyclic channel-dependent block roll is strictly orthogonal (P^T P = I)
-        hh_perm = torch.roll(hh_b, shifts=1, dims=1).reshape(N, self.d_high)
-        hl_perm = torch.roll(hl_b, shifts=-1, dims=1).reshape(N, self.d_low)
+        hh_perm = hh.view(N, self.num_blocks, self.b_high).transpose(1, 2).contiguous().reshape(N, self.d_high)
+        hl_perm = hl.view(N, self.num_blocks, self.b_low).transpose(1, 2).contiguous().reshape(N, self.d_low)
         return hh_perm, hl_perm
 
     def forward(self, h_high: torch.Tensor, h_low: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:

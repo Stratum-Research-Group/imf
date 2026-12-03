@@ -53,10 +53,13 @@ The test models a nested 3-tier dimensional hierarchy connected by inter-dimensi
 
 ## 4. Production Integration & Hardware Verification Summary
 
-- **Lean 4 Formalization ([`lean/IMF/SymplecticClutchSpec.lean`](../../lean/IMF/SymplecticClutchSpec.lean)):** 7 theorems (`symplectic_clutch_skew`, `symplectic_clutch_cayley_orthogonal`, `symplectic_clutch_energy_conservation`, `amplifier_codec_roundtrip`, `dissipative_strict_contraction`, `pade2_skew_unitarity_error`, `gated_clutch_convex_norm_bound`) verified clean under `verify_lean4_axioms.py` (`1395 theorems; failures: 0`, `459` files audited).
+- **Lean 4 Formalization ([`lean/IMF/SymplecticClutchSpec.lean`](../../lean/IMF/SymplecticClutchSpec.lean)):** 8 theorems (`symplectic_clutch_skew`, `symplectic_clutch_cayley_orthogonal`, `symplectic_clutch_energy_conservation`, `amplifier_codec_roundtrip`, `dissipative_strict_contraction`, `pade2_skew_unitarity_error`, `gated_clutch_convex_norm_bound`, `composed_isometry_norm_preservation`) verified clean under `lake env lean` and `verify_lean4_axioms.py` (`0 sorry`, standard CIC axioms only).
+- **512D / 8-Layer / 1,200-Step Real-Corpus GPU Ablation (`frontier_technical_tokens_4k.pt`, RTX 5060 Ti):**
+  - `NextGen_Polytope_NoClutch`: `final_ppl=4.62` (`ce=1.5296`), `6,042 tok/s`, `expert_cv=0.0976`, `vram=1472.7 MiB`
+  - `NextGen_Polytope_SymplecticClutch` (`BlockDiagonalSymplecticClutch` $\mathfrak{so}(24)^{\oplus 64}$ + global transpose mix, SM 12.0 `.so`): **`final_ppl=4.59`** (`ce=1.5242`), `3,669 tok/s`, **`expert_cv=0.0778`**, `vram=1569.9 MiB`, exported `checkpoints/imf_nextgen_clutch_512d_v2.imf` (`228.41 MB`).
 - **256D / 6-Layer / 600-Step Real-Corpus GPU Ablation (`frontier_technical_tokens_4k.pt`, RTX 5060 Ti):**
   - `NextGen_Polytope_NoClutch`: `final_ppl=8.06` (`ce=2.0870`), `3,326 tok/s`, `expert_cv=0.003`, `vram=393.7 MiB`
   - `NextGen_Polytope_SymplecticClutch` (ReZero + `pade2` + `rank=8` + `fft_lift`): **`final_ppl=7.99`** (`ce=2.0777`), **`3,656 tok/s`**, `expert_cv=0.003`, `vram=443.3 MiB`
-- **Delta-Rule `Sym2AssociativeMemory` MQAR (`T=49`, `num_pairs=16`, `400` steps):** `SymplecticClutch` `acc=0.0208` (`loss=4.9351`) vs. `NoClutch` `acc=0.0134` (`loss=4.9447`).
-- **Real-Token `.weft` $\to$ `IMF` Bridge (`weft2_sft_15k.weft`):** `582 tok/s`, `max_norm_drift=9.54e-07` on CUDA (`model.layers.0.mlp.routed_experts.0.down_proj`).
-- **Pytest (`tests/test_symplectic_clutch.py`):** 12/12 passed (`83.80s`), including SM 12.0 `.so` kernel parity, Triton autograd, `.imf` v2 round-trip, `torch.compile`, and FastAPI `TestClient` `.weft` serving.
+- **Real-Token `.weft` $\to$ `IMF` Bridge (`weft2_sft_15k.weft`):** **`53,675 tok/s`** (CUDA-event steady state), `max_norm_drift=9.54e-07`.
+- **Aligned Speculative `.weft` $\to$ `IMF` Verify (`weft2_sft_15k.weft`):** `accept_rate=0.125`, **`2,393 tok/s`** (CUDA-event steady state).
+- **Suite Verification:** `make test-clutch` (`nvcc` + `lake env lean` + `pytest`: 13/13 passed), `make test-forensics` (7/7 passed), `make test-kernels` (3/3 passed).
