@@ -195,3 +195,13 @@ Implemented in [holographic_tokenizer.py](file:///home/akarta/Projects/0.WiP/IMF
 - Trained to `vocab_size=1024` on `alpaca_instructions_2k.json` ([train_holographic_v2_bpe.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/train_holographic_v2_bpe.py), [holographic_v2_bpe_eval.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_v2_bpe_eval.json)):
   - Compressed `739,886` bytes into `361,453` subword tokens (**`2.047` bytes/token**).
   - `HolographicLMv2` (`7.03M` params, `dim=288`, `500` steps, `2,883.2 tok/s`): `val_ppl = 50.57` over `vocab=1024` ($\approx 6.8$ per-byte PPL), generating real English function words and recovering `### Response:` formatting even on typo-corrupted prompts.
+
+---
+
+## 10. Long Multi-Epoch BPE Training (`2,500` Steps, `1.92M` Tokens)
+
+Script: [train_holographic_v2_bpe_long.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/train_holographic_v2_bpe_long.py) | Results: [holographic_v2_bpe_long_eval.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_v2_bpe_long_eval.json)
+
+- **Config:** `HolographicLMv2` (`7.03M` params, `dim=288`, `3` layers, `vocab=1024`), `2,500` steps (`1,920,000` tokens, ~5.3 epochs of Alpaca), Cosine LR `2e-3 -> 1e-4`, `555.08s` (`3,458.9 tok/s`).
+- **Convergence:** `train_loss` dropped `8.8394 -> 2.5236`; `val_ppl` dropped `71.13 -> 32.25` (best at step `2250`, $\approx 5.46$ per-byte PPL).
+- **Prompt Behavior:** Learned numbered-list priming (`"1. "` for `"Give three tips..."`), multi-turn Alpaca formatting, and real English vocabulary, while factual QA remains limited by the `7M` parameter / `740 KB` corpus scale.
