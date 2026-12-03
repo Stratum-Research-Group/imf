@@ -127,3 +127,23 @@ The end-to-end model ([holographic_lm.py](file:///home/akarta/Projects/0.WiP/IMF
 1. **Concise & thematic > noisy & bloated:** Unrelated filler or distractor tokens consume superposition capacity ($\sqrt{d/N}$).
 2. **Hierarchical structure helps:** Organizing prompts from high-level goal $\to$ constraints $\to$ query aligns with the MERA RG scales on $\mathbb{D}_\kappa^n$.
 3. **Graceful under typos/truncation:** Missing or corrupted tokens degrade recall smoothly rather than causing hard attention-sink failures.
+
+---
+
+## 6. Real-Text Language Modeling Ablation (`HolographicLM` vs. `IMFCayleyLM`)
+
+Command:
+
+```bash
+PYTHONPATH=. .venv/bin/python benchmarks/ablation_holographic_vs_cayley_lm.py
+```
+
+Trained from scratch on [real_text_sample.txt](file:///home/akarta/Projects/0.WiP/IMF/data/real_text_sample.txt) (90/10 train/val split, byte-level `vocab_size=256`, `dim=192`, `num_layers=2`, `seq_len=64`, `batch_size=16`, `150` AdamW steps on RTX 5060 Ti; saved to [holographic_lm_ablation.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_lm_ablation.json)):
+
+| Model | Params | Train Throughput | Val Loss | Val PPL | 20%-Erased Val PPL |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`IMFCayleyLM`** | 420,864 | 19,909.9 tok/s | 2.5582 | 12.91 | 12.91 |
+| **`HolographicLM`** | 1,750,274 | 3,264.2 tok/s | **2.4571** | **11.67** | **11.58** |
+
+- `HolographicLM` achieves lower validation perplexity (**`11.67` vs. `12.91`**) because HRR superposition and MERA bulk scales mix cross-token context (whereas `IMFCayleySequenceLayer` operates token-wise without cross-token recurrence), while maintaining stability under 20% prefix erasure.
+- Training throughput of `HolographicLM` (`3,264.2 tok/s`) reflects the unfused PyTorch autograd loop; adding a custom Triton backward pass for `fused_cayley_hrr_scan` would close the training speed gap.
