@@ -185,3 +185,13 @@ Implemented in [holographic_lm.py](file:///home/akarta/Projects/0.WiP/IMF/imf/mo
 ### 8.2 Scaled `HolographicLMv2` on `alpaca_instructions_2k.json` (`dim=288, 3 layers, 6.81M params, 400 steps`)
 - **Validation PPL:** `8.67` (`elapsed_s = 79.74s`, `3,852.5 tok/s`, checkpoint saved to `checkpoints/holographic_lm_v2_alpaca.pt`).
 - **Observed Prompt Quality:** At 6.8M byte-level parameters / 400 steps (~307k tokens seen), the model learns Alpaca prompt/response formatting (`### Response:`) and English word/punctuation statistics, but produces non-semantic English-like babble—meaning true semantic instruction-following requires BPE tokenization and multi-epoch pretraining just like a standard Transformer.
+
+---
+
+## 9. Lossless Byte-Level BPE Tokenizer (`HolographicByteBPETokenizer`)
+
+Implemented in [holographic_tokenizer.py](file:///home/akarta/Projects/0.WiP/IMF/imf/holographic_tokenizer.py) and verified in [test_holographic_tokenizer.py](file:///home/akarta/Projects/0.WiP/IMF/tests/test_holographic_tokenizer.py) (**1 passed** in `9.39s`):
+- Base vocabulary: `4` special tokens (`<pad>`, `<unk>`, `<bos>`, `<eos>`) + `256` raw byte tokens (`0x00..0xFF`), guaranteeing zero `<unk>` on arbitrary UTF-8 and preserving whitespace/newlines.
+- Trained to `vocab_size=1024` on `alpaca_instructions_2k.json` ([train_holographic_v2_bpe.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/train_holographic_v2_bpe.py), [holographic_v2_bpe_eval.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_v2_bpe_eval.json)):
+  - Compressed `739,886` bytes into `361,453` subword tokens (**`2.047` bytes/token**).
+  - `HolographicLMv2` (`7.03M` params, `dim=288`, `500` steps, `2,883.2 tok/s`): `val_ppl = 50.57` over `vocab=1024` ($\approx 6.8$ per-byte PPL), generating real English function words and recovering `### Response:` formatting even on typo-corrupted prompts.
