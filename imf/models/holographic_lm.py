@@ -53,7 +53,6 @@ class HolographicLM(nn.Module):
         self.dim = dim
 
         self.tok_emb = nn.Embedding(vocab_size, dim)
-        nn.init.normal_(self.tok_emb.weight, std=0.02)
         self.layers = nn.ModuleList(
             [
                 HolographicTransformerLayer(dim=dim, num_scales=num_scales, init_decay=init_decay)

@@ -7,6 +7,7 @@ top-32 literal cache, trained in bfloat16 with gradient checkpointing on
 the 16 GB RTX 5060 Ti.
 """
 
+import argparse
 import json
 import math
 import os
@@ -39,6 +40,12 @@ def _eval_ppl(model: HolographicMoELM, val_data: torch.Tensor, vocab_size: int, 
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--resume", default="", help="Optional checkpoint path to resume weights from")
+    parser.add_argument("--steps", type=int, default=1200)
+    parser.add_argument("--lr", type=float, default=0.25)
+    args = parser.parse_args()
+
     device = "cuda" if torch.cuda.is_available() else "cpu"
     assert device == "cuda", "CUDA required for 1.14B HolographicMoELM"
 
@@ -58,12 +65,16 @@ def main() -> None:
         top_k_lit=32,
         gradient_checkpointing=True,
     ).to(dtype=torch.bfloat16, device=device)
+    if args.resume and os.path.exists(args.resume):
+        ckpt = torch.load(args.resume, map_location=device, weights_only=True)
+        model.load_state_dict(ckpt["model_state_dict"])
+        print(f"[Resume] Loaded weights from {args.resume} (prev val_ppl={ckpt.get('val_ppl')})", flush=True)
     params = sum(p.numel() for p in model.parameters())
     print(f"[Model] HolographicMoELM-1.14B params={params:,}", flush=True)
 
-    steps, batch_size, seq_len = 1200, 8, 128
-    opt = torch.optim.SGD(model.parameters(), lr=0.25, momentum=0.9, weight_decay=1e-4)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps, eta_min=0.02)
+    steps, batch_size, seq_len = args.steps, 8, 128
+    opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps, eta_min=args.lr * 0.08)
 
     os.makedirs("checkpoints", exist_ok=True)
     ckpt_path = "checkpoints/holographic_moe_1b_leech.pt"

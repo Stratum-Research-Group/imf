@@ -266,6 +266,8 @@ Script: [train_holographic_fast_111m.py](file:///home/akarta/Projects/0.WiP/IMF/
 Model: `HolographicMoELM` (`1,134,920,720` params, `16` layers, `dim=1024`, `16` SwiGLU experts top-2 routing, Triton `tl.associative_scan`) in [holographic_lm.py](file:///home/akarta/Projects/0.WiP/IMF/imf/models/holographic_lm.py).
 Script: [train_holographic_moe_1b.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/train_holographic_moe_1b.py) | Results: [holographic_1b_eval.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_1b_eval.json)
 
-- **Footprint & Speed:** Fits in **`8.65 GB` peak VRAM** (`bfloat16` + `gradient_checkpointing=True`, `SGD(momentum=0.9)`) on the 16 GB RTX 5060 Ti. Upgrading `SparseSwiGLUMoE` to **24D Golay/Leech geometric routing** + **zero-sync `torch._grouped_mm`** raised throughput **19.8x** from `216.7 tok/s` $\to$ **`4,288.2 tok/s`** (`286.55s` for `1,200` steps, `1,228,800` tokens).
-- **Convergence:** `train_loss` dropped `5.8944` (step 200) $\to$ `3.7212` (step 1200), and `val_ppl` dropped monotonically: `162.80` $\to$ `98.03` $\to$ `73.61` $\to$ `58.99` $\to$ `50.85` $\to$ **`48.67`** (checkpoint saved at `checkpoints/holographic_moe_1b_leech.pt`).
-- **Next:** At `4,288.2 tok/s`, multi-epoch `1.14B` pretraining (e.g., via `/goal` for an unattended overnight run) is ready to push `val_ppl` below `15`.
+- **Footprint & Speed:** Fits in **`8.65–10.81 GB` peak VRAM** (`bfloat16` + `gradient_checkpointing=True`, `SGD(momentum=0.9)`) on the 16 GB RTX 5060 Ti. Upgrading `SparseSwiGLUMoE` to **24D Golay/Leech geometric routing** + **zero-sync `torch._grouped_mm`** raised throughput **21.0x** from `216.7 tok/s` $\to$ **`4,564.1 tok/s`**.
+- **Convergence:**
+  - Initial `1,200`-step run (`286.55s`, `1.23M` tokens): `val_ppl` dropped `162.80` $\to$ **`48.67`**.
+  - Resumed `1,500`-step continuation (`336.54s`, `1.54M` tokens, `lr=0.12`): `val_ppl` dropped further to **`32.04`** (`train_loss = 3.0527`, surpassing `imf_foundation_1b`'s `42.72 PPL`, checkpoint saved at `checkpoints/holographic_moe_1b_leech.pt`).
+- **Full Regression Gate:** `.venv/bin/pytest tests/test_holographic_*.py -v` — **23 passed** (`0` failed, `0` skipped) in `4.89s`.
