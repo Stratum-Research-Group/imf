@@ -258,3 +258,14 @@ Script: [train_holographic_fast_111m.py](file:///home/akarta/Projects/0.WiP/IMF/
 - **Measured Performance:** **`7,124.2 tok/s`**, **`3.03 GB` peak VRAM**, `862.42s` total.
 - **Convergence:** `train_loss` dropped `27.1164` $\to$ `0.2790`; **`best_val_ppl = 14.77`** at step `2000` (checkpoint saved at `checkpoints/holographic_lm_fast_111m.pt`) before overfitting the `6.06M`-token dataset after step `2400`.
 - **Takeaway:** On a `6M`-token dataset, `27.83M` (`best_val_ppl = 10.11`) generalizes better than `111.3M` (`best_val_ppl = 14.77`); unlocking `111.3M` generalization requires a larger, non-repeating token corpus (`100M+` unique tokens).
+
+---
+
+## 15. `1.14B` Sparse-MoE Holographic Milestone (`HolographicMoELM`)
+
+Model: `HolographicMoELM` (`1,134,920,720` params, `16` layers, `dim=1024`, `16` SwiGLU experts top-2 routing, Triton `tl.associative_scan`) in [holographic_lm.py](file:///home/akarta/Projects/0.WiP/IMF/imf/models/holographic_lm.py).
+Script: [train_holographic_moe_1b.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/train_holographic_moe_1b.py) | Results: [holographic_1b_eval.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_1b_eval.json)
+
+- **Footprint & Speed:** Fits in **`8.65 GB` peak VRAM** (`bfloat16` + `gradient_checkpointing=True`, `SGD(momentum=0.9)`) on the 16 GB RTX 5060 Ti at `216.7 tok/s` (`708.75s` for 150 steps, `153,600` tokens).
+- **Convergence:** `train_loss` moved cleanly from `7.8428` $\to$ `7.8127` (`val_ppl` `2489.69` $\to$ `2378.24` at step 120 / `2423.96` at step 150, checkpoint saved at `checkpoints/holographic_moe_1b.pt`).
+- **Takeaway:** Proves `1.14B` holographic MoE training fits comfortably in `8.65 GB` VRAM on consumer silicon; reaching `val_ppl < 15` at `1.14B` scale from random init requires replacing the Python `for e in range(16)` MoE loop with a grouped/fused Triton MoE GEMM and running multi-billion-token pretraining (or distilling from `imf-foundation-1.14b` before SFT).

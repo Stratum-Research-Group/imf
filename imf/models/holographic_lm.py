@@ -52,6 +52,7 @@ class HolographicLM(nn.Module):
         self.dim = dim
 
         self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
         self.layers = nn.ModuleList(
             [
                 HolographicTransformerLayer(dim=dim, num_scales=num_scales, init_decay=init_decay)
@@ -88,6 +89,132 @@ class HolographicLM(nn.Module):
         for _ in range(max_new_tokens):
             logits = self(ids)
             next_tok = logits[:, -1, :].argmax(dim=-1, keepdim=True)
+            ids = torch.cat([ids, next_tok], dim=1)
+        return ids
+
+
+class SparseSwiGLUMoE(nn.Module):
+    """
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    """
+
+    def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
+        super().__init__()
+        self.dim = dim
+        self.num_experts = num_experts
+        self.top_k = top_k
+        self.router = nn.Linear(dim, num_experts, bias=False)
+        self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        bsz, seq_len, dim = x.shape
+        flat = x.reshape(-1, dim)  # [N, D]
+        logits = self.router(flat)
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
+        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+
+        out = torch.zeros_like(flat)
+        for e in range(self.num_experts):
+            # Mask tokens routed to expert e across any of the top_k slots
+            mask_k = (top_idx == e)  # [N, 2]
+            tok_mask = mask_k.any(dim=-1)
+            if not tok_mask.any():
+                continue
+            inp = flat[tok_mask]  # [M, D]
+            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
+            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+            out[tok_mask] += w_tok * (h @ self.w2[e])
+
+        return out.reshape(bsz, seq_len, dim)
+
+
+class HolographicMoELayer(nn.Module):
+    def __init__(self, dim: int = 1024, hidden_dim: int = 1248, num_experts: int = 16, top_k_experts: int = 2, top_k_lit: int = 32):
+        super().__init__()
+        self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k_lit)
+        self.moe_norm = nn.RMSNorm(dim)
+        self.moe = SparseSwiGLUMoE(dim=dim, hidden_dim=hidden_dim, num_experts=num_experts, top_k=top_k_experts)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.hybrid(x)
+        x = x + self.moe(self.moe_norm(x))
+        return x
+
+
+class HolographicMoELM(nn.Module):
+    """
+    1.14B-Parameter Holographic Sparse-MoE Language Model:
+      - 16 layers, dim=1024, 16 SwiGLU experts (top-2 routing)
+      - Triton tl.associative_scan O(log L) parallel complex HRR + top-32 literal cache
+      - Supports gradient checkpointing + bf16 weights for 16 GB GPU training
+    """
+
+    def __init__(
+        self,
+        vocab_size: int = 2048,
+        dim: int = 1024,
+        num_layers: int = 16,
+        hidden_dim: int = 1248,
+        num_experts: int = 16,
+        top_k_experts: int = 2,
+        top_k_lit: int = 32,
+        gradient_checkpointing: bool = True,
+    ):
+        super().__init__()
+        self.vocab_size = vocab_size
+        self.dim = dim
+        self.gradient_checkpointing = gradient_checkpointing
+
+        self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
+        self.layers = nn.ModuleList(
+            [
+                HolographicMoELayer(
+                    dim=dim,
+                    hidden_dim=hidden_dim,
+                    num_experts=num_experts,
+                    top_k_experts=top_k_experts,
+                    top_k_lit=top_k_lit,
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.norm_f = nn.RMSNorm(dim)
+        self.lm_head = nn.Linear(dim, vocab_size, bias=False)
+        self.lm_head.weight = self.tok_emb.weight
+
+    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
+        h = self.tok_emb(input_ids)
+        for layer in self.layers:
+            if self.gradient_checkpointing and self.training:
+                h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
+            else:
+                h = layer(h)
+        return self.lm_head(self.norm_f(h))
+
+    @torch.no_grad()
+    def generate(
+        self,
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 96,
+        temperature: float = 0.6,
+        top_k: int = 20,
+    ) -> torch.Tensor:
+        self.eval()
+        ids = prompt_ids
+        for _ in range(max_new_tokens):
+            logits = self(ids)[:, -1, :]
+            if temperature <= 0.0:
+                next_tok = logits.argmax(dim=-1, keepdim=True)
+            else:
+                logits = logits / temperature
+                if top_k > 0:
+                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                    logits[logits < v[:, [-1]]] = float("-inf")
+                probs = F.softmax(logits, dim=-1)
+                next_tok = torch.multinomial(probs, num_samples=1)
             ids = torch.cat([ids, next_tok], dim=1)
         return ids
 
@@ -129,6 +256,7 @@ class HolographicLMFast(nn.Module):
         self.vocab_size = vocab_size
         self.dim = dim
         self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
         self.layers = nn.ModuleList(
             [HolographicFastLayer(dim=dim, top_k=top_k, init_decay=init_decay) for _ in range(num_layers)]
         )
@@ -142,6 +270,132 @@ class HolographicLMFast(nn.Module):
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
             h = layer(h)
+        return self.lm_head(self.norm_f(h))
+
+    @torch.no_grad()
+    def generate(
+        self,
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 96,
+        temperature: float = 0.6,
+        top_k: int = 20,
+    ) -> torch.Tensor:
+        self.eval()
+        ids = prompt_ids
+        for _ in range(max_new_tokens):
+            logits = self(ids)[:, -1, :]
+            if temperature <= 0.0:
+                next_tok = logits.argmax(dim=-1, keepdim=True)
+            else:
+                logits = logits / temperature
+                if top_k > 0:
+                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                    logits[logits < v[:, [-1]]] = float("-inf")
+                probs = F.softmax(logits, dim=-1)
+                next_tok = torch.multinomial(probs, num_samples=1)
+            ids = torch.cat([ids, next_tok], dim=1)
+        return ids
+
+
+class SparseSwiGLUMoE(nn.Module):
+    """
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    """
+
+    def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
+        super().__init__()
+        self.dim = dim
+        self.num_experts = num_experts
+        self.top_k = top_k
+        self.router = nn.Linear(dim, num_experts, bias=False)
+        self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        bsz, seq_len, dim = x.shape
+        flat = x.reshape(-1, dim)  # [N, D]
+        logits = self.router(flat)
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
+        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+
+        out = torch.zeros_like(flat)
+        for e in range(self.num_experts):
+            # Mask tokens routed to expert e across any of the top_k slots
+            mask_k = (top_idx == e)  # [N, 2]
+            tok_mask = mask_k.any(dim=-1)
+            if not tok_mask.any():
+                continue
+            inp = flat[tok_mask]  # [M, D]
+            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
+            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+            out[tok_mask] += w_tok * (h @ self.w2[e])
+
+        return out.reshape(bsz, seq_len, dim)
+
+
+class HolographicMoELayer(nn.Module):
+    def __init__(self, dim: int = 1024, hidden_dim: int = 1248, num_experts: int = 16, top_k_experts: int = 2, top_k_lit: int = 32):
+        super().__init__()
+        self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k_lit)
+        self.moe_norm = nn.RMSNorm(dim)
+        self.moe = SparseSwiGLUMoE(dim=dim, hidden_dim=hidden_dim, num_experts=num_experts, top_k=top_k_experts)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.hybrid(x)
+        x = x + self.moe(self.moe_norm(x))
+        return x
+
+
+class HolographicMoELM(nn.Module):
+    """
+    1.14B-Parameter Holographic Sparse-MoE Language Model:
+      - 16 layers, dim=1024, 16 SwiGLU experts (top-2 routing)
+      - Triton tl.associative_scan O(log L) parallel complex HRR + top-32 literal cache
+      - Supports gradient checkpointing + bf16 weights for 16 GB GPU training
+    """
+
+    def __init__(
+        self,
+        vocab_size: int = 2048,
+        dim: int = 1024,
+        num_layers: int = 16,
+        hidden_dim: int = 1248,
+        num_experts: int = 16,
+        top_k_experts: int = 2,
+        top_k_lit: int = 32,
+        gradient_checkpointing: bool = True,
+    ):
+        super().__init__()
+        self.vocab_size = vocab_size
+        self.dim = dim
+        self.gradient_checkpointing = gradient_checkpointing
+
+        self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
+        self.layers = nn.ModuleList(
+            [
+                HolographicMoELayer(
+                    dim=dim,
+                    hidden_dim=hidden_dim,
+                    num_experts=num_experts,
+                    top_k_experts=top_k_experts,
+                    top_k_lit=top_k_lit,
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.norm_f = nn.RMSNorm(dim)
+        self.lm_head = nn.Linear(dim, vocab_size, bias=False)
+        self.lm_head.weight = self.tok_emb.weight
+
+    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
+        h = self.tok_emb(input_ids)
+        for layer in self.layers:
+            if self.gradient_checkpointing and self.training:
+                h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
+            else:
+                h = layer(h)
         return self.lm_head(self.norm_f(h))
 
     @torch.no_grad()
@@ -229,6 +483,7 @@ class HolographicLMv3(nn.Module):
         self.gradient_checkpointing = gradient_checkpointing
 
         self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
         self.layers = nn.ModuleList(
             [
                 HolographicTransformerLayerV3(
@@ -254,6 +509,132 @@ class HolographicLMv3(nn.Module):
                 h = layer(h)
         ecc_out = self.boundary_ecc(h, hard=False)
         h = h + torch.sigmoid(self.ecc_gate) * (ecc_out - h)
+        return self.lm_head(self.norm_f(h))
+
+    @torch.no_grad()
+    def generate(
+        self,
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 96,
+        temperature: float = 0.6,
+        top_k: int = 20,
+    ) -> torch.Tensor:
+        self.eval()
+        ids = prompt_ids
+        for _ in range(max_new_tokens):
+            logits = self(ids)[:, -1, :]
+            if temperature <= 0.0:
+                next_tok = logits.argmax(dim=-1, keepdim=True)
+            else:
+                logits = logits / temperature
+                if top_k > 0:
+                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                    logits[logits < v[:, [-1]]] = float("-inf")
+                probs = F.softmax(logits, dim=-1)
+                next_tok = torch.multinomial(probs, num_samples=1)
+            ids = torch.cat([ids, next_tok], dim=1)
+        return ids
+
+
+class SparseSwiGLUMoE(nn.Module):
+    """
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    """
+
+    def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
+        super().__init__()
+        self.dim = dim
+        self.num_experts = num_experts
+        self.top_k = top_k
+        self.router = nn.Linear(dim, num_experts, bias=False)
+        self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        bsz, seq_len, dim = x.shape
+        flat = x.reshape(-1, dim)  # [N, D]
+        logits = self.router(flat)
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
+        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+
+        out = torch.zeros_like(flat)
+        for e in range(self.num_experts):
+            # Mask tokens routed to expert e across any of the top_k slots
+            mask_k = (top_idx == e)  # [N, 2]
+            tok_mask = mask_k.any(dim=-1)
+            if not tok_mask.any():
+                continue
+            inp = flat[tok_mask]  # [M, D]
+            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
+            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+            out[tok_mask] += w_tok * (h @ self.w2[e])
+
+        return out.reshape(bsz, seq_len, dim)
+
+
+class HolographicMoELayer(nn.Module):
+    def __init__(self, dim: int = 1024, hidden_dim: int = 1248, num_experts: int = 16, top_k_experts: int = 2, top_k_lit: int = 32):
+        super().__init__()
+        self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k_lit)
+        self.moe_norm = nn.RMSNorm(dim)
+        self.moe = SparseSwiGLUMoE(dim=dim, hidden_dim=hidden_dim, num_experts=num_experts, top_k=top_k_experts)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.hybrid(x)
+        x = x + self.moe(self.moe_norm(x))
+        return x
+
+
+class HolographicMoELM(nn.Module):
+    """
+    1.14B-Parameter Holographic Sparse-MoE Language Model:
+      - 16 layers, dim=1024, 16 SwiGLU experts (top-2 routing)
+      - Triton tl.associative_scan O(log L) parallel complex HRR + top-32 literal cache
+      - Supports gradient checkpointing + bf16 weights for 16 GB GPU training
+    """
+
+    def __init__(
+        self,
+        vocab_size: int = 2048,
+        dim: int = 1024,
+        num_layers: int = 16,
+        hidden_dim: int = 1248,
+        num_experts: int = 16,
+        top_k_experts: int = 2,
+        top_k_lit: int = 32,
+        gradient_checkpointing: bool = True,
+    ):
+        super().__init__()
+        self.vocab_size = vocab_size
+        self.dim = dim
+        self.gradient_checkpointing = gradient_checkpointing
+
+        self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
+        self.layers = nn.ModuleList(
+            [
+                HolographicMoELayer(
+                    dim=dim,
+                    hidden_dim=hidden_dim,
+                    num_experts=num_experts,
+                    top_k_experts=top_k_experts,
+                    top_k_lit=top_k_lit,
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.norm_f = nn.RMSNorm(dim)
+        self.lm_head = nn.Linear(dim, vocab_size, bias=False)
+        self.lm_head.weight = self.tok_emb.weight
+
+    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
+        h = self.tok_emb(input_ids)
+        for layer in self.layers:
+            if self.gradient_checkpointing and self.training:
+                h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
+            else:
+                h = layer(h)
         return self.lm_head(self.norm_f(h))
 
     @torch.no_grad()
@@ -318,6 +699,7 @@ class HolographicLMFast(nn.Module):
         self.vocab_size = vocab_size
         self.dim = dim
         self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
         self.layers = nn.ModuleList(
             [HolographicFastLayer(dim=dim, top_k=top_k, init_decay=init_decay) for _ in range(num_layers)]
         )
@@ -331,6 +713,132 @@ class HolographicLMFast(nn.Module):
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
             h = layer(h)
+        return self.lm_head(self.norm_f(h))
+
+    @torch.no_grad()
+    def generate(
+        self,
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 96,
+        temperature: float = 0.6,
+        top_k: int = 20,
+    ) -> torch.Tensor:
+        self.eval()
+        ids = prompt_ids
+        for _ in range(max_new_tokens):
+            logits = self(ids)[:, -1, :]
+            if temperature <= 0.0:
+                next_tok = logits.argmax(dim=-1, keepdim=True)
+            else:
+                logits = logits / temperature
+                if top_k > 0:
+                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                    logits[logits < v[:, [-1]]] = float("-inf")
+                probs = F.softmax(logits, dim=-1)
+                next_tok = torch.multinomial(probs, num_samples=1)
+            ids = torch.cat([ids, next_tok], dim=1)
+        return ids
+
+
+class SparseSwiGLUMoE(nn.Module):
+    """
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    """
+
+    def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
+        super().__init__()
+        self.dim = dim
+        self.num_experts = num_experts
+        self.top_k = top_k
+        self.router = nn.Linear(dim, num_experts, bias=False)
+        self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        bsz, seq_len, dim = x.shape
+        flat = x.reshape(-1, dim)  # [N, D]
+        logits = self.router(flat)
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
+        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+
+        out = torch.zeros_like(flat)
+        for e in range(self.num_experts):
+            # Mask tokens routed to expert e across any of the top_k slots
+            mask_k = (top_idx == e)  # [N, 2]
+            tok_mask = mask_k.any(dim=-1)
+            if not tok_mask.any():
+                continue
+            inp = flat[tok_mask]  # [M, D]
+            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
+            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+            out[tok_mask] += w_tok * (h @ self.w2[e])
+
+        return out.reshape(bsz, seq_len, dim)
+
+
+class HolographicMoELayer(nn.Module):
+    def __init__(self, dim: int = 1024, hidden_dim: int = 1248, num_experts: int = 16, top_k_experts: int = 2, top_k_lit: int = 32):
+        super().__init__()
+        self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k_lit)
+        self.moe_norm = nn.RMSNorm(dim)
+        self.moe = SparseSwiGLUMoE(dim=dim, hidden_dim=hidden_dim, num_experts=num_experts, top_k=top_k_experts)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.hybrid(x)
+        x = x + self.moe(self.moe_norm(x))
+        return x
+
+
+class HolographicMoELM(nn.Module):
+    """
+    1.14B-Parameter Holographic Sparse-MoE Language Model:
+      - 16 layers, dim=1024, 16 SwiGLU experts (top-2 routing)
+      - Triton tl.associative_scan O(log L) parallel complex HRR + top-32 literal cache
+      - Supports gradient checkpointing + bf16 weights for 16 GB GPU training
+    """
+
+    def __init__(
+        self,
+        vocab_size: int = 2048,
+        dim: int = 1024,
+        num_layers: int = 16,
+        hidden_dim: int = 1248,
+        num_experts: int = 16,
+        top_k_experts: int = 2,
+        top_k_lit: int = 32,
+        gradient_checkpointing: bool = True,
+    ):
+        super().__init__()
+        self.vocab_size = vocab_size
+        self.dim = dim
+        self.gradient_checkpointing = gradient_checkpointing
+
+        self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
+        self.layers = nn.ModuleList(
+            [
+                HolographicMoELayer(
+                    dim=dim,
+                    hidden_dim=hidden_dim,
+                    num_experts=num_experts,
+                    top_k_experts=top_k_experts,
+                    top_k_lit=top_k_lit,
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.norm_f = nn.RMSNorm(dim)
+        self.lm_head = nn.Linear(dim, vocab_size, bias=False)
+        self.lm_head.weight = self.tok_emb.weight
+
+    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
+        h = self.tok_emb(input_ids)
+        for layer in self.layers:
+            if self.gradient_checkpointing and self.training:
+                h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
+            else:
+                h = layer(h)
         return self.lm_head(self.norm_f(h))
 
     @torch.no_grad()
@@ -409,6 +917,7 @@ class HolographicLMv2(nn.Module):
         self.dim = dim
 
         self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
         self.layers = nn.ModuleList(
             [
                 HolographicTransformerLayerV2(
@@ -438,6 +947,132 @@ class HolographicLMv2(nn.Module):
         prompt_ids: torch.Tensor,
         max_new_tokens: int = 64,
         temperature: float = 0.8,
+        top_k: int = 20,
+    ) -> torch.Tensor:
+        self.eval()
+        ids = prompt_ids
+        for _ in range(max_new_tokens):
+            logits = self(ids)[:, -1, :]
+            if temperature <= 0.0:
+                next_tok = logits.argmax(dim=-1, keepdim=True)
+            else:
+                logits = logits / temperature
+                if top_k > 0:
+                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                    logits[logits < v[:, [-1]]] = float("-inf")
+                probs = F.softmax(logits, dim=-1)
+                next_tok = torch.multinomial(probs, num_samples=1)
+            ids = torch.cat([ids, next_tok], dim=1)
+        return ids
+
+
+class SparseSwiGLUMoE(nn.Module):
+    """
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    """
+
+    def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
+        super().__init__()
+        self.dim = dim
+        self.num_experts = num_experts
+        self.top_k = top_k
+        self.router = nn.Linear(dim, num_experts, bias=False)
+        self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        bsz, seq_len, dim = x.shape
+        flat = x.reshape(-1, dim)  # [N, D]
+        logits = self.router(flat)
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
+        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+
+        out = torch.zeros_like(flat)
+        for e in range(self.num_experts):
+            # Mask tokens routed to expert e across any of the top_k slots
+            mask_k = (top_idx == e)  # [N, 2]
+            tok_mask = mask_k.any(dim=-1)
+            if not tok_mask.any():
+                continue
+            inp = flat[tok_mask]  # [M, D]
+            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
+            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+            out[tok_mask] += w_tok * (h @ self.w2[e])
+
+        return out.reshape(bsz, seq_len, dim)
+
+
+class HolographicMoELayer(nn.Module):
+    def __init__(self, dim: int = 1024, hidden_dim: int = 1248, num_experts: int = 16, top_k_experts: int = 2, top_k_lit: int = 32):
+        super().__init__()
+        self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k_lit)
+        self.moe_norm = nn.RMSNorm(dim)
+        self.moe = SparseSwiGLUMoE(dim=dim, hidden_dim=hidden_dim, num_experts=num_experts, top_k=top_k_experts)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.hybrid(x)
+        x = x + self.moe(self.moe_norm(x))
+        return x
+
+
+class HolographicMoELM(nn.Module):
+    """
+    1.14B-Parameter Holographic Sparse-MoE Language Model:
+      - 16 layers, dim=1024, 16 SwiGLU experts (top-2 routing)
+      - Triton tl.associative_scan O(log L) parallel complex HRR + top-32 literal cache
+      - Supports gradient checkpointing + bf16 weights for 16 GB GPU training
+    """
+
+    def __init__(
+        self,
+        vocab_size: int = 2048,
+        dim: int = 1024,
+        num_layers: int = 16,
+        hidden_dim: int = 1248,
+        num_experts: int = 16,
+        top_k_experts: int = 2,
+        top_k_lit: int = 32,
+        gradient_checkpointing: bool = True,
+    ):
+        super().__init__()
+        self.vocab_size = vocab_size
+        self.dim = dim
+        self.gradient_checkpointing = gradient_checkpointing
+
+        self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
+        self.layers = nn.ModuleList(
+            [
+                HolographicMoELayer(
+                    dim=dim,
+                    hidden_dim=hidden_dim,
+                    num_experts=num_experts,
+                    top_k_experts=top_k_experts,
+                    top_k_lit=top_k_lit,
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.norm_f = nn.RMSNorm(dim)
+        self.lm_head = nn.Linear(dim, vocab_size, bias=False)
+        self.lm_head.weight = self.tok_emb.weight
+
+    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
+        h = self.tok_emb(input_ids)
+        for layer in self.layers:
+            if self.gradient_checkpointing and self.training:
+                h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
+            else:
+                h = layer(h)
+        return self.lm_head(self.norm_f(h))
+
+    @torch.no_grad()
+    def generate(
+        self,
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 96,
+        temperature: float = 0.6,
         top_k: int = 20,
     ) -> torch.Tensor:
         self.eval()
@@ -494,6 +1129,7 @@ class HolographicLMFast(nn.Module):
         self.vocab_size = vocab_size
         self.dim = dim
         self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
         self.layers = nn.ModuleList(
             [HolographicFastLayer(dim=dim, top_k=top_k, init_decay=init_decay) for _ in range(num_layers)]
         )
@@ -507,6 +1143,132 @@ class HolographicLMFast(nn.Module):
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
             h = layer(h)
+        return self.lm_head(self.norm_f(h))
+
+    @torch.no_grad()
+    def generate(
+        self,
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 96,
+        temperature: float = 0.6,
+        top_k: int = 20,
+    ) -> torch.Tensor:
+        self.eval()
+        ids = prompt_ids
+        for _ in range(max_new_tokens):
+            logits = self(ids)[:, -1, :]
+            if temperature <= 0.0:
+                next_tok = logits.argmax(dim=-1, keepdim=True)
+            else:
+                logits = logits / temperature
+                if top_k > 0:
+                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                    logits[logits < v[:, [-1]]] = float("-inf")
+                probs = F.softmax(logits, dim=-1)
+                next_tok = torch.multinomial(probs, num_samples=1)
+            ids = torch.cat([ids, next_tok], dim=1)
+        return ids
+
+
+class SparseSwiGLUMoE(nn.Module):
+    """
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    """
+
+    def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
+        super().__init__()
+        self.dim = dim
+        self.num_experts = num_experts
+        self.top_k = top_k
+        self.router = nn.Linear(dim, num_experts, bias=False)
+        self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        bsz, seq_len, dim = x.shape
+        flat = x.reshape(-1, dim)  # [N, D]
+        logits = self.router(flat)
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
+        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+
+        out = torch.zeros_like(flat)
+        for e in range(self.num_experts):
+            # Mask tokens routed to expert e across any of the top_k slots
+            mask_k = (top_idx == e)  # [N, 2]
+            tok_mask = mask_k.any(dim=-1)
+            if not tok_mask.any():
+                continue
+            inp = flat[tok_mask]  # [M, D]
+            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
+            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+            out[tok_mask] += w_tok * (h @ self.w2[e])
+
+        return out.reshape(bsz, seq_len, dim)
+
+
+class HolographicMoELayer(nn.Module):
+    def __init__(self, dim: int = 1024, hidden_dim: int = 1248, num_experts: int = 16, top_k_experts: int = 2, top_k_lit: int = 32):
+        super().__init__()
+        self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k_lit)
+        self.moe_norm = nn.RMSNorm(dim)
+        self.moe = SparseSwiGLUMoE(dim=dim, hidden_dim=hidden_dim, num_experts=num_experts, top_k=top_k_experts)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.hybrid(x)
+        x = x + self.moe(self.moe_norm(x))
+        return x
+
+
+class HolographicMoELM(nn.Module):
+    """
+    1.14B-Parameter Holographic Sparse-MoE Language Model:
+      - 16 layers, dim=1024, 16 SwiGLU experts (top-2 routing)
+      - Triton tl.associative_scan O(log L) parallel complex HRR + top-32 literal cache
+      - Supports gradient checkpointing + bf16 weights for 16 GB GPU training
+    """
+
+    def __init__(
+        self,
+        vocab_size: int = 2048,
+        dim: int = 1024,
+        num_layers: int = 16,
+        hidden_dim: int = 1248,
+        num_experts: int = 16,
+        top_k_experts: int = 2,
+        top_k_lit: int = 32,
+        gradient_checkpointing: bool = True,
+    ):
+        super().__init__()
+        self.vocab_size = vocab_size
+        self.dim = dim
+        self.gradient_checkpointing = gradient_checkpointing
+
+        self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
+        self.layers = nn.ModuleList(
+            [
+                HolographicMoELayer(
+                    dim=dim,
+                    hidden_dim=hidden_dim,
+                    num_experts=num_experts,
+                    top_k_experts=top_k_experts,
+                    top_k_lit=top_k_lit,
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.norm_f = nn.RMSNorm(dim)
+        self.lm_head = nn.Linear(dim, vocab_size, bias=False)
+        self.lm_head.weight = self.tok_emb.weight
+
+    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
+        h = self.tok_emb(input_ids)
+        for layer in self.layers:
+            if self.gradient_checkpointing and self.training:
+                h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
+            else:
+                h = layer(h)
         return self.lm_head(self.norm_f(h))
 
     @torch.no_grad()
@@ -594,6 +1356,7 @@ class HolographicLMv3(nn.Module):
         self.gradient_checkpointing = gradient_checkpointing
 
         self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
         self.layers = nn.ModuleList(
             [
                 HolographicTransformerLayerV3(
@@ -619,6 +1382,132 @@ class HolographicLMv3(nn.Module):
                 h = layer(h)
         ecc_out = self.boundary_ecc(h, hard=False)
         h = h + torch.sigmoid(self.ecc_gate) * (ecc_out - h)
+        return self.lm_head(self.norm_f(h))
+
+    @torch.no_grad()
+    def generate(
+        self,
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 96,
+        temperature: float = 0.6,
+        top_k: int = 20,
+    ) -> torch.Tensor:
+        self.eval()
+        ids = prompt_ids
+        for _ in range(max_new_tokens):
+            logits = self(ids)[:, -1, :]
+            if temperature <= 0.0:
+                next_tok = logits.argmax(dim=-1, keepdim=True)
+            else:
+                logits = logits / temperature
+                if top_k > 0:
+                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                    logits[logits < v[:, [-1]]] = float("-inf")
+                probs = F.softmax(logits, dim=-1)
+                next_tok = torch.multinomial(probs, num_samples=1)
+            ids = torch.cat([ids, next_tok], dim=1)
+        return ids
+
+
+class SparseSwiGLUMoE(nn.Module):
+    """
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    """
+
+    def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
+        super().__init__()
+        self.dim = dim
+        self.num_experts = num_experts
+        self.top_k = top_k
+        self.router = nn.Linear(dim, num_experts, bias=False)
+        self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        bsz, seq_len, dim = x.shape
+        flat = x.reshape(-1, dim)  # [N, D]
+        logits = self.router(flat)
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
+        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+
+        out = torch.zeros_like(flat)
+        for e in range(self.num_experts):
+            # Mask tokens routed to expert e across any of the top_k slots
+            mask_k = (top_idx == e)  # [N, 2]
+            tok_mask = mask_k.any(dim=-1)
+            if not tok_mask.any():
+                continue
+            inp = flat[tok_mask]  # [M, D]
+            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
+            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+            out[tok_mask] += w_tok * (h @ self.w2[e])
+
+        return out.reshape(bsz, seq_len, dim)
+
+
+class HolographicMoELayer(nn.Module):
+    def __init__(self, dim: int = 1024, hidden_dim: int = 1248, num_experts: int = 16, top_k_experts: int = 2, top_k_lit: int = 32):
+        super().__init__()
+        self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k_lit)
+        self.moe_norm = nn.RMSNorm(dim)
+        self.moe = SparseSwiGLUMoE(dim=dim, hidden_dim=hidden_dim, num_experts=num_experts, top_k=top_k_experts)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.hybrid(x)
+        x = x + self.moe(self.moe_norm(x))
+        return x
+
+
+class HolographicMoELM(nn.Module):
+    """
+    1.14B-Parameter Holographic Sparse-MoE Language Model:
+      - 16 layers, dim=1024, 16 SwiGLU experts (top-2 routing)
+      - Triton tl.associative_scan O(log L) parallel complex HRR + top-32 literal cache
+      - Supports gradient checkpointing + bf16 weights for 16 GB GPU training
+    """
+
+    def __init__(
+        self,
+        vocab_size: int = 2048,
+        dim: int = 1024,
+        num_layers: int = 16,
+        hidden_dim: int = 1248,
+        num_experts: int = 16,
+        top_k_experts: int = 2,
+        top_k_lit: int = 32,
+        gradient_checkpointing: bool = True,
+    ):
+        super().__init__()
+        self.vocab_size = vocab_size
+        self.dim = dim
+        self.gradient_checkpointing = gradient_checkpointing
+
+        self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
+        self.layers = nn.ModuleList(
+            [
+                HolographicMoELayer(
+                    dim=dim,
+                    hidden_dim=hidden_dim,
+                    num_experts=num_experts,
+                    top_k_experts=top_k_experts,
+                    top_k_lit=top_k_lit,
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.norm_f = nn.RMSNorm(dim)
+        self.lm_head = nn.Linear(dim, vocab_size, bias=False)
+        self.lm_head.weight = self.tok_emb.weight
+
+    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
+        h = self.tok_emb(input_ids)
+        for layer in self.layers:
+            if self.gradient_checkpointing and self.training:
+                h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
+            else:
+                h = layer(h)
         return self.lm_head(self.norm_f(h))
 
     @torch.no_grad()
@@ -683,6 +1572,7 @@ class HolographicLMFast(nn.Module):
         self.vocab_size = vocab_size
         self.dim = dim
         self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
         self.layers = nn.ModuleList(
             [HolographicFastLayer(dim=dim, top_k=top_k, init_decay=init_decay) for _ in range(num_layers)]
         )
@@ -696,6 +1586,132 @@ class HolographicLMFast(nn.Module):
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
             h = layer(h)
+        return self.lm_head(self.norm_f(h))
+
+    @torch.no_grad()
+    def generate(
+        self,
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 96,
+        temperature: float = 0.6,
+        top_k: int = 20,
+    ) -> torch.Tensor:
+        self.eval()
+        ids = prompt_ids
+        for _ in range(max_new_tokens):
+            logits = self(ids)[:, -1, :]
+            if temperature <= 0.0:
+                next_tok = logits.argmax(dim=-1, keepdim=True)
+            else:
+                logits = logits / temperature
+                if top_k > 0:
+                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                    logits[logits < v[:, [-1]]] = float("-inf")
+                probs = F.softmax(logits, dim=-1)
+                next_tok = torch.multinomial(probs, num_samples=1)
+            ids = torch.cat([ids, next_tok], dim=1)
+        return ids
+
+
+class SparseSwiGLUMoE(nn.Module):
+    """
+    16-expert Top-2 Sparse SwiGLU Mixture-of-Experts FFN (matching IMF-1.14B topology).
+    """
+
+    def __init__(self, dim: int, hidden_dim: int = 1248, num_experts: int = 16, top_k: int = 2):
+        super().__init__()
+        self.dim = dim
+        self.num_experts = num_experts
+        self.top_k = top_k
+        self.router = nn.Linear(dim, num_experts, bias=False)
+        self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
+        self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        bsz, seq_len, dim = x.shape
+        flat = x.reshape(-1, dim)  # [N, D]
+        logits = self.router(flat)
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
+        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+
+        out = torch.zeros_like(flat)
+        for e in range(self.num_experts):
+            # Mask tokens routed to expert e across any of the top_k slots
+            mask_k = (top_idx == e)  # [N, 2]
+            tok_mask = mask_k.any(dim=-1)
+            if not tok_mask.any():
+                continue
+            inp = flat[tok_mask]  # [M, D]
+            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
+            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+            out[tok_mask] += w_tok * (h @ self.w2[e])
+
+        return out.reshape(bsz, seq_len, dim)
+
+
+class HolographicMoELayer(nn.Module):
+    def __init__(self, dim: int = 1024, hidden_dim: int = 1248, num_experts: int = 16, top_k_experts: int = 2, top_k_lit: int = 32):
+        super().__init__()
+        self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k_lit)
+        self.moe_norm = nn.RMSNorm(dim)
+        self.moe = SparseSwiGLUMoE(dim=dim, hidden_dim=hidden_dim, num_experts=num_experts, top_k=top_k_experts)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.hybrid(x)
+        x = x + self.moe(self.moe_norm(x))
+        return x
+
+
+class HolographicMoELM(nn.Module):
+    """
+    1.14B-Parameter Holographic Sparse-MoE Language Model:
+      - 16 layers, dim=1024, 16 SwiGLU experts (top-2 routing)
+      - Triton tl.associative_scan O(log L) parallel complex HRR + top-32 literal cache
+      - Supports gradient checkpointing + bf16 weights for 16 GB GPU training
+    """
+
+    def __init__(
+        self,
+        vocab_size: int = 2048,
+        dim: int = 1024,
+        num_layers: int = 16,
+        hidden_dim: int = 1248,
+        num_experts: int = 16,
+        top_k_experts: int = 2,
+        top_k_lit: int = 32,
+        gradient_checkpointing: bool = True,
+    ):
+        super().__init__()
+        self.vocab_size = vocab_size
+        self.dim = dim
+        self.gradient_checkpointing = gradient_checkpointing
+
+        self.tok_emb = nn.Embedding(vocab_size, dim)
+        nn.init.normal_(self.tok_emb.weight, std=0.02)
+        self.layers = nn.ModuleList(
+            [
+                HolographicMoELayer(
+                    dim=dim,
+                    hidden_dim=hidden_dim,
+                    num_experts=num_experts,
+                    top_k_experts=top_k_experts,
+                    top_k_lit=top_k_lit,
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.norm_f = nn.RMSNorm(dim)
+        self.lm_head = nn.Linear(dim, vocab_size, bias=False)
+        self.lm_head.weight = self.tok_emb.weight
+
+    def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
+        h = self.tok_emb(input_ids)
+        for layer in self.layers:
+            if self.gradient_checkpointing and self.training:
+                h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
+            else:
+                h = layer(h)
         return self.lm_head(self.norm_f(h))
 
     @torch.no_grad()
