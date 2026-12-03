@@ -168,3 +168,56 @@ class HolographicMERABulk(nn.Module):
         if return_scales:
             return out, scales
         return out
+
+
+class CausalHolographicMERABulk(nn.Module):
+    """
+    Strictly Causal Multi-Scale MERA / RG Bulk Layer on D_kappa^n.
+    At scale s with dilation d = 2^s, position t pairs only with causal
+    past position (t - d), guaranteeing zero future token leakage for
+    autoregressive language modeling.
+    """
+
+    def __init__(self, dim: int, num_scales: int = 3, curvature: float = 1.0, temperature: float = 1.0):
+        super().__init__()
+        self.dim = dim
+        self.num_scales = num_scales
+        self.curvature = curvature
+        self.temperature = temperature
+
+        self.in_proj = nn.Linear(dim, dim)
+        self.disentanglers = nn.ModuleList([CayleyDisentangler(dim) for _ in range(num_scales)])
+        self.coarse_grainers = nn.ModuleList([HyperbolicCoarseGrainer(dim, curvature=curvature) for _ in range(num_scales)])
+        self.scale_proj = nn.Linear(dim, dim)
+        self.out_norm = nn.LayerNorm(dim)
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        return_scales: bool = False,
+    ) -> torch.Tensor | tuple[torch.Tensor, list[torch.Tensor]]:
+        max_norm = (1.0 - 1e-3) / math.sqrt(self.curvature)
+        curr = poincare_project(self.in_proj(x), max_norm=max_norm)  # [B, L, D]
+        scales = [curr]
+
+        for s_idx, (disentangle, coarse) in enumerate(zip(self.disentanglers, self.coarse_grainers)):
+            dilation = 1 << s_idx
+            # Causal left-shift by `dilation`: pad zeros on the left, drop rightmost `dilation`
+            left = F.pad(curr, (0, 0, dilation, 0))[:, : curr.shape[1], :]
+            pairs = torch.stack([left, curr], dim=2)  # [B, L, 2, D]
+            disentangled = disentangle(pairs)
+            curr = coarse(disentangled)  # [B, L, D]
+            scales.append(curr)
+
+        boundary = scales[0]
+        wedge = torch.stack(scales, dim=2)  # [B, L, S+1, D]
+        q_pos = boundary.unsqueeze(2).expand_as(wedge)
+        dists = hyperbolic_distance(q_pos, wedge)  # [B, L, S+1]
+        weights = F.softmax(-dists / self.temperature, dim=-1).unsqueeze(-1)
+
+        aggregated = torch.sum(weights * wedge, dim=2)
+        out = self.out_norm(x + self.scale_proj(aggregated))
+
+        if return_scales:
+            return out, scales
+        return out

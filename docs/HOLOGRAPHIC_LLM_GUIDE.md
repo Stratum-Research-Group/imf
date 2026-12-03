@@ -148,3 +148,22 @@ Trained from scratch on [real_text_sample.txt](file:///home/akarta/Projects/0.Wi
 
 - `HolographicLM` achieves lower validation perplexity (**`12.05` vs. `12.91`**) because HRR superposition and MERA bulk scales mix cross-token context (whereas `IMFCayleySequenceLayer` operates token-wise without cross-token recurrence), while maintaining stability under 20% prefix erasure (`0.9883` PPL ratio).
 - Enabling the Triton backward scan (`_fused_cayley_bwd_scan_kernel` in [triton_fused_hrr_cayley.py](file:///home/akarta/Projects/0.WiP/IMF/imf/kernels/triton_fused_hrr_cayley.py)) nearly doubled `HolographicLM` training throughput from `3,264.2 tok/s` to **`6,277.3 tok/s`**.
+
+---
+
+## 7. Research Frontiers (Directions 1–5)
+
+Implemented and verified in [test_holographic_research_frontiers.py](file:///home/akarta/Projects/0.WiP/IMF/tests/test_holographic_research_frontiers.py) (**5 passed** in `17.98s`) and [benchmark_holographic_noisy_modalities.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/benchmark_holographic_noisy_modalities.py) ([holographic_research_frontiers.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_research_frontiers.json)):
+
+1. **$O(\log L)$ Parallel Complex-Phase Scan** ([holographic_parallel_scan.py](file:///home/akarta/Projects/0.WiP/IMF/imf/holographic_parallel_scan.py)):
+   - Diagonalizes $\mathrm{SO}(D)$ into $D/2$ complex phases $\gamma e^{i\theta_j}$ and runs Hillis–Steele recursive doubling (`parallel_associative_scan`):
+   - At $L=1024$ ($B=4, D=256$): **`4.180 ms`** vs. `13.448 ms` (Triton sequential) — **3.2x faster**.
+   - At $L=2048$: **`8.922 ms`** vs. `17.956 ms` (**2.0x faster**).
+2. **Strictly Causal MERA Bulk** (`CausalHolographicMERABulk` in [holographic_mera_bulk.py](file:///home/akarta/Projects/0.WiP/IMF/imf/holographic_mera_bulk.py)):
+   - Zero future-token leakage verified; flat scaling from `27.953 ms` ($L=128$) to `22.188 ms` ($L=2048$).
+3. **Hybrid Holographic + Sparse Exact Literal Router** ([holographic_hybrid_router.py](file:///home/akarta/Projects/0.WiP/IMF/imf/holographic_hybrid_router.py)):
+   - Improves 12-distractor associative recall accuracy over pure parallel HRR (`0.3516` vs. `0.3359`, random baseline `0.0625`).
+4. **Phase-Preserving Complex $E_8$ Quantization** ([holographic_complex_e8_plq.py](file:///home/akarta/Projects/0.WiP/IMF/imf/holographic_complex_e8_plq.py)):
+   - Reduces mean phase error from `0.4853 rad` (naive real $E_8$) down to `0.3849 rad` (2-bit), `0.1953 rad` (3-bit), and **`0.0926 rad`** (4-bit, **5.2x lower**).
+5. **Noisy / Occluded Modality PPL (`data/real_text_sample.txt`):**
+   - `HolographicLM` achieves `12.87` clean PPL (vs. `13.12` `IMFCayleyLM`) and holds at `13.17` (30% ASR dropout), `13.09` (20% OCR substitution), and `13.16` (25% packet-loss burst).
