@@ -247,3 +247,14 @@ Script: [train_holographic_v3_107m.py](file:///home/akarta/Projects/0.WiP/IMF/be
   - Pushes `HolographicLMFast` (`27.83M` params) training throughput from `8,434.1 tok/s` $\to$ **`16,056.4 tok/s`** while lowering peak VRAM from `1.73 GB` $\to$ **`1.29 GB`**.
   - Scaled to **`111.29M` params** (`dim=896`, `8` layers, no gradient checkpointing): **`6,875.8 tok/s`** at **`2.86 GB` peak VRAM** (**8.0x faster** than `HolographicLMv3-107M`).
 - **Full Holographic Regression Gate:** `.venv/bin/pytest tests/test_holographic_*.py -v` — **23 passed** (`0` failed, `0` skipped) in `39.89s`.
+
+---
+
+## 14. `111.3M` Triton-Kernel Training Run (`HolographicLMFast-111M`)
+
+Script: [train_holographic_fast_111m.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/train_holographic_fast_111m.py) | Results: [holographic_fast_111m_eval.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_fast_111m_eval.json)
+
+- **Config:** `111,291,272` params (`dim=896`, `8` layers, `top_k=32`), custom Triton `tl.associative_scan` kernel active, `4,000` steps (`6,144,000` tokens on the balanced corpus, `seq_len=192`, `batch_size=8`).
+- **Measured Performance:** **`7,124.2 tok/s`**, **`3.03 GB` peak VRAM**, `862.42s` total.
+- **Convergence:** `train_loss` dropped `27.1164` $\to$ `0.2790`; **`best_val_ppl = 14.77`** at step `2000` (checkpoint saved at `checkpoints/holographic_lm_fast_111m.pt`) before overfitting the `6.06M`-token dataset after step `2400`.
+- **Takeaway:** On a `6M`-token dataset, `27.83M` (`best_val_ppl = 10.11`) generalizes better than `111.3M` (`best_val_ppl = 14.77`); unlocking `111.3M` generalization requires a larger, non-repeating token corpus (`100M+` unique tokens).

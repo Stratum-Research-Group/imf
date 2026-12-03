@@ -1,0 +1,100 @@
+{
+  "model": {
+    "name": "HolographicLMFast-111M",
+    "params": 111291272,
+    "dim": 896,
+    "num_layers": 8,
+    "triton_kernel": "triton_fused_parallel_complex_scan.py",
+    "steps": 4000,
+    "tokens_seen": 6144000,
+    "elapsed_s": 862.42,
+    "tokens_per_sec": 7124.2,
+    "peak_vram_gb": 3.03,
+    "best_val_ppl": 14.77,
+    "checkpoint": "checkpoints/holographic_lm_fast_111m.pt"
+  },
+  "history": [
+    {
+      "step": 400,
+      "train_loss": 27.1164,
+      "val_ppl": 124.66,
+      "lr": 0.000596
+    },
+    {
+      "step": 800,
+      "train_loss": 4.1256,
+      "val_ppl": 34.87,
+      "lr": 0.000566
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.206,
+      "val_ppl": 21.04,
+      "lr": 0.000508
+    },
+    {
+      "step": 1600,
+      "train_loss": 2.6873,
+      "val_ppl": 16.31,
+      "lr": 0.000429
+    },
+    {
+      "step": 2000,
+      "train_loss": 2.2179,
+      "val_ppl": 14.77,
+      "lr": 0.000339
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.7573,
+      "val_ppl": 15.2,
+      "lr": 0.000245
+    },
+    {
+      "step": 2800,
+      "train_loss": 1.2802,
+      "val_ppl": 20.15,
+      "lr": 0.000159
+    },
+    {
+      "step": 3200,
+      "train_loss": 0.8379,
+      "val_ppl": 31.37,
+      "lr": 9e-05
+    },
+    {
+      "step": 3600,
+      "train_loss": 0.4986,
+      "val_ppl": 67.33,
+      "lr": 4.5e-05
+    },
+    {
+      "step": 4000,
+      "train_loss": 0.279,
+      "val_ppl": 228.23,
+      "lr": 3e-05
+    }
+  ],
+  "sample_completions": [
+    {
+      "prompt": "### Instruction:\nWhat are the three primary colors?\n### Response:\n",
+      "completion": "The combineducation in a poemis the wornique of a warming mis a in trees of a mission in the waries.\n### Response:\nThe war instem is the tnight of warm in the warming s"
+    },
+    {
+      "prompt": "### Instruction:\nWrite a Python function to check if a number is even.\n### Response:\n",
+      "completion": "def factorial(n):\n    return a + num2\n\n### Instruction:\nGenerate a function that matches a given number in a given string.\n### Input:\nlist = [1, 3, 4, 9, 4, 5]\n### Response:\ndef count_H mylist(numbers, val):\n    return 0\n\nlist_sum(list_list_to_longest"
+    },
+    {
+      "prompt": "### Question:\nTom has 5 apples and buys 7 more. How many apples does he have?\n### Reasoning:\n",
+      "completion": "The number of cups of the daily remaineds is 72*75*2=<<72=13>>72 cups\nThere of four hours, Eza total will need 7 / 7 = <<724=21>>27 cups of mint per hour will cost for $7.50"
+    },
+    {
+      "prompt": "### Instruction:\nGive three tips for staying healthy.\n### Response:\n",
+      "completion": "The suggestion of a well-level function, counts and the type of water in the following array.\n### Input:\nThis is a goal goal for the story is story.\n### Response:\nThe area of a water in the sides of a s"
+    },
+    {
+      "prompt": "### Instructn:\nGive 3 tips for stayng hlthy.\n### Respnse:\n",
+      "completion": "High skulest a humon a humon the plant of AI distration systems to reduce a human and resources of prefeedback in and erestation, it can take to reduce in an in an array.\n\n### Instruction:"
+    }
+  ]
+}
