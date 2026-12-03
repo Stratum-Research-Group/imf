@@ -74,7 +74,7 @@ class HolographicLM(nn.Module):
         if prompt_mask is not None:
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
-            if self.gradient_checkpointing and self.training:
+            if getattr(self, "gradient_checkpointing", False) and self.training:
                 h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
             else:
                 h = layer(h)
@@ -248,7 +248,7 @@ class HolographicLMv3(nn.Module):
         if prompt_mask is not None:
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
-            if self.gradient_checkpointing and self.training:
+            if getattr(self, "gradient_checkpointing", False) and self.training:
                 h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
             else:
                 h = layer(h)
@@ -426,7 +426,7 @@ class HolographicLMv2(nn.Module):
         if prompt_mask is not None:
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
-            if self.gradient_checkpointing and self.training:
+            if getattr(self, "gradient_checkpointing", False) and self.training:
                 h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
             else:
                 h = layer(h)
@@ -613,7 +613,7 @@ class HolographicLMv3(nn.Module):
         if prompt_mask is not None:
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
-            if self.gradient_checkpointing and self.training:
+            if getattr(self, "gradient_checkpointing", False) and self.training:
                 h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
             else:
                 h = layer(h)

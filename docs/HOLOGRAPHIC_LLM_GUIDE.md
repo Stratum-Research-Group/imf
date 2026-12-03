@@ -244,4 +244,6 @@ Script: [train_holographic_v3_107m.py](file:///home/akarta/Projects/0.WiP/IMF/be
   - **Emergent Completions:** Generates `function isEven(num) { if (number % 2 == 0) ... }` for the even-number prompt and GSM8K-style `"First, ... <<...=...>>"` chain-of-thought structure for math reasoning.
 - **Custom Triton `tl.associative_scan` Kernel ([triton_fused_parallel_complex_scan.py](file:///home/akarta/Projects/0.WiP/IMF/imf/kernels/triton_fused_parallel_complex_scan.py)):**
   - Fuses forward & reverse $O(\log L)$ complex affine scans into SRAM-resident Triton kernels (`FusedParallelComplexScan`), wired into [holographic_parallel_scan.py](file:///home/akarta/Projects/0.WiP/IMF/imf/holographic_parallel_scan.py).
-  - Pushes `HolographicLMFast` training throughput from `8,434.1 tok/s` $\to$ **`16,056.4 tok/s`** while lowering peak VRAM from `1.73 GB` $\to$ **`1.29 GB`**.
+  - Pushes `HolographicLMFast` (`27.83M` params) training throughput from `8,434.1 tok/s` $\to$ **`16,056.4 tok/s`** while lowering peak VRAM from `1.73 GB` $\to$ **`1.29 GB`**.
+  - Scaled to **`111.29M` params** (`dim=896`, `8` layers, no gradient checkpointing): **`6,875.8 tok/s`** at **`2.86 GB` peak VRAM** (**8.0x faster** than `HolographicLMv3-107M`).
+- **Full Holographic Regression Gate:** `.venv/bin/pytest tests/test_holographic_*.py -v` — **23 passed** (`0` failed, `0` skipped) in `39.89s`.
