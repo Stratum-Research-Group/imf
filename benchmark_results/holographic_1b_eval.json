@@ -6,53 +6,58 @@
     "num_layers": 16,
     "num_experts": 16,
     "top_k_experts": 2,
-    "steps": 150,
-    "tokens_seen": 153600,
-    "elapsed_s": 708.75,
-    "tokens_per_sec": 216.7,
+    "steps": 600,
+    "tokens_seen": 614400,
+    "elapsed_s": 849.44,
+    "tokens_per_sec": 723.3,
     "peak_vram_gb": 8.65,
-    "final_val_ppl": 2423.96,
+    "final_val_ppl": 179.62,
     "checkpoint": "checkpoints/holographic_moe_1b.pt"
   },
   "history": [
     {
-      "step": 30,
-      "train_loss": 7.8428,
-      "val_ppl": 2489.69
+      "step": 100,
+      "train_loss": 7.4928,
+      "val_ppl": 905.81
     },
     {
-      "step": 60,
-      "train_loss": 7.8308,
-      "val_ppl": 2546.22
+      "step": 200,
+      "train_loss": 6.197,
+      "val_ppl": 336.47
     },
     {
-      "step": 90,
-      "train_loss": 7.8305,
-      "val_ppl": 2423.74
+      "step": 300,
+      "train_loss": 5.5999,
+      "val_ppl": 237.43
     },
     {
-      "step": 120,
-      "train_loss": 7.8148,
-      "val_ppl": 2378.24
+      "step": 400,
+      "train_loss": 5.3364,
+      "val_ppl": 195.99
     },
     {
-      "step": 150,
-      "train_loss": 7.8127,
-      "val_ppl": 2423.96
+      "step": 500,
+      "train_loss": 5.1996,
+      "val_ppl": 191.36
+    },
+    {
+      "step": 600,
+      "train_loss": 5.1255,
+      "val_ppl": 179.62
     }
   ],
   "sample_completions": [
     {
       "prompt": "### Instruction:\nWhat are the three primary colors?\n### Response:\n",
-      "completion": "con\ufffdence \nends\ufffdReasoning:\ufffdHels:el123s:BYLLfrmployeChminClCT##.getAp\ufffdsage((SELEthree\ufffd\ufffddifferentmitratimemostlettersusersont\ufffdstyle\ufffdpalindromeHowG\ufffd</label>tfrel1,edMpon1,C++1):finChou2*ML200.append(fore"
+      "completion": "### Response:\n### the to << the a of to the to and is = = = and Response:\n\n### = the a in = the the the the Response:\n### and"
     },
     {
       "prompt": "### Instruction:\nWrite a Python function to check if a number is even.\n### Response:\n",
-      "completion": "\ufffdithvervide#_idaverage>=compVARCHmbpythonakmem\u2019void\ufffdptVARoc\ufffdwith\u0006char)):Ad};cheresponsestlen(criptVadditionoperatorlefactorialConstructbodromexprelfolswughgroundityta.lengthirdoubimumtype=\"text\"constivenupareaSubARlstmilesproducts(n): \n        "
+      "completion": "### to to of the the Instruction:\n### = a a = in = and \"\n### to the Instruction:\n\n### Response:\n\n### Response:\n### in in the = = in "
     },
     {
       "prompt": "### Question:\nTom has 5 apples and buys 7 more. How many apples does he have?\n### Reasoning:\n",
-      "completion": "\ufffdup='8model\u000420max(origallsuhis</form>numbersldontVARCHtaincolumns2:];whi8,Jreatecatpr\ufffddef__di[3,culcontainingbar21ditiondoublefrurn$\ufffdout.ti\ufffdorstable\ufffddoublesumadicon2*orig($\u201cupbermondouble\ufffdardretri"
+      "completion": "### and a be = and Response:\n### in of of in = of = b to the of the the of the the of of and to of and = the "
     }
   ]
 }

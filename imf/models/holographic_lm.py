@@ -111,22 +111,35 @@ class SparseSwiGLUMoE(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
+        n_tok = flat.shape[0]
         logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
-        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
+        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        flat_experts = top_idx.reshape(-1)  # [N * K]
+        flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
+        tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
+
+        order = torch.argsort(flat_experts, stable=False)
+        sorted_experts = flat_experts[order]
+        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_w = flat_weights[order]     # [N * K, 1]
+
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
+        chunks = torch.split(sorted_inp, counts, dim=0)
+
+        expert_outs = []
+        for e, inp in enumerate(chunks):
+            if inp.shape[0] == 0:
+                expert_outs.append(inp)
+            else:
+                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                expert_outs.append(h @ self.w2[e])
+
+        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        for e in range(self.num_experts):
-            # Mask tokens routed to expert e across any of the top_k slots
-            mask_k = (top_idx == e)  # [N, 2]
-            tok_mask = mask_k.any(dim=-1)
-            if not tok_mask.any():
-                continue
-            inp = flat[tok_mask]  # [M, D]
-            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
-            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-            out[tok_mask] += w_tok * (h @ self.w2[e])
-
+        out.index_add_(0, tok_ids[order], gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -315,22 +328,35 @@ class SparseSwiGLUMoE(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
+        n_tok = flat.shape[0]
         logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
-        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
+        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        flat_experts = top_idx.reshape(-1)  # [N * K]
+        flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
+        tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
+
+        order = torch.argsort(flat_experts, stable=False)
+        sorted_experts = flat_experts[order]
+        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_w = flat_weights[order]     # [N * K, 1]
+
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
+        chunks = torch.split(sorted_inp, counts, dim=0)
+
+        expert_outs = []
+        for e, inp in enumerate(chunks):
+            if inp.shape[0] == 0:
+                expert_outs.append(inp)
+            else:
+                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                expert_outs.append(h @ self.w2[e])
+
+        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        for e in range(self.num_experts):
-            # Mask tokens routed to expert e across any of the top_k slots
-            mask_k = (top_idx == e)  # [N, 2]
-            tok_mask = mask_k.any(dim=-1)
-            if not tok_mask.any():
-                continue
-            inp = flat[tok_mask]  # [M, D]
-            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
-            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-            out[tok_mask] += w_tok * (h @ self.w2[e])
-
+        out.index_add_(0, tok_ids[order], gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -554,22 +580,35 @@ class SparseSwiGLUMoE(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
+        n_tok = flat.shape[0]
         logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
-        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
+        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        flat_experts = top_idx.reshape(-1)  # [N * K]
+        flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
+        tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
+
+        order = torch.argsort(flat_experts, stable=False)
+        sorted_experts = flat_experts[order]
+        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_w = flat_weights[order]     # [N * K, 1]
+
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
+        chunks = torch.split(sorted_inp, counts, dim=0)
+
+        expert_outs = []
+        for e, inp in enumerate(chunks):
+            if inp.shape[0] == 0:
+                expert_outs.append(inp)
+            else:
+                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                expert_outs.append(h @ self.w2[e])
+
+        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        for e in range(self.num_experts):
-            # Mask tokens routed to expert e across any of the top_k slots
-            mask_k = (top_idx == e)  # [N, 2]
-            tok_mask = mask_k.any(dim=-1)
-            if not tok_mask.any():
-                continue
-            inp = flat[tok_mask]  # [M, D]
-            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
-            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-            out[tok_mask] += w_tok * (h @ self.w2[e])
-
+        out.index_add_(0, tok_ids[order], gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -758,22 +797,35 @@ class SparseSwiGLUMoE(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
+        n_tok = flat.shape[0]
         logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
-        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
+        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        flat_experts = top_idx.reshape(-1)  # [N * K]
+        flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
+        tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
+
+        order = torch.argsort(flat_experts, stable=False)
+        sorted_experts = flat_experts[order]
+        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_w = flat_weights[order]     # [N * K, 1]
+
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
+        chunks = torch.split(sorted_inp, counts, dim=0)
+
+        expert_outs = []
+        for e, inp in enumerate(chunks):
+            if inp.shape[0] == 0:
+                expert_outs.append(inp)
+            else:
+                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                expert_outs.append(h @ self.w2[e])
+
+        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        for e in range(self.num_experts):
-            # Mask tokens routed to expert e across any of the top_k slots
-            mask_k = (top_idx == e)  # [N, 2]
-            tok_mask = mask_k.any(dim=-1)
-            if not tok_mask.any():
-                continue
-            inp = flat[tok_mask]  # [M, D]
-            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
-            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-            out[tok_mask] += w_tok * (h @ self.w2[e])
-
+        out.index_add_(0, tok_ids[order], gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -984,22 +1036,35 @@ class SparseSwiGLUMoE(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
+        n_tok = flat.shape[0]
         logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
-        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
+        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        flat_experts = top_idx.reshape(-1)  # [N * K]
+        flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
+        tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
+
+        order = torch.argsort(flat_experts, stable=False)
+        sorted_experts = flat_experts[order]
+        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_w = flat_weights[order]     # [N * K, 1]
+
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
+        chunks = torch.split(sorted_inp, counts, dim=0)
+
+        expert_outs = []
+        for e, inp in enumerate(chunks):
+            if inp.shape[0] == 0:
+                expert_outs.append(inp)
+            else:
+                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                expert_outs.append(h @ self.w2[e])
+
+        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        for e in range(self.num_experts):
-            # Mask tokens routed to expert e across any of the top_k slots
-            mask_k = (top_idx == e)  # [N, 2]
-            tok_mask = mask_k.any(dim=-1)
-            if not tok_mask.any():
-                continue
-            inp = flat[tok_mask]  # [M, D]
-            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
-            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-            out[tok_mask] += w_tok * (h @ self.w2[e])
-
+        out.index_add_(0, tok_ids[order], gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -1188,22 +1253,35 @@ class SparseSwiGLUMoE(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
+        n_tok = flat.shape[0]
         logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
-        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
+        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        flat_experts = top_idx.reshape(-1)  # [N * K]
+        flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
+        tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
+
+        order = torch.argsort(flat_experts, stable=False)
+        sorted_experts = flat_experts[order]
+        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_w = flat_weights[order]     # [N * K, 1]
+
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
+        chunks = torch.split(sorted_inp, counts, dim=0)
+
+        expert_outs = []
+        for e, inp in enumerate(chunks):
+            if inp.shape[0] == 0:
+                expert_outs.append(inp)
+            else:
+                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                expert_outs.append(h @ self.w2[e])
+
+        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        for e in range(self.num_experts):
-            # Mask tokens routed to expert e across any of the top_k slots
-            mask_k = (top_idx == e)  # [N, 2]
-            tok_mask = mask_k.any(dim=-1)
-            if not tok_mask.any():
-                continue
-            inp = flat[tok_mask]  # [M, D]
-            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
-            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-            out[tok_mask] += w_tok * (h @ self.w2[e])
-
+        out.index_add_(0, tok_ids[order], gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -1427,22 +1505,35 @@ class SparseSwiGLUMoE(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
+        n_tok = flat.shape[0]
         logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
-        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
+        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        flat_experts = top_idx.reshape(-1)  # [N * K]
+        flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
+        tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
+
+        order = torch.argsort(flat_experts, stable=False)
+        sorted_experts = flat_experts[order]
+        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_w = flat_weights[order]     # [N * K, 1]
+
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
+        chunks = torch.split(sorted_inp, counts, dim=0)
+
+        expert_outs = []
+        for e, inp in enumerate(chunks):
+            if inp.shape[0] == 0:
+                expert_outs.append(inp)
+            else:
+                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                expert_outs.append(h @ self.w2[e])
+
+        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        for e in range(self.num_experts):
-            # Mask tokens routed to expert e across any of the top_k slots
-            mask_k = (top_idx == e)  # [N, 2]
-            tok_mask = mask_k.any(dim=-1)
-            if not tok_mask.any():
-                continue
-            inp = flat[tok_mask]  # [M, D]
-            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
-            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-            out[tok_mask] += w_tok * (h @ self.w2[e])
-
+        out.index_add_(0, tok_ids[order], gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
@@ -1631,22 +1722,35 @@ class SparseSwiGLUMoE(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
         flat = x.reshape(-1, dim)  # [N, D]
+        n_tok = flat.shape[0]
         logits = self.router(flat)
-        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, 2]
-        weights = F.softmax(top_vals, dim=-1)  # [N, 2]
+        top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
+        weights = F.softmax(top_vals, dim=-1)  # [N, K]
 
+        # Sort token-expert assignments once to avoid boolean-mask CPU-GPU syncs
+        flat_experts = top_idx.reshape(-1)  # [N * K]
+        flat_weights = weights.reshape(-1, 1)  # [N * K, 1]
+        tok_ids = torch.arange(n_tok, device=x.device).unsqueeze(1).expand(-1, self.top_k).reshape(-1)
+
+        order = torch.argsort(flat_experts, stable=False)
+        sorted_experts = flat_experts[order]
+        sorted_inp = flat[tok_ids[order]]  # [N * K, D]
+        sorted_w = flat_weights[order]     # [N * K, 1]
+
+        counts = torch.bincount(sorted_experts, minlength=self.num_experts).tolist()
+        chunks = torch.split(sorted_inp, counts, dim=0)
+
+        expert_outs = []
+        for e, inp in enumerate(chunks):
+            if inp.shape[0] == 0:
+                expert_outs.append(inp)
+            else:
+                h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
+                expert_outs.append(h @ self.w2[e])
+
+        gathered_out = torch.cat(expert_outs, dim=0) * sorted_w
         out = torch.zeros_like(flat)
-        for e in range(self.num_experts):
-            # Mask tokens routed to expert e across any of the top_k slots
-            mask_k = (top_idx == e)  # [N, 2]
-            tok_mask = mask_k.any(dim=-1)
-            if not tok_mask.any():
-                continue
-            inp = flat[tok_mask]  # [M, D]
-            w_tok = (weights[tok_mask] * mask_k[tok_mask].to(weights.dtype)).sum(dim=-1, keepdim=True)
-            h = F.silu(inp @ self.w1[e]) * (inp @ self.w3[e])
-            out[tok_mask] += w_tok * (h @ self.w2[e])
-
+        out.index_add_(0, tok_ids[order], gathered_out)
         return out.reshape(bsz, seq_len, dim)
 
 
