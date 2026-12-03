@@ -124,6 +124,21 @@ theorem gated_clutch_convex_norm_bound {E : Type*} [NormedAddCommGroup E] [Norme
           rw [abs_of_nonneg (sub_nonneg.mpr hβ1), abs_of_nonneg hβ0, hnorm]
     _ = ‖x‖ := by ring
 
+/-- Composing any two orthogonal operators (e.g., a block-diagonal Cayley rotor `U`
+    and an orthogonal cross-block butterfly permutation `P`) preserves total energy identically. -/
+theorem composed_isometry_norm_preservation {n : ℕ}
+    (U P : Matrix (Fin n) (Fin n) ℝ)
+    (hU : Uᵀ * U = 1) (hP : Pᵀ * P = 1)
+    (z : Fin n → ℝ) :
+    ((P * U) *ᵥ z) ⬝ᵥ ((P * U) *ᵥ z) = z ⬝ᵥ z := by
+  have hPU : (P * U)ᵀ * (P * U) = 1 := by
+    rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Pᵀ P U, hP, Matrix.one_mul, hU]
+  have h1 : ((P * U) *ᵥ z) ⬝ᵥ ((P * U) *ᵥ z) = (vecMul ((P * U) *ᵥ z) (P * U)) ⬝ᵥ z := by
+    rw [dotProduct_mulVec]
+  have h2 : vecMul ((P * U) *ᵥ z) (P * U) = ((P * U)ᵀ * (P * U)) *ᵥ z := by
+    rw [← mulVec_transpose, mulVec_mulVec]
+  rw [h1, h2, hPU, one_mulVec]
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -131,5 +146,6 @@ theorem gated_clutch_convex_norm_bound {E : Type*} [NormedAddCommGroup E] [Norme
 #print axioms dissipative_strict_contraction
 #print axioms pade2_skew_unitarity_error
 #print axioms gated_clutch_convex_norm_bound
+#print axioms composed_isometry_norm_preservation
 
 end IMF.SymplecticClutch

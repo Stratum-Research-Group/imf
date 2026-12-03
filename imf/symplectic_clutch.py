@@ -459,3 +459,94 @@ class Sym2AssociativeMemory(nn.Module):
             out = torch.cat(out_chunks, dim=2)[:, :, :T, :].permute(0, 2, 1, 3).reshape(B, T, D).to(h.dtype)
 
         return h + torch.tanh(self.alpha) * self.out_proj(out)
+
+
+class BlockDiagonalSymplecticClutch(nn.Module):
+    """
+    Block-diagonal so(32)^k symplectic clutch with orthogonal cross-block butterfly
+    permutation. Allows arbitrary model widths (e.g. 512D, 1024D, 4096D) to dispatch
+    100% into the D <= 32 Blackwell SM 12.0 warp-shuffle CUDA kernel (`fused_pade2_step`),
+    while mixing all channels across blocks via orthogonal butterfly permutation.
+    """
+
+    def __init__(
+        self,
+        d_high: int,
+        d_low: int,
+        b_high: int = 24,
+        b_low: int = 8,
+        dt: float = 0.1,
+        dt_max: float = 0.25,
+        tau: float = 0.25,
+    ):
+        super().__init__()
+        assert d_high % b_high == 0 and d_low % b_low == 0
+        assert (d_high // b_high) == (d_low // b_low), "Block counts must match"
+        assert b_high + b_low <= 32, "Block size must fit in 32-thread warp"
+        self.d_high = d_high
+        self.d_low = d_low
+        self.b_high = b_high
+        self.b_low = b_low
+        self.num_blocks = d_high // b_high
+        self.b_tot = b_high + b_low
+        self.dt_max = dt_max
+        self.tau = tau
+
+        init_ratio = min(max(dt / dt_max, 0.05), 0.95)
+        self.raw_dt = nn.Parameter(torch.tensor(math.log(init_ratio / (1.0 - init_ratio))))
+        self.a_high = nn.Parameter(torch.randn(b_high, b_high) * (0.1 / math.sqrt(b_high)))
+        self.a_low = nn.Parameter(torch.randn(b_low, b_low) * (0.1 / math.sqrt(b_low)))
+        self.c_coupling = nn.Parameter(torch.randn(b_low, b_high) * (0.2 / math.sqrt(b_high)))
+        self.proj = nn.Linear(d_high, d_low, bias=False)
+        nn.init.orthogonal_(self.proj.weight)
+        self.gamma = nn.Parameter(torch.tensor(0.0))
+
+    @property
+    def dt(self) -> torch.Tensor:
+        return self.dt_max * torch.sigmoid(self.raw_dt)
+
+    def _butterfly_mix(self, hh: torch.Tensor, hl: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        # Orthogonal cross-block permutation: transpose block & channel axes (or cyclic shift)
+        N = hh.shape[0]
+        hh_b = hh.view(N, self.num_blocks, self.b_high)
+        hl_b = hl.view(N, self.num_blocks, self.b_low)
+        # Cyclic channel-dependent block roll is strictly orthogonal (P^T P = I)
+        hh_perm = torch.roll(hh_b, shifts=1, dims=1).reshape(N, self.d_high)
+        hl_perm = torch.roll(hl_b, shifts=-1, dims=1).reshape(N, self.d_low)
+        return hh_perm, hl_perm
+
+    def forward(self, h_high: torch.Tensor, h_low: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        orig_shape_high = h_high.shape
+        orig_shape_low = h_low.shape
+        hh = h_high.reshape(-1, self.d_high)
+        hl = h_low.reshape(-1, self.d_low)
+        N = hh.shape[0]
+
+        p_hh = self.proj(hh)
+        cos_sim = F.cosine_similarity(p_hh, hl, dim=-1)
+        k_scalar = torch.sigmoid((cos_sim - self.gamma) / self.tau).mean()
+
+        omega_high = 0.5 * (self.a_high - self.a_high.T)
+        omega_low = 0.5 * (self.a_low - self.a_low.T)
+        c_scaled = k_scalar * self.c_coupling
+        top = torch.cat([omega_high, -c_scaled.T], dim=1)
+        bot = torch.cat([c_scaled, omega_low], dim=1)
+        omega_block = torch.cat([top, bot], dim=0)  # (b_tot, b_tot) with b_tot <= 32
+        a_half = 0.25 * self.dt * omega_block  # half-step before & after butterfly mix
+
+        # Step 1: Block-diagonal so(32)^k via SM 12.0 warp-shuffle kernel
+        z1 = torch.cat([hh.view(N, self.num_blocks, self.b_high), hl.view(N, self.num_blocks, self.b_low)], dim=-1)
+        z1_out = fused_pade2_step(z1.reshape(-1, self.b_tot), a_half).view(N, self.num_blocks, self.b_tot)
+        hh_1 = z1_out[:, :, : self.b_high].reshape(N, self.d_high)
+        hl_1 = z1_out[:, :, self.b_high :].reshape(N, self.d_low)
+
+        # Orthogonal cross-block butterfly permutation
+        hh_p, hl_p = self._butterfly_mix(hh_1, hl_1)
+
+        # Step 2: Second half-step after cross-block mixing
+        z2 = torch.cat([hh_p.view(N, self.num_blocks, self.b_high), hl_p.view(N, self.num_blocks, self.b_low)], dim=-1)
+        z2_out = fused_pade2_step(z2.reshape(-1, self.b_tot), a_half).view(N, self.num_blocks, self.b_tot)
+        hh_final = z2_out[:, :, : self.b_high].reshape(orig_shape_high)
+        hl_final = z2_out[:, :, self.b_high :].reshape(orig_shape_low)
+
+        return hh_final, hl_final, k_scalar
