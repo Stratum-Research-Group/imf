@@ -43,6 +43,7 @@ def _eval_ppl(model: HolographicMoELM, val_data: torch.Tensor, vocab_size: int, 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", default="checkpoints/holographic_moe_1b_leech.pt")
+    ap.add_argument("--corpus-prefix", default="checkpoints/multidomain")
     ap.add_argument("--steps", type=int, default=15000)
     ap.add_argument("--eval-every", type=int, default=250)
     ap.add_argument("--target-ppl", type=float, default=12.0)
@@ -55,9 +56,17 @@ def main() -> None:
     assert device == "cuda", "CUDA required for 1.14B HolographicMoELM"
 
     tok = HolographicByteBPETokenizer.load("checkpoints/holographic_bpe_2048.json")
-    data = torch.load("checkpoints/balanced_corpus_2048.pt", weights_only=True)
-    split = int(len(data) * 0.96)
-    train_data, val_data = data[:split], data[split:]
+    train_path = f"{args.corpus_prefix}_train_2048.pt"
+    val_path = f"{args.corpus_prefix}_val_2048.pt"
+    if os.path.exists(train_path) and os.path.exists(val_path):
+        train_data = torch.load(train_path, weights_only=True)
+        val_data = torch.load(val_path, weights_only=True)
+        print(f"[Corpus] Loaded {train_path} ({len(train_data):,} train) + {val_path} ({len(val_data):,} val)", flush=True)
+    else:
+        data = torch.load("checkpoints/balanced_corpus_2048.pt", weights_only=True)
+        split = int(len(data) * 0.96)
+        train_data, val_data = data[:split], data[split:]
+        print(f"[Corpus] Fallback to balanced_corpus_2048.pt ({len(train_data):,} train)", flush=True)
 
     model = HolographicMoELM(
         vocab_size=tok.vocab_size,
