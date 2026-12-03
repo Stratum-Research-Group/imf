@@ -89,6 +89,113 @@ class HolographicLM(nn.Module):
         return ids
 
 
+class SwiGLU(nn.Module):
+    def __init__(self, dim: int, hidden_dim: int | None = None):
+        super().__init__()
+        h_dim = hidden_dim or ((dim * 8) // 3 + 23) // 24 * 24
+        self.w1 = nn.Linear(dim, h_dim, bias=False)
+        self.w3 = nn.Linear(dim, h_dim, bias=False)
+        self.w2 = nn.Linear(h_dim, dim, bias=False)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.w2(F.silu(self.w1(x)) * self.w3(x))
+
+
+class HolographicTransformerLayerV3(nn.Module):
+    """
+    High-capacity v3 layer designed for intelligence emergence:
+      - RMSNorm pre-norm residual blocks
+      - HybridHolographicLiteralLayer (O(log L) parallel complex HRR + top-K exact literal cache)
+      - CausalHolographicMERABulk (strictly causal Poincare ball RG hierarchy)
+      - SwiGLU FFN
+    """
+
+    def __init__(self, dim: int, num_scales: int = 2, top_k: int = 32, init_decay: float = 0.95):
+        super().__init__()
+        self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k, init_decay=init_decay)
+        self.causal_mera = CausalHolographicMERABulk(dim=dim, num_scales=num_scales)
+        self.ffn_norm = nn.RMSNorm(dim)
+        self.ffn = SwiGLU(dim)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.hybrid(x)
+        x = self.causal_mera(x)
+        x = x + self.ffn(self.ffn_norm(x))
+        return x
+
+
+class HolographicLMv3(nn.Module):
+    """
+    Scaled Holographic Language Model (v3) with SwiGLU, RMSNorm,
+    Hybrid O(log L) HRR + top-K literal cache, Causal MERA, and a gated
+    Golay G_24 ECC boundary denoiser.
+    """
+
+    def __init__(
+        self,
+        vocab_size: int = 4096,
+        dim: int = 384,
+        num_layers: int = 6,
+        num_scales: int = 2,
+        top_k: int = 32,
+        init_decay: float = 0.95,
+    ):
+        super().__init__()
+        if dim % 24 != 0:
+            raise ValueError(f"dim must be divisible by 24 for Golay ECC, got {dim}")
+        self.vocab_size = vocab_size
+        self.dim = dim
+
+        self.tok_emb = nn.Embedding(vocab_size, dim)
+        self.layers = nn.ModuleList(
+            [
+                HolographicTransformerLayerV3(
+                    dim=dim, num_scales=num_scales, top_k=top_k, init_decay=init_decay
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.boundary_ecc = HolographicGolayECC(dim=dim)
+        self.ecc_gate = nn.Parameter(torch.tensor(-2.0))  # starts gentle, learns optimal ECC blend
+        self.norm_f = nn.RMSNorm(dim)
+        self.lm_head = nn.Linear(dim, vocab_size, bias=False)
+        self.lm_head.weight = self.tok_emb.weight
+
+    def forward(self, input_ids: torch.Tensor, prompt_mask: torch.Tensor | None = None) -> torch.Tensor:
+        h = self.tok_emb(input_ids)
+        if prompt_mask is not None:
+            h = h * prompt_mask.unsqueeze(-1)
+        for layer in self.layers:
+            h = layer(h)
+        ecc_out = self.boundary_ecc(h, hard=False)
+        h = h + torch.sigmoid(self.ecc_gate) * (ecc_out - h)
+        return self.lm_head(self.norm_f(h))
+
+    @torch.no_grad()
+    def generate(
+        self,
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 96,
+        temperature: float = 0.6,
+        top_k: int = 20,
+    ) -> torch.Tensor:
+        self.eval()
+        ids = prompt_ids
+        for _ in range(max_new_tokens):
+            logits = self(ids)[:, -1, :]
+            if temperature <= 0.0:
+                next_tok = logits.argmax(dim=-1, keepdim=True)
+            else:
+                logits = logits / temperature
+                if top_k > 0:
+                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                    logits[logits < v[:, [-1]]] = float("-inf")
+                probs = F.softmax(logits, dim=-1)
+                next_tok = torch.multinomial(probs, num_samples=1)
+            ids = torch.cat([ids, next_tok], dim=1)
+        return ids
+
+
 class HolographicTransformerLayerV2(nn.Module):
     """
     Unified v2 layer combining all 5 research frontiers:
@@ -166,6 +273,113 @@ class HolographicLMv2(nn.Module):
         prompt_ids: torch.Tensor,
         max_new_tokens: int = 64,
         temperature: float = 0.8,
+        top_k: int = 20,
+    ) -> torch.Tensor:
+        self.eval()
+        ids = prompt_ids
+        for _ in range(max_new_tokens):
+            logits = self(ids)[:, -1, :]
+            if temperature <= 0.0:
+                next_tok = logits.argmax(dim=-1, keepdim=True)
+            else:
+                logits = logits / temperature
+                if top_k > 0:
+                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                    logits[logits < v[:, [-1]]] = float("-inf")
+                probs = F.softmax(logits, dim=-1)
+                next_tok = torch.multinomial(probs, num_samples=1)
+            ids = torch.cat([ids, next_tok], dim=1)
+        return ids
+
+
+class SwiGLU(nn.Module):
+    def __init__(self, dim: int, hidden_dim: int | None = None):
+        super().__init__()
+        h_dim = hidden_dim or ((dim * 8) // 3 + 23) // 24 * 24
+        self.w1 = nn.Linear(dim, h_dim, bias=False)
+        self.w3 = nn.Linear(dim, h_dim, bias=False)
+        self.w2 = nn.Linear(h_dim, dim, bias=False)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.w2(F.silu(self.w1(x)) * self.w3(x))
+
+
+class HolographicTransformerLayerV3(nn.Module):
+    """
+    High-capacity v3 layer designed for intelligence emergence:
+      - RMSNorm pre-norm residual blocks
+      - HybridHolographicLiteralLayer (O(log L) parallel complex HRR + top-K exact literal cache)
+      - CausalHolographicMERABulk (strictly causal Poincare ball RG hierarchy)
+      - SwiGLU FFN
+    """
+
+    def __init__(self, dim: int, num_scales: int = 2, top_k: int = 32, init_decay: float = 0.95):
+        super().__init__()
+        self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k, init_decay=init_decay)
+        self.causal_mera = CausalHolographicMERABulk(dim=dim, num_scales=num_scales)
+        self.ffn_norm = nn.RMSNorm(dim)
+        self.ffn = SwiGLU(dim)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.hybrid(x)
+        x = self.causal_mera(x)
+        x = x + self.ffn(self.ffn_norm(x))
+        return x
+
+
+class HolographicLMv3(nn.Module):
+    """
+    Scaled Holographic Language Model (v3) with SwiGLU, RMSNorm,
+    Hybrid O(log L) HRR + top-K literal cache, Causal MERA, and a gated
+    Golay G_24 ECC boundary denoiser.
+    """
+
+    def __init__(
+        self,
+        vocab_size: int = 4096,
+        dim: int = 384,
+        num_layers: int = 6,
+        num_scales: int = 2,
+        top_k: int = 32,
+        init_decay: float = 0.95,
+    ):
+        super().__init__()
+        if dim % 24 != 0:
+            raise ValueError(f"dim must be divisible by 24 for Golay ECC, got {dim}")
+        self.vocab_size = vocab_size
+        self.dim = dim
+
+        self.tok_emb = nn.Embedding(vocab_size, dim)
+        self.layers = nn.ModuleList(
+            [
+                HolographicTransformerLayerV3(
+                    dim=dim, num_scales=num_scales, top_k=top_k, init_decay=init_decay
+                )
+                for _ in range(num_layers)
+            ]
+        )
+        self.boundary_ecc = HolographicGolayECC(dim=dim)
+        self.ecc_gate = nn.Parameter(torch.tensor(-2.0))  # starts gentle, learns optimal ECC blend
+        self.norm_f = nn.RMSNorm(dim)
+        self.lm_head = nn.Linear(dim, vocab_size, bias=False)
+        self.lm_head.weight = self.tok_emb.weight
+
+    def forward(self, input_ids: torch.Tensor, prompt_mask: torch.Tensor | None = None) -> torch.Tensor:
+        h = self.tok_emb(input_ids)
+        if prompt_mask is not None:
+            h = h * prompt_mask.unsqueeze(-1)
+        for layer in self.layers:
+            h = layer(h)
+        ecc_out = self.boundary_ecc(h, hard=False)
+        h = h + torch.sigmoid(self.ecc_gate) * (ecc_out - h)
+        return self.lm_head(self.norm_f(h))
+
+    @torch.no_grad()
+    def generate(
+        self,
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 96,
+        temperature: float = 0.6,
         top_k: int = 20,
     ) -> torch.Tensor:
         self.eval()

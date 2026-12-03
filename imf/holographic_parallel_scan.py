@@ -80,9 +80,9 @@ class ParallelComplexHRRState(nn.Module):
             out: [B, L, D]
         """
         bsz, seq_len, _ = x.shape
-        q = self.q_proj(x).reshape(bsz, seq_len, self.c_dim, 2)
-        k = self.k_proj(x).reshape(bsz, seq_len, self.c_dim, 2)
-        v = self.v_proj(x).reshape(bsz, seq_len, self.c_dim, 2)
+        q = self.q_proj(x).float().reshape(bsz, seq_len, self.c_dim, 2)
+        k = self.k_proj(x).float().reshape(bsz, seq_len, self.c_dim, 2)
+        v = self.v_proj(x).float().reshape(bsz, seq_len, self.c_dim, 2)
 
         q_c = torch.view_as_complex(q.contiguous())
         k_c = torch.view_as_complex(k.contiguous())
@@ -93,11 +93,11 @@ class ParallelComplexHRRState(nn.Module):
         q_unit = q_c / q_c.abs().clamp_min(1e-8)
         bound = k_unit * v_c  # [B, L, D/2] complex
 
-        gamma = torch.sigmoid(self.decay_logit)
-        lam = gamma * torch.exp(1j * self.theta)  # [D/2] complex
+        gamma = torch.sigmoid(self.decay_logit).float()
+        lam = gamma * torch.exp(1j * self.theta.float())  # [D/2] complex
         a = lam.view(1, 1, self.c_dim).expand(bsz, seq_len, self.c_dim)
 
         states = parallel_associative_scan(a, bound)  # [B, L, D/2]
         retrieved = torch.conj(q_unit) * states
-        out_real = torch.view_as_real(retrieved).reshape(bsz, seq_len, self.dim)
+        out_real = torch.view_as_real(retrieved).reshape(bsz, seq_len, self.dim).to(x.dtype)
         return self.o_proj(out_real)

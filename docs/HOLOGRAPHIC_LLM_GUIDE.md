@@ -205,3 +205,17 @@ Script: [train_holographic_v2_bpe_long.py](file:///home/akarta/Projects/0.WiP/IM
 - **Config:** `HolographicLMv2` (`7.03M` params, `dim=288`, `3` layers, `vocab=1024`), `2,500` steps (`1,920,000` tokens, ~5.3 epochs of Alpaca), Cosine LR `2e-3 -> 1e-4`, `555.08s` (`3,458.9 tok/s`).
 - **Convergence:** `train_loss` dropped `8.8394 -> 2.5236`; `val_ppl` dropped `71.13 -> 32.25` (best at step `2250`, $\approx 5.46$ per-byte PPL).
 - **Prompt Behavior:** Learned numbered-list priming (`"1. "` for `"Give three tips..."`), multi-turn Alpaca formatting, and real English vocabulary, while factual QA remains limited by the `7M` parameter / `740 KB` corpus scale.
+
+---
+
+## 11. Scaled `HolographicLMv3` (`26.8M` Params) on Alpaca + GSM8K + CodeAlpaca + MBPP
+
+Model: `HolographicLMv3` (`dim=384`, `6` layers, SwiGLU, `RMSNorm`, `HybridHolographicLiteralLayer` `top_k=32`, `CausalHolographicMERABulk`, gated `HolographicGolayECC` boundary) in [holographic_lm.py](file:///home/akarta/Projects/0.WiP/IMF/imf/models/holographic_lm.py).
+Script: [train_holographic_v3_reasoning.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/train_holographic_v3_reasoning.py) | Results: [holographic_v3_reasoning_eval.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_v3_reasoning_eval.json)
+
+- **Tokenizer & Corpus:** `2,048`-vocab `HolographicByteBPETokenizer` (`checkpoints/holographic_bpe_2048.json`) compressing `8.46 MB` of combined Alpaca + GSM8K + CodeAlpaca + MBPP into `3,663,193` tokens (**`2.311` bytes/token**).
+- **Training (`3,000` steps, `3,072,000` tokens seen, `bfloat16` autocast, `3,284.16s`):**
+  - `train_loss`: `16.7571` (step 300) $\to$ **`2.4097`** (step 3000)
+  - `val_ppl` (`vocab=2048`): `161.64` (step 300) $\to$ **`26.38`** (best at step 2700, $\approx 4.12$ per-byte PPL)
+  - Checkpoint: `checkpoints/holographic_lm_v3_reasoning.pt`
+- **Observed Emergence:** Generates coherent English phrasing, multi-turn `### Input:` / `### Response:` structure, Python `def` signatures, docstrings (`"""`), `import random`, and array literals (`[2,4,6,7,6,7,7]`), though accurate step-by-step arithmetic and factual QA still require larger scale (`>100M` params) and balanced domain sampling.
