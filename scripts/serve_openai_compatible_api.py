@@ -89,6 +89,7 @@ NATIVE_MODELS = [
     {"id": "imf-100b-leech-mope", "name": "IMF 100B Leech24 MoPE Lattice", "path": "checkpoints/imf_foundation_100b_leech_mope.imf", "type": "imf-leech"},
     {"id": "imf-100b-leech-mope-v2", "name": "IMF 100B Leech24 MoPE Lattice v2 (Container v2)", "path": "checkpoints/imf_foundation_100b_leech_mope_v2.imf", "type": "imf-leech-v2"},
     {"id": "imf-drafter-15m-v2", "name": "IMF Drafter 15M Distilled v2 (Container v2 / Motivic IUTT Proof)", "path": "checkpoints/imf_drafter_distilled_15m_v2.imf", "type": "imf-drafter-v2"},
+    {"id": "imf-nextgen-clutch-512d", "name": "IMF NextGen Symplectic Clutch 512D (ReZero + Pade2)", "path": "checkpoints/imf_nextgen_clutch_512d.imf", "type": "imf-nextgen-clutch"},
     {"id": "weft2-extended-rlvr", "name": "WEFT2 Extended RLVR Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_extended_50k_rlvr.weft", "type": "weft"},
     {"id": "weft2-tool-grpo", "name": "WEFT2 Tool GRPO Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_tool_grpo.weft", "type": "weft"},
     {"id": "weft2-sft-15k", "name": "WEFT2 SFT 15k Foundation Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_sft_15k.weft", "type": "weft"},

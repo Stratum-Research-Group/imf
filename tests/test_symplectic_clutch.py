@@ -144,6 +144,39 @@ def test_pade2_low_rank_learnable_dt_and_rolling_decode():
     metrics["total_loss"].backward()
 
 
+def test_block_diagonal_clutch_512d_and_per_block_sym2():
+    from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+    from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    clutch = BlockDiagonalSymplecticClutch(
+        d_high=512, d_low=256, b_high=16, b_low=8, dt=0.1
+    ).to(device)
+    hh = torch.randn(2, 8, 512, device=device)
+    hl = torch.randn(2, 8, 256, device=device)
+    pre = torch.sqrt((hh ** 2).sum(dim=-1) + (hl ** 2).sum(dim=-1))
+    hh_n, hl_n, _ = clutch(hh, hl)
+    post = torch.sqrt((hh_n ** 2).sum(dim=-1) + (hl_n ** 2).sum(dim=-1))
+    assert float((post - pre).abs().max().detach()) < 1e-2
+
+    model = IMFNextGenPolytopeLM(
+        vocab_size=64,
+        d_model=128,
+        num_layers=2,
+        num_heads=4,
+        num_experts=4,
+        top_k=2,
+        use_symplectic_clutch=True,
+        use_block_diagonal_clutch=True,
+        use_sym2_memory=True,
+    ).to(device)
+    x = torch.randint(0, 64, (2, 8), device=device)
+    targets = torch.randint(0, 64, (2, 8), device=device)
+    logits, metrics = model(x, targets=targets)
+    assert logits.shape == (2, 8, 64)
+    metrics["total_loss"].backward()
+
+
 def test_imf_v2_checkpoint_roundtrip_and_torch_compile(tmp_path):
     from imf.imf_container import ENCODING_FLOAT32, IMFReader, IMFWriter
     from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
@@ -250,6 +283,39 @@ def test_dilated_taps_e8_snap_triton_pade2_and_lie_rolling_train():
     )
     x = torch.randint(0, 64, (2, 8))
     targets = torch.randint(0, 64, (2, 8))
+    logits, metrics = model(x, targets=targets)
+    assert logits.shape == (2, 8, 64)
+    metrics["total_loss"].backward()
+
+
+def test_block_diagonal_clutch_512d_and_per_block_sym2():
+    from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+    from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    clutch = BlockDiagonalSymplecticClutch(
+        d_high=512, d_low=256, b_high=16, b_low=8, dt=0.1
+    ).to(device)
+    hh = torch.randn(2, 8, 512, device=device)
+    hl = torch.randn(2, 8, 256, device=device)
+    pre = torch.sqrt((hh ** 2).sum(dim=-1) + (hl ** 2).sum(dim=-1))
+    hh_n, hl_n, _ = clutch(hh, hl)
+    post = torch.sqrt((hh_n ** 2).sum(dim=-1) + (hl_n ** 2).sum(dim=-1))
+    assert float((post - pre).abs().max().detach()) < 1e-2
+
+    model = IMFNextGenPolytopeLM(
+        vocab_size=64,
+        d_model=128,
+        num_layers=2,
+        num_heads=4,
+        num_experts=4,
+        top_k=2,
+        use_symplectic_clutch=True,
+        use_block_diagonal_clutch=True,
+        use_sym2_memory=True,
+    ).to(device)
+    x = torch.randint(0, 64, (2, 8), device=device)
+    targets = torch.randint(0, 64, (2, 8), device=device)
     logits, metrics = model(x, targets=targets)
     assert logits.shape == (2, 8, 64)
     metrics["total_loss"].backward()
@@ -385,6 +451,39 @@ def test_make_optimizer_routes_clutch_to_cayley_and_sym2():
 
     x = torch.randint(0, 64, (2, 8))
     targets = torch.randint(0, 64, (2, 8))
+    logits, metrics = model(x, targets=targets)
+    assert logits.shape == (2, 8, 64)
+    metrics["total_loss"].backward()
+
+
+def test_block_diagonal_clutch_512d_and_per_block_sym2():
+    from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+    from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    clutch = BlockDiagonalSymplecticClutch(
+        d_high=512, d_low=256, b_high=16, b_low=8, dt=0.1
+    ).to(device)
+    hh = torch.randn(2, 8, 512, device=device)
+    hl = torch.randn(2, 8, 256, device=device)
+    pre = torch.sqrt((hh ** 2).sum(dim=-1) + (hl ** 2).sum(dim=-1))
+    hh_n, hl_n, _ = clutch(hh, hl)
+    post = torch.sqrt((hh_n ** 2).sum(dim=-1) + (hl_n ** 2).sum(dim=-1))
+    assert float((post - pre).abs().max().detach()) < 1e-2
+
+    model = IMFNextGenPolytopeLM(
+        vocab_size=64,
+        d_model=128,
+        num_layers=2,
+        num_heads=4,
+        num_experts=4,
+        top_k=2,
+        use_symplectic_clutch=True,
+        use_block_diagonal_clutch=True,
+        use_sym2_memory=True,
+    ).to(device)
+    x = torch.randint(0, 64, (2, 8), device=device)
+    targets = torch.randint(0, 64, (2, 8), device=device)
     logits, metrics = model(x, targets=targets)
     assert logits.shape == (2, 8, 64)
     metrics["total_loss"].backward()

@@ -54,9 +54,21 @@ def main() -> None:
     lm_head = torch.nn.Linear(8, int(tokens.max()) + 1, bias=False).to(device).float()
 
     B, T = 4, 64
-    batches = [tokens[i * B * T : (i + 1) * B * T].view(B, T).to(device) for i in range(8)]
+    batches = [tokens[i * B * T : (i + 1) * B * T].view(B, T).to(device) for i in range(16)]
 
-    t0 = time.perf_counter()
+    # 3-batch warmup to exclude Triton/FFT JIT compilation from steady-state timing
+    with torch.no_grad():
+        for xb in batches[:3]:
+            h_weft = (emb(xb) @ w_cached.T).float()
+            _, _, _ = tower(proj_8(h_weft))
+    if device.type == "cuda":
+        torch.cuda.synchronize()
+        ev_start = torch.cuda.Event(enable_timing=True)
+        ev_end = torch.cuda.Event(enable_timing=True)
+        ev_start.record()
+    else:
+        t0 = time.perf_counter()
+
     drifts = []
     with torch.no_grad():
         for xb in batches:
@@ -66,13 +78,17 @@ def main() -> None:
             _, h_out, tel = tower(h_8)
             logits = lm_head(h_out)
             drifts.append(float(tel["max_norm_drift"]))
+
     if device.type == "cuda":
+        ev_end.record()
         torch.cuda.synchronize()
-    elapsed = time.perf_counter() - t0
+        elapsed = ev_start.elapsed_time(ev_end) / 1000.0
+    else:
+        elapsed = time.perf_counter() - t0
     tok_s = (len(batches) * B * T) / elapsed
     print(
         f"[PASS] Real-Token WEFT->IMF Bridge ({proj_name}): "
-        f"{tok_s:.0f} tok/s | max_norm_drift={max(drifts):.2e} | logits={tuple(logits.shape)} ({device})"
+        f"{tok_s:.0f} tok/s (CUDA-event steady state) | max_norm_drift={max(drifts):.2e} | logits={tuple(logits.shape)} ({device})"
     )
 
 

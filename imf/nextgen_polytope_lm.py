@@ -18,6 +18,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from imf.symplectic_clutch import (
+    BlockDiagonalSymplecticClutch,
     ImpedanceMatchedAmplifierCodec,
     NestedDimensionalClutchTower,
     Sym2AssociativeMemory,
@@ -56,6 +57,7 @@ class NextGenPolytopeBlock(nn.Module):
         d_ff_expert: Optional[int] = None,
         use_cayley: bool = True,
         use_debiased_e8: bool = True,
+        use_sym2: bool = False,
     ):
         super().__init__()
         self.d_model = d_model
@@ -64,6 +66,9 @@ class NextGenPolytopeBlock(nn.Module):
         self.num_experts = num_experts
         self.top_k = min(top_k, num_experts)
         d_ff = d_ff_expert or (2 * d_model)
+        self.sym2 = Sym2AssociativeMemory(d_model, num_heads=num_heads) if use_sym2 else None
+        if self.sym2 is not None:
+            self.sym2.alpha.data.fill_(0.1)
 
         self.norm1 = BlackwellDualVortexRMSNorm(d_model)
         self.norm2 = BlackwellDualVortexRMSNorm(d_model)
@@ -176,6 +181,8 @@ class NextGenPolytopeBlock(nn.Module):
             offset += cnt
 
         out = x_mid + out_flat.view(B, T, D)
+        if self.sym2 is not None:
+            out = self.sym2(out)
         return out, {"aux_loss": aux_loss, "topk_idx": topk_idx}
 
 
@@ -201,6 +208,7 @@ class IMFNextGenPolytopeLM(nn.Module):
         e8_voronoi_snap: bool = False,
         use_lie_rolling_train: bool = False,
         use_sym2_memory: bool = False,
+        use_block_diagonal_clutch: bool = False,
     ):
         super().__init__()
         self.vocab_size = vocab_size
@@ -222,6 +230,7 @@ class IMFNextGenPolytopeLM(nn.Module):
                 top_k=top_k,
                 use_cayley=use_nextgen_geometry,
                 use_debiased_e8=use_nextgen_geometry,
+                use_sym2=use_sym2_memory,
             )
             for _ in range(num_layers)
         ])
@@ -236,14 +245,20 @@ class IMFNextGenPolytopeLM(nn.Module):
             self.clutch_codec = ImpedanceMatchedAmplifierCodec(
                 d_low=d_model, d_high=d_high, window_size=4, use_fft_lift=True, dilations=clutch_dilations
             )
-            self.symplectic_clutch = SymplecticCayleyClutch(
-                d_high=d_high,
-                d_low=d_model,
-                dt=0.1,
-                coupling_rank=clutch_rank,
-                solver_mode=clutch_solver_mode,
-                e8_voronoi_snap=e8_voronoi_snap,
-            )
+            if use_block_diagonal_clutch and (d_high % 16 == 0) and (d_model % 16 == 0) and (d_high == 2 * d_model):
+                # 24+8 or 16+16 blocks (here b_high=16, b_low=8 -> wait: d_high=2*d_model -> b_high=16, b_low=8 gives 2:1 ratio, b_tot=24 <= 32)
+                self.symplectic_clutch = BlockDiagonalSymplecticClutch(
+                    d_high=d_high, d_low=d_model, b_high=16, b_low=8, dt=0.1
+                )
+            else:
+                self.symplectic_clutch = SymplecticCayleyClutch(
+                    d_high=d_high,
+                    d_low=d_model,
+                    dt=0.1,
+                    coupling_rank=clutch_rank,
+                    solver_mode=clutch_solver_mode,
+                    e8_voronoi_snap=e8_voronoi_snap,
+                )
             self.sym2_mem = Sym2AssociativeMemory(d_high, num_heads=4) if use_sym2_memory else None
             # ReZero gates initialized at 0 so training starts at the exact NoClutch optimum
             self.clutch_alpha = nn.Parameter(torch.zeros(()))
