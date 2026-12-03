@@ -219,3 +219,16 @@ Script: [train_holographic_v3_reasoning.py](file:///home/akarta/Projects/0.WiP/I
   - `val_ppl` (`vocab=2048`): `161.64` (step 300) $\to$ **`26.38`** (best at step 2700, $\approx 4.12$ per-byte PPL)
   - Checkpoint: `checkpoints/holographic_lm_v3_reasoning.pt`
 - **Observed Emergence:** Generates coherent English phrasing, multi-turn `### Input:` / `### Response:` structure, Python `def` signatures, docstrings (`"""`), `import random`, and array literals (`[2,4,6,7,6,7,7]`), though accurate step-by-step arithmetic and factual QA still require larger scale (`>100M` params) and balanced domain sampling.
+
+---
+
+## 12. `107.2M` Scaling Experiment (`HolographicLMv3-107M`)
+
+Script: [train_holographic_v3_107m.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/train_holographic_v3_107m.py) | Results: [holographic_v3_107m_eval.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_v3_107m_eval.json)
+
+- **Config:** `HolographicLMv3` (`107,231,721` params, `dim=672`, `8` layers, `28` Golay blocks, `gradient_checkpointing=True`, `bfloat16` autocast), trained on a `6.06M`-token balanced corpus (`4x` Alpaca, `4x` GSM8K, `2x` MBPP, `1x` CodeAlpaca) for `2,500` steps (`3,200,000` tokens seen).
+- **Measured Footprint & Speed:** **`3.46 GB` peak VRAM**, `853.3 tok/s` (`3,750.24s`).
+- **Convergence & Chinchilla Finding:**
+  - `train_loss`: `33.0115` (step 250) $\to$ `4.8092` (step 2500)
+  - `val_ppl`: `10626.53` (step 250) $\to$ **`124.39`** (best at step 2250)
+  - **Key takeaway:** At `3.2M` tokens (`0.03` tokens/param), the `107.2M` model is severely token-undertrained compared to the `26.8M` model (`val_ppl = 26.38`), resulting in under-converged whitespace/function-word outputs. Reaching `val_ppl < 20` at `107M` scale requires either `~50k–100k+` steps (`100M–1B+` tokens) or faster $O(D)$ Cayley SMW approximations in `CayleyDisentangler` instead of dense $1344\times 1344$ `linalg.solve`.

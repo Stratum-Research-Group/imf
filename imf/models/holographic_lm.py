@@ -74,7 +74,10 @@ class HolographicLM(nn.Module):
         if prompt_mask is not None:
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
-            h = layer(h)
+            if self.gradient_checkpointing and self.training:
+                h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
+            else:
+                h = layer(h)
         h = self.norm_f(h)
         return self.lm_head(h)
 
@@ -139,12 +142,14 @@ class HolographicLMv3(nn.Module):
         num_scales: int = 2,
         top_k: int = 32,
         init_decay: float = 0.95,
+        gradient_checkpointing: bool = False,
     ):
         super().__init__()
         if dim % 24 != 0:
             raise ValueError(f"dim must be divisible by 24 for Golay ECC, got {dim}")
         self.vocab_size = vocab_size
         self.dim = dim
+        self.gradient_checkpointing = gradient_checkpointing
 
         self.tok_emb = nn.Embedding(vocab_size, dim)
         self.layers = nn.ModuleList(
@@ -166,7 +171,10 @@ class HolographicLMv3(nn.Module):
         if prompt_mask is not None:
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
-            h = layer(h)
+            if self.gradient_checkpointing and self.training:
+                h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
+            else:
+                h = layer(h)
         ecc_out = self.boundary_ecc(h, hard=False)
         h = h + torch.sigmoid(self.ecc_gate) * (ecc_out - h)
         return self.lm_head(self.norm_f(h))
@@ -264,7 +272,10 @@ class HolographicLMv2(nn.Module):
         if prompt_mask is not None:
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
-            h = layer(h)
+            if self.gradient_checkpointing and self.training:
+                h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
+            else:
+                h = layer(h)
         return self.lm_head(self.norm_f(h))
 
     @torch.no_grad()
@@ -342,12 +353,14 @@ class HolographicLMv3(nn.Module):
         num_scales: int = 2,
         top_k: int = 32,
         init_decay: float = 0.95,
+        gradient_checkpointing: bool = False,
     ):
         super().__init__()
         if dim % 24 != 0:
             raise ValueError(f"dim must be divisible by 24 for Golay ECC, got {dim}")
         self.vocab_size = vocab_size
         self.dim = dim
+        self.gradient_checkpointing = gradient_checkpointing
 
         self.tok_emb = nn.Embedding(vocab_size, dim)
         self.layers = nn.ModuleList(
@@ -369,7 +382,10 @@ class HolographicLMv3(nn.Module):
         if prompt_mask is not None:
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
-            h = layer(h)
+            if self.gradient_checkpointing and self.training:
+                h = torch.utils.checkpoint.checkpoint(layer, h, use_reentrant=False)
+            else:
+                h = layer(h)
         ecc_out = self.boundary_ecc(h, hard=False)
         h = h + torch.sigmoid(self.ecc_gate) * (ecc_out - h)
         return self.lm_head(self.norm_f(h))
