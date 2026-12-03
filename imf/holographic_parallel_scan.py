@@ -94,10 +94,20 @@ class ParallelComplexHRRState(nn.Module):
         bound = k_unit * v_c  # [B, L, D/2] complex
 
         gamma = torch.sigmoid(self.decay_logit).float()
-        lam = gamma * torch.exp(1j * self.theta.float())  # [D/2] complex
-        a = lam.view(1, 1, self.c_dim).expand(bsz, seq_len, self.c_dim)
+        theta = self.theta.float()
 
-        states = parallel_associative_scan(a, bound)  # [B, L, D/2]
+        if x.is_cuda and seq_len <= 2048:
+            from imf.kernels.triton_fused_parallel_complex_scan import triton_parallel_complex_scan
+
+            lam_r = gamma * torch.cos(theta)
+            lam_i = gamma * torch.sin(theta)
+            sr, si = triton_parallel_complex_scan(lam_r, lam_i, bound.real, bound.imag)
+            states = torch.complex(sr, si)
+        else:
+            lam = gamma * torch.exp(1j * theta)  # [D/2] complex
+            a = lam.view(1, 1, self.c_dim).expand(bsz, seq_len, self.c_dim)
+            states = parallel_associative_scan(a, bound)  # [B, L, D/2]
+
         retrieved = torch.conj(q_unit) * states
         out_real = torch.view_as_real(retrieved).reshape(bsz, seq_len, self.dim).to(x.dtype)
         return self.o_proj(out_real)

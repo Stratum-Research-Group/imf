@@ -232,3 +232,16 @@ Script: [train_holographic_v3_107m.py](file:///home/akarta/Projects/0.WiP/IMF/be
   - `train_loss`: `33.0115` (step 250) $\to$ `4.8092` (step 2500)
   - `val_ppl`: `10626.53` (step 250) $\to$ **`124.39`** (best at step 2250)
   - **Key takeaway:** At `3.2M` tokens (`0.03` tokens/param), the `107.2M` model is severely token-undertrained compared to the `26.8M` model (`val_ppl = 26.38`), resulting in under-converged whitespace/function-word outputs. Reaching `val_ppl < 20` at `107M` scale requires either `~50k–100k+` steps (`100M–1B+` tokens) or faster $O(D)$ Cayley SMW approximations in `CayleyDisentangler` instead of dense $1344\times 1344$ `linalg.solve`.
+
+---
+
+## 13. `HolographicLMFast` (`27.83M`, `10.24M` Tokens) & Custom Triton `tl.associative_scan` Kernel
+
+- **Streamlined Architecture (`HolographicLMFast` in [holographic_lm.py](file:///home/akarta/Projects/0.WiP/IMF/imf/models/holographic_lm.py)):** Pairs `HybridHolographicLiteralLayer` ($O(\log L)$ parallel complex HRR + top-$32$ literal cache) with `SwiGLU` + `RMSNorm`, omitting per-layer MERA/Golay overhead for high-throughput pretraining.
+- **10.24M-Token Run ([train_holographic_fast_10m.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/train_holographic_fast_10m.py), [holographic_fast_10m_eval.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_fast_10m_eval.json)):**
+  - `27,830,790` params, `dim=512`, `6` layers, `4,000` steps (`10,240,000` tokens, `872.01s`, `11,743.0 tok/s`, `1.75 GB` peak VRAM).
+  - **`best_val_ppl = 10.11`** at step `2400` ($\approx 2.72$ per-byte PPL).
+  - **Emergent Completions:** Generates `function isEven(num) { if (number % 2 == 0) ... }` for the even-number prompt and GSM8K-style `"First, ... <<...=...>>"` chain-of-thought structure for math reasoning.
+- **Custom Triton `tl.associative_scan` Kernel ([triton_fused_parallel_complex_scan.py](file:///home/akarta/Projects/0.WiP/IMF/imf/kernels/triton_fused_parallel_complex_scan.py)):**
+  - Fuses forward & reverse $O(\log L)$ complex affine scans into SRAM-resident Triton kernels (`FusedParallelComplexScan`), wired into [holographic_parallel_scan.py](file:///home/akarta/Projects/0.WiP/IMF/imf/holographic_parallel_scan.py).
+  - Pushes `HolographicLMFast` training throughput from `8,434.1 tok/s` $\to$ **`16,056.4 tok/s`** while lowering peak VRAM from `1.73 GB` $\to$ **`1.29 GB`**.

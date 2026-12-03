@@ -33,16 +33,27 @@ def mobius_add(u: torch.Tensor, v: torch.Tensor, c: float = 1.0, eps: float = 1e
 
 class CayleyDisentangler(nn.Module):
     """
-    Unitary SO(2D) Cayley disentangler operating on adjacent token pairs [B, L/2, 2D].
-    Removes short-range boundary correlations before RG coarse-graining.
+    Unitary block-diagonal SO(4)^k Cayley disentangler operating on adjacent
+    token pairs [B, L/2, 2D] in O(D) instead of dense O(D^3) linalg.solve.
+    Falls back to dense SO(2D) if 2*dim is not divisible by 4.
     """
 
     def __init__(self, dim: int):
         super().__init__()
         self.dim = dim
-        self.skew_gen = nn.Parameter(torch.randn(2 * dim, 2 * dim) * 0.01)
+        self.use_so4_blocks = (2 * dim) % 4 == 0
+        if self.use_so4_blocks:
+            self.num_blocks = (2 * dim) // 4
+            self.skew_gen = nn.Parameter(torch.randn(self.num_blocks, 4, 4) * 0.01)
+        else:
+            self.skew_gen = nn.Parameter(torch.randn(2 * dim, 2 * dim) * 0.01)
 
     def get_rotor(self) -> torch.Tensor:
+        if self.use_so4_blocks:
+            eye = torch.eye(4, device=self.skew_gen.device, dtype=self.skew_gen.dtype).unsqueeze(0)
+            skew = 0.5 * (self.skew_gen - self.skew_gen.transpose(-2, -1))
+            blocks = torch.linalg.solve(eye + skew, eye - skew)  # [K, 4, 4]
+            return torch.block_diag(*blocks.unbind(0))
         eye = torch.eye(2 * self.dim, device=self.skew_gen.device, dtype=self.skew_gen.dtype)
         skew = 0.5 * (self.skew_gen - self.skew_gen.T)
         return torch.linalg.solve(eye + skew, eye - skew)
@@ -55,8 +66,16 @@ class CayleyDisentangler(nn.Module):
             disentangled pairs: [B, L // 2, 2, D]
         """
         bsz, n_pairs, _, d = pairs.shape
+        if self.use_so4_blocks:
+            eye = torch.eye(4, device=self.skew_gen.device, dtype=pairs.dtype).unsqueeze(0)
+            skew = 0.5 * (self.skew_gen - self.skew_gen.transpose(-2, -1)).to(pairs.dtype)
+            blocks = torch.linalg.solve(eye + skew, eye - skew)  # [K, 4, 4]
+            flat = pairs.reshape(bsz, n_pairs, self.num_blocks, 4)
+            out = torch.einsum("bnki,kij->bnkj", flat, blocks)
+            return out.reshape(bsz, n_pairs, 2, d)
+
         flat = pairs.reshape(bsz, n_pairs, 2 * d)
-        rotor = self.get_rotor()
+        rotor = self.get_rotor().to(pairs.dtype)
         out = torch.matmul(flat, rotor)
         return out.reshape(bsz, n_pairs, 2, d)
 
