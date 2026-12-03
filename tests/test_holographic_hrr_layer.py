@@ -125,3 +125,44 @@ def test_triton_fused_cayley_hrr_parity():
 
     assert torch.allclose(out_fused, out_ref, atol=1e-4)
     assert torch.allclose(st_fused, st, atol=1e-4)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required for Triton kernel")
+def test_triton_fused_cayley_hrr_autograd_parity():
+    from imf.kernels.triton_fused_hrr_cayley import fused_cayley_hrr_scan_autograd
+
+    torch.manual_seed(77)
+    bsz, seq_len, dim = 2, 32, 64
+    bound_tri = torch.randn(bsz, seq_len, dim, device="cuda", requires_grad=True)
+    bound_ref = bound_tri.detach().clone().requires_grad_(True)
+
+    skew_tri = torch.randn(dim, dim, device="cuda", requires_grad=True)
+    skew_ref = skew_tri.detach().clone().requires_grad_(True)
+
+    gamma_tri = torch.tensor(0.91, device="cuda", requires_grad=True)
+    gamma_ref = torch.tensor(0.91, device="cuda", requires_grad=True)
+
+    init_tri = torch.randn(bsz, dim, device="cuda", requires_grad=True)
+    init_ref = init_tri.detach().clone().requires_grad_(True)
+
+    def make_rotor(skew_raw):
+        eye = torch.eye(dim, device="cuda")
+        skew = 0.5 * (skew_raw - skew_raw.T) * 0.05
+        return torch.linalg.solve(eye + skew, eye - skew)
+
+    out_tri, st_tri = fused_cayley_hrr_scan_autograd(bound_tri, make_rotor(skew_tri), gamma_tri, init_tri)
+    (out_tri.pow(2).mean() + st_tri.pow(2).mean()).backward()
+
+    r_ref = make_rotor(skew_ref)
+    st = init_ref
+    sts = []
+    for t in range(seq_len):
+        st = gamma_ref * torch.matmul(st, r_ref) + bound_ref[:, t, :]
+        sts.append(st)
+    out_ref = torch.stack(sts, dim=1)
+    (out_ref.pow(2).mean() + st.pow(2).mean()).backward()
+
+    assert torch.allclose(bound_tri.grad, bound_ref.grad, atol=1e-4)
+    assert torch.allclose(skew_tri.grad, skew_ref.grad, atol=1e-4)
+    assert torch.allclose(gamma_tri.grad, gamma_ref.grad, atol=1e-4)
+    assert torch.allclose(init_tri.grad, init_ref.grad, atol=1e-4)

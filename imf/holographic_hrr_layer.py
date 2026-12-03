@@ -104,11 +104,11 @@ class HolographicHRRState(nn.Module):
             else initial_state
         )
 
-        if x.is_cuda and not torch.is_grad_enabled() and dim <= 512:
-            from imf.kernels.triton_fused_hrr_cayley import fused_cayley_hrr_scan
+        if x.is_cuda and dim <= 512:
+            from imf.kernels.triton_fused_hrr_cayley import fused_cayley_hrr_scan_autograd
 
-            stacked_states, state = fused_cayley_hrr_scan(
-                bound, rotor, float(gamma.item()), initial_state=state
+            stacked_states, state = fused_cayley_hrr_scan_autograd(
+                bound, rotor, gamma, state
             )
         else:
             # Collect states across time to run batched unbinding.

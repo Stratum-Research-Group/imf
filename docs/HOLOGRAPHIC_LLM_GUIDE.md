@@ -58,10 +58,11 @@ Run all Phase 1–3 unit and acceptance tests:
 .venv/bin/pytest tests/test_holographic_hrr_layer.py tests/test_holographic_mera_bulk.py tests/test_holographic_leech_ecc.py -v
 ```
 
-- **Result:** **14 passed** (`0` failed, `0` skipped) in `33.70s`:
-  - [test_holographic_hrr_layer.py](file:///home/akarta/Projects/0.WiP/IMF/tests/test_holographic_hrr_layer.py): 5 passed (exact round-trip, "cut-in-half" graceful degradation, Cayley orthogonality & bounded state, CUDA/CPU gradients, Triton fused scan parity)
+- **Result:** **17 passed** (`0` failed, `0` skipped) in `60.57s`:
+  - [test_holographic_hrr_layer.py](file:///home/akarta/Projects/0.WiP/IMF/tests/test_holographic_hrr_layer.py): 6 passed (exact round-trip, "cut-in-half" graceful degradation, Cayley orthogonality & bounded state, CUDA/CPU gradients, Triton forward parity, Triton backward autograd parity)
   - [test_holographic_mera_bulk.py](file:///home/akarta/Projects/0.WiP/IMF/tests/test_holographic_mera_bulk.py): 5 passed (Möbius ball containment, $\mathrm{SO}(2D)$ disentangler orthogonality, non-power-of-2 RG tower shapes, subregion masking bulk retention, gradients)
   - [test_holographic_leech_ecc.py](file:///home/akarta/Projects/0.WiP/IMF/tests/test_holographic_leech_ecc.py): 4 passed ($\mathcal{G}_{24}$ codebook properties, 25% erasure exact recovery, Gaussian denoising, STE gradients)
+  - [test_holographic_lm_prompt_quality.py](file:///home/akarta/Projects/0.WiP/IMF/tests/test_holographic_lm_prompt_quality.py): 2 passed (`HolographicLM` generation shape, training & prompt-resilience/crosstalk)
 - **Lean 4 Build:** `lake build HolographicNormInvariant` — **Build completed successfully (8709 jobs)**, `0 sorry`, standard axioms only.
 
 ---
@@ -142,8 +143,8 @@ Trained from scratch on [real_text_sample.txt](file:///home/akarta/Projects/0.Wi
 
 | Model | Params | Train Throughput | Val Loss | Val PPL | 20%-Erased Val PPL |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`IMFCayleyLM`** | 420,864 | 19,909.9 tok/s | 2.5582 | 12.91 | 12.91 |
-| **`HolographicLM`** | 1,750,274 | 3,264.2 tok/s | **2.4571** | **11.67** | **11.58** |
+| **`IMFCayleyLM`** | 420,864 | 28,125.1 tok/s | 2.5582 | 12.91 | 12.91 |
+| **`HolographicLM`** | 1,750,274 | 6,277.3 tok/s | **2.4893** | **12.05** | **11.91** |
 
-- `HolographicLM` achieves lower validation perplexity (**`11.67` vs. `12.91`**) because HRR superposition and MERA bulk scales mix cross-token context (whereas `IMFCayleySequenceLayer` operates token-wise without cross-token recurrence), while maintaining stability under 20% prefix erasure.
-- Training throughput of `HolographicLM` (`3,264.2 tok/s`) reflects the unfused PyTorch autograd loop; adding a custom Triton backward pass for `fused_cayley_hrr_scan` would close the training speed gap.
+- `HolographicLM` achieves lower validation perplexity (**`12.05` vs. `12.91`**) because HRR superposition and MERA bulk scales mix cross-token context (whereas `IMFCayleySequenceLayer` operates token-wise without cross-token recurrence), while maintaining stability under 20% prefix erasure (`0.9883` PPL ratio).
+- Enabling the Triton backward scan (`_fused_cayley_bwd_scan_kernel` in [triton_fused_hrr_cayley.py](file:///home/akarta/Projects/0.WiP/IMF/imf/kernels/triton_fused_hrr_cayley.py)) nearly doubled `HolographicLM` training throughput from `3,264.2 tok/s` to **`6,277.3 tok/s`**.

@@ -3,8 +3,8 @@
     "model": "IMFCayleyLM",
     "params": 420864,
     "steps": 150,
-    "elapsed_s": 7.71,
-    "tokens_per_sec": 19909.9,
+    "elapsed_s": 5.46,
+    "tokens_per_sec": 28125.1,
     "val_loss": 2.5582,
     "val_ppl": 12.91,
     "erased_20pct_val_loss": 2.5582,
@@ -15,12 +15,12 @@
     "model": "HolographicLM",
     "params": 1750274,
     "steps": 150,
-    "elapsed_s": 47.06,
-    "tokens_per_sec": 3264.2,
-    "val_loss": 2.4571,
-    "val_ppl": 11.67,
-    "erased_20pct_val_loss": 2.4495,
-    "erased_20pct_val_ppl": 11.58,
-    "ppl_degradation_ratio": 0.9924
+    "elapsed_s": 24.47,
+    "tokens_per_sec": 6277.3,
+    "val_loss": 2.4893,
+    "val_ppl": 12.05,
+    "erased_20pct_val_loss": 2.4776,
+    "erased_20pct_val_ppl": 11.91,
+    "ppl_degradation_ratio": 0.9883
   }
 ]
