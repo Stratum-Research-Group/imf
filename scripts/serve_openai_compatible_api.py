@@ -257,6 +257,16 @@ class LeanVerifyRequest(BaseModel):
     theorem_code: str
     timeout_sec: Optional[int] = 15
 
+class ClutchBridgeRequest(BaseModel):
+    d_low: int = 8
+    d_high: int = 24
+    window_size: int = 4
+    seq_len: int = 16
+    dt: float = 0.1
+    weft_model_id: Optional[str] = None
+    use_fft_lift: bool = True
+    per_token_gate: bool = True
+
 @app.get("/health")
 def health():
     gpu = get_gpu_telemetry()
@@ -287,6 +297,89 @@ def list_models():
             "type": m["type"]
         })
     return {"object": "list", "data": data}
+
+
+@app.post("/v1/clutch/bridge")
+def run_clutch_bridge(req: ClutchBridgeRequest):
+    """
+    Runs a live WEFT-dimension -> IMF higher-D symplectic clutch bridge pass
+    using ImpedanceMatchedAmplifierCodec + SymplecticCayleyClutch.
+    When `weft_model_id` is provided, projects a real `.weft` bitboard layer
+    into `d_low` as the inner shaft.
+    """
+    from imf.symplectic_clutch import NestedDimensionalClutchTower
+
+    torch.manual_seed(42)
+    weft_layer_used = None
+    if req.weft_model_id:
+        match = next((m for m in NATIVE_MODELS if m["id"] == req.weft_model_id and m["type"] == "weft"), None)
+        if match is None:
+            raise HTTPException(status_code=404, detail=f"Unknown .weft model id: {req.weft_model_id}")
+        os.environ.setdefault("IMF_WEFT_PATH", "/home/akarta/Projects/0.WiP/Weft")
+        from imf.weft_to_imf_converter import _load_weft_format_module
+        WeftModelContainer, WeftSubBitLinear = _load_weft_format_module()
+        container = WeftModelContainer.load(match["path"])
+        # Chain up to 3 packed bitboard WeftSubBitLinear layers (preferring transformer projections)
+        candidate_names = [n for n in container.tensors.keys() if "embed" not in n][:3]
+        if not candidate_names:
+            candidate_names = list(container.tensors.keys())[:3]
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        cur = None
+        for tname in candidate_names:
+            tdata = container.tensors[tname]
+            in_f = tdata["in_features"]
+            out_f = tdata["out_features"]
+            sb_layer = WeftSubBitLinear(
+                in_features=in_f,
+                out_features=out_f,
+                rank=tdata["rank"],
+                num_paths=tdata["num_paths"],
+                bias=False,
+            )
+            for p in range(tdata["num_paths"]):
+                pdata = tdata["paths"][p]
+                sb_layer.u_packed[p].data.copy_(torch.from_numpy(pdata["u_packed"].astype("int32")))
+                sb_layer.v_packed[p].data.copy_(torch.from_numpy(pdata["v_packed"].astype("int32")))
+                sb_layer.scale_h[p].data.copy_(torch.from_numpy(pdata["scale_h"]).half())
+                sb_layer.scale_l[p].data.copy_(torch.from_numpy(pdata["scale_l"]).half())
+                sb_layer.scale_g[p].data.copy_(torch.from_numpy(pdata["scale_g"]).half())
+            sb_layer = sb_layer.to(dev)
+            if cur is None:
+                cur = torch.randn(1, req.seq_len, in_f, device=dev, dtype=torch.float16) * (1.0 / (in_f ** 0.5))
+            elif cur.shape[-1] != in_f:
+                adap = torch.empty(in_f, cur.shape[-1], device=dev, dtype=torch.float32)
+                torch.nn.init.orthogonal_(adap)
+                cur = cur @ adap.half().T
+            with torch.no_grad():
+                cur = sb_layer(cur)
+        y_weft = cur.double().cpu()
+        proj_inner = torch.empty(req.d_low, y_weft.shape[-1], dtype=torch.float64)
+        torch.nn.init.orthogonal_(proj_inner)
+        h_low = y_weft @ proj_inner.T
+        weft_layer_used = f"{match['id']}:{'->'.join(candidate_names)} (packed_bitboard)"
+    else:
+        h_low = torch.randn(1, req.seq_len, req.d_low, dtype=torch.float64)
+
+    tower = NestedDimensionalClutchTower(
+        dims=(req.d_low, req.d_high, 2 * req.d_high),
+        window_size=req.window_size,
+        use_fft_lift=req.use_fft_lift,
+        per_token_gate=req.per_token_gate,
+        dt=req.dt,
+    ).double()
+    with torch.no_grad():
+        h_top, h_base_out, tel = tower(h_low)
+    return {
+        "status": "ok",
+        "weft_layer": weft_layer_used,
+        "d_low": req.d_low,
+        "d_high": req.d_high,
+        "d_top": 2 * req.d_high,
+        "amp_gain": float(tower.codecs[0].amp_gain),
+        "k_gate": float(tel["mean_gate_k"]),
+        "max_norm_drift": float(tel["max_norm_drift"]),
+        "decoded_shape": list(h_base_out.shape),
+    }
 
 async def generate_stream_tokens(reply_text: str, model_name: str):
     created_ts = int(time.time())
