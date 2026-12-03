@@ -48,6 +48,8 @@ def main() -> None:
     ap.add_argument("--eval-every", type=int, default=250)
     ap.add_argument("--target-ppl", type=float, default=12.0)
     ap.add_argument("--lr", type=float, default=0.08)
+    ap.add_argument("--weight-decay", type=float, default=0.05)
+    ap.add_argument("--reset-best", action="store_true", help="Reset best_ppl tracking when switching validation sets")
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--seq-len", type=int, default=128)
     args = ap.parse_args()
@@ -84,11 +86,11 @@ def main() -> None:
     if os.path.exists(args.ckpt):
         ckpt = torch.load(args.ckpt, map_location=device, weights_only=True)
         model.load_state_dict(ckpt["model_state_dict"])
-        best_ppl = float(ckpt.get("val_ppl", float("inf")))
+        best_ppl = float("inf") if args.reset_best else float(ckpt.get("val_ppl", float("inf")))
         start_step = int(ckpt.get("total_steps", 0))
         print(f"[Resume] Loaded {args.ckpt} (best_ppl={best_ppl:.2f}, total_steps={start_step})", flush=True)
 
-    opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=1e-4)
+    opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=args.weight_decay)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.steps, eta_min=args.lr * 0.1)
 
     history = []
