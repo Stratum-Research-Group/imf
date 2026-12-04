@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 import time
+import warnings
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -122,7 +123,9 @@ def strip_code_fences(text: str) -> str:
 def check_python_task(code_raw: str, test_assertion: str) -> tuple[bool, bool]:
     code = strip_code_fences(code_raw)
     try:
-        tree = ast.parse(code)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            tree = ast.parse(code)
     except SyntaxError:
         return False, False
     fn_names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef)]

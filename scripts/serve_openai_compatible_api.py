@@ -90,11 +90,13 @@ NATIVE_MODELS = [
     {"id": "imf-100b-leech-mope-v2", "name": "IMF 100B Leech24 MoPE Lattice v2 (Container v2)", "path": "checkpoints/imf_foundation_100b_leech_mope_v2.imf", "type": "imf-leech-v2"},
     {"id": "imf-drafter-15m-v2", "name": "IMF Drafter 15M Distilled v2 (Container v2 / Motivic IUTT Proof)", "path": "checkpoints/imf_drafter_distilled_15m_v2.imf", "type": "imf-drafter-v2"},
     {"id": "imf-nextgen-clutch-512d", "name": "IMF NextGen Symplectic Clutch 512D (ReZero + Pade2, 4.59 PPL)", "path": "checkpoints/imf_nextgen_clutch_512d_v2.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-768d", "name": "IMF NextGen Symplectic Clutch 768D (381M Full-Corpus T=512 + SFT, 2.70 SFT PPL)", "path": "checkpoints/imf_nextgen_clutch_768d_sft.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-768d-e8", "name": "IMF NextGen Symplectic Clutch 768D E8-PLQ 2-Bit (108.2 MB, 2.94 SFT PPL)", "path": "checkpoints/imf_nextgen_clutch_768d_sft_e8.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-1b-e8", "name": "IMF NextGen Symplectic Clutch 1.05B Multi-Stream E8-PLQ 2-Bit (~269 MB)", "path": "checkpoints/imf_nextgen_clutch_1b_e8_plq.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-symplectic-drafter-15m", "name": "IMF Symplectic Drafter 15.28M SFT (61.6% K=4 Accept Rate)", "path": "checkpoints/imf_symplectic_drafter_15m_sft.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-symplectic-drafter-15m-e8", "name": "IMF Symplectic Drafter 15.28M E8-PLQ 2-Bit (6.36 MB, 6.87 SFT PPL)", "path": "checkpoints/imf_symplectic_drafter_15m_sft_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d", "name": "IMF NextGen Symplectic Clutch 768D (381M Full-Corpus + SFT, 66.7% Best-of-4 Code)", "path": "checkpoints/imf_nextgen_clutch_768d_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d-t2048", "name": "IMF NextGen Symplectic Clutch 768D T=2048 + RLVR (2.17 SFT PPL, 94.4% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_768d_rlvr.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d-e8", "name": "IMF NextGen Symplectic Clutch 768D Mixed 2/4-Bit E8-PLQ (136.9 MB, 2.47 SFT PPL, 149 tok/s)", "path": "checkpoints/imf_nextgen_clutch_768d_mixed_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b", "name": "IMF NextGen Symplectic Clutch 1.05B Full-Corpus + 25k SFT (15.44 SFT PPL)", "path": "checkpoints/imf_nextgen_clutch_1b_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-e8", "name": "IMF NextGen Symplectic Clutch 1.05B Mixed 2/4-Bit E8-PLQ (372.4 MB)", "path": "checkpoints/imf_nextgen_clutch_1b_sft_mixed_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-symplectic-drafter-15m", "name": "IMF Symplectic Drafter 15.28M SFT (90.9% K=4 Accept Rate)", "path": "checkpoints/imf_symplectic_drafter_15m_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-symplectic-drafter-15m-e8", "name": "IMF Symplectic Drafter 15.28M Mixed 2/4-Bit E8-PLQ (7.31 MB, 5.67 SFT PPL)", "path": "checkpoints/imf_symplectic_drafter_15m_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-512d-weft-lb2", "name": "IMF NextGen 512D Exported WEFT LittleBit-2 Container", "path": "checkpoints/imf_nextgen_clutch_512d_lb2.weft", "type": "weft"},
     {"id": "weft2-extended-rlvr", "name": "WEFT2 Extended RLVR Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_extended_50k_rlvr.weft", "type": "weft"},
     {"id": "weft2-tool-grpo", "name": "WEFT2 Tool GRPO Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_tool_grpo.weft", "type": "weft"},
@@ -129,19 +131,34 @@ _NEXTGEN_CLUTCH_FALLBACKS: Dict[str, List[str]] = {
     "imf-nextgen-clutch-512d": ["checkpoints/imf_nextgen_clutch_512d_v2.imf"],
     "imf-nextgen-clutch-768d": [
         "checkpoints/imf_nextgen_clutch_768d_sft.imf",
+        "checkpoints/imf_nextgen_clutch_768d_t2048.imf",
         "checkpoints/imf_nextgen_clutch_768d_proper_best.imf",
         "checkpoints/imf_nextgen_clutch_768d_2k.imf",
     ],
+    "imf-nextgen-clutch-768d-t2048": [
+        "checkpoints/imf_nextgen_clutch_768d_rlvr.imf",
+        "checkpoints/imf_nextgen_clutch_768d_t2048.imf",
+        "checkpoints/imf_nextgen_clutch_768d_sft.imf",
+    ],
     "imf-nextgen-clutch-768d-e8": [
+        "checkpoints/imf_nextgen_clutch_768d_mixed_e8.imf",
         "checkpoints/imf_nextgen_clutch_768d_sft_e8.imf",
         "checkpoints/imf_nextgen_clutch_768d_e8_plq.imf",
     ],
-    "imf-nextgen-clutch-1b-e8": ["checkpoints/imf_nextgen_clutch_1b_e8_plq.imf"],
+    "imf-nextgen-clutch-1b-e8": [
+        "checkpoints/imf_nextgen_clutch_1b_sft_mixed_e8.imf",
+        "checkpoints/imf_nextgen_clutch_1b_e8_plq.imf",
+    ],
+    "imf-nextgen-clutch-1b": [
+        "checkpoints/imf_nextgen_clutch_1b_sft.imf",
+        "checkpoints/imf_nextgen_clutch_1b_proper_best.imf",
+    ],
     "imf-symplectic-drafter-15m": [
         "checkpoints/imf_symplectic_drafter_15m_sft.imf",
         "checkpoints/imf_symplectic_drafter_15m.imf",
     ],
     "imf-symplectic-drafter-15m-e8": [
+        "checkpoints/imf_symplectic_drafter_15m_mixed_e8.imf",
         "checkpoints/imf_symplectic_drafter_15m_sft_e8.imf",
         "checkpoints/imf_symplectic_drafter_15m_e8_plq.imf",
     ],
@@ -294,6 +311,10 @@ class ChatCompletionRequest(BaseModel):
     max_tokens: Optional[int] = 4096
     stream: Optional[bool] = False
     speculative: Optional[bool] = False
+    repetition_penalty: Optional[float] = 1.08
+    enable_calculator: Optional[bool] = True
+    best_of_n: Optional[int] = 1
+    use_cudagraph: Optional[bool] = False
     tools: Optional[List[Dict[str, Any]]] = None
     tool_choice: Optional[Any] = None
     response_format: Optional[Dict[str, Any]] = None
@@ -1038,17 +1059,45 @@ async def chat_completions(req: ChatCompletionRequest):
 
             return StreamingResponse(_stream_clutch_live(), media_type="text/event-stream")
 
+        rep_pen = float(req.repetition_penalty if req.repetition_penalty is not None else 1.08)
+        use_calc = bool(req.enable_calculator if req.enable_calculator is not None else True)
+        best_n = int(req.best_of_n if req.best_of_n is not None else 1)
+        use_cg = bool(req.use_cudagraph if req.use_cudagraph is not None else False)
+
         def _run_clutch_gen():
+            from imf.nextgen_polytope_lm import apply_repetition_penalty_inplace, safe_eval_arith_expr
+
             use_amp = (device == "cuda")
             spec_stats = None
             with torch.inference_mode():
+                if best_n > 1:
+                    best_txt, bmeta = c_model.generate_verified_best_of_n(
+                        tok,
+                        formatted_prompt,
+                        drafter=drafter_model,
+                        n_candidates=best_n,
+                        max_new_tokens=max_gen,
+                        repetition_penalty=rep_pen,
+                        enable_calculator=use_calc,
+                    )
+                    return enc + tok.encode(best_txt), {"best_of_n": best_n, **bmeta}
                 if drafter_model is not None:
                     with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
                         out_ids, spec_stats = c_model.generate_speculative(
-                            drafter_model, input_ids, max_new_tokens=max_gen, K=4, temperature=temp_val, return_stats=True
+                            drafter_model,
+                            input_ids,
+                            max_new_tokens=max_gen,
+                            K=4,
+                            temperature=temp_val,
+                            repetition_penalty=rep_pen,
+                            tokenizer=tok,
+                            enable_calculator=use_calc,
+                            use_cudagraph=use_cg,
+                            return_stats=True,
                         )
                     return out_ids[0].tolist(), spec_stats
                 cur = input_ids.clone()
+                handled_spans = set()
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
                     if cur.size(1) > 1:
                         _, st = c_model.forward_cached(cur[:, :-1], state=None)
@@ -1056,13 +1105,31 @@ async def chat_completions(req: ChatCompletionRequest):
                         st = None
                     for _ in range(max_gen):
                         lg, st = c_model.forward_cached(cur[:, -1:], state=st)
+                        row = lg[:, -1, :].float().clone()
+                        if rep_pen > 1.0:
+                            apply_repetition_penalty_inplace(row, cur[:, len(enc):], rep_pen)
                         if temp_val <= 0.0:
-                            nxt = lg[:, -1:, :].argmax(dim=-1)
+                            nxt = row.argmax(dim=-1, keepdim=True)
                         else:
-                            probs = torch.softmax(lg[:, -1, :].float() / max(temp_val, 1e-4), dim=-1)
+                            probs = torch.softmax(row / max(temp_val, 1e-4), dim=-1)
                             nxt = torch.multinomial(probs, num_samples=1)
                         cur = torch.cat([cur, nxt], dim=1)
                         dec_tail = tok.decode(cur[0, len(enc):].tolist())
+                        if use_calc:
+                            m_op = re.search(r"<<([^<>=\n]{1,64})=$", dec_tail)
+                            if m_op is not None and m_op.start() not in handled_spans:
+                                v_str = safe_eval_arith_expr(m_op.group(1))
+                                if v_str is not None:
+                                    handled_spans.add(m_op.start())
+                                    inj = tok.encode(f"{v_str}>>")
+                                    if inj:
+                                        inj_t = torch.tensor([inj], dtype=torch.long, device=device)
+                                        if inj_t.size(1) > 1:
+                                            _, st = c_model.forward_cached(torch.cat([cur[:, -1:], inj_t[:, :-1]], dim=1), state=st)
+                                        else:
+                                            _, st = c_model.forward_cached(cur[:, -1:], state=st)
+                                        cur = torch.cat([cur, inj_t], dim=1)
+                                        dec_tail = tok.decode(cur[0, len(enc):].tolist())
                         if "### Instruction:" in dec_tail or "### END" in dec_tail:
                             break
                 return cur[0].tolist(), None

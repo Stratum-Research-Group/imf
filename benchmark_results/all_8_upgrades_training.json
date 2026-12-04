@@ -1,0 +1,37 @@
+{
+  "phase_a_t2048": {
+    "init_t2048_base10k_ppl": 4.24,
+    "init_t2048_ntk50k_ppl": 4.3,
+    "final_t2048_ppl": 3.28,
+    "post_lc_sft_ppl": 2.17
+  },
+  "phase_b_rlvr": {
+    "grpo_steps": 80,
+    "total_passing_rollouts": 0,
+    "mean_reward_first20": 0.141,
+    "mean_reward_last20": 0.194,
+    "post_rlvr_sft_ppl": 2.39
+  },
+  "phase_c_mixed_e8_381m": {
+    "disk_mb": 136.86,
+    "vram_mib": 136.71,
+    "reloaded_sft_ppl": 2.47,
+    "zero_shot_ste_ppl": 4.15
+  },
+  "phase_c_mixed_e8_15m": {
+    "disk_mb": 7.31,
+    "vram_mib": 7.3,
+    "reloaded_sft_ppl": 5.67,
+    "zero_shot_ste_ppl": 13.36
+  },
+  "phase_d_1b_full": {
+    "init_multidomain_ppl": 891.64,
+    "final_bf16_multidomain_ppl": 30.75,
+    "final_bf16_sft_ppl": 15.44,
+    "reloaded_mixed_e8_multidomain_ppl": 69.64,
+    "reloaded_mixed_e8_sft_ppl": 30.18,
+    "train_peak_vram_mib": 2945.5,
+    "mixed_e8_disk_mb": 372.36,
+    "mixed_e8_vram_mib": 372.21
+  }
+}

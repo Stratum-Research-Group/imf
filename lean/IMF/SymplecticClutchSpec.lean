@@ -268,6 +268,62 @@ theorem e8_u8_pack_unpack_roundtrip
     ((packed >>> 6) &&& 3 = b₃) := by
   fin_cases c₀ <;> fin_cases c₁ <;> fin_cases c₂ <;> fin_cases c₃ <;> decide
 
+/-- Coupled `(2 * m)`-dimensional Gosset `E₈` (`m = 4`) half-integer spinor coset parity repair (`triton_e8_linear.py`):
+    each code `c i : Fin 4` represents doubled coordinate `2 * q_i = 2 * c_i - 3 ∈ {-3, -1, 1, 3}`.
+    Over `Fin (2 * m)` (`8` for `m = 4`), `∑ (2 * c_i - 3) = 2 * (∑ c_i - 3 * m)` is divisible by `4`
+    whenever `(∑ c_i) % 2 = 0` and `m % 2 = 0` (`3 * 4 = 12`, even); when `(∑ c_i) % 2 = 1`, toggling
+    coordinate `j` via `stepParityCode` (`3 -> 2`, `c -> c + 1` otherwise) flips parity and restores
+    exact Gosset even-sum parity (`2 * ∑ q'_i ≡ 0 [ZMOD 4]`). -/
+def stepParityCode (x : Fin 4) : Fin 4 :=
+  if h : x.val < 3 then ⟨x.val + 1, Nat.succ_lt_succ h⟩ else ⟨2, by decide⟩
+
+theorem e8_8d_spinor_coset_parity_repair {n : ℕ}
+    (hn : n % 4 = 0)
+    (c : Fin n → Fin 4) (j : Fin n) :
+    let repaired : Fin n → Fin 4 :=
+      if (∑ i : Fin n, (c i).val) % 2 = 0 then c
+      else Function.update c j (stepParityCode (c j))
+    ((∑ i : Fin n, (repaired i).val) % 2 = 0) ∧
+    ((2 * ((∑ i : Fin n, (repaired i).val : ℕ) : ℤ) - 3 * (n : ℤ)) % 4 = 0) := by
+  dsimp only
+  have hstep : ∀ x : Fin 4, ((stepParityCode x).val + x.val) % 2 = 1 := by
+    intro x
+    fin_cases x <;> decide
+  have hpar :
+      (∑ i : Fin n,
+          ((if (∑ k : Fin n, (c k).val) % 2 = 0 then c
+            else Function.update c j (stepParityCode (c j))) i).val) % 2 = 0 := by
+    by_cases heven : (∑ k : Fin n, (c k).val) % 2 = 0
+    · rw [if_pos heven]
+      exact heven
+    · rw [if_neg heven]
+      have hodd : (∑ k : Fin n, (c k).val) % 2 = 1 := Nat.mod_two_ne_zero.mp heven
+      have h1 := Finset.add_sum_erase Finset.univ (fun i => (Function.update c j (stepParityCode (c j)) i).val) (Finset.mem_univ j)
+      rw [Function.update_self] at h1
+      have h2 := Finset.add_sum_erase Finset.univ (fun i => (c i).val) (Finset.mem_univ j)
+      have herase :
+          ∑ i ∈ Finset.univ.erase j, (Function.update c j (stepParityCode (c j)) i).val =
+          ∑ i ∈ Finset.univ.erase j, (c i).val := by
+        refine Finset.sum_congr rfl (fun i hi => ?_)
+        rw [Function.update_of_ne (Finset.ne_of_mem_erase hi)]
+      rw [herase] at h1
+      have hsj := hstep (c j)
+      omega
+  refine ⟨hpar, ?_⟩
+  omega
+
+/-- Lossless 4-bit Gosset byte-packing bijection (`triton_e8_linear.py`):
+    packing two 4-bit codes `c₀, c₁ : Fin 16` into one `UInt8` via `c₀ ||| (c₁ <<< 4)`
+    recovers both nibbles identically under `packed &&& 15` and `(packed >>> 4) &&& 15`. -/
+theorem e8_u8_4bit_pack_unpack_roundtrip
+    (c₀ c₁ : Fin 16) :
+    let b₀ : UInt8 := UInt8.ofNat c₀.val
+    let b₁ : UInt8 := UInt8.ofNat c₁.val
+    let packed : UInt8 := b₀ ||| (b₁ <<< 4)
+    (packed &&& 15 = b₀) ∧
+    ((packed >>> 4) &&& 15 = b₁) := by
+  fin_cases c₀ <;> fin_cases c₁ <;> decide
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -282,5 +338,7 @@ theorem e8_u8_pack_unpack_roundtrip
 #print axioms speculative_rejection_mass_preservation
 #print axioms dual_svid_normal_equations_orthogonality
 #print axioms e8_u8_pack_unpack_roundtrip
+#print axioms e8_8d_spinor_coset_parity_repair
+#print axioms e8_u8_4bit_pack_unpack_roundtrip
 
 end IMF.SymplecticClutch

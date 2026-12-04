@@ -97,7 +97,7 @@ class _BlackwellRoPEFn(torch.autograd.Function):
         rows = x.numel() // D
 
         lib = _load_so("csrc/fused_blackwell_rotary_embedding.so")
-        if lib is not None and x.is_cuda and D % 2 == 0:
+        if lib is not None and x.is_cuda and (not torch.cuda.is_current_stream_capturing()) and D % 2 == 0:
             xf = x.float().contiguous()
             out = torch.empty_like(xf)
             rc = lib.launch_rotary_embedding(xf.data_ptr(), out.data_ptr(), rows, S, D)
@@ -144,7 +144,7 @@ class _BlackwellSwiGLUFn(torch.autograd.Function):
     def forward(ctx, a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
         ctx.save_for_backward(a, b)
         lib = _load_so("csrc/fused_blackwell_flash_swiglu.so")
-        if lib is not None and a.is_cuda and b.is_cuda and a.numel() > 0:
+        if lib is not None and a.is_cuda and b.is_cuda and (not torch.cuda.is_current_stream_capturing()) and a.numel() > 0:
             af = a.float().contiguous()
             bf = b.float().contiguous()
             out = torch.empty_like(af)
@@ -187,7 +187,7 @@ class _BlackwellDualVortexNormFn(torch.autograd.Function):
 
         lib = _load_so("csrc/fused_blackwell_dual_vortex_norm.so")
         out = None
-        if lib is not None and x_pos.is_cuda and rows > 0:
+        if lib is not None and x_pos.is_cuda and (not torch.cuda.is_current_stream_capturing()) and rows > 0:
             out_buf = torch.empty_like(xp_f)
             if lib.launch_dual_vortex_norm(xp_f.data_ptr(), xn_f.data_ptr(), g_f.data_ptr(), out_buf.data_ptr(), rows, D, safe_eps) == 0:
                 out = out_buf
@@ -281,23 +281,55 @@ class CayleyStiefelOrthogonal8x8(nn.Module):
         self.num_blocks = dim // 8
         self.raw_omega = nn.Parameter(torch.randn(self.num_blocks, 8, 8) * init_std)
         self.register_buffer("eye8", torch.eye(8))
+        self._cached_eval_R: Optional[torch.Tensor] = None
+
+    def train(self, mode: bool = True):
+        if mode:
+            self._cached_eval_R = None
+        return super().train(mode)
 
     def skew_omega(self) -> torch.Tensor:
         w = self.raw_omega
         return 0.5 * (w - w.transpose(-1, -2))
 
     def rotation_matrices(self) -> torch.Tensor:
+        if (
+            not self.training
+            and not torch.is_grad_enabled()
+            and self._cached_eval_R is not None
+            and self._cached_eval_R.device == self.raw_omega.device
+            and self._cached_eval_R.dtype == self.raw_omega.dtype
+        ):
+            return self._cached_eval_R
+
         omega = self.skew_omega()
         lib = _load_so("csrc/fused_blackwell_cayley_orthogonal.so")
-        if (not torch.is_grad_enabled()) and lib is not None and omega.is_cuda:
+        if (not torch.is_grad_enabled()) and lib is not None and omega.is_cuda and (not torch.cuda.is_current_stream_capturing()):
             of = omega.float().contiguous()
             R = torch.empty_like(of)
             if lib.launch_cayley_orthogonal(of.data_ptr(), R.data_ptr(), self.num_blocks) == 0:
-                return R.to(omega.dtype)
+                R_out = R.to(omega.dtype)
+                if not self.training:
+                    self._cached_eval_R = R_out
+                return R_out
+
+        if torch.cuda.is_current_stream_capturing():
+            # Stream-capture-safe 6th-order Neumann series `(I - Ω)(I + Ω)^(-1) = I + 2(-Ω + Ω² - Ω³ + Ω⁴ - Ω⁵ + Ω⁶)`
+            I8 = self.eye8.to(device=omega.device, dtype=torch.float32).unsqueeze(0)
+            om = omega.float()
+            om2 = om @ om
+            om3 = om2 @ om
+            om4 = om2 @ om2
+            om5 = om4 @ om
+            om6 = om3 @ om3
+            return (I8 + 2.0 * (-om + om2 - om3 + om4 - om5 + om6)).to(omega.dtype)
 
         I8 = self.eye8.to(device=omega.device, dtype=torch.float32).unsqueeze(0)
         om32 = omega.float()
-        return torch.linalg.solve(I8 + om32, I8 - om32).to(omega.dtype)
+        R_out = torch.linalg.solve(I8 + om32, I8 - om32).to(omega.dtype)
+        if not self.training and not torch.is_grad_enabled():
+            self._cached_eval_R = R_out
+        return R_out
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         R = self.rotation_matrices()  # [k, 8, 8]
@@ -316,25 +348,22 @@ def _e8_hard_quantize(x: torch.Tensor) -> torch.Tensor:
     if n == 0:
         return x.clone()
     lib = _load_so("csrc/fused_blackwell_e8_lattice_quant.so")
-    if lib is not None and x.is_cuda:
+    if lib is not None and x.is_cuda and (not torch.cuda.is_current_stream_capturing()):
         xf = x.float().contiguous()
         q = torch.empty_like(xf)
         if lib.launch_e8_lattice_quant(xf.data_ptr(), q.data_ptr(), n) == 0:
             return q.to(x.dtype)
 
-    # Exact Conway-Sloane E8 = D8 U (D8 + 1/2) nearest-point decoding
+    # Exact Conway-Sloane E8 = D8 U (D8 + 1/2) nearest-point decoding (100% static control-flow for CUDA Graph capture)
     xf = x.float()
     def _d8_round(v: torch.Tensor) -> torch.Tensor:
         r = torch.round(v)
-        odd = (r.sum(dim=-1).to(torch.int64) & 1) != 0
-        if odd.any():
-            err = (v - r).abs()
-            idx = err.argmax(dim=-1)
-            step = torch.where(v >= r, 1.0, -1.0)
-            row_idx = torch.arange(v.size(0), device=v.device)
-            r = r.clone()
-            r[odd, idx[odd]] += step[odd, idx[odd]]
-        return r
+        odd = ((r.sum(dim=-1).to(torch.int64) & 1) != 0).unsqueeze(-1)
+        err = (v - r).abs()
+        idx = err.argmax(dim=-1, keepdim=True)
+        step = torch.where(v >= r, 1.0, -1.0)
+        delta = torch.zeros_like(r).scatter_(1, idx, step.gather(1, idx))
+        return torch.where(odd, r + delta, r)
 
     f0 = _d8_round(xf)
     f1 = _d8_round(xf - 0.5) + 0.5
@@ -409,18 +438,26 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
 
         # Debiased Top-K selection: select with (raw_logits + expert_bias)
         lib = _load_so("csrc/fused_blackwell_debias_topk.so")
-        if lib is not None and raw_logits.is_cuda and 1 <= self.top_k <= 8 and N > 0:
+        bias_sum = raw_logits + self.expert_bias.unsqueeze(0)
+        if (
+            lib is not None
+            and raw_logits.is_cuda
+            and (not torch.cuda.is_current_stream_capturing())
+            and 1 <= self.top_k <= 8
+            and N > 0
+            and bool(torch.isfinite(bias_sum).all().item())
+        ):
             rf = raw_logits.float().contiguous()
             neg_bias = (-self.expert_bias).float().contiguous()
             oi = torch.empty(N, self.top_k, device=raw_logits.device, dtype=torch.int32)
             ov = torch.empty(N, self.top_k, device=raw_logits.device, dtype=torch.float32)
             rc = lib.launch_debias_topk(rf.data_ptr(), neg_bias.data_ptr(), oi.data_ptr(), ov.data_ptr(), N, self.num_experts, self.top_k)
             if rc == 0:
-                topk_idx = oi.long()
+                topk_idx = oi.long().clamp(0, self.num_experts - 1)
             else:
-                _, topk_idx = torch.topk(raw_logits + self.expert_bias.unsqueeze(0), self.top_k, dim=-1)
+                _, topk_idx = torch.topk(bias_sum.nan_to_num(0.0), self.top_k, dim=-1)
         else:
-            _, topk_idx = torch.topk(raw_logits + self.expert_bias.unsqueeze(0), self.top_k, dim=-1)
+            _, topk_idx = torch.topk(bias_sum.nan_to_num(0.0), self.top_k, dim=-1)
 
         # Gating weights strictly from UNBIASED raw_logits so gradients stay uncorrupted!
         sel_logits = torch.gather(raw_logits, dim=-1, index=topk_idx)

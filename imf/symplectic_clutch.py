@@ -388,10 +388,10 @@ class NestedDimensionalClutchTower(nn.Module):
 
 class Sym2AssociativeMemory(nn.Module):
     """
-    Causal content-addressed associative memory in higher-D space using
-    Delta-rule key-value erasure:
-      S_t = S_{t-1} (I - beta_t k_t k_t^T) + beta_t k_t v_t^T
-    with L2-normalized keys to prevent cross-talk across many stored pairs.
+    Causal induction-enabled associative memory in higher-D space:
+      - Separate query (`q_t`) and induction write-key (`k_t`, shifted 1 step back via `shift_logit`
+        using a distinct `k_ind_proj` so `q_t` and `k_{s-1}` align cleanly on matching keys!).
+      - Strictly causal retrieval (`s < t`) + Delta-rule erasure `S_t = S_{t-1} (I - beta_t k_t k_t^T) + beta_t k_t v_t^T`.
     """
 
     def __init__(self, d_high: int, num_heads: int = 4):
@@ -400,22 +400,31 @@ class Sym2AssociativeMemory(nn.Module):
         self.num_heads = num_heads
         self.head_dim = d_high // num_heads
         self.qkv = nn.Linear(d_high, 3 * d_high, bias=False)
+        self.k_prev_proj = nn.Linear(d_high, d_high, bias=False)
         self.beta_proj = nn.Linear(d_high, num_heads, bias=True)
+        nn.init.constant_(self.beta_proj.bias, 1.5)
+        self.shift_logit = nn.Parameter(torch.full((1, 1, num_heads, 1), 3.0))  # ~0.95 induction binding
         self.out_proj = nn.Linear(d_high, d_high, bias=False)
-        self.alpha = nn.Parameter(torch.zeros(()))
+        self.alpha = nn.Parameter(torch.tensor(0.5))
 
     def forward(self, h: torch.Tensor) -> torch.Tensor:
         B, T, D = h.shape
         qkv = self.qkv(h).view(B, T, 3, self.num_heads, self.head_dim)
-        q = F.normalize(qkv[:, :, 0], dim=-1)  # (B, T, H, hd)
-        k = F.normalize(qkv[:, :, 1], dim=-1)
+        q = F.normalize(qkv[:, :, 0], dim=-1)
+        k_cur = qkv[:, :, 1]
+        if T > 1:
+            h_prev = F.pad(h[:, :-1, :], (0, 0, 1, 0))
+            k_prev = self.k_prev_proj(h_prev).view(B, T, self.num_heads, self.head_dim)
+            g_sh = torch.sigmoid(self.shift_logit.to(k_cur.dtype))
+            k = F.normalize((1.0 - g_sh) * k_cur + g_sh * k_prev, dim=-1)
+        else:
+            k = F.normalize(k_cur, dim=-1)
         v = qkv[:, :, 2]
         beta = torch.sigmoid(self.beta_proj(h))  # (B, T, H)
 
         with torch.amp.autocast(device_type=h.device.type, enabled=False):
             qf, kf, vf, bf = q.float(), k.float(), v.float(), beta.float()
             chunk_size = 16
-            # Pad T to multiple of chunk_size
             pad_t = (chunk_size - (T % chunk_size)) % chunk_size
             if pad_t > 0:
                 qf = F.pad(qf, (0, 0, 0, 0, 0, pad_t))
@@ -424,34 +433,30 @@ class Sym2AssociativeMemory(nn.Module):
                 bf = F.pad(bf, (0, 0, 0, pad_t))
             T_pad = qf.shape[1]
             n_chunks = T_pad // chunk_size
-            # Reshape to (B, H, n_chunks, C, hd)
             qc = qf.permute(0, 2, 1, 3).reshape(B, self.num_heads, n_chunks, chunk_size, self.head_dim)
             kc = kf.permute(0, 2, 1, 3).reshape(B, self.num_heads, n_chunks, chunk_size, self.head_dim)
             vc = vf.permute(0, 2, 1, 3).reshape(B, self.num_heads, n_chunks, chunk_size, self.head_dim)
             bc = bf.permute(0, 2, 1).reshape(B, self.num_heads, n_chunks, chunk_size)
 
-            # Intra-chunk causal Delta-rule approximation via WY-like Neumann-2 inverse of (I + tril(B * K K^T, -1))
             k_scaled = kc * bc.unsqueeze(-1)
-            kk = torch.matmul(k_scaled, kc.transpose(-1, -2))  # (B, H, n_chunks, C, C)
-            tril_mask = torch.tril(torch.ones(chunk_size, chunk_size, device=h.device), diagonal=-1)
-            kk_strict = kk * tril_mask
-            # 2-term Neumann series for (I + kk_strict)^-1: I - kk_strict + kk_strict^2
-            eye_c = torch.eye(chunk_size, device=h.device)
-            wy_inv = eye_c - kk_strict + torch.matmul(kk_strict, kk_strict)
-            u_chunk = torch.matmul(wy_inv, vc * bc.unsqueeze(-1))  # effective values (B, H, n_chunks, C, hd)
-            w_chunk = torch.matmul(wy_inv, k_scaled)               # effective keys   (B, H, n_chunks, C, hd)
+            kk = torch.matmul(k_scaled, kc.transpose(-1, -2))
+            tril_strict = torch.tril(torch.ones(chunk_size, chunk_size, device=h.device), diagonal=-1)
+            kk_strict = kk * tril_strict
+            eye_c = torch.eye(chunk_size, device=h.device, dtype=torch.float32)
+            # Exact lower-triangular solve `(I + kk_strict) U = V_scaled` — never explodes unlike truncated Neumann-2!
+            u_chunk = torch.linalg.solve_triangular(eye_c + kk_strict, vc * bc.unsqueeze(-1), upper=False)
+            w_chunk = torch.linalg.solve_triangular(eye_c + kk_strict, k_scaled, upper=False)
 
             S = torch.zeros(B, self.num_heads, self.head_dim, self.head_dim, device=h.device, dtype=torch.float32)
-            causal_c = torch.tril(torch.ones(chunk_size, chunk_size, device=h.device), diagonal=0)
             out_chunks = []
             for c_idx in range(n_chunks):
-                q_i = qc[:, :, c_idx]       # (B, H, C, hd)
+                q_i = qc[:, :, c_idx]
                 k_i = kc[:, :, c_idx]
                 u_i = u_chunk[:, :, c_idx]
                 w_i = w_chunk[:, :, c_idx]
-                # Inter-chunk retrieval + intra-chunk retrieval
                 v_new = u_i - torch.matmul(w_i, S)
-                attn_intra = torch.matmul(q_i, k_i.transpose(-1, -2)) * causal_c
+                # Strictly `tril_strict` (`s < t`) so position `t` reads pairs `(k_{s-1} -> v_s)` completed BEFORE `t`!
+                attn_intra = torch.matmul(q_i, k_i.transpose(-1, -2)) * tril_strict
                 o_i = torch.matmul(q_i, S) + torch.matmul(attn_intra, v_new)
                 out_chunks.append(o_i)
                 S = S + torch.matmul(k_i.transpose(-1, -2), v_new)

@@ -749,3 +749,92 @@ def test_fused_e8_gate_up_swiglu_and_live_sse_stream():
             lines = [ln for ln in r.iter_lines() if ln]
             assert any("[DONE]" in ln for ln in lines)
             assert len(lines) >= 3
+
+
+def test_coupled_8d_e8_parity_4bit_triton_calculator_and_cudagraph(tmp_path):
+    from imf.imf_container import ENCODING_FLOAT16_SCALES, ENCODING_RAW_BIT, IMFWriter
+    from imf.nextgen_polytope_lm import (
+        IMFNextGenPolytopeLM,
+        apply_repetition_penalty_inplace,
+        safe_eval_arith_expr,
+    )
+    from imf.triton_e8_linear import (
+        E8PackedLinear,
+        dequantize_e8_4bit_reference,
+        quantize_symmetric_2bit_codes,
+        quantize_symmetric_4bit_codes,
+    )
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
+
+    # 1. Safe AST arithmetic evaluator & repetition penalty
+    assert safe_eval_arith_expr("16 - 3 - 4") == "9"
+    assert safe_eval_arith_expr("9 x 2") == "18"
+    assert safe_eval_arith_expr("(15 + 5) / 4") == "5"
+    assert safe_eval_arith_expr("__import__('os').system('id')") is None
+    lg_rep = torch.tensor([[2.0, -2.0, 1.0]], dtype=torch.float32)
+    apply_repetition_penalty_inplace(lg_rep, torch.tensor([[0, 1]]), 2.0)
+    assert abs(float(lg_rep[0, 0]) - 1.0) < 1e-6 and abs(float(lg_rep[0, 1]) - (-4.0)) < 1e-6
+
+    # 2. Coupled 8D Gosset E8 parity on both 2-bit and 4-bit codebooks + 4-bit Triton parity
+    torch.manual_seed(99)
+    w = torch.randn(64, 64, device=device, dtype=torch.float32)
+    _, pk2, _ = quantize_symmetric_2bit_codes(w, block_size=64, enforce_e8_parity=True)
+    c2 = torch.stack([(pk2 & 3), ((pk2 >> 2) & 3), ((pk2 >> 4) & 3), ((pk2 >> 6) & 3)], dim=-1).reshape(-1, 8).long()
+    assert int((c2.sum(dim=-1) & 1).sum().item()) == 0
+
+    r4, pk4, sc4 = quantize_symmetric_4bit_codes(w, block_size=64, enforce_e8_parity=True)
+    c4 = torch.stack([(pk4 & 15), ((pk4 >> 4) & 15)], dim=-1).reshape(-1, 8).long()
+    assert int((c4.sum(dim=-1) & 1).sum().item()) == 0
+    ref4 = dequantize_e8_4bit_reference(pk4.to(device), sc4.to(device), 64, 64, block_size=64, dtype=torch.float32)
+    assert float((r4 - ref4).abs().max()) < 1e-4
+
+    lin_f = torch.nn.Linear(64, 64, bias=False, device=device)
+    l4 = E8PackedLinear.from_float(lin_f, block_size=64, bits=4)
+    for M in (1, 4, 16):
+        x = torch.randn(M, 64, device=device, dtype=dtype)
+        y_tri = l4(x).float()
+        y_py = torch.nn.functional.linear(
+            x.float(),
+            dequantize_e8_4bit_reference(l4.e8_packed.to(device), l4.e8_scales.to(device), 64, 64, block_size=64, dtype=torch.float32),
+        )
+        assert float((y_tri - y_py).abs().max()) < 5e-2
+
+    # 3. Mixed 2-bit + 4-bit `.imf` round-trip & CUDA Graph speculative decode
+    t_m = IMFNextGenPolytopeLM(
+        vocab_size=64, d_model=64, num_layers=1, num_heads=4, num_experts=4, top_k=2,
+        use_symplectic_clutch=True, use_block_diagonal_clutch=True, rope_base=50000.0, max_seq_len=2048,
+    )
+    mix_p = tmp_path / "mixed_2b4b.imf"
+    wr = IMFWriter(
+        str(mix_p),
+        model_config={"d_model": 64, "num_layers": 1, "num_heads": 4, "num_experts": 4, "rope_base": 50000.0, "max_seq_len": 2048},
+        version=2,
+    )
+    for n, p in t_m.named_parameters():
+        if n.endswith("o_proj.weight") or n.endswith("w_down.weight"):
+            _, p4, s4 = quantize_symmetric_4bit_codes(p.data, block_size=64)
+            wr.add_tensor(f"{n}.e8_4b_packed", p4, encoding=ENCODING_RAW_BIT)
+            wr.add_tensor(f"{n}.e8_4b_scales", s4, encoding=ENCODING_FLOAT16_SCALES)
+        elif p.ndim == 2 and p.numel() >= 4096 and "tok_embed" not in n and "lm_head" not in n:
+            _, p2, s2 = quantize_symmetric_2bit_codes(p.data, block_size=64)
+            wr.add_tensor(f"{n}.e8_packed", p2, encoding=ENCODING_RAW_BIT)
+            wr.add_tensor(f"{n}.e8_scales", s2, encoding=ENCODING_FLOAT16_SCALES)
+        else:
+            wr.add_tensor(n, p.detach().cpu().float().half(), encoding=ENCODING_FLOAT16_SCALES)
+    for bn, bf in t_m.named_buffers():
+        wr.add_tensor(bn, bf.detach().cpu().float().half() if bf.is_floating_point() else bf.detach().cpu(), encoding=ENCODING_FLOAT16_SCALES)
+    wr.write()
+
+    rel_m = IMFNextGenPolytopeLM.from_imf_checkpoint(str(mix_p), device=device)
+    assert rel_m.layers[0].o_proj.bits == 4  # type: ignore[attr-defined]
+    assert rel_m.layers[0].qkv.bits == 2  # type: ignore[attr-defined]
+    assert rel_m.max_seq_len == 2048 and abs(rel_m.rope_base - 50000.0) < 1e-3
+
+    if device.type == "cuda":
+        d_m = IMFNextGenPolytopeLM(vocab_size=64, d_model=32, num_layers=1, num_heads=4, num_experts=4, top_k=2).to(device=device, dtype=torch.bfloat16).eval()
+        pids = torch.randint(1, 60, (1, 6), device=device)
+        gs = (rel_m.init_cudagraph_state(64, device), d_m.init_cudagraph_state(64, device))
+        out_cg, st_cg = rel_m.generate_speculative(d_m, pids, max_new_tokens=8, K=2, use_cudagraph=True, graph_states=gs, return_stats=True)
+        assert out_cg.shape == (1, 14) and st_cg["used_cudagraph"] is True

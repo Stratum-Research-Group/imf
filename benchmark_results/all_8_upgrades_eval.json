@@ -1,0 +1,106 @@
+{
+  "item7_mqar_12pairs": {
+    "no_clutch": 0.1432,
+    "symplectic_clutch": 0.9987
+  },
+  "item2_381m_sft_best_of_4": {
+    "python15_greedy": {
+      "ast_valid_rate": 0.8,
+      "pass_at_1": 0.5333,
+      "passed": "8/15"
+    },
+    "python15_best_of_4": {
+      "ast_valid_rate": 0.9333,
+      "pass_at_1": 0.6667,
+      "passed": "10/15"
+    },
+    "mbpp_25_best_of_4_pass_rate": 0.08,
+    "mbpp_25_passed": "2/25"
+  },
+  "item2_prose_repetition_fix": {
+    "distinct_4gram_no_penalty": 0.7,
+    "distinct_4gram_with_penalty_1_15": 1.0,
+    "sample_with_penalty": "The list of elements are sorted in ascending order using a list comprehension sort techniques. It provides a list of integers and retrieval algorithms such as tuple"
+  },
+  "item1_calculator_math": {
+    "calculator_structured_word_acc": 1.0,
+    "gsm8k_20_with_calculator_hits": 0,
+    "gsm8k_20_with_calculator_acc": 0.0
+  },
+  "item5_381m_rlvr_bf16": {
+    "python15_greedy": {
+      "ast_valid_rate": 0.8667,
+      "pass_at_1": 0.2667,
+      "passed": "4/15"
+    },
+    "python15_best_of_4": {
+      "ast_valid_rate": 1.0,
+      "pass_at_1": 0.4667,
+      "passed": "7/15"
+    },
+    "mbpp_25_best_of_4_pass_rate": 0.0,
+    "mbpp_25_passed": "0/25",
+    "lean4_t512_top1_acc": 0.8489,
+    "lean4_t512_top5_acc": 0.9391,
+    "lean4_t2048_top1_acc": 0.8556,
+    "lean4_t2048_top5_acc": 0.9437
+  },
+  "item6_e8_8d_parity_audit": {
+    "total_8d_blocks_checked": 47185920,
+    "odd_parity_violations": 0,
+    "exact_e8_parity": true
+  },
+  "item3_and_8_mixed_e8_381m_coprocessor": {
+    "dual_vram_mib": 144.01,
+    "nograph_speculative_tok_s": 79.3,
+    "cudagraph_speculative_tok_s": 149.0,
+    "cudagraph_speedup_x": 1.88,
+    "speculative_k4_accept_rate": 0.9091,
+    "python15_greedy": {
+      "ast_valid_rate": 0.8,
+      "pass_at_1": 0.2667,
+      "passed": "4/15"
+    },
+    "python15_best_of_4": {
+      "ast_valid_rate": 0.9333,
+      "pass_at_1": 0.4,
+      "passed": "6/15"
+    },
+    "lean4_t512_top1_acc": 0.8395,
+    "lean4_t512_top5_acc": 0.9387,
+    "lean4_t2048_top1_acc": 0.8301,
+    "lean4_t2048_top5_acc": 0.9412
+  },
+  "item4_1b_sft_bf16": {
+    "python15_greedy": {
+      "ast_valid_rate": 0.0667,
+      "pass_at_1": 0.0,
+      "passed": "0/15"
+    },
+    "python15_best_of_4": {
+      "ast_valid_rate": 0.2,
+      "pass_at_1": 0.0,
+      "passed": "0/15"
+    },
+    "lean4_t512_top1_acc": 0.4901,
+    "lean4_t512_top5_acc": 0.7255
+  },
+  "item4_1b_sft_mixed_e8": {
+    "vram_mib": 372.21,
+    "python15_greedy": {
+      "ast_valid_rate": 0.0,
+      "pass_at_1": 0.0,
+      "passed": "0/15"
+    },
+    "python15_best_of_4": {
+      "ast_valid_rate": 0.2667,
+      "pass_at_1": 0.0,
+      "passed": "0/15"
+    },
+    "lean4_t512_top1_acc": 0.4119,
+    "lean4_t512_top5_acc": 0.675,
+    "total_8d_blocks_checked": 131072000,
+    "odd_parity_violations": 0,
+    "exact_e8_parity": true
+  }
+}

@@ -10,8 +10,14 @@ Combines:
 - Geodesic Latent JEPA multi-horizon prediction (`GeodesicLatentJEPALoss`)
 """
 
+import ast
 import math
-from typing import Dict, List, Optional, Tuple
+import operator
+import re
+import subprocess
+import sys
+import warnings
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import torch
 import torch.nn as nn
@@ -36,20 +42,104 @@ from imf.nextgen_blackwell_ops import (
 )
 
 
-def _apply_rope_offset(x: torch.Tensor, pos_offset: int = 0) -> torch.Tensor:
-    if pos_offset == 0:
+def _apply_rope_offset(
+    x: torch.Tensor,
+    pos_offset: int | torch.Tensor = 0,
+    rope_base: float = 10000.0,
+) -> torch.Tensor:
+    if isinstance(pos_offset, int) and pos_offset == 0 and rope_base == 10000.0:
         return blackwell_rope(x)
     S, D = x.size(-2), x.size(-1)
     if S == 0 or D == 0:
         return x.clone()
     half = D // 2
-    pos = torch.arange(pos_offset, pos_offset + S, device=x.device, dtype=torch.float32).unsqueeze(1)
-    freq = 10000.0 ** (-2.0 * torch.arange(half, device=x.device, dtype=torch.float32) / D)
+    arange_s = torch.arange(S, device=x.device, dtype=torch.float32)
+    pos = (arange_s + (pos_offset.float() if isinstance(pos_offset, torch.Tensor) else float(pos_offset))).unsqueeze(1)
+    freq = float(rope_base) ** (-2.0 * torch.arange(half, device=x.device, dtype=torch.float32) / D)
     ang = pos * freq.unsqueeze(0)
     c, s = torch.cos(ang), torch.sin(ang)
     xf = x.float()
     x1, x2 = xf[..., :half], xf[..., half:]
     return torch.cat([x1 * c - x2 * s, x2 * c + x1 * s], dim=-1).to(x.dtype)
+
+
+_SAFE_BIN_OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+}
+_SAFE_UNARY_OPS = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
+
+
+def safe_eval_arith_expr(expr: str) -> Optional[str]:
+    """
+    Evaluates a pure numeric expression (e.g. `16 - 3 - 4` or `(9 * 2) / 3`) via a
+    strictly whitelisted Python AST walker (zero names, zero calls, bounded exponents).
+    Returns clean integer/decimal string (`"18"` or `"4.5"`) or `None` if invalid.
+    """
+    cleaned = expr.strip().replace(",", "")
+    if not cleaned or len(cleaned) > 80:
+        return None
+    cleaned = re.sub(r"(?<=\d)\s*[xX]\s*(?=\d)", "*", cleaned)
+    try:
+        tree = ast.parse(cleaned, mode="eval")
+    except SyntaxError:
+        return None
+
+    def _walk(node: ast.AST, depth: int = 0) -> float:
+        if depth > 16:
+            raise ValueError("Expression too deep")
+        if isinstance(node, ast.Expression):
+            return _walk(node.body, depth + 1)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+            return float(node.value)
+        if isinstance(node, ast.UnaryOp) and type(node.op) in _SAFE_UNARY_OPS:
+            return float(_SAFE_UNARY_OPS[type(node.op)](_walk(node.operand, depth + 1)))
+        if isinstance(node, ast.BinOp) and type(node.op) in _SAFE_BIN_OPS:
+            lhs = _walk(node.left, depth + 1)
+            rhs = _walk(node.right, depth + 1)
+            if isinstance(node.op, ast.Pow) and abs(rhs) > 20:
+                raise ValueError("Exponent out of range")
+            if isinstance(node.op, (ast.Div, ast.FloorDiv, ast.Mod)) and abs(rhs) < 1e-12:
+                raise ZeroDivisionError
+            val = float(_SAFE_BIN_OPS[type(node.op)](lhs, rhs))
+            if not math.isfinite(val) or abs(val) > 1e15:
+                raise ValueError("Non-finite result")
+            return val
+        raise ValueError("Disallowed AST node")
+
+    try:
+        res = _walk(tree)
+    except Exception:
+        return None
+    if abs(res - round(res)) < 1e-9:
+        return str(int(round(res)))
+    return f"{res:.4f}".rstrip("0").rstrip(".")
+
+
+def apply_repetition_penalty_inplace(
+    logits_2d: torch.Tensor,
+    seen_ids: torch.Tensor,
+    penalty: float,
+) -> torch.Tensor:
+    """Applies standard Ctrl/HuggingFace repetition penalty (`scores / p` if > 0 else `scores * p`)."""
+    if penalty <= 1.0 or seen_ids.numel() == 0:
+        return logits_2d
+    for b in range(logits_2d.size(0)):
+        uniq = seen_ids[b].unique()
+        uniq = uniq[(uniq >= 0) & (uniq < logits_2d.size(-1))]
+        if uniq.numel() == 0:
+            continue
+        sc = logits_2d[b, uniq]
+        logits_2d[b, uniq] = torch.where(sc < 0, sc * penalty, sc / penalty)
+    return logits_2d
 
 
 class NextGenPolytopeExpert(nn.Module):
@@ -78,6 +168,7 @@ class NextGenPolytopeBlock(nn.Module):
         use_cayley: bool = True,
         use_debiased_e8: bool = True,
         use_sym2: bool = False,
+        rope_base: float = 10000.0,
     ):
         super().__init__()
         self.d_model = d_model
@@ -85,6 +176,7 @@ class NextGenPolytopeBlock(nn.Module):
         self.head_dim = d_model // num_heads
         self.num_experts = num_experts
         self.top_k = min(top_k, num_experts)
+        self.rope_base = rope_base
         d_ff = d_ff_expert or (2 * d_model)
         self.sym2 = Sym2AssociativeMemory(d_model, num_heads=num_heads) if use_sym2 else None
         if self.sym2 is not None:
@@ -121,8 +213,8 @@ class NextGenPolytopeBlock(nn.Module):
         k = k.transpose(1, 2)
         v = v.transpose(1, 2)
 
-        q = blackwell_rope(q)
-        k = blackwell_rope(k)
+        q = _apply_rope_offset(q, 0, rope_base=self.rope_base)
+        k = _apply_rope_offset(k, 0, rope_base=self.rope_base)
 
         if self.cayley is not None:
             q_flat = self.cayley(q.transpose(1, 2).reshape(B, T, D))
@@ -217,8 +309,8 @@ class NextGenPolytopeBlock(nn.Module):
         qkv = self.qkv(h).view(B, S, 3, self.num_heads, self.head_dim)
         q, k, v = qkv[:, :, 0].transpose(1, 2), qkv[:, :, 1].transpose(1, 2), qkv[:, :, 2].transpose(1, 2)
 
-        q = _apply_rope_offset(q, pos_offset)
-        k = _apply_rope_offset(k, pos_offset)
+        q = _apply_rope_offset(q, pos_offset, rope_base=self.rope_base)
+        k = _apply_rope_offset(k, pos_offset, rope_base=self.rope_base)
         if self.cayley is not None:
             q_flat = self.cayley(q.transpose(1, 2).reshape(B, S, D))
             q = q_flat.view(B, S, self.num_heads, self.head_dim).transpose(1, 2)
@@ -270,7 +362,16 @@ class NextGenPolytopeBlock(nn.Module):
         h_flat = h_moe.reshape(-1, D)
         flat_idx = topk_idx.reshape(-1)
         flat_w = topk_weights.reshape(-1).to(h_flat.dtype)
-        if h_flat.size(0) == 1 and self.top_k == 2:
+        if torch.cuda.is_current_stream_capturing():
+            # Static control-flow MoE dispatch (zero `.tolist()` / `.item()` D2H syncs) for CUDA Graph capture
+            tok_arange = torch.arange(h_flat.size(0), device=h_flat.device).unsqueeze(1).expand_as(topk_idx)
+            out_flat = torch.zeros_like(h_flat)
+            for e_id in range(self.num_experts):
+                y_e = self.experts[e_id](h_flat)
+                w_e = torch.where(topk_idx == e_id, topk_weights.to(h_flat.dtype), torch.zeros_like(topk_weights, dtype=h_flat.dtype)).sum(dim=-1, keepdim=True)
+                out_flat = out_flat + y_e * w_e
+            out = x_mid + out_flat.view(B, S, D)
+        elif h_flat.size(0) == 1 and self.top_k == 2:
             e0, e1 = flat_idx.tolist()
             y_moe = self.experts[e0](h_flat) * flat_w[0] + self.experts[e1](h_flat) * flat_w[1]
             out = x_mid + y_moe.view(B, S, D)
@@ -319,10 +420,13 @@ class IMFNextGenPolytopeLM(nn.Module):
         use_sym2_memory: bool = False,
         use_block_diagonal_clutch: bool = False,
         per_block_weights: bool = False,
+        rope_base: float = 10000.0,
     ):
         super().__init__()
         self.vocab_size = vocab_size
         self.d_model = d_model
+        self.max_seq_len = max_seq_len
+        self.rope_base = rope_base
         self.use_nextgen_geometry = use_nextgen_geometry
         self.jepa_weight = jepa_weight
         self.use_symplectic_clutch = use_symplectic_clutch
@@ -331,6 +435,7 @@ class IMFNextGenPolytopeLM(nn.Module):
         self.use_lie_rolling_train = use_lie_rolling_train
         self.use_sym2_memory = use_sym2_memory
         self.gradient_checkpointing = False
+        self._cuda_graph_step_cache: Dict[Tuple[int, int], Dict[str, Any]] = {}
 
         self.tok_embed = nn.Embedding(vocab_size, d_model)
         self.layers = nn.ModuleList([
@@ -342,6 +447,7 @@ class IMFNextGenPolytopeLM(nn.Module):
                 use_cayley=use_nextgen_geometry,
                 use_debiased_e8=use_nextgen_geometry,
                 use_sym2=use_sym2_memory,
+                rope_base=rope_base,
             )
             for _ in range(num_layers)
         ])
@@ -371,6 +477,7 @@ class IMFNextGenPolytopeLM(nn.Module):
                     e8_voronoi_snap=e8_voronoi_snap,
                 )
             self.sym2_mem = Sym2AssociativeMemory(d_high, num_heads=4) if use_sym2_memory else None
+            # Note: NextGenPolytopeBlock already equips each layer with `blk.sym2` when `use_sym2_memory=True`!
             # ReZero gates initialized at 0 so training starts at the exact NoClutch optimum
             self.clutch_alpha = nn.Parameter(torch.zeros(()))
             self.clutch_beta = nn.Parameter(torch.zeros(()))
@@ -618,6 +725,181 @@ class IMFNextGenPolytopeLM(nn.Module):
         return logits, {"kvs": new_kvs, "cur_len": pos_offset + S, "clutch_hist": clutch_hist}
 
     @torch.no_grad()
+    def _forward_static_graph_body(
+        self,
+        input_ids: torch.Tensor,      # [1, S]
+        pos_offset_t: torch.Tensor,   # [1] int64
+        k_bufs: List[torch.Tensor],   # num_layers * [1, H, max_cache_len, hd]
+        v_bufs: List[torch.Tensor],   # num_layers * [1, H, max_cache_len, hd]
+        hist_buf: torch.Tensor,       # [1, max_cache_len, D]
+        valid_mask_2d: torch.Tensor,  # [S, max_cache_len] bool
+    ) -> torch.Tensor:
+        """Zero-CPU-sync static-buffer forward body suitable for `torch.cuda.CUDAGraph` capture."""
+        B, S = input_ids.shape
+        D = self.d_model
+        x = self.tok_embed(input_ids)
+        prev_x = torch.zeros_like(x)
+        slot_idx = pos_offset_t + torch.arange(S, device=x.device, dtype=torch.long)  # [S]
+
+        for l_idx, blk in enumerate(self.layers):
+            h = blk.norm1(x, -0.1 * prev_x if self.use_nextgen_geometry else None)
+            qkv = blk.qkv(h).view(B, S, 3, blk.num_heads, blk.head_dim)
+            q = _apply_rope_offset(qkv[:, :, 0].transpose(1, 2), pos_offset_t, rope_base=blk.rope_base)
+            k = _apply_rope_offset(qkv[:, :, 1].transpose(1, 2), pos_offset_t, rope_base=blk.rope_base)
+            v = qkv[:, :, 2].transpose(1, 2)
+            if blk.cayley is not None:
+                q_flat = blk.cayley(q.transpose(1, 2).reshape(B, S, D))
+                q = q_flat.view(B, S, blk.num_heads, blk.head_dim).transpose(1, 2)
+
+            k_bufs[l_idx].index_copy_(2, slot_idx, k.to(k_bufs[l_idx].dtype))
+            v_bufs[l_idx].index_copy_(2, slot_idx, v.to(v_bufs[l_idx].dtype))
+            attn_out = F.scaled_dot_product_attention(
+                q.to(k_bufs[l_idx].dtype),
+                k_bufs[l_idx],
+                v_bufs[l_idx],
+                attn_mask=valid_mask_2d,
+            ).to(x.dtype)
+            attn_out = attn_out.transpose(1, 2).contiguous().view(B, S, D)
+            x_mid = x + blk.o_proj(attn_out)
+            h_moe = blk.norm2(x_mid, -0.1 * x)
+
+            if blk.use_debiased_e8:
+                topk_idx, topk_weights, _ = blk.router(h_moe)
+            else:
+                lg_g = blk.baseline_gate(h_moe.reshape(-1, D))
+                pr_g = torch.softmax(lg_g, dim=-1)
+                topk_weights, topk_idx = torch.topk(pr_g, blk.top_k, dim=-1)
+                topk_weights = topk_weights / topk_weights.sum(dim=-1, keepdim=True).clamp(min=1e-6)
+
+            h_flat = h_moe.reshape(-1, D)
+            out_flat = torch.zeros_like(h_flat)
+            tw_dt = topk_weights.to(h_flat.dtype)
+            z_tw = torch.zeros_like(tw_dt)
+            for e_id in range(blk.num_experts):
+                y_e = blk.experts[e_id](h_flat)
+                w_e = torch.where(topk_idx == e_id, tw_dt, z_tw).sum(dim=-1, keepdim=True)
+                out_flat = out_flat + y_e * w_e
+            x_next = x_mid + out_flat.view(B, S, D)
+            if blk.sym2 is not None:
+                x_next = blk.sym2(x_next)
+            prev_x = x
+            x = x_next
+
+        hist_buf.index_copy_(1, slot_idx, x.to(hist_buf.dtype))
+        if self.symplectic_clutch is not None and self.clutch_codec is not None:
+            W = self.clutch_codec.window_size
+            need_prev = max(0, W - 1)
+            if need_prev > 0:
+                raw_win = pos_offset_t + torch.arange(-need_prev, S, device=x.device, dtype=torch.long)
+                clamped = raw_win.clamp(min=0)
+                x_win = hist_buf.index_select(1, clamped).to(x.dtype)
+                valid_w = (raw_win >= 0).view(1, -1, 1)
+                x_win = torch.where(valid_w, x_win, torch.zeros_like(x_win))
+            else:
+                x_win = x
+            h_high = self.clutch_codec.encode(x_win)[:, -S:, :]
+            if self.sym2_mem is not None:
+                h_high = self.sym2_mem(h_high)
+            h_high_c, x_c, _ = self.symplectic_clutch(h_high, x)
+            alpha_g = torch.tanh(self.clutch_alpha)
+            beta_g = torch.tanh(self.clutch_beta)
+            x = x + alpha_g * (x_c - x) + beta_g * self.clutch_codec.decode(h_high_c)
+
+        return self.lm_head(self.norm_f(x))
+
+    @torch.no_grad()
+    def forward_cudagraph_step(
+        self,
+        input_ids: torch.Tensor,
+        graph_state: Dict[str, Any],
+    ) -> torch.Tensor:
+        """
+        Executes a captured `torch.cuda.CUDAGraph` for fixed chunk size `S = input_ids.size(1)`
+        over preallocated static KV + clutch history buffers (`graph_state`), advancing
+        `graph_state['cur_len']` in O(1) without dynamic allocations or Python layer loops.
+        """
+        assert input_ids.is_cuda and input_ids.size(0) == 1
+        S = int(input_ids.size(1))
+        max_len = int(graph_state["max_len"])
+        pos = int(graph_state["cur_len"])
+        assert pos + S <= max_len, f"Position {pos}+{S} exceeds graph max_len={max_len}"
+
+        key = (S, max_len)
+        runners = graph_state.setdefault("runners", {})
+        if key not in runners:
+            static_in = torch.zeros((1, S), dtype=torch.long, device=input_ids.device)
+            static_pos = torch.zeros((1,), dtype=torch.long, device=input_ids.device)
+            static_mask = torch.zeros((S, max_len), dtype=torch.bool, device=input_ids.device)
+            static_mask[:, :S] = torch.tril(torch.ones((S, S), dtype=torch.bool, device=input_ids.device))
+            # Save & restore first `S` slots so warmup/capture at pos=0 does not overwrite live prompt KV!
+            saved_k = [kb[:, :, :S, :].clone() for kb in graph_state["k_bufs"]]
+            saved_v = [vb[:, :, :S, :].clone() for vb in graph_state["v_bufs"]]
+            saved_h = graph_state["hist_buf"][:, :S, :].clone()
+
+            s = torch.cuda.Stream(device=input_ids.device)
+            s.wait_stream(torch.cuda.current_stream(input_ids.device))
+            with torch.cuda.stream(s):
+                for _ in range(2):
+                    with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                        _ = self._forward_static_graph_body(
+                            static_in,
+                            static_pos,
+                            graph_state["k_bufs"],
+                            graph_state["v_bufs"],
+                            graph_state["hist_buf"],
+                            static_mask,
+                        )
+            torch.cuda.current_stream(input_ids.device).wait_stream(s)
+
+            g = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(g, stream=s):
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                    static_out = self._forward_static_graph_body(
+                        static_in,
+                        static_pos,
+                        graph_state["k_bufs"],
+                        graph_state["v_bufs"],
+                        graph_state["hist_buf"],
+                        static_mask,
+                    )
+            for li_s in range(len(self.layers)):
+                graph_state["k_bufs"][li_s][:, :, :S, :].copy_(saved_k[li_s])
+                graph_state["v_bufs"][li_s][:, :, :S, :].copy_(saved_v[li_s])
+            graph_state["hist_buf"][:, :S, :].copy_(saved_h)
+            runners[key] = {
+                "graph": g,
+                "in": static_in,
+                "pos": static_pos,
+                "mask": static_mask,
+                "out": static_out,
+            }
+
+        r = runners[key]
+        r["in"].copy_(input_ids)
+        r["pos"].fill_(pos)
+        cols = torch.arange(max_len, device=input_ids.device).unsqueeze(0)  # [1, max_len]
+        rows = pos + torch.arange(S, device=input_ids.device).unsqueeze(1)  # [S, 1]
+        r["mask"].copy_(cols <= rows)
+        r["graph"].replay()
+        graph_state["cur_len"] = pos + S
+        return r["out"]
+
+    @torch.no_grad()
+    def init_cudagraph_state(self, max_len: int = 512, device: str | torch.device = "cuda") -> Dict[str, Any]:
+        dev = torch.device(device)
+        dt = torch.bfloat16 if dev.type == "cuda" else torch.float32
+        H = self.layers[0].num_heads
+        hd = self.layers[0].head_dim
+        return {
+            "max_len": max_len,
+            "cur_len": 0,
+            "k_bufs": [torch.zeros((1, H, max_len, hd), dtype=dt, device=dev) for _ in self.layers],
+            "v_bufs": [torch.zeros((1, H, max_len, hd), dtype=dt, device=dev) for _ in self.layers],
+            "hist_buf": torch.zeros((1, max_len, self.d_model), dtype=dt, device=dev),
+            "runners": {},
+        }
+
+    @torch.no_grad()
     def generate_speculative(
         self,
         drafter: "IMFNextGenPolytopeLM",
@@ -625,26 +907,114 @@ class IMFNextGenPolytopeLM(nn.Module):
         max_new_tokens: int = 32,
         K: int = 4,
         temperature: float = 0.0,
+        repetition_penalty: float = 1.0,
+        tokenizer: Optional[Any] = None,
+        enable_calculator: bool = False,
+        use_cudagraph: bool = False,
+        graph_states: Optional[Tuple[Dict[str, Any], Dict[str, Any]]] = None,
         return_stats: bool = False,
     ):
         """
         KV-cached lossless speculative decoding (greedy exact match for temperature <= 0,
-        Leviathan–Kalmanovich–Matias rejection sampling for temperature > 0).
+        Leviathan–Kalmanovich–Matias rejection sampling for temperature > 0), with optional:
+          - `repetition_penalty` (> 1.0) to prevent degenerate phrase loops,
+          - `enable_calculator=True` (`<<expr=val>>` safe AST arithmetic injection),
+          - `use_cudagraph=True` (zero-CPU-launch-overhead CUDA Graph replay for M=1 draft & M=K+1 verify).
         """
         assert prompt_ids.size(0) == 1, "generate_speculative expects batch_size=1"
         device = prompt_ids.device
+        if enable_calculator and tokenizer is not None:
+            p_txt = tokenizer.decode(prompt_ids[0].tolist())
+            m_init = re.search(r"<<([^<>=\n]{1,64})=$", p_txt)
+            if m_init is not None:
+                v_init = safe_eval_arith_expr(m_init.group(1))
+                if v_init is not None:
+                    inj0 = tokenizer.encode(f"{v_init}>>")
+                    if inj0:
+                        prompt_ids = torch.cat([prompt_ids, torch.tensor([inj0], dtype=torch.long, device=device)], dim=1)
+        prompt_len = prompt_ids.size(1)
         out_ids = prompt_ids.clone()
-        target_len = out_ids.size(1) + max_new_tokens
+        target_len = prompt_len + max_new_tokens
 
+        can_graph = bool(use_cudagraph and device.type == "cuda" and target_len + K + 8 <= 1024)
+        t_gstate: Optional[Dict[str, Any]] = None
+        d_gstate: Optional[Dict[str, Any]] = None
         d_state: Optional[Dict[str, object]] = None
         t_state: Optional[Dict[str, object]] = None
-        if out_ids.size(1) > 1:
-            _, d_state = drafter.forward_cached(out_ids[:, :-1], state=None)
-            _, t_state = self.forward_cached(out_ids[:, :-1], state=None)
+
+        if can_graph:
+            max_cap = max(256, ((target_len + K + 32 + 127) // 128) * 128)
+            if graph_states is not None and graph_states[0]["max_len"] >= max_cap:
+                t_gstate, d_gstate = graph_states
+                t_gstate["cur_len"] = 0
+                d_gstate["cur_len"] = 0
+            else:
+                t_gstate = self.init_cudagraph_state(max_len=max_cap, device=device)
+                d_gstate = drafter.init_cudagraph_state(max_len=max_cap, device=device)
+
+            if out_ids.size(1) > 1:
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                    _, t_pref = self.forward_cached(out_ids[:, :-1], state=None)
+                    _, d_pref = drafter.forward_cached(out_ids[:, :-1], state=None)
+                plen = out_ids.size(1) - 1
+                for li in range(len(self.layers)):
+                    t_gstate["k_bufs"][li][:, :, :plen, :].copy_(t_pref["kvs"][li][0][:, :, :plen, :])  # type: ignore[index]
+                    t_gstate["v_bufs"][li][:, :, :plen, :].copy_(t_pref["kvs"][li][1][:, :, :plen, :])  # type: ignore[index]
+                t_gstate["hist_buf"][:, :plen, :].copy_(t_pref["clutch_hist"][:, :plen, :])  # type: ignore[index]
+                t_gstate["cur_len"] = plen
+                for li in range(len(drafter.layers)):
+                    d_gstate["k_bufs"][li][:, :, :plen, :].copy_(d_pref["kvs"][li][0][:, :, :plen, :])  # type: ignore[index]
+                    d_gstate["v_bufs"][li][:, :, :plen, :].copy_(d_pref["kvs"][li][1][:, :, :plen, :])  # type: ignore[index]
+                d_gstate["hist_buf"][:, :plen, :].copy_(d_pref["clutch_hist"][:, :plen, :])  # type: ignore[index]
+                d_gstate["cur_len"] = plen
+        else:
+            if out_ids.size(1) > 1:
+                _, d_state = drafter.forward_cached(out_ids[:, :-1], state=None)
+                _, t_state = self.forward_cached(out_ids[:, :-1], state=None)
+
+        def _t_fwd(toks: torch.Tensor):
+            nonlocal t_state
+            if can_graph and t_gstate is not None and toks.size(1) in (1, K + 1):
+                return self.forward_cudagraph_step(toks, t_gstate)
+            if can_graph and t_gstate is not None:
+                lg_parts = [
+                    self.forward_cudagraph_step(toks[:, idx_s : idx_s + 1], t_gstate).clone()
+                    for idx_s in range(toks.size(1))
+                ]
+                return torch.cat(lg_parts, dim=1)
+            lg, t_state = self.forward_cached(toks, state=t_state)
+            return lg
+
+        def _d_fwd(toks: torch.Tensor):
+            nonlocal d_state
+            if can_graph and d_gstate is not None:
+                lg_s = None
+                for idx_s in range(toks.size(1)):
+                    lg_s = drafter.forward_cudagraph_step(toks[:, idx_s : idx_s + 1], d_gstate)
+                return lg_s
+            lg, d_state = drafter.forward_cached(toks, state=d_state)
+            return lg
+
+        def _crop_both(keep_len: int):
+            nonlocal t_state, d_state
+            if can_graph and t_gstate is not None and d_gstate is not None:
+                t_gstate["cur_len"] = min(int(t_gstate["cur_len"]), keep_len)
+                d_gstate["cur_len"] = min(int(d_gstate["cur_len"]), keep_len)
+            else:
+                t_state = self.crop_kv_state(t_state, keep_len)
+                if d_state is not None and int(d_state.get("cur_len", 0)) > keep_len:  # type: ignore[arg-type]
+                    d_state = self.crop_kv_state(d_state, keep_len)
+
+        def _d_cur_len() -> int:
+            if can_graph and d_gstate is not None:
+                return int(d_gstate["cur_len"])
+            return 0 if d_state is None else int(d_state.get("cur_len", 0))  # type: ignore[arg-type]
 
         accepted_total = 0
         drafted_total = 0
         rounds = 0
+        calc_evals = 0
+        handled_calc_spans: set[int] = set()
 
         while out_ids.size(1) < target_len:
             rounds += 1
@@ -653,53 +1023,67 @@ class IMFNextGenPolytopeLM(nn.Module):
             k_step = min(K, max(1, rem - 1)) if rem > 1 else 0
 
             if k_step == 0:
-                t_logits, t_state = self.forward_cached(out_ids[:, -1:], state=t_state)
+                t_logits = _t_fwd(out_ids[:, -1:])
+                row_lg = t_logits[:, -1, :].float().clone()
+                if repetition_penalty > 1.0:
+                    apply_repetition_penalty_inplace(row_lg, out_ids[:, prompt_len:], repetition_penalty)
                 if temperature <= 0.0:
-                    nxt = t_logits[:, -1:, :].argmax(dim=-1)
+                    nxt = row_lg.argmax(dim=-1, keepdim=True)
                 else:
-                    probs = torch.softmax(t_logits[:, -1, :].float() / temperature, dim=-1)
+                    probs = torch.softmax(row_lg / temperature, dim=-1)
                     nxt = torch.multinomial(probs, num_samples=1)
                 out_ids = torch.cat([out_ids, nxt], dim=1)
                 break
 
-            # Ensure d_state is caught up to cur_L - 1 (needed if previous round accepted all K tokens)
-            d_cached = 0 if d_state is None else int(d_state.get("cur_len", 0))  # type: ignore[arg-type]
+            d_cached = _d_cur_len()
             if d_cached < cur_L - 1:
-                _, d_state = drafter.forward_cached(out_ids[:, d_cached : cur_L - 1], state=d_state)
+                _ = _d_fwd(out_ids[:, d_cached : cur_L - 1])
 
             draft_toks: List[torch.Tensor] = []
             draft_probs_list: List[torch.Tensor] = []
             cur_tok = out_ids[:, -1:]
+            sim_seen = out_ids[:, prompt_len:].clone()
             for _ in range(k_step):
-                d_logits, d_state = drafter.forward_cached(cur_tok, state=d_state)
+                d_logits = _d_fwd(cur_tok)
+                d_row = d_logits[:, -1, :].float().clone()
+                if repetition_penalty > 1.0:
+                    apply_repetition_penalty_inplace(d_row, sim_seen, repetition_penalty)
                 if temperature <= 0.0:
-                    nxt = d_logits[:, -1:, :].argmax(dim=-1)
+                    nxt = d_row.argmax(dim=-1, keepdim=True)
                 else:
-                    q_probs = torch.softmax(d_logits[:, -1, :].float() / temperature, dim=-1)
+                    q_probs = torch.softmax(d_row / temperature, dim=-1)
                     nxt = torch.multinomial(q_probs, num_samples=1)
                     draft_probs_list.append(q_probs)
                 draft_toks.append(nxt)
+                sim_seen = torch.cat([sim_seen, nxt], dim=1)
                 cur_tok = nxt
 
-            draft_seq = torch.cat(draft_toks, dim=1)  # [1, k_step]
-            verify_in = torch.cat([out_ids[:, -1:], draft_seq], dim=1)  # [1, k_step + 1]
-            t_logits, t_state = self.forward_cached(verify_in, state=t_state)
+            draft_seq = torch.cat(draft_toks, dim=1)
+            verify_in = torch.cat([out_ids[:, -1:], draft_seq], dim=1)
+            t_logits = _t_fwd(verify_in)
 
             n_acc = 0
             bonus_tok: Optional[torch.Tensor] = None
+            ver_seen = out_ids[:, prompt_len:].clone()
             if temperature <= 0.0:
-                t_tops = t_logits[:, :k_step, :].argmax(dim=-1)  # [1, k_step]
-                matches = (draft_seq == t_tops)[0].tolist()
-                for i, ok in enumerate(matches):
-                    if ok:
+                for i in range(k_step):
+                    t_row = t_logits[:, i, :].float().clone()
+                    if repetition_penalty > 1.0:
+                        apply_repetition_penalty_inplace(t_row, ver_seen, repetition_penalty)
+                    top_t = t_row.argmax(dim=-1, keepdim=True)
+                    if int(top_t.item()) == int(draft_toks[i].item()):
                         n_acc += 1
+                        ver_seen = torch.cat([ver_seen, top_t], dim=1)
                     else:
-                        bonus_tok = t_tops[:, i : i + 1]
+                        bonus_tok = top_t
                         break
             else:
                 for i in range(k_step):
                     cand = draft_toks[i]
-                    p_probs = torch.softmax(t_logits[:, i, :].float() / temperature, dim=-1)
+                    t_row = t_logits[:, i, :].float().clone()
+                    if repetition_penalty > 1.0:
+                        apply_repetition_penalty_inplace(t_row, ver_seen, repetition_penalty)
+                    p_probs = torch.softmax(t_row / temperature, dim=-1)
                     q_probs = draft_probs_list[i]
                     tok_id = int(cand.item())
                     p_val = float(p_probs[0, tok_id].item())
@@ -707,6 +1091,7 @@ class IMFNextGenPolytopeLM(nn.Module):
                     u = float(torch.rand((), device=device).item())
                     if u <= min(1.0, p_val / q_val):
                         n_acc += 1
+                        ver_seen = torch.cat([ver_seen, cand], dim=1)
                     else:
                         resid = torch.clamp(p_probs - q_probs, min=0.0)
                         r_sum = resid.sum(dim=-1, keepdim=True)
@@ -715,10 +1100,13 @@ class IMFNextGenPolytopeLM(nn.Module):
                         break
 
             if bonus_tok is None:
+                t_end = t_logits[:, k_step, :].float().clone()
+                if repetition_penalty > 1.0:
+                    apply_repetition_penalty_inplace(t_end, ver_seen, repetition_penalty)
                 if temperature <= 0.0:
-                    bonus_tok = t_logits[:, k_step : k_step + 1, :].argmax(dim=-1)
+                    bonus_tok = t_end.argmax(dim=-1, keepdim=True)
                 else:
-                    p_end = torch.softmax(t_logits[:, k_step, :].float() / temperature, dim=-1)
+                    p_end = torch.softmax(t_end / temperature, dim=-1)
                     bonus_tok = torch.multinomial(p_end, num_samples=1)
 
             accepted_total += n_acc
@@ -729,12 +1117,53 @@ class IMFNextGenPolytopeLM(nn.Module):
                 emitted = emitted[:, : target_len - out_ids.size(1)]
             out_ids = torch.cat([out_ids, emitted], dim=1)
 
+            # Deterministic `<<expr=val>>` AST calculator interception!
+            if enable_calculator and tokenizer is not None:
+                gen_txt = tokenizer.decode(out_ids[0, prompt_len:].tolist())
+                # Case A: model emitted `<<expr=wrong>>` -> rewind before `=` and replace with exact `val>>`
+                # Case B: model emitted `<<expr=` -> append exact `val>>`
+                for m in re.finditer(r"<<([^<>=\n]{1,64})=([^<>\n]*)>>?", gen_txt):
+                    if m.start() in handled_calc_spans:
+                        continue
+                    val_str = safe_eval_arith_expr(m.group(1))
+                    if val_str is not None:
+                        handled_calc_spans.add(m.start())
+                        prefix_clean = gen_txt[: m.start()] + f"<<{m.group(1)}={val_str}>>"
+                        new_gen_ids = tokenizer.encode(prefix_clean)
+                        out_ids = torch.cat(
+                            [prompt_ids, torch.tensor([new_gen_ids], dtype=torch.long, device=device)],
+                            dim=1,
+                        )[:, :target_len]
+                        calc_evals += 1
+                        break
+                else:
+                    m_open = re.search(r"<<([^<>=\n]{1,64})=$", gen_txt)
+                    if m_open is not None and m_open.start() not in handled_calc_spans:
+                        val_str = safe_eval_arith_expr(m_open.group(1))
+                        if val_str is not None:
+                            handled_calc_spans.add(m_open.start())
+                            inj_ids = tokenizer.encode(f"{val_str}>>")
+                            if inj_ids:
+                                out_ids = torch.cat(
+                                    [out_ids, torch.tensor([inj_ids], dtype=torch.long, device=device)],
+                                    dim=1,
+                                )[:, :target_len]
+                                calc_evals += 1
+
             keep_len = out_ids.size(1) - 1
-            t_state = self.crop_kv_state(t_state, keep_len)
-            if d_state is not None:
-                d_cur = int(d_state.get("cur_len", 0))  # type: ignore[arg-type]
-                if d_cur > keep_len:
-                    d_state = self.crop_kv_state(d_state, keep_len)
+            _crop_both(keep_len)
+            # Re-prime caches if calculator rewrote or appended multiple tokens beyond cur_len
+            if can_graph and t_gstate is not None:
+                while int(t_gstate["cur_len"]) < keep_len:
+                    pos_c = int(t_gstate["cur_len"])
+                    _ = self.forward_cudagraph_step(out_ids[:, pos_c : pos_c + 1], t_gstate)
+                while d_gstate is not None and int(d_gstate["cur_len"]) < keep_len:
+                    pos_d = int(d_gstate["cur_len"])
+                    _ = drafter.forward_cudagraph_step(out_ids[:, pos_d : pos_d + 1], d_gstate)
+            elif t_state is not None:
+                t_cur = int(t_state.get("cur_len", 0))  # type: ignore[arg-type]
+                if t_cur < keep_len:
+                    _, t_state = self.forward_cached(out_ids[:, t_cur:keep_len], state=t_state)
 
         if return_stats:
             stats = {
@@ -742,9 +1171,135 @@ class IMFNextGenPolytopeLM(nn.Module):
                 "drafted": drafted_total,
                 "accept_rate": accepted_total / max(1, drafted_total),
                 "rounds": rounds,
+                "calculator_evals": calc_evals,
+                "used_cudagraph": can_graph,
             }
             return out_ids, stats
         return out_ids
+
+    @torch.no_grad()
+    def generate_verified_best_of_n(
+        self,
+        tokenizer: Any,
+        instruction: str,
+        drafter: Optional["IMFNextGenPolytopeLM"] = None,
+        n_candidates: int = 4,
+        max_new_tokens: int = 96,
+        repetition_penalty: float = 1.08,
+        enable_calculator: bool = True,
+        unit_test_code: Optional[str] = None,
+    ) -> Tuple[str, Dict[str, Any]]:
+        """
+        Execution-guided Best-of-N sampler:
+          - Candidate 0 is greedy (`temperature=0.0`); Candidates 1..N-1 sample at `temperature=0.35..0.65`.
+          - Scores each candidate via AST syntax validity + isolated subprocess execution (`python -I -c`),
+            returning the highest-scoring verified completion immediately when a candidate passes all checks.
+        """
+        device = next(self.parameters()).device
+        prompt = (
+            instruction
+            if "### Instruction:" in instruction
+            else f"### Instruction:\n{instruction}\n### Response:\n"
+        )
+        p_ids = torch.tensor([tokenizer.encode(prompt)], dtype=torch.long, device=device)
+
+        best_txt = ""
+        best_score = -1
+        candidates_meta: List[Dict[str, Any]] = []
+
+        for idx in range(max(1, n_candidates)):
+            temp = 0.0 if idx == 0 else (0.30 + 0.12 * idx)
+            rep = 1.0 if idx == 0 else repetition_penalty
+            with torch.inference_mode(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(device.type == "cuda")):
+                if drafter is not None:
+                    oids = self.generate_speculative(
+                        drafter,
+                        p_ids,
+                        max_new_tokens=max_new_tokens,
+                        K=4,
+                        temperature=temp,
+                        repetition_penalty=rep,
+                        tokenizer=tokenizer,
+                        enable_calculator=enable_calculator,
+                    )
+                else:
+                    _, st = self.forward_cached(p_ids[:, :-1], state=None)
+                    cur = p_ids.clone()
+                    for _ in range(max_new_tokens):
+                        lg, st = self.forward_cached(cur[:, -1:], state=st)
+                        row = lg[:, -1, :].float().clone()
+                        if rep > 1.0:
+                            apply_repetition_penalty_inplace(row, cur[:, p_ids.size(1) :], rep)
+                        if temp <= 0.0:
+                            nxt = row.argmax(dim=-1, keepdim=True)
+                        else:
+                            nxt = torch.multinomial(torch.softmax(row / temp, dim=-1), num_samples=1)
+                        cur = torch.cat([cur, nxt], dim=1)
+                        dec_cur = tokenizer.decode(cur[0, p_ids.size(1) :].tolist())
+                        if enable_calculator:
+                            m_op = re.search(r"<<([^<>=\n]{1,64})=$", dec_cur)
+                            if m_op is not None:
+                                v_str = safe_eval_arith_expr(m_op.group(1))
+                                if v_str is not None:
+                                    inj = tokenizer.encode(f"{v_str}>>")
+                                    if inj:
+                                        inj_t = torch.tensor([inj], dtype=torch.long, device=device)
+                                        if inj_t.size(1) > 1:
+                                            _, st = self.forward_cached(torch.cat([cur[:, -1:], inj_t[:, :-1]], dim=1), state=st)
+                                        else:
+                                            _, st = self.forward_cached(cur[:, -1:], state=st)
+                                        cur = torch.cat([cur, inj_t], dim=1)
+                        if "### END" in dec_cur or "### Instruction:" in dec_cur:
+                            break
+                    oids = cur
+
+            txt = tokenizer.decode(oids[0, p_ids.size(1) :].tolist())
+            for stop_m in ("### END", "### Instruction:"):
+                if stop_m in txt:
+                    txt = txt.split(stop_m)[0]
+            txt = txt.strip()
+
+            code_body = txt
+            if "```python" in code_body:
+                code_body = code_body.split("```python", 1)[1].split("```", 1)[0].strip()
+            elif "```" in code_body:
+                code_body = code_body.split("```", 1)[1].split("```", 1)[0].strip()
+
+            score = 0
+            ast_ok = False
+            exec_ok = False
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", SyntaxWarning)
+                    tree = ast.parse(code_body)
+                ast_ok = True
+                score += 2
+                fn_defs = [nd.name for nd in tree.body if isinstance(nd, ast.FunctionDef)]
+                if fn_defs:
+                    score += 1
+                    harness = code_body + "\n"
+                    if unit_test_code:
+                        harness += f"fn = {fn_defs[0]}\n{unit_test_code}\n"
+                    res = subprocess.run(
+                        [sys.executable, "-I", "-c", harness],
+                        capture_output=True,
+                        text=True,
+                        timeout=2.0,
+                    )
+                    if res.returncode == 0:
+                        exec_ok = True
+                        score += 4
+            except Exception:
+                pass
+
+            candidates_meta.append({"idx": idx, "temp": temp, "ast_valid": ast_ok, "exec_ok": exec_ok, "score": score})
+            if score > best_score:
+                best_score = score
+                best_txt = txt
+            if unit_test_code and exec_ok:
+                break
+
+        return best_txt, {"best_score": best_score, "candidates": candidates_meta}
 
     @classmethod
     def from_imf_checkpoint(cls, ckpt_path: str, device: str | torch.device = "cuda") -> "IMFNextGenPolytopeLM":
@@ -754,7 +1309,11 @@ class IMFNextGenPolytopeLM(nn.Module):
         so quantized weights remain compressed in GPU VRAM.
         """
         from imf.imf_container import IMFReader
-        from imf.triton_e8_linear import E8PackedLinear, dequantize_e8_2bit_reference
+        from imf.triton_e8_linear import (
+            E8PackedLinear,
+            dequantize_e8_2bit_reference,
+            dequantize_e8_4bit_reference,
+        )
 
         dev = torch.device(device)
         reader = IMFReader(str(ckpt_path))
@@ -776,10 +1335,16 @@ class IMFNextGenPolytopeLM(nn.Module):
         }
         num_experts = int(cfg.get("num_experts", len(exp_ids) if exp_ids else 8))
         num_heads = int(cfg.get("num_heads", 8))
-        norm_names = {
-            k[:-10] if k.endswith(".e8_packed") else (k[:-10] if k.endswith(".e8_scales") else k)
-            for k in names
-        }
+        max_seq_len = int(cfg.get("max_seq_len", 512))
+        rope_base = float(cfg.get("rope_base", 10000.0))
+
+        def _strip_e8_suffix(k: str) -> str:
+            for suf in (".e8_packed", ".e8_scales", ".e8_4b_packed", ".e8_4b_scales"):
+                if k.endswith(suf):
+                    return k[: -len(suf)]
+            return k
+
+        norm_names = {_strip_e8_suffix(k) for k in names}
         has_clutch = any(k.startswith("symplectic_clutch.") or k == "clutch_alpha" for k in norm_names)
         has_bd_clutch = any(
             k in ("symplectic_clutch.a_high", "symplectic_clutch.a_high_b") for k in norm_names
@@ -793,35 +1358,42 @@ class IMFNextGenPolytopeLM(nn.Module):
             num_heads=num_heads,
             num_experts=num_experts,
             top_k=2,
+            max_seq_len=max_seq_len,
             use_symplectic_clutch=has_clutch,
             use_block_diagonal_clutch=has_bd_clutch,
             per_block_weights=per_block,
+            rope_base=rope_base,
         )
 
-        e8_bases = {k[:-10] for k in names if k.endswith(".e8_packed")}
+        e8_2b_bases = {k[:-10] for k in names if k.endswith(".e8_packed")}
+        e8_4b_bases = {k[:-13] for k in names if k.endswith(".e8_4b_packed")}
+        e8_all = [(b, 2) for b in sorted(e8_2b_bases)] + [(b, 4) for b in sorted(e8_4b_bases)]
+
         target_param_dtype = torch.bfloat16 if dev.type == "cuda" else torch.float32
-        if not e8_bases:
+        if not e8_all:
             state = {k: v.to(dtype=torch.float32) for k, v in raw_tensors.items()}
             if "lm_head.weight" not in state and "tok_embed.weight" in state:
                 state["lm_head.weight"] = state["tok_embed.weight"]
             model.load_state_dict(state, strict=False)
             return model.to(device=dev, dtype=target_param_dtype).eval()
 
-        # Load plain FP16/FP32 tensors first
         plain_state = {
             k: v.to(dtype=torch.float32)
             for k, v in raw_tensors.items()
-            if not k.endswith(".e8_packed") and not k.endswith(".e8_scales")
+            if not any(k.endswith(s) for s in (".e8_packed", ".e8_scales", ".e8_4b_packed", ".e8_4b_scales"))
         }
         model.load_state_dict(plain_state, strict=False)
 
-        def _infer_bs(packed_len: int, n_scales: int) -> int:
-            return max(4, (packed_len * 4) // max(1, n_scales))
+        def _infer_bs(packed_len: int, n_scales: int, bits: int) -> int:
+            vals_per_byte = 8 // bits
+            return max(8, (packed_len * vals_per_byte) // max(1, n_scales))
 
-        for base in sorted(e8_bases):
-            packed = raw_tensors[f"{base}.e8_packed"]
-            scales = raw_tensors[f"{base}.e8_scales"]
-            bs = _infer_bs(packed.numel(), scales.numel())
+        for base, bits in e8_all:
+            pk_key = f"{base}.e8_4b_packed" if bits == 4 else f"{base}.e8_packed"
+            sc_key = f"{base}.e8_4b_scales" if bits == 4 else f"{base}.e8_scales"
+            packed = raw_tensors[pk_key]
+            scales = raw_tensors[sc_key]
+            bs = _infer_bs(packed.numel(), scales.numel(), bits)
             if base.endswith(".weight"):
                 mod_path = base[: -len(".weight")]
                 parent = model
@@ -840,21 +1412,22 @@ class IMFNextGenPolytopeLM(nn.Module):
                         scales_fp16=scales,
                         block_size=bs,
                         bias=b_ten,
+                        bits=bits,
                     )
                     setattr(parent, leaf_name, e8_mod)
                     if parent is getattr(model, "clutch_codec", None) and leaf_name == "spectral_proj":
                         parent.encoder = e8_mod
                     continue
 
-            # Non-Linear 2D parameter (e.g., symplectic_clutch.a_high / a_low / c_coupling)
             parent = model
             parts = base.split(".")
             for part in parts[:-1]:
                 parent = getattr(parent, part)
             param_obj = getattr(parent, parts[-1])
             out_f, in_f = int(param_obj.shape[0]), int(param_obj.shape[1])
+            deq_fn = dequantize_e8_4bit_reference if bits == 4 else dequantize_e8_2bit_reference
             param_obj.data.copy_(
-                dequantize_e8_2bit_reference(packed, scales, out_f, in_f, block_size=bs, dtype=param_obj.dtype)
+                deq_fn(packed, scales, out_f, in_f, block_size=bs, dtype=param_obj.dtype)
             )
 
         for p in model.parameters():

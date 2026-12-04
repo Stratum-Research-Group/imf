@@ -64,21 +64,29 @@ def run_mqar_ablation(device: torch.device) -> dict:
             top_k=2,
             use_symplectic_clutch=use_clutch,
             use_block_diagonal_clutch=use_clutch,
+            use_sym2_memory=use_clutch,
         ).to(device)
-        opt = m.make_optimizer(lr_muon=0.012, lr_adamw=1e-3)
+        if use_clutch and m.clutch_beta is not None:
+            m.clutch_beta.data.fill_(0.25)
+        opt = torch.optim.AdamW(m.parameters(), lr=3e-3, betas=(0.9, 0.95), weight_decay=0.01)
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=500, eta_min=2e-4)
         m.train()
-        for _ in range(260):
-            xb, yb, mb = make_mqar_batch(32, num_pairs, vocab_size, device)
+        for _ in range(500):
+            xb, yb, mb = make_mqar_batch(64, num_pairs, vocab_size, device)
             logits, _ = m(xb)
             loss = F.cross_entropy(logits[mb], yb[mb])
             opt.zero_grad()
             loss.backward()
+            torch.nn.utils.clip_grad_norm_(m.parameters(), 1.0)
             opt.step()
+            sched.step()
+            m.update_router_biases(gamma=0.10)
         m.eval()
         torch.manual_seed(999)
         with torch.no_grad():
             xb, yb, mb = make_mqar_batch(128, num_pairs, vocab_size, device)
-            preds = m(xb)[0][mb].argmax(dim=-1)
+            logits_ev, _ = m(xb)
+            preds = logits_ev[mb].argmax(dim=-1)
             acc = float((preds == yb[mb]).float().mean().item())
         results[name] = round(acc, 4)
         del m
