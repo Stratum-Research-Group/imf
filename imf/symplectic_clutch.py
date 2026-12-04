@@ -478,6 +478,7 @@ class BlockDiagonalSymplecticClutch(nn.Module):
         dt: float = 0.1,
         dt_max: float = 0.25,
         tau: float = 0.25,
+        single_step: bool = True,
     ):
         super().__init__()
         assert d_high % b_high == 0 and d_low % b_low == 0
@@ -491,6 +492,7 @@ class BlockDiagonalSymplecticClutch(nn.Module):
         self.b_tot = b_high + b_low
         self.dt_max = dt_max
         self.tau = tau
+        self.single_step = single_step
 
         init_ratio = min(max(dt / dt_max, 0.05), 0.95)
         self.raw_dt = nn.Parameter(torch.tensor(math.log(init_ratio / (1.0 - init_ratio))))
@@ -530,20 +532,22 @@ class BlockDiagonalSymplecticClutch(nn.Module):
         top = torch.cat([omega_high, -c_scaled.T], dim=1)
         bot = torch.cat([c_scaled, omega_low], dim=1)
         omega_block = torch.cat([top, bot], dim=0)  # (b_tot, b_tot) with b_tot <= 32
-        a_half = 0.25 * self.dt * omega_block  # half-step before & after butterfly mix
+        a_step = (0.5 if self.single_step else 0.25) * self.dt * omega_block
 
         # Step 1: Block-diagonal so(32)^k via SM 12.0 warp-shuffle kernel
         z1 = torch.cat([hh.view(N, self.num_blocks, self.b_high), hl.view(N, self.num_blocks, self.b_low)], dim=-1)
-        z1_out = fused_pade2_step(z1.reshape(-1, self.b_tot), a_half).view(N, self.num_blocks, self.b_tot)
+        z1_out = fused_pade2_step(z1.reshape(-1, self.b_tot), a_step).view(N, self.num_blocks, self.b_tot)
         hh_1 = z1_out[:, :, : self.b_high].reshape(N, self.d_high)
         hl_1 = z1_out[:, :, self.b_high :].reshape(N, self.d_low)
 
-        # Orthogonal cross-block butterfly permutation
+        # Orthogonal cross-block transpose permutation
         hh_p, hl_p = self._butterfly_mix(hh_1, hl_1)
+        if self.single_step:
+            return hh_p.reshape(orig_shape_high), hl_p.reshape(orig_shape_low), k_scalar
 
         # Step 2: Second half-step after cross-block mixing
         z2 = torch.cat([hh_p.view(N, self.num_blocks, self.b_high), hl_p.view(N, self.num_blocks, self.b_low)], dim=-1)
-        z2_out = fused_pade2_step(z2.reshape(-1, self.b_tot), a_half).view(N, self.num_blocks, self.b_tot)
+        z2_out = fused_pade2_step(z2.reshape(-1, self.b_tot), a_step).view(N, self.num_blocks, self.b_tot)
         hh_final = z2_out[:, :, : self.b_high].reshape(orig_shape_high)
         hl_final = z2_out[:, :, self.b_high :].reshape(orig_shape_low)
 
