@@ -1,0 +1,49 @@
+{
+  "mqar_12pairs": {
+    "no_clutch": 0.0905,
+    "symplectic_clutch": 0.0938
+  },
+  "reversal_asymmetry": {
+    "ordered_pair_disambiguation_acc": 1.0
+  },
+  "teacher_768d_bf16_lean4": {
+    "lean4_top1_acc": 0.2175,
+    "lean4_top5_acc": 0.4138
+  },
+  "dual_e8_coprocessor": {
+    "dual_e8_total_vram_mib": 105.73,
+    "mean_ttft_ms": 26.02,
+    "dual_e8_speculative_tok_s": 57.5,
+    "dual_e8_mean_accept_rate": 0.59,
+    "python_ast_valid_rate": 0.8,
+    "lean4_top1_acc": 0.1701,
+    "lean4_top5_acc": 0.3783,
+    "samples": [
+      {
+        "instruction": "Write a Python function to reverse a string.",
+        "completion": "def reverse_string(string):\n    return string[::-1]",
+        "ast_valid": true
+      },
+      {
+        "instruction": "Write a Python function to compute the factorial of n.",
+        "completion": "def factorial(n):\n    if n == 0:\n        return 1\n    else:\n        return n * fac",
+        "ast_valid": true
+      },
+      {
+        "instruction": "Write a Python function to check if a number is even.",
+        "completion": "def is_odd(number):\n    return [x for x in range(1, 20)]",
+        "ast_valid": true
+      },
+      {
+        "instruction": "Write a Python function to find the maximum element in a list.",
+        "completion": "def max_elements(list):\n    max_list = [[0]\n    for i in range(len(list)):",
+        "ast_valid": false
+      },
+      {
+        "instruction": "Write a Python function to sum all numbers in a list.",
+        "completion": "def sum_list(n):\n    return sum(lst)",
+        "ast_valid": true
+      }
+    ]
+  }
+}

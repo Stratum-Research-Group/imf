@@ -1,0 +1,8 @@
+{
+  "rank": 128,
+  "num_paths": 4,
+  "weft_mb": 33.66,
+  "compression_vs_imf": 6.79,
+  "zero_shot_ppl": 268.08,
+  "reloaded_qat_ppl": 6.46
+}

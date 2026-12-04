@@ -1,0 +1,12 @@
+{
+  "params": 1054471377,
+  "params_billions": 1.054,
+  "train_steps": 500,
+  "train_tok_s": 737.2,
+  "train_peak_vram_mib": 2353.3,
+  "bf16_val_ppl": 107.71,
+  "reloaded_e8_val_ppl": 89.96,
+  "e8_disk_mb": 269.23,
+  "e8_vram_mib": 269.08,
+  "e8_b1_decode_tok_s": 64.3
+}

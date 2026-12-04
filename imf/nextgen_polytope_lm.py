@@ -60,6 +60,10 @@ class NextGenPolytopeExpert(nn.Module):
         self.w_down = nn.Linear(d_ff, d_model, bias=False)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        from imf.triton_e8_linear import E8PackedLinear, fused_e8_2bit_gate_up_swiglu
+
+        if isinstance(self.w_gate, E8PackedLinear) and isinstance(self.w_up, E8PackedLinear):
+            return self.w_down(fused_e8_2bit_gate_up_swiglu(x, self.w_gate, self.w_up))
         return self.w_down(blackwell_swiglu(self.w_gate(x), self.w_up(x)))
 
 
@@ -220,10 +224,26 @@ class NextGenPolytopeBlock(nn.Module):
             q = q_flat.view(B, S, self.num_heads, self.head_dim).transpose(1, 2)
 
         if past_kv is not None:
-            k_full = torch.cat([past_kv[0], k], dim=2)
-            v_full = torch.cat([past_kv[1], v], dim=2)
+            k_buf, v_buf = past_kv
+            end_pos = pos_offset + S
+            if end_pos > k_buf.size(2):
+                grow = max(end_pos - k_buf.size(2), 256)
+                pad_k = torch.empty((B, self.num_heads, grow, self.head_dim), device=k.device, dtype=k.dtype)
+                pad_v = torch.empty((B, self.num_heads, grow, self.head_dim), device=v.device, dtype=v.dtype)
+                k_buf = torch.cat([k_buf, pad_k], dim=2)
+                v_buf = torch.cat([v_buf, pad_v], dim=2)
+            k_buf[:, :, pos_offset:end_pos, :] = k
+            v_buf[:, :, pos_offset:end_pos, :] = v
+            k_full = k_buf[:, :, :end_pos, :]
+            v_full = v_buf[:, :, :end_pos, :]
         else:
-            k_full, v_full = k, v
+            cap = max(S + 128, 256)
+            k_buf = torch.empty((B, self.num_heads, cap, self.head_dim), device=k.device, dtype=k.dtype)
+            v_buf = torch.empty((B, self.num_heads, cap, self.head_dim), device=v.device, dtype=v.dtype)
+            k_buf[:, :, :S, :] = k
+            v_buf[:, :, :S, :] = v
+            k_full = k_buf[:, :, :S, :]
+            v_full = v_buf[:, :, :S, :]
 
         if S == 1:
             attn_out = F.scaled_dot_product_attention(q, k_full, v_full, is_causal=False)
@@ -272,7 +292,7 @@ class NextGenPolytopeBlock(nn.Module):
             out = x_mid + out_flat.view(B, S, D)
         if self.sym2 is not None:
             out = self.sym2(out)
-        return out, (k_full, v_full)
+        return out, (k_buf, v_buf)
 
 
 class IMFNextGenPolytopeLM(nn.Module):
@@ -310,6 +330,7 @@ class IMFNextGenPolytopeLM(nn.Module):
         self.inter_layer_clutch = inter_layer_clutch
         self.use_lie_rolling_train = use_lie_rolling_train
         self.use_sym2_memory = use_sym2_memory
+        self.gradient_checkpointing = False
 
         self.tok_embed = nn.Embedding(vocab_size, d_model)
         self.layers = nn.ModuleList([
@@ -405,12 +426,18 @@ class IMFNextGenPolytopeLM(nn.Module):
         for _loop in range(n_loops):
             for l_idx, blk in enumerate(self.layers):
                 mem = layer_mems[l_idx] if layer_mems is not None else None
-                x_next, b_metrics = blk(
-                    x,
-                    -0.1 * prev_x if self.use_nextgen_geometry else None,
-                    molt_kv=mem,
-                    use_lie_rolling=self.use_lie_rolling_train,
-                )
+                anti = -0.1 * prev_x if self.use_nextgen_geometry else None
+                if self.gradient_checkpointing and self.training and mem is None:
+                    x_next, b_metrics = torch.utils.checkpoint.checkpoint(
+                        blk, x, anti, None, self.use_lie_rolling_train, use_reentrant=False
+                    )
+                else:
+                    x_next, b_metrics = blk(
+                        x,
+                        anti,
+                        molt_kv=mem,
+                        use_lie_rolling=self.use_lie_rolling_train,
+                    )
                 if self.inter_clutches is not None and self.inter_codecs is not None:
                     hh_i = self.inter_codecs[l_idx].encode(x_next)
                     hh_ic, x_ic, _ = self.inter_clutches[l_idx](hh_i, x_next)
@@ -527,11 +554,9 @@ class IMFNextGenPolytopeLM(nn.Module):
     def crop_kv_state(state: Optional[Dict[str, object]], keep_len: int) -> Optional[Dict[str, object]]:
         if state is None or keep_len <= 0:
             return None
-        kvs: List[Tuple[torch.Tensor, torch.Tensor]] = state["kvs"]  # type: ignore[assignment]
-        new_kvs = [(k[:, :, :keep_len, :], v[:, :, :keep_len, :]) for k, v in kvs]
         ch = state.get("clutch_hist")
         new_ch = ch[:, :keep_len, :] if isinstance(ch, torch.Tensor) else None
-        return {"kvs": new_kvs, "clutch_hist": new_ch}
+        return {"kvs": state["kvs"], "cur_len": int(keep_len), "clutch_hist": new_ch}
 
     @torch.no_grad()
     def forward_cached(
@@ -539,14 +564,14 @@ class IMFNextGenPolytopeLM(nn.Module):
         input_ids: torch.Tensor,
         state: Optional[Dict[str, object]] = None,
     ) -> Tuple[torch.Tensor, Dict[str, object]]:
-        """Exact incremental KV + rolling-clutch forward pass supporting O(1) speculative rollback."""
+        """Exact incremental static-buffer KV + rolling-clutch forward pass with O(1) rollback."""
         B, S = input_ids.shape
         x = self.tok_embed(input_ids)
         prev_x = torch.zeros_like(x)
         old_kvs: Optional[List[Tuple[torch.Tensor, torch.Tensor]]] = (
             state["kvs"] if state is not None else None  # type: ignore[assignment]
         )
-        pos_offset = 0 if old_kvs is None else old_kvs[0][0].size(2)
+        pos_offset = 0 if state is None else int(state.get("cur_len", old_kvs[0][0].size(2)))  # type: ignore[arg-type,index]
         new_kvs: List[Tuple[torch.Tensor, torch.Tensor]] = []
 
         for l_idx, blk in enumerate(self.layers):
@@ -562,9 +587,11 @@ class IMFNextGenPolytopeLM(nn.Module):
             x = x_next
 
         old_hist = state.get("clutch_hist") if state is not None else None
-        clutch_hist = (
-            torch.cat([old_hist, x], dim=1) if isinstance(old_hist, torch.Tensor) else x
-        )
+        if isinstance(old_hist, torch.Tensor):
+            old_hist = old_hist[:, :pos_offset, :]
+            clutch_hist = torch.cat([old_hist, x], dim=1)
+        else:
+            clutch_hist = x
 
         if self.symplectic_clutch is not None and self.clutch_codec is not None:
             W = self.clutch_codec.window_size
@@ -588,7 +615,7 @@ class IMFNextGenPolytopeLM(nn.Module):
             x = x + alpha_g * (x_c - x) + beta_g * self.clutch_codec.decode(h_high_c)
 
         logits = self.lm_head(self.norm_f(x))
-        return logits, {"kvs": new_kvs, "clutch_hist": clutch_hist}
+        return logits, {"kvs": new_kvs, "cur_len": pos_offset + S, "clutch_hist": clutch_hist}
 
     @torch.no_grad()
     def generate_speculative(
@@ -636,7 +663,7 @@ class IMFNextGenPolytopeLM(nn.Module):
                 break
 
             # Ensure d_state is caught up to cur_L - 1 (needed if previous round accepted all K tokens)
-            d_cached = 0 if d_state is None else d_state["kvs"][0][0].size(2)  # type: ignore[index]
+            d_cached = 0 if d_state is None else int(d_state.get("cur_len", 0))  # type: ignore[arg-type]
             if d_cached < cur_L - 1:
                 _, d_state = drafter.forward_cached(out_ids[:, d_cached : cur_L - 1], state=d_state)
 
@@ -705,7 +732,7 @@ class IMFNextGenPolytopeLM(nn.Module):
             keep_len = out_ids.size(1) - 1
             t_state = self.crop_kv_state(t_state, keep_len)
             if d_state is not None:
-                d_cur = d_state["kvs"][0][0].size(2)  # type: ignore[index]
+                d_cur = int(d_state.get("cur_len", 0))  # type: ignore[arg-type]
                 if d_cur > keep_len:
                     d_state = self.crop_kv_state(d_state, keep_len)
 
@@ -832,6 +859,7 @@ class IMFNextGenPolytopeLM(nn.Module):
 
         for p in model.parameters():
             p.data = p.data.to(dtype=target_param_dtype)
+        model.lm_head.weight = model.tok_embed.weight
         return model.to(dev).eval()
 
     def make_optimizer(self, lr_muon: float = 0.008, lr_adamw: float = 4e-4) -> torch.optim.Optimizer:

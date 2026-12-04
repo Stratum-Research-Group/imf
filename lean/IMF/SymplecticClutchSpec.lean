@@ -228,6 +228,46 @@ theorem speculative_rejection_mass_preservation {V : ℕ}
   refine ⟨hpt, ?_⟩
   exact Finset.sum_congr rfl (fun i _ => hpt i)
 
+/-- Dual-SVID Hadamard-Gram normal equations (`imf_to_weft_converter.py`):
+    for any target vector `R : Fin D → ℝ` and binary factor basis `B : Fin r → Fin D → ℝ`,
+    if `l : Fin r → ℝ` solves `(fun j k => B j ⬝ᵥ B k) *ᵥ l = (fun j => B j ⬝ᵥ R)`,
+    then the approximation residual `R - ∑ k, l k • B k` is orthogonal to every basis element `B j`. -/
+theorem dual_svid_normal_equations_orthogonality {r D : ℕ}
+    (B : Fin r → Fin D → ℝ)
+    (R : Fin D → ℝ)
+    (l : Fin r → ℝ)
+    (h_gram : (Matrix.of (fun j k => (B j) ⬝ᵥ (B k))) *ᵥ l = fun j => (B j) ⬝ᵥ R) :
+    ∀ j : Fin r, (B j) ⬝ᵥ (R - ∑ k : Fin r, l k • B k) = 0 := by
+  intro j
+  have hj := congr_fun h_gram j
+  simp only [Matrix.mulVec, Matrix.of_apply, dotProduct] at hj
+  rw [dotProduct_sub, dotProduct_sum]
+  have hsum : (∑ k : Fin r, (B j) ⬝ᵥ (l k • B k)) = (B j) ⬝ᵥ R := by
+    calc
+      (∑ k : Fin r, (B j) ⬝ᵥ (l k • B k))
+          = ∑ k : Fin r, ((B j) ⬝ᵥ (B k)) * l k := by
+              refine Finset.sum_congr rfl (fun k _ => ?_)
+              rw [dotProduct_smul, smul_eq_mul, mul_comm]
+      _ = (B j) ⬝ᵥ R := hj
+  rw [hsum, sub_self]
+
+/-- Lossless 2-bit Gosset E8 code byte-packing bijection (`triton_e8_linear.py`):
+    packing four 2-bit codes `c₀, c₁, c₂, c₃ : Fin 4` into one byte `< 256` via
+    `c₀ ||| (c₁ <<< 2) ||| (c₂ <<< 4) ||| (c₃ <<< 6)` recovers every lane identically
+    under `(packed >>> (2 * k)) &&& 3`. -/
+theorem e8_u8_pack_unpack_roundtrip
+    (c₀ c₁ c₂ c₃ : Fin 4) :
+    let b₀ : UInt8 := UInt8.ofNat c₀.val
+    let b₁ : UInt8 := UInt8.ofNat c₁.val
+    let b₂ : UInt8 := UInt8.ofNat c₂.val
+    let b₃ : UInt8 := UInt8.ofNat c₃.val
+    let packed : UInt8 := b₀ ||| (b₁ <<< 2) ||| (b₂ <<< 4) ||| (b₃ <<< 6)
+    (packed &&& 3 = b₀) ∧
+    ((packed >>> 2) &&& 3 = b₁) ∧
+    ((packed >>> 4) &&& 3 = b₂) ∧
+    ((packed >>> 6) &&& 3 = b₃) := by
+  fin_cases c₀ <;> fin_cases c₁ <;> fin_cases c₂ <;> fin_cases c₃ <;> decide
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -240,5 +280,7 @@ theorem speculative_rejection_mass_preservation {V : ℕ}
 #print axioms block_diagonal_clutch_energy_conservation
 #print axioms symplectic_clutch_time_reversal
 #print axioms speculative_rejection_mass_preservation
+#print axioms dual_svid_normal_equations_orthogonality
+#print axioms e8_u8_pack_unpack_roundtrip
 
 end IMF.SymplecticClutch

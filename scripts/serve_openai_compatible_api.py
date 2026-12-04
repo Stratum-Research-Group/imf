@@ -91,8 +91,10 @@ NATIVE_MODELS = [
     {"id": "imf-drafter-15m-v2", "name": "IMF Drafter 15M Distilled v2 (Container v2 / Motivic IUTT Proof)", "path": "checkpoints/imf_drafter_distilled_15m_v2.imf", "type": "imf-drafter-v2"},
     {"id": "imf-nextgen-clutch-512d", "name": "IMF NextGen Symplectic Clutch 512D (ReZero + Pade2, 4.59 PPL)", "path": "checkpoints/imf_nextgen_clutch_512d_v2.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-768d", "name": "IMF NextGen Symplectic Clutch 768D (381M Params, 3.92 PPL)", "path": "checkpoints/imf_nextgen_clutch_768d_2k.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-768d-e8", "name": "IMF NextGen Symplectic Clutch 768D E8-PLQ 2-Bit (97.8 MB, 4.04 PPL)", "path": "checkpoints/imf_nextgen_clutch_768d_e8_plq.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d-e8", "name": "IMF NextGen Symplectic Clutch 768D E8-PLQ 2-Bit (99.7 MB, 4.37 PPL)", "path": "checkpoints/imf_nextgen_clutch_768d_e8_plq.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-e8", "name": "IMF NextGen Symplectic Clutch 1.05B Multi-Stream E8-PLQ 2-Bit (~268 MB)", "path": "checkpoints/imf_nextgen_clutch_1b_e8_plq.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-symplectic-drafter-15m", "name": "IMF Symplectic Drafter 15.28M (49.8% K=4 Accept Rate)", "path": "checkpoints/imf_symplectic_drafter_15m.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-symplectic-drafter-15m-e8", "name": "IMF Symplectic Drafter 15.28M E8-PLQ 2-Bit (~4.5 MB)", "path": "checkpoints/imf_symplectic_drafter_15m_e8_plq.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-512d-weft-lb2", "name": "IMF NextGen 512D Exported WEFT LittleBit-2 Container", "path": "checkpoints/imf_nextgen_clutch_512d_lb2.weft", "type": "weft"},
     {"id": "weft2-extended-rlvr", "name": "WEFT2 Extended RLVR Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_extended_50k_rlvr.weft", "type": "weft"},
     {"id": "weft2-tool-grpo", "name": "WEFT2 Tool GRPO Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_tool_grpo.weft", "type": "weft"},
@@ -127,7 +129,9 @@ _NEXTGEN_CLUTCH_PATHS: Dict[str, str] = {
     "imf-nextgen-clutch-512d": "checkpoints/imf_nextgen_clutch_512d_v2.imf",
     "imf-nextgen-clutch-768d": "checkpoints/imf_nextgen_clutch_768d_2k.imf",
     "imf-nextgen-clutch-768d-e8": "checkpoints/imf_nextgen_clutch_768d_e8_plq.imf",
+    "imf-nextgen-clutch-1b-e8": "checkpoints/imf_nextgen_clutch_1b_e8_plq.imf",
     "imf-symplectic-drafter-15m": "checkpoints/imf_symplectic_drafter_15m.imf",
+    "imf-symplectic-drafter-15m-e8": "checkpoints/imf_symplectic_drafter_15m_e8_plq.imf",
 }
 
 
@@ -938,11 +942,16 @@ async def chat_completions(req: ChatCompletionRequest):
         try:
             c_model, tok, device = await asyncio.to_thread(get_nextgen_clutch_engine, target_model)
             drafter_model = None
-            if req.speculative and target_model != "imf-symplectic-drafter-15m":
-                drafter_path = _NEXTGEN_CLUTCH_PATHS["imf-symplectic-drafter-15m"]
+            if req.speculative and not target_model.startswith("imf-symplectic-drafter"):
+                pref_drafter = (
+                    "imf-symplectic-drafter-15m-e8"
+                    if target_model.endswith("-e8") and os.path.exists(_NEXTGEN_CLUTCH_PATHS["imf-symplectic-drafter-15m-e8"])
+                    else "imf-symplectic-drafter-15m"
+                )
+                drafter_path = _NEXTGEN_CLUTCH_PATHS[pref_drafter]
                 if os.path.exists(drafter_path):
                     drafter_model, _, _ = await asyncio.to_thread(
-                        get_nextgen_clutch_engine, "imf-symplectic-drafter-15m"
+                        get_nextgen_clutch_engine, pref_drafter
                     )
         except FileNotFoundError as e:
             return JSONResponse(
@@ -955,12 +964,58 @@ async def chat_completions(req: ChatCompletionRequest):
                 content={"error": {"message": f"Clutch loader error: {str(e)}", "type": "server_error"}},
             )
 
-        enc = tok.encode(latest_msg) or [1]
+        formatted_prompt = (
+            latest_msg
+            if "### Instruction:" in latest_msg
+            else f"### Instruction:\n{latest_msg}\n### Response:\n"
+        )
+        enc = tok.encode(formatted_prompt) or [1]
         input_ids = torch.tensor([enc], dtype=torch.long, device=device)
         server_max = int(os.environ.get("IMF_MAX_NEW_TOKENS", "128"))
         requested_tokens = req.max_tokens if (req.max_tokens is not None and req.max_tokens > 0) else 32
         max_gen = min(requested_tokens, server_max)
         temp_val = float(req.temperature if req.temperature is not None else 0.0)
+
+        if req.stream:
+            async def _stream_clutch_live():
+                cmpl_id = f"chatcmpl-{int(time.time()*1000)}"
+                yield f"data: {json.dumps({'id': cmpl_id, 'object': 'chat.completion.chunk', 'created': created_ts, 'model': req.model, 'choices': [{'index': 0, 'delta': {'role': 'assistant'}, 'finish_reason': None}]})}\n\n"
+                use_amp = (device == "cuda")
+                cur = input_ids.clone()
+                with torch.inference_mode(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
+                    st = c_model.forward_cached(cur[:, :-1], state=None)[1] if cur.size(1) > 1 else None
+                emitted_toks: List[int] = []
+                for _ in range(max_gen):
+                    def _step_once(c_t, st_t):
+                        with torch.inference_mode(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
+                            lg, nxt_st = c_model.forward_cached(c_t[:, -1:], state=st_t)
+                            if temp_val <= 0.0:
+                                nxt_t = lg[:, -1:, :].argmax(dim=-1)
+                            else:
+                                probs = torch.softmax(lg[:, -1, :].float() / max(temp_val, 1e-4), dim=-1)
+                                nxt_t = torch.multinomial(probs, num_samples=1)
+                        return nxt_t, nxt_st
+                    nxt, st = await asyncio.to_thread(_step_once, cur, st)
+                    tid = int(nxt.item())
+                    emitted_toks.append(tid)
+                    cur = torch.cat([cur, nxt], dim=1)
+                    decoded_so_far = tok.decode(emitted_toks)
+                    if "### Instruction:" in decoded_so_far:
+                        break
+                    piece = tok.decode([tid])
+                    if piece:
+                        chunk_obj = {
+                            "id": cmpl_id,
+                            "object": "chat.completion.chunk",
+                            "created": created_ts,
+                            "model": req.model,
+                            "choices": [{"index": 0, "delta": {"content": piece}, "finish_reason": None}],
+                        }
+                        yield f"data: {json.dumps(chunk_obj)}\n\n"
+                yield f"data: {json.dumps({'id': cmpl_id, 'object': 'chat.completion.chunk', 'created': created_ts, 'model': req.model, 'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}]})}\n\n"
+                yield "data: [DONE]\n\n"
+
+            return StreamingResponse(_stream_clutch_live(), media_type="text/event-stream")
 
         def _run_clutch_gen():
             use_amp = (device == "cuda")
@@ -986,14 +1041,15 @@ async def chat_completions(req: ChatCompletionRequest):
                             probs = torch.softmax(lg[:, -1, :].float() / max(temp_val, 1e-4), dim=-1)
                             nxt = torch.multinomial(probs, num_samples=1)
                         cur = torch.cat([cur, nxt], dim=1)
+                        if "### Instruction:" in tok.decode(cur[0, len(enc):].tolist()):
+                            break
                 return cur[0].tolist(), None
 
         gen_ids, spec_stats = await asyncio.to_thread(_run_clutch_gen)
-        reply_text = enforce_grammar_constrained_json(
-            tok.decode(gen_ids[len(enc):]).strip(), req.response_format
-        )
-        if req.stream:
-            return StreamingResponse(generate_stream_tokens(reply_text, req.model), media_type="text/event-stream")
+        raw_reply = tok.decode(gen_ids[len(enc):])
+        if "### Instruction:" in raw_reply:
+            raw_reply = raw_reply.split("### Instruction:")[0]
+        reply_text = enforce_grammar_constrained_json(raw_reply.strip(), req.response_format)
         resp_payload: Dict[str, Any] = {
             "id": f"chatcmpl-{int(time.time()*1000)}",
             "object": "chat.completion",

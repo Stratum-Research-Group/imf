@@ -711,3 +711,41 @@ def test_make_optimizer_routes_clutch_to_cayley_and_sym2():
     logits, metrics = model(x, targets=targets)
     assert logits.shape == (2, 8, 64)
     metrics["total_loss"].backward()
+
+
+def test_fused_e8_gate_up_swiglu_and_live_sse_stream():
+    from pathlib import Path
+    import torch.nn.functional as F
+    from fastapi.testclient import TestClient
+    from imf.triton_e8_linear import E8PackedLinear, fused_e8_2bit_gate_up_swiglu
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
+    torch.manual_seed(11)
+    g_lin = E8PackedLinear.from_float(torch.nn.Linear(64, 128, bias=False, device=device), block_size=64)
+    u_lin = E8PackedLinear.from_float(torch.nn.Linear(64, 128, bias=False, device=device), block_size=64)
+
+    for M in (1, 4, 16):
+        x = torch.randn(M, 64, device=device, dtype=dtype)
+        y_fused = fused_e8_2bit_gate_up_swiglu(x, g_lin, u_lin).detach().float()
+        y_ref = (F.silu(g_lin(x).float()) * u_lin(x).float()).detach()
+        assert float((y_fused - y_ref).abs().max()) < 5e-2
+
+    if Path("checkpoints/imf_nextgen_clutch_768d_e8_plq.imf").exists():
+        c = TestClient(app)
+        with c.stream(
+            "POST",
+            "/v1/chat/completions",
+            json={
+                "model": "imf-nextgen-clutch-768d-e8",
+                "messages": [{"role": "user", "content": "Write a Python function to reverse a string."}],
+                "max_tokens": 8,
+                "temperature": 0.0,
+                "stream": True,
+            },
+        ) as r:
+            assert r.status_code == 200
+            lines = [ln for ln in r.iter_lines() if ln]
+            assert any("[DONE]" in ln for ln in lines)
+            assert len(lines) >= 3
