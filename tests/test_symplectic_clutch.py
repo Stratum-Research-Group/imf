@@ -28,9 +28,9 @@ def test_symplectic_clutch_preserves_norm_and_gradients():
     hh_next, hl_next, k_gate = clutch(h_high, h_low)
     post_norm = torch.sqrt((hh_next ** 2).sum(dim=-1) + (hl_next ** 2).sum(dim=-1))
 
-    drift = float((post_norm - pre_norm).abs().max())
+    drift = float((post_norm - pre_norm).detach().abs().max())
     assert drift < 1e-12, f"Expected symplectic norm preservation, got drift={drift}"
-    assert 0.0 < float(k_gate) < 1.0
+    assert 0.0 < float(k_gate.detach()) < 1.0
 
     loss = (hh_next ** 2).mean() + (hl_next ** 2).mean()
     loss.backward()
@@ -185,6 +185,24 @@ def test_fused_transpose_cuda_kernel_and_chat_512d():
     assert "choices" in r.json()
 
 
+def test_bf16_transposed_autograd_backward():
+    from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
+    N_batch, num_blocks, b_high, b_low = 3, 4, 16, 8
+    D = b_high + b_low
+    z = torch.randn(N_batch * num_blocks, D, device=device, dtype=dtype, requires_grad=True)
+    raw = torch.randn(D, D, device=device, dtype=dtype) * 0.02
+    a_mat = (0.5 * (raw - raw.T)).detach().requires_grad_(True)
+
+    hh_p, hl_p = fused_symplectic_clutch_transposed(z, a_mat, num_blocks, b_high, b_low)
+    loss = (hh_p.float() ** 2).sum() + (hl_p.float() ** 2).sum()
+    loss.backward()
+    assert z.grad is not None and torch.isfinite(z.grad).all()
+    assert a_mat.grad is not None and torch.isfinite(a_mat.grad).all()
+
+
 def test_block_diagonal_clutch_512d_and_per_block_sym2():
     from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
     from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
@@ -257,6 +275,24 @@ def test_fused_transpose_cuda_kernel_and_chat_512d():
     )
     assert r.status_code == 200
     assert "choices" in r.json()
+
+
+def test_bf16_transposed_autograd_backward():
+    from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
+    N_batch, num_blocks, b_high, b_low = 3, 4, 16, 8
+    D = b_high + b_low
+    z = torch.randn(N_batch * num_blocks, D, device=device, dtype=dtype, requires_grad=True)
+    raw = torch.randn(D, D, device=device, dtype=dtype) * 0.02
+    a_mat = (0.5 * (raw - raw.T)).detach().requires_grad_(True)
+
+    hh_p, hl_p = fused_symplectic_clutch_transposed(z, a_mat, num_blocks, b_high, b_low)
+    loss = (hh_p.float() ** 2).sum() + (hl_p.float() ** 2).sum()
+    loss.backward()
+    assert z.grad is not None and torch.isfinite(z.grad).all()
+    assert a_mat.grad is not None and torch.isfinite(a_mat.grad).all()
 
 
 def test_imf_v2_checkpoint_roundtrip_and_torch_compile(tmp_path):
@@ -411,6 +447,24 @@ def test_fused_transpose_cuda_kernel_and_chat_512d():
     assert "choices" in r.json()
 
 
+def test_bf16_transposed_autograd_backward():
+    from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
+    N_batch, num_blocks, b_high, b_low = 3, 4, 16, 8
+    D = b_high + b_low
+    z = torch.randn(N_batch * num_blocks, D, device=device, dtype=dtype, requires_grad=True)
+    raw = torch.randn(D, D, device=device, dtype=dtype) * 0.02
+    a_mat = (0.5 * (raw - raw.T)).detach().requires_grad_(True)
+
+    hh_p, hl_p = fused_symplectic_clutch_transposed(z, a_mat, num_blocks, b_high, b_low)
+    loss = (hh_p.float() ** 2).sum() + (hl_p.float() ** 2).sum()
+    loss.backward()
+    assert z.grad is not None and torch.isfinite(z.grad).all()
+    assert a_mat.grad is not None and torch.isfinite(a_mat.grad).all()
+
+
 def test_block_diagonal_clutch_512d_and_per_block_sym2():
     from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
     from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
@@ -483,6 +537,24 @@ def test_fused_transpose_cuda_kernel_and_chat_512d():
     )
     assert r.status_code == 200
     assert "choices" in r.json()
+
+
+def test_bf16_transposed_autograd_backward():
+    from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
+    N_batch, num_blocks, b_high, b_low = 3, 4, 16, 8
+    D = b_high + b_low
+    z = torch.randn(N_batch * num_blocks, D, device=device, dtype=dtype, requires_grad=True)
+    raw = torch.randn(D, D, device=device, dtype=dtype) * 0.02
+    a_mat = (0.5 * (raw - raw.T)).detach().requires_grad_(True)
+
+    hh_p, hl_p = fused_symplectic_clutch_transposed(z, a_mat, num_blocks, b_high, b_low)
+    loss = (hh_p.float() ** 2).sum() + (hl_p.float() ** 2).sum()
+    loss.backward()
+    assert z.grad is not None and torch.isfinite(z.grad).all()
+    assert a_mat.grad is not None and torch.isfinite(a_mat.grad).all()
 
 
 def test_imf_v2_checkpoint_roundtrip_and_torch_compile(tmp_path):
@@ -661,6 +733,24 @@ def test_fused_transpose_cuda_kernel_and_chat_512d():
     assert "choices" in r.json()
 
 
+def test_bf16_transposed_autograd_backward():
+    from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
+    N_batch, num_blocks, b_high, b_low = 3, 4, 16, 8
+    D = b_high + b_low
+    z = torch.randn(N_batch * num_blocks, D, device=device, dtype=dtype, requires_grad=True)
+    raw = torch.randn(D, D, device=device, dtype=dtype) * 0.02
+    a_mat = (0.5 * (raw - raw.T)).detach().requires_grad_(True)
+
+    hh_p, hl_p = fused_symplectic_clutch_transposed(z, a_mat, num_blocks, b_high, b_low)
+    loss = (hh_p.float() ** 2).sum() + (hl_p.float() ** 2).sum()
+    loss.backward()
+    assert z.grad is not None and torch.isfinite(z.grad).all()
+    assert a_mat.grad is not None and torch.isfinite(a_mat.grad).all()
+
+
 def test_block_diagonal_clutch_512d_and_per_block_sym2():
     from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
     from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
@@ -733,6 +823,24 @@ def test_fused_transpose_cuda_kernel_and_chat_512d():
     )
     assert r.status_code == 200
     assert "choices" in r.json()
+
+
+def test_bf16_transposed_autograd_backward():
+    from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
+    N_batch, num_blocks, b_high, b_low = 3, 4, 16, 8
+    D = b_high + b_low
+    z = torch.randn(N_batch * num_blocks, D, device=device, dtype=dtype, requires_grad=True)
+    raw = torch.randn(D, D, device=device, dtype=dtype) * 0.02
+    a_mat = (0.5 * (raw - raw.T)).detach().requires_grad_(True)
+
+    hh_p, hl_p = fused_symplectic_clutch_transposed(z, a_mat, num_blocks, b_high, b_low)
+    loss = (hh_p.float() ** 2).sum() + (hl_p.float() ** 2).sum()
+    loss.backward()
+    assert z.grad is not None and torch.isfinite(z.grad).all()
+    assert a_mat.grad is not None and torch.isfinite(a_mat.grad).all()
 
 
 def test_imf_v2_checkpoint_roundtrip_and_torch_compile(tmp_path):
