@@ -268,6 +268,10 @@ class ClutchBridgeRequest(BaseModel):
     weft_model_id: Optional[str] = None
     use_fft_lift: bool = True
     per_token_gate: bool = True
+    session_id: Optional[str] = None
+
+
+_SESSION_ROLLING_STATE: Dict[str, torch.Tensor] = {}
 
 @app.get("/health")
 def health():
@@ -370,9 +374,26 @@ def run_clutch_bridge(req: ClutchBridgeRequest):
         dt=req.dt,
     ).double()
     with torch.no_grad():
-        h_top, h_base_out, tel = tower(h_low)
+        if req.session_id and req.session_id in _SESSION_ROLLING_STATE:
+            prev_tail = _SESSION_ROLLING_STATE[req.session_id]
+            if prev_tail.shape[-1] == req.d_low:
+                h_in_cat = torch.cat([prev_tail, h_low], dim=1)
+                h_top_all, h_base_all, tel = tower(h_in_cat)
+                h_base_out = h_base_all[:, prev_tail.shape[1] :, :]
+            else:
+                h_top, h_base_out, tel = tower(h_low)
+        else:
+            h_top, h_base_out, tel = tower(h_low)
+
+        if req.session_id:
+            if len(_SESSION_ROLLING_STATE) >= 128 and req.session_id not in _SESSION_ROLLING_STATE:
+                _SESSION_ROLLING_STATE.pop(next(iter(_SESSION_ROLLING_STATE)))
+            _SESSION_ROLLING_STATE[req.session_id] = h_base_out[:, -req.window_size :, :].detach().clone()
+
     return {
         "status": "ok",
+        "session_id": req.session_id,
+        "session_cached": bool(req.session_id and req.session_id in _SESSION_ROLLING_STATE),
         "weft_layer": weft_layer_used,
         "d_low": req.d_low,
         "d_high": req.d_high,

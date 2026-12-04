@@ -139,6 +139,21 @@ theorem composed_isometry_norm_preservation {n : ℕ}
     rw [← mulVec_transpose, mulVec_mulVec]
   rw [h1, h2, hPU, one_mulVec]
 
+/-- Heterogeneous multi-block clutch generator (`Matrix.blockDiagonal`):
+    if each block `Ω b` (`b : Fin k`) is skew-symmetric, their direct sum
+    `Matrix.blockDiagonal Ω` is skew-symmetric. -/
+theorem block_diagonal_clutch_skew {k m : ℕ}
+    (Ω : Fin k → Matrix (Fin m) (Fin m) ℝ)
+    (hΩ : ∀ b, (Ω b)ᵀ = -(Ω b)) :
+    (Matrix.blockDiagonal Ω)ᵀ = -Matrix.blockDiagonal Ω := by
+  rw [Matrix.blockDiagonal_transpose]
+  ext ⟨i, b₁⟩ ⟨j, b₂⟩
+  by_cases h : b₁ = b₂
+  · subst h
+    have hb := congr_fun (congr_fun (hΩ b₁) i) j
+    simpa [Matrix.blockDiagonal_apply_eq] using hb
+  · simp [Matrix.blockDiagonal_apply_ne _ _ _ h]
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -147,5 +162,6 @@ theorem composed_isometry_norm_preservation {n : ℕ}
 #print axioms pade2_skew_unitarity_error
 #print axioms gated_clutch_convex_norm_bound
 #print axioms composed_isometry_norm_preservation
+#print axioms block_diagonal_clutch_skew
 
 end IMF.SymplecticClutch

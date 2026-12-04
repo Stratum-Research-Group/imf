@@ -265,3 +265,175 @@ extern "C" void launch_fused_symplectic_clutch_transposed_bf16(
         N_rows, num_blocks, b_high, b_low
     );
 }
+
+/* Per-block distinct skew generators: a_blocks has shape [num_blocks, D, D] */
+extern "C" __global__ void fused_blackwell_symplectic_clutch_per_block_f32(
+    const float* __restrict__ z_in,     // [N_batch * num_blocks, D]
+    const float* __restrict__ a_blocks, // [num_blocks, D, D]
+    float* __restrict__ hh_out,         // [N_batch, b_high * num_blocks]
+    float* __restrict__ hl_out,         // [N_batch, b_low * num_blocks]
+    int N_rows,
+    int num_blocks,
+    int b_high,
+    int b_low
+) {
+    int row = blockIdx.x * blockDim.y + threadIdx.y;
+    int lane = threadIdx.x;
+    int D = b_high + b_low;
+    if (row >= N_rows) return;
+
+    int batch_idx = row / num_blocks;
+    int block_idx = row % num_blocks;
+    const float* a_mat = a_blocks + block_idx * D * D;
+
+    float z_val = (lane < D) ? z_in[row * D + lane] : 0.0f;
+
+    float az = 0.0f;
+    for (int k = 0; k < D; ++k) {
+        float zk = __shfl_sync(0xffffffff, z_val, k);
+        float a_lk = (lane < D) ? a_mat[lane * D + k] : 0.0f;
+        az += a_lk * zk;
+    }
+
+    float a2z = 0.0f;
+    for (int k = 0; k < D; ++k) {
+        float azk = __shfl_sync(0xffffffff, az, k);
+        float a_lk = (lane < D) ? a_mat[lane * D + k] : 0.0f;
+        a2z += a_lk * azk;
+    }
+
+    float a3z = 0.0f;
+    for (int k = 0; k < D; ++k) {
+        float a2zk = __shfl_sync(0xffffffff, a2z, k);
+        float a_lk = (lane < D) ? a_mat[lane * D + k] : 0.0f;
+        a3z += a_lk * a2zk;
+    }
+
+    if (lane < D) {
+        float out_val = z_val + 2.0f * (az + a2z + a3z);
+        if (lane < b_high) {
+            hh_out[batch_idx * (b_high * num_blocks) + lane * num_blocks + block_idx] = out_val;
+        } else {
+            int l_lane = lane - b_high;
+            hl_out[batch_idx * (b_low * num_blocks) + l_lane * num_blocks + block_idx] = out_val;
+        }
+    }
+}
+
+extern "C" void launch_fused_symplectic_clutch_per_block_f32(
+    const float* z_in,
+    const float* a_blocks,
+    float* hh_out,
+    float* hl_out,
+    int N_rows,
+    int num_blocks,
+    int b_high,
+    int b_low,
+    cudaStream_t stream
+) {
+    if (b_high + b_low > 32 || N_rows <= 0) return;
+    dim3 block(32, 4);
+    dim3 grid((N_rows + 3) / 4);
+    fused_blackwell_symplectic_clutch_per_block_f32<<<grid, block, 0, stream>>>(
+        z_in, a_blocks, hh_out, hl_out, N_rows, num_blocks, b_high, b_low
+    );
+}
+
+/* Fused backward kernel computing both grad_z and grad_a in warp registers without HBM intermediates */
+extern "C" __global__ void fused_blackwell_symplectic_clutch_bwd_f32(
+    const float* __restrict__ z_in,     // [N, D]
+    const float* __restrict__ g_in,     // [N, D]
+    const float* __restrict__ a_mat,    // [D, D]
+    float* __restrict__ grad_z_out,     // [N, D]
+    float* __restrict__ grad_a_out,     // [D, D] (zero-initialized before launch)
+    int N,
+    int D
+) {
+    __shared__ float s_ga[32][33];  // padded to avoid bank conflicts
+    int lane = threadIdx.x;
+    int warp_id = threadIdx.y;
+
+    for (int r = warp_id; r < 32; r += blockDim.y) {
+        s_ga[r][lane] = 0.0f;
+    }
+    __syncthreads();
+
+    int row = blockIdx.x * blockDim.y + warp_id;
+    if (row < N) {
+        float z0 = (lane < D) ? z_in[row * D + lane] : 0.0f;
+        float g0 = (lane < D) ? g_in[row * D + lane] : 0.0f;
+
+        // Forward chain in registers: z1 = A z0, z2 = A z1
+        // Adjoint chain in registers: g1 = A^T g0, g2 = A^T g1, g3 = A^T g2
+        float z1 = 0.0f, g1 = 0.0f;
+        for (int k = 0; k < D; ++k) {
+            float zk = __shfl_sync(0xffffffff, z0, k);
+            float gk = __shfl_sync(0xffffffff, g0, k);
+            float a_lk = (lane < D) ? a_mat[lane * D + k] : 0.0f;
+            float a_kl = (lane < D) ? a_mat[k * D + lane] : 0.0f;
+            z1 += a_lk * zk;
+            g1 += a_kl * gk;
+        }
+
+        float z2 = 0.0f, g2 = 0.0f;
+        for (int k = 0; k < D; ++k) {
+            float z1k = __shfl_sync(0xffffffff, z1, k);
+            float g1k = __shfl_sync(0xffffffff, g1, k);
+            float a_lk = (lane < D) ? a_mat[lane * D + k] : 0.0f;
+            float a_kl = (lane < D) ? a_mat[k * D + lane] : 0.0f;
+            z2 += a_lk * z1k;
+            g2 += a_kl * g1k;
+        }
+
+        float g3 = 0.0f;
+        for (int k = 0; k < D; ++k) {
+            float g2k = __shfl_sync(0xffffffff, g2, k);
+            float a_kl = (lane < D) ? a_mat[k * D + lane] : 0.0f;
+            g3 += a_kl * g2k;
+        }
+
+        if (lane < D) {
+            grad_z_out[row * D + lane] = g0 + 2.0f * (g1 + g2 + g3);
+        }
+
+        // Accumulate outer-product contributions into shared s_ga[i][lane] (column = lane)
+        for (int i = 0; i < D; ++i) {
+            float g0_i = __shfl_sync(0xffffffff, g0, i);
+            float g1_i = __shfl_sync(0xffffffff, g1, i);
+            float g2_i = __shfl_sync(0xffffffff, g2, i);
+            if (lane < D) {
+                float contrib = 2.0f * (
+                    g0_i * (z0 + z1 + z2)
+                    + g1_i * (z0 + z1)
+                    + g2_i * z0
+                );
+                atomicAdd(&s_ga[i][lane], contrib);
+            }
+        }
+    }
+    __syncthreads();
+
+    for (int i = warp_id; i < D; i += blockDim.y) {
+        if (lane < D) {
+            atomicAdd(&grad_a_out[i * D + lane], s_ga[i][lane]);
+        }
+    }
+}
+
+extern "C" void launch_fused_symplectic_clutch_bwd_f32(
+    const float* z_in,
+    const float* g_in,
+    const float* a_mat,
+    float* grad_z_out,
+    float* grad_a_out,
+    int N,
+    int D,
+    cudaStream_t stream
+) {
+    if (D > 32 || N <= 0) return;
+    dim3 block(32, 4);
+    dim3 grid((N + 3) / 4);
+    fused_blackwell_symplectic_clutch_bwd_f32<<<grid, block, 0, stream>>>(
+        z_in, g_in, a_mat, grad_z_out, grad_a_out, N, D
+    );
+}
