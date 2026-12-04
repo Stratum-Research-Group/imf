@@ -1,0 +1,66 @@
+{
+  "full_corpus_tokens": 42325665,
+  "pretrain_steps": 4000,
+  "pretrain_token_steps": 24576000,
+  "sft_train_examples": 25047,
+  "sft_steps": 1200,
+  "init_multidomain_ppl": 64.55,
+  "final_multidomain_ppl": 3.82,
+  "init_sft_ppl": 3.93,
+  "final_bf16_sft_ppl": 2.7,
+  "reloaded_e8_sft_ppl": 2.94,
+  "dual_e8_mean_accept_rate": 0.691,
+  "bf16_samples": [
+    {
+      "prompt": "Create an array of length 5 which contains all even numbers between 1 and 10.",
+      "response": "arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
+    },
+    {
+      "prompt": "Write a Python function to reverse a string.",
+      "response": "def reverse_string(s):\n    return s[::-1]"
+    },
+    {
+      "prompt": "Write a Python function to compute the factorial of n.",
+      "response": "def factorial(n): \n    if n == 0: \n        return 1\n    else: \n        return n * factorial(n-1)"
+    },
+    {
+      "prompt": "Explain the difference between a list and a tuple in Python.",
+      "response": "The main difference between a list and a tuple in Python is that a list contains the elements in the list and a tuple in the list. The syntax for a list contains the elements in"
+    },
+    {
+      "prompt": "Solve step by step:\nJanet's ducks lay 16 eggs per day. She eats 3 for breakfast and bakes 4 into muffins. She sells the rest for $2 each. How much does she make per day?",
+      "response": "Janet has 3 x $2 = $<<3*2=18>>18 eggs per day.\nShe needs 16 x $16 = $<<16*16=44>>44 eggs per day.\nTherefore, Janet will spend $44"
+    },
+    {
+      "prompt": "Write a verified Lean 4 module for `CayleyOrthogonal`.",
+      "response": "import Mathlib\n\n/-!\nNOTE ON SCOPE AND DEDUCTIVE CONTENT:\nThis module establishes kernel-checked operator, matrix, and Lyapunov dynamical\ninvariants in"
+    }
+  ],
+  "e8_samples": [
+    {
+      "prompt": "Create an array of length 5 which contains all even numbers between 1 and 10.",
+      "response": "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
+    },
+    {
+      "prompt": "Write a Python function to reverse a string.",
+      "response": "def reverse_string(s):\n    return s[::-1]"
+    },
+    {
+      "prompt": "Write a Python function to compute the factorial of n.",
+      "response": "def factorial(n):\n    if n == 0:\n        return 1\n    else:\n        return n * factorial(n-1)"
+    },
+    {
+      "prompt": "Explain the difference between a list and a tuple in Python.",
+      "response": "The main difference between a list and a tuple is that the tuple is a tuple of tuple and a tuple is a tuple of tuple and a tuple is a tuple of tuple and a"
+    },
+    {
+      "prompt": "Solve step by step:\nJanet's ducks lay 16 eggs per day. She eats 3 for breakfast and bakes 4 into muffins. She sells the rest for $2 each. How much does she make per day?",
+      "response": "Janet 3 x 16 = <<3*16=30>>30 eggs.\nShe will need 3 x 3 = <<3*3=16>>16 eggs of apple food.\nShe will need 3 x 3 = <<3*3=6>>6"
+    },
+    {
+      "prompt": "Write a verified Lean 4 module for `CayleyOrthogonal`.",
+      "response": "import Mathlib\n\n/-!\nNOTE ON SCOPE AND DEDUCTIVE CONTENT:\nThis module establishes kernel-checked operator, matrix, and Lyapunov dynamical\ninvariants in"
+    }
+  ],
+  "e8_quantization": "e8_sym_2bit_bs64_kl_distilled"
+}

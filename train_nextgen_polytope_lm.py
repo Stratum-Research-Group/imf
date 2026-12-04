@@ -24,13 +24,36 @@ from imf.imf_container import IMFWriter, ENCODING_FLOAT16_SCALES
 from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
 
 
-def _load_corpus_tokens(path: str, max_tokens: int = 2_000_000) -> torch.Tensor:
+def _load_corpus_tokens(path: str, max_tokens: int | None = None) -> torch.Tensor:
     if not os.path.exists(path):
         raise FileNotFoundError(f"Training token corpus not found: {path}")
     t = torch.load(path, map_location="cpu", weights_only=True).long()
-    if t.numel() > max_tokens:
+    if max_tokens is not None and max_tokens > 0 and t.numel() > max_tokens:
         t = t[:max_tokens]
     return t
+
+
+def _stratified_chunk_split(
+    tokens: torch.Tensor, chunk_size: int = 4096, val_every: int = 20
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """
+    Splits `tokens` into contiguous `chunk_size` blocks across the entire corpus
+    so sequentially concatenated multi-domain corpora (Code, Lean 4, Monograph, Science)
+    are represented proportionally in both train and validation without boundary leakage.
+    """
+    if tokens.numel() < chunk_size * 4:
+        sp = int(tokens.numel() * 0.9)
+        return tokens[:sp], tokens[sp:]
+    n_chunks = tokens.numel() // chunk_size
+    trimmed = tokens[: n_chunks * chunk_size].view(n_chunks, chunk_size)
+    tail = tokens[n_chunks * chunk_size :]
+    idx = torch.arange(n_chunks)
+    val_mask = (idx % val_every) == (val_every - 1)
+    train_part = trimmed[~val_mask].reshape(-1)
+    if tail.numel() > 0:
+        train_part = torch.cat([train_part, tail], dim=0)
+    val_part = trimmed[val_mask].reshape(-1)
+    return train_part, val_part
 
 
 def _get_batch(data: torch.Tensor, batch_size: int, seq_len: int, device: str):
@@ -204,6 +227,9 @@ def main():
     ap.add_argument("--tokens", default="data/expanded_corpus/sft_1b_tokens.pt")
     ap.add_argument("--tokenizer", default="checkpoints/code_bpe_tokenizer_v2.json" if os.path.exists("checkpoints/code_bpe_tokenizer_v2.json") else "checkpoints/hybrid_bpe_tokenizer_4k.json")
     ap.add_argument("--steps", type=int, default=200)
+    ap.add_argument("--batch-size", type=int, default=12)
+    ap.add_argument("--seq-len", type=int, default=512)
+    ap.add_argument("--max-tokens", type=int, default=None, help="Optional token cap; None loads 100% of corpus")
     ap.add_argument("--d-model", type=int, default=768)
     ap.add_argument("--num-layers", type=int, default=12)
     ap.add_argument("--resume-ckpt", default="", help="Optional .imf v2 checkpoint to resume weights from")
@@ -240,27 +266,30 @@ def main():
         import glob
         from pathlib import Path
         chunks = []
-        for pattern in ("README.md", "docs/**/*.md", "papers/phase_6_blackwell_kernels_and_dma_engines/*.md", "imf/*.py", "lean/*.lean"):
-            for p in sorted(glob.glob(pattern, recursive=True))[:40]:
-                txt = Path(p).read_text(encoding="utf-8", errors="ignore")[:4000]
+        for pattern in ("README.md", "docs/**/*.md", "papers/**/*.md", "imf/*.py", "lean/**/*.lean", "lean_pilot/**/*.lean"):
+            for p in sorted(glob.glob(pattern, recursive=True)):
+                txt = Path(p).read_text(encoding="utf-8", errors="ignore")
                 if txt:
-                    chunks.extend(tok.encode(txt))
-                if len(chunks) >= 500_000:
+                    chunks.extend(tok.encode(txt + "\n\n"))
+                if args.max_tokens is not None and len(chunks) >= args.max_tokens:
                     break
-            if len(chunks) >= 500_000:
+            if args.max_tokens is not None and len(chunks) >= args.max_tokens:
                 break
-        tokens = torch.tensor(chunks[:500_000], dtype=torch.long)
+        if args.max_tokens is not None:
+            chunks = chunks[: args.max_tokens]
+        tokens = torch.tensor(chunks, dtype=torch.long)
     else:
-        tokens = _load_corpus_tokens(args.tokens)
-    split = int(tokens.size(0) * 0.9)
-    train_tokens, val_tokens = tokens[:split], tokens[split:]
+        tokens = _load_corpus_tokens(args.tokens, max_tokens=args.max_tokens)
+    train_tokens, val_tokens = _stratified_chunk_split(tokens)
 
     if args.ablate:
         base_res = run_single_training_run(
-            "Baseline_Euclidean_AdamW_AuxLoss", False, train_tokens, val_tokens, vocab_size, steps=args.steps
+            "Baseline_Euclidean_AdamW_AuxLoss", False, train_tokens, val_tokens, vocab_size,
+            steps=args.steps, batch_size=args.batch_size, seq_len=args.seq_len,
         )
         ng_res = run_single_training_run(
-            "NextGen_Blackwell_MuonCayley_DebiasedE8_JEPA", True, train_tokens, val_tokens, vocab_size, steps=args.steps,
+            "NextGen_Blackwell_MuonCayley_DebiasedE8_JEPA", True, train_tokens, val_tokens, vocab_size,
+            steps=args.steps, batch_size=args.batch_size, seq_len=args.seq_len,
             save_prefix=args.save_prefix or "checkpoints/imf_nextgen_polytope_demo"
         )
         report = {
@@ -278,12 +307,14 @@ def main():
     elif args.ablate_clutch:
         no_clutch = run_single_training_run(
             "NextGen_Polytope_NoClutch", True, train_tokens, val_tokens, vocab_size,
-            steps=args.steps, d_model=args.d_model, num_layers=args.num_layers,
+            steps=args.steps, batch_size=args.batch_size, seq_len=args.seq_len,
+            d_model=args.d_model, num_layers=args.num_layers,
             use_symplectic_clutch=False,
         )
         with_clutch = run_single_training_run(
             "NextGen_Polytope_SymplecticClutch", True, train_tokens, val_tokens, vocab_size,
-            steps=args.steps, d_model=args.d_model, num_layers=args.num_layers,
+            steps=args.steps, batch_size=args.batch_size, seq_len=args.seq_len,
+            d_model=args.d_model, num_layers=args.num_layers,
             use_symplectic_clutch=True,
             use_block_diagonal_clutch=args.use_block_diagonal_clutch,
             per_block_weights=args.per_block_weights,
@@ -304,12 +335,15 @@ def main():
     else:
         run_single_training_run(
             "NextGen_Polytope_LM", True, train_tokens, val_tokens, vocab_size,
-            steps=args.steps, d_model=args.d_model, num_layers=args.num_layers,
+            steps=args.steps, batch_size=args.batch_size, seq_len=args.seq_len,
+            d_model=args.d_model, num_layers=args.num_layers,
             save_prefix=args.save_prefix or "checkpoints/imf_nextgen_polytope_lm",
             resume_ckpt=args.resume_ckpt,
             use_molt_kv=args.use_molt_kv,
             molt_loops=args.molt_loops,
             use_symplectic_clutch=args.use_symplectic_clutch,
+            use_block_diagonal_clutch=args.use_block_diagonal_clutch,
+            per_block_weights=args.per_block_weights,
         )
 
 

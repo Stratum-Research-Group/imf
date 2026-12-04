@@ -90,11 +90,11 @@ NATIVE_MODELS = [
     {"id": "imf-100b-leech-mope-v2", "name": "IMF 100B Leech24 MoPE Lattice v2 (Container v2)", "path": "checkpoints/imf_foundation_100b_leech_mope_v2.imf", "type": "imf-leech-v2"},
     {"id": "imf-drafter-15m-v2", "name": "IMF Drafter 15M Distilled v2 (Container v2 / Motivic IUTT Proof)", "path": "checkpoints/imf_drafter_distilled_15m_v2.imf", "type": "imf-drafter-v2"},
     {"id": "imf-nextgen-clutch-512d", "name": "IMF NextGen Symplectic Clutch 512D (ReZero + Pade2, 4.59 PPL)", "path": "checkpoints/imf_nextgen_clutch_512d_v2.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-768d", "name": "IMF NextGen Symplectic Clutch 768D (381M Params, 3.92 PPL)", "path": "checkpoints/imf_nextgen_clutch_768d_2k.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-768d-e8", "name": "IMF NextGen Symplectic Clutch 768D E8-PLQ 2-Bit (99.7 MB, 4.37 PPL)", "path": "checkpoints/imf_nextgen_clutch_768d_e8_plq.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-1b-e8", "name": "IMF NextGen Symplectic Clutch 1.05B Multi-Stream E8-PLQ 2-Bit (~268 MB)", "path": "checkpoints/imf_nextgen_clutch_1b_e8_plq.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-symplectic-drafter-15m", "name": "IMF Symplectic Drafter 15.28M (49.8% K=4 Accept Rate)", "path": "checkpoints/imf_symplectic_drafter_15m.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-symplectic-drafter-15m-e8", "name": "IMF Symplectic Drafter 15.28M E8-PLQ 2-Bit (~4.5 MB)", "path": "checkpoints/imf_symplectic_drafter_15m_e8_plq.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d", "name": "IMF NextGen Symplectic Clutch 768D (381M Full-Corpus T=512 + SFT, 2.70 SFT PPL)", "path": "checkpoints/imf_nextgen_clutch_768d_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d-e8", "name": "IMF NextGen Symplectic Clutch 768D E8-PLQ 2-Bit (108.2 MB, 2.94 SFT PPL)", "path": "checkpoints/imf_nextgen_clutch_768d_sft_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-e8", "name": "IMF NextGen Symplectic Clutch 1.05B Multi-Stream E8-PLQ 2-Bit (~269 MB)", "path": "checkpoints/imf_nextgen_clutch_1b_e8_plq.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-symplectic-drafter-15m", "name": "IMF Symplectic Drafter 15.28M SFT (61.6% K=4 Accept Rate)", "path": "checkpoints/imf_symplectic_drafter_15m_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-symplectic-drafter-15m-e8", "name": "IMF Symplectic Drafter 15.28M E8-PLQ 2-Bit (6.36 MB, 6.87 SFT PPL)", "path": "checkpoints/imf_symplectic_drafter_15m_sft_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-512d-weft-lb2", "name": "IMF NextGen 512D Exported WEFT LittleBit-2 Container", "path": "checkpoints/imf_nextgen_clutch_512d_lb2.weft", "type": "weft"},
     {"id": "weft2-extended-rlvr", "name": "WEFT2 Extended RLVR Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_extended_50k_rlvr.weft", "type": "weft"},
     {"id": "weft2-tool-grpo", "name": "WEFT2 Tool GRPO Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_tool_grpo.weft", "type": "weft"},
@@ -125,14 +125,35 @@ for team_key in [
         "type": "imf-domain-squad"
     })
 
-_NEXTGEN_CLUTCH_PATHS: Dict[str, str] = {
-    "imf-nextgen-clutch-512d": "checkpoints/imf_nextgen_clutch_512d_v2.imf",
-    "imf-nextgen-clutch-768d": "checkpoints/imf_nextgen_clutch_768d_2k.imf",
-    "imf-nextgen-clutch-768d-e8": "checkpoints/imf_nextgen_clutch_768d_e8_plq.imf",
-    "imf-nextgen-clutch-1b-e8": "checkpoints/imf_nextgen_clutch_1b_e8_plq.imf",
-    "imf-symplectic-drafter-15m": "checkpoints/imf_symplectic_drafter_15m.imf",
-    "imf-symplectic-drafter-15m-e8": "checkpoints/imf_symplectic_drafter_15m_e8_plq.imf",
+_NEXTGEN_CLUTCH_FALLBACKS: Dict[str, List[str]] = {
+    "imf-nextgen-clutch-512d": ["checkpoints/imf_nextgen_clutch_512d_v2.imf"],
+    "imf-nextgen-clutch-768d": [
+        "checkpoints/imf_nextgen_clutch_768d_sft.imf",
+        "checkpoints/imf_nextgen_clutch_768d_proper_best.imf",
+        "checkpoints/imf_nextgen_clutch_768d_2k.imf",
+    ],
+    "imf-nextgen-clutch-768d-e8": [
+        "checkpoints/imf_nextgen_clutch_768d_sft_e8.imf",
+        "checkpoints/imf_nextgen_clutch_768d_e8_plq.imf",
+    ],
+    "imf-nextgen-clutch-1b-e8": ["checkpoints/imf_nextgen_clutch_1b_e8_plq.imf"],
+    "imf-symplectic-drafter-15m": [
+        "checkpoints/imf_symplectic_drafter_15m_sft.imf",
+        "checkpoints/imf_symplectic_drafter_15m.imf",
+    ],
+    "imf-symplectic-drafter-15m-e8": [
+        "checkpoints/imf_symplectic_drafter_15m_sft_e8.imf",
+        "checkpoints/imf_symplectic_drafter_15m_e8_plq.imf",
+    ],
 }
+_NEXTGEN_CLUTCH_PATHS: Dict[str, str] = {k: v[0] for k, v in _NEXTGEN_CLUTCH_FALLBACKS.items()}
+
+
+def _resolve_clutch_ckpt(model_id: str) -> Optional[str]:
+    for cand in _NEXTGEN_CLUTCH_FALLBACKS.get(model_id, []):
+        if os.path.exists(cand):
+            return cand
+    return None
 
 
 def get_nextgen_clutch_engine(model_id: str):
@@ -144,14 +165,15 @@ def get_nextgen_clutch_engine(model_id: str):
             raise FileNotFoundError(f"Tokenizer not found: {tok_path}")
         _TOK = CodeBPETokenizer.load(tok_path)
 
-    ckpt_path = _NEXTGEN_CLUTCH_PATHS.get(model_id)
-    if ckpt_path is None or not os.path.exists(ckpt_path):
-        raise FileNotFoundError(f"Checkpoint not found for {model_id}: {ckpt_path}")
+    ckpt_path = _resolve_clutch_ckpt(model_id)
+    if ckpt_path is None:
+        raise FileNotFoundError(f"Checkpoint not found for {model_id}")
 
-    if model_id not in _MODEL_CACHE:
+    cache_key = f"{model_id}:{ckpt_path}"
+    if cache_key not in _MODEL_CACHE:
         from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
-        _MODEL_CACHE[model_id] = IMFNextGenPolytopeLM.from_imf_checkpoint(ckpt_path, device=_DEVICE)
-    return _MODEL_CACHE[model_id], _TOK, _DEVICE
+        _MODEL_CACHE[cache_key] = IMFNextGenPolytopeLM.from_imf_checkpoint(ckpt_path, device=_DEVICE)
+    return _MODEL_CACHE[cache_key], _TOK, _DEVICE
 
 
 def get_engine():
@@ -945,11 +967,10 @@ async def chat_completions(req: ChatCompletionRequest):
             if req.speculative and not target_model.startswith("imf-symplectic-drafter"):
                 pref_drafter = (
                     "imf-symplectic-drafter-15m-e8"
-                    if target_model.endswith("-e8") and os.path.exists(_NEXTGEN_CLUTCH_PATHS["imf-symplectic-drafter-15m-e8"])
+                    if target_model.endswith("-e8") and _resolve_clutch_ckpt("imf-symplectic-drafter-15m-e8") is not None
                     else "imf-symplectic-drafter-15m"
                 )
-                drafter_path = _NEXTGEN_CLUTCH_PATHS[pref_drafter]
-                if os.path.exists(drafter_path):
+                if _resolve_clutch_ckpt(pref_drafter) is not None:
                     drafter_model, _, _ = await asyncio.to_thread(
                         get_nextgen_clutch_engine, pref_drafter
                     )
@@ -1000,7 +1021,7 @@ async def chat_completions(req: ChatCompletionRequest):
                     emitted_toks.append(tid)
                     cur = torch.cat([cur, nxt], dim=1)
                     decoded_so_far = tok.decode(emitted_toks)
-                    if "### Instruction:" in decoded_so_far:
+                    if "### Instruction:" in decoded_so_far or "### END" in decoded_so_far:
                         break
                     piece = tok.decode([tid])
                     if piece:
@@ -1041,14 +1062,16 @@ async def chat_completions(req: ChatCompletionRequest):
                             probs = torch.softmax(lg[:, -1, :].float() / max(temp_val, 1e-4), dim=-1)
                             nxt = torch.multinomial(probs, num_samples=1)
                         cur = torch.cat([cur, nxt], dim=1)
-                        if "### Instruction:" in tok.decode(cur[0, len(enc):].tolist()):
+                        dec_tail = tok.decode(cur[0, len(enc):].tolist())
+                        if "### Instruction:" in dec_tail or "### END" in dec_tail:
                             break
                 return cur[0].tolist(), None
 
         gen_ids, spec_stats = await asyncio.to_thread(_run_clutch_gen)
         raw_reply = tok.decode(gen_ids[len(enc):])
-        if "### Instruction:" in raw_reply:
-            raw_reply = raw_reply.split("### Instruction:")[0]
+        for stop_marker in ("### END", "### Instruction:"):
+            if stop_marker in raw_reply:
+                raw_reply = raw_reply.split(stop_marker)[0]
         reply_text = enforce_grammar_constrained_json(raw_reply.strip(), req.response_format)
         resp_payload: Dict[str, Any] = {
             "id": f"chatcmpl-{int(time.time()*1000)}",

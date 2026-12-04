@@ -1,0 +1,156 @@
+{
+  "legacy_subtrained_bf16": {
+    "model": "legacy_subtrained_768d_bf16",
+    "checkpoint": "checkpoints/imf_nextgen_clutch_768d_2k.imf",
+    "vram_mib": 750.03,
+    "python_15_ast_valid_rate": 0.8667,
+    "python_15_pass_at_1": 0.1333,
+    "python_15_passed_count": "2/15",
+    "lean4_t512_top1_acc": 0.2035,
+    "lean4_t512_top5_acc": 0.3945,
+    "gsm8k_20_exact_match": 0.0,
+    "gsm8k_20_hits": 0,
+    "sample_completions": [
+      {
+        "id": "reverse_string",
+        "ast_valid": true,
+        "pass_at_1": false,
+        "completion": "def reverse_string(s):\n    return string[::-1]"
+      },
+      {
+        "id": "factorial",
+        "ast_valid": true,
+        "pass_at_1": true,
+        "completion": "def factorial(n):\n    if n == 0:\n        return 1\n    else:\n        return n * factorial(n-1)"
+      },
+      {
+        "id": "is_even",
+        "ast_valid": true,
+        "pass_at_1": false,
+        "completion": "def is_odd(num):\n    return [0, 1] + 1"
+      },
+      {
+        "id": "max_in_list",
+        "ast_valid": true,
+        "pass_at_1": false,
+        "completion": "def find_max(nums):\n    return len(list)"
+      },
+      {
+        "id": "sum_list",
+        "ast_valid": true,
+        "pass_at_1": true,
+        "completion": "def sum_of_numbers(nums):\n    return sum(nums)"
+      },
+      {
+        "id": "is_palindrome",
+        "ast_valid": true,
+        "pass_at_1": false,
+        "completion": "def is_palindrome(s):\n    return s.replace(s, s)"
+      }
+    ]
+  },
+  "proper_full_sft_bf16": {
+    "model": "proper_full_sft_768d_bf16",
+    "checkpoint": "checkpoints/imf_nextgen_clutch_768d_sft.imf",
+    "vram_mib": 750.03,
+    "python_15_ast_valid_rate": 0.8,
+    "python_15_pass_at_1": 0.5333,
+    "python_15_passed_count": "8/15",
+    "lean4_t512_top1_acc": 0.6951,
+    "lean4_t512_top5_acc": 0.8671,
+    "gsm8k_20_exact_match": 0.0,
+    "gsm8k_20_hits": 0,
+    "sample_completions": [
+      {
+        "id": "reverse_string",
+        "ast_valid": true,
+        "pass_at_1": true,
+        "completion": "def reverse_string(s):\n    return s[::-1]"
+      },
+      {
+        "id": "factorial",
+        "ast_valid": true,
+        "pass_at_1": true,
+        "completion": "def factorial(n): \n    if n == 0: \n        return 1\n    else: \n        return n * factorial(n-1) \n    \n# Driver Code \nn = 15\nprint(factorial(n)) # Out"
+      },
+      {
+        "id": "is_even",
+        "ast_valid": true,
+        "pass_at_1": true,
+        "completion": "def is_even(n): \n    if n % 2 == 0: \n        return True\n    else: \n        return False"
+      },
+      {
+        "id": "max_in_list",
+        "ast_valid": true,
+        "pass_at_1": true,
+        "completion": "def find_max(nums):\n  max_num = max(nums)\n  return max_num"
+      },
+      {
+        "id": "sum_list",
+        "ast_valid": true,
+        "pass_at_1": true,
+        "completion": "def sum_list(nums):\n    total_sum = 0\n    for num in nums:\n        total_sum += num\n    return total_sum"
+      },
+      {
+        "id": "is_palindrome",
+        "ast_valid": true,
+        "pass_at_1": false,
+        "completion": "def is_palindrome(s):\n    rev = s.lower()\n    if (s == rev):\n        return True\n    return False"
+      }
+    ]
+  },
+  "proper_dual_e8_sft_pair": {
+    "model": "proper_dual_e8_sft_coprocessor",
+    "teacher_checkpoint": "checkpoints/imf_nextgen_clutch_768d_sft_e8.imf",
+    "drafter_checkpoint": "checkpoints/imf_symplectic_drafter_15m_sft_e8.imf",
+    "dual_vram_mib": 114.37,
+    "mean_ttft_ms": 28.44,
+    "speculative_tok_s": 65.9,
+    "speculative_k4_accept_rate": 0.6158,
+    "python_15_ast_valid_rate": 0.6667,
+    "python_15_pass_at_1": 0.2667,
+    "python_15_passed_count": "4/15",
+    "lean4_t512_top1_acc": 0.6471,
+    "lean4_t512_top5_acc": 0.8345,
+    "gsm8k_20_exact_match": 0.0,
+    "gsm8k_20_hits": 0,
+    "sample_completions": [
+      {
+        "id": "reverse_string",
+        "ast_valid": true,
+        "pass_at_1": true,
+        "completion": "def reverse_string(s):\n    return s[::-1]"
+      },
+      {
+        "id": "factorial",
+        "ast_valid": true,
+        "pass_at_1": true,
+        "completion": "def factorial(n): \n    if n == 0: \n        return 1\n    else: \n        return n * factorial(n-1)"
+      },
+      {
+        "id": "is_even",
+        "ast_valid": true,
+        "pass_at_1": true,
+        "completion": "def is_even(n):\n    if n % 2 == 0:\n        return True\n    else:\n        return False"
+      },
+      {
+        "id": "max_in_list",
+        "ast_valid": true,
+        "pass_at_1": false,
+        "completion": "def max_num(nums):\n    max_num = max(nums)\n    for num in nums:\n        if num > max_num:\n            ma"
+      },
+      {
+        "id": "sum_list",
+        "ast_valid": true,
+        "pass_at_1": false,
+        "completion": "def sum_list(nums):\n    sum_list = [num for num in nums if num > 0]\n    return sum_list"
+      },
+      {
+        "id": "is_palindrome",
+        "ast_valid": false,
+        "pass_at_1": false,
+        "completion": "def is_palindrome(s):\n    return s = s.is_palindrome(s) \n  \n# Driver code \ns = \"listen\"\ns = \"silent\""
+      }
+    ]
+  }
+}
