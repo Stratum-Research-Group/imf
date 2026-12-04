@@ -479,6 +479,7 @@ class BlockDiagonalSymplecticClutch(nn.Module):
         dt_max: float = 0.25,
         tau: float = 0.25,
         single_step: bool = True,
+        per_block_weights: bool = False,
     ):
         super().__init__()
         assert d_high % b_high == 0 and d_low % b_low == 0
@@ -493,12 +494,18 @@ class BlockDiagonalSymplecticClutch(nn.Module):
         self.dt_max = dt_max
         self.tau = tau
         self.single_step = single_step
+        self.per_block_weights = per_block_weights
 
         init_ratio = min(max(dt / dt_max, 0.05), 0.95)
         self.raw_dt = nn.Parameter(torch.tensor(math.log(init_ratio / (1.0 - init_ratio))))
-        self.a_high = nn.Parameter(torch.randn(b_high, b_high) * (0.1 / math.sqrt(b_high)))
-        self.a_low = nn.Parameter(torch.randn(b_low, b_low) * (0.1 / math.sqrt(b_low)))
-        self.c_coupling = nn.Parameter(torch.randn(b_low, b_high) * (0.2 / math.sqrt(b_high)))
+        if per_block_weights:
+            self.a_high = nn.Parameter(torch.randn(self.num_blocks, b_high, b_high) * (0.1 / math.sqrt(b_high)))
+            self.a_low = nn.Parameter(torch.randn(self.num_blocks, b_low, b_low) * (0.1 / math.sqrt(b_low)))
+            self.c_coupling = nn.Parameter(torch.randn(self.num_blocks, b_low, b_high) * (0.2 / math.sqrt(b_high)))
+        else:
+            self.a_high = nn.Parameter(torch.randn(b_high, b_high) * (0.1 / math.sqrt(b_high)))
+            self.a_low = nn.Parameter(torch.randn(b_low, b_low) * (0.1 / math.sqrt(b_low)))
+            self.c_coupling = nn.Parameter(torch.randn(b_low, b_high) * (0.2 / math.sqrt(b_high)))
         self.proj = nn.Linear(d_high, d_low, bias=False)
         nn.init.orthogonal_(self.proj.weight)
         self.gamma = nn.Parameter(torch.tensor(0.0))
@@ -526,16 +533,22 @@ class BlockDiagonalSymplecticClutch(nn.Module):
         cos_sim = F.cosine_similarity(p_hh, hl, dim=-1)
         k_scalar = torch.sigmoid((cos_sim - self.gamma) / self.tau).mean()
 
-        omega_high = 0.5 * (self.a_high - self.a_high.T)
-        omega_low = 0.5 * (self.a_low - self.a_low.T)
+        omega_high = 0.5 * (self.a_high - self.a_high.transpose(-1, -2))
+        omega_low = 0.5 * (self.a_low - self.a_low.transpose(-1, -2))
         c_scaled = k_scalar * self.c_coupling
-        top = torch.cat([omega_high, -c_scaled.T], dim=1)
-        bot = torch.cat([c_scaled, omega_low], dim=1)
-        omega_block = torch.cat([top, bot], dim=0)  # (b_tot, b_tot) with b_tot <= 32
+        top = torch.cat([omega_high, -c_scaled.transpose(-1, -2)], dim=-1)
+        bot = torch.cat([c_scaled, omega_low], dim=-1)
+        omega_block = torch.cat([top, bot], dim=-2)
         a_step = (0.5 if self.single_step else 0.25) * self.dt * omega_block
 
         # Step 1: Block-diagonal so(32)^k via SM 12.0 warp-shuffle kernel (+ fused transpose in single_step)
         z1 = torch.cat([hh.view(N, self.num_blocks, self.b_high), hl.view(N, self.num_blocks, self.b_low)], dim=-1)
+        if self.per_block_weights:
+            from imf.cuda_clutch_op import fused_symplectic_clutch_per_block
+            hh_p, hl_p = fused_symplectic_clutch_per_block(
+                z1.reshape(-1, self.b_tot), a_step, self.num_blocks, self.b_high, self.b_low
+            )
+            return hh_p.reshape(orig_shape_high), hl_p.reshape(orig_shape_low), k_scalar
         if self.single_step:
             from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
             hh_p, hl_p = fused_symplectic_clutch_transposed(

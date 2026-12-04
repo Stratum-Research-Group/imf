@@ -47,7 +47,7 @@ def test_dissipative_clutch_contraction_vs_symplectic():
     pre_norm = torch.sqrt((hh ** 2).sum(dim=-1) + (hl ** 2).sum(dim=-1))
     hh_d, hl_d, _ = diss(hh, hl)
     post_norm = torch.sqrt((hh_d ** 2).sum(dim=-1) + (hl_d ** 2).sum(dim=-1))
-    assert float((post_norm - pre_norm).abs().max()) > 1e-3
+    assert float((post_norm - pre_norm).detach().abs().max()) > 1e-3
 
 
 def test_nextgen_polytope_lm_with_symplectic_clutch():
@@ -122,7 +122,7 @@ def test_pade2_low_rank_learnable_dt_and_rolling_decode():
     hh_n, hl_n, _ = clutch(hh, hl)
     post = torch.sqrt((hh_n ** 2).sum(dim=-1) + (hl_n ** 2).sum(dim=-1))
     # Pade-(2,2) is unitary to O(dt^4) ~ 1e-4
-    assert float((post - pre).abs().max()) < 1e-3
+    assert float((post - pre).detach().abs().max()) < 1e-3
     assert 0.0 < float(clutch.dt.detach()) < clutch.dt_max
 
     model = IMFNextGenPolytopeLM(
@@ -201,6 +201,58 @@ def test_bf16_transposed_autograd_backward():
     loss.backward()
     assert z.grad is not None and torch.isfinite(z.grad).all()
     assert a_mat.grad is not None and torch.isfinite(a_mat.grad).all()
+
+
+def test_per_block_weights_fused_bwd_parity_and_session_cache():
+    from fastapi.testclient import TestClient
+    from imf.cuda_clutch_op import fused_symplectic_clutch_op
+    from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    # 1. Verify fused CUDA backward grad_a & grad_z parity vs pure PyTorch reference
+    torch.manual_seed(99)
+    z = torch.randn(12, 16, device=device, dtype=torch.float32, requires_grad=True)
+    raw = torch.randn(16, 16, device=device, dtype=torch.float32) * 0.03
+    a = (0.5 * (raw - raw.T)).detach().requires_grad_(True)
+
+    y_op = fused_symplectic_clutch_op(z, a)
+    w_grad = torch.randn_like(y_op)
+    (y_op * w_grad).sum().backward()
+    gz_op, ga_op = z.grad.clone(), a.grad.clone()
+
+    z_ref = z.detach().clone().requires_grad_(True)
+    a_ref = a.detach().clone().requires_grad_(True)
+    az = z_ref @ a_ref.T
+    a2z = az @ a_ref.T
+    a3z = a2z @ a_ref.T
+    y_ref = z_ref + 2.0 * (az + a2z + a3z)
+    (y_ref * w_grad).sum().backward()
+    assert float((gz_op - z_ref.grad).abs().max()) < 1e-4
+    assert float((ga_op - a_ref.grad).abs().max()) < 1e-4
+
+    # 2. Verify per_block_weights=True in BlockDiagonalSymplecticClutch (eval & train)
+    clutch_pb = BlockDiagonalSymplecticClutch(
+        d_high=64, d_low=32, b_high=16, b_low=8, per_block_weights=True
+    ).to(device)
+    hh = torch.randn(2, 4, 64, device=device)
+    hl = torch.randn(2, 4, 32, device=device)
+    with torch.no_grad():
+        hh_eval, hl_eval, _ = clutch_pb(hh, hl)
+    hh_tr = hh.clone().requires_grad_(True)
+    hl_tr = hl.clone().requires_grad_(True)
+    hh_out, hl_out, _ = clutch_pb(hh_tr, hl_tr)
+    assert float((hh_eval - hh_out.detach()).abs().max()) < 1e-4
+    assert float((hl_eval - hl_out.detach()).abs().max()) < 1e-4
+    (hh_out.sum() + hl_out.sum()).backward()
+
+    # 3. Verify stateful multi-turn session_id rolling cache in /v1/clutch/bridge
+    client = TestClient(app)
+    r1 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    r2 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert r2.json()["session_cached"] is True
 
 
 def test_block_diagonal_clutch_512d_and_per_block_sym2():
@@ -293,6 +345,58 @@ def test_bf16_transposed_autograd_backward():
     loss.backward()
     assert z.grad is not None and torch.isfinite(z.grad).all()
     assert a_mat.grad is not None and torch.isfinite(a_mat.grad).all()
+
+
+def test_per_block_weights_fused_bwd_parity_and_session_cache():
+    from fastapi.testclient import TestClient
+    from imf.cuda_clutch_op import fused_symplectic_clutch_op
+    from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    # 1. Verify fused CUDA backward grad_a & grad_z parity vs pure PyTorch reference
+    torch.manual_seed(99)
+    z = torch.randn(12, 16, device=device, dtype=torch.float32, requires_grad=True)
+    raw = torch.randn(16, 16, device=device, dtype=torch.float32) * 0.03
+    a = (0.5 * (raw - raw.T)).detach().requires_grad_(True)
+
+    y_op = fused_symplectic_clutch_op(z, a)
+    w_grad = torch.randn_like(y_op)
+    (y_op * w_grad).sum().backward()
+    gz_op, ga_op = z.grad.clone(), a.grad.clone()
+
+    z_ref = z.detach().clone().requires_grad_(True)
+    a_ref = a.detach().clone().requires_grad_(True)
+    az = z_ref @ a_ref.T
+    a2z = az @ a_ref.T
+    a3z = a2z @ a_ref.T
+    y_ref = z_ref + 2.0 * (az + a2z + a3z)
+    (y_ref * w_grad).sum().backward()
+    assert float((gz_op - z_ref.grad).abs().max()) < 1e-4
+    assert float((ga_op - a_ref.grad).abs().max()) < 1e-4
+
+    # 2. Verify per_block_weights=True in BlockDiagonalSymplecticClutch (eval & train)
+    clutch_pb = BlockDiagonalSymplecticClutch(
+        d_high=64, d_low=32, b_high=16, b_low=8, per_block_weights=True
+    ).to(device)
+    hh = torch.randn(2, 4, 64, device=device)
+    hl = torch.randn(2, 4, 32, device=device)
+    with torch.no_grad():
+        hh_eval, hl_eval, _ = clutch_pb(hh, hl)
+    hh_tr = hh.clone().requires_grad_(True)
+    hl_tr = hl.clone().requires_grad_(True)
+    hh_out, hl_out, _ = clutch_pb(hh_tr, hl_tr)
+    assert float((hh_eval - hh_out.detach()).abs().max()) < 1e-4
+    assert float((hl_eval - hl_out.detach()).abs().max()) < 1e-4
+    (hh_out.sum() + hl_out.sum()).backward()
+
+    # 3. Verify stateful multi-turn session_id rolling cache in /v1/clutch/bridge
+    client = TestClient(app)
+    r1 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    r2 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert r2.json()["session_cached"] is True
 
 
 def test_imf_v2_checkpoint_roundtrip_and_torch_compile(tmp_path):
@@ -465,6 +569,58 @@ def test_bf16_transposed_autograd_backward():
     assert a_mat.grad is not None and torch.isfinite(a_mat.grad).all()
 
 
+def test_per_block_weights_fused_bwd_parity_and_session_cache():
+    from fastapi.testclient import TestClient
+    from imf.cuda_clutch_op import fused_symplectic_clutch_op
+    from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    # 1. Verify fused CUDA backward grad_a & grad_z parity vs pure PyTorch reference
+    torch.manual_seed(99)
+    z = torch.randn(12, 16, device=device, dtype=torch.float32, requires_grad=True)
+    raw = torch.randn(16, 16, device=device, dtype=torch.float32) * 0.03
+    a = (0.5 * (raw - raw.T)).detach().requires_grad_(True)
+
+    y_op = fused_symplectic_clutch_op(z, a)
+    w_grad = torch.randn_like(y_op)
+    (y_op * w_grad).sum().backward()
+    gz_op, ga_op = z.grad.clone(), a.grad.clone()
+
+    z_ref = z.detach().clone().requires_grad_(True)
+    a_ref = a.detach().clone().requires_grad_(True)
+    az = z_ref @ a_ref.T
+    a2z = az @ a_ref.T
+    a3z = a2z @ a_ref.T
+    y_ref = z_ref + 2.0 * (az + a2z + a3z)
+    (y_ref * w_grad).sum().backward()
+    assert float((gz_op - z_ref.grad).abs().max()) < 1e-4
+    assert float((ga_op - a_ref.grad).abs().max()) < 1e-4
+
+    # 2. Verify per_block_weights=True in BlockDiagonalSymplecticClutch (eval & train)
+    clutch_pb = BlockDiagonalSymplecticClutch(
+        d_high=64, d_low=32, b_high=16, b_low=8, per_block_weights=True
+    ).to(device)
+    hh = torch.randn(2, 4, 64, device=device)
+    hl = torch.randn(2, 4, 32, device=device)
+    with torch.no_grad():
+        hh_eval, hl_eval, _ = clutch_pb(hh, hl)
+    hh_tr = hh.clone().requires_grad_(True)
+    hl_tr = hl.clone().requires_grad_(True)
+    hh_out, hl_out, _ = clutch_pb(hh_tr, hl_tr)
+    assert float((hh_eval - hh_out.detach()).abs().max()) < 1e-4
+    assert float((hl_eval - hl_out.detach()).abs().max()) < 1e-4
+    (hh_out.sum() + hl_out.sum()).backward()
+
+    # 3. Verify stateful multi-turn session_id rolling cache in /v1/clutch/bridge
+    client = TestClient(app)
+    r1 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    r2 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert r2.json()["session_cached"] is True
+
+
 def test_block_diagonal_clutch_512d_and_per_block_sym2():
     from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
     from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
@@ -557,6 +713,58 @@ def test_bf16_transposed_autograd_backward():
     assert a_mat.grad is not None and torch.isfinite(a_mat.grad).all()
 
 
+def test_per_block_weights_fused_bwd_parity_and_session_cache():
+    from fastapi.testclient import TestClient
+    from imf.cuda_clutch_op import fused_symplectic_clutch_op
+    from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    # 1. Verify fused CUDA backward grad_a & grad_z parity vs pure PyTorch reference
+    torch.manual_seed(99)
+    z = torch.randn(12, 16, device=device, dtype=torch.float32, requires_grad=True)
+    raw = torch.randn(16, 16, device=device, dtype=torch.float32) * 0.03
+    a = (0.5 * (raw - raw.T)).detach().requires_grad_(True)
+
+    y_op = fused_symplectic_clutch_op(z, a)
+    w_grad = torch.randn_like(y_op)
+    (y_op * w_grad).sum().backward()
+    gz_op, ga_op = z.grad.clone(), a.grad.clone()
+
+    z_ref = z.detach().clone().requires_grad_(True)
+    a_ref = a.detach().clone().requires_grad_(True)
+    az = z_ref @ a_ref.T
+    a2z = az @ a_ref.T
+    a3z = a2z @ a_ref.T
+    y_ref = z_ref + 2.0 * (az + a2z + a3z)
+    (y_ref * w_grad).sum().backward()
+    assert float((gz_op - z_ref.grad).abs().max()) < 1e-4
+    assert float((ga_op - a_ref.grad).abs().max()) < 1e-4
+
+    # 2. Verify per_block_weights=True in BlockDiagonalSymplecticClutch (eval & train)
+    clutch_pb = BlockDiagonalSymplecticClutch(
+        d_high=64, d_low=32, b_high=16, b_low=8, per_block_weights=True
+    ).to(device)
+    hh = torch.randn(2, 4, 64, device=device)
+    hl = torch.randn(2, 4, 32, device=device)
+    with torch.no_grad():
+        hh_eval, hl_eval, _ = clutch_pb(hh, hl)
+    hh_tr = hh.clone().requires_grad_(True)
+    hl_tr = hl.clone().requires_grad_(True)
+    hh_out, hl_out, _ = clutch_pb(hh_tr, hl_tr)
+    assert float((hh_eval - hh_out.detach()).abs().max()) < 1e-4
+    assert float((hl_eval - hl_out.detach()).abs().max()) < 1e-4
+    (hh_out.sum() + hl_out.sum()).backward()
+
+    # 3. Verify stateful multi-turn session_id rolling cache in /v1/clutch/bridge
+    client = TestClient(app)
+    r1 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    r2 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert r2.json()["session_cached"] is True
+
+
 def test_imf_v2_checkpoint_roundtrip_and_torch_compile(tmp_path):
     from imf.imf_container import ENCODING_FLOAT32, IMFReader, IMFWriter
     from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
@@ -646,6 +854,58 @@ def test_triton_autograd_and_cuda_so_kernel():
     loss.backward()
     assert z.grad is not None and torch.isfinite(z.grad).all()
     assert a_mat.grad is not None and torch.isfinite(a_mat.grad).all()
+
+
+def test_per_block_weights_fused_bwd_parity_and_session_cache():
+    from fastapi.testclient import TestClient
+    from imf.cuda_clutch_op import fused_symplectic_clutch_op
+    from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    # 1. Verify fused CUDA backward grad_a & grad_z parity vs pure PyTorch reference
+    torch.manual_seed(99)
+    z = torch.randn(12, 16, device=device, dtype=torch.float32, requires_grad=True)
+    raw = torch.randn(16, 16, device=device, dtype=torch.float32) * 0.03
+    a = (0.5 * (raw - raw.T)).detach().requires_grad_(True)
+
+    y_op = fused_symplectic_clutch_op(z, a)
+    w_grad = torch.randn_like(y_op)
+    (y_op * w_grad).sum().backward()
+    gz_op, ga_op = z.grad.clone(), a.grad.clone()
+
+    z_ref = z.detach().clone().requires_grad_(True)
+    a_ref = a.detach().clone().requires_grad_(True)
+    az = z_ref @ a_ref.T
+    a2z = az @ a_ref.T
+    a3z = a2z @ a_ref.T
+    y_ref = z_ref + 2.0 * (az + a2z + a3z)
+    (y_ref * w_grad).sum().backward()
+    assert float((gz_op - z_ref.grad).abs().max()) < 1e-4
+    assert float((ga_op - a_ref.grad).abs().max()) < 1e-4
+
+    # 2. Verify per_block_weights=True in BlockDiagonalSymplecticClutch (eval & train)
+    clutch_pb = BlockDiagonalSymplecticClutch(
+        d_high=64, d_low=32, b_high=16, b_low=8, per_block_weights=True
+    ).to(device)
+    hh = torch.randn(2, 4, 64, device=device)
+    hl = torch.randn(2, 4, 32, device=device)
+    with torch.no_grad():
+        hh_eval, hl_eval, _ = clutch_pb(hh, hl)
+    hh_tr = hh.clone().requires_grad_(True)
+    hl_tr = hl.clone().requires_grad_(True)
+    hh_out, hl_out, _ = clutch_pb(hh_tr, hl_tr)
+    assert float((hh_eval - hh_out.detach()).abs().max()) < 1e-4
+    assert float((hl_eval - hl_out.detach()).abs().max()) < 1e-4
+    (hh_out.sum() + hl_out.sum()).backward()
+
+    # 3. Verify stateful multi-turn session_id rolling cache in /v1/clutch/bridge
+    client = TestClient(app)
+    r1 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    r2 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert r2.json()["session_cached"] is True
 
     so_path = Path("/home/akarta/Projects/0.WiP/IMF/build/libfused_symplectic_clutch.so")
     if torch.cuda.is_available() and so_path.exists():
@@ -751,6 +1011,58 @@ def test_bf16_transposed_autograd_backward():
     assert a_mat.grad is not None and torch.isfinite(a_mat.grad).all()
 
 
+def test_per_block_weights_fused_bwd_parity_and_session_cache():
+    from fastapi.testclient import TestClient
+    from imf.cuda_clutch_op import fused_symplectic_clutch_op
+    from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    # 1. Verify fused CUDA backward grad_a & grad_z parity vs pure PyTorch reference
+    torch.manual_seed(99)
+    z = torch.randn(12, 16, device=device, dtype=torch.float32, requires_grad=True)
+    raw = torch.randn(16, 16, device=device, dtype=torch.float32) * 0.03
+    a = (0.5 * (raw - raw.T)).detach().requires_grad_(True)
+
+    y_op = fused_symplectic_clutch_op(z, a)
+    w_grad = torch.randn_like(y_op)
+    (y_op * w_grad).sum().backward()
+    gz_op, ga_op = z.grad.clone(), a.grad.clone()
+
+    z_ref = z.detach().clone().requires_grad_(True)
+    a_ref = a.detach().clone().requires_grad_(True)
+    az = z_ref @ a_ref.T
+    a2z = az @ a_ref.T
+    a3z = a2z @ a_ref.T
+    y_ref = z_ref + 2.0 * (az + a2z + a3z)
+    (y_ref * w_grad).sum().backward()
+    assert float((gz_op - z_ref.grad).abs().max()) < 1e-4
+    assert float((ga_op - a_ref.grad).abs().max()) < 1e-4
+
+    # 2. Verify per_block_weights=True in BlockDiagonalSymplecticClutch (eval & train)
+    clutch_pb = BlockDiagonalSymplecticClutch(
+        d_high=64, d_low=32, b_high=16, b_low=8, per_block_weights=True
+    ).to(device)
+    hh = torch.randn(2, 4, 64, device=device)
+    hl = torch.randn(2, 4, 32, device=device)
+    with torch.no_grad():
+        hh_eval, hl_eval, _ = clutch_pb(hh, hl)
+    hh_tr = hh.clone().requires_grad_(True)
+    hl_tr = hl.clone().requires_grad_(True)
+    hh_out, hl_out, _ = clutch_pb(hh_tr, hl_tr)
+    assert float((hh_eval - hh_out.detach()).abs().max()) < 1e-4
+    assert float((hl_eval - hl_out.detach()).abs().max()) < 1e-4
+    (hh_out.sum() + hl_out.sum()).backward()
+
+    # 3. Verify stateful multi-turn session_id rolling cache in /v1/clutch/bridge
+    client = TestClient(app)
+    r1 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    r2 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert r2.json()["session_cached"] is True
+
+
 def test_block_diagonal_clutch_512d_and_per_block_sym2():
     from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
     from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
@@ -841,6 +1153,58 @@ def test_bf16_transposed_autograd_backward():
     loss.backward()
     assert z.grad is not None and torch.isfinite(z.grad).all()
     assert a_mat.grad is not None and torch.isfinite(a_mat.grad).all()
+
+
+def test_per_block_weights_fused_bwd_parity_and_session_cache():
+    from fastapi.testclient import TestClient
+    from imf.cuda_clutch_op import fused_symplectic_clutch_op
+    from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    # 1. Verify fused CUDA backward grad_a & grad_z parity vs pure PyTorch reference
+    torch.manual_seed(99)
+    z = torch.randn(12, 16, device=device, dtype=torch.float32, requires_grad=True)
+    raw = torch.randn(16, 16, device=device, dtype=torch.float32) * 0.03
+    a = (0.5 * (raw - raw.T)).detach().requires_grad_(True)
+
+    y_op = fused_symplectic_clutch_op(z, a)
+    w_grad = torch.randn_like(y_op)
+    (y_op * w_grad).sum().backward()
+    gz_op, ga_op = z.grad.clone(), a.grad.clone()
+
+    z_ref = z.detach().clone().requires_grad_(True)
+    a_ref = a.detach().clone().requires_grad_(True)
+    az = z_ref @ a_ref.T
+    a2z = az @ a_ref.T
+    a3z = a2z @ a_ref.T
+    y_ref = z_ref + 2.0 * (az + a2z + a3z)
+    (y_ref * w_grad).sum().backward()
+    assert float((gz_op - z_ref.grad).abs().max()) < 1e-4
+    assert float((ga_op - a_ref.grad).abs().max()) < 1e-4
+
+    # 2. Verify per_block_weights=True in BlockDiagonalSymplecticClutch (eval & train)
+    clutch_pb = BlockDiagonalSymplecticClutch(
+        d_high=64, d_low=32, b_high=16, b_low=8, per_block_weights=True
+    ).to(device)
+    hh = torch.randn(2, 4, 64, device=device)
+    hl = torch.randn(2, 4, 32, device=device)
+    with torch.no_grad():
+        hh_eval, hl_eval, _ = clutch_pb(hh, hl)
+    hh_tr = hh.clone().requires_grad_(True)
+    hl_tr = hl.clone().requires_grad_(True)
+    hh_out, hl_out, _ = clutch_pb(hh_tr, hl_tr)
+    assert float((hh_eval - hh_out.detach()).abs().max()) < 1e-4
+    assert float((hl_eval - hl_out.detach()).abs().max()) < 1e-4
+    (hh_out.sum() + hl_out.sum()).backward()
+
+    # 3. Verify stateful multi-turn session_id rolling cache in /v1/clutch/bridge
+    client = TestClient(app)
+    r1 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    r2 = client.post("/v1/clutch/bridge", json={"d_low": 8, "d_high": 24, "seq_len": 8, "session_id": "sess-alpha"})
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert r2.json()["session_cached"] is True
 
 
 def test_imf_v2_checkpoint_roundtrip_and_torch_compile(tmp_path):
