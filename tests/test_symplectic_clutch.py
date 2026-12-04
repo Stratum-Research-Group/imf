@@ -144,6 +144,47 @@ def test_pade2_low_rank_learnable_dt_and_rolling_decode():
     metrics["total_loss"].backward()
 
 
+def test_fused_transpose_cuda_kernel_and_chat_512d():
+    from fastapi.testclient import TestClient
+    from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    N_batch, num_blocks, b_high, b_low = 4, 8, 16, 8
+    D = b_high + b_low
+    z_blocks = torch.randn(N_batch * num_blocks, D, device=device, dtype=torch.float32)
+    raw = torch.randn(D, D, device=device, dtype=torch.float32) * 0.02
+    a_mat = 0.5 * (raw - raw.T)
+    hh_p, hl_p = fused_symplectic_clutch_transposed(z_blocks, a_mat, num_blocks, b_high, b_low)
+    assert hh_p.shape == (N_batch, num_blocks * b_high)
+    assert hl_p.shape == (N_batch, num_blocks * b_low)
+    pre_norm = torch.sqrt((z_blocks.view(N_batch, num_blocks, D) ** 2).sum(dim=(1, 2)))
+    post_norm = torch.sqrt((hh_p ** 2).sum(dim=-1) + (hl_p ** 2).sum(dim=-1))
+    assert float((post_norm - pre_norm).abs().max()) < 1e-2
+
+    # Exact parity against PyTorch reference
+    az = z_blocks @ a_mat.T
+    a2z = az @ a_mat.T
+    a3z = a2z @ a_mat.T
+    ref = (z_blocks + 2.0 * (az + a2z + a3z)).view(N_batch, num_blocks, D)
+    ref_hh = ref[:, :, :b_high].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_high)
+    ref_hl = ref[:, :, b_high:].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_low)
+    assert float((hh_p - ref_hh).abs().max()) < 1e-4
+    assert float((hl_p - ref_hl).abs().max()) < 1e-4
+
+    c = TestClient(app)
+    r = c.post(
+        "/v1/chat/completions",
+        json={
+            "model": "imf-nextgen-clutch-512d",
+            "messages": [{"role": "user", "content": "State Cayley norm conservation."}],
+            "max_tokens": 16,
+        },
+    )
+    assert r.status_code == 200
+    assert "choices" in r.json()
+
+
 def test_block_diagonal_clutch_512d_and_per_block_sym2():
     from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
     from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
@@ -175,6 +216,47 @@ def test_block_diagonal_clutch_512d_and_per_block_sym2():
     logits, metrics = model(x, targets=targets)
     assert logits.shape == (2, 8, 64)
     metrics["total_loss"].backward()
+
+
+def test_fused_transpose_cuda_kernel_and_chat_512d():
+    from fastapi.testclient import TestClient
+    from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    N_batch, num_blocks, b_high, b_low = 4, 8, 16, 8
+    D = b_high + b_low
+    z_blocks = torch.randn(N_batch * num_blocks, D, device=device, dtype=torch.float32)
+    raw = torch.randn(D, D, device=device, dtype=torch.float32) * 0.02
+    a_mat = 0.5 * (raw - raw.T)
+    hh_p, hl_p = fused_symplectic_clutch_transposed(z_blocks, a_mat, num_blocks, b_high, b_low)
+    assert hh_p.shape == (N_batch, num_blocks * b_high)
+    assert hl_p.shape == (N_batch, num_blocks * b_low)
+    pre_norm = torch.sqrt((z_blocks.view(N_batch, num_blocks, D) ** 2).sum(dim=(1, 2)))
+    post_norm = torch.sqrt((hh_p ** 2).sum(dim=-1) + (hl_p ** 2).sum(dim=-1))
+    assert float((post_norm - pre_norm).abs().max()) < 1e-2
+
+    # Exact parity against PyTorch reference
+    az = z_blocks @ a_mat.T
+    a2z = az @ a_mat.T
+    a3z = a2z @ a_mat.T
+    ref = (z_blocks + 2.0 * (az + a2z + a3z)).view(N_batch, num_blocks, D)
+    ref_hh = ref[:, :, :b_high].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_high)
+    ref_hl = ref[:, :, b_high:].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_low)
+    assert float((hh_p - ref_hh).abs().max()) < 1e-4
+    assert float((hl_p - ref_hl).abs().max()) < 1e-4
+
+    c = TestClient(app)
+    r = c.post(
+        "/v1/chat/completions",
+        json={
+            "model": "imf-nextgen-clutch-512d",
+            "messages": [{"role": "user", "content": "State Cayley norm conservation."}],
+            "max_tokens": 16,
+        },
+    )
+    assert r.status_code == 200
+    assert "choices" in r.json()
 
 
 def test_imf_v2_checkpoint_roundtrip_and_torch_compile(tmp_path):
@@ -288,6 +370,47 @@ def test_dilated_taps_e8_snap_triton_pade2_and_lie_rolling_train():
     metrics["total_loss"].backward()
 
 
+def test_fused_transpose_cuda_kernel_and_chat_512d():
+    from fastapi.testclient import TestClient
+    from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    N_batch, num_blocks, b_high, b_low = 4, 8, 16, 8
+    D = b_high + b_low
+    z_blocks = torch.randn(N_batch * num_blocks, D, device=device, dtype=torch.float32)
+    raw = torch.randn(D, D, device=device, dtype=torch.float32) * 0.02
+    a_mat = 0.5 * (raw - raw.T)
+    hh_p, hl_p = fused_symplectic_clutch_transposed(z_blocks, a_mat, num_blocks, b_high, b_low)
+    assert hh_p.shape == (N_batch, num_blocks * b_high)
+    assert hl_p.shape == (N_batch, num_blocks * b_low)
+    pre_norm = torch.sqrt((z_blocks.view(N_batch, num_blocks, D) ** 2).sum(dim=(1, 2)))
+    post_norm = torch.sqrt((hh_p ** 2).sum(dim=-1) + (hl_p ** 2).sum(dim=-1))
+    assert float((post_norm - pre_norm).abs().max()) < 1e-2
+
+    # Exact parity against PyTorch reference
+    az = z_blocks @ a_mat.T
+    a2z = az @ a_mat.T
+    a3z = a2z @ a_mat.T
+    ref = (z_blocks + 2.0 * (az + a2z + a3z)).view(N_batch, num_blocks, D)
+    ref_hh = ref[:, :, :b_high].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_high)
+    ref_hl = ref[:, :, b_high:].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_low)
+    assert float((hh_p - ref_hh).abs().max()) < 1e-4
+    assert float((hl_p - ref_hl).abs().max()) < 1e-4
+
+    c = TestClient(app)
+    r = c.post(
+        "/v1/chat/completions",
+        json={
+            "model": "imf-nextgen-clutch-512d",
+            "messages": [{"role": "user", "content": "State Cayley norm conservation."}],
+            "max_tokens": 16,
+        },
+    )
+    assert r.status_code == 200
+    assert "choices" in r.json()
+
+
 def test_block_diagonal_clutch_512d_and_per_block_sym2():
     from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
     from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
@@ -319,6 +442,47 @@ def test_block_diagonal_clutch_512d_and_per_block_sym2():
     logits, metrics = model(x, targets=targets)
     assert logits.shape == (2, 8, 64)
     metrics["total_loss"].backward()
+
+
+def test_fused_transpose_cuda_kernel_and_chat_512d():
+    from fastapi.testclient import TestClient
+    from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    N_batch, num_blocks, b_high, b_low = 4, 8, 16, 8
+    D = b_high + b_low
+    z_blocks = torch.randn(N_batch * num_blocks, D, device=device, dtype=torch.float32)
+    raw = torch.randn(D, D, device=device, dtype=torch.float32) * 0.02
+    a_mat = 0.5 * (raw - raw.T)
+    hh_p, hl_p = fused_symplectic_clutch_transposed(z_blocks, a_mat, num_blocks, b_high, b_low)
+    assert hh_p.shape == (N_batch, num_blocks * b_high)
+    assert hl_p.shape == (N_batch, num_blocks * b_low)
+    pre_norm = torch.sqrt((z_blocks.view(N_batch, num_blocks, D) ** 2).sum(dim=(1, 2)))
+    post_norm = torch.sqrt((hh_p ** 2).sum(dim=-1) + (hl_p ** 2).sum(dim=-1))
+    assert float((post_norm - pre_norm).abs().max()) < 1e-2
+
+    # Exact parity against PyTorch reference
+    az = z_blocks @ a_mat.T
+    a2z = az @ a_mat.T
+    a3z = a2z @ a_mat.T
+    ref = (z_blocks + 2.0 * (az + a2z + a3z)).view(N_batch, num_blocks, D)
+    ref_hh = ref[:, :, :b_high].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_high)
+    ref_hl = ref[:, :, b_high:].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_low)
+    assert float((hh_p - ref_hh).abs().max()) < 1e-4
+    assert float((hl_p - ref_hl).abs().max()) < 1e-4
+
+    c = TestClient(app)
+    r = c.post(
+        "/v1/chat/completions",
+        json={
+            "model": "imf-nextgen-clutch-512d",
+            "messages": [{"role": "user", "content": "State Cayley norm conservation."}],
+            "max_tokens": 16,
+        },
+    )
+    assert r.status_code == 200
+    assert "choices" in r.json()
 
 
 def test_imf_v2_checkpoint_roundtrip_and_torch_compile(tmp_path):
@@ -456,6 +620,47 @@ def test_make_optimizer_routes_clutch_to_cayley_and_sym2():
     metrics["total_loss"].backward()
 
 
+def test_fused_transpose_cuda_kernel_and_chat_512d():
+    from fastapi.testclient import TestClient
+    from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    N_batch, num_blocks, b_high, b_low = 4, 8, 16, 8
+    D = b_high + b_low
+    z_blocks = torch.randn(N_batch * num_blocks, D, device=device, dtype=torch.float32)
+    raw = torch.randn(D, D, device=device, dtype=torch.float32) * 0.02
+    a_mat = 0.5 * (raw - raw.T)
+    hh_p, hl_p = fused_symplectic_clutch_transposed(z_blocks, a_mat, num_blocks, b_high, b_low)
+    assert hh_p.shape == (N_batch, num_blocks * b_high)
+    assert hl_p.shape == (N_batch, num_blocks * b_low)
+    pre_norm = torch.sqrt((z_blocks.view(N_batch, num_blocks, D) ** 2).sum(dim=(1, 2)))
+    post_norm = torch.sqrt((hh_p ** 2).sum(dim=-1) + (hl_p ** 2).sum(dim=-1))
+    assert float((post_norm - pre_norm).abs().max()) < 1e-2
+
+    # Exact parity against PyTorch reference
+    az = z_blocks @ a_mat.T
+    a2z = az @ a_mat.T
+    a3z = a2z @ a_mat.T
+    ref = (z_blocks + 2.0 * (az + a2z + a3z)).view(N_batch, num_blocks, D)
+    ref_hh = ref[:, :, :b_high].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_high)
+    ref_hl = ref[:, :, b_high:].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_low)
+    assert float((hh_p - ref_hh).abs().max()) < 1e-4
+    assert float((hl_p - ref_hl).abs().max()) < 1e-4
+
+    c = TestClient(app)
+    r = c.post(
+        "/v1/chat/completions",
+        json={
+            "model": "imf-nextgen-clutch-512d",
+            "messages": [{"role": "user", "content": "State Cayley norm conservation."}],
+            "max_tokens": 16,
+        },
+    )
+    assert r.status_code == 200
+    assert "choices" in r.json()
+
+
 def test_block_diagonal_clutch_512d_and_per_block_sym2():
     from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
     from imf.symplectic_clutch import BlockDiagonalSymplecticClutch
@@ -487,6 +692,47 @@ def test_block_diagonal_clutch_512d_and_per_block_sym2():
     logits, metrics = model(x, targets=targets)
     assert logits.shape == (2, 8, 64)
     metrics["total_loss"].backward()
+
+
+def test_fused_transpose_cuda_kernel_and_chat_512d():
+    from fastapi.testclient import TestClient
+    from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    N_batch, num_blocks, b_high, b_low = 4, 8, 16, 8
+    D = b_high + b_low
+    z_blocks = torch.randn(N_batch * num_blocks, D, device=device, dtype=torch.float32)
+    raw = torch.randn(D, D, device=device, dtype=torch.float32) * 0.02
+    a_mat = 0.5 * (raw - raw.T)
+    hh_p, hl_p = fused_symplectic_clutch_transposed(z_blocks, a_mat, num_blocks, b_high, b_low)
+    assert hh_p.shape == (N_batch, num_blocks * b_high)
+    assert hl_p.shape == (N_batch, num_blocks * b_low)
+    pre_norm = torch.sqrt((z_blocks.view(N_batch, num_blocks, D) ** 2).sum(dim=(1, 2)))
+    post_norm = torch.sqrt((hh_p ** 2).sum(dim=-1) + (hl_p ** 2).sum(dim=-1))
+    assert float((post_norm - pre_norm).abs().max()) < 1e-2
+
+    # Exact parity against PyTorch reference
+    az = z_blocks @ a_mat.T
+    a2z = az @ a_mat.T
+    a3z = a2z @ a_mat.T
+    ref = (z_blocks + 2.0 * (az + a2z + a3z)).view(N_batch, num_blocks, D)
+    ref_hh = ref[:, :, :b_high].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_high)
+    ref_hl = ref[:, :, b_high:].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_low)
+    assert float((hh_p - ref_hh).abs().max()) < 1e-4
+    assert float((hl_p - ref_hl).abs().max()) < 1e-4
+
+    c = TestClient(app)
+    r = c.post(
+        "/v1/chat/completions",
+        json={
+            "model": "imf-nextgen-clutch-512d",
+            "messages": [{"role": "user", "content": "State Cayley norm conservation."}],
+            "max_tokens": 16,
+        },
+    )
+    assert r.status_code == 200
+    assert "choices" in r.json()
 
 
 def test_imf_v2_checkpoint_roundtrip_and_torch_compile(tmp_path):

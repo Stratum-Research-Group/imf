@@ -534,16 +534,21 @@ class BlockDiagonalSymplecticClutch(nn.Module):
         omega_block = torch.cat([top, bot], dim=0)  # (b_tot, b_tot) with b_tot <= 32
         a_step = (0.5 if self.single_step else 0.25) * self.dt * omega_block
 
-        # Step 1: Block-diagonal so(32)^k via SM 12.0 warp-shuffle kernel
+        # Step 1: Block-diagonal so(32)^k via SM 12.0 warp-shuffle kernel (+ fused transpose in single_step)
         z1 = torch.cat([hh.view(N, self.num_blocks, self.b_high), hl.view(N, self.num_blocks, self.b_low)], dim=-1)
+        if self.single_step:
+            from imf.cuda_clutch_op import fused_symplectic_clutch_transposed
+            hh_p, hl_p = fused_symplectic_clutch_transposed(
+                z1.reshape(-1, self.b_tot), a_step, self.num_blocks, self.b_high, self.b_low
+            )
+            return hh_p.reshape(orig_shape_high), hl_p.reshape(orig_shape_low), k_scalar
+
         z1_out = fused_pade2_step(z1.reshape(-1, self.b_tot), a_step).view(N, self.num_blocks, self.b_tot)
         hh_1 = z1_out[:, :, : self.b_high].reshape(N, self.d_high)
         hl_1 = z1_out[:, :, self.b_high :].reshape(N, self.d_low)
 
         # Orthogonal cross-block transpose permutation
         hh_p, hl_p = self._butterfly_mix(hh_1, hl_1)
-        if self.single_step:
-            return hh_p.reshape(orig_shape_high), hl_p.reshape(orig_shape_low), k_scalar
 
         # Step 2: Second half-step after cross-block mixing
         z2 = torch.cat([hh_p.view(N, self.num_blocks, self.b_high), hl_p.view(N, self.num_blocks, self.b_low)], dim=-1)
