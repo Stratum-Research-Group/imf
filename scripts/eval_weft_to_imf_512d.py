@@ -24,8 +24,8 @@ def main() -> None:
     imf_ckpt = Path("checkpoints/imf_nextgen_clutch_512d_v2.imf")
     weft_ckpt = Path("/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_sft_15k.weft")
 
-    tokens = torch.load(tok_path, map_location="cpu", weights_only=True).long()
-    val_tokens = tokens[int(tokens.numel() * 0.9) :][:8192]
+    tokens = torch.load(tok_path, map_location="cpu", weights_only=True).long()[:2_000_000]
+    val_tokens = tokens[int(tokens.numel() * 0.9) :]
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     reader = IMFReader(str(imf_ckpt))
@@ -46,6 +46,7 @@ def main() -> None:
         use_symplectic_clutch=True,
         use_block_diagonal_clutch=True,
     ).to(device)
+    model.symplectic_clutch.single_step = False
     model.load_state_dict(state, strict=False)
     model.eval()
 

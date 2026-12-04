@@ -47,6 +47,17 @@ def _get_lib() -> Optional[ctypes.CDLL]:
             ctypes.c_int,
             ctypes.c_void_p,
         ]
+        lib.launch_fused_symplectic_clutch_transposed_bf16.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_void_p,
+        ]
         _LIB = lib
     return _LIB
 
@@ -109,6 +120,7 @@ def _backward(ctx, grad_out: torch.Tensor):
 fused_symplectic_clutch_op.register_autograd(_backward, setup_context=_setup_context)
 
 
+@torch.library.custom_op("imf::fused_symplectic_clutch_transposed", mutates_args=())
 def fused_symplectic_clutch_transposed(
     z_blocks: torch.Tensor,
     a_mat: torch.Tensor,
@@ -118,23 +130,27 @@ def fused_symplectic_clutch_transposed(
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """
     Fused SM 12.0 Pade-(2,2) step + global (num_blocks, b_dim) transpose write.
-    z_blocks: (N_batch * num_blocks, b_high + b_low)
-    Returns (hh_perm: (N_batch, num_blocks * b_high), hl_perm: (N_batch, num_blocks * b_low)).
+    Supports float32 & native bfloat16 on CUDA with full autograd support.
     """
     N_rows, D = z_blocks.shape
     N_batch = N_rows // num_blocks
     lib = _get_lib()
-    if (
-        lib is not None
-        and z_blocks.is_cuda
-        and not (z_blocks.requires_grad or a_mat.requires_grad)
-        and D <= 32
-    ):
+    if lib is not None and z_blocks.is_cuda and D <= 32:
+        stream = torch.cuda.current_stream(z_blocks.device).cuda_stream
+        if z_blocks.dtype == torch.bfloat16:
+            z_c = z_blocks.contiguous()
+            a_c = a_mat.contiguous().bfloat16()
+            hh_out = torch.empty((N_batch, b_high * num_blocks), device=z_blocks.device, dtype=torch.bfloat16)
+            hl_out = torch.empty((N_batch, b_low * num_blocks), device=z_blocks.device, dtype=torch.bfloat16)
+            lib.launch_fused_symplectic_clutch_transposed_bf16(
+                z_c.data_ptr(), a_c.data_ptr(), hh_out.data_ptr(), hl_out.data_ptr(),
+                N_rows, num_blocks, b_high, b_low, stream
+            )
+            return hh_out, hl_out
         z_c = z_blocks.contiguous().float()
         a_c = a_mat.contiguous().float()
         hh_out = torch.empty((N_batch, b_high * num_blocks), device=z_blocks.device, dtype=torch.float32)
         hl_out = torch.empty((N_batch, b_low * num_blocks), device=z_blocks.device, dtype=torch.float32)
-        stream = torch.cuda.current_stream(z_blocks.device).cuda_stream
         lib.launch_fused_symplectic_clutch_transposed_f32(
             z_c.data_ptr(), a_c.data_ptr(), hh_out.data_ptr(), hl_out.data_ptr(),
             N_rows, num_blocks, b_high, b_low, stream
@@ -145,3 +161,53 @@ def fused_symplectic_clutch_transposed(
     hh_p = out[:, :, :b_high].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_high)
     hl_p = out[:, :, b_high:].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_low)
     return hh_p, hl_p
+
+
+@fused_symplectic_clutch_transposed.register_fake
+def _fused_symplectic_clutch_transposed_fake(
+    z_blocks: torch.Tensor,
+    a_mat: torch.Tensor,
+    num_blocks: int,
+    b_high: int,
+    b_low: int,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    N_batch = z_blocks.shape[0] // num_blocks
+    return (
+        torch.empty((N_batch, b_high * num_blocks), device=z_blocks.device, dtype=z_blocks.dtype),
+        torch.empty((N_batch, b_low * num_blocks), device=z_blocks.device, dtype=z_blocks.dtype),
+    )
+
+
+def _setup_transposed_context(ctx, inputs, output):
+    z_blocks, a_mat, num_blocks, b_high, b_low = inputs
+    ctx.save_for_backward(z_blocks, a_mat)
+    ctx.num_blocks = num_blocks
+    ctx.b_high = b_high
+    ctx.b_low = b_low
+
+
+def _backward_transposed(ctx, grad_hh: torch.Tensor, grad_hl: torch.Tensor):
+    z_blocks, a_mat = ctx.saved_tensors
+    nb, bh, bl = ctx.num_blocks, ctx.b_high, ctx.b_low
+    N_batch = grad_hh.shape[0]
+    g_hh_b = grad_hh.view(N_batch, bh, nb).transpose(1, 2)
+    g_hl_b = grad_hl.view(N_batch, bl, nb).transpose(1, 2)
+    g = torch.cat([g_hh_b, g_hl_b], dim=-1).reshape(-1, bh + bl).contiguous().float()
+    zf = z_blocks.contiguous().float()
+    af = a_mat.contiguous().float()
+    grad_z = fused_symplectic_clutch_op(g, -af).to(z_blocks.dtype)
+    z1 = zf @ af.T
+    z2 = z1 @ af.T
+    g1 = g @ af
+    g2 = g1 @ af
+    grad_a = 2.0 * (
+        (g.T @ zf)
+        + (g.T @ z1 + g1.T @ zf)
+        + (g.T @ z2 + g1.T @ z1 + g2.T @ zf)
+    )
+    return grad_z, grad_a.to(a_mat.dtype), None, None, None
+
+
+fused_symplectic_clutch_transposed.register_autograd(
+    _backward_transposed, setup_context=_setup_transposed_context
+)
