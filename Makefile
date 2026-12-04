@@ -1,7 +1,7 @@
 .PHONY: test test-forensics test-kernels test-clutch all
 
 test:
-	~/.local/share/mise/installs/uv/latest/.mise-bins/uv run python scripts/run_and_record_tests.py
+	NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost ~/.local/share/mise/installs/uv/latest/.mise-bins/uv run python scripts/run_and_record_tests.py
 
 test-forensics:
 	~/.local/share/mise/installs/uv/latest/.mise-bins/uv run pytest tests/test_benchmark_forensic_regressions.py
