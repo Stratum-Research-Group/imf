@@ -272,3 +272,12 @@ Script: [train_holographic_moe_1b.py](file:///home/akarta/Projects/0.WiP/IMF/ben
   - Resumed `1,500`-step continuation (`336.54s`, `1.54M` tokens, `lr=0.12`): `val_ppl` dropped further to **`32.04`** (`train_loss = 3.0527`, surpassing `imf_foundation_1b`'s `42.72 PPL`, checkpoint saved at `checkpoints/holographic_moe_1b_leech.pt`).
   - Overnight `15,000`-step run (`run_overnight_1b_pretrain.py`, `15.36M` tokens): `val_ppl` reached **`best = 22.67`** at step `5750`, then plateaued (`22.67–23.94`) while `train_loss` fell to `1.2333`—showing that `6.06M` unique tokens saturates `1.14B` generalization at `22.67 PPL` and breaking `< 12 PPL` requires a larger unique-token corpus (`50M–500M+` tokens).
 - **Full Regression Gate:** `.venv/bin/pytest tests/test_holographic_*.py -v` — **23 passed** (`0` failed, `0` skipped) in `4.89s`.
+
+---
+
+## 16. `22M`-Token STEM + Code + Logic + Chat Corpus & `57.4M` Fast Run
+
+- **Corpus Builder ([build_multidomain_corpus.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/build_multidomain_corpus.py)):** Streams and mixes `FineWeb-Edu` (`8.75M` tokens), `OpenWebMath` (`7.50M` tokens), `Python-Instruct` (`2.50M` tokens), `Tech+Code` (`2.50M` tokens), and `Instruct+GSM8K` (`0.77M` tokens) into `checkpoints/multidomain_train_2048.pt` (`21,581,469` tokens) and `checkpoints/multidomain_val_2048.pt` (`440,439` tokens).
+- **`HolographicLMFast-57M` ([train_holographic_fast_multidomain.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/train_holographic_fast_multidomain.py), [holographic_fast_multidomain_eval.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_fast_multidomain_eval.json)):**
+  - `57,375,368` params (`dim=640`, `8` layers, Triton `tl.associative_scan` active), `3,000` steps (`6,912,000` tokens in `293.53s` = **`23,547.5 tok/s`**, **`2.20 GB` peak VRAM**).
+  - **`best_val_ppl = 22.64`** on `multidomain_val_2048.pt` (step `1500`, saved atomically to `checkpoints/holographic_fast_multidomain.pt`).

@@ -12,6 +12,7 @@ import argparse
 import json
 import math
 import os
+import shutil
 import time
 
 import torch
@@ -121,17 +122,23 @@ def main() -> None:
 
             if val_ppl < best_ppl:
                 best_ppl = val_ppl
-                torch.save(
-                    {
-                        "model_state_dict": model.state_dict(),
-                        "vocab_size": tok.vocab_size,
-                        "dim": 1024,
-                        "num_layers": 16,
-                        "val_ppl": val_ppl,
-                        "total_steps": total_steps,
-                    },
-                    args.ckpt,
-                )
+                free_gb = shutil.disk_usage(os.path.dirname(args.ckpt) or ".").free / (1024.0 ** 3)
+                if free_gb < 2.5:
+                    print(f"[Warn] Skipping checkpoint save: only {free_gb:.2f} GB free (< 2.5 GB needed)", flush=True)
+                else:
+                    tmp_ckpt = args.ckpt + ".tmp"
+                    torch.save(
+                        {
+                            "model_state_dict": model.state_dict(),
+                            "vocab_size": tok.vocab_size,
+                            "dim": 1024,
+                            "num_layers": 16,
+                            "val_ppl": val_ppl,
+                            "total_steps": total_steps,
+                        },
+                        tmp_ckpt,
+                    )
+                    os.replace(tmp_ckpt, args.ckpt)
 
             entry = {
                 "step": step,
