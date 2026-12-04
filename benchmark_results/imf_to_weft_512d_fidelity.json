@@ -1,0 +1,37 @@
+{
+  "source_imf": "checkpoints/imf_nextgen_clutch_512d_v2.imf",
+  "source_mb": 228.41,
+  "teacher_val_ppl": 4.61,
+  "sweeps": [
+    {
+      "rank": 64,
+      "num_paths": 2,
+      "subbit_layers": 212,
+      "dense_tensors": 88,
+      "weft_mb": 16.95,
+      "compression_vs_imf": 13.48,
+      "mean_cosine_sim": 0.5618,
+      "recon_val_ppl": 11704944.84
+    },
+    {
+      "rank": 128,
+      "num_paths": 4,
+      "subbit_layers": 212,
+      "dense_tensors": 88,
+      "weft_mb": 33.66,
+      "compression_vs_imf": 6.79,
+      "mean_cosine_sim": 0.8354,
+      "recon_val_ppl": 262.08
+    },
+    {
+      "rank": 256,
+      "num_paths": 6,
+      "subbit_layers": 212,
+      "dense_tensors": 88,
+      "weft_mb": 75.71,
+      "compression_vs_imf": 3.02,
+      "mean_cosine_sim": 0.9674,
+      "recon_val_ppl": 5.98
+    }
+  ]
+}

@@ -143,6 +143,160 @@ def test_pade2_low_rank_learnable_dt_and_rolling_decode():
     metrics["total_loss"].backward()
 
 
+def test_per_block_bf16_cuda_fwd_bwd_parity():
+    from imf.cuda_clutch_op import fused_symplectic_clutch_per_block
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    act_dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
+    torch.manual_seed(314)
+    N_batch, num_blocks, b_high, b_low = 6, 8, 16, 8
+    D = b_high + b_low
+    z = torch.randn(N_batch * num_blocks, D, device=device, dtype=act_dtype, requires_grad=True)
+    raw = torch.randn(num_blocks, D, D, device=device, dtype=torch.float32) * 0.03
+    a_blocks = (0.5 * (raw - raw.transpose(-1, -2))).detach().requires_grad_(True)
+
+    hh_op, hl_op = fused_symplectic_clutch_per_block(z, a_blocks, num_blocks, b_high, b_low)
+    w_hh = torch.randn_like(hh_op)
+    w_hl = torch.randn_like(hl_op)
+    ((hh_op * w_hh).sum() + (hl_op * w_hl).sum()).backward()
+    gz_op, ga_op = z.grad.detach().float().clone(), a_blocks.grad.detach().clone()
+
+    zf = z.detach().float().requires_grad_(True)
+    af = a_blocks.detach().float().requires_grad_(True)
+    zb = zf.view(N_batch, num_blocks, D).permute(1, 0, 2)
+    at = af.transpose(-1, -2)
+    az = torch.bmm(zb, at)
+    a2z = torch.bmm(az, at)
+    a3z = torch.bmm(a2z, at)
+    out_ref = (zb + 2.0 * (az + a2z + a3z)).permute(1, 0, 2)
+    hh_ref = out_ref[:, :, :b_high].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_high)
+    hl_ref = out_ref[:, :, b_high:].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_low)
+    ((hh_ref * w_hh.float()).sum() + (hl_ref * w_hl.float()).sum()).backward()
+
+    assert float((hh_op.detach().float() - hh_ref.detach()).abs().max()) < 2e-2
+    assert float((hl_op.detach().float() - hl_ref.detach()).abs().max()) < 2e-2
+    assert float((gz_op - zf.grad.detach()).abs().max()) < 3e-2
+    assert float((ga_op - af.grad.detach()).abs().max()) < 5e-3
+
+
+def test_triton_e8_packed_linear_and_checkpoint_loader(tmp_path):
+    from imf.imf_container import ENCODING_FLOAT16_SCALES, ENCODING_RAW_BIT, IMFWriter
+    from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+    from imf.triton_e8_linear import E8PackedLinear, dequantize_e8_2bit_reference
+    from scripts.qat_e8_plq_768d import pack_e8_2bit
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    torch.manual_seed(77)
+    lin = torch.nn.Linear(64, 128, bias=False, device=device)
+    e8_lin = E8PackedLinear.from_float(lin, block_size=64)
+    w_ref = dequantize_e8_2bit_reference(e8_lin.e8_packed, e8_lin.e8_scales, 128, 64, block_size=64, dtype=torch.float32)
+
+    for M in (1, 16):
+        x = torch.randn(M, 64, device=device, dtype=torch.bfloat16 if device.type == "cuda" else torch.float32)
+        y_op = e8_lin(x).detach().float()
+        y_ref = x.float() @ w_ref.T
+        assert float((y_op - y_ref).abs().max()) < 3e-2
+
+    # Round-trip a small NextGen clutch model through .e8_packed container -> from_imf_checkpoint
+    m = IMFNextGenPolytopeLM(
+        vocab_size=64,
+        d_model=32,
+        num_layers=1,
+        num_heads=4,
+        num_experts=4,
+        top_k=2,
+        use_symplectic_clutch=True,
+        use_block_diagonal_clutch=True,
+    )
+    e8_ckpt = tmp_path / "mini_e8.imf"
+    writer = IMFWriter(str(e8_ckpt), version=2)
+    writer.set_config({"d_model": 32, "num_layers": 1, "num_heads": 4, "num_experts": 4})
+    for n, p in m.named_parameters():
+        if p.ndim == 2 and "tok_embed" not in n and "lm_head" not in n:
+            pk, sc = pack_e8_2bit(p.data, block_size=64)
+            writer.add_tensor(f"{n}.e8_packed", pk, encoding=ENCODING_RAW_BIT)
+            writer.add_tensor(f"{n}.e8_scales", sc, encoding=ENCODING_FLOAT16_SCALES)
+        else:
+            writer.add_tensor(n, p.detach().cpu().half(), encoding=ENCODING_FLOAT16_SCALES)
+    writer.write()
+
+    m_loaded = IMFNextGenPolytopeLM.from_imf_checkpoint(str(e8_ckpt), device=device)
+    assert isinstance(m_loaded.layers[0].qkv, E8PackedLinear)
+    ids = torch.randint(0, 64, (1, 8), device=device)
+    with torch.no_grad():
+        lg, _ = m_loaded.forward_cached(ids)
+    assert lg.shape == (1, 8, 64) and torch.isfinite(lg).all()
+
+
+def test_kv_cached_speculative_decoding_and_api():
+    from pathlib import Path
+    from fastapi.testclient import TestClient
+    from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+    from scripts.serve_openai_compatible_api import app
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    torch.manual_seed(2026)
+    teacher = IMFNextGenPolytopeLM(
+        vocab_size=64,
+        d_model=32,
+        num_layers=2,
+        num_heads=4,
+        num_experts=4,
+        top_k=2,
+        use_symplectic_clutch=True,
+        use_block_diagonal_clutch=True,
+    ).to(device).eval()
+    drafter = IMFNextGenPolytopeLM(
+        vocab_size=64,
+        d_model=32,
+        num_layers=1,
+        num_heads=4,
+        num_experts=4,
+        top_k=2,
+        use_symplectic_clutch=True,
+        use_block_diagonal_clutch=True,
+    ).to(device).eval()
+
+    prompt = torch.randint(0, 64, (1, 6), device=device)
+    with torch.no_grad():
+        # Verify forward_cached matches full forward identically
+        full_lg, _ = teacher(prompt)
+        _, st = teacher.forward_cached(prompt[:, :4], state=None)
+        tail_lg, _ = teacher.forward_cached(prompt[:, 4:], state=st)
+        assert float((full_lg[:, 4:, :] - tail_lg).abs().max()) < 1e-4
+
+        # Verify greedy generate_speculative matches greedy teacher step-for-step
+        cur = prompt.clone()
+        _, st_g = teacher.forward_cached(cur[:, :-1], state=None)
+        for _ in range(10):
+            lg_g, st_g = teacher.forward_cached(cur[:, -1:], state=st_g)
+            cur = torch.cat([cur, lg_g[:, -1:, :].argmax(dim=-1)], dim=1)
+
+        spec_out, stats = teacher.generate_speculative(drafter, prompt, max_new_tokens=10, K=3, temperature=0.0, return_stats=True)
+        assert torch.equal(cur, spec_out)
+        assert stats["drafted"] > 0
+
+        # Verify stochastic rejection sampling executes cleanly
+        stoch_out = teacher.generate_speculative(drafter, prompt, max_new_tokens=8, K=3, temperature=0.8)
+        assert stoch_out.shape == (1, 14)
+
+    if Path("checkpoints/imf_nextgen_clutch_768d_e8_plq.imf").exists():
+        c = TestClient(app)
+        r = c.post(
+            "/v1/chat/completions",
+            json={
+                "model": "imf-nextgen-clutch-768d-e8",
+                "messages": [{"role": "user", "content": "State symplectic Cayley energy conservation."}],
+                "max_tokens": 12,
+                "temperature": 0.0,
+                "speculative": True,
+            },
+        )
+        assert r.status_code == 200
+        body = r.json()
+        assert "choices" in body and "speculative_stats" in body
+
+
 def test_fused_transpose_cuda_kernel_and_chat_512d():
     from fastapi.testclient import TestClient
     from imf.cuda_clutch_op import fused_symplectic_clutch_transposed

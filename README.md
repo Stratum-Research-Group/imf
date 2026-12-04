@@ -157,8 +157,8 @@ To couple representations across dimensional regimes ($d_{\text{low}} \leftright
 $$\Omega_{\text{clutch}} = \begin{pmatrix} \Omega_1 & -C^\top \\ C & \Omega_2 \end{pmatrix} \in \mathfrak{so}(d_{\text{high}} + d_{\text{low}}), \qquad U = \left(I + \frac{\Delta t}{2}\Omega_{\text{clutch}}\right)^{-1}\left(I - \frac{\Delta t}{2}\Omega_{\text{clutch}}\right)$$
 
 - **Block-Diagonal $\bigoplus_{b=1}^{k} \mathfrak{so}(24)_b$ Scaling**: `BlockDiagonalSymplecticClutch` partitions wide layers (`512D`, `768D`) into register-resident $16 + 8 = 24\text{D}$ warp blocks with fused global-transpose cross-block mixing (`0.317 ms` on SM 12.0, **`17.6×`** faster than dense `linalg.solve`).
-- **Empirical Ablations & Compression ([`docs/reports/NESTED_DIMENSIONAL_CLUTCH_TOWER_RESULTS.md`](docs/reports/NESTED_DIMENSIONAL_CLUTCH_TOWER_RESULTS.md))**: Improves real-corpus validation perplexity across `128D/4L` (`15.50` vs `16.50`), `256D/6L` (`7.99` vs `8.06`), `512D/8L` (`4.59` vs `4.62`), and `768D/12L` (`381M` params: **`3.92` vs `3.93` PPL** at **`3,335 tok/s`**); 200-step $E_8$-PLQ QAT ([`scripts/qat_e8_plq_768d.py`](scripts/qat_e8_plq_768d.py)) compresses the `741.86 MB` `768D` model to **`97.83 MB`** (`7.58×`) at **`4.04` PPL**, and a distilled `15.28M` symplectic drafter ([`scripts/distill_15m_symplectic_drafter.py`](scripts/distill_15m_symplectic_drafter.py)) reaches **`49.8%`** $K=4$ prefix acceptance (`842.5 tok/s`).
-- **Formalization**: **10 machine-checked theorems** (`0 sorry`, CIC axioms only) in [`lean/IMF/SymplecticClutchSpec.lean`](lean/IMF/SymplecticClutchSpec.lean), covering exact Cayley energy conservation, `Matrix.blockDiagonal` direct-sum energy conservation (`block_diagonal_clutch_energy_conservation`), Padé-(2,2) $O(\Delta t^4)$ unitarity error (`1 - 4 A^4 - 4 A^6`), amplifier codec round-trip identity, and ReZero convex norm bounds.
+- **Empirical Ablations & Compression ([`docs/reports/NESTED_DIMENSIONAL_CLUTCH_TOWER_RESULTS.md`](docs/reports/NESTED_DIMENSIONAL_CLUTCH_TOWER_RESULTS.md))**: Improves real-corpus validation perplexity across `128D/4L` (`15.50` vs `16.50`), `256D/6L` (`7.99` vs `8.06`), `512D/8L` (`4.59` shared / `4.60` `per_block_weights=True` vs `4.62` `NoClutch`), and `768D/12L` (`381M` params: **`3.92` vs `3.93` PPL** at **`3,335 tok/s`**); 200-step $E_8$-PLQ QAT + fused Triton `E8PackedLinear` ([`imf/triton_e8_linear.py`](imf/triton_e8_linear.py)) runs the `768D` model in **`97.70 MiB` VRAM** (`7.68×` smaller than BF16, `4.04` PPL, `47.3 tok/s`), and KV-cached `generate_speculative` with the distilled `15.28M` drafter reaches **`51.8%`** `B=1` $K=4$ acceptance (`1.19×` speedup, `0` mismatches; `842.5 tok/s` at `B=16`).
+- **Formalization**: **12 machine-checked theorems** (`0 sorry`, CIC axioms only) in [`lean/IMF/SymplecticClutchSpec.lean`](lean/IMF/SymplecticClutchSpec.lean), covering exact Cayley energy conservation, `Matrix.blockDiagonal` direct-sum energy conservation, exact time-reversal inverse (`symplectic_clutch_time_reversal`), lossless speculative rejection mass preservation (`speculative_rejection_mass_preservation`), Padé-(2,2) $O(\Delta t^4)$ unitarity error, amplifier codec round-trip identity, and ReZero convex norm bounds.
 
 ---
 
@@ -318,7 +318,7 @@ lake build
 uv run python scripts/verify_lean4_axioms.py
 uv run python scripts/verify_mathlib_proof_integrity.py --all --strict
 
-# Build SM 12.0 symplectic clutch CUDA .so, verify all 10 Lean clutch theorems, and run 18 clutch parity/bridge tests
+# Build SM 12.0 symplectic clutch CUDA .so, verify all 12 Lean clutch theorems, and run 21 clutch/E8/speculative tests
 make test-clutch
 ```
 

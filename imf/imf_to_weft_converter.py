@@ -39,14 +39,18 @@ def factorize_matrix_littlebit2(
     w: torch.Tensor,
     rank: int = 32,
     num_paths: int = 2,
+    als_iters: int = 3,
 ) -> list[dict]:
     """
     Factorizes a 2D matrix W (out_features, in_features) into `num_paths`
-    LittleBit-2 binary bitboard paths via iterative residual SVD + sign projection.
+    LittleBit-2 binary bitboard paths via Dual-SVID residual SVD + alternating
+    bipolar sign projection + exact Hadamard-Gram singular scale solve.
     """
+    dev = torch.device("cuda") if torch.cuda.is_available() else w.device
     out_f, in_f = w.shape
     r_eff = min(rank, out_f, in_f)
-    res = w.detach().float().clone()
+    res = w.detach().to(device=dev, dtype=torch.float32).clone()
+    eye_r = torch.eye(r_eff, device=dev, dtype=torch.float32) * 1e-3
     paths = []
 
     for _ in range(num_paths):
@@ -56,22 +60,40 @@ def factorize_matrix_littlebit2(
         r_norm = r1 / g[None, :]
 
         u, s, vh = torch.linalg.svd(r_norm, full_matrices=False)
-        u_r = u[:, :r_eff]        # (out_f, r_eff)
-        s_r = s[:r_eff]           # (r_eff,)
-        v_r = vh[:r_eff, :].T     # (in_f, r_eff)
+        u_r = u[:, :r_eff]
+        v_r = vh[:r_eff, :].T
 
         ub = torch.where(u_r >= 0, 1.0, -1.0)
         vb = torch.where(v_r >= 0, 1.0, -1.0)
-        # Least-squares optimal singular scale per rank component
-        u_dot = (u_r * ub).sum(dim=0) / out_f
-        v_dot = (v_r * vb).sum(dim=0) / in_f
-        l_scale = s_r * u_dot * v_dot  # (r_eff,)
+
+        for _it in range(als_iters):
+            # Exact Frobenius least-squares solve for l_scale given non-orthogonal ub, vb
+            gram = (ub.T @ ub) * (vb.T @ vb)
+            rhs = ((ub.T @ r_norm) * vb.T).sum(dim=-1)
+            l_scale = torch.linalg.solve(gram + eye_r, rhs)
+
+            # Alternating bipolar sign refinement
+            u_target = (r_norm @ vb) * l_scale[None, :]
+            ub = torch.where(u_target >= 0, 1.0, -1.0)
+            v_target = (r_norm.T @ ub) * l_scale[None, :]
+            vb = torch.where(v_target >= 0, 1.0, -1.0)
+
+        gram = (ub.T @ ub) * (vb.T @ vb)
+        rhs = ((ub.T @ r_norm) * vb.T).sum(dim=-1)
+        l_scale = torch.linalg.solve(gram + eye_r, rhs)
+
+        # Dual-SVID outer row/col scale least-squares refinement against `res`
+        core = (ub * l_scale[None, :]) @ vb.T
+        cg = core * g[None, :]
+        h = ((res * cg).sum(dim=1) / cg.pow(2).sum(dim=1).clamp(min=1e-8)).clamp(min=1e-6)
+        hc = h[:, None] * core
+        g = ((res * hc).sum(dim=0) / hc.pow(2).sum(dim=0).clamp(min=1e-8)).clamp(min=1e-6)
 
         if r_eff < rank:
             pad_r = rank - r_eff
-            ub = torch.cat([ub, torch.ones(out_f, pad_r, device=w.device)], dim=1)
-            vb = torch.cat([vb, torch.ones(in_f, pad_r, device=w.device)], dim=1)
-            l_scale = torch.cat([l_scale, torch.zeros(pad_r, device=w.device)], dim=0)
+            ub = torch.cat([ub, torch.ones(out_f, pad_r, device=dev)], dim=1)
+            vb = torch.cat([vb, torch.ones(in_f, pad_r, device=dev)], dim=1)
+            l_scale = torch.cat([l_scale, torch.zeros(pad_r, device=dev)], dim=0)
 
         w_approx = (h[:, None] * ((ub * l_scale[None, :]) @ vb.T)) * g[None, :]
         res = res - w_approx
@@ -118,6 +140,8 @@ def convert_imf_to_weft(
                 and t.shape[1] >= min_2d_dim
                 and "embed" not in name
                 and "lm_head" not in name
+                and "router" not in name
+                and "jepa" not in name
             ):
                 out_f, in_f = t.shape
                 r_use = min(rank, out_f, in_f)

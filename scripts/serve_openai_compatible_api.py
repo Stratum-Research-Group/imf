@@ -91,6 +91,9 @@ NATIVE_MODELS = [
     {"id": "imf-drafter-15m-v2", "name": "IMF Drafter 15M Distilled v2 (Container v2 / Motivic IUTT Proof)", "path": "checkpoints/imf_drafter_distilled_15m_v2.imf", "type": "imf-drafter-v2"},
     {"id": "imf-nextgen-clutch-512d", "name": "IMF NextGen Symplectic Clutch 512D (ReZero + Pade2, 4.59 PPL)", "path": "checkpoints/imf_nextgen_clutch_512d_v2.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-768d", "name": "IMF NextGen Symplectic Clutch 768D (381M Params, 3.92 PPL)", "path": "checkpoints/imf_nextgen_clutch_768d_2k.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d-e8", "name": "IMF NextGen Symplectic Clutch 768D E8-PLQ 2-Bit (97.8 MB, 4.04 PPL)", "path": "checkpoints/imf_nextgen_clutch_768d_e8_plq.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-symplectic-drafter-15m", "name": "IMF Symplectic Drafter 15.28M (49.8% K=4 Accept Rate)", "path": "checkpoints/imf_symplectic_drafter_15m.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-512d-weft-lb2", "name": "IMF NextGen 512D Exported WEFT LittleBit-2 Container", "path": "checkpoints/imf_nextgen_clutch_512d_lb2.weft", "type": "weft"},
     {"id": "weft2-extended-rlvr", "name": "WEFT2 Extended RLVR Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_extended_50k_rlvr.weft", "type": "weft"},
     {"id": "weft2-tool-grpo", "name": "WEFT2 Tool GRPO Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_tool_grpo.weft", "type": "weft"},
     {"id": "weft2-sft-15k", "name": "WEFT2 SFT 15k Foundation Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_sft_15k.weft", "type": "weft"},
@@ -119,6 +122,33 @@ for team_key in [
         "name": f"{team_key.upper()} (Default Version A)",
         "type": "imf-domain-squad"
     })
+
+_NEXTGEN_CLUTCH_PATHS: Dict[str, str] = {
+    "imf-nextgen-clutch-512d": "checkpoints/imf_nextgen_clutch_512d_v2.imf",
+    "imf-nextgen-clutch-768d": "checkpoints/imf_nextgen_clutch_768d_2k.imf",
+    "imf-nextgen-clutch-768d-e8": "checkpoints/imf_nextgen_clutch_768d_e8_plq.imf",
+    "imf-symplectic-drafter-15m": "checkpoints/imf_symplectic_drafter_15m.imf",
+}
+
+
+def get_nextgen_clutch_engine(model_id: str):
+    global _TOK
+    if _TOK is None:
+        from imf.code_bpe_tokenizer import CodeBPETokenizer
+        tok_path = "checkpoints/hybrid_bpe_tokenizer_4k.json"
+        if not os.path.exists(tok_path):
+            raise FileNotFoundError(f"Tokenizer not found: {tok_path}")
+        _TOK = CodeBPETokenizer.load(tok_path)
+
+    ckpt_path = _NEXTGEN_CLUTCH_PATHS.get(model_id)
+    if ckpt_path is None or not os.path.exists(ckpt_path):
+        raise FileNotFoundError(f"Checkpoint not found for {model_id}: {ckpt_path}")
+
+    if model_id not in _MODEL_CACHE:
+        from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+        _MODEL_CACHE[model_id] = IMFNextGenPolytopeLM.from_imf_checkpoint(ckpt_path, device=_DEVICE)
+    return _MODEL_CACHE[model_id], _TOK, _DEVICE
+
 
 def get_engine():
     global _MODEL, _TOK, _DEVICE, _WEIGHTS_LOADED, _CHECKPOINT_SHA256, _PARAM_COUNT, _USING_RANDOM_WEIGHTS
@@ -237,6 +267,7 @@ class ChatCompletionRequest(BaseModel):
     temperature: Optional[float] = 0.7
     max_tokens: Optional[int] = 4096
     stream: Optional[bool] = False
+    speculative: Optional[bool] = False
     tools: Optional[List[Dict[str, Any]]] = None
     tool_choice: Optional[Any] = None
     response_format: Optional[Dict[str, Any]] = None
@@ -901,6 +932,83 @@ async def chat_completions(req: ChatCompletionRequest):
             "model": req.model,
             "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": "stop"}],
         }
+
+    # 1b. Dedicated Symplectic Clutch / E8-PLQ / Drafter Inference Path
+    if target_model in _NEXTGEN_CLUTCH_PATHS:
+        try:
+            c_model, tok, device = await asyncio.to_thread(get_nextgen_clutch_engine, target_model)
+            drafter_model = None
+            if req.speculative and target_model != "imf-symplectic-drafter-15m":
+                drafter_path = _NEXTGEN_CLUTCH_PATHS["imf-symplectic-drafter-15m"]
+                if os.path.exists(drafter_path):
+                    drafter_model, _, _ = await asyncio.to_thread(
+                        get_nextgen_clutch_engine, "imf-symplectic-drafter-15m"
+                    )
+        except FileNotFoundError as e:
+            return JSONResponse(
+                status_code=404,
+                content={"error": {"message": str(e), "type": "not_found_error"}},
+            )
+        except Exception as e:
+            return JSONResponse(
+                status_code=500,
+                content={"error": {"message": f"Clutch loader error: {str(e)}", "type": "server_error"}},
+            )
+
+        enc = tok.encode(latest_msg) or [1]
+        input_ids = torch.tensor([enc], dtype=torch.long, device=device)
+        server_max = int(os.environ.get("IMF_MAX_NEW_TOKENS", "128"))
+        requested_tokens = req.max_tokens if (req.max_tokens is not None and req.max_tokens > 0) else 32
+        max_gen = min(requested_tokens, server_max)
+        temp_val = float(req.temperature if req.temperature is not None else 0.0)
+
+        def _run_clutch_gen():
+            use_amp = (device == "cuda")
+            spec_stats = None
+            with torch.inference_mode():
+                if drafter_model is not None:
+                    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
+                        out_ids, spec_stats = c_model.generate_speculative(
+                            drafter_model, input_ids, max_new_tokens=max_gen, K=4, temperature=temp_val, return_stats=True
+                        )
+                    return out_ids[0].tolist(), spec_stats
+                cur = input_ids.clone()
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_amp):
+                    if cur.size(1) > 1:
+                        _, st = c_model.forward_cached(cur[:, :-1], state=None)
+                    else:
+                        st = None
+                    for _ in range(max_gen):
+                        lg, st = c_model.forward_cached(cur[:, -1:], state=st)
+                        if temp_val <= 0.0:
+                            nxt = lg[:, -1:, :].argmax(dim=-1)
+                        else:
+                            probs = torch.softmax(lg[:, -1, :].float() / max(temp_val, 1e-4), dim=-1)
+                            nxt = torch.multinomial(probs, num_samples=1)
+                        cur = torch.cat([cur, nxt], dim=1)
+                return cur[0].tolist(), None
+
+        gen_ids, spec_stats = await asyncio.to_thread(_run_clutch_gen)
+        reply_text = enforce_grammar_constrained_json(
+            tok.decode(gen_ids[len(enc):]).strip(), req.response_format
+        )
+        if req.stream:
+            return StreamingResponse(generate_stream_tokens(reply_text, req.model), media_type="text/event-stream")
+        resp_payload: Dict[str, Any] = {
+            "id": f"chatcmpl-{int(time.time()*1000)}",
+            "object": "chat.completion",
+            "created": created_ts,
+            "model": req.model,
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": reply_text}, "finish_reason": "stop"}],
+            "usage": {
+                "prompt_tokens": len(enc),
+                "completion_tokens": max(0, len(gen_ids) - len(enc)),
+                "total_tokens": len(gen_ids),
+            },
+        }
+        if spec_stats is not None:
+            resp_payload["speculative_stats"] = spec_stats
+        return JSONResponse(status_code=200, content=resp_payload)
 
     # 2. Dynamic Autoregressive Generation across all sub-bit and foundation models
     # True token-by-token generation directly on Blackwell GPU registers without canned persona strings

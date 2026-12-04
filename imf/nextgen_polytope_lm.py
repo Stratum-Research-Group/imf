@@ -36,6 +36,22 @@ from imf.nextgen_blackwell_ops import (
 )
 
 
+def _apply_rope_offset(x: torch.Tensor, pos_offset: int = 0) -> torch.Tensor:
+    if pos_offset == 0:
+        return blackwell_rope(x)
+    S, D = x.size(-2), x.size(-1)
+    if S == 0 or D == 0:
+        return x.clone()
+    half = D // 2
+    pos = torch.arange(pos_offset, pos_offset + S, device=x.device, dtype=torch.float32).unsqueeze(1)
+    freq = 10000.0 ** (-2.0 * torch.arange(half, device=x.device, dtype=torch.float32) / D)
+    ang = pos * freq.unsqueeze(0)
+    c, s = torch.cos(ang), torch.sin(ang)
+    xf = x.float()
+    x1, x2 = xf[..., :half], xf[..., half:]
+    return torch.cat([x1 * c - x2 * s, x2 * c + x1 * s], dim=-1).to(x.dtype)
+
+
 class NextGenPolytopeExpert(nn.Module):
     def __init__(self, d_model: int, d_ff: int):
         super().__init__()
@@ -184,6 +200,79 @@ class NextGenPolytopeBlock(nn.Module):
         if self.sym2 is not None:
             out = self.sym2(out)
         return out, {"aux_loss": aux_loss, "topk_idx": topk_idx}
+
+    def forward_cached(
+        self,
+        x: torch.Tensor,
+        x_antipodal: Optional[torch.Tensor] = None,
+        past_kv: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
+        pos_offset: int = 0,
+    ) -> Tuple[torch.Tensor, Tuple[torch.Tensor, torch.Tensor]]:
+        B, S, D = x.shape
+        h = self.norm1(x, x_antipodal)
+        qkv = self.qkv(h).view(B, S, 3, self.num_heads, self.head_dim)
+        q, k, v = qkv[:, :, 0].transpose(1, 2), qkv[:, :, 1].transpose(1, 2), qkv[:, :, 2].transpose(1, 2)
+
+        q = _apply_rope_offset(q, pos_offset)
+        k = _apply_rope_offset(k, pos_offset)
+        if self.cayley is not None:
+            q_flat = self.cayley(q.transpose(1, 2).reshape(B, S, D))
+            q = q_flat.view(B, S, self.num_heads, self.head_dim).transpose(1, 2)
+
+        if past_kv is not None:
+            k_full = torch.cat([past_kv[0], k], dim=2)
+            v_full = torch.cat([past_kv[1], v], dim=2)
+        else:
+            k_full, v_full = k, v
+
+        if S == 1:
+            attn_out = F.scaled_dot_product_attention(q, k_full, v_full, is_causal=False)
+        elif pos_offset == 0:
+            attn_out = F.scaled_dot_product_attention(q, k_full, v_full, is_causal=True)
+        else:
+            prefix_mask = torch.ones((S, pos_offset), device=q.device, dtype=torch.bool)
+            causal_mask = torch.tril(torch.ones((S, S), device=q.device, dtype=torch.bool))
+            attn_mask = torch.cat([prefix_mask, causal_mask], dim=1)
+            attn_out = F.scaled_dot_product_attention(q, k_full, v_full, attn_mask=attn_mask)
+
+        attn_out = attn_out.transpose(1, 2).contiguous().view(B, S, D)
+        x_mid = x + self.o_proj(attn_out)
+        h_moe = self.norm2(x_mid, -0.1 * x)
+
+        if self.use_debiased_e8:
+            topk_idx, topk_weights, _ = self.router(h_moe)
+        else:
+            logits = self.baseline_gate(h_moe.reshape(-1, D))
+            probs = torch.softmax(logits, dim=-1)
+            topk_weights, topk_idx = torch.topk(probs, self.top_k, dim=-1)
+            topk_weights = topk_weights / topk_weights.sum(dim=-1, keepdim=True).clamp(min=1e-6)
+
+        h_flat = h_moe.reshape(-1, D)
+        flat_idx = topk_idx.reshape(-1)
+        flat_w = topk_weights.reshape(-1).to(h_flat.dtype)
+        if h_flat.size(0) == 1 and self.top_k == 2:
+            e0, e1 = flat_idx.tolist()
+            y_moe = self.experts[e0](h_flat) * flat_w[0] + self.experts[e1](h_flat) * flat_w[1]
+            out = x_mid + y_moe.view(B, S, D)
+        else:
+            out_flat = torch.zeros_like(h_flat)
+            order = torch.argsort(flat_idx)
+            tok_ids = torch.div(order, self.top_k, rounding_mode="floor")
+            counts = torch.bincount(flat_idx, minlength=self.num_experts).tolist()
+            offset = 0
+            for e_id, cnt in enumerate(counts):
+                if cnt == 0:
+                    continue
+                sel = order[offset : offset + cnt]
+                t_idx = tok_ids[offset : offset + cnt]
+                w_sel = flat_w.index_select(0, sel).unsqueeze(-1)
+                y_exp = self.experts[e_id](h_flat.index_select(0, t_idx)) * w_sel
+                out_flat.index_add_(0, t_idx, y_exp)
+                offset += cnt
+            out = x_mid + out_flat.view(B, S, D)
+        if self.sym2 is not None:
+            out = self.sym2(out)
+        return out, (k_full, v_full)
 
 
 class IMFNextGenPolytopeLM(nn.Module):
@@ -433,6 +522,317 @@ class IMFNextGenPolytopeLM(nn.Module):
                     next_tok = logits.argmax(dim=-1, keepdim=True)
                 out_ids = torch.cat([out_ids, next_tok], dim=1)
         return out_ids
+
+    @staticmethod
+    def crop_kv_state(state: Optional[Dict[str, object]], keep_len: int) -> Optional[Dict[str, object]]:
+        if state is None or keep_len <= 0:
+            return None
+        kvs: List[Tuple[torch.Tensor, torch.Tensor]] = state["kvs"]  # type: ignore[assignment]
+        new_kvs = [(k[:, :, :keep_len, :], v[:, :, :keep_len, :]) for k, v in kvs]
+        ch = state.get("clutch_hist")
+        new_ch = ch[:, :keep_len, :] if isinstance(ch, torch.Tensor) else None
+        return {"kvs": new_kvs, "clutch_hist": new_ch}
+
+    @torch.no_grad()
+    def forward_cached(
+        self,
+        input_ids: torch.Tensor,
+        state: Optional[Dict[str, object]] = None,
+    ) -> Tuple[torch.Tensor, Dict[str, object]]:
+        """Exact incremental KV + rolling-clutch forward pass supporting O(1) speculative rollback."""
+        B, S = input_ids.shape
+        x = self.tok_embed(input_ids)
+        prev_x = torch.zeros_like(x)
+        old_kvs: Optional[List[Tuple[torch.Tensor, torch.Tensor]]] = (
+            state["kvs"] if state is not None else None  # type: ignore[assignment]
+        )
+        pos_offset = 0 if old_kvs is None else old_kvs[0][0].size(2)
+        new_kvs: List[Tuple[torch.Tensor, torch.Tensor]] = []
+
+        for l_idx, blk in enumerate(self.layers):
+            pkv = old_kvs[l_idx] if old_kvs is not None else None
+            x_next, kv_next = blk.forward_cached(
+                x,
+                -0.1 * prev_x if self.use_nextgen_geometry else None,
+                past_kv=pkv,
+                pos_offset=pos_offset,
+            )
+            new_kvs.append(kv_next)
+            prev_x = x
+            x = x_next
+
+        old_hist = state.get("clutch_hist") if state is not None else None
+        clutch_hist = (
+            torch.cat([old_hist, x], dim=1) if isinstance(old_hist, torch.Tensor) else x
+        )
+
+        if self.symplectic_clutch is not None and self.clutch_codec is not None:
+            W = self.clutch_codec.window_size
+            need_prev = max(0, W - 1)
+            if isinstance(old_hist, torch.Tensor) and need_prev > 0:
+                avail = old_hist.size(1)
+                if avail >= need_prev:
+                    prefix = old_hist[:, -need_prev:, :]
+                else:
+                    pad_z = torch.zeros(B, need_prev - avail, self.d_model, device=x.device, dtype=x.dtype)
+                    prefix = torch.cat([pad_z, old_hist], dim=1)
+                x_win = torch.cat([prefix, x], dim=1)
+            else:
+                x_win = x
+            h_high = self.clutch_codec.encode(x_win)[:, -S:, :]
+            if self.sym2_mem is not None:
+                h_high = self.sym2_mem(h_high)
+            h_high_c, x_c, _ = self.symplectic_clutch(h_high, x)
+            alpha_g = torch.tanh(self.clutch_alpha)
+            beta_g = torch.tanh(self.clutch_beta)
+            x = x + alpha_g * (x_c - x) + beta_g * self.clutch_codec.decode(h_high_c)
+
+        logits = self.lm_head(self.norm_f(x))
+        return logits, {"kvs": new_kvs, "clutch_hist": clutch_hist}
+
+    @torch.no_grad()
+    def generate_speculative(
+        self,
+        drafter: "IMFNextGenPolytopeLM",
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 32,
+        K: int = 4,
+        temperature: float = 0.0,
+        return_stats: bool = False,
+    ):
+        """
+        KV-cached lossless speculative decoding (greedy exact match for temperature <= 0,
+        Leviathan–Kalmanovich–Matias rejection sampling for temperature > 0).
+        """
+        assert prompt_ids.size(0) == 1, "generate_speculative expects batch_size=1"
+        device = prompt_ids.device
+        out_ids = prompt_ids.clone()
+        target_len = out_ids.size(1) + max_new_tokens
+
+        d_state: Optional[Dict[str, object]] = None
+        t_state: Optional[Dict[str, object]] = None
+        if out_ids.size(1) > 1:
+            _, d_state = drafter.forward_cached(out_ids[:, :-1], state=None)
+            _, t_state = self.forward_cached(out_ids[:, :-1], state=None)
+
+        accepted_total = 0
+        drafted_total = 0
+        rounds = 0
+
+        while out_ids.size(1) < target_len:
+            rounds += 1
+            cur_L = out_ids.size(1)
+            rem = target_len - cur_L
+            k_step = min(K, max(1, rem - 1)) if rem > 1 else 0
+
+            if k_step == 0:
+                t_logits, t_state = self.forward_cached(out_ids[:, -1:], state=t_state)
+                if temperature <= 0.0:
+                    nxt = t_logits[:, -1:, :].argmax(dim=-1)
+                else:
+                    probs = torch.softmax(t_logits[:, -1, :].float() / temperature, dim=-1)
+                    nxt = torch.multinomial(probs, num_samples=1)
+                out_ids = torch.cat([out_ids, nxt], dim=1)
+                break
+
+            # Ensure d_state is caught up to cur_L - 1 (needed if previous round accepted all K tokens)
+            d_cached = 0 if d_state is None else d_state["kvs"][0][0].size(2)  # type: ignore[index]
+            if d_cached < cur_L - 1:
+                _, d_state = drafter.forward_cached(out_ids[:, d_cached : cur_L - 1], state=d_state)
+
+            draft_toks: List[torch.Tensor] = []
+            draft_probs_list: List[torch.Tensor] = []
+            cur_tok = out_ids[:, -1:]
+            for _ in range(k_step):
+                d_logits, d_state = drafter.forward_cached(cur_tok, state=d_state)
+                if temperature <= 0.0:
+                    nxt = d_logits[:, -1:, :].argmax(dim=-1)
+                else:
+                    q_probs = torch.softmax(d_logits[:, -1, :].float() / temperature, dim=-1)
+                    nxt = torch.multinomial(q_probs, num_samples=1)
+                    draft_probs_list.append(q_probs)
+                draft_toks.append(nxt)
+                cur_tok = nxt
+
+            draft_seq = torch.cat(draft_toks, dim=1)  # [1, k_step]
+            verify_in = torch.cat([out_ids[:, -1:], draft_seq], dim=1)  # [1, k_step + 1]
+            t_logits, t_state = self.forward_cached(verify_in, state=t_state)
+
+            n_acc = 0
+            bonus_tok: Optional[torch.Tensor] = None
+            if temperature <= 0.0:
+                t_tops = t_logits[:, :k_step, :].argmax(dim=-1)  # [1, k_step]
+                matches = (draft_seq == t_tops)[0].tolist()
+                for i, ok in enumerate(matches):
+                    if ok:
+                        n_acc += 1
+                    else:
+                        bonus_tok = t_tops[:, i : i + 1]
+                        break
+            else:
+                for i in range(k_step):
+                    cand = draft_toks[i]
+                    p_probs = torch.softmax(t_logits[:, i, :].float() / temperature, dim=-1)
+                    q_probs = draft_probs_list[i]
+                    tok_id = int(cand.item())
+                    p_val = float(p_probs[0, tok_id].item())
+                    q_val = max(float(q_probs[0, tok_id].item()), 1e-12)
+                    u = float(torch.rand((), device=device).item())
+                    if u <= min(1.0, p_val / q_val):
+                        n_acc += 1
+                    else:
+                        resid = torch.clamp(p_probs - q_probs, min=0.0)
+                        r_sum = resid.sum(dim=-1, keepdim=True)
+                        dist = resid / r_sum if float(r_sum.item()) > 1e-12 else p_probs
+                        bonus_tok = torch.multinomial(dist, num_samples=1)
+                        break
+
+            if bonus_tok is None:
+                if temperature <= 0.0:
+                    bonus_tok = t_logits[:, k_step : k_step + 1, :].argmax(dim=-1)
+                else:
+                    p_end = torch.softmax(t_logits[:, k_step, :].float() / temperature, dim=-1)
+                    bonus_tok = torch.multinomial(p_end, num_samples=1)
+
+            accepted_total += n_acc
+            drafted_total += k_step
+
+            emitted = torch.cat(draft_toks[:n_acc] + [bonus_tok], dim=1)
+            if out_ids.size(1) + emitted.size(1) > target_len:
+                emitted = emitted[:, : target_len - out_ids.size(1)]
+            out_ids = torch.cat([out_ids, emitted], dim=1)
+
+            keep_len = out_ids.size(1) - 1
+            t_state = self.crop_kv_state(t_state, keep_len)
+            if d_state is not None:
+                d_cur = d_state["kvs"][0][0].size(2)  # type: ignore[index]
+                if d_cur > keep_len:
+                    d_state = self.crop_kv_state(d_state, keep_len)
+
+        if return_stats:
+            stats = {
+                "accepted": accepted_total,
+                "drafted": drafted_total,
+                "accept_rate": accepted_total / max(1, drafted_total),
+                "rounds": rounds,
+            }
+            return out_ids, stats
+        return out_ids
+
+    @classmethod
+    def from_imf_checkpoint(cls, ckpt_path: str, device: str | torch.device = "cuda") -> "IMFNextGenPolytopeLM":
+        """
+        Loads either a standard FP16/FP32 `.imf` container or a 2-bit Gosset E8-PLQ
+        `.e8_packed` container, replacing `nn.Linear` layers in-place with `E8PackedLinear`
+        so quantized weights remain compressed in GPU VRAM.
+        """
+        from imf.imf_container import IMFReader
+        from imf.triton_e8_linear import E8PackedLinear, dequantize_e8_2bit_reference
+
+        dev = torch.device(device)
+        reader = IMFReader(str(ckpt_path))
+        try:
+            cfg = reader.get_config()
+            names = reader.list_tensors()
+            raw_tensors = {k: reader.read_tensor(k) for k in names}
+        finally:
+            reader.close()
+
+        tok_w = raw_tensors["tok_embed.weight"]
+        vocab_size, d_model = int(tok_w.shape[0]), int(cfg.get("d_model", tok_w.shape[1]))
+        layer_ids = {int(k.split(".")[1]) for k in names if k.startswith("layers.") and k.split(".")[1].isdigit()}
+        num_layers = int(cfg.get("num_layers", len(layer_ids) if layer_ids else 4))
+        exp_ids = {
+            int(k.split(".")[3])
+            for k in names
+            if k.startswith("layers.0.experts.") and k.split(".")[3].isdigit()
+        }
+        num_experts = int(cfg.get("num_experts", len(exp_ids) if exp_ids else 8))
+        num_heads = int(cfg.get("num_heads", 8))
+        norm_names = {
+            k[:-10] if k.endswith(".e8_packed") else (k[:-10] if k.endswith(".e8_scales") else k)
+            for k in names
+        }
+        has_clutch = any(k.startswith("symplectic_clutch.") or k == "clutch_alpha" for k in norm_names)
+        has_bd_clutch = any(
+            k in ("symplectic_clutch.a_high", "symplectic_clutch.a_high_b") for k in norm_names
+        ) and not any(k == "symplectic_clutch.u_coupling" for k in norm_names)
+        per_block = any(k == "symplectic_clutch.a_high_b" for k in norm_names)
+
+        model = cls(
+            vocab_size=vocab_size,
+            d_model=d_model,
+            num_layers=num_layers,
+            num_heads=num_heads,
+            num_experts=num_experts,
+            top_k=2,
+            use_symplectic_clutch=has_clutch,
+            use_block_diagonal_clutch=has_bd_clutch,
+            per_block_weights=per_block,
+        )
+
+        e8_bases = {k[:-10] for k in names if k.endswith(".e8_packed")}
+        target_param_dtype = torch.bfloat16 if dev.type == "cuda" else torch.float32
+        if not e8_bases:
+            state = {k: v.to(dtype=torch.float32) for k, v in raw_tensors.items()}
+            if "lm_head.weight" not in state and "tok_embed.weight" in state:
+                state["lm_head.weight"] = state["tok_embed.weight"]
+            model.load_state_dict(state, strict=False)
+            return model.to(device=dev, dtype=target_param_dtype).eval()
+
+        # Load plain FP16/FP32 tensors first
+        plain_state = {
+            k: v.to(dtype=torch.float32)
+            for k, v in raw_tensors.items()
+            if not k.endswith(".e8_packed") and not k.endswith(".e8_scales")
+        }
+        model.load_state_dict(plain_state, strict=False)
+
+        def _infer_bs(packed_len: int, n_scales: int) -> int:
+            return max(4, (packed_len * 4) // max(1, n_scales))
+
+        for base in sorted(e8_bases):
+            packed = raw_tensors[f"{base}.e8_packed"]
+            scales = raw_tensors[f"{base}.e8_scales"]
+            bs = _infer_bs(packed.numel(), scales.numel())
+            if base.endswith(".weight"):
+                mod_path = base[: -len(".weight")]
+                parent = model
+                parts = mod_path.split(".")
+                for part in parts[:-1]:
+                    parent = getattr(parent, part)
+                leaf_name = parts[-1]
+                orig_mod = getattr(parent, leaf_name)
+                if isinstance(orig_mod, nn.Linear):
+                    out_f, in_f = orig_mod.out_features, orig_mod.in_features
+                    b_ten = plain_state.get(f"{mod_path}.bias")
+                    e8_mod = E8PackedLinear(
+                        in_features=in_f,
+                        out_features=out_f,
+                        packed_u8=packed,
+                        scales_fp16=scales,
+                        block_size=bs,
+                        bias=b_ten,
+                    )
+                    setattr(parent, leaf_name, e8_mod)
+                    if parent is getattr(model, "clutch_codec", None) and leaf_name == "spectral_proj":
+                        parent.encoder = e8_mod
+                    continue
+
+            # Non-Linear 2D parameter (e.g., symplectic_clutch.a_high / a_low / c_coupling)
+            parent = model
+            parts = base.split(".")
+            for part in parts[:-1]:
+                parent = getattr(parent, part)
+            param_obj = getattr(parent, parts[-1])
+            out_f, in_f = int(param_obj.shape[0]), int(param_obj.shape[1])
+            param_obj.data.copy_(
+                dequantize_e8_2bit_reference(packed, scales, out_f, in_f, block_size=bs, dtype=param_obj.dtype)
+            )
+
+        for p in model.parameters():
+            p.data = p.data.to(dtype=target_param_dtype)
+        return model.to(dev).eval()
 
     def make_optimizer(self, lr_muon: float = 0.008, lr_adamw: float = 4e-4) -> torch.optim.Optimizer:
         if not self.use_nextgen_geometry:

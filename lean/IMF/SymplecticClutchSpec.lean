@@ -179,6 +179,55 @@ theorem block_diagonal_clutch_energy_conservation {k m : ℕ}
     rw [← mulVec_transpose, mulVec_mulVec]
   rw [h1, h2, hU, one_mulVec]
 
+/-- Exact time-reversibility of the symplectic Cayley clutch:
+    negating the skew-symmetric generator (`-A`, so `1 + (-A) = 1 - A` and `1 - (-A) = 1 + A`)
+    yields the exact left inverse `U_rev = (1 - A)⁻¹ * (1 + A)` of `U_fwd = (1 + A)⁻¹ * (1 - A)`,
+    recovering any coupled state `z` with zero drift (`U_rev *ᵥ (U_fwd *ᵥ z) = z`). -/
+theorem symplectic_clutch_time_reversal {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ) (hA : Aᵀ = -A)
+    (z : Fin n → ℝ) :
+    let U_fwd := (1 + A)⁻¹ * (1 - A)
+    let U_rev := (1 - A)⁻¹ * (1 + A)
+    U_rev * U_fwd = 1 ∧ U_rev *ᵥ (U_fwd *ᵥ z) = z := by
+  intro U_fwd U_rev
+  have hu : IsUnit (1 + A) := one_add_skew_isUnit A hA
+  have hA' : (-A)ᵀ = -(-A) := by simp [hA]
+  have hv : IsUnit (1 - A) := by
+    simpa [sub_eq_add_neg] using one_add_skew_isUnit (-A) hA'
+  have hdu : IsUnit (1 + A).det := (isUnit_iff_isUnit_det _).mp hu
+  have hdv : IsUnit (1 - A).det := (isUnit_iff_isUnit_det _).mp hv
+  have e_pos : (1 + A) * (1 + A)⁻¹ = 1 := mul_nonsing_inv _ hdu
+  have e_neg : (1 - A)⁻¹ * (1 - A) = 1 := nonsing_inv_mul _ hdv
+  have h_inv : U_rev * U_fwd = 1 := by
+    dsimp [U_fwd, U_rev]
+    calc
+      ((1 - A)⁻¹ * (1 + A)) * ((1 + A)⁻¹ * (1 - A))
+          = (1 - A)⁻¹ * ((1 + A) * (1 + A)⁻¹) * (1 - A) := by simp only [Matrix.mul_assoc]
+      _ = (1 - A)⁻¹ * (1 - A) := by rw [e_pos, Matrix.mul_one]
+      _ = 1 := e_neg
+  refine ⟨h_inv, ?_⟩
+  rw [Matrix.mulVec_mulVec, h_inv, Matrix.one_mulVec]
+
+/-- Lossless speculative rejection-sampling decomposition (Leviathan–Kalmanovich–Matias):
+    for any target distribution `p` and draft distribution `q` over `Fin V`,
+    accepted mass `min (p i) (q i)` plus residual bonus mass `max 0 (p i - q i)`
+    recovers `p i` point-wise and preserves total probability mass over `Fin V`. -/
+theorem speculative_rejection_mass_preservation {V : ℕ}
+    (p q : Fin V → ℝ) :
+    (∀ i : Fin V, min (p i) (q i) + max 0 (p i - q i) = p i) ∧
+    (∑ i : Fin V, (min (p i) (q i) + max 0 (p i - q i)) = ∑ i : Fin V, p i) := by
+  have hpt : ∀ i : Fin V, min (p i) (q i) + max 0 (p i - q i) = p i := by
+    intro i
+    by_cases h : p i ≤ q i
+    · have hsub : p i - q i ≤ 0 := sub_nonpos.mpr h
+      rw [min_eq_left h, max_eq_left hsub, add_zero]
+    · have hq : q i ≤ p i := le_of_not_ge h
+      have hsub : 0 ≤ p i - q i := sub_nonneg.mpr hq
+      rw [min_eq_right hq, max_eq_right hsub]
+      ring
+  refine ⟨hpt, ?_⟩
+  exact Finset.sum_congr rfl (fun i _ => hpt i)
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -189,5 +238,7 @@ theorem block_diagonal_clutch_energy_conservation {k m : ℕ}
 #print axioms composed_isometry_norm_preservation
 #print axioms block_diagonal_clutch_skew
 #print axioms block_diagonal_clutch_energy_conservation
+#print axioms symplectic_clutch_time_reversal
+#print axioms speculative_rejection_mass_preservation
 
 end IMF.SymplecticClutch

@@ -90,6 +90,30 @@ def _get_lib() -> Optional[ctypes.CDLL]:
             ctypes.c_int,
             ctypes.c_void_p,
         ]
+        lib.launch_fused_symplectic_clutch_per_block_bf16.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_void_p,
+        ]
+        lib.launch_fused_symplectic_clutch_per_block_bwd_bf16.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_void_p,
+        ]
         _LIB = lib
     return _LIB
 
@@ -287,11 +311,21 @@ def fused_symplectic_clutch_per_block(
     N_batch = N_rows // num_blocks
     lib = _get_lib()
     if lib is not None and z_blocks.is_cuda and D <= 32:
+        stream = torch.cuda.current_stream(z_blocks.device).cuda_stream
+        if z_blocks.dtype == torch.bfloat16:
+            z_c = z_blocks.contiguous()
+            a_c = a_blocks.contiguous().bfloat16()
+            hh_out = torch.empty((N_batch, b_high * num_blocks), device=z_blocks.device, dtype=torch.bfloat16)
+            hl_out = torch.empty((N_batch, b_low * num_blocks), device=z_blocks.device, dtype=torch.bfloat16)
+            lib.launch_fused_symplectic_clutch_per_block_bf16(
+                z_c.data_ptr(), a_c.data_ptr(), hh_out.data_ptr(), hl_out.data_ptr(),
+                N_rows, num_blocks, b_high, b_low, stream
+            )
+            return hh_out, hl_out
         z_c = z_blocks.contiguous().float()
         a_c = a_blocks.contiguous().float()
         hh_out = torch.empty((N_batch, b_high * num_blocks), device=z_blocks.device, dtype=torch.float32)
         hl_out = torch.empty((N_batch, b_low * num_blocks), device=z_blocks.device, dtype=torch.float32)
-        stream = torch.cuda.current_stream(z_blocks.device).cuda_stream
         lib.launch_fused_symplectic_clutch_per_block_f32(
             z_c.data_ptr(), a_c.data_ptr(), hh_out.data_ptr(), hl_out.data_ptr(),
             N_rows, num_blocks, b_high, b_low, stream
@@ -337,13 +371,28 @@ def _backward_per_block(ctx, grad_hh: torch.Tensor, grad_hl: torch.Tensor):
     nb, bh, bl = ctx.num_blocks, ctx.b_high, ctx.b_low
     D = bh + bl
     N_batch = grad_hh.shape[0]
+    N_rows = z_blocks.shape[0]
+    lib = _get_lib()
+    if lib is not None and z_blocks.is_cuda and D <= 32 and z_blocks.dtype == torch.bfloat16:
+        z_c = z_blocks.contiguous()
+        ghh_c = grad_hh.contiguous().bfloat16()
+        ghl_c = grad_hl.contiguous().bfloat16()
+        af = a_blocks.contiguous().float()
+        grad_z_bf16 = torch.empty_like(z_c)
+        grad_a_f = torch.zeros_like(af)
+        stream = torch.cuda.current_stream(z_blocks.device).cuda_stream
+        lib.launch_fused_symplectic_clutch_per_block_bwd_bf16(
+            z_c.data_ptr(), ghh_c.data_ptr(), ghl_c.data_ptr(), af.data_ptr(),
+            grad_z_bf16.data_ptr(), grad_a_f.data_ptr(),
+            N_rows, nb, bh, bl, stream
+        )
+        return grad_z_bf16, grad_a_f.to(a_blocks.dtype), None, None, None
+
     g_hh_b = grad_hh.view(N_batch, bh, nb).transpose(1, 2)
     g_hl_b = grad_hl.view(N_batch, bl, nb).transpose(1, 2)
     g = torch.cat([g_hh_b, g_hl_b], dim=-1).reshape(-1, D).contiguous().float()
     zf = z_blocks.contiguous().float()
     af = a_blocks.contiguous().float()
-    N_rows = zf.shape[0]
-    lib = _get_lib()
     if lib is not None and z_blocks.is_cuda and D <= 32:
         grad_z_f = torch.empty_like(zf)
         grad_a_f = torch.zeros_like(af)
