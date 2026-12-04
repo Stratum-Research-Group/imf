@@ -178,7 +178,7 @@ def convert_weft_to_imf(
         elif mode == "reconstructed":
             # Reconstruct dense weight tensor W: (out_features, in_features)
             w_dense = reconstruct_weight_matrix(tdata, dtype=target_dtype)
-            weight_name = f"{name}.weight"
+            weight_name = name if name.endswith(".weight") or ("." in name and not name.endswith("_proj")) else f"{name}.weight"
             writer.add_tensor(weight_name, w_dense, encoding=ENCODING_FLOAT16_SCALES)
             num_tensors_written += 1
 
@@ -189,6 +189,13 @@ def convert_weft_to_imf(
 
         else:
             raise ValueError(f"Unknown conversion mode: {mode}. Must be 'factorized' or 'reconstructed'.")
+
+    for name, arr in getattr(weft_container, "dense", {}).items():
+        t_dense = torch.from_numpy(np.asarray(arr))
+        if mode == "reconstructed":
+            t_dense = t_dense.to(target_dtype)
+        writer.add_tensor(name, t_dense, encoding=ENCODING_FLOAT16_SCALES)
+        num_tensors_written += 1
 
     writer.write()
     print(f"[✓] Converted {len(weft_container.tensors)} WEFT operators ({num_tensors_written} tensors) -> {imf_path}")

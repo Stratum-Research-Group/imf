@@ -28,6 +28,7 @@
   - [3.3 24-Dimensional Leech Lattice (Lambda_24) Mixture-of-Polytope-Experts (MoPE)](#33-24-dimensional-leech-lattice-lambda_24-mixture-of-polytope-experts-mope)
   - [3.4 Relativistic Gyrovector Parameter Manifolds](#34-relativistic-gyrovector-parameter-manifolds)
   - [3.5 Symplectic SO(8) / SO(4)^8 Cayley Geodesic Flows & Lyapunov Stability](#35-symplectic-so8--so48-cayley-geodesic-flows--lyapunov-stability)
+  - [3.6 Inter-Dimensional Symplectic Cayley Clutch & Impedance-Matched Amplifier Codec](#36-inter-dimensional-symplectic-cayley-clutch--impedance-matched-amplifier-codec)
 - [4. Cognitive Architecture: 6-Stage GWT/IIT Closed Loop & 5-Phase Flow State Machine](#4-cognitive-architecture-6-stage-gwtiit-closed-loop--5-phase-flow-state-machine)
   - [4.1 The 6-Stage Awareness & Consciousness Closed Loop (GWT / IIT)](#41-the-6-stage-awareness--consciousness-closed-loop-gwt--iit)
   - [4.2 Multi-Phase Real-Engine Deliberation & Isolated Sandbox (`CouncilModel`)](#42-multi-phase-real-engine-deliberation--isolated-sandbox-councilmodel)
@@ -149,6 +150,16 @@ $$R(\Omega) = (I - \Omega)(I + \Omega)^{-1} \in \mathrm{SO}(d), \qquad \Omega^\t
 Solved in $O(d)$ via rank-2 Sherman–Morrison–Woodbury (SMW) updates, undamped transitions conserve energy $\|R h_t\|^2 = \|h_t\|^2$ to machine precision, while damped updates $(1 - \eta) R h_t + u_t$ ($\eta \in (0,1)$) satisfy a strict discrete Lyapunov contraction bound $\|h_t\| \le \|u\|_{\max}/\eta$.
 - **Formalization**: [`docs/thesis/volume_1_dimensional_spaces/proofs/CayleyOrthogonal.lean`](docs/thesis/volume_1_dimensional_spaces/proofs/CayleyOrthogonal.lean), [`lean/SymplecticGeodesicProof.lean`](lean/SymplecticGeodesicProof.lean), [`lean/GeodesicEnergyProof.lean`](lean/GeodesicEnergyProof.lean), [`lean/SymplecticPhaseVolumeProof.lean`](lean/SymplecticPhaseVolumeProof.lean).
 
+### 3.6 Inter-Dimensional Symplectic Cayley Clutch & Impedance-Matched Amplifier Codec
+
+To couple representations across dimensional regimes ($d_{\text{low}} \leftrightarrow d_{\text{high}}$, e.g., $4\text{D}$ Lie rotors, $8\text{D}/24\text{D}$ lattice manifolds, and wide transformer hidden states) without dissipative norm collapse or hyperspherical concentration lockout, [`imf/symplectic_clutch.py`](imf/symplectic_clutch.py) pairs an **Impedance-Matched Amplifier Codec** ($\alpha = \sqrt{d_{\text{high}}/d_{\text{low}}}$ gain + dilated `rfft` spectral lifting + RMS automatic gain control) with a skew-symmetric block generator:
+
+$$\Omega_{\text{clutch}} = \begin{pmatrix} \Omega_1 & -C^\top \\ C & \Omega_2 \end{pmatrix} \in \mathfrak{so}(d_{\text{high}} + d_{\text{low}}), \qquad U = \left(I + \frac{\Delta t}{2}\Omega_{\text{clutch}}\right)^{-1}\left(I - \frac{\Delta t}{2}\Omega_{\text{clutch}}\right)$$
+
+- **Block-Diagonal $\bigoplus_{b=1}^{k} \mathfrak{so}(24)_b$ Scaling**: `BlockDiagonalSymplecticClutch` partitions wide layers (`512D`, `768D`) into register-resident $16 + 8 = 24\text{D}$ warp blocks with fused global-transpose cross-block mixing (`0.317 ms` on SM 12.0, **`17.6×`** faster than dense `linalg.solve`).
+- **Empirical Ablations & Compression ([`docs/reports/NESTED_DIMENSIONAL_CLUTCH_TOWER_RESULTS.md`](docs/reports/NESTED_DIMENSIONAL_CLUTCH_TOWER_RESULTS.md))**: Improves real-corpus validation perplexity across `128D/4L` (`15.50` vs `16.50`), `256D/6L` (`7.99` vs `8.06`), `512D/8L` (`4.59` vs `4.62`), and `768D/12L` (`381M` params: **`3.92` vs `3.93` PPL** at **`3,335 tok/s`**); 200-step $E_8$-PLQ QAT ([`scripts/qat_e8_plq_768d.py`](scripts/qat_e8_plq_768d.py)) compresses the `741.86 MB` `768D` model to **`97.83 MB`** (`7.58×`) at **`4.04` PPL**, and a distilled `15.28M` symplectic drafter ([`scripts/distill_15m_symplectic_drafter.py`](scripts/distill_15m_symplectic_drafter.py)) reaches **`49.8%`** $K=4$ prefix acceptance (`842.5 tok/s`).
+- **Formalization**: **10 machine-checked theorems** (`0 sorry`, CIC axioms only) in [`lean/IMF/SymplecticClutchSpec.lean`](lean/IMF/SymplecticClutchSpec.lean), covering exact Cayley energy conservation, `Matrix.blockDiagonal` direct-sum energy conservation (`block_diagonal_clutch_energy_conservation`), Padé-(2,2) $O(\Delta t^4)$ unitarity error (`1 - 4 A^4 - 4 A^6`), amplifier codec round-trip identity, and ReZero convex norm bounds.
+
 ---
 
 ## 4. Cognitive Architecture: 6-Stage GWT/IIT Closed Loop & 5-Phase Flow State Machine
@@ -214,7 +225,7 @@ To prevent semantic overclaiming on classical or open mathematics, every module 
 | **`PROVED`** | Proves the named mathematical theorem in full generality using Mathlib types and terms (`0 sorry`, CIC axioms only). | `ChevalleyWarningTheoremProof.lean`, `HilbertNullstellensatzProof.lean`, `NakayamasLemmaProof.lean`, `KrullsIntersectionTheoremProof.lean`, `ArtinReesLemmaProof.lean`, `MaschkeSemisimplicityProof.lean`, `SchursLemmaProof.lean`, `WedderburnArtinTheoremProof.lean`, `NielsenSchreierTheoremProof.lean`, `SchurZassenhausProof.lean` |
 | **`MODEL`** | Proves non-trivial algebraic, geometric, or dynamical bounds on an explicit concrete mathematical model (`0 sorry`, CIC axioms only). | `CayleyNormPreservation.lean`, `RiemannianLieGroup.lean`, `MatryoshkaPolytopeProof.lean`, `UnbiasedQuantizationProof.lean`, `LeechSpherePackingProof.lean`, `GyrovectorCurvatureProof.lean`, `OrthoplexVolumeConservationProof.lean`, `SymplecticPhaseVolumeProof.lean` |
 | **`STATED`** | States open conjectures (e.g., Birch–Swinnerton-Dyer, Tate, Hodge, Novikov, Baum–Connes) or frontier literature results via Mathlib's `proof_wanted` macro—type-checked, adding **zero axioms** and claiming **no proof**. | `MotivicBirchSwinnertonDyerProof.lean`, `MotivicTateConjectureProof.lean`, `MotivicBaumConnesProof.lean`, `BlochKatoConjectureProof.lean` |
-| **`NOTES` / `keep-core`** | Architectural domain specifications (`NOTES`) and pure Lean 4 core state-machine specs (`8` `-- imf:keep-core` files under `lean/IMF/`). | `lean/IMF/CognitiveFlowSpec.lean`, `lean/IMF/IMFFileFormatSpec.lean`, `lean/IMF/RiemannianAdamW.lean` |
+| **`NOTES` / `keep-core`** | Architectural domain specifications (`NOTES`) and pure Lean 4 core state-machine specs (`9` `-- imf:keep-core` files under `lean/IMF/`). | `lean/IMF/CognitiveFlowSpec.lean`, `lean/IMF/SymplecticClutchSpec.lean`, `lean/IMF/IMFFileFormatSpec.lean`, `lean/IMF/RiemannianAdamW.lean` |
 
 ---
 
@@ -226,6 +237,7 @@ Physical benchmarks are measured on a single-GPU workstation: **AMD Ryzen 5 7600
 | :--- | :--- | :--- | :--- |
 | **SM 12.0 DRAM & Tensor Core Ceiling** | `cuBLAS` / PyTorch (`forensic_master_benchmark.json`) | **391.86 GB/s** `STREAM` DRAM (`386.39 GB/s` D2D); **44.72–73.09 TFLOPS** FP16/BF16 TC; **152.76 TFLOPS** FP8 E4M3 TC | Measured hardware roofline on RTX 5060 Ti |
 | **Custom CUDA $\mathfrak{so}(4)^8$ Cayley Rotor** | Register-blocked CUDA FP16 kernel (`B=8, H=8, T=2048, D=32`) | **0.050 ms** (**4.34×** faster than `0.217 ms` cuBLAS `einsum`; **1.64×** faster than `0.082 ms` RoPE) | Directly measured via `cudaEventElapsedTime` on SM 12.0 |
+| **Fused SM 12.0 Symplectic Clutch (`.so`)** | [`csrc/fused_blackwell_symplectic_clutch.cu`](csrc/fused_blackwell_symplectic_clutch.cu) + [`imf/cuda_clutch_op.py`](imf/cuda_clutch_op.py) (`__shfl_sync` warp Padé-2 + fused transpose + per-block forward/backward) | **0.317 ms** (`B=8, T=128, D=512/1024 bf16`, **17.6×** faster than `5.579 ms` `linalg.solve`); **`3,335 tok/s`** on `768D/12L` (`381M`) | Forward & autograd backward parity `< 1e-4` vs. PyTorch (`make test-clutch`) |
 | **Triton 3.9 Fused Operators** | `213` `@triton.jit` modules (`imf/`) | **382.20 GB/s** `triton_poincare_swiglu` (**10.50×**); **380.19 GB/s** `rmsnorm` (**7.69×**) | Measured + numerical parity verified against PyTorch |
 | **C++/CUDA `.cu` & `.so` Library** | `175` `csrc/*.cu`, `112` `csrc/*.cpp`, `292` `.so` | **17.83 µs** (`B=1`) / **4.62 ns/tok** (`B=4096`) Leech MoPE; **4.58 µs** SO(4) Lie Rolling KV; **72.54 GB/s** padded `16×17` PLQ transpose | `0` MoPE mismatches; `<1e-6` 1k-step Lie drift; `0.0%` transpose mismatch |
 | **NVMe `io_uring` + Zero-Copy Host→GPU** | [`csrc/fused_iouring_weight_streamer.cpp`](csrc/fused_iouring_weight_streamer.cpp) (`liburing` + `cudaHostRegister`) | **3.683 GB/s** raw `O_DIRECT io_uring` (`QD=8`, `FS_NOCOW_FL`); **2.134 GB/s** end-to-end `NVMe → Pinned Host → RTX 5060 Ti VRAM` (`ext4`, **2.11×** over unpinned `1.012 GB/s`); **14.35 GB/s** PCIe pinned H2D | Host-staged DMA measured; true BAR1 NVMe-to-GPU P2P (`16 GB` Resizable BAR1 verified) tracked in [`docs/KERNEL_P2P_ROADMAP.md`](docs/KERNEL_P2P_ROADMAP.md) |
@@ -249,7 +261,8 @@ Physical benchmarks are measured on a single-GPU workstation: **AMD Ryzen 5 7600
 
 - **Primary Trained Foundation Coprocessor**: `imf-foundation-1.14b` (`checkpoints/imf_foundation_1b.imf`, `4.35 GB` — 16 layers, 16 MoE experts, top-2 routing, 8D Lie algebra; `132.65 tok/s` native LibTorch speculative engine per [`MODEL_CARD.md`](MODEL_CARD.md)) and `imf-drafter-15m-v2` (`checkpoints/imf_drafter_distilled_15m_v2.imf`).
 - **PLQ & Lattice Architecture Containers**: `imf-70b-plq` (`4.74 GB`), `imf-foundation-7b-gosset` / `v2` (`235 MB`), `imf-100b-leech-mope` / `v2` (router/structural containers), `llama-3.3-70b-core`, and `qwen-2.5-72b-core`.
-- **WEFT Sub-Bit Microkernel Containers**: `weft2-extended-rlvr`, `weft2-tool-grpo`, `weft2-sft-15k`, `weft3-tool-grpo` (AVX-512 VNNI), `weft4-foundation-5k` (AVX-512 BF16), and `weft5-extended-rlvr` (AVX-512 BITALG).
+- **WEFT Sub-Bit Microkernel Containers & Bidirectional Converters**: `weft2-extended-rlvr`, `weft2-tool-grpo`, `weft2-sft-15k`, `weft3-tool-grpo` (AVX-512 VNNI), `weft4-foundation-5k` (AVX-512 BF16), and `weft5-extended-rlvr` (AVX-512 BITALG), bridged via `/v1/clutch/bridge` (`53,675 tok/s` steady-state) and bidirectional container converters [`imf/weft_to_imf_converter.py`](imf/weft_to_imf_converter.py) and [`imf/imf_to_weft_converter.py`](imf/imf_to_weft_converter.py).
+- **Symplectic Clutch NextGen Polytope Checkpoints**: `imf-nextgen-clutch-768d` (`checkpoints/imf_nextgen_clutch_768d_2k.imf`, `381M` params, `3.92` PPL), `imf-nextgen-clutch-768d-e8` (`checkpoints/imf_nextgen_clutch_768d_e8_plq.imf`, `97.83 MB` 2-bit $E_8$-QAT, `4.04` PPL), `imf-nextgen-clutch-512d` (`checkpoints/imf_nextgen_clutch_512d_v2.imf`, `4.59` PPL), and `imf-symplectic-drafter-15m` (`checkpoints/imf_symplectic_drafter_15m.imf`, `15.28M` params, `49.8%` $K=4$ accept rate).
 - **Council Arbitrator & 13 Tri-Generational Domain Squads**: `imf-council-model` plus versioned (`-a`, `-b`, `-c`) domain profiles across `imf-coders`, `imf-planners`, `imf-itsec`, `imf-reverse`, `imf-chemistry`, `imf-math`, `imf-bio`, `imf-genomics`, `imf-medical`, `imf-physics`, `imf-systems`, `imf-robotics`, and `imf-multimodal` (documented in [`docs/manuals/IMF_SPECIALIZED_FLEET_TEAMS_MATRIX.md`](docs/manuals/IMF_SPECIALIZED_FLEET_TEAMS_MATRIX.md)).
 
 ---
@@ -304,6 +317,9 @@ lake build
 # Audit axiom purity (#print axioms whitelist: propext, Classical.choice, Quot.sound) and Mathlib standards
 uv run python scripts/verify_lean4_axioms.py
 uv run python scripts/verify_mathlib_proof_integrity.py --all --strict
+
+# Build SM 12.0 symplectic clutch CUDA .so, verify all 10 Lean clutch theorems, and run 18 clutch parity/bridge tests
+make test-clutch
 ```
 
 ### 3. Verify All Four Monograph Volumes (*The Sacred Sanctum*)

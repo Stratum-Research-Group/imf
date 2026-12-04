@@ -79,6 +79,17 @@ def _get_lib() -> Optional[ctypes.CDLL]:
             ctypes.c_int,
             ctypes.c_void_p,
         ]
+        lib.launch_fused_symplectic_clutch_per_block_bwd_f32.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_void_p,
+        ]
         _LIB = lib
     return _LIB
 
@@ -260,6 +271,7 @@ fused_symplectic_clutch_transposed.register_autograd(
 )
 
 
+@torch.library.custom_op("imf::fused_symplectic_clutch_per_block", mutates_args=())
 def fused_symplectic_clutch_per_block(
     z_blocks: torch.Tensor,
     a_blocks: torch.Tensor,
@@ -269,17 +281,12 @@ def fused_symplectic_clutch_per_block(
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """
     Per-block distinct skew generators: a_blocks has shape (num_blocks, D, D).
-    Uses SM 12.0 CUDA kernel for forward inference; falls back to batched bmm for autograd/CPU.
+    Uses SM 12.0 CUDA kernel for both forward and backward; falls back to bmm on CPU.
     """
     N_rows, D = z_blocks.shape
     N_batch = N_rows // num_blocks
     lib = _get_lib()
-    if (
-        lib is not None
-        and z_blocks.is_cuda
-        and not (z_blocks.requires_grad or a_blocks.requires_grad)
-        and D <= 32
-    ):
+    if lib is not None and z_blocks.is_cuda and D <= 32:
         z_c = z_blocks.contiguous().float()
         a_c = a_blocks.contiguous().float()
         hh_out = torch.empty((N_batch, b_high * num_blocks), device=z_blocks.device, dtype=torch.float32)
@@ -291,12 +298,80 @@ def fused_symplectic_clutch_per_block(
         )
         return hh_out.to(z_blocks.dtype), hl_out.to(z_blocks.dtype)
 
-    zb = z_blocks.view(N_batch, num_blocks, D).permute(1, 0, 2)  # (num_blocks, N_batch, D)
-    at = a_blocks.transpose(-1, -2)  # (num_blocks, D, D)
+    zb = z_blocks.view(N_batch, num_blocks, D).permute(1, 0, 2)
+    at = a_blocks.transpose(-1, -2)
     az = torch.bmm(zb, at)
     a2z = torch.bmm(az, at)
     a3z = torch.bmm(a2z, at)
-    out = (zb + 2.0 * (az + a2z + a3z)).permute(1, 0, 2)  # (N_batch, num_blocks, D)
+    out = (zb + 2.0 * (az + a2z + a3z)).permute(1, 0, 2)
     hh_p = out[:, :, :b_high].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_high)
     hl_p = out[:, :, b_high:].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_low)
     return hh_p, hl_p
+
+
+@fused_symplectic_clutch_per_block.register_fake
+def _fused_symplectic_clutch_per_block_fake(
+    z_blocks: torch.Tensor,
+    a_blocks: torch.Tensor,
+    num_blocks: int,
+    b_high: int,
+    b_low: int,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    N_batch = z_blocks.shape[0] // num_blocks
+    return (
+        torch.empty((N_batch, b_high * num_blocks), device=z_blocks.device, dtype=z_blocks.dtype),
+        torch.empty((N_batch, b_low * num_blocks), device=z_blocks.device, dtype=z_blocks.dtype),
+    )
+
+
+def _setup_per_block_context(ctx, inputs, output):
+    z_blocks, a_blocks, num_blocks, b_high, b_low = inputs
+    ctx.save_for_backward(z_blocks, a_blocks)
+    ctx.num_blocks = num_blocks
+    ctx.b_high = b_high
+    ctx.b_low = b_low
+
+
+def _backward_per_block(ctx, grad_hh: torch.Tensor, grad_hl: torch.Tensor):
+    z_blocks, a_blocks = ctx.saved_tensors
+    nb, bh, bl = ctx.num_blocks, ctx.b_high, ctx.b_low
+    D = bh + bl
+    N_batch = grad_hh.shape[0]
+    g_hh_b = grad_hh.view(N_batch, bh, nb).transpose(1, 2)
+    g_hl_b = grad_hl.view(N_batch, bl, nb).transpose(1, 2)
+    g = torch.cat([g_hh_b, g_hl_b], dim=-1).reshape(-1, D).contiguous().float()
+    zf = z_blocks.contiguous().float()
+    af = a_blocks.contiguous().float()
+    N_rows = zf.shape[0]
+    lib = _get_lib()
+    if lib is not None and z_blocks.is_cuda and D <= 32:
+        grad_z_f = torch.empty_like(zf)
+        grad_a_f = torch.zeros_like(af)
+        stream = torch.cuda.current_stream(z_blocks.device).cuda_stream
+        lib.launch_fused_symplectic_clutch_per_block_bwd_f32(
+            zf.data_ptr(), g.data_ptr(), af.data_ptr(),
+            grad_z_f.data_ptr(), grad_a_f.data_ptr(),
+            N_rows, nb, D, stream
+        )
+        return grad_z_f.to(z_blocks.dtype), grad_a_f.to(a_blocks.dtype), None, None, None
+
+    zb = zf.view(N_batch, nb, D).permute(1, 0, 2)
+    gb = g.view(N_batch, nb, D).permute(1, 0, 2)
+    at = af.transpose(-1, -2)
+    z1 = torch.bmm(zb, at)
+    z2 = torch.bmm(z1, at)
+    g1 = torch.bmm(gb, af)
+    g2 = torch.bmm(g1, af)
+    g3 = torch.bmm(g2, af)
+    grad_z = (gb + 2.0 * (g1 + g2 + g3)).permute(1, 0, 2).reshape(N_rows, D)
+    grad_a = 2.0 * (
+        torch.bmm(gb.transpose(-1, -2), zb + z1 + z2)
+        + torch.bmm(g1.transpose(-1, -2), zb + z1)
+        + torch.bmm(g2.transpose(-1, -2), zb)
+    )
+    return grad_z.to(z_blocks.dtype), grad_a.to(a_blocks.dtype), None, None, None
+
+
+fused_symplectic_clutch_per_block.register_autograd(
+    _backward_per_block, setup_context=_setup_per_block_context
+)

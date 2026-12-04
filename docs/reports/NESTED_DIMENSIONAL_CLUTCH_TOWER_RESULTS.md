@@ -53,18 +53,22 @@ The test models a nested 3-tier dimensional hierarchy connected by inter-dimensi
 
 ## 4. Production Integration & Hardware Verification Summary
 
-- **Lean 4 Formalization ([`lean/IMF/SymplecticClutchSpec.lean`](../../lean/IMF/SymplecticClutchSpec.lean)):** 8 theorems (`symplectic_clutch_skew`, `symplectic_clutch_cayley_orthogonal`, `symplectic_clutch_energy_conservation`, `amplifier_codec_roundtrip`, `dissipative_strict_contraction`, `pade2_skew_unitarity_error`, `gated_clutch_convex_norm_bound`, `composed_isometry_norm_preservation`) verified clean under `lake env lean` and `verify_lean4_axioms.py` (`0 sorry`, standard CIC axioms only).
+- **Lean 4 Formalization ([`lean/IMF/SymplecticClutchSpec.lean`](../../lean/IMF/SymplecticClutchSpec.lean)):** 10 theorems (`symplectic_clutch_skew`, `symplectic_clutch_cayley_orthogonal`, `symplectic_clutch_energy_conservation`, `amplifier_codec_roundtrip`, `dissipative_strict_contraction`, `pade2_skew_unitarity_error`, `gated_clutch_convex_norm_bound`, `composed_isometry_norm_preservation`, `block_diagonal_clutch_skew`, `block_diagonal_clutch_energy_conservation`) verified clean under `lake env lean` and `verify_lean4_axioms.py` (`0 sorry`, standard CIC axioms `[propext, Classical.choice, Quot.sound]` only).
 - **768D / 12-Layer / 2,000-Step Real-Corpus GPU Ablation (`381M` Params, `frontier_technical_tokens_4k.pt`, RTX 5060 Ti):**
   - `NextGen_Polytope_NoClutch` (`373.9M`): `final_ppl=3.93` (`ce=1.3685`), `3,225 tok/s`, `vram=4417.4 MiB`
   - `NextGen_Polytope_SymplecticClutch` (`381.0M`, single-step `BlockDiagonal` + fused SM 12.0 transpose): **`final_ppl=3.92`** (`ce=1.3652`), **`3,335 tok/s`**, `vram=4563.5 MiB`, exported `checkpoints/imf_nextgen_clutch_768d_2k.imf` (`741.86 MB`).
+- **200-Step $E_8$-PLQ Quantization-Aware Fine-Tuning (QAT) & Compact Export ([`scripts/qat_e8_plq_768d.py`](../../scripts/qat_e8_plq_768d.py)):**
+  - Recovered `768D/12L` 2-bit Gosset $E_8$ quantized validation perplexity (`block_size=512`) from `zero_shot_ppl=4.95` to **`qat_ppl=4.04`** (vs. `3.92` FP16 teacher) and exported `checkpoints/imf_nextgen_clutch_768d_e8_plq.imf` at **`97.83 MB`** (`7.58×` compression vs. `741.86 MB`).
+- **Distilled `15.28M` Symplectic Drafter ([`scripts/distill_15m_symplectic_drafter.py`](../../scripts/distill_15m_symplectic_drafter.py)):**
+  - Distilled `IMFNextGenPolytopeLM` (`d_model=320, num_layers=3, num_heads=8, num_experts=6`, `15.28M` params, `33.23 MB` `.imf` v2) from the `381M` (`3.92` PPL) teacher over 450 KL+CE steps: **`prefix_accept_rate=0.498`** (`510/1024` contiguous $K=4$ draft tokens accepted, `3.98×` higher than unaligned `0.125`) and **`842.5 tok/s`** effective `bfloat16` speculative decoding (`B_spec=16` on RTX 5060 Ti).
 - **Isolated Clutch Layer Microbenchmark (`B=8, T=128, D=512/1024 bf16`):**
   - `exact (linalg.solve)`: `5.579 ms` | `pade2 (rank=8)`: `0.649 ms` | `block_diag_so24_sm120` (fused-transpose SM 12.0 `.so`): **`0.317 ms` (`17.6×` speedup)**.
 - **512D / 8-Layer / 1,200-Step Real-Corpus GPU Ablation (`frontier_technical_tokens_4k.pt`, RTX 5060 Ti):**
   - `NextGen_Polytope_NoClutch`: `final_ppl=4.62` (`ce=1.5296`), `6,042 tok/s`, `expert_cv=0.0976`, `vram=1472.7 MiB`
   - `NextGen_Polytope_SymplecticClutch` (`BlockDiagonalSymplecticClutch` $\mathfrak{so}(24)^{\oplus 64}$ + global transpose mix, SM 12.0 `.so`): **`final_ppl=4.59`** (`ce=1.5242`), `3,669 tok/s`, **`expert_cv=0.0778`**, `vram=1569.9 MiB`, exported `checkpoints/imf_nextgen_clutch_512d_v2.imf` (`228.41 MB`).
-- **256D / 6-Layer / 600-Step Real-Corpus GPU Ablation (`frontier_technical_tokens_4k.pt`, RTX 5060 Ti):**
-  - `NextGen_Polytope_NoClutch`: `final_ppl=8.06` (`ce=2.0870`), `3,326 tok/s`, `expert_cv=0.003`, `vram=393.7 MiB`
-  - `NextGen_Polytope_SymplecticClutch` (ReZero + `pade2` + `rank=8` + `fft_lift`): **`final_ppl=7.99`** (`ce=2.0777`), **`3,656 tok/s`**, `expert_cv=0.003`, `vram=443.3 MiB`
-- **Real-Token `.weft` $\to$ `IMF` Bridge (`weft2_sft_15k.weft`):** **`53,675 tok/s`** (CUDA-event steady state), `max_norm_drift=9.54e-07`.
-- **Aligned Speculative `.weft` $\to$ `IMF` Verify (`weft2_sft_15k.weft`):** `accept_rate=0.125`, **`2,393 tok/s`** (CUDA-event steady state).
-- **Suite Verification:** `make test-clutch` (`nvcc` + `lake env lean` + `pytest`: 13/13 passed), `make test-forensics` (7/7 passed), `make test-kernels` (3/3 passed).
+- **256D / 6-Layer Real-Corpus GPU Ablations (`frontier_technical_tokens_4k.pt`, RTX 5060 Ti):**
+  - Shared-generator `pade2 + rank=8 + fft_lift` (600 steps): `NoClutch` `8.06` PPL (`3,326 tok/s`) vs. `SymplecticClutch` **`7.99` PPL (`3,656 tok/s`)**.
+  - Heterogeneous `per_block_weights=True` ($\bigoplus_{b=1}^{32} \mathfrak{so}(24)_b$, SM 12.0 per-block forward/backward custom op, 500 steps): `NoClutch` `9.55` PPL (`6,881 tok/s`) vs. `SymplecticClutch` `9.56` PPL (**`7,044 tok/s`**).
+- **Bidirectional `.imf` $\leftrightarrow$ `.weft` Interoperability ([`imf/imf_to_weft_converter.py`](../../imf/imf_to_weft_converter.py), [`imf/weft_to_imf_converter.py`](../../imf/weft_to_imf_converter.py)):**
+  - Verified lossless uint32 bitboard pack/unpack parity and end-to-end `.imf` $\to$ `.weft` (`WEFTMOD\x01` LittleBit-2 dual-path SVD bitboards) $\to$ `.imf` model reconstruction, plus `53,675 tok/s` real-token `.weft` $\to$ `IMF` bridge throughput (`max_norm_drift=9.54e-07`).
+- **Suite Verification:** `make test-clutch` (`nvcc` + `lake env lean` 10 theorems + `pytest`: 18/18 passed, `0 warnings`), `make test-forensics` (7/7 passed), `make test-kernels` (3/3 passed).
