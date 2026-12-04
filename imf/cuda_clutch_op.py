@@ -36,6 +36,17 @@ def _get_lib() -> Optional[ctypes.CDLL]:
             ctypes.c_int,
             ctypes.c_void_p,
         ]
+        lib.launch_fused_symplectic_clutch_transposed_f32.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_void_p,
+        ]
         _LIB = lib
     return _LIB
 
@@ -96,3 +107,41 @@ def _backward(ctx, grad_out: torch.Tensor):
 
 
 fused_symplectic_clutch_op.register_autograd(_backward, setup_context=_setup_context)
+
+
+def fused_symplectic_clutch_transposed(
+    z_blocks: torch.Tensor,
+    a_mat: torch.Tensor,
+    num_blocks: int,
+    b_high: int,
+    b_low: int,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """
+    Fused SM 12.0 Pade-(2,2) step + global (num_blocks, b_dim) transpose write.
+    z_blocks: (N_batch * num_blocks, b_high + b_low)
+    Returns (hh_perm: (N_batch, num_blocks * b_high), hl_perm: (N_batch, num_blocks * b_low)).
+    """
+    N_rows, D = z_blocks.shape
+    N_batch = N_rows // num_blocks
+    lib = _get_lib()
+    if (
+        lib is not None
+        and z_blocks.is_cuda
+        and not (z_blocks.requires_grad or a_mat.requires_grad)
+        and D <= 32
+    ):
+        z_c = z_blocks.contiguous().float()
+        a_c = a_mat.contiguous().float()
+        hh_out = torch.empty((N_batch, b_high * num_blocks), device=z_blocks.device, dtype=torch.float32)
+        hl_out = torch.empty((N_batch, b_low * num_blocks), device=z_blocks.device, dtype=torch.float32)
+        stream = torch.cuda.current_stream(z_blocks.device).cuda_stream
+        lib.launch_fused_symplectic_clutch_transposed_f32(
+            z_c.data_ptr(), a_c.data_ptr(), hh_out.data_ptr(), hl_out.data_ptr(),
+            N_rows, num_blocks, b_high, b_low, stream
+        )
+        return hh_out.to(z_blocks.dtype), hl_out.to(z_blocks.dtype)
+
+    out = fused_symplectic_clutch_op(z_blocks, a_mat).view(N_batch, num_blocks, D)
+    hh_p = out[:, :, :b_high].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_high)
+    hl_p = out[:, :, b_high:].transpose(1, 2).contiguous().reshape(N_batch, num_blocks * b_low)
+    return hh_p, hl_p

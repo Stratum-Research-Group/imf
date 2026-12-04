@@ -121,3 +121,73 @@ extern "C" void launch_fused_symplectic_clutch_bf16(
         N, D
     );
 }
+
+extern "C" __global__ void fused_blackwell_symplectic_clutch_transposed_f32(
+    const float* __restrict__ z_in,   // [N_batch * num_blocks, b_high + b_low]
+    const float* __restrict__ a_mat,  // [D, D] where D = b_high + b_low
+    float* __restrict__ hh_out,       // [N_batch, b_high * num_blocks]
+    float* __restrict__ hl_out,       // [N_batch, b_low * num_blocks]
+    int N_rows,
+    int num_blocks,
+    int b_high,
+    int b_low
+) {
+    int row = blockIdx.x * blockDim.y + threadIdx.y;
+    int lane = threadIdx.x;
+    int D = b_high + b_low;
+    if (row >= N_rows) return;
+
+    float z_val = (lane < D) ? z_in[row * D + lane] : 0.0f;
+
+    float az = 0.0f;
+    for (int k = 0; k < D; ++k) {
+        float zk = __shfl_sync(0xffffffff, z_val, k);
+        float a_lk = (lane < D) ? a_mat[lane * D + k] : 0.0f;
+        az += a_lk * zk;
+    }
+
+    float a2z = 0.0f;
+    for (int k = 0; k < D; ++k) {
+        float azk = __shfl_sync(0xffffffff, az, k);
+        float a_lk = (lane < D) ? a_mat[lane * D + k] : 0.0f;
+        a2z += a_lk * azk;
+    }
+
+    float a3z = 0.0f;
+    for (int k = 0; k < D; ++k) {
+        float a2zk = __shfl_sync(0xffffffff, a2z, k);
+        float a_lk = (lane < D) ? a_mat[lane * D + k] : 0.0f;
+        a3z += a_lk * a2zk;
+    }
+
+    if (lane < D) {
+        float out_val = z_val + 2.0f * (az + a2z + a3z);
+        int batch_idx = row / num_blocks;
+        int block_idx = row % num_blocks;
+        if (lane < b_high) {
+            hh_out[batch_idx * (b_high * num_blocks) + lane * num_blocks + block_idx] = out_val;
+        } else {
+            int l_lane = lane - b_high;
+            hl_out[batch_idx * (b_low * num_blocks) + l_lane * num_blocks + block_idx] = out_val;
+        }
+    }
+}
+
+extern "C" void launch_fused_symplectic_clutch_transposed_f32(
+    const float* z_in,
+    const float* a_mat,
+    float* hh_out,
+    float* hl_out,
+    int N_rows,
+    int num_blocks,
+    int b_high,
+    int b_low,
+    cudaStream_t stream
+) {
+    if (b_high + b_low > 32 || N_rows <= 0) return;
+    dim3 block(32, 4);
+    dim3 grid((N_rows + 3) / 4);
+    fused_blackwell_symplectic_clutch_transposed_f32<<<grid, block, 0, stream>>>(
+        z_in, a_mat, hh_out, hl_out, N_rows, num_blocks, b_high, b_low
+    );
+}
