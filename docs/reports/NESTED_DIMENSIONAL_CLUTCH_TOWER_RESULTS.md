@@ -54,6 +54,11 @@ The test models a nested 3-tier dimensional hierarchy connected by inter-dimensi
 ## 4. Production Integration & Hardware Verification Summary
 
 - **Lean 4 Formalization ([`lean/IMF/SymplecticClutchSpec.lean`](../../lean/IMF/SymplecticClutchSpec.lean)):** 8 theorems (`symplectic_clutch_skew`, `symplectic_clutch_cayley_orthogonal`, `symplectic_clutch_energy_conservation`, `amplifier_codec_roundtrip`, `dissipative_strict_contraction`, `pade2_skew_unitarity_error`, `gated_clutch_convex_norm_bound`, `composed_isometry_norm_preservation`) verified clean under `lake env lean` and `verify_lean4_axioms.py` (`0 sorry`, standard CIC axioms only).
+- **768D / 12-Layer / 2,000-Step Real-Corpus GPU Ablation (`381M` Params, `frontier_technical_tokens_4k.pt`, RTX 5060 Ti):**
+  - `NextGen_Polytope_NoClutch` (`373.9M`): `final_ppl=3.93` (`ce=1.3685`), `3,225 tok/s`, `vram=4417.4 MiB`
+  - `NextGen_Polytope_SymplecticClutch` (`381.0M`, single-step `BlockDiagonal` + fused SM 12.0 transpose): **`final_ppl=3.92`** (`ce=1.3652`), **`3,335 tok/s`**, `vram=4563.5 MiB`, exported `checkpoints/imf_nextgen_clutch_768d_2k.imf` (`741.86 MB`).
+- **Isolated Clutch Layer Microbenchmark (`B=8, T=128, D=512/1024 bf16`):**
+  - `exact (linalg.solve)`: `5.579 ms` | `pade2 (rank=8)`: `0.649 ms` | `block_diag_so24_sm120` (fused-transpose SM 12.0 `.so`): **`0.317 ms` (`17.6×` speedup)**.
 - **512D / 8-Layer / 1,200-Step Real-Corpus GPU Ablation (`frontier_technical_tokens_4k.pt`, RTX 5060 Ti):**
   - `NextGen_Polytope_NoClutch`: `final_ppl=4.62` (`ce=1.5296`), `6,042 tok/s`, `expert_cv=0.0976`, `vram=1472.7 MiB`
   - `NextGen_Polytope_SymplecticClutch` (`BlockDiagonalSymplecticClutch` $\mathfrak{so}(24)^{\oplus 64}$ + global transpose mix, SM 12.0 `.so`): **`final_ppl=4.59`** (`ce=1.5242`), `3,669 tok/s`, **`expert_cv=0.0778`**, `vram=1569.9 MiB`, exported `checkpoints/imf_nextgen_clutch_512d_v2.imf` (`228.41 MB`).

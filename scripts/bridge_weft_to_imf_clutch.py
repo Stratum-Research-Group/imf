@@ -61,7 +61,7 @@ def main() -> None:
     h_high_next, h_low_next, k_gate = clutch(h_high_seq, h_low_seq)
     post_norm = torch.sqrt((h_high_next ** 2).sum(dim=-1) + (h_low_next ** 2).sum(dim=-1))
 
-    norm_drift = float((post_norm - pre_norm).abs().max())
+    norm_drift = float((post_norm - pre_norm).detach().abs().max())
     decoded_low = codec.decode(h_high_next)
 
     assert norm_drift < 1e-12, f"Symplectic norm drift too high: {norm_drift}"
