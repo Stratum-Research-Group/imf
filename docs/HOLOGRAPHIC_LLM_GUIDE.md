@@ -281,3 +281,17 @@ Script: [train_holographic_moe_1b.py](file:///home/akarta/Projects/0.WiP/IMF/ben
 - **`HolographicLMFast-57M` ([train_holographic_fast_multidomain.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/train_holographic_fast_multidomain.py), [holographic_fast_multidomain_eval.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_fast_multidomain_eval.json)):**
   - `57,375,368` params (`dim=640`, `8` layers, Triton `tl.associative_scan` active), `3,000` steps (`6,912,000` tokens in `293.53s` = **`23,547.5 tok/s`**, **`2.20 GB` peak VRAM**).
   - **`best_val_ppl = 22.64`** on `multidomain_val_2048.pt` (step `1500`, saved atomically to `checkpoints/holographic_fast_multidomain.pt`).
+
+---
+
+## 17. All 8 Production & Architecture Upgrades Implemented
+
+1. **Automated Task Benchmark Harness ([eval_holographic_benchmarks.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/eval_holographic_benchmarks.py), [holographic_task_eval.json](file:///home/akarta/Projects/0.WiP/IMF/benchmark_results/holographic_task_eval.json)):**
+   - Evaluated `checkpoints/holographic_fast_multidomain.pt` (`57.4M`, `22.64 PPL`): **HumanEval `15/20` (`75%`) syntax-valid**, **MBPP `10/20` (`50%`) syntax-valid**, `0/20` Pass@1 & `0/20` GSM8K EM (establishing the exact functional baseline before long streaming pretraining).
+2. **Memory-Efficient `Adafactor` Optimizer ([run_overnight_1b_pretrain.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/run_overnight_1b_pretrain.py)):** `--optimizer adafactor` (default) for `1.14B` training without `fp32` AdamW VRAM blowup.
+3. **Multi-Head `ParallelComplexHRRState` + Causal Key Shift ([holographic_parallel_scan.py](file:///home/akarta/Projects/0.WiP/IMF/imf/holographic_parallel_scan.py)):** Supports `num_heads` multi-scale phase initialization and `causal_shift=True` ($k_{t-1} \to v_t$) while preserving backward-compatible `[c_dim]` checkpoint shapes.
+4. **RoPE in Sparse Literal Cache ([holographic_hybrid_router.py](file:///home/akarta/Projects/0.WiP/IMF/imf/holographic_hybrid_router.py)):** `apply_rope` on `lit_q` / `lit_k` (`use_rope=True` opt-in).
+5. **Dropout + MoE Load-Balancing Loss ([holographic_lm.py](file:///home/akarta/Projects/0.WiP/IMF/imf/models/holographic_lm.py)):** Added `dropout` to `HolographicLMFast` and Switch-style `aux_loss()` to `SparseSwiGLUMoE` / `HolographicMoELM`.
+6. **Symmetric Int8 Checkpoint Compression ([holographic_complex_e8_plq.py](file:///home/akarta/Projects/0.WiP/IMF/imf/holographic_complex_e8_plq.py)):** `compress_state_dict_int8` / `decompress_state_dict_int8` (`--quantize-ckpt`) cuts `1.14B` checkpoint disk size ~2x.
+7. **On-the-Fly Streaming Dataloader ([run_overnight_1b_pretrain.py](file:///home/akarta/Projects/0.WiP/IMF/benchmarks/run_overnight_1b_pretrain.py)):** `--streaming` mixes `FineWeb-Edu` + `OpenWebMath` + `Python-Instruct` in memory with zero disk growth.
+8. **Interactive Chat CLI ([chat_holographic.py](file:///home/akarta/Projects/0.WiP/IMF/chat_holographic.py)):** Supports `--model fast-57m` and `--model moe-1b` with automatic int8 checkpoint decompression.

@@ -98,3 +98,26 @@ def test_complex_e8_phase_preservation():
     err_naive = mean_phase_err(z, q_naive)
     err_polar = mean_phase_err(z, q_polar)
     assert err_polar < err_naive
+
+
+def test_multihead_shifted_hrr_and_int8_compression():
+    from imf.holographic_complex_e8_plq import compress_state_dict_int8, decompress_state_dict_int8
+    from imf.models.holographic_lm import HolographicLMFast, SparseSwiGLUMoE
+
+    layer = ParallelComplexHRRState(dim=64, num_heads=4, causal_shift=True)
+    x = torch.randn(2, 16, 64)
+    out = layer(x)
+    assert out.shape == (2, 16, 64)
+
+    fast = HolographicLMFast(vocab_size=64, dim=64, num_layers=1, dropout=0.1)
+    ids = torch.randint(0, 64, (2, 12))
+    logits = fast(ids)
+    assert logits.shape == (2, 12, 64)
+
+    comp = compress_state_dict_int8(fast.state_dict())
+    restored = decompress_state_dict_int8(comp)
+    assert set(restored.keys()) == set(fast.state_dict().keys())
+
+    moe = SparseSwiGLUMoE(dim=64, hidden_dim=128, num_experts=16, top_k=2)
+    _ = moe(torch.randn(2, 8, 64))
+    assert moe.last_aux_loss is not None and torch.isfinite(moe.last_aux_loss)

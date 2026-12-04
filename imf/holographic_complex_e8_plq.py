@@ -83,3 +83,33 @@ class ComplexE8Quantizer(nn.Module):
         step = (2.0 * math.pi) / self.phase_levels
         q_phase = torch.round(phase / step) * step
         return q_mag * torch.exp(1j * q_phase)
+
+
+def compress_state_dict_int8(state_dict: dict[str, torch.Tensor]) -> dict[str, object]:
+    """
+    Compresses >=2D weight tensors in a checkpoint state_dict to symmetric int8 + fp16
+    per-row scales (~2x smaller than bf16, ~4x smaller than fp32) for disk-safe saving.
+    """
+    compressed: dict[str, object] = {}
+    for k, v in state_dict.items():
+        if torch.is_tensor(v) and v.ndim >= 2 and v.numel() >= 4096 and v.is_floating_point():
+            v_f = v.detach().float()
+            scale = v_f.abs().amax(dim=-1, keepdim=True).clamp_min(1e-8) / 127.0
+            q = torch.round(v_f / scale).clamp(-127, 127).to(torch.int8)
+            compressed[k] = {"__qint8__": True, "q": q.cpu(), "s": scale.half().cpu(), "dtype": str(v.dtype)}
+        else:
+            compressed[k] = v.detach().cpu() if torch.is_tensor(v) else v
+    return compressed
+
+
+def decompress_state_dict_int8(compressed: dict[str, object]) -> dict[str, torch.Tensor]:
+    """Restores a state_dict compressed with compress_state_dict_int8."""
+    restored: dict[str, torch.Tensor] = {}
+    for k, v in compressed.items():
+        if isinstance(v, dict) and v.get("__qint8__"):
+            dtype_str = v.get("dtype", "torch.bfloat16")
+            target_dtype = getattr(torch, dtype_str.split(".")[-1], torch.bfloat16)
+            restored[k] = (v["q"].float() * v["s"].float()).to(target_dtype)
+        else:
+            restored[k] = v
+    return restored

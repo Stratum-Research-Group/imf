@@ -118,6 +118,7 @@ class SparseSwiGLUMoE(nn.Module):
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+        self.last_aux_loss: torch.Tensor | None = None
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
@@ -126,6 +127,7 @@ class SparseSwiGLUMoE(nn.Module):
 
         z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
         logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        router_probs = F.softmax(logits, dim=-1)  # [N, E]
         top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
         weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
 
@@ -140,6 +142,10 @@ class SparseSwiGLUMoE(nn.Module):
         sorted_w = flat_weights[order]     # [N * K, 1]
 
         counts = torch.bincount(sorted_experts, minlength=self.num_experts)
+        # Switch-style load-balancing auxiliary loss
+        frac_routed = counts.float() / max(1, n_tok * self.top_k)
+        mean_prob = router_probs.mean(dim=0)
+        self.last_aux_loss = self.num_experts * torch.sum(frac_routed * mean_prob)
 
         if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
             offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
@@ -225,6 +231,16 @@ class HolographicMoELM(nn.Module):
                 h = layer(h)
         return self.lm_head(self.norm_f(h))
 
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
+
     @torch.no_grad()
     def generate(
         self,
@@ -258,15 +274,16 @@ class HolographicFastLayer(nn.Module):
     Omits per-layer MERA/Golay overhead for 10x+ faster pretraining throughput.
     """
 
-    def __init__(self, dim: int, top_k: int = 32, init_decay: float = 0.95):
+    def __init__(self, dim: int, top_k: int = 32, init_decay: float = 0.95, dropout: float = 0.0):
         super().__init__()
         self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k, init_decay=init_decay)
+        self.drop = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
         self.ffn_norm = nn.RMSNorm(dim)
         self.ffn = SwiGLU(dim)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.hybrid(x)
-        x = x + self.ffn(self.ffn_norm(x))
+        x = x + self.drop(self.ffn(self.ffn_norm(x)))
         return x
 
 
@@ -282,26 +299,41 @@ class HolographicLMFast(nn.Module):
         num_layers: int = 6,
         top_k: int = 32,
         init_decay: float = 0.95,
+        dropout: float = 0.0,
     ):
         super().__init__()
         self.vocab_size = vocab_size
         self.dim = dim
         self.tok_emb = nn.Embedding(vocab_size, dim)
         nn.init.normal_(self.tok_emb.weight, std=0.02)
+        self.drop = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
         self.layers = nn.ModuleList(
-            [HolographicFastLayer(dim=dim, top_k=top_k, init_decay=init_decay) for _ in range(num_layers)]
+            [
+                HolographicFastLayer(dim=dim, top_k=top_k, init_decay=init_decay, dropout=dropout)
+                for _ in range(num_layers)
+            ]
         )
         self.norm_f = nn.RMSNorm(dim)
         self.lm_head = nn.Linear(dim, vocab_size, bias=False)
         self.lm_head.weight = self.tok_emb.weight
 
     def forward(self, input_ids: torch.Tensor, prompt_mask: torch.Tensor | None = None) -> torch.Tensor:
-        h = self.tok_emb(input_ids)
+        h = self.drop(self.tok_emb(input_ids))
         if prompt_mask is not None:
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
             h = layer(h)
         return self.lm_head(self.norm_f(h))
+
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
 
     @torch.no_grad()
     def generate(
@@ -353,6 +385,7 @@ class SparseSwiGLUMoE(nn.Module):
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+        self.last_aux_loss: torch.Tensor | None = None
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
@@ -361,6 +394,7 @@ class SparseSwiGLUMoE(nn.Module):
 
         z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
         logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        router_probs = F.softmax(logits, dim=-1)  # [N, E]
         top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
         weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
 
@@ -375,6 +409,10 @@ class SparseSwiGLUMoE(nn.Module):
         sorted_w = flat_weights[order]     # [N * K, 1]
 
         counts = torch.bincount(sorted_experts, minlength=self.num_experts)
+        # Switch-style load-balancing auxiliary loss
+        frac_routed = counts.float() / max(1, n_tok * self.top_k)
+        mean_prob = router_probs.mean(dim=0)
+        self.last_aux_loss = self.num_experts * torch.sum(frac_routed * mean_prob)
 
         if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
             offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
@@ -459,6 +497,16 @@ class HolographicMoELM(nn.Module):
             else:
                 h = layer(h)
         return self.lm_head(self.norm_f(h))
+
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
 
     @torch.no_grad()
     def generate(
@@ -573,6 +621,16 @@ class HolographicLMv3(nn.Module):
         h = h + torch.sigmoid(self.ecc_gate) * (ecc_out - h)
         return self.lm_head(self.norm_f(h))
 
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
+
     @torch.no_grad()
     def generate(
         self,
@@ -623,6 +681,7 @@ class SparseSwiGLUMoE(nn.Module):
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+        self.last_aux_loss: torch.Tensor | None = None
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
@@ -631,6 +690,7 @@ class SparseSwiGLUMoE(nn.Module):
 
         z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
         logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        router_probs = F.softmax(logits, dim=-1)  # [N, E]
         top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
         weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
 
@@ -645,6 +705,10 @@ class SparseSwiGLUMoE(nn.Module):
         sorted_w = flat_weights[order]     # [N * K, 1]
 
         counts = torch.bincount(sorted_experts, minlength=self.num_experts)
+        # Switch-style load-balancing auxiliary loss
+        frac_routed = counts.float() / max(1, n_tok * self.top_k)
+        mean_prob = router_probs.mean(dim=0)
+        self.last_aux_loss = self.num_experts * torch.sum(frac_routed * mean_prob)
 
         if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
             offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
@@ -729,6 +793,16 @@ class HolographicMoELM(nn.Module):
             else:
                 h = layer(h)
         return self.lm_head(self.norm_f(h))
+
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
 
     @torch.no_grad()
     def generate(
@@ -763,15 +837,16 @@ class HolographicFastLayer(nn.Module):
     Omits per-layer MERA/Golay overhead for 10x+ faster pretraining throughput.
     """
 
-    def __init__(self, dim: int, top_k: int = 32, init_decay: float = 0.95):
+    def __init__(self, dim: int, top_k: int = 32, init_decay: float = 0.95, dropout: float = 0.0):
         super().__init__()
         self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k, init_decay=init_decay)
+        self.drop = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
         self.ffn_norm = nn.RMSNorm(dim)
         self.ffn = SwiGLU(dim)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.hybrid(x)
-        x = x + self.ffn(self.ffn_norm(x))
+        x = x + self.drop(self.ffn(self.ffn_norm(x)))
         return x
 
 
@@ -787,26 +862,41 @@ class HolographicLMFast(nn.Module):
         num_layers: int = 6,
         top_k: int = 32,
         init_decay: float = 0.95,
+        dropout: float = 0.0,
     ):
         super().__init__()
         self.vocab_size = vocab_size
         self.dim = dim
         self.tok_emb = nn.Embedding(vocab_size, dim)
         nn.init.normal_(self.tok_emb.weight, std=0.02)
+        self.drop = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
         self.layers = nn.ModuleList(
-            [HolographicFastLayer(dim=dim, top_k=top_k, init_decay=init_decay) for _ in range(num_layers)]
+            [
+                HolographicFastLayer(dim=dim, top_k=top_k, init_decay=init_decay, dropout=dropout)
+                for _ in range(num_layers)
+            ]
         )
         self.norm_f = nn.RMSNorm(dim)
         self.lm_head = nn.Linear(dim, vocab_size, bias=False)
         self.lm_head.weight = self.tok_emb.weight
 
     def forward(self, input_ids: torch.Tensor, prompt_mask: torch.Tensor | None = None) -> torch.Tensor:
-        h = self.tok_emb(input_ids)
+        h = self.drop(self.tok_emb(input_ids))
         if prompt_mask is not None:
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
             h = layer(h)
         return self.lm_head(self.norm_f(h))
+
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
 
     @torch.no_grad()
     def generate(
@@ -858,6 +948,7 @@ class SparseSwiGLUMoE(nn.Module):
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+        self.last_aux_loss: torch.Tensor | None = None
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
@@ -866,6 +957,7 @@ class SparseSwiGLUMoE(nn.Module):
 
         z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
         logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        router_probs = F.softmax(logits, dim=-1)  # [N, E]
         top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
         weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
 
@@ -880,6 +972,10 @@ class SparseSwiGLUMoE(nn.Module):
         sorted_w = flat_weights[order]     # [N * K, 1]
 
         counts = torch.bincount(sorted_experts, minlength=self.num_experts)
+        # Switch-style load-balancing auxiliary loss
+        frac_routed = counts.float() / max(1, n_tok * self.top_k)
+        mean_prob = router_probs.mean(dim=0)
+        self.last_aux_loss = self.num_experts * torch.sum(frac_routed * mean_prob)
 
         if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
             offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
@@ -964,6 +1060,16 @@ class HolographicMoELM(nn.Module):
             else:
                 h = layer(h)
         return self.lm_head(self.norm_f(h))
+
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
 
     @torch.no_grad()
     def generate(
@@ -1065,6 +1171,16 @@ class HolographicLMv2(nn.Module):
                 h = layer(h)
         return self.lm_head(self.norm_f(h))
 
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
+
     @torch.no_grad()
     def generate(
         self,
@@ -1115,6 +1231,7 @@ class SparseSwiGLUMoE(nn.Module):
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+        self.last_aux_loss: torch.Tensor | None = None
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
@@ -1123,6 +1240,7 @@ class SparseSwiGLUMoE(nn.Module):
 
         z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
         logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        router_probs = F.softmax(logits, dim=-1)  # [N, E]
         top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
         weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
 
@@ -1137,6 +1255,10 @@ class SparseSwiGLUMoE(nn.Module):
         sorted_w = flat_weights[order]     # [N * K, 1]
 
         counts = torch.bincount(sorted_experts, minlength=self.num_experts)
+        # Switch-style load-balancing auxiliary loss
+        frac_routed = counts.float() / max(1, n_tok * self.top_k)
+        mean_prob = router_probs.mean(dim=0)
+        self.last_aux_loss = self.num_experts * torch.sum(frac_routed * mean_prob)
 
         if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
             offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
@@ -1222,6 +1344,16 @@ class HolographicMoELM(nn.Module):
                 h = layer(h)
         return self.lm_head(self.norm_f(h))
 
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
+
     @torch.no_grad()
     def generate(
         self,
@@ -1255,15 +1387,16 @@ class HolographicFastLayer(nn.Module):
     Omits per-layer MERA/Golay overhead for 10x+ faster pretraining throughput.
     """
 
-    def __init__(self, dim: int, top_k: int = 32, init_decay: float = 0.95):
+    def __init__(self, dim: int, top_k: int = 32, init_decay: float = 0.95, dropout: float = 0.0):
         super().__init__()
         self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k, init_decay=init_decay)
+        self.drop = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
         self.ffn_norm = nn.RMSNorm(dim)
         self.ffn = SwiGLU(dim)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.hybrid(x)
-        x = x + self.ffn(self.ffn_norm(x))
+        x = x + self.drop(self.ffn(self.ffn_norm(x)))
         return x
 
 
@@ -1279,26 +1412,41 @@ class HolographicLMFast(nn.Module):
         num_layers: int = 6,
         top_k: int = 32,
         init_decay: float = 0.95,
+        dropout: float = 0.0,
     ):
         super().__init__()
         self.vocab_size = vocab_size
         self.dim = dim
         self.tok_emb = nn.Embedding(vocab_size, dim)
         nn.init.normal_(self.tok_emb.weight, std=0.02)
+        self.drop = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
         self.layers = nn.ModuleList(
-            [HolographicFastLayer(dim=dim, top_k=top_k, init_decay=init_decay) for _ in range(num_layers)]
+            [
+                HolographicFastLayer(dim=dim, top_k=top_k, init_decay=init_decay, dropout=dropout)
+                for _ in range(num_layers)
+            ]
         )
         self.norm_f = nn.RMSNorm(dim)
         self.lm_head = nn.Linear(dim, vocab_size, bias=False)
         self.lm_head.weight = self.tok_emb.weight
 
     def forward(self, input_ids: torch.Tensor, prompt_mask: torch.Tensor | None = None) -> torch.Tensor:
-        h = self.tok_emb(input_ids)
+        h = self.drop(self.tok_emb(input_ids))
         if prompt_mask is not None:
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
             h = layer(h)
         return self.lm_head(self.norm_f(h))
+
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
 
     @torch.no_grad()
     def generate(
@@ -1350,6 +1498,7 @@ class SparseSwiGLUMoE(nn.Module):
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+        self.last_aux_loss: torch.Tensor | None = None
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
@@ -1358,6 +1507,7 @@ class SparseSwiGLUMoE(nn.Module):
 
         z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
         logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        router_probs = F.softmax(logits, dim=-1)  # [N, E]
         top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
         weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
 
@@ -1372,6 +1522,10 @@ class SparseSwiGLUMoE(nn.Module):
         sorted_w = flat_weights[order]     # [N * K, 1]
 
         counts = torch.bincount(sorted_experts, minlength=self.num_experts)
+        # Switch-style load-balancing auxiliary loss
+        frac_routed = counts.float() / max(1, n_tok * self.top_k)
+        mean_prob = router_probs.mean(dim=0)
+        self.last_aux_loss = self.num_experts * torch.sum(frac_routed * mean_prob)
 
         if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
             offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
@@ -1456,6 +1610,16 @@ class HolographicMoELM(nn.Module):
             else:
                 h = layer(h)
         return self.lm_head(self.norm_f(h))
+
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
 
     @torch.no_grad()
     def generate(
@@ -1570,6 +1734,16 @@ class HolographicLMv3(nn.Module):
         h = h + torch.sigmoid(self.ecc_gate) * (ecc_out - h)
         return self.lm_head(self.norm_f(h))
 
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
+
     @torch.no_grad()
     def generate(
         self,
@@ -1620,6 +1794,7 @@ class SparseSwiGLUMoE(nn.Module):
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+        self.last_aux_loss: torch.Tensor | None = None
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
@@ -1628,6 +1803,7 @@ class SparseSwiGLUMoE(nn.Module):
 
         z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
         logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        router_probs = F.softmax(logits, dim=-1)  # [N, E]
         top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
         weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
 
@@ -1642,6 +1818,10 @@ class SparseSwiGLUMoE(nn.Module):
         sorted_w = flat_weights[order]     # [N * K, 1]
 
         counts = torch.bincount(sorted_experts, minlength=self.num_experts)
+        # Switch-style load-balancing auxiliary loss
+        frac_routed = counts.float() / max(1, n_tok * self.top_k)
+        mean_prob = router_probs.mean(dim=0)
+        self.last_aux_loss = self.num_experts * torch.sum(frac_routed * mean_prob)
 
         if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
             offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
@@ -1726,6 +1906,16 @@ class HolographicMoELM(nn.Module):
             else:
                 h = layer(h)
         return self.lm_head(self.norm_f(h))
+
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
 
     @torch.no_grad()
     def generate(
@@ -1760,15 +1950,16 @@ class HolographicFastLayer(nn.Module):
     Omits per-layer MERA/Golay overhead for 10x+ faster pretraining throughput.
     """
 
-    def __init__(self, dim: int, top_k: int = 32, init_decay: float = 0.95):
+    def __init__(self, dim: int, top_k: int = 32, init_decay: float = 0.95, dropout: float = 0.0):
         super().__init__()
         self.hybrid = HybridHolographicLiteralLayer(dim=dim, top_k=top_k, init_decay=init_decay)
+        self.drop = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
         self.ffn_norm = nn.RMSNorm(dim)
         self.ffn = SwiGLU(dim)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.hybrid(x)
-        x = x + self.ffn(self.ffn_norm(x))
+        x = x + self.drop(self.ffn(self.ffn_norm(x)))
         return x
 
 
@@ -1784,26 +1975,41 @@ class HolographicLMFast(nn.Module):
         num_layers: int = 6,
         top_k: int = 32,
         init_decay: float = 0.95,
+        dropout: float = 0.0,
     ):
         super().__init__()
         self.vocab_size = vocab_size
         self.dim = dim
         self.tok_emb = nn.Embedding(vocab_size, dim)
         nn.init.normal_(self.tok_emb.weight, std=0.02)
+        self.drop = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
         self.layers = nn.ModuleList(
-            [HolographicFastLayer(dim=dim, top_k=top_k, init_decay=init_decay) for _ in range(num_layers)]
+            [
+                HolographicFastLayer(dim=dim, top_k=top_k, init_decay=init_decay, dropout=dropout)
+                for _ in range(num_layers)
+            ]
         )
         self.norm_f = nn.RMSNorm(dim)
         self.lm_head = nn.Linear(dim, vocab_size, bias=False)
         self.lm_head.weight = self.tok_emb.weight
 
     def forward(self, input_ids: torch.Tensor, prompt_mask: torch.Tensor | None = None) -> torch.Tensor:
-        h = self.tok_emb(input_ids)
+        h = self.drop(self.tok_emb(input_ids))
         if prompt_mask is not None:
             h = h * prompt_mask.unsqueeze(-1)
         for layer in self.layers:
             h = layer(h)
         return self.lm_head(self.norm_f(h))
+
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
 
     @torch.no_grad()
     def generate(
@@ -1855,6 +2061,7 @@ class SparseSwiGLUMoE(nn.Module):
         self.w1 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w3 = nn.Parameter(torch.randn(num_experts, dim, hidden_dim) * 0.02)
         self.w2 = nn.Parameter(torch.randn(num_experts, hidden_dim, dim) * 0.02)
+        self.last_aux_loss: torch.Tensor | None = None
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         bsz, seq_len, dim = x.shape
@@ -1863,6 +2070,7 @@ class SparseSwiGLUMoE(nn.Module):
 
         z24 = F.normalize(self.router_proj(flat).float(), dim=-1)
         logits = torch.matmul(z24, self.leech_centroids.float().T) * self.router_scale.float()
+        router_probs = F.softmax(logits, dim=-1)  # [N, E]
         top_vals, top_idx = torch.topk(logits, k=self.top_k, dim=-1)  # [N, K]
         weights = F.softmax(top_vals, dim=-1).to(flat.dtype)  # [N, K]
 
@@ -1877,6 +2085,10 @@ class SparseSwiGLUMoE(nn.Module):
         sorted_w = flat_weights[order]     # [N * K, 1]
 
         counts = torch.bincount(sorted_experts, minlength=self.num_experts)
+        # Switch-style load-balancing auxiliary loss
+        frac_routed = counts.float() / max(1, n_tok * self.top_k)
+        mean_prob = router_probs.mean(dim=0)
+        self.last_aux_loss = self.num_experts * torch.sum(frac_routed * mean_prob)
 
         if sorted_inp.is_cuda and sorted_inp.dtype in (torch.bfloat16, torch.float16) and hasattr(torch, "_grouped_mm"):
             offs = torch.cumsum(counts, dim=0, dtype=torch.int32)
@@ -1961,6 +2173,16 @@ class HolographicMoELM(nn.Module):
             else:
                 h = layer(h)
         return self.lm_head(self.norm_f(h))
+
+    def aux_loss(self) -> torch.Tensor:
+        losses = [
+            layer.moe.last_aux_loss
+            for layer in self.layers
+            if getattr(layer.moe, "last_aux_loss", None) is not None
+        ]
+        if not losses:
+            return torch.tensor(0.0, device=self.tok_emb.weight.device)
+        return torch.stack(losses).mean()
 
     @torch.no_grad()
     def generate(

@@ -16,19 +16,43 @@ import torch.nn.functional as F
 from imf.holographic_parallel_scan import ParallelComplexHRRState
 
 
+def apply_rope(x: torch.Tensor) -> torch.Tensor:
+    """Apply Rotary Position Embeddings (RoPE) to [B, L, D] (D even)."""
+    _, seq_len, dim = x.shape
+    half = dim // 2
+    inv_freq = 1.0 / (10000.0 ** (torch.arange(0, half, device=x.device, dtype=torch.float32) / max(1, half)))
+    pos = torch.arange(seq_len, device=x.device, dtype=torch.float32)
+    freqs = torch.outer(pos, inv_freq)  # [L, D/2]
+    cos = freqs.cos().unsqueeze(0).to(x.dtype)
+    sin = freqs.sin().unsqueeze(0).to(x.dtype)
+    x1, x2 = x[..., :half], x[..., half:]
+    return torch.cat([x1 * cos - x2 * sin, x2 * cos + x1 * sin], dim=-1)
+
+
 class HybridHolographicLiteralLayer(nn.Module):
     """
-    Dual-memory layer blending an O(log L) holographic state with a sparse
-    top-K exact causal lookup cache.
+    Dual-memory layer blending an O(log L) multi-head holographic state with a
+    RoPE-enabled sparse top-K exact causal lookup cache.
     """
 
-    def __init__(self, dim: int, top_k: int = 8, init_decay: float = 0.95):
+    def __init__(
+        self,
+        dim: int,
+        top_k: int = 8,
+        init_decay: float = 0.95,
+        num_heads: int = 8,
+        causal_shift: bool = False,
+        use_rope: bool = False,
+    ):
         super().__init__()
         self.dim = dim
         self.top_k = top_k
+        self.use_rope = use_rope
 
         self.norm = nn.LayerNorm(dim)
-        self.holo = ParallelComplexHRRState(dim=dim, init_decay=init_decay)
+        self.holo = ParallelComplexHRRState(
+            dim=dim, init_decay=init_decay, num_heads=num_heads, causal_shift=causal_shift
+        )
 
         # Sparse exact literal cache projections
         self.salience = nn.Linear(dim, 1)
@@ -59,6 +83,9 @@ class HybridHolographicLiteralLayer(nn.Module):
 
         q = self.lit_q(h)  # [B, L, D]
         k_all = self.lit_k(h)
+        if self.use_rope:
+            q = apply_rope(q)
+            k_all = apply_rope(k_all)
         v_all = self.lit_v(h)
 
         idx_exp = top_idx.unsqueeze(-1).expand(-1, -1, dim)  # [B, K, D]

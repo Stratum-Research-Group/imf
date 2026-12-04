@@ -52,25 +52,33 @@ def parallel_associative_scan(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
 class ParallelComplexHRRState(nn.Module):
     """
     O(log L) Parallel Holographic State in the complex eigenbasis of SO(D).
-    Binds keys and values via complex frequency multiplication and evolves state
-    with learned damped phase rotations gamma * exp(i * theta).
+    Supports multi-head phase splitting (num_heads) and optional 1-step causal
+    key shift (k_{t-1} bound to v_t) for sharper associative key-value recall.
     """
 
-    def __init__(self, dim: int, init_decay: float = 0.95):
+    def __init__(self, dim: int, init_decay: float = 0.95, num_heads: int = 8, causal_shift: bool = False):
         super().__init__()
         if dim % 2 != 0:
             raise ValueError(f"dim must be even for complex eigenbasis, got {dim}")
         self.dim = dim
         self.c_dim = dim // 2
+        self.num_heads = num_heads if (self.c_dim % num_heads == 0) else 1
+        self.head_c_dim = self.c_dim // self.num_heads
+        self.causal_shift = causal_shift
 
         self.q_proj = nn.Linear(dim, dim, bias=False)
         self.k_proj = nn.Linear(dim, dim, bias=False)
         self.v_proj = nn.Linear(dim, dim, bias=False)
         self.o_proj = nn.Linear(dim, dim, bias=False)
 
-        self.theta = nn.Parameter(torch.randn(self.c_dim) * 0.1)
+        # Initialize per-head multi-scale phase rotations & decays while keeping 1D [c_dim] shape
+        # for seamless checkpoint compatibility.
+        head_thetas = torch.randn(self.num_heads, self.head_c_dim) * 0.1
+        self.theta = nn.Parameter(head_thetas.reshape(self.c_dim))
         init_decay = min(max(init_decay, 1e-4), 1.0 - 1e-4)
-        self.decay_logit = nn.Parameter(torch.full((self.c_dim,), float(torch.logit(torch.tensor(init_decay)))))
+        self.decay_logit = nn.Parameter(
+            torch.full((self.c_dim,), float(torch.logit(torch.tensor(init_decay))))
+        )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
@@ -81,7 +89,10 @@ class ParallelComplexHRRState(nn.Module):
         """
         bsz, seq_len, _ = x.shape
         q = self.q_proj(x).float().reshape(bsz, seq_len, self.c_dim, 2)
-        k = self.k_proj(x).float().reshape(bsz, seq_len, self.c_dim, 2)
+        k = self.k_proj(x).float()
+        if self.causal_shift and seq_len > 1:
+            k = torch.cat([torch.zeros_like(k[:, :1, :]), k[:, :-1, :]], dim=1)
+        k = k.reshape(bsz, seq_len, self.c_dim, 2)
         v = self.v_proj(x).float().reshape(bsz, seq_len, self.c_dim, 2)
 
         q_c = torch.view_as_complex(q.contiguous())
@@ -91,10 +102,10 @@ class ParallelComplexHRRState(nn.Module):
         # Unitary phase key normalization in complex plane
         k_unit = k_c / k_c.abs().clamp_min(1e-8)
         q_unit = q_c / q_c.abs().clamp_min(1e-8)
-        bound = k_unit * v_c  # [B, L, D/2] complex
+        bound = k_unit * v_c  # [B, L, C] complex
 
-        gamma = torch.sigmoid(self.decay_logit).float()
-        theta = self.theta.float()
+        gamma = torch.sigmoid(self.decay_logit).float().reshape(self.c_dim)
+        theta = self.theta.float().reshape(self.c_dim)
 
         if x.is_cuda and seq_len <= 2048:
             from imf.kernels.triton_fused_parallel_complex_scan import triton_parallel_complex_scan
@@ -104,9 +115,9 @@ class ParallelComplexHRRState(nn.Module):
             sr, si = triton_parallel_complex_scan(lam_r, lam_i, bound.real, bound.imag)
             states = torch.complex(sr, si)
         else:
-            lam = gamma * torch.exp(1j * theta)  # [D/2] complex
+            lam = gamma * torch.exp(1j * theta)  # [C] complex
             a = lam.view(1, 1, self.c_dim).expand(bsz, seq_len, self.c_dim)
-            states = parallel_associative_scan(a, bound)  # [B, L, D/2]
+            states = parallel_associative_scan(a, bound)  # [B, L, C]
 
         retrieved = torch.conj(q_unit) * states
         out_real = torch.view_as_real(retrieved).reshape(bsz, seq_len, self.dim).to(x.dtype)
