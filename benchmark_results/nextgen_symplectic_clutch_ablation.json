@@ -5,30 +5,30 @@
   "no_clutch": {
     "label": "NextGen_Polytope_NoClutch",
     "use_nextgen_geometry": true,
-    "param_count": 373946124,
-    "steps": 2000,
-    "init_val_ce": 632.4183,
+    "param_count": 21824262,
+    "steps": 500,
+    "init_val_ce": 226.5972,
     "init_val_ppl": 485165195.41,
-    "final_val_ce": 1.3685,
-    "final_val_ppl": 3.93,
-    "tokens_per_sec": 3224.7,
-    "elapsed_s": 635.1,
-    "peak_vram_mb": 4417.4,
-    "expert_load_cv": 0.4374
+    "final_val_ce": 2.2564,
+    "final_val_ppl": 9.55,
+    "tokens_per_sec": 6881.1,
+    "elapsed_s": 74.41,
+    "peak_vram_mb": 393.67,
+    "expert_load_cv": 0.0032
   },
   "symplectic_clutch": {
     "label": "NextGen_Polytope_SymplecticClutch",
     "use_nextgen_geometry": true,
-    "param_count": 381026001,
-    "steps": 2000,
-    "init_val_ce": 632.4183,
+    "param_count": 22625547,
+    "steps": 500,
+    "init_val_ce": 226.5972,
     "init_val_ppl": 485165195.41,
-    "final_val_ce": 1.3652,
-    "final_val_ppl": 3.92,
-    "tokens_per_sec": 3335.2,
-    "elapsed_s": 614.05,
-    "peak_vram_mb": 4563.52,
-    "expert_load_cv": 0.6382
+    "final_val_ce": 2.2573,
+    "final_val_ppl": 9.56,
+    "tokens_per_sec": 7044.5,
+    "elapsed_s": 72.68,
+    "peak_vram_mb": 434.48,
+    "expert_load_cv": 0.0066
   },
-  "val_ppl_delta": 0.01
+  "val_ppl_delta": -0.01
 }

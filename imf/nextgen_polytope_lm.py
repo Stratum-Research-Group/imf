@@ -209,6 +209,7 @@ class IMFNextGenPolytopeLM(nn.Module):
         use_lie_rolling_train: bool = False,
         use_sym2_memory: bool = False,
         use_block_diagonal_clutch: bool = False,
+        per_block_weights: bool = False,
     ):
         super().__init__()
         self.vocab_size = vocab_size
@@ -248,7 +249,7 @@ class IMFNextGenPolytopeLM(nn.Module):
             if use_block_diagonal_clutch and (d_high % 16 == 0) and (d_model % 16 == 0) and (d_high == 2 * d_model):
                 # 24+8 or 16+16 blocks (here b_high=16, b_low=8 -> wait: d_high=2*d_model -> b_high=16, b_low=8 gives 2:1 ratio, b_tot=24 <= 32)
                 self.symplectic_clutch = BlockDiagonalSymplecticClutch(
-                    d_high=d_high, d_low=d_model, b_high=16, b_low=8, dt=0.1
+                    d_high=d_high, d_low=d_model, b_high=16, b_low=8, dt=0.1, per_block_weights=per_block_weights
                 )
             else:
                 self.symplectic_clutch = SymplecticCayleyClutch(

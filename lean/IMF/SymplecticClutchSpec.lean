@@ -154,6 +154,31 @@ theorem block_diagonal_clutch_skew {k m : ℕ}
     simpa [Matrix.blockDiagonal_apply_eq] using hb
   · simp [Matrix.blockDiagonal_apply_ne _ _ _ h]
 
+/-- End-to-end energy conservation for the heterogeneous `k`-block clutch:
+    reindexing `Matrix.blockDiagonal Ω` onto `Fin (m * k)` preserves skew-symmetry,
+    so its Cayley transform `U = (1 + M)⁻¹ * (1 - M)` conserves `(U *ᵥ z) ⬝ᵥ (U *ᵥ z) = z ⬝ᵥ z`. -/
+theorem block_diagonal_clutch_energy_conservation {k m : ℕ}
+    (Ω : Fin k → Matrix (Fin m) (Fin m) ℝ)
+    (hΩ : ∀ b, (Ω b)ᵀ = -(Ω b))
+    (z : Fin (m * k) → ℝ) :
+    let M : Matrix (Fin (m * k)) (Fin (m * k)) ℝ :=
+      (Matrix.blockDiagonal Ω).reindex finProdFinEquiv finProdFinEquiv
+    let U := (1 + M)⁻¹ * (1 - M)
+    (U *ᵥ z) ⬝ᵥ (U *ᵥ z) = z ⬝ᵥ z := by
+  intro M U
+  have hskew_bd : (Matrix.blockDiagonal Ω)ᵀ = -Matrix.blockDiagonal Ω :=
+    block_diagonal_clutch_skew Ω hΩ
+  have hM : Mᵀ = -M := by
+    ext i j
+    have hij := congr_fun (congr_fun hskew_bd (finProdFinEquiv.symm i)) (finProdFinEquiv.symm j)
+    simpa [M, Matrix.reindex_apply, Matrix.transpose_apply] using hij
+  have hU : Uᵀ * U = 1 := cayley_orthogonal M hM
+  have h1 : (U *ᵥ z) ⬝ᵥ (U *ᵥ z) = (vecMul (U *ᵥ z) U) ⬝ᵥ z := by
+    rw [dotProduct_mulVec]
+  have h2 : vecMul (U *ᵥ z) U = (Uᵀ * U) *ᵥ z := by
+    rw [← mulVec_transpose, mulVec_mulVec]
+  rw [h1, h2, hU, one_mulVec]
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -163,5 +188,6 @@ theorem block_diagonal_clutch_skew {k m : ℕ}
 #print axioms gated_clutch_convex_norm_bound
 #print axioms composed_isometry_norm_preservation
 #print axioms block_diagonal_clutch_skew
+#print axioms block_diagonal_clutch_energy_conservation
 
 end IMF.SymplecticClutch

@@ -67,6 +67,7 @@ def run_single_training_run(
     molt_loops: int = 2,
     use_symplectic_clutch: bool = False,
     use_block_diagonal_clutch: bool = False,
+    per_block_weights: bool = False,
 ) -> Dict[str, Any]:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.manual_seed(42)
@@ -85,6 +86,7 @@ def run_single_training_run(
         jepa_weight=0.1 if use_nextgen_geometry else 0.0,
         use_symplectic_clutch=use_symplectic_clutch,
         use_block_diagonal_clutch=use_block_diagonal_clutch,
+        per_block_weights=per_block_weights,
     ).to(device)
     if resume_ckpt and os.path.exists(resume_ckpt):
         from imf.imf_container import IMFReader
@@ -210,6 +212,7 @@ def main():
     ap.add_argument("--ablate-clutch", action="store_true", help="A/B compare NextGen Polytope LM with vs. without SymplecticCayleyClutch")
     ap.add_argument("--use-symplectic-clutch", action="store_true", help="Enable SymplecticCayleyClutch + ImpedanceMatchedAmplifierCodec")
     ap.add_argument("--use-block-diagonal-clutch", action="store_true", help="Use BlockDiagonalSymplecticClutch (so(32)^k SM 12.0 warp kernel)")
+    ap.add_argument("--per-block-weights", action="store_true", help="Use distinct skew-symmetric generators per block in BlockDiagonalSymplecticClutch")
     ap.add_argument("--stream-mix", action="store_true", help="Blend multi-domain prose, instructions, Lean 4, and Python into a packed token stream")
     ap.add_argument("--hf-stream", action="store_true", help="Optional HuggingFace streaming (FineWeb-Edu/OpenHermes) with local fallback")
     ap.add_argument("--use-molt-kv", action="store_true", help="Enable MoLTKVMemory cross-loop KV reuse during training")
@@ -283,6 +286,7 @@ def main():
             steps=args.steps, d_model=args.d_model, num_layers=args.num_layers,
             use_symplectic_clutch=True,
             use_block_diagonal_clutch=args.use_block_diagonal_clutch,
+            per_block_weights=args.per_block_weights,
             save_prefix=args.save_prefix,
         )
         report = {
