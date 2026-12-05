@@ -16,10 +16,16 @@ import torch
 
 from imf.cognitive_state_store import CognitiveStateStore
 from imf.fwsp_protected_editor import (
+    ContinualFWSPDuneConsolidator,
     StreamingSufficientStats,
     compile_protected_fishergate_direction,
     extract_protected_subspace,
     solve_nullspace_protected_ridge,
+)
+from imf.python_docstring_verifier import (
+    extract_public_doctest_assertions,
+    repair_and_assemble_python_candidate,
+    select_best_public_python_candidate,
 )
 
 
@@ -183,3 +189,87 @@ def test_dune_memory_api_endpoints(tmp_path, monkeypatch):
 
     r4 = client.get("/v1/memory/stale")
     assert r4.status_code == 200 and any(x["node_id"] == "derived:d1" for x in r4.json()["stale_derived"])
+
+
+def test_continual_fwsp_dune_consolidation_and_falsify_rollback(tmp_path):
+    torch.manual_seed(123)
+    store = CognitiveStateStore(db_path=str(tmp_path / "continual.db"))
+    vocab_size, d_model, r_prot = 64, 32, 8
+    w_base = torch.randn(vocab_size, d_model) * 0.1
+    q_keep, _ = extract_protected_subspace(torch.randn(100, d_model, dtype=torch.float64).T @ torch.randn(100, d_model, dtype=torch.float64), rank=r_prot)
+    # Use clean positive definite Gram for Q_keep
+    x_prot = torch.randn(120, d_model, dtype=torch.float64)
+    q_keep, _ = extract_protected_subspace(x_prot.T @ x_prot, rank=r_prot)
+
+    cons = ContinualFWSPDuneConsolidator(w_base=w_base, q_keep=q_keep, ridge=1.0, step_scale=0.5)
+    store.upsert_fact("fact:spec_a", "x + x = 2 * x")
+    store.upsert_fact("fact:spec_b", "bad premise")
+    store.record_derived_memory("derived:skill_a", "by ring", depends_on=["fact:spec_a"])
+    store.record_derived_memory("derived:skill_b", "by omega", depends_on=["fact:spec_b"])
+
+    # Ingest synthetic forward traces for both derived skills
+    h_a = torch.randn(12, d_model)
+    h_b = torch.randn(12, d_model)
+    cons.ingest_trace_tokens("derived:skill_a", 1, [3, 7, 11, 15, 19, 23], h_a)
+    cons.ingest_trace_tokens("derived:skill_b", 1, [4, 8, 12, 16, 20, 24], h_b)
+
+    w_both, st_both = cons.recompute_active_weights(store.get_valid_memories(kind="DERIVED"))
+    assert st_both["active_valid_nodes"] == 2
+    assert st_both["protected_subspace_max_drift"] < 1e-12
+    # Protected subspace invariance on W_active vs W_base
+    assert float(((w_both.double() - w_base.double()) @ q_keep).abs().max()) < 1e-6
+
+    # Falsify `fact:spec_b` -> `derived:skill_b` becomes STALE -> recompute keeps ONLY `derived:skill_a`!
+    store.falsify_node("fact:spec_b")
+    w_a_only, st_a = cons.recompute_active_weights(store.get_valid_memories(kind="DERIVED"))
+    assert st_a["active_node_ids"] == ["derived:skill_a"]
+    assert not torch.allclose(w_both, w_a_only)
+
+    # Falsify `fact:spec_a` -> 0 valid derived nodes -> exact bit-for-bit restoration of `w_base`!
+    store.falsify_node("fact:spec_a")
+    w_restored, st_zero = cons.recompute_active_weights(store.get_valid_memories(kind="DERIVED"))
+    assert st_zero["exact_base_restored"] is True
+    assert torch.equal(w_restored, w_base)
+
+
+def test_python_public_docstring_verifier_zero_leakage():
+    prompt = (
+        'def truncate_number(number: float) -> float:\n'
+        '    """Return the decimal part of a positive float.\n'
+        '    >>> truncate_number(3.5)\n'
+        '    0.5\n'
+        '    """\n'
+    )
+    exs = extract_public_doctest_assertions(prompt, "truncate_number")
+    assert exs == [("truncate_number(3.5)", "0.5")]
+
+    # Candidate with trailing BPE-cutoff syntax garbage gets repaired cleanly
+    truncated_good = "    return number % 1.0\n    broken_cutoff = ("
+    _, rep_c, ok = repair_and_assemble_python_candidate(prompt, truncated_good, "truncate_number")
+    assert ok is True and "return number % 1.0" in rep_c
+
+    bad_cand = "    return number + 1.0"
+    best_c, best_sc = select_best_public_python_candidate(prompt, [bad_cand, truncated_good], "truncate_number")
+    assert "return number % 1.0" in best_c
+    assert best_sc >= 2.0
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required for SM 12.0 full-shell Leech24 test")
+def test_leech24_full_shell_cuda_matches_196560_roots():
+    import math
+    from imf.leech_roots import is_leech_vector, leech_minimal_vectors_int
+    from imf.nextgen_blackwell_ops import DebiasedLeech24VoronoiRouter
+
+    torch.manual_seed(7)
+    router = DebiasedLeech24VoronoiRouter(64, num_experts=8, top_k=2, use_full_shell_cuda=True).cuda()
+    z = torch.nn.functional.normalize(torch.randn(64, 24, device="cuda"), dim=-1)
+    q_cuda = router._snap_single_shell(z)
+
+    all_roots = leech_minimal_vectors_int().cuda().float() / math.sqrt(32.0)
+    dots_ref = (z @ all_roots.T).max(dim=-1).values
+    dots_cuda = (z * q_cuda).sum(dim=-1)
+    assert float((dots_ref - dots_cuda).abs().max().item()) < 1e-5
+
+    q_int = (q_cuda.cpu() * math.sqrt(32.0)).round().to(torch.int64)
+    assert bool(((q_int ** 2).sum(dim=-1) == 32).all())
+    assert bool(is_leech_vector(q_int).all())

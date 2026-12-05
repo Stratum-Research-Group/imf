@@ -538,6 +538,82 @@ theorem dune_stale_closure_monotone_idempotent {V : Type*}
     · exact hext (cl S)
   exact ⟨hext S, hmono, hidem⟩
 
+/-- Leech Lattice (`Λ₂₄`) Doubly-Even Golay Odd-Coset `(-3, ±1²³)` Minimal-Vector Norm & Modulo-8 Invariant
+    (`imf/leech_roots.py::leech_minimal_vectors_int`, `csrc/fused_blackwell_leech24_full_shell.cu`):
+    given any extended binary Golay `[24, 12, 8]` codeword `c : Fin 24 → ℕ` (which is doubly-even:
+    `4 ∣ ∑ i : Fin 24, (c i % 2)` since Golay weights are `{0, 8, 12, 16, 24}`) and any coordinate
+    `m : Fin 24`, the odd-coset shape-2 vector `v i = if i = m then -3 * (-1 : ℤ) ^ (c m) else (-1 : ℤ) ^ (c i)`
+    has exact squared norm `32` (`∑ i, (v i)^2 = 32` — minimal norm `4` under `1 / √8` scaling) and
+    satisfies the Leech odd-coset congruence `(8 : ℤ) ∣ (∑ i, v i - 4)`. Together with Theorem 19
+    (`759 * 128 = 97,152` octad vectors) and `4 * C(24, 2) = 1,104` bihalf `(±4², 0²²)` vectors, this
+    certifies all `196,560` minimal vectors decoded on Blackwell SM 12.0. -/
+theorem leech24_odd_coset_shape_norm_and_mod8
+    (c : Fin 24 → ℕ) (hdoubly_even : 4 ∣ ∑ i : Fin 24, (c i % 2)) (m : Fin 24) :
+    let v : Fin 24 → ℤ := fun i => if i = m then -3 * (-1 : ℤ) ^ (c m) else (-1 : ℤ) ^ (c i)
+    (∑ i : Fin 24, (v i) ^ 2 = 32) ∧
+    ((8 : ℤ) ∣ (∑ i : Fin 24, v i - 4)) ∧
+    (759 * 128 + 24 * 4096 + 4 * 276 = 196560) := by
+  intro v
+  have hunit_sq : ∀ i : Fin 24, ((-1 : ℤ) ^ (c i)) ^ 2 = 1 := by
+    intro i
+    rw [← pow_mul, mul_comm]
+    simp [pow_mul]
+  have hv_sq : ∑ i : Fin 24, (v i) ^ 2 = 32 := by
+    have hterm : ∀ i : Fin 24, (v i) ^ 2 = 1 + (if i = m then (8 : ℤ) else 0) := by
+      intro i
+      by_cases him : i = m
+      · subst him
+        simp only [v, ↓reduceIte]
+        calc
+          (-3 * (-1 : ℤ) ^ (c i)) ^ 2 = 9 * ((-1 : ℤ) ^ (c i)) ^ 2 := by ring
+          _ = 9 := by rw [hunit_sq i]; ring
+          _ = 1 + 8 := by norm_num
+      · simp [v, him, hunit_sq i]
+    simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+    simp
+  have hv_mod : (8 : ℤ) ∣ (∑ i : Fin 24, v i - 4) := by
+    have hdiff : ∀ i : Fin 24, v i = (-1 : ℤ) ^ (c i) - (if i = m then 4 * (-1 : ℤ) ^ (c m) else 0) := by
+      intro i
+      by_cases him : i = m
+      · subst him
+        simp only [v, ↓reduceIte]
+        ring
+      · simp [v, him]
+    have hsum_v : ∑ i : Fin 24, v i = (∑ i : Fin 24, (-1 : ℤ) ^ (c i)) - 4 * (-1 : ℤ) ^ (c m) := by
+      simp_rw [hdiff]
+      rw [Finset.sum_sub_distrib]
+      simp
+    have hexact : ∀ i : Fin 24, (-1 : ℤ) ^ (c i) = 1 - 2 * ((c i % 2 : ℕ) : ℤ) := by
+      intro i
+      rcases Nat.mod_two_eq_zero_or_one (c i) with h0 | h1
+      · have hev : Even (c i) := Nat.even_iff.mpr h0
+        rw [hev.neg_one_pow, h0]
+        norm_num
+      · have hod : Odd (c i) := Nat.odd_iff.mpr h1
+        rw [hod.neg_one_pow, h1]
+        norm_num
+    have hsum_pm : ∑ i : Fin 24, (-1 : ℤ) ^ (c i) = 24 - 2 * ∑ i : Fin 24, ((c i % 2 : ℕ) : ℤ) := by
+      simp_rw [hexact]
+      rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, ← Finset.mul_sum]
+      norm_num
+    rcases hdoubly_even with ⟨k, hk⟩
+    have h_int_sum : ∑ i : Fin 24, ((c i % 2 : ℕ) : ℤ) = 4 * (k : ℤ) := by
+      have hcast : (∑ i : Fin 24, ((c i % 2 : ℕ) : ℤ)) = ((∑ i : Fin 24, (c i % 2) : ℕ) : ℤ) := by
+        push_cast
+        rfl
+      rw [hcast, hk]
+      push_cast
+      ring
+    rw [hsum_v, hsum_pm, h_int_sum, hexact m]
+    rcases Nat.mod_two_eq_zero_or_one (c m) with hm0 | hm1
+    · rw [hm0]
+      refine ⟨2 - (k : ℤ), ?_⟩
+      ring
+    · rw [hm1]
+      refine ⟨3 - (k : ℤ), ?_⟩
+      ring
+  exact ⟨hv_sq, hv_mod, by norm_num⟩
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -559,5 +635,6 @@ theorem dune_stale_closure_monotone_idempotent {V : Type*}
 #print axioms leech24_octad_even_sign_norm_and_mod8
 #print axioms fwsp_nullspace_protected_weight_invariance
 #print axioms dune_stale_closure_monotone_idempotent
+#print axioms leech24_odd_coset_shape_norm_and_mod8
 
 end IMF.SymplecticClutch

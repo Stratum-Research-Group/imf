@@ -425,6 +425,16 @@ class DuneDerivedRequest(BaseModel):
 class DuneFalsifyRequest(BaseModel):
     node_id: str
 
+
+class DuneFWSPConsolidateRequest(BaseModel):
+    model: Optional[str] = "imf-nextgen-clutch-768d-wave5-e8"
+    protected_rank: Optional[int] = 16
+    ridge: Optional[float] = 10.0
+    step_scale: Optional[float] = 0.15
+
+
+_FWSP_DUNE_CONSOLIDATORS: Dict[str, Any] = {}
+
 class ClutchBridgeRequest(BaseModel):
     d_low: int = 8
     d_high: int = 24
@@ -1519,7 +1529,88 @@ async def dune_falsify_endpoint(req: DuneFalsifyRequest):
     from imf.cognitive_state_store import CognitiveStateStore
     store = CognitiveStateStore()
     inv = store.falsify_node(req.node_id)
-    return {"node_id": req.node_id, "status": "FALSIFIED", "invalidated_derived": inv}
+    # Automatically roll back / recompute any live Continual FWSP model adapters affected by DUNE invalidation!
+    recomputed_models = {}
+    if _FWSP_DUNE_CONSOLIDATORS:
+        valid_derived = store.get_valid_memories(kind="DERIVED")
+        for m_id, (consolidator, target_model) in list(_FWSP_DUNE_CONSOLIDATORS.items()):
+            w_new, stats = consolidator.recompute_active_weights(valid_derived)
+            target_model.tok_embed.weight.data.copy_(w_new)
+            recomputed_models[m_id] = stats
+    return {
+        "node_id": req.node_id,
+        "status": "FALSIFIED",
+        "invalidated_derived": inv,
+        "fwsp_recomputed": recomputed_models,
+    }
+
+
+@app.post("/v1/memory/consolidate_fwsp")
+async def dune_consolidate_fwsp_endpoint(req: DuneFWSPConsolidateRequest):
+    """
+    Zero-Backpropagation Continual Skill Injection (`ContinualFWSPDuneConsolidator`):
+    Reads all currently `VALID` derived traces from DUNE, runs forward-only hidden-state extraction
+    on any newly added/updated trace, and solves a nullspace-protected ridge patch (`Q_keep^T ΔW = 0`)
+    onto the active NextGen Clutch model's readout weights.
+    """
+    from imf.cognitive_state_store import CognitiveStateStore
+    from imf.fwsp_protected_editor import ContinualFWSPDuneConsolidator, extract_protected_subspace
+
+    model_id = (req.model or "imf-nextgen-clutch-768d-wave5-e8").lower().strip()
+    try:
+        p_model, tok, dev = await asyncio.to_thread(get_nextgen_clutch_engine, model_id)
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    store = CognitiveStateStore()
+    valid_derived = store.get_valid_memories(kind="DERIVED")
+
+    def _run_consolidate():
+        device = torch.device(dev)
+        p_model.eval()
+        if model_id not in _FWSP_DUNE_CONSOLIDATORS:
+            # Extract protected basis `Q_keep` from base embedding covariance so base skills stay invariant
+            w0 = p_model.tok_embed.weight.detach()
+            gram0 = (w0.double().cpu().T @ w0.double().cpu())
+            q_keep, _ = extract_protected_subspace(gram0, rank=int(req.protected_rank or 16))
+            cons = ContinualFWSPDuneConsolidator(
+                w_base=w0,
+                q_keep=q_keep,
+                ridge=float(req.ridge or 10.0),
+                step_scale=float(req.step_scale or 0.15),
+            )
+            _FWSP_DUNE_CONSOLIDATORS[model_id] = (cons, p_model)
+        else:
+            cons, _ = _FWSP_DUNE_CONSOLIDATORS[model_id]
+
+        ingested_new = 0
+        with torch.inference_mode(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(device.type == "cuda")):
+            for node in valid_derived:
+                nid = str(node["node_id"])
+                ver = int(node.get("version", 1))
+                if nid in cons._node_stats and cons._node_stats[nid][0] == ver:
+                    continue
+                tids = tok.encode(str(node["content"]))[:256]
+                if len(tids) < 2:
+                    continue
+                xb = torch.tensor([tids], dtype=torch.long, device=device)
+                # Use base weights during forward feature extraction so sufficient stats stay stationary!
+                cur_w = p_model.tok_embed.weight.detach().clone()
+                p_model.tok_embed.weight.data.copy_(cons.w_base)
+                h = p_model.tok_embed(xb)
+                x0 = h
+                for blk in p_model.layers:
+                    h, _ = blk(h, x_antipodal=-0.1 * x0)
+                zf = p_model.norm_f(h, -0.1 * x0)[0].detach().float().cpu()
+                p_model.tok_embed.weight.data.copy_(cur_w)
+                cons.ingest_trace_tokens(nid, ver, tids, zf)
+                ingested_new += 1
+
+        w_active, stats = cons.recompute_active_weights(valid_derived)
+        p_model.tok_embed.weight.data.copy_(w_active)
+        return {"model": model_id, "ingested_new_traces": ingested_new, **stats}
+
+    return await asyncio.to_thread(_run_consolidate)
 
 
 @app.get("/v1/memory/stale")

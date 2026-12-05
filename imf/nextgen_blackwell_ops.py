@@ -61,6 +61,16 @@ _SO_SIGNATURES = {
         [ctypes.c_void_p] * 4 + [ctypes.c_int] * 3,
         ctypes.c_int,
     ),
+    "build/libfused_blackwell_leech24_full_shell.so": (
+        "launch_leech24_full_shell_snap",
+        [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int],
+        ctypes.c_int,
+    ),
+    "csrc/fused_blackwell_leech24_full_shell.so": (
+        "launch_leech24_full_shell_snap",
+        [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int],
+        ctypes.c_int,
+    ),
 }
 
 
@@ -489,11 +499,13 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
 class DebiasedLeech24VoronoiRouter(nn.Module):
     """
     24-Dimensional Leech Lattice (`Λ_24`) Mixture-of-Polytope-Experts Router:
-    - Projects `d_model -> 24` and performs two-shell Matryoshka STE snapping onto a genuine
-      Golay-derived slice of minimal `Λ_24` vectors (`imf/leech_roots.py::leech_minimal_vectors_int`,
-      kissing number `196,560`, squared norm `32`, `∑ v_i ≡ 0 (mod 8)` per Theorem 19).
+    - Projects `d_model -> 24` and performs two-shell Matryoshka STE snapping onto the exact
+      `196,560`-vector minimal kissing shell of `Λ_24` on CUDA (`csrc/fused_blackwell_leech24_full_shell.cu`,
+      evaluating all `759 * 128 = 97,152` octads + `4,096 * 24 = 98,304` doubly-even Golay odd-coset vectors
+      + `1,104` bihalf vectors via `19 KiB` of bitmasks, certified by Theorems 19 & 22), with PyTorch slice
+      fallback during CPU or `CUDA Graph` stream capture.
     - Seeds expert centroids from evenly spaced genuine `Λ_24` minimal vectors on `S^23` and uses
-      detached auxiliary-loss-free `expert_bias` load balancing (`CUDA Graph` capture-safe).
+      detached auxiliary-loss-free `expert_bias` load balancing.
     """
 
     def __init__(
@@ -503,14 +515,16 @@ class DebiasedLeech24VoronoiRouter(nn.Module):
         top_k: int = 2,
         leech_slice_size: int = 1024,
         matryoshka_shells: int = 2,
+        use_full_shell_cuda: bool = True,
     ):
         super().__init__()
-        from imf.leech_roots import leech_minimal_vectors_int
+        from imf.leech_roots import golay_and_octad_bitmasks_u32, leech_minimal_vectors_int
 
         self.d_model = d_model
         self.num_experts = num_experts
         self.top_k = min(top_k, num_experts)
         self.matryoshka_shells = matryoshka_shells
+        self.use_full_shell_cuda = use_full_shell_cuda
         self.r_dim = 24
 
         roots_i8 = leech_minimal_vectors_int()  # [196560, 24] int8, norm^2 = 32
@@ -520,6 +534,9 @@ class DebiasedLeech24VoronoiRouter(nn.Module):
             idx_s = torch.linspace(0, roots_i8.size(0) - 1, leech_slice_size).round().long()
             sel = roots_i8[idx_s].float() / math.sqrt(32.0)  # unit-norm minimal Leech vectors on S^23
         self.register_buffer("leech_unit_roots", sel)
+        golay_m, octad_m = golay_and_octad_bitmasks_u32()
+        self.register_buffer("golay_masks_u32", golay_m, persistent=False)
+        self.register_buffer("octad_masks_u32", octad_m, persistent=False)
 
         c_idx = torch.linspace(0, sel.size(0) - 1, num_experts).round().long()
         self.proj = nn.Linear(d_model, 24, bias=False)
@@ -529,14 +546,36 @@ class DebiasedLeech24VoronoiRouter(nn.Module):
         self.register_buffer("expert_bias", torch.zeros(num_experts))
         self.register_buffer("last_expert_counts", torch.zeros(num_experts))
 
+    def _snap_single_shell(self, vec24: torch.Tensor) -> torch.Tensor:
+        if (
+            self.use_full_shell_cuda
+            and vec24.is_cuda
+            and (not torch.cuda.is_current_stream_capturing())
+            and vec24.size(0) > 0
+        ):
+            lib = _load_so("build/libfused_blackwell_leech24_full_shell.so") or _load_so(
+                "csrc/fused_blackwell_leech24_full_shell.so"
+            )
+            if lib is not None:
+                vf = vec24.detach().float().contiguous()
+                gm = self.golay_masks_u32.contiguous()
+                om = self.octad_masks_u32.contiguous()
+                q_out = torch.empty_like(vf)
+                rc = lib.launch_leech24_full_shell_snap(
+                    vf.data_ptr(), gm.data_ptr(), om.data_ptr(), q_out.data_ptr(), vf.size(0)
+                )
+                if rc == 0:
+                    return q_out.to(dtype=vec24.dtype)
+        roots = self.leech_unit_roots.to(dtype=vec24.dtype, device=vec24.device)
+        idx = (vec24 @ roots.T).argmax(dim=-1)
+        return roots[idx]
+
     def _leech_snap_unit(self, z_unit: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
-        roots = self.leech_unit_roots.to(dtype=z_unit.dtype, device=z_unit.device)
-        idx1 = (z_unit @ roots.T).argmax(dim=-1)
-        q1 = roots[idx1]
+        q1 = self._snap_single_shell(z_unit)
         if self.matryoshka_shells >= 2:
             res = z_unit.detach() - q1
-            idx2 = (res @ roots.T).argmax(dim=-1)
-            q_hard = F.normalize(q1 + 0.25 * roots[idx2], dim=-1, eps=1e-6).detach()
+            q2 = self._snap_single_shell(res)
+            q_hard = F.normalize(q1 + 0.25 * q2, dim=-1, eps=1e-6).detach()
         else:
             q_hard = q1.detach()
         q_ste = z_unit + (q_hard - z_unit).detach()

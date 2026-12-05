@@ -79,6 +79,20 @@ def leech_minimal_vectors_int() -> torch.Tensor:
     return torch.cat(out, dim=0).to(torch.int8)
 
 
+@lru_cache(maxsize=1)
+def golay_and_octad_bitmasks_u32() -> tuple[torch.Tensor, torch.Tensor]:
+    """
+    Returns `(golay_masks_u32 [4096], octad_masks_u32 [759])` as `int32` (reinterpret-safe as `uint32_t`
+    since bits `0..23` are `< 2^24`) for `csrc/fused_blackwell_leech24_full_shell.cu`.
+    """
+    code = golay_codewords().to(torch.int64)  # [4096, 24]
+    weights = (1 << torch.arange(24, dtype=torch.int64))
+    golay_masks = (code * weights.unsqueeze(0)).sum(dim=1).to(torch.int32).contiguous()  # [4096]
+    octad_rows = code[code.sum(dim=1) == 8]  # [759, 24]
+    octad_masks = (octad_rows * weights.unsqueeze(0)).sum(dim=1).to(torch.int32).contiguous()  # [759]
+    return golay_masks, octad_masks
+
+
 def is_leech_vector(x: torch.Tensor) -> torch.Tensor:
     """Boolean mask: which rows of integer tensor [N,24] lie in the Leech lattice."""
     x = x.long()

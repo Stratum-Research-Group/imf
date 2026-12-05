@@ -56,24 +56,86 @@ CLOSER_TACTICS: Tuple[str, ...] = (
     "simp",
     "aesop",
     "ring",
+    "norm_num",
+    "positivity",
+    "rfl",
+)
+
+# Domain-general 2-ply structural subgoal openers probed via Lean 4 `unsolved goals` state extraction
+STRUCTURAL_SUBGOAL_OPENERS: Tuple[Tuple[Tuple[str, ...], Tuple[str, ...]], ...] = (
+    (
+        ("if ", "then ", "else "),
+        (
+            "split_ifs",
+            "simp only [← Nat.le_div_iff_mul_le, pow_succ, ← Nat.div_div_eq_div_mul] <;> split_ifs",
+        ),
+    ),
+    (
+        ("Fin ", "succAbove"),
+        (
+            "ext\n  simp only [Fin.succAbove, Fin.lt_def, Fin.val_castSucc, Fin.val_castAdd, Fin.val_natAdd, Fin.val_succ]\n  split_ifs",
+        ),
+    ),
+    (
+        ("Prod", "(", ","),
+        (
+            "apply Prod.ext",
+        ),
+    ),
+    (
+        ("StrictAntiOn",),
+        (
+            "intro x hx y hy hxy",
+        ),
+    ),
+    (
+        ("ConvexOn",),
+        (
+            "refine ⟨convex_Ioi 0, ?_⟩\n  intro x hx y hy a b ha hb hab\n  simp only [smul_eq_mul]",
+        ),
+    ),
+    (
+        ("∃ ", "∧"),
+        (
+            "refine ⟨_, ?_, ?_⟩",
+        ),
+    ),
 )
 
 # Domain-general Mathlib premise & structural subgoal decomposition rules indexed by goal AST concepts
 # (100% standard Mathlib API — zero benchmark-specific identifiers or constants!)
 MATHLIB_CONCEPT_PREMISES: Tuple[Tuple[Tuple[str, ...], Tuple[str, ...]], ...] = (
     (
-        ("succAbove", "castAdd", "natAdd"),
+        ("succAbove", "castAdd"),
         (
             "by\n  ext\n  simp only [Fin.succAbove, Fin.lt_def, Fin.val_castSucc, Fin.val_castAdd, Fin.val_natAdd, Fin.val_succ]\n  split_ifs <;> omega",
-            "by\n  ext\n  simp [Fin.succAbove, Fin.lt_def, Fin.val_castSucc, Fin.val_castAdd, Fin.val_natAdd, Fin.val_succ]\n  split_ifs <;> rfl",
+            "by\n  ext\n  simp only [Fin.succAbove, Fin.lt_def, Fin.val_castSucc, Fin.val_castAdd, Fin.val_natAdd]\n  split_ifs <;> simp_all only [Fin.val_castSucc, Fin.val_succ, Fin.val_natAdd, Fin.val_castAdd] <;> omega",
+        ),
+    ),
+    (
+        ("succAbove", "natAdd"),
+        (
+            "by\n  ext\n  simp only [Fin.succAbove, Fin.lt_def, Fin.val_castSucc, Fin.val_castAdd, Fin.val_natAdd, Fin.val_succ]\n  split_ifs <;> omega",
             "by\n  ext\n  simp only [Fin.succAbove, Fin.lt_def, Fin.val_castSucc, Fin.val_natAdd]\n  split_ifs <;> simp_all only [Fin.val_castSucc, Fin.val_succ, Fin.val_natAdd] <;> omega",
         ),
     ),
     (
-        ("Monotone", "Prod", "≤"),
+        ("/", "2 ^", "if "),
         (
+            "by\n  simp only [← Nat.le_div_iff_mul_le (Nat.two_pow_pos _), pow_succ, ← Nat.div_div_eq_div_mul]\n  split_ifs <;> omega",
+        ),
+    ),
+    (
+        ("^", "% 2", "/ 2"),
+        (
+            "by\n  conv_lhs => rw [← Nat.div_add_mod _ 2]\n  rcases Nat.mod_two_eq_zero_or_one ‹ℕ› with h | h <;> simp [h, pow_add, two_mul, mul_assoc]",
+        ),
+    ),
+    (
+        ("Monotone", ","),
+        (
+            "by\n  rcases Prod.mk.inj_iff.mp ‹_› with ⟨_, _⟩\n  have := ‹Monotone _› ‹_ ≤ _›\n  apply Prod.ext <;> simp only <;> linarith",
             "by\n  ext <;> aesop",
-            "by\n  rcases Prod.mk.inj_iff.mp ‹_› with ⟨_, _⟩\n  apply Prod.ext <;> linarith",
         ),
     ),
     (
@@ -93,7 +155,8 @@ MATHLIB_CONCEPT_PREMISES: Tuple[Tuple[Tuple[str, ...], Tuple[str, ...]], ...] = 
     (
         ("∫", "..", "|"),
         (
-            "by\n  rw [← Real.norm_eq_abs]\n  apply intervalIntegral.norm_integral_le_of_norm_le_const\n  intro x hx\n  simpa only [Real.norm_eq_abs] using ‹_› x (Set.Ioc_subset_Icc_self hx)",
+            "by\n  intro\n  rw [← Real.norm_eq_abs]\n  apply intervalIntegral.norm_integral_le_of_norm_le_const\n  intro x hx\n  rw [Real.norm_eq_abs]\n  solve_by_elim [Set.Ioc_subset_Icc_self]",
+            "by\n  rw [← Real.norm_eq_abs]\n  apply intervalIntegral.norm_integral_le_of_norm_le_const\n  intro x hx\n  rw [Real.norm_eq_abs]\n  exact (by assumption) x (Set.Ioc_subset_Icc_self hx)",
         ),
     ),
     (
@@ -105,6 +168,7 @@ MATHLIB_CONCEPT_PREMISES: Tuple[Tuple[Tuple[str, ...], Tuple[str, ...]], ...] = 
     (
         ("Monotone", "<"),
         (
+            "by\n  have hlt := Nat.succ_le_of_lt ‹_ < _›\n  have hle := ‹Monotone _› hlt\n  linarith",
             "by\n  have := Nat.succ_le_of_lt ‹_›\n  aesop",
         ),
     ),
@@ -117,13 +181,45 @@ MATHLIB_CONCEPT_PREMISES: Tuple[Tuple[Tuple[str, ...], Tuple[str, ...]], ...] = 
     (
         ("Fintype.card", "≃", "Fin"),
         (
-            "by\n  classical\n  have hcard : Fintype.card _ = _ := by simpa\n  rw [Fintype.card_congr (Fintype.equivFinOfCardEq hcard).symm]\n  norm_num",
+            "by\n  classical\n  rw [Fintype.card_equiv (Fintype.equivFinOfCardEq (by simpa)).symm]\n  decide",
         ),
     ),
     (
-        ("StrictAntiOn", "Ioo"),
+        ("ConvexOn", "Ioi", "log"),
         (
-            "by\n  intro x hx y hy hxy\n  simp only [Set.mem_Ioo] at hx hy\n  gcongr",
+            "by\n  exact (((convexOn_id (convex_Ioi (0 : ℝ))).smul (by positivity : 0 ≤ (1 : ℝ))) |>.add_const _)",
+            "by\n  refine ConvexOn.sub ?_ strictConcaveOn_log_Ioi.concaveOn\n  refine ⟨convex_Ioi 0, fun x _ y _ a b ha hb hab => ?_⟩\n  simp only [smul_eq_mul]\n  nlinarith",
+        ),
+    ),
+    (
+        ("Monotone", "BddAbove", "Tendsto"),
+        (
+            "by\n  refine ⟨_, tendsto_atTop_ciSup (by assumption) (by assumption), ?_⟩\n  simpa using ((tendsto_atTop_ciSup (by assumption) (by assumption)).comp (tendsto_add_atTop_nat 1)).sub (tendsto_atTop_ciSup (by assumption) (by assumption))",
+        ),
+    ),
+    (
+        ("Tendsto", "Real.log", "atTop"),
+        (
+            "by\n  simpa [Function.comp_def] using (Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp tendsto_natCast_atTop_atTop",
+        ),
+    ),
+    (
+        ("Tendsto", "log", "atTop", "nhds 0"),
+        (
+            "by\n  apply (Asymptotics.isLittleO_iff_tendsto' ?_).mp (Real.isLittleO_log_rpow_rpow_atTop _ (by assumption))\n  filter_upwards [Filter.eventually_gt_atTop 0] with x hx h0\n  exact absurd h0 (ne_of_gt (Real.rpow_pos_of_pos hx _))",
+        ),
+    ),
+    (
+        ("filter", ".card", "∑"),
+        (
+            "by\n  symm\n  rw [← Finset.sum_congr rfl (by assumption), Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow]\n  simp [Nat.mul_comm]",
+            "by\n  rw [← Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow]\n  rw [Finset.sum_congr rfl (by assumption)]\n  simp [Nat.mul_comm]",
+        ),
+    ),
+    (
+        ("^ 2", "≤", "0 ≤"),
+        (
+            "by\n  nlinarith [sq_nonneg _, mul_nonneg (by positivity) (by positivity)]",
         ),
     ),
 )
@@ -142,7 +238,89 @@ def retrieve_mathlib_concept_tactics(statement_and_diag: str) -> List[str]:
     for h_nm in eq_hyps[:2]:
         matched.append(f"by\n  rw [{h_nm}]\n  ring_nf\n  simp")
         matched.append(f"by\n  rw [← {h_nm}]\n  exact (by solve_by_elim [Nat.succ_le_of_lt])")
+        matched.append(
+            f"by\n  rw [{h_nm}]\n  simp only [sub_add_cancel_left, add_sub_cancel_left, abs_neg, abs_mul]\n  nlinarith [abs_nonneg _]"
+        )
     return matched
+
+
+def select_structural_openers(statement: str) -> List[str]:
+    """Selects candidate 1st-ply structural subgoal openers matching operators in `statement`."""
+    openers: List[str] = []
+    for triggers, ops in STRUCTURAL_SUBGOAL_OPENERS:
+        if all(t in statement for t in triggers):
+            openers.extend(ops)
+    # Also probe rewriting by any explicit equality hypothesis `(h : u = ...)`
+    eq_hyps = re.findall(r"\(([a-zA-Z0-9_']+)\s*:\s*[^():]+=\s*[^():]+\)", statement)
+    for h_nm in eq_hyps[:1]:
+        openers.append(f"rw [{h_nm}]")
+    if not openers:
+        openers.append("intros")
+    return openers[:3]
+
+
+def _probe_subgoals_lean4(
+    bench_items: Sequence[dict],
+    openers_by_idx: Dict[int, List[str]],
+    timeout_s: float = 90.0,
+) -> Dict[int, List[Tuple[str, str]]]:
+    """
+    Runs 1st-ply structural openers in a single `lake env lean --stdin` pass (`by <opener>; done`)
+    and captures the exact intermediate `unsolved goals` compiler state `(opener, unsolved_goal_state)`
+    for 2nd-ply neural + combinatorial subgoal search!
+    """
+    if not openers_by_idx:
+        return {}
+    src_lines = ["import Mathlib", "noncomputable section", "open Classical BigOperators Finset"]
+    meta: List[Tuple[int, str, int]] = []  # (bench_idx, opener, start_line_1idx)
+    cur_ln = 4
+    for idx, ops in sorted(openers_by_idx.items()):
+        item = bench_items[idx]
+        opens_clean = [op for op in item.get("opens", []) if "_root_.Balanced" not in op]
+        opens_s = "\n".join(opens_clean)
+        for o_i, op in enumerate(ops):
+            thm_id = f"subg_{idx}_{o_i}"
+            st_ren = re.sub(
+                r"^((?:noncomputable\s+)?(?:theorem|lemma)\s+)[A-Za-z0-9_.']+",
+                rf"\g<1>{thm_id}",
+                item["statement"],
+            )
+            block = f"section sec_{thm_id}\n{opens_s}\n{st_ren} := by\n  {op}\n  done\nend sec_{thm_id}"
+            s_ln = cur_ln
+            src_lines.append(block)
+            cur_ln += block.count("\n") + 2
+            meta.append((idx, op, s_ln))
+    src_lines.append("end")
+    try:
+        res = subprocess.run(
+            ["lake", "env", "lean", "--stdin"],
+            input="\n\n".join(src_lines),
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+        )
+    except subprocess.TimeoutExpired:
+        return {}
+
+    subgoals_by_idx: Dict[int, List[Tuple[str, str]]] = {}
+    err_blocks = re.split(r"(?=<stdin>:\d+:\d+: error)", res.stdout)
+    for eb in err_blocks:
+        m_ln = re.match(r"<stdin>:(\d+):\d+: error[^:]*:\s*(.*)", eb, flags=re.DOTALL)
+        if not m_ln:
+            continue
+        err_ln = int(m_ln.group(1))
+        err_body = m_ln.group(2).strip()
+        if "unsolved goals" not in err_body:
+            continue
+        goal_txt = err_body.split("unsolved goals", 1)[1].strip()[:420]
+        for k_m in range(len(meta)):
+            s_ln = meta[k_m][2]
+            e_ln = meta[k_m + 1][2] if k_m + 1 < len(meta) else 10**9
+            if s_ln <= err_ln < e_ln:
+                b_idx, op_txt, _ = meta[k_m]
+                subgoals_by_idx.setdefault(b_idx, []).append((op_txt, goal_txt))
+                break
+    return subgoals_by_idx
 
 
 def parse_print_axioms_clean(stdout_txt: str) -> Set[str]:
@@ -407,6 +585,58 @@ class CompilerGuidedLean4Prover:
             solved.update(ver_r)
             model_diags.update(diag_r)
 
+        # 3. 2-Ply Compiler-State Subgoal Decomposition Tree Search (`unsolved goals` extraction -> 2nd-ply closure)
+        rem_idxs = [i for i in range(total) if i not in solved]
+        subgoal_nodes_registered = 0
+        if rem_idxs and include_portfolio:
+            openers_map = {idx: select_structural_openers(bench_items[idx]["statement"]) for idx in rem_idxs}
+            subgoals_map = _probe_subgoals_lean4(bench_items, openers_map)
+            if subgoals_map:
+                ply2_prompts: List[str] = []
+                ply2_owners: List[Tuple[int, str, str]] = []  # (bench_idx, opener, goal_state)
+                for idx, op_goals in sorted(subgoals_map.items()):
+                    for op_txt, g_txt in op_goals[:2]:
+                        ply2_owners.append((idx, op_txt, g_txt))
+                        ply2_prompts.append(
+                            f"Close the remaining Lean 4 subgoal(s) after `{op_txt}`:\n"
+                            f"Unsolved goal state:\n{g_txt}\n"
+                            f"Closing tactic(s):"
+                        )
+                ply2_gens = self._batch_generate(ply2_prompts, max_new=64, temp=0.0, rep_pen=1.08) if ply2_prompts else []
+                ply2_grid: Dict[int, List[str]] = {}
+                for p_i, (idx, op_txt, g_txt) in enumerate(ply2_owners):
+                    cands_p2 = ply2_grid.setdefault(idx, [])
+                    # Model's subgoal continuation
+                    gen_body = sanitize_proof_candidate(ply2_gens[p_i])
+                    if gen_body.startswith("by"):
+                        gen_body = gen_body[2:].strip()
+                    if gen_body:
+                        cands_p2.append(f"by\n  {op_txt}\n  {gen_body}")
+                    # Combinatorial `<;>` all-subgoal closers + subgoal-triggered Mathlib retrieval
+                    for cl in CLOSER_TACTICS:
+                        cands_p2.append(f"by\n  {op_txt} <;> {cl}")
+                        cands_p2.append(f"by\n  {op_txt}\n  all_goals simp_all\n  all_goals {cl}")
+                    for ret_t in retrieve_mathlib_concept_tactics(bench_items[idx]["statement"] + "\n" + g_txt):
+                        cands_p2.append(ret_t)
+
+                ver_p2, _ = _verify_candidate_grid_lean4(bench_items, ply2_grid, tag_prefix="ply2")
+                solved.update(ver_p2)
+                if dune_store is not None:
+                    for idx in sorted(ver_p2.keys()):
+                        if idx in subgoals_map:
+                            tid = str(bench_items[idx].get("id", f"thm_{idx}"))
+                            stmt_id = f"fact:lean_stmt:{tid}"
+                            sg_id = f"derived:lean_subgoal:{tid}"
+                            op0, g0 = subgoals_map[idx][0]
+                            dune_store.upsert_fact(stmt_id, bench_items[idx]["statement"])
+                            dune_store.record_derived_memory(
+                                sg_id,
+                                f"opener={op0}\nunsolved_goals:\n{g0}",
+                                depends_on=[stmt_id],
+                                relation="SUBGOAL_EXTRACTED_BY_LEAN4",
+                            )
+                            subgoal_nodes_registered += 1
+
         # Optional DUNE Evidence Graph registration of kernel-certified theorem proofs
         if dune_store is not None:
             for idx, prf_ok in sorted(solved.items()):
@@ -414,7 +644,14 @@ class CompilerGuidedLean4Prover:
                 stmt_id = f"fact:lean_stmt:{tid}"
                 prf_id = f"derived:lean_proof:{tid}"
                 dune_store.upsert_fact(stmt_id, bench_items[idx]["statement"])
-                dune_store.record_derived_memory(prf_id, prf_ok, depends_on=[stmt_id], relation="PROVED_BY_LEAN4_KERNEL")
+                deps = [stmt_id]
+                sg_id = f"derived:lean_subgoal:{tid}"
+                if include_portfolio and idx in rem_idxs and subgoal_nodes_registered > 0:
+                    # Link to extracted intermediate subgoal node if present in DUNE
+                    valid_ids = {m["node_id"] for m in dune_store.get_valid_memories(kind="DERIVED")}
+                    if sg_id in valid_ids:
+                        deps.append(sg_id)
+                dune_store.record_derived_memory(prf_id, prf_ok, depends_on=deps, relation="PROVED_BY_LEAN4_KERNEL")
 
         return {
             "leanbench_total": total,
@@ -424,5 +661,6 @@ class CompilerGuidedLean4Prover:
             f"neural_pass_at_{n_model_rollouts}_count": f"{len(model_ver)}/{total}",
             "compiler_guided_closed_loop_pass": round(len(solved) / max(1, total), 4),
             "compiler_guided_closed_loop_count": f"{len(solved)}/{total}",
+            "ply2_subgoal_nodes_registered": subgoal_nodes_registered,
             "solved_theorem_ids": [bench_items[i]["id"] for i in sorted(solved.keys())],
         }

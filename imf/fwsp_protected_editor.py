@@ -171,3 +171,128 @@ def compile_protected_fishergate_direction(
     if norm < 1e-12:
         return torch.zeros_like(whitened)
     return whitened / norm
+
+
+class ContinualFWSPDuneConsolidator:
+    """
+    Online Continual FWSP + DUNE Closed-Loop Skill Consolidator (`Zero-Backprop Skill Injection`):
+    Couples DUNE's provenance-tracked `VALID` derived memories (`imf/cognitive_state_store.py`)
+    with forward-only nullspace-protected weight editing (`solve_nullspace_protected_ridge`):
+      - Tracks immutable base readout weights `W_base` (`[V, d]`), protected subspace `Q_keep` (`[d, r]`),
+        and per-memory sufficient statistics `(G_m, C_m)` keyed by DUNE `node_id`.
+      - `consolidate_from_dune(dune_store, encode_fn, forward_hidden_fn)` folds ONLY currently `VALID`
+        derived DUNE traces into `W_active = W_base + step_scale * Delta_W`, guaranteeing:
+          1. Exact protected-subspace invariance: `(W_active - W_base) @ Q_keep == 0` (`< 1e-12`), and
+          2. Exact reversible unlearning on DUNE falsification (`falsify_node` marks downstream nodes `STALE`;
+             re-consolidating drops `STALE`/`FALSIFIED` sufficient stats in `O(d^3)` without touching raw text
+             or running a single backward pass; if `0` valid derived nodes remain, `W_active == W_base` bit-for-bit!).
+    """
+
+    def __init__(
+        self,
+        w_base: torch.Tensor,
+        q_keep: torch.Tensor,
+        ridge: float = 10.0,
+        step_scale: float = 0.15,
+    ):
+        self.w_base = w_base.detach().clone()  # [V, d]
+        self.vocab_size, self.d_model = int(w_base.size(0)), int(w_base.size(1))
+        self.q_keep = q_keep.detach().double().cpu()
+        self.ridge = float(ridge)
+        self.step_scale = float(step_scale)
+        # Per-memory sufficient statistics `(gram [d, d], cross_res [d, V_touched], touched_ids [K])`
+        self._node_stats: dict[str, tuple[int, torch.Tensor, torch.Tensor, torch.Tensor]] = {}
+        self.last_delta_norm: float = 0.0
+        self.last_protected_drift: float = 0.0
+        self.active_node_ids: list[str] = []
+
+    @torch.no_grad()
+    def ingest_trace_tokens(
+        self,
+        node_id: str,
+        version: int,
+        token_ids: list[int],
+        hidden_states: torch.Tensor,
+    ) -> None:
+        """
+        Records forward-only sufficient statistics for a single verified trace `(token_ids, hidden_states [T, d])`
+        predicting next-token one-hot residual `e_{y_t} - softmax(z_t @ W_base^T)` on touched target tokens.
+        """
+        if len(token_ids) < 2 or hidden_states.size(0) < 2:
+            return
+        T = min(len(token_ids) - 1, int(hidden_states.size(0)) - 1)
+        z = hidden_states[:T].detach().double().cpu()  # [T, d]
+        y = torch.tensor(token_ids[1 : T + 1], dtype=torch.long)
+        uniq_y, inv_idx = torch.unique(y, sorted=True, return_inverse=True)
+
+        w_sub = self.w_base[uniq_y.to(self.w_base.device)].detach().double().cpu()  # [K, d]
+        # Full-vocab probability on touched tokens via exact logsumexp from W_base
+        logits_all = z @ self.w_base.detach().double().cpu().T  # [T, V]
+        probs_all = torch.softmax(logits_all, dim=-1)  # [T, V]
+        probs_sub = probs_all[:, uniq_y]  # [T, K]
+        target_sub = torch.zeros_like(probs_sub)
+        target_sub.scatter_(1, inv_idx.unsqueeze(1), 1.0)
+        res_sub = target_sub - probs_sub  # [T, K] positive logit residual toward verified ground-truth token!
+        _ = w_sub
+
+        gram = z.T @ z  # [d, d]
+        cross_sub = z.T @ res_sub  # [d, K]
+        self._node_stats[node_id] = (int(version), gram, cross_sub, uniq_y)
+
+    @torch.no_grad()
+    def recompute_active_weights(self, valid_nodes: list[dict]) -> tuple[torch.Tensor, dict]:
+        """
+        Recomputes `W_active` strictly from currently `VALID` DUNE derived nodes (`O(d^3)` closed-form solve).
+        Automatically purges or ignores any node marked `STALE` or `FALSIFIED` in DUNE!
+        """
+        valid_map = {str(n["node_id"]): int(n.get("version", 1)) for n in valid_nodes}
+        active_ids = [nid for nid, (ver, _, _, _) in sorted(self._node_stats.items()) if valid_map.get(nid) == ver]
+        self.active_node_ids = active_ids
+
+        if not active_ids:
+            self.last_delta_norm = 0.0
+            self.last_protected_drift = 0.0
+            return self.w_base.clone(), {
+                "active_valid_nodes": 0,
+                "active_node_ids": [],
+                "delta_frobenius_norm": 0.0,
+                "protected_subspace_max_drift": 0.0,
+                "exact_base_restored": True,
+            }
+
+        g_sum = torch.zeros((self.d_model, self.d_model), dtype=torch.float64)
+        touched_set: set[int] = set()
+        for nid in active_ids:
+            _, gm, _, uq = self._node_stats[nid]
+            g_sum.add_(gm)
+            touched_set.update(int(t) for t in uq.tolist())
+
+        touched_sorted = torch.tensor(sorted(touched_set), dtype=torch.long)
+        pos_lookup = {int(tid): idx for idx, tid in enumerate(touched_sorted.tolist())}
+        c_sum = torch.zeros((self.d_model, len(touched_sorted)), dtype=torch.float64)
+        for nid in active_ids:
+            _, _, cs, uq = self._node_stats[nid]
+            cols = [pos_lookup[int(tid)] for tid in uq.tolist()]
+            c_sum[:, cols] += cs
+
+        delta_sub = solve_nullspace_protected_ridge(
+            target_gram=g_sum,
+            target_cross_residual=c_sum,
+            q_keep=self.q_keep,
+            ridge=self.ridge,
+        )  # [K_tot, d]
+        drift = float((delta_sub @ self.q_keep).abs().max().item()) if self.q_keep.numel() > 0 else 0.0
+        scaled_sub = (self.step_scale * delta_sub).to(dtype=self.w_base.dtype, device=self.w_base.device)
+
+        w_out = self.w_base.clone()
+        w_out[touched_sorted.to(w_out.device)] = w_out[touched_sorted.to(w_out.device)] + scaled_sub
+        self.last_delta_norm = float(scaled_sub.float().norm().item())
+        self.last_protected_drift = drift
+        return w_out, {
+            "active_valid_nodes": len(active_ids),
+            "active_node_ids": active_ids,
+            "touched_vocab_rows": int(len(touched_sorted)),
+            "delta_frobenius_norm": round(self.last_delta_norm, 6),
+            "protected_subspace_max_drift": drift,
+            "exact_base_restored": False,
+        }

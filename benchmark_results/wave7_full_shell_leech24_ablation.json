@@ -1,0 +1,36 @@
+{
+  "ProductOfE8_4x8D_Router": {
+    "params": 22611659,
+    "steps": 500,
+    "final_val_ce": 3.0848,
+    "final_val_ppl": 21.86,
+    "tok_per_s": 16040.5,
+    "expert_load_cv": 0.001,
+    "effective_rank": 50.74,
+    "participation_ratio": 17.06,
+    "top1_ratio": 0.2038
+  },
+  "Leech24_Slice1024_Router": {
+    "params": 22598987,
+    "steps": 500,
+    "final_val_ce": 3.1537,
+    "final_val_ppl": 23.42,
+    "tok_per_s": 16177.2,
+    "expert_load_cv": 0.0065,
+    "effective_rank": 48.87,
+    "participation_ratio": 15.52,
+    "top1_ratio": 0.2195
+  },
+  "Leech24_FullShell196560_CUDA_Router": {
+    "params": 22598987,
+    "kissing_vectors_decoded": 196560,
+    "steps": 500,
+    "final_val_ce": 3.1508,
+    "final_val_ppl": 23.36,
+    "tok_per_s": 20986.4,
+    "expert_load_cv": 0.0033,
+    "effective_rank": 49.75,
+    "participation_ratio": 15.82,
+    "top1_ratio": 0.2174
+  }
+}
