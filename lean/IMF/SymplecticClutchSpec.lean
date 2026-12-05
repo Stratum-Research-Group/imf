@@ -510,6 +510,34 @@ theorem fwsp_nullspace_protected_weight_invariance {d r m : ℕ}
     rw [Matrix.add_mul, Matrix.mul_assoc, hQP, Matrix.mul_zero, add_zero]
   exact ⟨hsym, hidem, hQtP, hW⟩
 
+/-- DUNE Evidence-DAG Reflexive-Transitive Stale-Closure Monotonicity & Idempotence
+    (`imf/cognitive_state_store.py::_propagate_stale_closure`, motivated by Ma et al. arXiv:2612.03740):
+    for any dependency relation `dep : V → V → Prop` (`dep u v` means derived memory `v` depends on `u`),
+    defining the dirty-propagation operator `staleClosure dep S = {v | ∃ u ∈ S, Relation.ReflTransGen dep u v}`:
+      1. `S ⊆ staleClosure dep S` (extensivity),
+      2. `S₁ ⊆ S₂ → staleClosure dep S₁ ⊆ staleClosure dep S₂` (monotonicity), and
+      3. `staleClosure dep (staleClosure dep S) = staleClosure dep S` (exact Kuratowski idempotence —
+         re-propagating dirty flags across an already closed set marks zero additional nodes). -/
+theorem dune_stale_closure_monotone_idempotent {V : Type*}
+    (dep : V → V → Prop) (S S₁ S₂ : Set V) :
+    let cl : Set V → Set V := fun X => {v : V | ∃ u ∈ X, Relation.ReflTransGen dep u v}
+    (S ⊆ cl S) ∧
+    (S₁ ⊆ S₂ → cl S₁ ⊆ cl S₂) ∧
+    (cl (cl S) = cl S) := by
+  intro cl
+  have hext : ∀ X : Set V, X ⊆ cl X := by
+    intro X v hv
+    exact ⟨v, hv, Relation.ReflTransGen.refl⟩
+  have hmono : S₁ ⊆ S₂ → cl S₁ ⊆ cl S₂ := by
+    intro hsub v ⟨u, hu, huv⟩
+    exact ⟨u, hsub hu, huv⟩
+  have hidem : cl (cl S) = cl S := by
+    apply Set.Subset.antisymm
+    · intro w ⟨v, ⟨u, hu, huv⟩, hvw⟩
+      exact ⟨u, hu, Relation.ReflTransGen.trans huv hvw⟩
+    · exact hext (cl S)
+  exact ⟨hext S, hmono, hidem⟩
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -530,5 +558,6 @@ theorem fwsp_nullspace_protected_weight_invariance {d r m : ℕ}
 #print axioms spectral_participation_ratio_isotropy_bound
 #print axioms leech24_octad_even_sign_norm_and_mod8
 #print axioms fwsp_nullspace_protected_weight_invariance
+#print axioms dune_stale_closure_monotone_idempotent
 
 end IMF.SymplecticClutch

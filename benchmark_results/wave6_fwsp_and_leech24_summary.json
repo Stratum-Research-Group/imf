@@ -1,0 +1,50 @@
+{
+  "fwsp_381m_mixed_e8": {
+    "mode_used": "orthgate_4bit_plus_fishergate",
+    "patched_4bit_layers": 12,
+    "protected_rank": 48,
+    "forward_only_peak_vram_mib": 877.03,
+    "before_sft_ppl": 2.077,
+    "after_sft_ppl": 2.096,
+    "orthgate_nullspace_max_drift": 2.3882210060039027e-16,
+    "fishergate_q_keep_dot_d": 1.0061396160665481e-16,
+    "spectral_effective_rank": 127.64,
+    "collapse_free": false
+  },
+  "fwsp_1b_mixed_e8": {
+    "mode_used": "protected_fishergate_readout_only",
+    "patched_4bit_layers": 12,
+    "protected_rank": 64,
+    "forward_only_peak_vram_mib": 2247.65,
+    "before_sft_ppl": 3.241,
+    "after_sft_ppl": 3.242,
+    "orthgate_nullspace_max_drift": 2.9091487380182154e-16,
+    "fishergate_q_keep_dot_d": 1.1102230246251565e-16,
+    "spectral_effective_rank": 62.14,
+    "collapse_free": true
+  },
+  "leech24_vs_e8_router_ablation": {
+    "ProductOfE8_4x8D_Router": {
+      "params": 22611659,
+      "steps": 500,
+      "final_val_ce": 3.0848,
+      "final_val_ppl": 21.86,
+      "tok_per_s": 16040.5,
+      "expert_load_cv": 0.001,
+      "effective_rank": 50.74,
+      "participation_ratio": 17.06,
+      "top1_ratio": 0.2038
+    },
+    "Leech24_Lambda24_Router": {
+      "params": 22598987,
+      "steps": 500,
+      "final_val_ce": 3.1537,
+      "final_val_ppl": 23.42,
+      "tok_per_s": 16177.2,
+      "expert_load_cv": 0.0065,
+      "effective_rank": 48.87,
+      "participation_ratio": 15.52,
+      "top1_ratio": 0.2195
+    }
+  }
+}

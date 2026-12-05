@@ -26,6 +26,8 @@ Endpoints:
 - /v1/megagym/routine : Live 32B grand corpus status & prover metrics
 - /v1/troubleshoot/pipeline : Self-healing diagnostics & process status
 - /v1/verify/lean : Automated Lean 4 invariant verification
+- /v1/verify/prove : Compiler-guided closed-loop Lean 4 tactic prover
+- /v1/memory/{fact,derived,falsify,stale,valid} : DUNE Evidence-DAG provenance store
 - /v1/embeddings : Local workspace embeddings
 """
 
@@ -95,14 +97,14 @@ NATIVE_MODELS = [
     {"id": "imf-nextgen-clutch-768d-e8", "name": "IMF NextGen Symplectic Clutch 768D Mixed 2/4-Bit E8-PLQ (136.9 MB, 2.04 SFT PPL, 296.6 tok/s Sparse-MoE CUDAGraph)", "path": "checkpoints/imf_nextgen_clutch_768d_pal_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-768d-wave4", "name": "IMF NextGen Symplectic Clutch 768D Wave 4 KL-RLVR + 0.Leanmathlibs (1.85 SFT PPL, eff_rank=179.0, 2/25 MBPP-25, 94.9% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_768d_wave4_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-768d-wave4-e8", "name": "IMF NextGen Symplectic Clutch 768D Wave 4 Mixed 2/4-Bit E8-PLQ (136.9 MB, 2.10 SFT PPL, 321.6 tok/s Sparse-MoE CUDAGraph, 1/30 LeanBench-30)", "path": "checkpoints/imf_nextgen_clutch_768d_wave4_mixed_e8.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-768d-wave5", "name": "IMF NextGen Symplectic Clutch 768D Wave 5 SLERP + Dual-Format (1.83 SFT PPL, 86.7% Pass@4 Python-15, 4/164 HumanEval, 5/30 LeanBench-30, 95.1% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_768d_wave5_sft.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-768d-wave5-e8", "name": "IMF NextGen Symplectic Clutch 768D Wave 5 Mixed 2/4-Bit E8-PLQ (136.9 MB, 2.08 SFT PPL, 288.2 tok/s Sparse-MoE CUDAGraph, 7/15 Python-15, 4/30 LeanBench-30)", "path": "checkpoints/imf_nextgen_clutch_768d_wave5_mixed_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d-wave5", "name": "IMF NextGen Symplectic Clutch 768D Wave 5 SLERP + Dual-Format (1.83 SFT PPL, 86.7% Pass@4 Python-15, 4/164 HumanEval, 8/30 LeanBench-30, 95.1% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_768d_wave5_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d-wave5-e8", "name": "IMF NextGen Symplectic Clutch 768D Wave 6 FWSP Mixed 2/4-Bit E8-PLQ (136.9 MB, 2.10 SFT PPL, 287.4 tok/s Sparse-MoE CUDAGraph, 7/15 Python-15, 9/30 LeanBench-30)", "path": "checkpoints/imf_nextgen_clutch_768d_wave5_fwsp_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-1b", "name": "IMF NextGen Symplectic Clutch 1.054B Isotropic Nesterov-Muon SFT+PAL (3.22 SFT PPL, eff_rank=155.7, 2/164 HumanEval, 92.2% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_iso_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-1b-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Isotropic Mixed 2/4-Bit E8-PLQ (372.4 MB, 3.56 SFT PPL, 155.5 tok/s Sparse-MoE CUDAGraph)", "path": "checkpoints/imf_nextgen_clutch_1b_iso_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-1b-wave4", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 4 Multi-Domain + 0.Leanmathlibs (2.90 SFT PPL, eff_rank=107.7, 4/15 Python-15, 92.6% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_wave4_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-1b-wave4-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 4 Mixed 2/4-Bit E8-PLQ (372.4 MB, 3.22 SFT PPL, 143.2 tok/s Sparse-MoE CUDAGraph, 3/15 Python-15)", "path": "checkpoints/imf_nextgen_clutch_1b_wave4_mixed_e8.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-1b-wave5", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 5 SLERP + Dual-Format (2.92 SFT PPL, eff_rank=120.9, 4/15 Python-15, 1/164 HumanEval, 5/30 LeanBench-30, 92.5% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_wave5_sft.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-1b-wave5-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 5 Mixed 2/4-Bit E8-PLQ (372.4 MB, 3.24 SFT PPL, 193.0 tok/s Sparse-MoE CUDAGraph, 1/164 HumanEval, 5/30 LeanBench-30)", "path": "checkpoints/imf_nextgen_clutch_1b_wave5_mixed_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-wave5", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 5/6 SLERP + Retrieval Prover (2.92 SFT PPL, eff_rank=120.9, 4/15 Python-15, 1/164 HumanEval, 11/30 LeanBench-30, 92.5% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_wave5_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-wave5-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 6 FWSP Mixed 2/4-Bit E8-PLQ (372.4 MB, 3.24 SFT PPL, 198.3 tok/s Sparse-MoE CUDAGraph, 50.6% HumanEval AST, 9/30 LeanBench-30)", "path": "checkpoints/imf_nextgen_clutch_1b_wave5_fwsp_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-symplectic-drafter-15m", "name": "IMF Symplectic Drafter 15.28M SFT (90.9% K=4 Accept Rate)", "path": "checkpoints/imf_symplectic_drafter_15m_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-symplectic-drafter-15m-e8", "name": "IMF Symplectic Drafter 15.28M Mixed 2/4-Bit E8-PLQ (7.31 MB, 5.67 SFT PPL)", "path": "checkpoints/imf_symplectic_drafter_15m_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-symplectic-drafter-15m-1b", "name": "IMF Symplectic Drafter 15.28M 1.054B-Matched BF16 (4.48 SFT PPL, 77.4% K=4 Accept Rate)", "path": "checkpoints/imf_symplectic_drafter_15m_1b_wave5_sft.imf", "type": "imf-nextgen-clutch"},
@@ -158,6 +160,22 @@ _NEXTGEN_CLUTCH_FALLBACKS: Dict[str, List[str]] = {
         "checkpoints/imf_nextgen_clutch_768d_sft_e8.imf",
         "checkpoints/imf_nextgen_clutch_768d_e8_plq.imf",
     ],
+    "imf-nextgen-clutch-768d-wave4": [
+        "checkpoints/imf_nextgen_clutch_768d_wave4_sft.imf",
+        "checkpoints/imf_nextgen_clutch_768d_pal_sft.imf",
+    ],
+    "imf-nextgen-clutch-768d-wave4-e8": [
+        "checkpoints/imf_nextgen_clutch_768d_wave4_mixed_e8.imf",
+        "checkpoints/imf_nextgen_clutch_768d_pal_mixed_e8.imf",
+    ],
+    "imf-nextgen-clutch-768d-wave5": [
+        "checkpoints/imf_nextgen_clutch_768d_wave5_sft.imf",
+        "checkpoints/imf_nextgen_clutch_768d_pal_sft.imf",
+    ],
+    "imf-nextgen-clutch-768d-wave5-e8": [
+        "checkpoints/imf_nextgen_clutch_768d_wave5_fwsp_mixed_e8.imf",
+        "checkpoints/imf_nextgen_clutch_768d_wave5_mixed_e8.imf",
+    ],
     "imf-nextgen-clutch-1b-e8": [
         "checkpoints/imf_nextgen_clutch_1b_iso_mixed_e8.imf",
         "checkpoints/imf_nextgen_clutch_1b_proper_mixed_e8.imf",
@@ -170,6 +188,22 @@ _NEXTGEN_CLUTCH_FALLBACKS: Dict[str, List[str]] = {
         "checkpoints/imf_nextgen_clutch_1b_sft.imf",
         "checkpoints/imf_nextgen_clutch_1b_proper_best.imf",
     ],
+    "imf-nextgen-clutch-1b-wave4": [
+        "checkpoints/imf_nextgen_clutch_1b_wave4_sft.imf",
+        "checkpoints/imf_nextgen_clutch_1b_iso_sft.imf",
+    ],
+    "imf-nextgen-clutch-1b-wave4-e8": [
+        "checkpoints/imf_nextgen_clutch_1b_wave4_mixed_e8.imf",
+        "checkpoints/imf_nextgen_clutch_1b_iso_mixed_e8.imf",
+    ],
+    "imf-nextgen-clutch-1b-wave5": [
+        "checkpoints/imf_nextgen_clutch_1b_wave5_sft.imf",
+        "checkpoints/imf_nextgen_clutch_1b_wave4_sft.imf",
+    ],
+    "imf-nextgen-clutch-1b-wave5-e8": [
+        "checkpoints/imf_nextgen_clutch_1b_wave5_fwsp_mixed_e8.imf",
+        "checkpoints/imf_nextgen_clutch_1b_wave5_mixed_e8.imf",
+    ],
     "imf-symplectic-drafter-15m": [
         "checkpoints/imf_symplectic_drafter_15m_sft.imf",
         "checkpoints/imf_symplectic_drafter_15m.imf",
@@ -180,10 +214,12 @@ _NEXTGEN_CLUTCH_FALLBACKS: Dict[str, List[str]] = {
         "checkpoints/imf_symplectic_drafter_15m_e8_plq.imf",
     ],
     "imf-symplectic-drafter-15m-1b": [
+        "checkpoints/imf_symplectic_drafter_15m_1b_wave5_sft.imf",
         "checkpoints/imf_symplectic_drafter_15m_1b_sft.imf",
         "checkpoints/imf_symplectic_drafter_15m_sft.imf",
     ],
     "imf-symplectic-drafter-15m-1b-e8": [
+        "checkpoints/imf_symplectic_drafter_15m_1b_wave5_mixed_e8.imf",
         "checkpoints/imf_symplectic_drafter_15m_1b_mixed_e8.imf",
         "checkpoints/imf_symplectic_drafter_15m_mixed_e8.imf",
     ],
@@ -361,6 +397,33 @@ class DebateRequest(BaseModel):
 class LeanVerifyRequest(BaseModel):
     theorem_code: str
     timeout_sec: Optional[int] = 15
+
+
+class LeanProveRequest(BaseModel):
+    statement: str
+    opens: Optional[List[str]] = None
+    model: Optional[str] = "imf-nextgen-clutch-768d-wave5"
+    n_model_rollouts: Optional[int] = 4
+    repair_rounds: Optional[int] = 1
+    include_portfolio: Optional[bool] = True
+
+
+class DuneFactRequest(BaseModel):
+    node_id: str
+    content: str
+    cycle_id: Optional[int] = None
+
+
+class DuneDerivedRequest(BaseModel):
+    node_id: str
+    content: str
+    depends_on: List[str]
+    relation: Optional[str] = "DEPENDS_ON"
+    cycle_id: Optional[int] = None
+
+
+class DuneFalsifyRequest(BaseModel):
+    node_id: str
 
 class ClutchBridgeRequest(BaseModel):
     d_low: int = 8
@@ -1391,11 +1454,22 @@ async def cognitive_closed_loop_endpoint(req: dict):
     loop = CognitiveClosedLoop()
     result = loop.execute_cycle(directive, context_files=context_files)
     
-    # Persist in WAL SQLite state store
+    # Persist in WAL SQLite state store + DUNE Evidence Graph
     try:
         store = CognitiveStateStore()
         rowid = store.record_cycle(result)
         result["persisted_cycle_id"] = rowid
+        fact_id = f"fact:directive:{rowid}"
+        store.upsert_fact(fact_id, directive, cycle_id=rowid)
+        store.record_derived_memory(
+            f"derived:verdict:{rowid}",
+            str(result.get("final_verdict", "")),
+            depends_on=[fact_id],
+            relation="DERIVED_FROM_CYCLE",
+            cycle_id=rowid,
+        )
+        result["dune_fact_id"] = fact_id
+        result["dune_derived_id"] = f"derived:verdict:{rowid}"
     except Exception as e:
         result["persisted_error"] = str(e)
         
@@ -1413,6 +1487,53 @@ async def cognitive_rewind_endpoint(req: dict):
     cycle_id = req.get("cycle_id", 1)
     store = CognitiveStateStore()
     return store.rewind_to(cycle_id)
+
+
+@app.post("/v1/memory/fact")
+async def dune_upsert_fact_endpoint(req: DuneFactRequest):
+    from imf.cognitive_state_store import CognitiveStateStore
+    store = CognitiveStateStore()
+    return store.upsert_fact(req.node_id, req.content, cycle_id=req.cycle_id)
+
+
+@app.post("/v1/memory/derived")
+async def dune_record_derived_endpoint(req: DuneDerivedRequest):
+    from imf.cognitive_state_store import CognitiveStateStore
+    store = CognitiveStateStore()
+    try:
+        return store.record_derived_memory(
+            req.node_id,
+            req.content,
+            depends_on=req.depends_on,
+            relation=req.relation or "DEPENDS_ON",
+            cycle_id=req.cycle_id,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except KeyError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@app.post("/v1/memory/falsify")
+async def dune_falsify_endpoint(req: DuneFalsifyRequest):
+    from imf.cognitive_state_store import CognitiveStateStore
+    store = CognitiveStateStore()
+    inv = store.falsify_node(req.node_id)
+    return {"node_id": req.node_id, "status": "FALSIFIED", "invalidated_derived": inv}
+
+
+@app.get("/v1/memory/stale")
+async def dune_get_stale_endpoint():
+    from imf.cognitive_state_store import CognitiveStateStore
+    store = CognitiveStateStore()
+    return {"stale_derived": store.get_stale_derived_memories()}
+
+
+@app.get("/v1/memory/valid")
+async def dune_get_valid_endpoint(kind: Optional[str] = None):
+    from imf.cognitive_state_store import CognitiveStateStore
+    store = CognitiveStateStore()
+    return {"valid_memories": store.get_valid_memories(kind=kind)}
 
 @app.post("/v1/sandbox/execute")
 async def sandbox_execute(req: SandboxExecuteRequest):
@@ -1577,6 +1698,35 @@ async def verify_lean(req: LeanVerifyRequest):
         "stderr": "" if ok else diag,
         "returncode": 0 if ok else 1,
     }
+
+
+@app.post("/v1/verify/prove")
+async def prove_lean_theorem(req: LeanProveRequest):
+    from imf.lean4_interactive_prover import CompilerGuidedLean4Prover
+
+    model_id = (req.model or "imf-nextgen-clutch-768d-wave5").lower().strip()
+    try:
+        p_model, tok, dev = await asyncio.to_thread(get_nextgen_clutch_engine, model_id)
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    item = {
+        "id": "API-01",
+        "statement": req.statement.strip(),
+        "opens": req.opens or [],
+    }
+
+    def _run_prove():
+        prover = CompilerGuidedLean4Prover(p_model, tok, torch.device(dev))
+        return prover.prove_benchmark(
+            [item],
+            n_model_rollouts=int(req.n_model_rollouts or 4),
+            repair_rounds=int(req.repair_rounds if req.repair_rounds is not None else 1),
+            include_portfolio=bool(req.include_portfolio if req.include_portfolio is not None else True),
+        )
+
+    res = await asyncio.to_thread(_run_prove)
+    return {"model": model_id, **res}
 
 @app.post("/v1/embeddings")
 async def compute_embeddings(req: dict):

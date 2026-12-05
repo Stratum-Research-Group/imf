@@ -153,3 +153,33 @@ def test_dune_evidence_dag_derived_invalidation_and_branch_isolation(tmp_path):
     # Falsifying `fact:quant_bits` invalidates `derived:vram_budget`
     inv2 = store.falsify_node("fact:quant_bits")
     assert "derived:vram_budget" in inv2
+
+
+def test_dune_memory_api_endpoints(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    import imf.cognitive_state_store as cs_mod
+    from scripts.serve_openai_compatible_api import app
+
+    monkeypatch.setattr(cs_mod, "DB_PATH", str(tmp_path / "api_dune.db"))
+    orig_init = cs_mod.CognitiveStateStore.__init__
+
+    def _patched_init(self, db_path=None, max_rows=10000):
+        orig_init(self, db_path=db_path or str(tmp_path / "api_dune.db"), max_rows=max_rows)
+
+    monkeypatch.setattr(cs_mod.CognitiveStateStore, "__init__", _patched_init)
+
+    client = TestClient(app)
+    r1 = client.post("/v1/memory/fact", json={"node_id": "fact:k1", "content": "alpha=1", "cycle_id": 1})
+    assert r1.status_code == 200 and r1.json()["version"] == 1
+
+    r2 = client.post(
+        "/v1/memory/derived",
+        json={"node_id": "derived:d1", "content": "2*alpha=2", "depends_on": ["fact:k1"], "cycle_id": 1},
+    )
+    assert r2.status_code == 200 and r2.json()["status"] == "VALID"
+
+    r3 = client.post("/v1/memory/fact", json={"node_id": "fact:k1", "content": "alpha=2", "cycle_id": 2})
+    assert r3.status_code == 200 and "derived:d1" in r3.json()["invalidated_derived"]
+
+    r4 = client.get("/v1/memory/stale")
+    assert r4.status_code == 200 and any(x["node_id"] == "derived:d1" for x in r4.json()["stale_derived"])

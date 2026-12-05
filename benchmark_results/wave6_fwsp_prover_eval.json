@@ -1,0 +1,182 @@
+{
+  "prover_381m_bf16": {
+    "leanbench_total": 30,
+    "neural_greedy_pass_at_1": 0.0,
+    "neural_greedy_count": "0/30",
+    "neural_pass_at_4": 0.0333,
+    "neural_pass_at_4_count": "1/30",
+    "compiler_guided_closed_loop_pass": 0.2667,
+    "compiler_guided_closed_loop_count": "8/30",
+    "solved_theorem_ids": [
+      "LeanBench-06",
+      "LeanBench-08",
+      "LeanBench-11",
+      "LeanBench-12",
+      "LeanBench-13",
+      "LeanBench-15",
+      "LeanBench-19",
+      "LeanBench-25"
+    ],
+    "dune_valid_proof_nodes": 8
+  },
+  "fwsp_381m_mixed_e8_pair": {
+    "dual_vram_mib": 144.01,
+    "nograph_speculative_tok_s": 103.4,
+    "cudagraph_sparse_moe_speculative_tok_s": 287.4,
+    "cudagraph_speedup_x": 2.78,
+    "speculative_k4_accept_rate": 0.7231,
+    "leanbench_total": 30,
+    "neural_greedy_pass_at_1": 0.0,
+    "neural_greedy_count": "0/30",
+    "neural_pass_at_4": 0.0,
+    "neural_pass_at_4_count": "0/30",
+    "compiler_guided_closed_loop_pass": 0.3,
+    "compiler_guided_closed_loop_count": "9/30",
+    "solved_theorem_ids": [
+      "LeanBench-06",
+      "LeanBench-08",
+      "LeanBench-10",
+      "LeanBench-11",
+      "LeanBench-12",
+      "LeanBench-15",
+      "LeanBench-17",
+      "LeanBench-19",
+      "LeanBench-25"
+    ],
+    "python15_greedy": {
+      "ast_valid_rate": 0.8,
+      "pass_at_1": 0.2667,
+      "passed": "4/15"
+    },
+    "python15_pass_at_4": {
+      "ast_valid_rate": 1.0,
+      "pass_at_1": 0.4667,
+      "passed": "7/15"
+    },
+    "humaneval_total": 164,
+    "humaneval_ast_valid_at_1": 0.6585,
+    "humaneval_pass_at_1": 0.0122,
+    "humaneval_pass_at_1_count": "2/164",
+    "humaneval_pass_at_4": 0.0122,
+    "humaneval_pass_at_4_count": "2/164",
+    "spectral_pca_pooled": {
+      "n_samples": 8192,
+      "n_groups": 16,
+      "dim": 768,
+      "max_rank": 768,
+      "n_components_95": 447,
+      "effective_rank": 173.21,
+      "effective_rank_cluster_ci95": [
+        154.77,
+        173.67
+      ],
+      "participation_ratio": 36.52,
+      "participation_ratio_cluster_ci95": [
+        33.29,
+        38.06
+      ],
+      "top1_ratio": 0.1331,
+      "total_variance": 8.72,
+      "collapse_violations": {
+        "effective_rank": false,
+        "participation_ratio": false,
+        "top1_ratio": false
+      },
+      "collapse_free": true
+    },
+    "total_8d_blocks_checked": 47185920,
+    "odd_parity_violations": 0,
+    "exact_e8_parity": true
+  },
+  "prover_1b_bf16": {
+    "leanbench_total": 30,
+    "neural_greedy_pass_at_1": 0.0,
+    "neural_greedy_count": "0/30",
+    "neural_pass_at_4": 0.0,
+    "neural_pass_at_4_count": "0/30",
+    "compiler_guided_closed_loop_pass": 0.3667,
+    "compiler_guided_closed_loop_count": "11/30",
+    "solved_theorem_ids": [
+      "LeanBench-03",
+      "LeanBench-06",
+      "LeanBench-08",
+      "LeanBench-10",
+      "LeanBench-11",
+      "LeanBench-12",
+      "LeanBench-13",
+      "LeanBench-15",
+      "LeanBench-17",
+      "LeanBench-19",
+      "LeanBench-25"
+    ]
+  },
+  "fwsp_1b_mixed_e8_coprocessor": {
+    "dual_coprocessor_vram_mib": 379.51,
+    "nograph_speculative_tok_s": 88.8,
+    "cudagraph_sparse_moe_speculative_tok_s": 198.3,
+    "cudagraph_speedup_x": 2.23,
+    "speculative_k4_accept_rate": 0.7742,
+    "leanbench_total": 30,
+    "neural_greedy_pass_at_1": 0.0,
+    "neural_greedy_count": "0/30",
+    "neural_pass_at_4": 0.0,
+    "neural_pass_at_4_count": "0/30",
+    "compiler_guided_closed_loop_pass": 0.3,
+    "compiler_guided_closed_loop_count": "9/30",
+    "solved_theorem_ids": [
+      "LeanBench-08",
+      "LeanBench-10",
+      "LeanBench-11",
+      "LeanBench-12",
+      "LeanBench-13",
+      "LeanBench-15",
+      "LeanBench-17",
+      "LeanBench-19",
+      "LeanBench-25"
+    ],
+    "python15_greedy": {
+      "ast_valid_rate": 0.7333,
+      "pass_at_1": 0.1333,
+      "passed": "2/15"
+    },
+    "python15_pass_at_4": {
+      "ast_valid_rate": 0.9333,
+      "pass_at_1": 0.1333,
+      "passed": "2/15"
+    },
+    "humaneval_total": 164,
+    "humaneval_ast_valid_at_1": 0.5061,
+    "humaneval_pass_at_1": 0.0061,
+    "humaneval_pass_at_1_count": "1/164",
+    "humaneval_pass_at_4": 0.0061,
+    "humaneval_pass_at_4_count": "1/164",
+    "spectral_pca_pooled": {
+      "n_samples": 8192,
+      "n_groups": 16,
+      "dim": 1280,
+      "max_rank": 1280,
+      "n_components_95": 394,
+      "effective_rank": 121.76,
+      "effective_rank_cluster_ci95": [
+        105.82,
+        122.68
+      ],
+      "participation_ratio": 24.28,
+      "participation_ratio_cluster_ci95": [
+        21.01,
+        26.3
+      ],
+      "top1_ratio": 0.1723,
+      "total_variance": 6.11,
+      "collapse_violations": {
+        "effective_rank": false,
+        "participation_ratio": false,
+        "top1_ratio": false
+      },
+      "collapse_free": true
+    },
+    "total_8d_blocks_checked": 131072000,
+    "odd_parity_violations": 0,
+    "exact_e8_parity": true
+  }
+}
