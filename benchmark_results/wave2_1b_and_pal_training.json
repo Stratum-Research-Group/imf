@@ -1,0 +1,19 @@
+{
+  "wave2a_381m_pal_mixed_e8": {
+    "disk_mb": 136.86,
+    "vram_mib": 136.71,
+    "reloaded_sft_ppl": 2.04,
+    "zero_shot_ste_ppl": 3.32
+  },
+  "wave2b_1b_proper": {
+    "init_lm_ppl": 30.92,
+    "init_sft_ppl": 11.39,
+    "final_bf16_lm_ppl": 7.63,
+    "final_bf16_sft_ppl": 3.87,
+    "train_peak_vram_mib": 6952.7,
+    "disk_mb": 372.36,
+    "vram_mib": 372.21,
+    "zero_shot_ste_ppl": 18.7,
+    "reloaded_sft_ppl": 4.3
+  }
+}

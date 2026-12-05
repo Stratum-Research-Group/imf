@@ -278,6 +278,60 @@ if HAS_TRITON:
         tl.store(out_ptr + pid_m * stride_om + offs_n * stride_on, out_val.to(out_ptr.dtype.element_ty), mask=mask_n)
 
     @triton.jit
+    def _e8_4bit_gate_up_swiglu_gemv_kernel(
+        x_ptr,
+        gate_packed_ptr,
+        gate_scales_ptr,
+        up_packed_ptr,
+        up_scales_ptr,
+        out_ptr,
+        M,
+        N,
+        K,
+        stride_xm,
+        stride_xk,
+        stride_om,
+        stride_on,
+        BLOCK_SIZE: tl.constexpr,
+        BLOCK_N: tl.constexpr,
+        BLOCK_K: tl.constexpr,
+    ):
+        pid_m = tl.program_id(0)
+        pid_n = tl.program_id(1)
+        offs_n = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)
+        mask_n = offs_n < N
+
+        acc_gate = tl.zeros((BLOCK_N,), dtype=tl.float32)
+        acc_up = tl.zeros((BLOCK_N,), dtype=tl.float32)
+        for k0 in range(0, K, BLOCK_K):
+            offs_k = k0 + tl.arange(0, BLOCK_K)
+            mask_k = offs_k < K
+            x_vals = tl.load(x_ptr + pid_m * stride_xm + offs_k * stride_xk, mask=mask_k, other=0.0).to(tl.float32)
+
+            flat_idx = offs_n[:, None] * K + offs_k[None, :]
+            mask_nk = mask_n[:, None] & mask_k[None, :]
+            byte_idx = flat_idx >> 1
+            bit_shift = (flat_idx & 1) * 4
+            scale_idx = flat_idx // BLOCK_SIZE
+
+            g_byte = tl.load(gate_packed_ptr + byte_idx, mask=mask_nk, other=0)
+            g_code = (g_byte >> bit_shift) & 15
+            g_sc = tl.load(gate_scales_ptr + scale_idx, mask=mask_nk, other=0.0).to(tl.float32)
+            w_gate = tl.where(mask_nk, (g_code.to(tl.float32) - 7.5) * g_sc, 0.0)
+
+            u_byte = tl.load(up_packed_ptr + byte_idx, mask=mask_nk, other=0)
+            u_code = (u_byte >> bit_shift) & 15
+            u_sc = tl.load(up_scales_ptr + scale_idx, mask=mask_nk, other=0.0).to(tl.float32)
+            w_up = tl.where(mask_nk, (u_code.to(tl.float32) - 7.5) * u_sc, 0.0)
+
+            acc_gate += tl.sum(w_gate * x_vals[None, :], axis=1)
+            acc_up += tl.sum(w_up * x_vals[None, :], axis=1)
+
+        silu_gate = acc_gate * tl.sigmoid(acc_gate)
+        out_val = silu_gate * acc_up
+        tl.store(out_ptr + pid_m * stride_om + offs_n * stride_on, out_val.to(out_ptr.dtype.element_ty), mask=mask_n)
+
+    @triton.jit
     def _e8_2bit_gemm_kernel(
         x_ptr,
         packed_ptr,
@@ -519,15 +573,16 @@ def fused_e8_2bit_gate_up_swiglu(
         HAS_TRITON
         and x_2d.is_cuda
         and M <= 8
-        and gate_lin.bits == 2
-        and up_lin.bits == 2
+        and gate_lin.bits == up_lin.bits
+        and gate_lin.bits in (2, 4)
         and gate_lin.block_size == up_lin.block_size
     ):
         out = torch.empty((M, out_f), device=x_2d.device, dtype=x_2d.dtype)
         BLOCK_N = 32
         BLOCK_K = 256
         grid = (M, triton.cdiv(out_f, BLOCK_N))
-        _e8_2bit_gate_up_swiglu_gemv_kernel[grid](
+        kern = _e8_4bit_gate_up_swiglu_gemv_kernel if gate_lin.bits == 4 else _e8_2bit_gate_up_swiglu_gemv_kernel
+        kern[grid](
             x_2d,
             gate_lin.e8_packed,
             gate_lin.e8_scales,

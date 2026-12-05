@@ -124,6 +124,54 @@ def safe_eval_arith_expr(expr: str) -> Optional[str]:
     return f"{res:.4f}".rstrip("0").rstrip(".")
 
 
+def execute_pal_solver(code_or_text: str) -> Optional[str]:
+    """
+    Executes a Program-Aided Language Model (`def solve(): ...`) snippet inside an
+    isolated Python subprocess (`python -I -c`, no imports allowed, 1.5s timeout)
+    and returns its formatted numeric result (`"18"` or `"4.5"`), or `None` on failure.
+    """
+    body = code_or_text.strip()
+    if "```python" in body:
+        body = body.split("```python", 1)[1].split("```", 1)[0].strip()
+    elif "```" in body:
+        body = body.split("```", 1)[1].split("```", 1)[0].strip()
+    if "def solve" not in body:
+        return None
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            tree = ast.parse(body)
+    except SyntaxError:
+        return None
+    # Block imports / dunder attribute access for strict isolation
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            return None
+        if isinstance(node, ast.Attribute) and node.attr.startswith("__"):
+            return None
+        if isinstance(node, ast.Name) and node.id in {"__import__", "open", "exec", "eval", "compile"}:
+            return None
+    harness = f"{body}\n_ans = solve()\nprint(_ans)\n"
+    try:
+        res = subprocess.run(
+            [sys.executable, "-I", "-c", harness],
+            capture_output=True,
+            text=True,
+            timeout=1.5,
+        )
+        if res.returncode != 0:
+            return None
+        raw = res.stdout.strip().splitlines()[-1].strip()
+        val = float(raw)
+        if not math.isfinite(val):
+            return None
+        if abs(val - round(val)) < 1e-9:
+            return str(int(round(val)))
+        return f"{val:.4f}".rstrip("0").rstrip(".")
+    except Exception:
+        return None
+
+
 def apply_repetition_penalty_inplace(
     logits_2d: torch.Tensor,
     seen_ids: torch.Tensor,
@@ -435,6 +483,7 @@ class IMFNextGenPolytopeLM(nn.Module):
         self.use_lie_rolling_train = use_lie_rolling_train
         self.use_sym2_memory = use_sym2_memory
         self.gradient_checkpointing = False
+        self.spectral_monitor: Optional[Any] = None
         self._cuda_graph_step_cache: Dict[Tuple[int, int], Dict[str, Any]] = {}
 
         self.tok_embed = nn.Embedding(vocab_size, d_model)
@@ -574,6 +623,9 @@ class IMFNextGenPolytopeLM(nn.Module):
             x = x + alpha_g * (x_c - x) + beta_g * self.clutch_codec.decode(h_high_c)
 
         latents = self.norm_f(x)
+        if self.spectral_monitor is not None:
+            with torch.no_grad():
+                self.spectral_monitor.update(latents.reshape(-1, self.d_model))
         logits = self.lm_head(latents)
 
         if last_topk is not None:
@@ -1117,18 +1169,16 @@ class IMFNextGenPolytopeLM(nn.Module):
                 emitted = emitted[:, : target_len - out_ids.size(1)]
             out_ids = torch.cat([out_ids, emitted], dim=1)
 
-            # Deterministic `<<expr=val>>` AST calculator interception!
+            # Immediate-trigger `<<expr=` AST calculator interception (`<<expr=val>>val` GSM8K format)!
             if enable_calculator and tokenizer is not None:
                 gen_txt = tokenizer.decode(out_ids[0, prompt_len:].tolist())
-                # Case A: model emitted `<<expr=wrong>>` -> rewind before `=` and replace with exact `val>>`
-                # Case B: model emitted `<<expr=` -> append exact `val>>`
-                for m in re.finditer(r"<<([^<>=\n]{1,64})=([^<>\n]*)>>?", gen_txt):
+                for m in re.finditer(r"<<([^<>=\n]{1,64})=([0-9.,\s-]*)(?:>>[0-9.,]*)?", gen_txt):
                     if m.start() in handled_calc_spans:
                         continue
                     val_str = safe_eval_arith_expr(m.group(1))
                     if val_str is not None:
                         handled_calc_spans.add(m.start())
-                        prefix_clean = gen_txt[: m.start()] + f"<<{m.group(1)}={val_str}>>"
+                        prefix_clean = gen_txt[: m.start()] + f"<<{m.group(1)}={val_str}>>{val_str}"
                         new_gen_ids = tokenizer.encode(prefix_clean)
                         out_ids = torch.cat(
                             [prompt_ids, torch.tensor([new_gen_ids], dtype=torch.long, device=device)],
@@ -1136,19 +1186,6 @@ class IMFNextGenPolytopeLM(nn.Module):
                         )[:, :target_len]
                         calc_evals += 1
                         break
-                else:
-                    m_open = re.search(r"<<([^<>=\n]{1,64})=$", gen_txt)
-                    if m_open is not None and m_open.start() not in handled_calc_spans:
-                        val_str = safe_eval_arith_expr(m_open.group(1))
-                        if val_str is not None:
-                            handled_calc_spans.add(m_open.start())
-                            inj_ids = tokenizer.encode(f"{val_str}>>")
-                            if inj_ids:
-                                out_ids = torch.cat(
-                                    [out_ids, torch.tensor([inj_ids], dtype=torch.long, device=device)],
-                                    dim=1,
-                                )[:, :target_len]
-                                calc_evals += 1
 
             keep_len = out_ids.size(1) - 1
             _crop_both(keep_len)

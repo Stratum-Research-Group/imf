@@ -324,6 +324,34 @@ theorem e8_u8_4bit_pack_unpack_roundtrip
     ((packed >>> 4) &&& 15 = b₁) := by
   fin_cases c₀ <;> fin_cases c₁ <;> decide
 
+/-- Exact WY lower-triangular Delta-rule inverse (`Sym2AssociativeMemory::solve_triangular`):
+    for any strictly lower-triangular / nilpotent chunk matrix `L : Matrix (Fin d) (Fin d) ℝ`
+    satisfying `L ^ C = 0`, the finite alternating Neumann sum `∑ m ∈ range C, (-L) ^ m` is the
+    exact two-sided inverse of `1 + L` (showing why truncating at `C = 2` diverged for `C = 16`,
+    whereas exact triangular solve recovers `(1 + L)⁻¹` identically). -/
+theorem nilpotent_wy_exact_inverse {d : ℕ}
+    (L : Matrix (Fin d) (Fin d) ℝ)
+    (C : ℕ)
+    (h_nil : L ^ C = 0) :
+    (1 + L) * (∑ m ∈ Finset.range C, (-L) ^ m) = 1 - (-L) ^ C ∧
+    (C > 0 → (1 + L) * (∑ m ∈ Finset.range C, (-L) ^ m) = 1) := by
+  have h_tele : ∀ k : ℕ, (1 + L) * (∑ m ∈ Finset.range k, (-L) ^ m) = 1 - (-L) ^ k := by
+    intro k
+    induction k with
+    | zero =>
+      simp
+    | succ k ih =>
+      rw [Finset.sum_range_succ, mul_add, ih, add_mul, one_mul, pow_succ']
+      have hneg : L * (-L) ^ k = -((-L) * (-L) ^ k) := by
+        rw [neg_mul, neg_neg]
+      rw [hneg]
+      abel
+  refine ⟨h_tele C, fun _ => ?_⟩
+  rw [h_tele C]
+  have h_neg_nil : (-L) ^ C = 0 := by
+    rw [neg_pow, h_nil, mul_zero]
+  rw [h_neg_nil, sub_zero]
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -340,5 +368,6 @@ theorem e8_u8_4bit_pack_unpack_roundtrip
 #print axioms e8_u8_pack_unpack_roundtrip
 #print axioms e8_8d_spinor_coset_parity_repair
 #print axioms e8_u8_4bit_pack_unpack_roundtrip
+#print axioms nilpotent_wy_exact_inverse
 
 end IMF.SymplecticClutch

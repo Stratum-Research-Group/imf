@@ -838,3 +838,58 @@ def test_coupled_8d_e8_parity_4bit_triton_calculator_and_cudagraph(tmp_path):
         gs = (rel_m.init_cudagraph_state(64, device), d_m.init_cudagraph_state(64, device))
         out_cg, st_cg = rel_m.generate_speculative(d_m, pids, max_new_tokens=8, K=2, use_cudagraph=True, graph_states=gs, return_stats=True)
         assert out_cg.shape == (1, 14) and st_cg["used_cudagraph"] is True
+
+
+def test_nilpotent_wy_4bit_swiglu_and_pal_solver():
+    import torch.nn.functional as F
+    from imf.nextgen_polytope_lm import execute_pal_solver
+    from imf.triton_e8_linear import E8PackedLinear, fused_e8_2bit_gate_up_swiglu
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
+
+    # 1. Exact nilpotent WY identity `(I + L) * sum_{m=0..C-1} (-L)^m == I` (`SymplecticClutchSpec.lean::nilpotent_wy_exact_inverse`)
+    C = 16
+    raw = torch.randn(C, C, dtype=torch.float64) * 0.5
+    L = torch.tril(raw, diagonal=-1)
+    eye = torch.eye(C, dtype=torch.float64)
+    neumann_sum = torch.zeros_like(eye)
+    neg_L_pow = eye.clone()
+    for _ in range(C):
+        neumann_sum = neumann_sum + neg_L_pow
+        neg_L_pow = neg_L_pow @ (-L)
+    inv_tri = torch.linalg.solve_triangular(eye + L, eye, upper=False)
+    assert float(((eye + L) @ neumann_sum - eye).abs().max()) < 1e-12
+    assert float((neumann_sum - inv_tri).abs().max()) < 1e-12
+
+    # 2. Fused 4-bit `gate+up+SwiGLU` Triton GEMV parity
+    torch.manual_seed(23)
+    g4 = E8PackedLinear.from_float(torch.nn.Linear(64, 128, bias=False, device=device), block_size=64, bits=4)
+    u4 = E8PackedLinear.from_float(torch.nn.Linear(64, 128, bias=False, device=device), block_size=64, bits=4)
+    for M in (1, 5, 16):
+        x = torch.randn(M, 64, device=device, dtype=dtype)
+        yf = fused_e8_2bit_gate_up_swiglu(x, g4, u4).float()
+        yr = F.silu(g4(x).float()) * u4(x).float()
+        assert float((yf - yr).abs().max()) < 5e-2
+
+    # 3. Isolated PAL Python solver (`execute_pal_solver`) + import-blocking safety
+    assert execute_pal_solver("def solve():\n    s1 = 16 - 3 - 4\n    s2 = s1 * 2\n    return s2") == "18"
+    assert execute_pal_solver("import os\ndef solve():\n    return 1") is None
+    assert execute_pal_solver("def solve():\n    return __import__('os').getuid()") is None
+
+    # 4. Pooled `SpectralMonitor` attachment on `IMFNextGenPolytopeLM` (if `imf.spectral_diagnostics` is available)
+    try:
+        from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+        from imf.spectral_diagnostics import SpectralMonitor
+
+        sm_model = IMFNextGenPolytopeLM(vocab_size=64, d_model=32, num_layers=1, num_heads=4, num_experts=4, top_k=2).eval()
+        mon = SpectralMonitor(32)
+        sm_model.spectral_monitor = mon
+        with torch.no_grad():
+            _ = sm_model(torch.randint(0, 64, (2, 16)))
+            _ = sm_model(torch.randint(0, 64, (2, 16)))
+        sm_model.spectral_monitor = None
+        rep = mon.report()
+        assert rep["n_samples"] == 64 and rep["dim"] == 32 and rep["effective_rank"] > 1.0
+    except ImportError:
+        pass

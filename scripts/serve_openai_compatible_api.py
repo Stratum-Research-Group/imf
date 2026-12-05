@@ -90,11 +90,11 @@ NATIVE_MODELS = [
     {"id": "imf-100b-leech-mope-v2", "name": "IMF 100B Leech24 MoPE Lattice v2 (Container v2)", "path": "checkpoints/imf_foundation_100b_leech_mope_v2.imf", "type": "imf-leech-v2"},
     {"id": "imf-drafter-15m-v2", "name": "IMF Drafter 15M Distilled v2 (Container v2 / Motivic IUTT Proof)", "path": "checkpoints/imf_drafter_distilled_15m_v2.imf", "type": "imf-drafter-v2"},
     {"id": "imf-nextgen-clutch-512d", "name": "IMF NextGen Symplectic Clutch 512D (ReZero + Pade2, 4.59 PPL)", "path": "checkpoints/imf_nextgen_clutch_512d_v2.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-768d", "name": "IMF NextGen Symplectic Clutch 768D (381M Full-Corpus + SFT, 66.7% Best-of-4 Code)", "path": "checkpoints/imf_nextgen_clutch_768d_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d", "name": "IMF NextGen Symplectic Clutch 768D (381M Strict-Holdout SFT+PAL, 1.83 SFT PPL, 66.7% Pass@4 Code, 95.3% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_768d_pal_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-768d-t2048", "name": "IMF NextGen Symplectic Clutch 768D T=2048 + RLVR (2.17 SFT PPL, 94.4% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_768d_rlvr.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-768d-e8", "name": "IMF NextGen Symplectic Clutch 768D Mixed 2/4-Bit E8-PLQ (136.9 MB, 2.47 SFT PPL, 149 tok/s)", "path": "checkpoints/imf_nextgen_clutch_768d_mixed_e8.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-1b", "name": "IMF NextGen Symplectic Clutch 1.05B Full-Corpus + 25k SFT (15.44 SFT PPL)", "path": "checkpoints/imf_nextgen_clutch_1b_sft.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-1b-e8", "name": "IMF NextGen Symplectic Clutch 1.05B Mixed 2/4-Bit E8-PLQ (372.4 MB)", "path": "checkpoints/imf_nextgen_clutch_1b_sft_mixed_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d-e8", "name": "IMF NextGen Symplectic Clutch 768D Mixed 2/4-Bit E8-PLQ (136.9 MB, 2.04 SFT PPL, 149 tok/s)", "path": "checkpoints/imf_nextgen_clutch_768d_pal_mixed_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b", "name": "IMF NextGen Symplectic Clutch 1.054B Nesterov-Muon SFT+PAL (3.87 SFT PPL, 90.6% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_proper_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Mixed 2/4-Bit E8-PLQ (372.4 MB, 4.30 SFT PPL, 68.8 tok/s CUDAGraph)", "path": "checkpoints/imf_nextgen_clutch_1b_proper_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-symplectic-drafter-15m", "name": "IMF Symplectic Drafter 15.28M SFT (90.9% K=4 Accept Rate)", "path": "checkpoints/imf_symplectic_drafter_15m_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-symplectic-drafter-15m-e8", "name": "IMF Symplectic Drafter 15.28M Mixed 2/4-Bit E8-PLQ (7.31 MB, 5.67 SFT PPL)", "path": "checkpoints/imf_symplectic_drafter_15m_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-512d-weft-lb2", "name": "IMF NextGen 512D Exported WEFT LittleBit-2 Container", "path": "checkpoints/imf_nextgen_clutch_512d_lb2.weft", "type": "weft"},
@@ -130,6 +130,7 @@ for team_key in [
 _NEXTGEN_CLUTCH_FALLBACKS: Dict[str, List[str]] = {
     "imf-nextgen-clutch-512d": ["checkpoints/imf_nextgen_clutch_512d_v2.imf"],
     "imf-nextgen-clutch-768d": [
+        "checkpoints/imf_nextgen_clutch_768d_pal_sft.imf",
         "checkpoints/imf_nextgen_clutch_768d_sft.imf",
         "checkpoints/imf_nextgen_clutch_768d_t2048.imf",
         "checkpoints/imf_nextgen_clutch_768d_proper_best.imf",
@@ -137,19 +138,23 @@ _NEXTGEN_CLUTCH_FALLBACKS: Dict[str, List[str]] = {
     ],
     "imf-nextgen-clutch-768d-t2048": [
         "checkpoints/imf_nextgen_clutch_768d_rlvr.imf",
+        "checkpoints/imf_nextgen_clutch_768d_pal_sft.imf",
         "checkpoints/imf_nextgen_clutch_768d_t2048.imf",
         "checkpoints/imf_nextgen_clutch_768d_sft.imf",
     ],
     "imf-nextgen-clutch-768d-e8": [
+        "checkpoints/imf_nextgen_clutch_768d_pal_mixed_e8.imf",
         "checkpoints/imf_nextgen_clutch_768d_mixed_e8.imf",
         "checkpoints/imf_nextgen_clutch_768d_sft_e8.imf",
         "checkpoints/imf_nextgen_clutch_768d_e8_plq.imf",
     ],
     "imf-nextgen-clutch-1b-e8": [
+        "checkpoints/imf_nextgen_clutch_1b_proper_mixed_e8.imf",
         "checkpoints/imf_nextgen_clutch_1b_sft_mixed_e8.imf",
         "checkpoints/imf_nextgen_clutch_1b_e8_plq.imf",
     ],
     "imf-nextgen-clutch-1b": [
+        "checkpoints/imf_nextgen_clutch_1b_proper_sft.imf",
         "checkpoints/imf_nextgen_clutch_1b_sft.imf",
         "checkpoints/imf_nextgen_clutch_1b_proper_best.imf",
     ],
@@ -1121,7 +1126,7 @@ async def chat_completions(req: ChatCompletionRequest):
                                 v_str = safe_eval_arith_expr(m_op.group(1))
                                 if v_str is not None:
                                     handled_spans.add(m_op.start())
-                                    inj = tok.encode(f"{v_str}>>")
+                                    inj = tok.encode(f"{v_str}>>{v_str}")
                                     if inj:
                                         inj_t = torch.tensor([inj], dtype=torch.long, device=device)
                                         if inj_t.size(1) > 1:
@@ -1139,6 +1144,12 @@ async def chat_completions(req: ChatCompletionRequest):
         for stop_marker in ("### END", "### Instruction:"):
             if stop_marker in raw_reply:
                 raw_reply = raw_reply.split(stop_marker)[0]
+        pal_result: Optional[str] = None
+        if use_calc and "def solve(" in raw_reply:
+            from imf.nextgen_polytope_lm import execute_pal_solver
+            pal_result = await asyncio.to_thread(execute_pal_solver, raw_reply)
+            if pal_result is not None and "####" not in raw_reply:
+                raw_reply = raw_reply.rstrip() + f"\n#### {pal_result}"
         reply_text = enforce_grammar_constrained_json(raw_reply.strip(), req.response_format)
         resp_payload: Dict[str, Any] = {
             "id": f"chatcmpl-{int(time.time()*1000)}",
@@ -1152,6 +1163,8 @@ async def chat_completions(req: ChatCompletionRequest):
                 "total_tokens": len(gen_ids),
             },
         }
+        if pal_result is not None:
+            resp_payload["pal_verified_answer"] = pal_result
         if spec_stats is not None:
             resp_payload["speculative_stats"] = spec_stats
         return JSONResponse(status_code=200, content=resp_payload)
