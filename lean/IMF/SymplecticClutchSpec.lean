@@ -614,6 +614,69 @@ theorem leech24_odd_coset_shape_norm_and_mod8
       ring
   exact ⟨hv_sq, hv_mod, by norm_num⟩
 
+/-- Leech Lattice (`Λ₂₄`) Shape-3 Bihalf `(±4², 0²²)` Minimal-Vector Norm, Modulo-8 Invariant,
+    and Direct-Sum `Λ₂₄^⊕k` (`k × 24D`) Kissing-Shell Energy Additivity
+    (`imf/leech_roots.py::leech_minimal_vectors_int`, `imf/nextgen_blackwell_ops.py::DebiasedLeech24VoronoiRouter`):
+    1. For any distinct coordinates `i₁ ≠ i₂` in `Fin 24` and sign exponents `s₁ s₂ : ℕ`, the shape-3 vector
+       `v i = if i = i₁ then 4 * (-1)^s₁ else if i = i₂ then 4 * (-1)^s₂ else 0` has exact squared norm `32`
+       (`∑ i, (v i)^2 = 32`) and satisfies the Leech even-coset congruence `(8 : ℤ) ∣ ∑ i, v i` (completing
+       formal verification of all three minimal-vector shapes alongside Theorems 19 & 22!).
+    2. For a `k`-subspace Product-of-Leech router (`u : Fin k → Fin 24 → ℤ`) where every 24D block lies on
+       the minimal `Λ₂₄` shell (`∑ j, (u b j)^2 = 32`), the concatenated `24k`-dimensional vector has exact
+       squared norm `32 * k` (`∑ b, ∑ j, (u b j)^2 = 32 * k`), so normalizing by `1 / √(32k)` places every
+       `196,560^k` product cell (`38,635,833,600` cells at `k = 2`, `48D`) identically on the unit sphere `S^{24k-1}`. -/
+theorem leech24_bihalf_shape_norm_and_direct_sum_kissing
+    (i₁ i₂ : Fin 24) (hne : i₁ ≠ i₂) (s₁ s₂ : ℕ)
+    {k : ℕ} (u : Fin k → Fin 24 → ℤ) (hshell : ∀ b : Fin k, ∑ j : Fin 24, (u b j) ^ 2 = 32) :
+    let v : Fin 24 → ℤ := fun i =>
+      if i = i₁ then 4 * (-1 : ℤ) ^ s₁ else if i = i₂ then 4 * (-1 : ℤ) ^ s₂ else 0
+    (∑ i : Fin 24, (v i) ^ 2 = 32) ∧
+    ((8 : ℤ) ∣ ∑ i : Fin 24, v i) ∧
+    (∑ b : Fin k, ∑ j : Fin 24, (u b j) ^ 2 = 32 * (k : ℤ)) := by
+  intro v
+  have h1_sq : ((-1 : ℤ) ^ s₁) ^ 2 = 1 := by
+    rw [← pow_mul, mul_comm]; simp [pow_mul]
+  have h2_sq : ((-1 : ℤ) ^ s₂) ^ 2 = 1 := by
+    rw [← pow_mul, mul_comm]; simp [pow_mul]
+  have hv_sq_term : ∀ i : Fin 24, (v i) ^ 2 = (if i = i₁ then (16 : ℤ) else 0) + (if i = i₂ then (16 : ℤ) else 0) := by
+    intro i
+    by_cases h_i1 : i = i₁
+    · subst h_i1
+      simp only [v, ↓reduceIte, hne, add_zero]
+      calc
+        (4 * (-1 : ℤ) ^ s₁) ^ 2 = 16 * ((-1 : ℤ) ^ s₁) ^ 2 := by ring
+        _ = 16 := by rw [h1_sq]; ring
+    · by_cases h_i2 : i = i₂
+      · subst h_i2
+        simp only [v, h_i1, ↓reduceIte, zero_add]
+        calc
+          (4 * (-1 : ℤ) ^ s₂) ^ 2 = 16 * ((-1 : ℤ) ^ s₂) ^ 2 := by ring
+          _ = 16 := by rw [h2_sq]; ring
+      · simp [v, h_i1, h_i2]
+  have hv_sq : ∑ i : Fin 24, (v i) ^ 2 = 32 := by
+    simp_rw [hv_sq_term]
+    rw [Finset.sum_add_distrib, Finset.sum_ite_eq' Finset.univ i₁, Finset.sum_ite_eq' Finset.univ i₂]
+    simp only [Finset.mem_univ, ↓reduceIte]
+    norm_num
+  have hv_lin_term : ∀ i : Fin 24, v i = (if i = i₁ then 4 * (-1 : ℤ) ^ s₁ else 0) + (if i = i₂ then 4 * (-1 : ℤ) ^ s₂ else 0) := by
+    intro i
+    by_cases h_i1 : i = i₁
+    · subst h_i1; simp only [v, ↓reduceIte, hne, add_zero]
+    · by_cases h_i2 : i = i₂
+      · subst h_i2; simp only [v, h_i1, ↓reduceIte, zero_add]
+      · simp only [v, h_i1, h_i2, ↓reduceIte, add_zero]
+  have hv_mod : (8 : ℤ) ∣ ∑ i : Fin 24, v i := by
+    simp_rw [hv_lin_term]
+    rw [Finset.sum_add_distrib, Finset.sum_ite_eq' Finset.univ i₁, Finset.sum_ite_eq' Finset.univ i₂]
+    simp only [Finset.mem_univ, ↓reduceIte]
+    have hp1 : (-1 : ℤ) ^ s₁ = 1 ∨ (-1 : ℤ) ^ s₁ = -1 := neg_one_pow_eq_or ℤ s₁
+    have hp2 : (-1 : ℤ) ^ s₂ = 1 ∨ (-1 : ℤ) ^ s₂ = -1 := neg_one_pow_eq_or ℤ s₂
+    rcases hp1 with e1 | e1 <;> rcases hp2 with e2 | e2 <;> rw [e1, e2] <;> norm_num
+  have hprod : ∑ b : Fin k, ∑ j : Fin 24, (u b j) ^ 2 = 32 * (k : ℤ) := by
+    simp_rw [hshell, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+    ring
+  exact ⟨hv_sq, hv_mod, hprod⟩
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -636,5 +699,6 @@ theorem leech24_odd_coset_shape_norm_and_mod8
 #print axioms fwsp_nullspace_protected_weight_invariance
 #print axioms dune_stale_closure_monotone_idempotent
 #print axioms leech24_odd_coset_shape_norm_and_mod8
+#print axioms leech24_bihalf_shape_norm_and_direct_sum_kissing
 
 end IMF.SymplecticClutch

@@ -97,8 +97,10 @@ NATIVE_MODELS = [
     {"id": "imf-nextgen-clutch-768d-e8", "name": "IMF NextGen Symplectic Clutch 768D Mixed 2/4-Bit E8-PLQ (136.9 MB, 2.04 SFT PPL, 296.6 tok/s Sparse-MoE CUDAGraph)", "path": "checkpoints/imf_nextgen_clutch_768d_pal_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-768d-wave4", "name": "IMF NextGen Symplectic Clutch 768D Wave 4 KL-RLVR + 0.Leanmathlibs (1.85 SFT PPL, eff_rank=179.0, 2/25 MBPP-25, 94.9% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_768d_wave4_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-768d-wave4-e8", "name": "IMF NextGen Symplectic Clutch 768D Wave 4 Mixed 2/4-Bit E8-PLQ (136.9 MB, 2.10 SFT PPL, 321.6 tok/s Sparse-MoE CUDAGraph, 1/30 LeanBench-30)", "path": "checkpoints/imf_nextgen_clutch_768d_wave4_mixed_e8.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-768d-wave5", "name": "IMF NextGen Symplectic Clutch 768D Wave 5 SLERP + Dual-Format (1.83 SFT PPL, 86.7% Pass@4 Python-15, 4/164 HumanEval, 8/30 LeanBench-30, 95.1% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_768d_wave5_sft.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-768d-wave5-e8", "name": "IMF NextGen Symplectic Clutch 768D Wave 6 FWSP Mixed 2/4-Bit E8-PLQ (136.9 MB, 2.10 SFT PPL, 287.4 tok/s Sparse-MoE CUDAGraph, 7/15 Python-15, 9/30 LeanBench-30)", "path": "checkpoints/imf_nextgen_clutch_768d_wave5_fwsp_mixed_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d-wave5", "name": "IMF NextGen Symplectic Clutch 768D Wave 5 SLERP + Dual-Format (1.83 SFT PPL, 86.7% Pass@4 Python-15, 4/164 HumanEval, 17/30 LeanBench-30, 95.1% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_768d_wave5_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d-wave5-e8", "name": "IMF NextGen Symplectic Clutch 768D Wave 6/7 FWSP Mixed 2/4-Bit E8-PLQ (136.9 MB, 2.10 SFT PPL, 287.4 tok/s Sparse-MoE CUDAGraph, 16/30 LeanBench-30, 97.6% Doctest AST)", "path": "checkpoints/imf_nextgen_clutch_768d_wave5_fwsp_mixed_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d-wave8", "name": "IMF NextGen Symplectic Clutch 768D Wave 8 Doctest/Algorithmic + Context-Prover", "path": "checkpoints/imf_nextgen_clutch_768d_wave8_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d-wave8-e8", "name": "IMF NextGen Symplectic Clutch 768D Wave 8 Mixed 2/4-Bit E8-PLQ", "path": "checkpoints/imf_nextgen_clutch_768d_wave8_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-1b", "name": "IMF NextGen Symplectic Clutch 1.054B Isotropic Nesterov-Muon SFT+PAL (3.22 SFT PPL, eff_rank=155.7, 2/164 HumanEval, 92.2% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_iso_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-1b-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Isotropic Mixed 2/4-Bit E8-PLQ (372.4 MB, 3.56 SFT PPL, 155.5 tok/s Sparse-MoE CUDAGraph)", "path": "checkpoints/imf_nextgen_clutch_1b_iso_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-1b-wave4", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 4 Multi-Domain + 0.Leanmathlibs (2.90 SFT PPL, eff_rank=107.7, 4/15 Python-15, 92.6% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_wave4_sft.imf", "type": "imf-nextgen-clutch"},
@@ -175,6 +177,14 @@ _NEXTGEN_CLUTCH_FALLBACKS: Dict[str, List[str]] = {
     "imf-nextgen-clutch-768d-wave5-e8": [
         "checkpoints/imf_nextgen_clutch_768d_wave5_fwsp_mixed_e8.imf",
         "checkpoints/imf_nextgen_clutch_768d_wave5_mixed_e8.imf",
+    ],
+    "imf-nextgen-clutch-768d-wave8": [
+        "checkpoints/imf_nextgen_clutch_768d_wave8_sft.imf",
+        "checkpoints/imf_nextgen_clutch_768d_wave5_sft.imf",
+    ],
+    "imf-nextgen-clutch-768d-wave8-e8": [
+        "checkpoints/imf_nextgen_clutch_768d_wave8_mixed_e8.imf",
+        "checkpoints/imf_nextgen_clutch_768d_wave5_fwsp_mixed_e8.imf",
     ],
     "imf-nextgen-clutch-1b-e8": [
         "checkpoints/imf_nextgen_clutch_1b_iso_mixed_e8.imf",

@@ -498,14 +498,13 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
 
 class DebiasedLeech24VoronoiRouter(nn.Module):
     """
-    24-Dimensional Leech Lattice (`Λ_24`) Mixture-of-Polytope-Experts Router:
-    - Projects `d_model -> 24` and performs two-shell Matryoshka STE snapping onto the exact
-      `196,560`-vector minimal kissing shell of `Λ_24` on CUDA (`csrc/fused_blackwell_leech24_full_shell.cu`,
-      evaluating all `759 * 128 = 97,152` octads + `4,096 * 24 = 98,304` doubly-even Golay odd-coset vectors
-      + `1,104` bihalf vectors via `19 KiB` of bitmasks, certified by Theorems 19 & 22), with PyTorch slice
-      fallback during CPU or `CUDA Graph` stream capture.
-    - Seeds expert centroids from evenly spaced genuine `Λ_24` minimal vectors on `S^23` and uses
-      detached auxiliary-loss-free `expert_bias` load balancing.
+    24-Dimensional & Direct-Sum Product-of-Leech (`Λ_24^⊕k`, `k × 24D`) Mixture-of-Polytope-Experts Router:
+    - Projects `d_model -> num_subspaces * 24` (`24D` at `k=1`, `48D` at `k=2`) and performs two-shell
+      Matryoshka STE snapping on each 24D block onto the exact `196,560`-vector minimal kissing shell of
+      `Λ_24` on CUDA (`csrc/fused_blackwell_leech24_full_shell.cu`, `196,560^2 ≈ 3.86e10` virtual product
+      cells at `k=2` using only `19 KiB` of bitmasks, certified by Theorems 19, 22, & 23!).
+    - Seeds expert centroids from evenly spaced genuine `Λ_24` minimal vectors across all `k` blocks and uses
+      detached auxiliary-loss-free `expert_bias` load balancing (`csrc/fused_blackwell_debias_topk.so` when available).
     """
 
     def __init__(
@@ -513,6 +512,7 @@ class DebiasedLeech24VoronoiRouter(nn.Module):
         d_model: int,
         num_experts: int,
         top_k: int = 2,
+        num_subspaces: int = 1,
         leech_slice_size: int = 1024,
         matryoshka_shells: int = 2,
         use_full_shell_cuda: bool = True,
@@ -523,9 +523,10 @@ class DebiasedLeech24VoronoiRouter(nn.Module):
         self.d_model = d_model
         self.num_experts = num_experts
         self.top_k = min(top_k, num_experts)
+        self.num_subspaces = max(1, int(num_subspaces))
         self.matryoshka_shells = matryoshka_shells
         self.use_full_shell_cuda = use_full_shell_cuda
-        self.r_dim = 24
+        self.r_dim = 24 * self.num_subspaces
 
         roots_i8 = leech_minimal_vectors_int()  # [196560, 24] int8, norm^2 = 32
         if leech_slice_size >= roots_i8.size(0):
@@ -538,10 +539,15 @@ class DebiasedLeech24VoronoiRouter(nn.Module):
         self.register_buffer("golay_masks_u32", golay_m, persistent=False)
         self.register_buffer("octad_masks_u32", octad_m, persistent=False)
 
-        c_idx = torch.linspace(0, sel.size(0) - 1, num_experts).round().long()
-        self.proj = nn.Linear(d_model, 24, bias=False)
-        self.centroids = nn.Parameter(F.normalize(sel[c_idx].clone(), dim=-1))
-        self.logit_scale = nn.Parameter(torch.tensor(math.sqrt(24.0) * 0.5))
+        self.proj = nn.Linear(d_model, self.r_dim, bias=False)
+        blocks_init = []
+        for s_i in range(self.num_subspaces):
+            offset = (s_i * (sel.size(0) // max(1, self.num_subspaces + 1))) % sel.size(0)
+            c_idx = (torch.linspace(0, sel.size(0) - 1, num_experts).round().long() + offset) % sel.size(0)
+            blocks_init.append(sel[c_idx].clone())
+        c_cat = torch.cat(blocks_init, dim=-1)  # [num_experts, 24 * num_subspaces]
+        self.centroids = nn.Parameter(F.normalize(c_cat, dim=-1))
+        self.logit_scale = nn.Parameter(torch.tensor(math.sqrt(float(self.r_dim)) * 0.5))
 
         self.register_buffer("expert_bias", torch.zeros(num_experts))
         self.register_buffer("last_expert_counts", torch.zeros(num_experts))
@@ -583,14 +589,36 @@ class DebiasedLeech24VoronoiRouter(nn.Module):
 
     def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         N = x.size(0) * x.size(1)
-        z = F.normalize(self.proj(x.reshape(N, self.d_model)).float(), dim=-1, eps=1e-6)
-        q_ste, q_hard = self._leech_snap_unit(z)
-        z_lat = F.normalize(0.5 * z + 0.5 * q_ste, dim=-1, eps=1e-6)
+        z_raw = self.proj(x.reshape(N, self.d_model)).float()  # [N, num_subspaces * 24]
+        z_blocks = F.normalize(z_raw.view(N * self.num_subspaces, 24), dim=-1, eps=1e-6)
+        q_ste, q_hard = self._leech_snap_unit(z_blocks)
+        z_q = 0.5 * z_blocks + 0.5 * q_ste
+        z_lat = F.normalize(z_q.view(N, self.r_dim), dim=-1, eps=1e-6)
 
         c_norm = F.normalize(self.centroids.float(), dim=-1, eps=1e-6)
         raw_logits = (z_lat @ c_norm.T) * self.logit_scale.float().abs().clamp(min=1.0, max=32.0)
+
+        lib_topk = _load_so("csrc/fused_blackwell_debias_topk.so")
         bias_sum = raw_logits + self.expert_bias.float().unsqueeze(0)
-        _, topk_idx = torch.topk(bias_sum.nan_to_num(0.0), self.top_k, dim=-1)
+        if (
+            lib_topk is not None
+            and raw_logits.is_cuda
+            and (not torch.cuda.is_current_stream_capturing())
+            and 1 <= self.top_k <= 8
+            and N > 0
+            and bool(torch.isfinite(bias_sum).all().item())
+        ):
+            rf = raw_logits.float().contiguous()
+            neg_bias = (-self.expert_bias).float().contiguous()
+            oi = torch.empty(N, self.top_k, device=raw_logits.device, dtype=torch.int32)
+            ov = torch.empty(N, self.top_k, device=raw_logits.device, dtype=torch.float32)
+            rc = lib_topk.launch_debias_topk(rf.data_ptr(), neg_bias.data_ptr(), oi.data_ptr(), ov.data_ptr(), N, self.num_experts, self.top_k)
+            if rc == 0:
+                topk_idx = oi.long().clamp(0, self.num_experts - 1)
+            else:
+                _, topk_idx = torch.topk(bias_sum.nan_to_num(0.0), self.top_k, dim=-1)
+        else:
+            _, topk_idx = torch.topk(bias_sum.nan_to_num(0.0), self.top_k, dim=-1)
 
         sel_logits = torch.gather(raw_logits, dim=-1, index=topk_idx)
         topk_weights = torch.softmax(sel_logits, dim=-1)
@@ -600,7 +628,7 @@ class DebiasedLeech24VoronoiRouter(nn.Module):
                 counts = torch.bincount(topk_idx.reshape(-1), minlength=self.num_experts).float()
                 self.last_expert_counts.add_(counts)
 
-        commit_loss = F.mse_loss(z, q_hard)
+        commit_loss = F.mse_loss(z_blocks, q_hard)
         return topk_idx, topk_weights, commit_loss
 
     @torch.no_grad()
@@ -611,7 +639,7 @@ class DebiasedLeech24VoronoiRouter(nn.Module):
         avg = total / self.num_experts
         rel_err = ((avg - self.last_expert_counts) / (avg + 1e-6)).clamp(-1.0, 1.0)
         scale = float(self.logit_scale.abs().clamp(min=1.0, max=32.0).item())
-        step = gamma * (scale / math.sqrt(24.0)) * rel_err
+        step = gamma * (scale / math.sqrt(float(self.r_dim))) * rel_err
         self.expert_bias.add_(step).clamp_(-8.0, 8.0)
         self.last_expert_counts.zero_()
 

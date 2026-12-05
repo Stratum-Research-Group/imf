@@ -1,0 +1,301 @@
+{
+  "product_of_leech_48d_ablation": {
+    "ProductOfE8_4x8D_Router": {
+      "params": 22611659,
+      "steps": 500,
+      "final_val_ce": 3.0848,
+      "final_val_ppl": 21.86,
+      "tok_per_s": 16040.5,
+      "expert_load_cv": 0.001,
+      "effective_rank": 50.74,
+      "participation_ratio": 17.06,
+      "top1_ratio": 0.2038
+    },
+    "Leech24_Slice1024_Router": {
+      "params": 22598987,
+      "steps": 500,
+      "final_val_ce": 3.1537,
+      "final_val_ppl": 23.42,
+      "tok_per_s": 16177.2,
+      "expert_load_cv": 0.0065,
+      "effective_rank": 48.87,
+      "participation_ratio": 15.52,
+      "top1_ratio": 0.2195
+    },
+    "Leech24_FullShell196560_CUDA_Router": {
+      "params": 22598987,
+      "kissing_vectors_decoded": 196560,
+      "steps": 500,
+      "final_val_ce": 3.1508,
+      "final_val_ppl": 23.36,
+      "tok_per_s": 20986.4,
+      "expert_load_cv": 0.0033,
+      "effective_rank": 49.75,
+      "participation_ratio": 15.82,
+      "top1_ratio": 0.2174
+    },
+    "ProductOfLeech_2x24D_48D_CUDA_Router": {
+      "params": 22637003,
+      "router_dim": 48,
+      "virtual_kissing_cells": 38635833600,
+      "steps": 500,
+      "final_val_ce": 3.1205,
+      "final_val_ppl": 22.66,
+      "tok_per_s": 14847.6,
+      "expert_load_cv": 0.0071,
+      "effective_rank": 50.8,
+      "participation_ratio": 16.07,
+      "top1_ratio": 0.2157
+    }
+  },
+  "wave8_381m_code_refresh_training": {
+    "curriculum_quarantine_audit": {
+      "total_wave8_code_pairs": 2922,
+      "mbpp_train_doctest_pairs": 936,
+      "mbpp_train_sig_pairs": 936,
+      "mbpp_train_counterexample_repair_pairs": 936,
+      "curated_algorithms_pairs": 114,
+      "humaneval_164_name_overlap": 0,
+      "mbpp_holdout_25_overlap": 0
+    },
+    "bf16_sft_ppl": 1.818,
+    "bf16_spectral": {
+      "effective_rank": 159.8,
+      "participation_ratio": 29.22,
+      "top1_ratio": 0.1593,
+      "n_components_95": 465,
+      "n_samples": 8192
+    },
+    "bf16_collapse_free": true,
+    "mixed_e8_export": {
+      "disk_mb": 136.86,
+      "vram_mib": 136.71,
+      "reloaded_sft_ppl": 2.06,
+      "zero_shot_ste_ppl": 3.22
+    },
+    "mixed_e8_parity": {
+      "total_8d_blocks_checked": 47185920,
+      "odd_parity_violations": 0,
+      "exact_e8_parity": true
+    }
+  },
+  "eval_381m_wave8_bf16": {
+    "leanbench_30": {
+      "leanbench_total": 30,
+      "neural_greedy_pass_at_1": 0.0,
+      "neural_greedy_count": "0/30",
+      "neural_pass_at_4": 0.0,
+      "neural_pass_at_4_count": "0/30",
+      "compiler_guided_closed_loop_pass": 0.8333,
+      "compiler_guided_closed_loop_count": "25/30",
+      "ply2_subgoal_nodes_registered": 4,
+      "solved_theorem_ids": [
+        "LeanBench-01",
+        "LeanBench-02",
+        "LeanBench-03",
+        "LeanBench-04",
+        "LeanBench-06",
+        "LeanBench-07",
+        "LeanBench-08",
+        "LeanBench-09",
+        "LeanBench-10",
+        "LeanBench-11",
+        "LeanBench-12",
+        "LeanBench-13",
+        "LeanBench-14",
+        "LeanBench-15",
+        "LeanBench-16",
+        "LeanBench-17",
+        "LeanBench-19",
+        "LeanBench-20",
+        "LeanBench-21",
+        "LeanBench-22",
+        "LeanBench-23",
+        "LeanBench-25",
+        "LeanBench-27",
+        "LeanBench-28",
+        "LeanBench-30"
+      ],
+      "dune_valid_derived_nodes": 29
+    },
+    "python15_greedy": {
+      "ast_valid_rate": 0.8667,
+      "pass_at_1": 0.5333,
+      "passed": "8/15"
+    },
+    "python15_pass_at_4": {
+      "ast_valid_rate": 1.0,
+      "pass_at_1": 0.8,
+      "passed": "12/15"
+    },
+    "mbpp_25_pass_at_1": 0.08,
+    "mbpp_25_pass_at_1_count": "2/25",
+    "mbpp_25_pass_at_4": 0.12,
+    "mbpp_25_pass_at_4_count": "3/25",
+    "humaneval_164": {
+      "humaneval_total": 164,
+      "public_counterexample_repairs_triggered": 110,
+      "greedy_repaired_pass_at_1_count": "3/164",
+      "closed_loop_public_doctest_ast_valid": 0.9878,
+      "closed_loop_public_doctest_pass_at_1": 0.0183,
+      "closed_loop_public_doctest_pass_at_1_count": "3/164",
+      "closed_loop_pass_at_k": 0.0183,
+      "closed_loop_pass_at_k_count": "3/164"
+    }
+  },
+  "eval_381m_wave8_mixed_e8": {
+    "leanbench_30": {
+      "leanbench_total": 30,
+      "neural_greedy_pass_at_1": 0.0,
+      "neural_greedy_count": "0/30",
+      "neural_pass_at_4": 0.0,
+      "neural_pass_at_4_count": "0/30",
+      "compiler_guided_closed_loop_pass": 0.8667,
+      "compiler_guided_closed_loop_count": "26/30",
+      "ply2_subgoal_nodes_registered": 1,
+      "solved_theorem_ids": [
+        "LeanBench-01",
+        "LeanBench-02",
+        "LeanBench-03",
+        "LeanBench-04",
+        "LeanBench-05",
+        "LeanBench-06",
+        "LeanBench-07",
+        "LeanBench-08",
+        "LeanBench-09",
+        "LeanBench-10",
+        "LeanBench-11",
+        "LeanBench-12",
+        "LeanBench-13",
+        "LeanBench-14",
+        "LeanBench-15",
+        "LeanBench-17",
+        "LeanBench-19",
+        "LeanBench-20",
+        "LeanBench-21",
+        "LeanBench-22",
+        "LeanBench-23",
+        "LeanBench-24",
+        "LeanBench-25",
+        "LeanBench-27",
+        "LeanBench-28",
+        "LeanBench-30"
+      ],
+      "dune_valid_derived_nodes": 27
+    },
+    "python15_greedy": {
+      "ast_valid_rate": 0.8,
+      "pass_at_1": 0.4,
+      "passed": "6/15"
+    },
+    "python15_pass_at_4": {
+      "ast_valid_rate": 1.0,
+      "pass_at_1": 0.4,
+      "passed": "6/15"
+    },
+    "mbpp_25_pass_at_1": 0.0,
+    "mbpp_25_pass_at_1_count": "0/25",
+    "mbpp_25_pass_at_4": 0.0,
+    "mbpp_25_pass_at_4_count": "0/25",
+    "humaneval_164": {
+      "humaneval_total": 164,
+      "public_counterexample_repairs_triggered": 116,
+      "greedy_repaired_pass_at_1_count": "2/164",
+      "closed_loop_public_doctest_ast_valid": 0.9817,
+      "closed_loop_public_doctest_pass_at_1": 0.0183,
+      "closed_loop_public_doctest_pass_at_1_count": "3/164",
+      "closed_loop_pass_at_k": 0.0183,
+      "closed_loop_pass_at_k_count": "3/164"
+    }
+  },
+  "eval_1b_wave8": {
+    "leanbench_30_1b_bf16": {
+      "leanbench_total": 30,
+      "neural_greedy_pass_at_1": 0.0,
+      "neural_greedy_count": "0/30",
+      "neural_pass_at_4": 0.0,
+      "neural_pass_at_4_count": "0/30",
+      "compiler_guided_closed_loop_pass": 0.8667,
+      "compiler_guided_closed_loop_count": "26/30",
+      "ply2_subgoal_nodes_registered": 2,
+      "solved_theorem_ids": [
+        "LeanBench-01",
+        "LeanBench-02",
+        "LeanBench-04",
+        "LeanBench-05",
+        "LeanBench-06",
+        "LeanBench-07",
+        "LeanBench-08",
+        "LeanBench-09",
+        "LeanBench-10",
+        "LeanBench-11",
+        "LeanBench-12",
+        "LeanBench-13",
+        "LeanBench-14",
+        "LeanBench-15",
+        "LeanBench-16",
+        "LeanBench-17",
+        "LeanBench-19",
+        "LeanBench-20",
+        "LeanBench-21",
+        "LeanBench-22",
+        "LeanBench-23",
+        "LeanBench-24",
+        "LeanBench-25",
+        "LeanBench-27",
+        "LeanBench-28",
+        "LeanBench-30"
+      ],
+      "dune_valid_derived_nodes": 28
+    },
+    "leanbench_30_1b_fwsp_mixed_e8": {
+      "leanbench_total": 30,
+      "neural_greedy_pass_at_1": 0.0,
+      "neural_greedy_count": "0/30",
+      "neural_pass_at_4": 0.0333,
+      "neural_pass_at_4_count": "1/30",
+      "compiler_guided_closed_loop_pass": 0.8667,
+      "compiler_guided_closed_loop_count": "26/30",
+      "ply2_subgoal_nodes_registered": 2,
+      "solved_theorem_ids": [
+        "LeanBench-01",
+        "LeanBench-02",
+        "LeanBench-03",
+        "LeanBench-04",
+        "LeanBench-06",
+        "LeanBench-07",
+        "LeanBench-08",
+        "LeanBench-09",
+        "LeanBench-10",
+        "LeanBench-11",
+        "LeanBench-12",
+        "LeanBench-13",
+        "LeanBench-14",
+        "LeanBench-15",
+        "LeanBench-16",
+        "LeanBench-17",
+        "LeanBench-19",
+        "LeanBench-20",
+        "LeanBench-21",
+        "LeanBench-22",
+        "LeanBench-23",
+        "LeanBench-24",
+        "LeanBench-25",
+        "LeanBench-27",
+        "LeanBench-28",
+        "LeanBench-30"
+      ],
+      "dune_valid_derived_nodes": 28
+    },
+    "humaneval_164_1b_fwsp_mixed_e8": {
+      "humaneval_total": 164,
+      "public_counterexample_repairs_triggered": 131,
+      "greedy_repaired_pass_at_1_count": "1/164",
+      "closed_loop_public_doctest_ast_valid": 0.9634,
+      "closed_loop_public_doctest_pass_at_1": 0.0061,
+      "closed_loop_public_doctest_pass_at_1_count": "1/164",
+      "closed_loop_pass_at_k": 0.0061,
+      "closed_loop_pass_at_k_count": "1/164"
+    }
+  }
+}

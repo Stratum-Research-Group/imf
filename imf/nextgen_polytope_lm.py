@@ -251,6 +251,7 @@ class NextGenPolytopeBlock(nn.Module):
         use_cayley: bool = True,
         use_debiased_e8: bool = True,
         use_leech24_router: bool = False,
+        leech_num_subspaces: int = 1,
         use_sym2: bool = False,
         rope_base: float = 10000.0,
     ):
@@ -276,7 +277,9 @@ class NextGenPolytopeBlock(nn.Module):
         self.use_leech24_router = use_leech24_router
         self.use_debiased_e8 = use_debiased_e8 or use_leech24_router
         if use_leech24_router:
-            self.router = DebiasedLeech24VoronoiRouter(d_model, num_experts=num_experts, top_k=self.top_k)
+            self.router = DebiasedLeech24VoronoiRouter(
+                d_model, num_experts=num_experts, top_k=self.top_k, num_subspaces=leech_num_subspaces
+            )
         elif use_debiased_e8:
             self.router = DebiasedE8ProductVoronoiRouter(d_model, num_experts=num_experts, top_k=self.top_k)
         else:
@@ -526,6 +529,7 @@ class IMFNextGenPolytopeLM(nn.Module):
         use_block_diagonal_clutch: bool = False,
         per_block_weights: bool = False,
         use_leech24_router: bool = False,
+        leech_num_subspaces: int = 1,
         rope_base: float = 10000.0,
     ):
         super().__init__()
@@ -556,6 +560,7 @@ class IMFNextGenPolytopeLM(nn.Module):
                 use_cayley=use_nextgen_geometry,
                 use_debiased_e8=use_nextgen_geometry,
                 use_leech24_router=use_leech24_router,
+                leech_num_subspaces=leech_num_subspaces,
                 use_sym2=use_sym2_memory,
                 rope_base=rope_base,
             )

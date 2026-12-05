@@ -209,3 +209,59 @@ def select_best_public_python_candidate(
             best_score = sc
             best_comp = rep_c
     return best_comp, best_score
+
+
+def diagnose_public_doctest_failures(
+    prompt: str,
+    completion: str,
+    entry_point: str,
+    timeout_s: float = 1.2,
+) -> Tuple[str, bool, str]:
+    """
+    Executes `completion` strictly against public `>>>` doctests extracted from `prompt` (zero test peeking!)
+    and returns `(repaired_completion, all_public_passed, counterexample_diagnostic_str)`.
+    """
+    prog, repaired_comp, ast_ok = repair_and_assemble_python_candidate(prompt, completion, entry_point)
+    if not ast_ok:
+        return completion, False, "SyntaxError: incomplete or malformed Python function body."
+
+    doctests = extract_public_doctest_assertions(prompt, entry_point)
+    if not doctests:
+        has_ret = ("return " in prog.split(f"def {entry_point}", 1)[-1]) or ("yield " in prog)
+        if not has_ret:
+            return repaired_comp, False, f"Function `{entry_point}` has no `return` statement."
+        return repaired_comp, True, ""
+
+    diag_lines = [prog, "_fails = []"]
+    for expr_s, want_s in doctests:
+        safe_lbl = expr_s.replace("\\", "\\\\").replace('"', '\\"')
+        diag_lines.append("try:")
+        diag_lines.append(f"    _got = ({expr_s})")
+        diag_lines.append(f"    _exp = ({want_s})")
+        diag_lines.append(
+            "    _ok = (_got == _exp) or (isinstance(_got, float) and isinstance(_exp, (int, float)) and abs(_got - _exp) < 1e-5)"
+        )
+        diag_lines.append("    if not _ok:")
+        diag_lines.append(f'        _fails.append(f"{safe_lbl} returned {{_got!r}}, expected {{_exp!r}}")')
+        diag_lines.append("except Exception as _e:")
+        diag_lines.append(f'    _fails.append(f"{safe_lbl} raised {{type(_e).__name__}}: {{_e}}")')
+    diag_lines.append("print('ALL_OK' if not _fails else ' | '.join(_fails[:2]))")
+
+    try:
+        res = subprocess.run(
+            [sys.executable, "-I", "-c", "\n".join(diag_lines)],
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+        )
+        if res.returncode != 0:
+            err_tail = (res.stderr or "RuntimeError").strip().splitlines()[-1][:160]
+            return repaired_comp, False, err_tail
+        out_line = (res.stdout.strip().splitlines() or [""])[-1]
+        if out_line == "ALL_OK":
+            return repaired_comp, True, ""
+        return repaired_comp, False, out_line[:240]
+    except subprocess.TimeoutExpired:
+        return repaired_comp, False, "TimeoutError: infinite loop on public docstring input."
+    except Exception as exc:
+        return repaired_comp, False, f"ExecutionError: {exc}"

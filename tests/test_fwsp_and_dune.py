@@ -23,6 +23,7 @@ from imf.fwsp_protected_editor import (
     solve_nullspace_protected_ridge,
 )
 from imf.python_docstring_verifier import (
+    diagnose_public_doctest_failures,
     extract_public_doctest_assertions,
     repair_and_assemble_python_candidate,
     select_best_public_python_candidate,
@@ -249,6 +250,11 @@ def test_python_public_docstring_verifier_zero_leakage():
     assert ok is True and "return number % 1.0" in rep_c
 
     bad_cand = "    return number + 1.0"
+    _, ok_bad, diag_bad = diagnose_public_doctest_failures(prompt, bad_cand, "truncate_number")
+    assert ok_bad is False and "expected 0.5" in diag_bad
+    _, ok_good, diag_good = diagnose_public_doctest_failures(prompt, truncated_good, "truncate_number")
+    assert ok_good is True and diag_good == ""
+
     best_c, best_sc = select_best_public_python_candidate(prompt, [bad_cand, truncated_good], "truncate_number")
     assert "return number % 1.0" in best_c
     assert best_sc >= 2.0
@@ -273,3 +279,10 @@ def test_leech24_full_shell_cuda_matches_196560_roots():
     q_int = (q_cuda.cpu() * math.sqrt(32.0)).round().to(torch.int64)
     assert bool(((q_int ** 2).sum(dim=-1) == 32).all())
     assert bool(is_leech_vector(q_int).all())
+
+    # Also verify 2x24D = 48D Product-of-Leech (`Λ_24 ⊕ Λ_24`) router forward + load-balance update
+    router_48d = DebiasedLeech24VoronoiRouter(64, num_experts=8, top_k=2, num_subspaces=2, use_full_shell_cuda=True).cuda()
+    x_tok = torch.randn(4, 16, 64, device="cuda")
+    idx_k, w_k, c_loss = router_48d(x_tok)
+    assert idx_k.shape == (64, 2) and w_k.shape == (64, 2) and bool(torch.isfinite(c_loss))
+    router_48d.update_expert_biases()
