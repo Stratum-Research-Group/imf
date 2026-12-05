@@ -55,6 +55,31 @@ class CognitiveStateStore:
             conn.execute("""
                 CREATE INDEX IF NOT EXISTS idx_cog_cycles_ts ON cognitive_cycles(timestamp);
             """)
+            # DUNE Evidence Graph (`arXiv:2612.03740`): explicit source-fact -> derived-memory provenance DAG
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS memory_nodes (
+                    node_id TEXT PRIMARY KEY,
+                    kind TEXT NOT NULL CHECK(kind IN ('FACT', 'DERIVED')),
+                    content TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'VALID' CHECK(status IN ('VALID', 'STALE', 'FALSIFIED')),
+                    version INTEGER NOT NULL DEFAULT 1,
+                    cycle_id INTEGER,
+                    updated_at REAL NOT NULL
+                );
+            """)
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS memory_edges (
+                    parent_id TEXT NOT NULL,
+                    derived_id TEXT NOT NULL,
+                    relation TEXT NOT NULL DEFAULT 'DEPENDS_ON',
+                    PRIMARY KEY (parent_id, derived_id),
+                    FOREIGN KEY (parent_id) REFERENCES memory_nodes(node_id) ON DELETE CASCADE,
+                    FOREIGN KEY (derived_id) REFERENCES memory_nodes(node_id) ON DELETE CASCADE
+                );
+            """)
+            conn.execute("""
+                CREATE INDEX IF NOT EXISTS idx_mem_edges_parent ON memory_edges(parent_id);
+            """)
             conn.commit()
 
     def record_cycle(self, cycle_data: Dict[str, Any]) -> int:
@@ -123,6 +148,174 @@ class CognitiveStateStore:
             cur.execute("DELETE FROM cognitive_cycles WHERE id > ?;", (cycle_id,))
             conn.commit()
             return {"status": "REWOUND", "current_cycle": dict(row)}
+
+    # ------------------------------------------------------------------
+    # DUNE Evidence Graph (`arXiv:2612.03740`): Incremental Derived-Memory Maintenance
+    # ------------------------------------------------------------------
+    def upsert_fact(self, node_id: str, content: str, cycle_id: Optional[int] = None) -> Dict[str, Any]:
+        """
+        Inserts or updates a foundational `FACT` node. If `content` changed vs the stored `VALID`
+        value, increments `version` and automatically propagates `STALE` status across all
+        transitive downstream `DERIVED` memories via a single SQLite recursive CTE!
+        """
+        now = time.time()
+        with self._connect() as conn:
+            conn.row_factory = sqlite3.Row
+            cur = conn.cursor()
+            cur.execute("SELECT content, version, status FROM memory_nodes WHERE node_id = ?;", (node_id,))
+            prev = cur.fetchone()
+            if prev is None:
+                cur.execute(
+                    """
+                    INSERT INTO memory_nodes (node_id, kind, content, status, version, cycle_id, updated_at)
+                    VALUES (?, 'FACT', ?, 'VALID', 1, ?, ?);
+                    """,
+                    (node_id, content, cycle_id, now),
+                )
+                conn.commit()
+                return {"node_id": node_id, "version": 1, "changed": True, "invalidated_derived": []}
+
+            changed = (prev["content"] != content) or (prev["status"] != "VALID")
+            new_ver = int(prev["version"]) + (1 if changed else 0)
+            cur.execute(
+                """
+                UPDATE memory_nodes
+                SET kind = 'FACT', content = ?, status = 'VALID', version = ?, cycle_id = ?, updated_at = ?
+                WHERE node_id = ?;
+                """,
+                (content, new_ver, cycle_id, now, node_id),
+            )
+            invalidated: List[str] = []
+            if changed:
+                invalidated = self._propagate_stale_closure(cur, node_id, target_status="STALE", now=now)
+            conn.commit()
+            return {"node_id": node_id, "version": new_ver, "changed": changed, "invalidated_derived": invalidated}
+
+    def record_derived_memory(
+        self,
+        node_id: str,
+        content: str,
+        depends_on: List[str],
+        relation: str = "DEPENDS_ON",
+        cycle_id: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """
+        Records a `DERIVED` conclusion/plan/lemma tied to `depends_on` parent nodes in the Evidence Graph.
+        Rejects cycles (`node_id` reachable from `depends_on`) and marks the derived memory `STALE`
+        immediately if any upstream dependency is currently `STALE` or `FALSIFIED`.
+        """
+        if node_id in depends_on:
+            raise ValueError(f"Self-dependency cycle on node '{node_id}'")
+        now = time.time()
+        with self._connect() as conn:
+            conn.row_factory = sqlite3.Row
+            cur = conn.cursor()
+            # Cycle check: ensure `node_id` is not already an ancestor of any `p_id` in `depends_on`
+            if depends_on:
+                placeholders = ",".join("?" for _ in depends_on)
+                cur.execute(
+                    f"""
+                    WITH RECURSIVE reach(id) AS (
+                        SELECT derived_id FROM memory_edges WHERE parent_id = ?
+                        UNION
+                        SELECT e.derived_id FROM memory_edges e JOIN reach r ON e.parent_id = r.id
+                    )
+                    SELECT id FROM reach WHERE id IN ({placeholders});
+                    """,
+                    [node_id, *depends_on],
+                )
+                cyc = [r["id"] for r in cur.fetchall()]
+                if cyc:
+                    raise ValueError(f"Adding edges {depends_on} -> {node_id} creates a cycle via {cyc}")
+
+                cur.execute(
+                    f"SELECT status FROM memory_nodes WHERE node_id IN ({placeholders});",
+                    depends_on,
+                )
+                parent_rows = cur.fetchall()
+                if len(parent_rows) != len(set(depends_on)):
+                    raise KeyError(f"Missing parent node(s) among {depends_on}")
+                init_status = "VALID" if all(r["status"] == "VALID" for r in parent_rows) else "STALE"
+            else:
+                init_status = "VALID"
+
+            cur.execute("SELECT version FROM memory_nodes WHERE node_id = ?;", (node_id,))
+            prev = cur.fetchone()
+            ver = (int(prev["version"]) + 1) if prev is not None else 1
+            cur.execute(
+                """
+                INSERT INTO memory_nodes (node_id, kind, content, status, version, cycle_id, updated_at)
+                VALUES (?, 'DERIVED', ?, ?, ?, ?, ?)
+                ON CONFLICT(node_id) DO UPDATE SET
+                    kind = 'DERIVED',
+                    content = excluded.content,
+                    status = excluded.status,
+                    version = excluded.version,
+                    cycle_id = excluded.cycle_id,
+                    updated_at = excluded.updated_at;
+                """,
+                (node_id, content, init_status, ver, cycle_id, now),
+            )
+            cur.execute("DELETE FROM memory_edges WHERE derived_id = ?;", (node_id,))
+            for p_id in sorted(set(depends_on)):
+                cur.execute(
+                    "INSERT INTO memory_edges (parent_id, derived_id, relation) VALUES (?, ?, ?);",
+                    (p_id, node_id, relation),
+                )
+            conn.commit()
+            return {"node_id": node_id, "status": init_status, "version": ver, "parents": sorted(set(depends_on))}
+
+    def falsify_node(self, node_id: str) -> List[str]:
+        """Marks `node_id` `FALSIFIED` and marks all transitive downstream derived memories `STALE`."""
+        now = time.time()
+        with self._connect() as conn:
+            cur = conn.cursor()
+            cur.execute("UPDATE memory_nodes SET status = 'FALSIFIED', updated_at = ? WHERE node_id = ?;", (now, node_id))
+            inv = self._propagate_stale_closure(cur, node_id, target_status="STALE", now=now)
+            conn.commit()
+            return inv
+
+    @staticmethod
+    def _propagate_stale_closure(cur: sqlite3.Cursor, root_id: str, target_status: str, now: float) -> List[str]:
+        cur.execute(
+            """
+            WITH RECURSIVE downstream(id) AS (
+                SELECT derived_id FROM memory_edges WHERE parent_id = ?
+                UNION
+                SELECT e.derived_id FROM memory_edges e JOIN downstream d ON e.parent_id = d.id
+            )
+            SELECT id FROM downstream;
+            """,
+            (root_id,),
+        )
+        affected = [str(r[0]) for r in cur.fetchall()]
+        if affected:
+            ph = ",".join("?" for _ in affected)
+            cur.execute(
+                f"UPDATE memory_nodes SET status = ?, updated_at = ? WHERE node_id IN ({ph});",
+                [target_status, now, *affected],
+            )
+        return affected
+
+    def get_valid_memories(self, kind: Optional[str] = None) -> List[Dict[str, Any]]:
+        with self._connect() as conn:
+            conn.row_factory = sqlite3.Row
+            cur = conn.cursor()
+            if kind:
+                cur.execute(
+                    "SELECT * FROM memory_nodes WHERE status = 'VALID' AND kind = ? ORDER BY updated_at DESC;",
+                    (kind,),
+                )
+            else:
+                cur.execute("SELECT * FROM memory_nodes WHERE status = 'VALID' ORDER BY updated_at DESC;")
+            return [dict(r) for r in cur.fetchall()]
+
+    def get_stale_derived_memories(self) -> List[Dict[str, Any]]:
+        with self._connect() as conn:
+            conn.row_factory = sqlite3.Row
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM memory_nodes WHERE kind = 'DERIVED' AND status != 'VALID' ORDER BY updated_at DESC;")
+            return [dict(r) for r in cur.fetchall()]
 
 
 if __name__ == "__main__":

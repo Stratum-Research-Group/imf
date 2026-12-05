@@ -34,6 +34,7 @@ from imf.nextgen_blackwell_ops import (
     BlackwellDualVortexRMSNorm,
     CayleyStiefelOrthogonal8x8,
     DebiasedE8ProductVoronoiRouter,
+    DebiasedLeech24VoronoiRouter,
     GeodesicLatentJEPALoss,
     RiemannianMuonCayleyOptimizer,
     blackwell_cross_entropy,
@@ -249,6 +250,7 @@ class NextGenPolytopeBlock(nn.Module):
         d_ff_expert: Optional[int] = None,
         use_cayley: bool = True,
         use_debiased_e8: bool = True,
+        use_leech24_router: bool = False,
         use_sym2: bool = False,
         rope_base: float = 10000.0,
     ):
@@ -271,8 +273,11 @@ class NextGenPolytopeBlock(nn.Module):
         self.o_proj = nn.Linear(d_model, d_model, bias=False)
         self.cayley = CayleyStiefelOrthogonal8x8(d_model) if use_cayley else None
 
-        self.use_debiased_e8 = use_debiased_e8
-        if use_debiased_e8:
+        self.use_leech24_router = use_leech24_router
+        self.use_debiased_e8 = use_debiased_e8 or use_leech24_router
+        if use_leech24_router:
+            self.router = DebiasedLeech24VoronoiRouter(d_model, num_experts=num_experts, top_k=self.top_k)
+        elif use_debiased_e8:
             self.router = DebiasedE8ProductVoronoiRouter(d_model, num_experts=num_experts, top_k=self.top_k)
         else:
             self.baseline_gate = nn.Linear(d_model, num_experts, bias=False)
@@ -520,6 +525,7 @@ class IMFNextGenPolytopeLM(nn.Module):
         use_sym2_memory: bool = False,
         use_block_diagonal_clutch: bool = False,
         per_block_weights: bool = False,
+        use_leech24_router: bool = False,
         rope_base: float = 10000.0,
     ):
         super().__init__()
@@ -528,6 +534,7 @@ class IMFNextGenPolytopeLM(nn.Module):
         self.max_seq_len = max_seq_len
         self.rope_base = rope_base
         self.use_nextgen_geometry = use_nextgen_geometry
+        self.use_leech24_router = use_leech24_router
         self.jepa_weight = jepa_weight
         self.isotropy_weight: float = 0.0
         self.use_symplectic_clutch = use_symplectic_clutch
@@ -548,6 +555,7 @@ class IMFNextGenPolytopeLM(nn.Module):
                 top_k=top_k,
                 use_cayley=use_nextgen_geometry,
                 use_debiased_e8=use_nextgen_geometry,
+                use_leech24_router=use_leech24_router,
                 use_sym2=use_sym2_memory,
                 rope_base=rope_base,
             )
@@ -1454,6 +1462,7 @@ class IMFNextGenPolytopeLM(nn.Module):
             k in ("symplectic_clutch.a_high", "symplectic_clutch.a_high_b") for k in norm_names
         ) and not any(k == "symplectic_clutch.u_coupling" for k in norm_names)
         per_block = any(k == "symplectic_clutch.a_high_b" for k in norm_names)
+        has_leech24 = bool(cfg.get("use_leech24_router", False)) or ("layers.0.router.leech_unit_roots" in norm_names)
 
         model = cls(
             vocab_size=vocab_size,
@@ -1466,6 +1475,7 @@ class IMFNextGenPolytopeLM(nn.Module):
             use_symplectic_clutch=has_clutch,
             use_block_diagonal_clutch=has_bd_clutch,
             per_block_weights=per_block,
+            use_leech24_router=has_leech24,
             rope_base=rope_base,
         )
 

@@ -1,0 +1,293 @@
+{
+  "model_381m_wave5_bf16": {
+    "leanbench_total": 30,
+    "neural_greedy_pass_at_1": 0.0,
+    "neural_greedy_count": "0/30",
+    "neural_pass_at_4": 0.0,
+    "neural_pass_at_4_count": "0/30",
+    "compiler_guided_closed_loop_pass": 0.1667,
+    "compiler_guided_closed_loop_count": "5/30",
+    "solved_theorem_ids": [
+      "LeanBench-08",
+      "LeanBench-12",
+      "LeanBench-13",
+      "LeanBench-15",
+      "LeanBench-19"
+    ],
+    "gsm8k_20_pal_exec_rate_at_1": 0.75,
+    "gsm8k_20_greedy_pass_at_1": 0.0,
+    "gsm8k_20_greedy_hits": "0/20",
+    "gsm8k_20_pal_sc4_acc": 0.0,
+    "gsm8k_20_pal_sc4_hits": "0/20",
+    "mbpp_25_pass_at_1": 0.0,
+    "mbpp_25_pass_at_1_count": "0/25",
+    "mbpp_25_pass_at_4": 0.04,
+    "mbpp_25_pass_at_4_count": "1/25",
+    "python15_greedy": {
+      "ast_valid_rate": 0.8667,
+      "pass_at_1": 0.4,
+      "passed": "6/15"
+    },
+    "python15_pass_at_4": {
+      "ast_valid_rate": 1.0,
+      "pass_at_1": 0.8667,
+      "passed": "13/15"
+    },
+    "humaneval_total": 164,
+    "humaneval_ast_valid_at_1": 0.75,
+    "humaneval_pass_at_1": 0.0244,
+    "humaneval_pass_at_1_count": "4/164",
+    "humaneval_pass_at_4": 0.0244,
+    "humaneval_pass_at_4_count": "4/164",
+    "lean4_t2048_top1_acc": 0.8641,
+    "lean4_t2048_top5_acc": 0.951,
+    "spectral_pca_pooled": {
+      "n_samples": 8192,
+      "n_groups": 16,
+      "dim": 768,
+      "max_rank": 768,
+      "n_components_95": 463,
+      "effective_rank": 187.21,
+      "effective_rank_cluster_ci95": [
+        166.83,
+        188.84
+      ],
+      "participation_ratio": 39.89,
+      "participation_ratio_cluster_ci95": [
+        34.89,
+        42.76
+      ],
+      "top1_ratio": 0.1267,
+      "total_variance": 8.98,
+      "collapse_violations": {
+        "effective_rank": false,
+        "participation_ratio": false,
+        "top1_ratio": false
+      },
+      "collapse_free": true
+    }
+  },
+  "model_381m_wave5_mixed_e8_pair": {
+    "dual_vram_mib": 144.01,
+    "nograph_speculative_tok_s": 89.1,
+    "cudagraph_sparse_moe_speculative_tok_s": 288.2,
+    "cudagraph_speedup_x": 3.24,
+    "speculative_k4_accept_rate": 0.7231,
+    "leanbench_total": 30,
+    "neural_greedy_pass_at_1": 0.0,
+    "neural_greedy_count": "0/30",
+    "neural_pass_at_4": 0.0,
+    "neural_pass_at_4_count": "0/30",
+    "compiler_guided_closed_loop_pass": 0.1333,
+    "compiler_guided_closed_loop_count": "4/30",
+    "solved_theorem_ids": [
+      "LeanBench-08",
+      "LeanBench-12",
+      "LeanBench-13",
+      "LeanBench-19"
+    ],
+    "gsm8k_20_pal_exec_rate_at_1": 0.85,
+    "gsm8k_20_greedy_pass_at_1": 0.0,
+    "gsm8k_20_greedy_hits": "0/20",
+    "gsm8k_20_pal_sc4_acc": 0.0,
+    "gsm8k_20_pal_sc4_hits": "0/20",
+    "python15_greedy": {
+      "ast_valid_rate": 0.9333,
+      "pass_at_1": 0.3333,
+      "passed": "5/15"
+    },
+    "python15_pass_at_4": {
+      "ast_valid_rate": 1.0,
+      "pass_at_1": 0.4667,
+      "passed": "7/15"
+    },
+    "humaneval_total": 164,
+    "humaneval_ast_valid_at_1": 0.6707,
+    "humaneval_pass_at_1": 0.0122,
+    "humaneval_pass_at_1_count": "2/164",
+    "humaneval_pass_at_4": 0.0122,
+    "humaneval_pass_at_4_count": "2/164",
+    "spectral_pca_pooled": {
+      "n_samples": 8192,
+      "n_groups": 16,
+      "dim": 768,
+      "max_rank": 768,
+      "n_components_95": 446,
+      "effective_rank": 174.74,
+      "effective_rank_cluster_ci95": [
+        155.76,
+        175.73
+      ],
+      "participation_ratio": 36.79,
+      "participation_ratio_cluster_ci95": [
+        33.21,
+        38.51
+      ],
+      "top1_ratio": 0.1333,
+      "total_variance": 8.8,
+      "collapse_violations": {
+        "effective_rank": false,
+        "participation_ratio": false,
+        "top1_ratio": false
+      },
+      "collapse_free": true
+    },
+    "total_8d_blocks_checked": 47185920,
+    "odd_parity_violations": 0,
+    "exact_e8_parity": true
+  },
+  "model_1b_wave5_bf16": {
+    "leanbench_total": 30,
+    "neural_greedy_pass_at_1": 0.0,
+    "neural_greedy_count": "0/30",
+    "neural_pass_at_4": 0.0,
+    "neural_pass_at_4_count": "0/30",
+    "compiler_guided_closed_loop_pass": 0.1667,
+    "compiler_guided_closed_loop_count": "5/30",
+    "solved_theorem_ids": [
+      "LeanBench-08",
+      "LeanBench-12",
+      "LeanBench-13",
+      "LeanBench-15",
+      "LeanBench-19"
+    ],
+    "gsm8k_20_pal_exec_rate_at_1": 0.95,
+    "gsm8k_20_greedy_pass_at_1": 0.0,
+    "gsm8k_20_greedy_hits": "0/20",
+    "gsm8k_20_pal_sc4_acc": 0.0,
+    "gsm8k_20_pal_sc4_hits": "0/20",
+    "mbpp_25_pass_at_1": 0.0,
+    "mbpp_25_pass_at_1_count": "0/25",
+    "mbpp_25_pass_at_4": 0.0,
+    "mbpp_25_pass_at_4_count": "0/25",
+    "python15_greedy": {
+      "ast_valid_rate": 0.9333,
+      "pass_at_1": 0.2,
+      "passed": "3/15"
+    },
+    "python15_pass_at_4": {
+      "ast_valid_rate": 1.0,
+      "pass_at_1": 0.2667,
+      "passed": "4/15"
+    },
+    "humaneval_total": 164,
+    "humaneval_ast_valid_at_1": 0.5671,
+    "humaneval_pass_at_1": 0.0061,
+    "humaneval_pass_at_1_count": "1/164",
+    "humaneval_pass_at_4": 0.0061,
+    "humaneval_pass_at_4_count": "1/164",
+    "lean4_t512_top1_acc": 0.8187,
+    "lean4_t512_top5_acc": 0.9246,
+    "spectral_pca_pooled": {
+      "n_samples": 8192,
+      "n_groups": 16,
+      "dim": 1280,
+      "max_rank": 1280,
+      "n_components_95": 405,
+      "effective_rank": 120.86,
+      "effective_rank_cluster_ci95": [
+        104.34,
+        123.14
+      ],
+      "participation_ratio": 23.3,
+      "participation_ratio_cluster_ci95": [
+        19.94,
+        25.76
+      ],
+      "top1_ratio": 0.1797,
+      "total_variance": 5.71,
+      "collapse_violations": {
+        "effective_rank": false,
+        "participation_ratio": false,
+        "top1_ratio": false
+      },
+      "collapse_free": true
+    }
+  },
+  "model_1b_wave5_mixed_e8_coprocessor": {
+    "teacher_vram_mib": 372.21,
+    "drafter_vram_mib": 7.3,
+    "dual_coprocessor_vram_mib": 379.51,
+    "nograph_speculative_tok_s": 93.7,
+    "cudagraph_sparse_moe_speculative_tok_s": 193.0,
+    "cudagraph_speedup_x": 2.06,
+    "speculative_k4_accept_rate": 0.7742,
+    "leanbench_total": 30,
+    "neural_greedy_pass_at_1": 0.0,
+    "neural_greedy_count": "0/30",
+    "neural_pass_at_4": 0.0,
+    "neural_pass_at_4_count": "0/30",
+    "compiler_guided_closed_loop_pass": 0.1667,
+    "compiler_guided_closed_loop_count": "5/30",
+    "solved_theorem_ids": [
+      "LeanBench-08",
+      "LeanBench-12",
+      "LeanBench-13",
+      "LeanBench-15",
+      "LeanBench-19"
+    ],
+    "gsm8k_20_pal_exec_rate_at_1": 0.85,
+    "gsm8k_20_greedy_pass_at_1": 0.0,
+    "gsm8k_20_greedy_hits": "0/20",
+    "gsm8k_20_pal_sc4_acc": 0.0,
+    "gsm8k_20_pal_sc4_hits": "0/20",
+    "python15_greedy": {
+      "ast_valid_rate": 0.8,
+      "pass_at_1": 0.1333,
+      "passed": "2/15"
+    },
+    "python15_pass_at_4": {
+      "ast_valid_rate": 1.0,
+      "pass_at_1": 0.2,
+      "passed": "3/15"
+    },
+    "humaneval_total": 164,
+    "humaneval_ast_valid_at_1": 0.4512,
+    "humaneval_pass_at_1": 0.0061,
+    "humaneval_pass_at_1_count": "1/164",
+    "humaneval_pass_at_4": 0.0061,
+    "humaneval_pass_at_4_count": "1/164",
+    "lean4_t512_top1_acc": 0.8035,
+    "lean4_t512_top5_acc": 0.9192,
+    "spectral_pca_pooled": {
+      "n_samples": 8192,
+      "n_groups": 16,
+      "dim": 1280,
+      "max_rank": 1280,
+      "n_components_95": 394,
+      "effective_rank": 121.72,
+      "effective_rank_cluster_ci95": [
+        105.8,
+        122.64
+      ],
+      "participation_ratio": 24.26,
+      "participation_ratio_cluster_ci95": [
+        21.0,
+        26.28
+      ],
+      "top1_ratio": 0.1723,
+      "total_variance": 6.11,
+      "collapse_violations": {
+        "effective_rank": false,
+        "participation_ratio": false,
+        "top1_ratio": false
+      },
+      "collapse_free": true
+    },
+    "total_8d_blocks_checked": 131072000,
+    "odd_parity_violations": 0,
+    "exact_e8_parity": true,
+    "drafter_8d_e8_parity": {
+      "total_8d_blocks_checked": 1740800,
+      "odd_parity_violations": 0,
+      "exact_e8_parity": true
+    }
+  },
+  "fwsp_protected_fishergate_audit_381m": {
+    "n_forward_tokens": 4096,
+    "protected_rank_r": 64,
+    "q_keep_dot_d_max_abs": 8.326672684688674e-17,
+    "protected_subspace_logit_max_drift": 2.886579864025407e-15,
+    "exact_nullspace_invariance": true
+  }
+}

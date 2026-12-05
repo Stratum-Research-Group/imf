@@ -486,6 +486,97 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
         self.last_expert_counts.zero_()
 
 
+class DebiasedLeech24VoronoiRouter(nn.Module):
+    """
+    24-Dimensional Leech Lattice (`Λ_24`) Mixture-of-Polytope-Experts Router:
+    - Projects `d_model -> 24` and performs two-shell Matryoshka STE snapping onto a genuine
+      Golay-derived slice of minimal `Λ_24` vectors (`imf/leech_roots.py::leech_minimal_vectors_int`,
+      kissing number `196,560`, squared norm `32`, `∑ v_i ≡ 0 (mod 8)` per Theorem 19).
+    - Seeds expert centroids from evenly spaced genuine `Λ_24` minimal vectors on `S^23` and uses
+      detached auxiliary-loss-free `expert_bias` load balancing (`CUDA Graph` capture-safe).
+    """
+
+    def __init__(
+        self,
+        d_model: int,
+        num_experts: int,
+        top_k: int = 2,
+        leech_slice_size: int = 1024,
+        matryoshka_shells: int = 2,
+    ):
+        super().__init__()
+        from imf.leech_roots import leech_minimal_vectors_int
+
+        self.d_model = d_model
+        self.num_experts = num_experts
+        self.top_k = min(top_k, num_experts)
+        self.matryoshka_shells = matryoshka_shells
+        self.r_dim = 24
+
+        roots_i8 = leech_minimal_vectors_int()  # [196560, 24] int8, norm^2 = 32
+        if leech_slice_size >= roots_i8.size(0):
+            sel = roots_i8.float() / math.sqrt(32.0)
+        else:
+            idx_s = torch.linspace(0, roots_i8.size(0) - 1, leech_slice_size).round().long()
+            sel = roots_i8[idx_s].float() / math.sqrt(32.0)  # unit-norm minimal Leech vectors on S^23
+        self.register_buffer("leech_unit_roots", sel)
+
+        c_idx = torch.linspace(0, sel.size(0) - 1, num_experts).round().long()
+        self.proj = nn.Linear(d_model, 24, bias=False)
+        self.centroids = nn.Parameter(F.normalize(sel[c_idx].clone(), dim=-1))
+        self.logit_scale = nn.Parameter(torch.tensor(math.sqrt(24.0) * 0.5))
+
+        self.register_buffer("expert_bias", torch.zeros(num_experts))
+        self.register_buffer("last_expert_counts", torch.zeros(num_experts))
+
+    def _leech_snap_unit(self, z_unit: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        roots = self.leech_unit_roots.to(dtype=z_unit.dtype, device=z_unit.device)
+        idx1 = (z_unit @ roots.T).argmax(dim=-1)
+        q1 = roots[idx1]
+        if self.matryoshka_shells >= 2:
+            res = z_unit.detach() - q1
+            idx2 = (res @ roots.T).argmax(dim=-1)
+            q_hard = F.normalize(q1 + 0.25 * roots[idx2], dim=-1, eps=1e-6).detach()
+        else:
+            q_hard = q1.detach()
+        q_ste = z_unit + (q_hard - z_unit).detach()
+        return q_ste, q_hard
+
+    def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        N = x.size(0) * x.size(1)
+        z = F.normalize(self.proj(x.reshape(N, self.d_model)).float(), dim=-1, eps=1e-6)
+        q_ste, q_hard = self._leech_snap_unit(z)
+        z_lat = F.normalize(0.5 * z + 0.5 * q_ste, dim=-1, eps=1e-6)
+
+        c_norm = F.normalize(self.centroids.float(), dim=-1, eps=1e-6)
+        raw_logits = (z_lat @ c_norm.T) * self.logit_scale.float().abs().clamp(min=1.0, max=32.0)
+        bias_sum = raw_logits + self.expert_bias.float().unsqueeze(0)
+        _, topk_idx = torch.topk(bias_sum.nan_to_num(0.0), self.top_k, dim=-1)
+
+        sel_logits = torch.gather(raw_logits, dim=-1, index=topk_idx)
+        topk_weights = torch.softmax(sel_logits, dim=-1)
+
+        with torch.no_grad():
+            if self.training:
+                counts = torch.bincount(topk_idx.reshape(-1), minlength=self.num_experts).float()
+                self.last_expert_counts.add_(counts)
+
+        commit_loss = F.mse_loss(z, q_hard)
+        return topk_idx, topk_weights, commit_loss
+
+    @torch.no_grad()
+    def update_expert_biases(self, gamma: float = 0.15):
+        total = self.last_expert_counts.sum().item()
+        if total <= 0:
+            return
+        avg = total / self.num_experts
+        rel_err = ((avg - self.last_expert_counts) / (avg + 1e-6)).clamp(-1.0, 1.0)
+        scale = float(self.logit_scale.abs().clamp(min=1.0, max=32.0).item())
+        step = gamma * (scale / math.sqrt(24.0)) * rel_err
+        self.expert_bias.add_(step).clamp_(-8.0, 8.0)
+        self.last_expert_counts.zero_()
+
+
 # ------------------------------------------------------------------------------
 # 7. Riemannian Muon-Cayley + AdamW Hybrid Optimizer
 # ------------------------------------------------------------------------------

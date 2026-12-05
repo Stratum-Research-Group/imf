@@ -396,6 +396,120 @@ theorem spectral_participation_ratio_isotropy_bound {d : ℕ}
       rw [hiso i j, sub_self, sq, mul_zero]
     linarith
 
+/-- Leech Lattice (`Λ₂₄`) Octad Even-Sign Minimal-Vector Norm & Modulo-8 Invariant
+    (`imf/leech_roots.py::leech_minimal_vectors_int`, `imf/nextgen_blackwell_ops.py::DebiasedLeech24VoronoiRouter`):
+    given an octad `octad : Finset (Fin 24)` (`octad.card = 8`) and sign exponents `s : Fin 24 → ℕ`
+    such that the number of negative signs on `octad` is even (`Even (∑ i ∈ octad, s i)`), the
+    integer vector `v i = if i ∈ octad then 2 * (-1 : ℤ) ^ (s i) else 0` has exact squared norm `32`
+    (`∑ i, (v i)^2 = 32` — minimal norm `4` under `1 / √8` scaling) and satisfies the Leech
+    even-coset congruence `(8 : ℤ) ∣ ∑ i, v i`. -/
+theorem leech24_octad_even_sign_norm_and_mod8
+    (octad : Finset (Fin 24)) (hoct : octad.card = 8)
+    (s : Fin 24 → ℕ) (heven : Even (∑ i ∈ octad, s i)) :
+    let v : Fin 24 → ℤ := fun i => if i ∈ octad then 2 * (-1 : ℤ) ^ (s i) else 0
+    (∑ i : Fin 24, (v i) ^ 2 = 32) ∧ ((8 : ℤ) ∣ ∑ i : Fin 24, v i) := by
+  intro v
+  have hv_sq_mem : ∀ i ∈ octad, (v i) ^ 2 = 4 := by
+    intro i hi
+    simp only [v, hi, ↓reduceIte]
+    have h1 : ((-1 : ℤ) ^ (s i)) ^ 2 = 1 := by
+      rw [← pow_mul, mul_comm]
+      simp [pow_mul]
+    calc
+      (2 * (-1 : ℤ) ^ (s i)) ^ 2 = 4 * ((-1 : ℤ) ^ (s i)) ^ 2 := by ring
+      _ = 4 := by rw [h1]; ring
+  have hv_sq : ∑ i : Fin 24, (v i) ^ 2 = 32 := by
+    have hsplit : ∑ i : Fin 24, (v i) ^ 2 = ∑ i ∈ octad, (v i) ^ 2 := by
+      rw [← Finset.sum_subset (Finset.subset_univ octad)]
+      intro i _ hi
+      simp [v, hi]
+    rw [hsplit, Finset.sum_congr rfl hv_sq_mem, Finset.sum_const, hoct]
+    rfl
+  have hv_mod : (8 : ℤ) ∣ ∑ i : Fin 24, v i := by
+    have hsplit : ∑ i : Fin 24, v i = ∑ i ∈ octad, 2 * (-1 : ℤ) ^ (s i) := by
+      rw [← Finset.sum_subset (Finset.subset_univ octad)]
+      · refine Finset.sum_congr rfl (fun i hi => ?_)
+        simp [v, hi]
+      · intro i _ hi
+        simp [v, hi]
+    rw [hsplit, ← Finset.mul_sum]
+    have hpar_term : ∀ i : Fin 24, (4 : ℤ) ∣ ((-1 : ℤ) ^ (s i) - (1 - 2 * ((s i % 2 : ℕ) : ℤ))) := by
+      intro i
+      rcases Nat.mod_two_eq_zero_or_one (s i) with h0 | h1
+      · have hev : Even (s i) := Nat.even_iff.mpr h0
+        rw [hev.neg_one_pow, h0]
+        norm_num
+      · have hod : Odd (s i) := Nat.odd_iff.mpr h1
+        rw [hod.neg_one_pow, h1]
+        norm_num
+    have hsum_dvd : (4 : ℤ) ∣ ∑ i ∈ octad, ((-1 : ℤ) ^ (s i) - (1 - 2 * ((s i % 2 : ℕ) : ℤ))) :=
+      Finset.dvd_sum (fun i _ => hpar_term i)
+    have hrhs : ∑ i ∈ octad, (1 - 2 * ((s i % 2 : ℕ) : ℤ)) = 8 - 2 * ∑ i ∈ octad, ((s i % 2 : ℕ) : ℤ) := by
+      rw [Finset.sum_sub_distrib, Finset.sum_const, hoct, ← Finset.mul_sum]
+      norm_num
+    have hmod_sum_even : Even (∑ i ∈ octad, (s i % 2)) := by
+      rw [Nat.even_iff]
+      have h_tot_mod : (∑ i ∈ octad, s i) % 2 = 0 := Nat.even_iff.mp heven
+      rw [Finset.sum_nat_mod] at h_tot_mod
+      exact h_tot_mod
+    rcases hmod_sum_even with ⟨k, hk⟩
+    have h_int_sum : ∑ i ∈ octad, ((s i % 2 : ℕ) : ℤ) = 2 * (k : ℤ) := by
+      have hcast : (∑ i ∈ octad, ((s i % 2 : ℕ) : ℤ)) = ((∑ i ∈ octad, (s i % 2) : ℕ) : ℤ) := by
+        push_cast
+        rfl
+      rw [hcast, hk]
+      push_cast
+      ring
+    have hrhs_dvd : (4 : ℤ) ∣ ∑ i ∈ octad, (1 - 2 * ((s i % 2 : ℕ) : ℤ)) := by
+      rw [hrhs, h_int_sum]
+      refine ⟨2 - (k : ℤ), ?_⟩
+      ring
+    have h4 : (4 : ℤ) ∣ ∑ i ∈ octad, (-1 : ℤ) ^ (s i) := by
+      have hadd := dvd_add hsum_dvd hrhs_dvd
+      rwa [Finset.sum_sub_distrib, sub_add_cancel] at hadd
+    rcases h4 with ⟨m, hm⟩
+    rw [hm]
+    refine ⟨m, ?_⟩
+    ring
+  exact ⟨hv_sq, hv_mod⟩
+
+/-- Forward Weight-Space Programming Nullspace-Protected Subspace Invariance
+    (`imf/fwsp_protected_editor.py`, motivated by Lin Yao arXiv:2611.34612 `OrthGate` / `Protected FisherGate`):
+    given an orthonormal protected basis `Q : Matrix (Fin d) (Fin r) ℝ` (`Qᵀ * Q = 1`) extracted from
+    streaming `SpectralMonitor` covariance eigenvectors, the orthogonal-complement projector
+    `P_perp = 1 - Q * Qᵀ` satisfies `P_perpᵀ = P_perp`, `P_perp * P_perp = P_perp`, `Qᵀ * P_perp = 0`,
+    and for ANY readout/weight edit `W + Δ * P_perp` (`W, Δ : Matrix (Fin m) (Fin d) ℝ`),
+    `(W + Δ * P_perp) * Q = W * Q` — certifying exact zero interference on the protected subspace `span(Q)`. -/
+theorem fwsp_nullspace_protected_weight_invariance {d r m : ℕ}
+    (Q : Matrix (Fin d) (Fin r) ℝ) (hQ : Qᵀ * Q = 1)
+    (W Δ : Matrix (Fin m) (Fin d) ℝ) :
+    let P_perp : Matrix (Fin d) (Fin d) ℝ := 1 - Q * Qᵀ
+    (P_perpᵀ = P_perp) ∧
+    (P_perp * P_perp = P_perp) ∧
+    (Qᵀ * P_perp = 0) ∧
+    ((W + Δ * P_perp) * Q = W * Q) := by
+  intro P_perp
+  have hsym : P_perpᵀ = P_perp := by
+    simp [P_perp, Matrix.transpose_sub, Matrix.transpose_mul, Matrix.transpose_transpose]
+  have hQP : P_perp * Q = 0 := by
+    change (1 - Q * Qᵀ) * Q = 0
+    rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_assoc, hQ, Matrix.mul_one, sub_self]
+  have hQtP : Qᵀ * P_perp = 0 := by
+    calc
+      Qᵀ * P_perp = Qᵀ * P_perpᵀ := by rw [hsym]
+      _ = (P_perp * Q)ᵀ := by rw [Matrix.transpose_mul]
+      _ = (0 : Matrix (Fin d) (Fin r) ℝ)ᵀ := by rw [hQP]
+      _ = 0 := Matrix.transpose_zero
+  have hidem : P_perp * P_perp = P_perp := by
+    calc
+      P_perp * P_perp = P_perp * (1 - Q * Qᵀ) := rfl
+      _ = P_perp * 1 - P_perp * (Q * Qᵀ) := Matrix.mul_sub P_perp 1 (Q * Qᵀ)
+      _ = P_perp - (P_perp * Q) * Qᵀ := by rw [Matrix.mul_one, Matrix.mul_assoc]
+      _ = P_perp := by rw [hQP, Matrix.zero_mul, sub_zero]
+  have hW : (W + Δ * P_perp) * Q = W * Q := by
+    rw [Matrix.add_mul, Matrix.mul_assoc, hQP, Matrix.mul_zero, add_zero]
+  exact ⟨hsym, hidem, hQtP, hW⟩
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -414,5 +528,7 @@ theorem spectral_participation_ratio_isotropy_bound {d : ℕ}
 #print axioms e8_u8_4bit_pack_unpack_roundtrip
 #print axioms nilpotent_wy_exact_inverse
 #print axioms spectral_participation_ratio_isotropy_bound
+#print axioms leech24_octad_even_sign_norm_and_mod8
+#print axioms fwsp_nullspace_protected_weight_invariance
 
 end IMF.SymplecticClutch

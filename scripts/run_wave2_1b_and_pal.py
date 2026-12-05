@@ -352,6 +352,9 @@ def kl_mixed_e8_qat_1b(
         opt.step()
 
         if stp % 110 == 0 or stp == steps:
+            opt.zero_grad(set_to_none=True)
+            del xb, yb, vm, s_lg, mt, ce, s_val, ti_g, tv_g, t_probs, s_logp_all, s_logp_sel, kl, loss
+            torch.cuda.empty_cache()
             _, vp = eval_sft_loss(m_q, buckets["val"], device)
             print(f"  [1.054B Mixed-E8 QAT {stp:3d}/{steps}] ste_sft_ppl={vp:.2f}", flush=True)
 

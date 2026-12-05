@@ -1,0 +1,155 @@
+"""
+Tests for:
+  1. Forward Weight-Space Programming (`imf/fwsp_protected_editor.py`, arXiv:2611.34612)
+     - Streaming `O4` sufficient statistics parity with batch Gram & covariance
+     - `Q_keep` orthonormal subspace & idempotent `P_perp` (`SymplecticClutchSpec.lean::fwsp_nullspace_protected_weight_invariance`)
+     - `O1/O3` nullspace-protected ridge (`(W + Delta_W) @ Q_keep == W @ Q_keep` to `< 1e-12` while reducing target residual)
+     - `Protected FisherGate` covariance-whitened nullspace readout separation (`Q_keep^T d == 0`)
+  2. DUNE Evidence Graph (`imf/cognitive_state_store.py`, arXiv:2612.03740)
+     - Multi-hop derived-memory invalidation on source-fact update (`FACT -> DERIVED_1 -> DERIVED_2`)
+     - Non-interference on unrelated derived branches
+     - Cycle rejection (`ValueError`) and `falsify_node` propagation
+"""
+
+import pytest
+import torch
+
+from imf.cognitive_state_store import CognitiveStateStore
+from imf.fwsp_protected_editor import (
+    StreamingSufficientStats,
+    compile_protected_fishergate_direction,
+    extract_protected_subspace,
+    solve_nullspace_protected_ridge,
+)
+
+
+def test_fwsp_streaming_sufficient_stats_matches_batch():
+    torch.manual_seed(11)
+    x = torch.randn(120, 32, dtype=torch.float64)
+    y = torch.randn(120, 16, dtype=torch.float64)
+
+    stats = StreamingSufficientStats(d_in=32, d_out=16)
+    for chunk_x, chunk_y in zip(x.split(25), y.split(25)):
+        stats.update(chunk_x, chunk_y)
+
+    assert stats.n_samples == 120
+    assert torch.allclose(stats.gram, x.T @ x, atol=1e-11)
+    assert stats.cross is not None and torch.allclose(stats.cross, x.T @ y, atol=1e-11)
+    xc = x - x.mean(dim=0, keepdim=True)
+    ref_cov = (xc.T @ xc) / 119.0
+    assert torch.allclose(stats.covariance(), ref_cov, atol=1e-11)
+
+
+def test_fwsp_nullspace_protected_ridge_exact_subspace_invariance():
+    torch.manual_seed(29)
+    d, r, m = 48, 12, 24
+    # Protected activations live primarily in an r-dimensional subspace
+    basis_true, _ = torch.linalg.qr(torch.randn(d, r, dtype=torch.float64))
+    x_keep = torch.randn(200, r, dtype=torch.float64) @ basis_true.T
+    q_keep, p_perp = extract_protected_subspace(x_keep.T @ x_keep, rank=r)
+
+    # Verify Theorem 20 projector identities
+    eye_r = torch.eye(r, dtype=torch.float64)
+    assert float((q_keep.T @ q_keep - eye_r).abs().max()) < 1e-12
+    assert float((p_perp - p_perp.T).abs().max()) < 1e-12
+    assert float((p_perp @ p_perp - p_perp).abs().max()) < 1e-12
+    assert float((q_keep.T @ p_perp).abs().max()) < 1e-12
+
+    # Target task in complementary + mixed directions
+    w_orig = torch.randn(m, d, dtype=torch.float64) * 0.2
+    x_tar = torch.randn(300, d, dtype=torch.float64)
+    w_star_delta = (torch.randn(m, d, dtype=torch.float64) * 0.5) @ p_perp
+    y_tar = x_tar @ (w_orig + w_star_delta).T
+    res_before = y_tar - x_tar @ w_orig.T
+
+    delta_w = solve_nullspace_protected_ridge(
+        target_gram=x_tar.T @ x_tar,
+        target_cross_residual=x_tar.T @ res_before,
+        q_keep=q_keep,
+        ridge=1e-4,
+    )
+    w_patched = w_orig + delta_w
+
+    # 1. Zero interference on protected subspace `span(Q_keep)` (`(W + Delta_W) Q_keep == W Q_keep`)
+    prot_drift = float(((w_patched @ q_keep) - (w_orig @ q_keep)).abs().max())
+    assert prot_drift < 1e-12
+    assert float(((x_keep @ w_patched.T) - (x_keep @ w_orig.T)).abs().max()) < 1e-12
+
+    # 2. Target residual strictly decreases by >10x
+    mse_before = float(res_before.pow(2).mean())
+    mse_after = float((y_tar - x_tar @ w_patched.T).pow(2).mean())
+    assert mse_after < 0.01 * mse_before
+
+
+def test_fwsp_protected_fishergate_orthogonality_and_separation():
+    torch.manual_seed(77)
+    d, r = 64, 16
+    cov_samples = torch.randn(256, d, dtype=torch.float64)
+    q_keep, _ = extract_protected_subspace(cov_samples[:128].T @ cov_samples[:128], rank=r)
+
+    signal_dir = torch.randn(d, dtype=torch.float64)
+    signal_dir = signal_dir - q_keep @ (q_keep.T @ signal_dir)
+    signal_dir = signal_dir / signal_dir.norm()
+
+    x_pos = 0.3 * torch.randn(80, d, dtype=torch.float64) + 1.5 * signal_dir
+    x_neg = 0.3 * torch.randn(80, d, dtype=torch.float64) - 1.5 * signal_dir
+    cov = (cov_samples.T @ cov_samples) / 255.0
+
+    d_gate = compile_protected_fishergate_direction(x_pos, x_neg, cov, q_keep, damping=1e-2)
+    assert abs(float(d_gate.norm()) - 1.0) < 1e-12
+    assert float((q_keep.T @ d_gate).abs().max()) < 1e-12
+    assert float((x_pos @ d_gate).mean()) > float((x_neg @ d_gate).mean()) + 1.5
+
+
+def test_dune_evidence_dag_derived_invalidation_and_branch_isolation(tmp_path):
+    db_file = str(tmp_path / "dune_test.db")
+    store = CognitiveStateStore(db_path=db_file)
+
+    # Session 1: Base facts + multi-hop derived plans
+    store.upsert_fact("fact:api_port", "Port is 8092", cycle_id=1)
+    store.upsert_fact("fact:quant_bits", "Mixed 2/4-bit E8", cycle_id=1)
+
+    d1 = store.record_derived_memory(
+        "derived:health_url",
+        "Probe http://127.0.0.1:8092/health",
+        depends_on=["fact:api_port"],
+        cycle_id=1,
+    )
+    d2 = store.record_derived_memory(
+        "derived:systemd_smoke_plan",
+        "Curl :8092/health then load E8 model",
+        depends_on=["derived:health_url", "fact:quant_bits"],
+        cycle_id=1,
+    )
+    d_unrel = store.record_derived_memory(
+        "derived:vram_budget",
+        "144.01 MiB for 381M Mixed-E8",
+        depends_on=["fact:quant_bits"],
+        cycle_id=1,
+    )
+    assert d1["status"] == "VALID" and d2["status"] == "VALID" and d_unrel["status"] == "VALID"
+    assert len(store.get_stale_derived_memories()) == 0
+
+    # Idempotent re-assertion of same fact does NOT invalidate downstream memories
+    noop = store.upsert_fact("fact:api_port", "Port is 8092", cycle_id=2)
+    assert noop["changed"] is False and noop["invalidated_derived"] == []
+    assert len(store.get_stale_derived_memories()) == 0
+
+    # Session 2: Changing `fact:api_port` invalidates `derived:health_url` AND 2-hop `derived:systemd_smoke_plan`,
+    # while leaving `derived:vram_budget` (`VALID`) untouched!
+    upd = store.upsert_fact("fact:api_port", "Port is 9090", cycle_id=3)
+    assert upd["changed"] is True
+    assert set(upd["invalidated_derived"]) == {"derived:health_url", "derived:systemd_smoke_plan"}
+
+    stale_ids = {r["node_id"] for r in store.get_stale_derived_memories()}
+    valid_ids = {r["node_id"] for r in store.get_valid_memories(kind="DERIVED")}
+    assert stale_ids == {"derived:health_url", "derived:systemd_smoke_plan"}
+    assert valid_ids == {"derived:vram_budget"}
+
+    # Cycle detection rejects `fact -> derived -> ... -> derived` self/back-edges
+    with pytest.raises(ValueError):
+        store.record_derived_memory("derived:health_url", "bad cycle", depends_on=["derived:systemd_smoke_plan"])
+
+    # Falsifying `fact:quant_bits` invalidates `derived:vram_budget`
+    inv2 = store.falsify_node("fact:quant_bits")
+    assert "derived:vram_budget" in inv2

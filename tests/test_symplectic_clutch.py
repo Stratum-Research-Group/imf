@@ -917,3 +917,28 @@ def test_nilpotent_wy_4bit_swiglu_and_pal_solver():
         assert rep["n_samples"] == 64 and rep["dim"] == 32 and rep["effective_rank"] > 1.0
     except ImportError:
         pass
+
+    # 5. Leech24 (`Λ_24`) router option + checkpoint roundtrip & Lean4 prover helpers
+    from imf.lean4_interactive_prover import parse_print_axioms_clean, sanitize_proof_candidate
+    from imf.nextgen_blackwell_ops import DebiasedLeech24VoronoiRouter
+
+    l_model = IMFNextGenPolytopeLM(
+        vocab_size=64,
+        d_model=48,
+        num_layers=1,
+        num_heads=4,
+        num_experts=4,
+        top_k=2,
+        use_leech24_router=True,
+    ).to(device)
+    assert isinstance(l_model.layers[0].router, DebiasedLeech24VoronoiRouter)
+    assert l_model.layers[0].router.leech_unit_roots.shape == (1024, 24)
+    xl = torch.randint(0, 64, (2, 8), device=device)
+    l_logits, l_met = l_model(xl, targets=xl)
+    assert l_logits.shape == (2, 8, 64) and torch.isfinite(l_met["total_loss"])
+    l_met["total_loss"].backward()
+    l_model.update_router_biases(gamma=0.1)
+
+    assert sanitize_proof_candidate("```lean\nby\n  ring\n```") == "by\n  ring"
+    assert "thm_ok" in parse_print_axioms_clean("'thm_ok' depends on axioms: [propext, choice, Quot.sound]")
+    assert "thm_bad" not in parse_print_axioms_clean("'thm_bad' depends on axioms: [propext, sorryAx, Quot.sound]")
