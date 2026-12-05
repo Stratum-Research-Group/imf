@@ -278,6 +278,19 @@ class NextGenPolytopeBlock(nn.Module):
             self.baseline_gate = nn.Linear(d_model, num_experts, bias=False)
 
         self.experts = nn.ModuleList([NextGenPolytopeExpert(d_model, d_ff) for _ in range(num_experts)])
+        self._e8_moe_ptr_table: Optional[dict] = None
+
+    def get_e8_moe_ptr_table(self) -> Optional[dict]:
+        from imf.triton_e8_linear import E8PackedLinear, build_e8_moe_ptr_table
+
+        e0 = self.experts[0] if len(self.experts) > 0 else None
+        if e0 is None or not isinstance(getattr(e0, "w_gate", None), E8PackedLinear):
+            self._e8_moe_ptr_table = None
+            return None
+        cur_ptr = e0.w_gate.e8_packed.data_ptr()
+        if self._e8_moe_ptr_table is None or self._e8_moe_ptr_table.get("first_ptr") != cur_ptr:
+            self._e8_moe_ptr_table = build_e8_moe_ptr_table(self.experts)
+        return self._e8_moe_ptr_table
 
     def forward(
         self,
@@ -444,9 +457,14 @@ class NextGenPolytopeBlock(nn.Module):
         h_flat = h_moe.reshape(-1, D)
         flat_idx = topk_idx.reshape(-1)
         flat_w = topk_weights.reshape(-1).to(h_flat.dtype)
-        if torch.cuda.is_current_stream_capturing():
-            # Static control-flow MoE dispatch (zero `.tolist()` / `.item()` D2H syncs) for CUDA Graph capture
-            tok_arange = torch.arange(h_flat.size(0), device=h_flat.device).unsqueeze(1).expand_as(topk_idx)
+        ptr_tbl = self.get_e8_moe_ptr_table() if (h_flat.is_cuda and h_flat.size(0) <= 16 and not self.training) else None
+        if ptr_tbl is not None:
+            from imf.triton_e8_linear import fused_e8_sparse_moe_topk
+
+            out_flat = fused_e8_sparse_moe_topk(h_flat, topk_idx, topk_weights.to(h_flat.dtype), ptr_tbl)
+            out = x_mid + out_flat.view(B, S, D)
+        elif torch.cuda.is_current_stream_capturing():
+            # Static control-flow MoE dispatch (zero `.tolist()` / `.item()` D2H syncs) for float CUDA Graph capture
             out_flat = torch.zeros_like(h_flat)
             for e_id in range(self.num_experts):
                 y_e = self.experts[e_id](h_flat)
@@ -865,13 +883,19 @@ class IMFNextGenPolytopeLM(nn.Module):
                 topk_weights = topk_weights / topk_weights.sum(dim=-1, keepdim=True).clamp(min=1e-6)
 
             h_flat = h_moe.reshape(-1, D)
-            out_flat = torch.zeros_like(h_flat)
-            tw_dt = topk_weights.to(h_flat.dtype)
-            z_tw = torch.zeros_like(tw_dt)
-            for e_id in range(blk.num_experts):
-                y_e = blk.experts[e_id](h_flat)
-                w_e = torch.where(topk_idx == e_id, tw_dt, z_tw).sum(dim=-1, keepdim=True)
-                out_flat = out_flat + y_e * w_e
+            ptr_tbl = blk.get_e8_moe_ptr_table()
+            if ptr_tbl is not None and h_flat.size(0) <= 16:
+                from imf.triton_e8_linear import fused_e8_sparse_moe_topk
+
+                out_flat = fused_e8_sparse_moe_topk(h_flat, topk_idx, topk_weights.to(h_flat.dtype), ptr_tbl)
+            else:
+                out_flat = torch.zeros_like(h_flat)
+                tw_dt = topk_weights.to(h_flat.dtype)
+                z_tw = torch.zeros_like(tw_dt)
+                for e_id in range(blk.num_experts):
+                    y_e = blk.experts[e_id](h_flat)
+                    w_e = torch.where(topk_idx == e_id, tw_dt, z_tw).sum(dim=-1, keepdim=True)
+                    out_flat = out_flat + y_e * w_e
             x_next = x_mid + out_flat.view(B, S, D)
             if blk.sym2 is not None:
                 x_next = blk.sym2(x_next)
@@ -920,6 +944,8 @@ class IMFNextGenPolytopeLM(nn.Module):
         key = (S, max_len)
         runners = graph_state.setdefault("runners", {})
         if key not in runners:
+            for blk_init in self.layers:
+                blk_init.get_e8_moe_ptr_table()
             static_in = torch.zeros((1, S), dtype=torch.long, device=input_ids.device)
             static_pos = torch.zeros((1,), dtype=torch.long, device=input_ids.device)
             static_mask = torch.zeros((S, max_len), dtype=torch.bool, device=input_ids.device)

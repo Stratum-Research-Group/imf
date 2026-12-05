@@ -1,0 +1,265 @@
+[
+  {
+    "id": "LeanBench-01",
+    "source_file": "formal-math/lattices/proof/QL/Num/Nat/Recurrence.lean",
+    "orig_name": "div_two_pow_eq",
+    "statement": "theorem div_two_pow_eq (r e : \u2115) : r / 2 ^ e =\n    if (2 * (r / 2 ^ (e + 1)) + 1) * 2 ^ e \u2264 r then 2 * (r / 2 ^ (e + 1)) + 1 else 2 * (r / 2 ^ (e + 1))",
+    "reference_proof": "by\n  simp only [\u2190 Nat.le_div_iff_mul_le (Nat.two_pow_pos e), pow_succ, \u2190 Nat.div_div_eq_div_mul]\n  split_ifs <;> omega"
+  },
+  {
+    "id": "LeanBench-02",
+    "source_file": "formal-math/lattices/proof/QL/Num/Nat/Recurrence.lean",
+    "orig_name": "pow_eq_mul_self_of_half",
+    "statement": "theorem pow_eq_mul_self_of_half {M : Type*} [Monoid M] (x : M) (m : \u2115) :\n    x ^ m = if m % 2 = 1 then x ^ (m / 2) * x ^ (m / 2) * x else x ^ (m / 2) * x ^ (m / 2)",
+    "reference_proof": "by\n  conv_lhs => rw [\u2190 Nat.div_add_mod m 2]\n  obtain h | h := Nat.mod_two_eq_zero_or_one m <;> simp [h, pow_add, two_mul]"
+  },
+  {
+    "id": "LeanBench-03",
+    "source_file": "openai-math/088_Sharp_projection_body_inequalities_and_a_counterex/proofs/OAI/Geometry/ProjectionBody/ProductFacetIndices.lean",
+    "orig_name": "first_succAbove_first",
+    "statement": "lemma first_succAbove_first (i : Fin 10) (j : Fin 9) :\n    (i.castAdd 10).succAbove (j.castAdd 10) = (i.succAbove j).castAdd 10",
+    "reference_proof": "by\n  ext\n  simp only [Fin.succAbove, Fin.lt_def, Fin.val_castSucc, Fin.val_castAdd]\n  split_ifs <;> rfl"
+  },
+  {
+    "id": "LeanBench-04",
+    "source_file": "openai-math/088_Sharp_projection_body_inequalities_and_a_counterex/proofs/OAI/Geometry/ProjectionBody/ProductFacetIndices.lean",
+    "orig_name": "first_succAbove_second",
+    "statement": "lemma first_succAbove_second (i : Fin 10) (j : Fin 10) :\n    (i.castAdd 10).succAbove (j.natAdd 9) = j.natAdd 10",
+    "reference_proof": "by\n  ext\n  simp only [Fin.succAbove, Fin.lt_def, Fin.val_castSucc, Fin.val_castAdd, Fin.val_natAdd]\n  split_ifs with h\n  \u00b7 omega\n  \u00b7 simp only [Fin.val_succ, Fin.val_natAdd]\n    omega"
+  },
+  {
+    "id": "LeanBench-05",
+    "source_file": "openai-math/088_Sharp_projection_body_inequalities_and_a_counterex/proofs/OAI/Geometry/ProjectionBody/ProductFacetIndices.lean",
+    "orig_name": "second_succAbove_first",
+    "statement": "lemma second_succAbove_first (i : Fin 10) (j : Fin 10) :\n    (i.natAdd 10).succAbove (j.castAdd 9) = j.castAdd 10",
+    "reference_proof": "by\n  ext\n  simp only [Fin.succAbove, Fin.lt_def, Fin.val_castSucc, Fin.val_castAdd, Fin.val_natAdd]\n  split_ifs with h\n  \u00b7 rfl\n  \u00b7 omega"
+  },
+  {
+    "id": "LeanBench-06",
+    "source_file": "openai-math/088_Sharp_projection_body_inequalities_and_a_counterex/proofs/OAI/Geometry/ProjectionBody/ProductFacetIndices.lean",
+    "orig_name": "second_succAbove_second",
+    "statement": "lemma second_succAbove_second (i : Fin 10) (j : Fin 9) :\n    (i.natAdd 10).succAbove (j.natAdd 10) = (i.succAbove j).natAdd 10",
+    "reference_proof": "by\n  ext\n  simp only [Fin.succAbove, Fin.lt_def, Fin.val_castSucc, Fin.val_natAdd]\n  split_ifs <;> simp_all only [Fin.val_castSucc, Fin.val_succ, Fin.val_natAdd] <;> omega"
+  },
+  {
+    "id": "LeanBench-07",
+    "source_file": "openai-math/099_The_sharp_exponential_scale_of_edit_distance_disto/proofs/OAI/Combinatorics/BinaryEdit/BlockPairCount.lean",
+    "orig_name": "monotone_pair_fiber_convex",
+    "statement": "theorem monotone_pair_fiber_convex {\u03b9 : Type*} [Preorder \u03b9]\n    (f g : \u03b9 \u2192 \u2115) (hf : Monotone f) (hg : Monotone g)\n    {a b c : \u03b9} (hab : a \u2264 b) (hbc : b \u2264 c)\n    (h : (f a, g a) = (f c, g c)) : (f b, g b) = (f a, g a)",
+    "reference_proof": "by\n  have hfEq : f a = f c := congrArg Prod.fst h\n  have hgEq : g a = g c := congrArg Prod.snd h\n  have hfL := hf hab\n  have hfR := hf hbc\n  have hgL := hg hab\n  have hgR := hg hbc\n  apply Prod.ext <;> simp only <;> omega"
+  },
+  {
+    "id": "LeanBench-08",
+    "source_file": "openai-math/112_Beyond_the_square_root_exponent_for_depth_three_ci/proofs/OAI/Computability/DepthThree/AsymptoticBounds.lean",
+    "orig_name": "div_five_ge",
+    "statement": "theorem div_five_ge (D n : \u2115) (h : 5 * D \u2264 n) : D \u2264 n / 5",
+    "reference_proof": "by\n  omega"
+  },
+  {
+    "id": "LeanBench-09",
+    "source_file": "formal-math/zeta23/Zeta23/FromPNTPlus/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean",
+    "orig_name": "Real.tendsto_pow_log_div_pow_atTop",
+    "opens": [
+      "open Filter Real"
+    ],
+    "statement": "theorem Real.tendsto_pow_log_div_pow_atTop (a : \u211d) (b : \u211d) (ha : 0 < a) :\n    Filter.Tendsto (fun x \u21a6 log x ^ b / x^a) Filter.atTop (nhds 0)",
+    "reference_proof": "by\n  apply Asymptotics.isLittleO_iff_tendsto' _|>.mp <| isLittleO_log_rpow_rpow_atTop _ ha\n  filter_upwards [eventually_gt_atTop 0] with x hx\n  intro h\n  rw [rpow_eq_zero hx.le ha.ne.symm] at h\n  exfalso\n  linarith"
+  },
+  {
+    "id": "LeanBench-10",
+    "source_file": "formal-math/zeta23/Zeta23/FromPNTPlus/ZetaConj.lean",
+    "orig_name": "deriv_conj_conj'",
+    "opens": [
+      "open scoped Complex ComplexConjugate"
+    ],
+    "statement": "theorem deriv_conj_conj' (f : \u2102 \u2192 \u2102) (p : \u2102) :\n    deriv (fun z \u21a6 conj (f (conj z))) (conj p) = conj (deriv f p)",
+    "reference_proof": "by\n  trans deriv (conj \u2218 f \u2218 conj) (conj p)\n  \u00b7 rfl\n  simp"
+  },
+  {
+    "id": "LeanBench-11",
+    "source_file": "openai-math/099_The_sharp_exponential_scale_of_edit_distance_disto/proofs/OAI/Combinatorics/BinaryEdit/FiniteFourierAssembly.lean",
+    "orig_name": "cut_spectral_weight_nonneg",
+    "opens": [
+      "open scoped BigOperators"
+    ],
+    "statement": "theorem cut_spectral_weight_nonneg {C K : Type*} [Fintype C]\n    (a : C \u2192 \u211d) (b : C \u2192 K \u2192 \u211d)\n    (ha : \u2200 c, 0 \u2264 a c) (hb : \u2200 c k, 0 \u2264 b c k) (k : K) :\n    0 \u2264 \u2211 c, a c * b c k",
+    "reference_proof": "by\n  exact Finset.sum_nonneg fun c _ => mul_nonneg (ha c) (hb c k)"
+  },
+  {
+    "id": "LeanBench-12",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Angular/EqualPartition.lean",
+    "orig_name": "left_endpoint",
+    "opens": [],
+    "statement": "lemma left_endpoint (m : \u2115) : (-1 : \u211d) + 2 * (0 : \u2115) / m = -1",
+    "reference_proof": "by\n  simp"
+  },
+  {
+    "id": "LeanBench-13",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Angular/Estimates.lean",
+    "orig_name": "squared_secant_identity",
+    "opens": [],
+    "statement": "theorem squared_secant_identity (l r : \u211d) :\n    2 * ((1 + l * r) / 2) - ((l + r) / 2) ^ 2 =\n      1 - (r - l) ^ 2 / 4",
+    "reference_proof": "by\n  ring"
+  },
+  {
+    "id": "LeanBench-14",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Barycentric/Radial.lean",
+    "orig_name": "quotient_strictAntiOn",
+    "opens": [
+      "open Set"
+    ],
+    "statement": "theorem quotient_strictAntiOn {a b : \u211d} (ha : 0 < a) (hb : 0 < b) :\n    StrictAntiOn (fun t : \u211d => a / t - b / (1 - t)) (Ioo 0 1)",
+    "reference_proof": "by\n  intro t ht s hs hts\n  have hfirst : a / s < a / t := div_lt_div_of_pos_left ha ht.1 hts\n  have hsecond : b / (1 - t) < b / (1 - s) :=\n    div_lt_div_of_pos_left hb (sub_pos.mpr hs.2) (by linarith)\n  linarith"
+  },
+  {
+    "id": "LeanBench-15",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Beams/Algebra.lean",
+    "orig_name": "radial_cancellation_first",
+    "opens": [],
+    "statement": "theorem radial_cancellation_first (a N p c : \u211d) :\n    (1 - a * N * p ^ 2) - (1 - a * N * c ^ 2) =\n      -2 * a * N * (p-c) * p + a * N * (p-c)^2",
+    "reference_proof": "by\n  ring"
+  },
+  {
+    "id": "LeanBench-16",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Beams/PositivePart.lean",
+    "orig_name": "positive_on_core",
+    "opens": [
+      "open Set MeasureTheory"
+    ],
+    "statement": "lemma positive_on_core {a R t B : \u211d} (ha : 0 \u2264 a) (hR : 0 \u2264 R)\n    (hR2 : R ^ 2 = 1 / 2) (ht0 : 0 \u2264 t) (htR : t \u2264 R) (hB : 0 \u2264 B) :\n    0 \u2264 a * (1 - 2 * t ^ 2) + a ^ 2 * B",
+    "reference_proof": "by\n  have ht2 : t ^ 2 \u2264 R ^ 2 := (sq_le_sq\u2080 ht0 hR).mpr htR\n  exact add_nonneg (mul_nonneg ha (by nlinarith)) (mul_nonneg (sq_nonneg _) hB)"
+  },
+  {
+    "id": "LeanBench-17",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Cubic/ScalarEstimates.lean",
+    "orig_name": "abs_mul_le_of_bounds",
+    "opens": [],
+    "statement": "lemma abs_mul_le_of_bounds {a b A B : \u211d}\n    (ha : |a| \u2264 A) (hb : |b| \u2264 B) : |a * b| \u2264 A * B",
+    "reference_proof": "by\n  rw [abs_mul]\n  exact mul_le_mul ha hb (abs_nonneg _) (le_trans (abs_nonneg _) ha)"
+  },
+  {
+    "id": "LeanBench-18",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Footprints/Containment.lean",
+    "orig_name": "canonical_radial_error",
+    "opens": [],
+    "statement": "theorem canonical_radial_error {\u03b5 x \u03b4 D \u03c1 u : \u211d}\n    (h\u03b5 : 0 \u2264 \u03b5) (hx : |x| \u2264 2) (h\u03b4 : |\u03b4| \u2264 D)\n    (hu : u = \u03c1 - \u03b5 * x * \u03b4) : |u - \u03c1| \u2264 2 * \u03b5 * D",
+    "reference_proof": "by\n  rw [hu, show \u03c1 - \u03b5 * x * \u03b4 - \u03c1 = -(\u03b5 * x * \u03b4) by ring, abs_neg,\n    abs_mul, abs_mul, abs_of_nonneg h\u03b5]\n  have hD : 0 \u2264 D := (abs_nonneg \u03b4).trans h\u03b4\n  nlinarith only [mul_le_mul (mul_le_mul_of_nonneg_left hx h\u03b5) h\u03b4\n    (abs_nonneg \u03b4) (by positivity : 0 \u2264 \u03b5 * 2)]"
+  },
+  {
+    "id": "LeanBench-19",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Radial/Freezing.lean",
+    "orig_name": "collar_gt_radial",
+    "opens": [],
+    "statement": "theorem collar_gt_radial {A B : \u211d} (hA : 0 \u2264 A) (hB : 0 \u2264 B) :\n    A < 2 * (A + B) + 1",
+    "reference_proof": "by\n  linarith"
+  },
+  {
+    "id": "LeanBench-20",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Radial/Intercept.lean",
+    "orig_name": "integral_bound",
+    "opens": [
+      "open Set MeasureTheory"
+    ],
+    "statement": "theorem integral_bound {f : \u211d \u2192 \u211d} {c t M : \u211d}\n    (hf : \u2200 x \u2208 uIcc c t, |f x| \u2264 M) :\n    |\u222b x in c..t, f x| \u2264 M * |t - c|",
+    "reference_proof": "by\n  rw [\u2190 Real.norm_eq_abs]\n  apply intervalIntegral.norm_integral_le_of_norm_le_const\n  intro x hx\n  simpa only [Real.norm_eq_abs] using hf x (Ioc_subset_Icc_self hx)"
+  },
+  {
+    "id": "LeanBench-21",
+    "source_file": "openai-math/135_Homogeneous_depth_five_lower_bounds_for_iterated_m/proofs/OAI/Algebra/DepthFive/EvenCorrection.lean",
+    "orig_name": "convexOn_affine_sub_log",
+    "opens": [
+      "open scoped BigOperators",
+      "open Set"
+    ],
+    "statement": "theorem convexOn_affine_sub_log (A B : \u211d) :\n    ConvexOn \u211d (Ioi 0) (fun x : \u211d => A * x + B - Real.log x)",
+    "reference_proof": "by\n  have haff : ConvexOn \u211d (Ioi 0) (fun x : \u211d => A * x + B) := by\n    refine \u27e8convex_Ioi 0, ?_\u27e9\n    intro x hx y hy a b ha hb hab\n    simp only [smul_eq_mul]\n    have hB : (a + b) * B = B := by rw [hab, one_mul]\n    nlinarith\n  exact haff.sub strictConcaveOn_log_Ioi.concaveOn"
+  },
+  {
+    "id": "LeanBench-22",
+    "source_file": "openai-math/151_A_i_C_i_sup_1_sup_counterexample_to_the_entropy_co/proofs/OAI/Dynamics/EntropyCounterexample/ClockDynamics.lean",
+    "orig_name": "bounded_clock_limit",
+    "opens": [
+      "open Filter Set",
+      "open scoped Topology"
+    ],
+    "statement": "theorem bounded_clock_limit {t : \u2115 \u2192 \u211d}\n    (hmono : Monotone t) (hbounded : BddAbove (Set.range t)) :\n    \u2203 T : \u211d, Tendsto t atTop (\ud835\udcdd T) \u2227\n      Tendsto (fun n => t (n + 1) - t n) atTop (\ud835\udcdd 0)",
+    "reference_proof": "by\n  have hlimit : Tendsto t atTop (\ud835\udcdd (\u2a06 n, t n)) :=\n    tendsto_atTop_ciSup hmono hbounded\n  refine \u27e8\u2a06 n, t n, hlimit, ?_\u27e9\n  have hnext : Tendsto (fun n => t (n + 1)) atTop (\ud835\udcdd (\u2a06 n, t n)) :=\n    hlimit.comp (tendsto_add_atTop_nat 1)\n  simpa using hnext.sub hlimit"
+  },
+  {
+    "id": "LeanBench-23",
+    "source_file": "openai-math/151_A_i_C_i_sup_1_sup_counterexample_to_the_entropy_co/proofs/OAI/Dynamics/EntropyCounterexample/ClockPrediction.lean",
+    "orig_name": "clock_readings_separated",
+    "opens": [
+      "open Filter Set"
+    ],
+    "statement": "theorem clock_readings_separated {t : \u2115 \u2192 \u211d} (ht : Monotone t)\n    {i j : \u2115} (hij : i < j) (hstep : t (i + 1) = t i + 1) :\n    t i + 1 \u2264 t j",
+    "reference_proof": "by\n  rw [\u2190 hstep]\n  exact ht (Nat.succ_le_of_lt hij)"
+  },
+  {
+    "id": "LeanBench-24",
+    "source_file": "openai-math/151_A_i_C_i_sup_1_sup_counterexample_to_the_entropy_co/proofs/OAI/Dynamics/EntropyCounterexample/EntropyBounds.lean",
+    "orig_name": "log_nat_div_tendsto_zero",
+    "opens": [
+      "open Filter Set Uniformity",
+      "open scoped Topology ENNReal"
+    ],
+    "statement": "lemma log_nat_div_tendsto_zero :\n    Tendsto (fun n : \u2115 => Real.log (n : \u211d) / n) atTop (\ud835\udcdd 0)",
+    "reference_proof": "by\n  simpa [Function.comp_def] using (Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp\n    (tendsto_natCast_atTop_atTop : Tendsto (fun n : \u2115 => (n : \u211d)) atTop atTop)"
+  },
+  {
+    "id": "LeanBench-25",
+    "source_file": "openai-math/151_A_i_C_i_sup_1_sup_counterexample_to_the_entropy_co/proofs/OAI/Dynamics/EntropyCounterexample/EntropySection.lean",
+    "orig_name": "coverEntropy_image_of_uniformInducing",
+    "opens": [],
+    "statement": "theorem coverEntropy_image_of_uniformInducing\n    {X Y : Type*} [UniformSpace X] [UniformSpace Y]\n    {f : X \u2192 X} {g : Y \u2192 Y} {e : X \u2192 Y}\n    (h : Function.Semiconj e f g) (he : IsUniformInducing e) (s : Set X) :\n    Dynamics.coverEntropy g (e '' s) = Dynamics.coverEntropy f s",
+    "reference_proof": "by\n  rw [Dynamics.coverEntropy_image_of_comap _ h s, he.comap_uniformSpace]"
+  },
+  {
+    "id": "LeanBench-26",
+    "source_file": "openai-math/151_A_i_C_i_sup_1_sup_counterexample_to_the_entropy_co/proofs/OAI/Dynamics/EntropyCounterexample/PhaseAlignment.lean",
+    "orig_name": "aligned_square_norm",
+    "opens": [],
+    "statement": "theorem aligned_square_norm\n    (z \u03b8 : \u2102) (r c : \u211d) (h\u03b8 : \u2016\u03b8\u2016 = 1) (hz : z = (r : \u2102) * \u03b8)\n    (_hr : 0 \u2264 r) (hc : 0 \u2264 c) :\n    \u2016z ^ 2 + (c : \u2102) * \u03b8 ^ 2\u2016 = r ^ 2 + c",
+    "reference_proof": "by\n  rw [hz]\n  have halign : ((r : \u2102) * \u03b8) ^ 2 + (c : \u2102) * \u03b8 ^ 2 =\n      ((r ^ 2 + c : \u211d) : \u2102) * \u03b8 ^ 2 := by push_cast; ring\n  rw [halign, norm_mul, norm_pow, h\u03b8, one_pow, mul_one,\n    Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg]\n  exact add_nonneg (sq_nonneg r) hc"
+  },
+  {
+    "id": "LeanBench-27",
+    "source_file": "openai-math/158_The_Euclidean_plane_cannot_be_colored_with_five_co/proofs/OAI/Geometry/PlaneColoring/Covering.lean",
+    "orig_name": "triangular_wedge_bound",
+    "opens": [],
+    "statement": "theorem triangular_wedge_bound (s x y : \u211d)\n    (hs : 0 < s) (hsq : s ^ 2 = 3)\n    (hx0 : 0 \u2264 x) (hx1 : x \u2264 1 / 2)\n    (hy0 : 0 \u2264 y) (hxy : s * y \u2264 1 - x) :\n    x ^ 2 + y ^ 2 \u2264 1 / 3",
+    "reference_proof": "by\n  have hnonneg : 0 \u2264 (1 - x) - s * y := by linarith\n  have hplus : 0 \u2264 (1 - x) + s * y := by\n    nlinarith [mul_nonneg (le_of_lt hs) hy0]\n  have hprod := mul_nonneg hnonneg hplus\n  have hxprod := mul_nonneg hx0 (show 0 \u2264 1 / 2 - x by linarith)\n  nlinarith [sq_nonneg (s * y), sq_nonneg y]"
+  },
+  {
+    "id": "LeanBench-28",
+    "source_file": "openai-math/162_Counterexamples_to_Ryser_s_covering_conjecture/proofs/OAI/Combinatorics/BalancedRyser/Deletion/DeletionAssignments.lean",
+    "orig_name": "card_three_assignments",
+    "opens": [
+      "open scoped BigOperators ENNReal",
+      "open MeasureTheory",
+      "open scoped _root_.Balanced"
+    ],
+    "statement": "theorem card_three_assignments {\u03b1 : Type*} [DecidableEq \u03b1] (s : Finset \u03b1) (hs : s.card = 3) :\n    Fintype.card (Fin 3 \u2243 s) = 6",
+    "reference_proof": "by\n  classical\n  let e : Fin 3 \u2243 s :=\n    (Fintype.equivFinOfCardEq (by simpa using hs : Fintype.card s = 3)).symm\n  rw [Fintype.card_equiv e]\n  norm_num"
+  },
+  {
+    "id": "LeanBench-29",
+    "source_file": "openai-math/162_Counterexamples_to_Ryser_s_covering_conjecture/proofs/OAI/Combinatorics/BalancedRyser/Incidence/FiniteProfileIncidence.lean",
+    "orig_name": "sum_profile_cell_incidence",
+    "opens": [
+      "open MeasureTheory",
+      "open scoped BigOperators",
+      "open scoped _root_.Balanced"
+    ],
+    "statement": "theorem sum_profile_cell_incidence {Point Line : Type*}\n    (S : Finset Point) (D : Finset Line) (On : Point \u2192 Line \u2192 Prop)\n    [DecidableRel On] (i : \u2115)\n    (hdegree : \u2200 p \u2208 S, (D.filter (On p)).card = i) :\n    \u2211 l \u2208 D, (S.filter (fun p => On p l)).card = i * S.card",
+    "reference_proof": "by\n  calc\n    _ = \u2211 p \u2208 S, (D.filter (On p)).card := by\n      symm\n      exact Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow On\n    _ = \u2211 _p \u2208 S, i := Finset.sum_congr rfl hdegree\n    _ = i * S.card := by simp [Nat.mul_comm]"
+  },
+  {
+    "id": "LeanBench-30",
+    "source_file": "openai-math/162_Counterexamples_to_Ryser_s_covering_conjecture/proofs/OAI/Combinatorics/BalancedRyser/Incidence/SmallProjectiveArithmetic.lean",
+    "orig_name": "exists_interpolation_degree",
+    "opens": [],
+    "statement": "theorem exists_interpolation_degree (\u03b4 : \u2115) (h\u03b4 : 0 < \u03b4) :\n    \u2203 d : \u2115, d ^ 2 < 2 * \u03b4 \u2227 2 * \u03b4 < (d + 1) * (d + 2)",
+    "reference_proof": "by\n  let d := Nat.sqrt (2 * \u03b4 - 1)\n  have hs : d ^ 2 \u2264 2 * \u03b4 - 1 := Nat.sqrt_le' _\n  have ht : 2 * \u03b4 - 1 < (d + 1) * (d + 1) := Nat.lt_succ_sqrt _\n  have hpred : 2 * \u03b4 - 1 + 1 = 2 * \u03b4 := by omega\n  refine \u27e8d, by omega, ?_\u27e9\n  nlinarith"
+  }
+]

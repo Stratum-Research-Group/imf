@@ -53,7 +53,9 @@ def run_comprehensive_speculative_benchmark() -> Dict[str, Any]:
     
     for d in depths:
         vcell = VirtualizedPolytopeCell(depth=d, scale_factor=0.5).to(device)
-        total_cells = float(vcell.total_addressable_virtual_cells)
+        path_cells = float(vcell.total_addressable_virtual_cells)  # 240^D address paths (upper bound)
+        distinct = vcell.distinct_virtual_cells()                   # exact when enumerable, else None
+        total_cells = float(distinct) if distinct is not None else path_cells
         base_bytes = vcell.physical_memory_bytes
         equiv_bytes = total_cells * 8 * 2  # Equivalent FP16 uncompressed footprint
         comp_ratio = equiv_bytes / base_bytes if base_bytes > 0 else 1.0
@@ -67,7 +69,7 @@ def run_comprehensive_speculative_benchmark() -> Dict[str, Any]:
             torch.cuda.synchronize()
         t_el = (time.perf_counter() - t0) * 1000.0
 
-        print(f"Depth D={d:1d} | Cells: {total_cells:12.2e} | Base Codebook: {base_bytes} B | Compression: {comp_ratio:12.2e}x | Latency: {t_el:.3f} ms")
+        print(f"Depth D={d:1d} | Cells: {total_cells:12.2e} ({'distinct' if distinct is not None else 'paths, upper bound'}) | Base Codebook: {base_bytes} B | Compression: {comp_ratio:12.2e}x | Latency: {t_el:.3f} ms")
         cell_results.append({
             "depth": d,
             "total_cells": total_cells,

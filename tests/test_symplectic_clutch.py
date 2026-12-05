@@ -877,12 +877,31 @@ def test_nilpotent_wy_4bit_swiglu_and_pal_solver():
     assert execute_pal_solver("import os\ndef solve():\n    return 1") is None
     assert execute_pal_solver("def solve():\n    return __import__('os').getuid()") is None
 
-    # 4. Pooled `SpectralMonitor` attachment + `isotropic_spectral_covariance_loss` on `IMFNextGenPolytopeLM`
-    from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM, isotropic_spectral_covariance_loss
+    # 4. Pooled `SpectralMonitor` attachment + `isotropic_spectral_covariance_loss` + Sparse Top-K E8 MoE
+    from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM, NextGenPolytopeExpert, isotropic_spectral_covariance_loss
+    from imf.triton_e8_linear import build_e8_moe_ptr_table, fused_e8_sparse_moe_topk
 
     collapsed = torch.ones(32, 16) + 1e-4 * torch.randn(32, 16)
     iso_mat = torch.randn(32, 16)
     assert float(isotropic_spectral_covariance_loss(collapsed)) > float(isotropic_spectral_covariance_loss(iso_mat))
+
+    if device.type == "cuda":
+        exps = torch.nn.ModuleList([NextGenPolytopeExpert(64, 128).to(device) for _ in range(4)])
+        for ex in exps:
+            ex.w_gate = E8PackedLinear.from_float(ex.w_gate, block_size=64, bits=2)
+            ex.w_up = E8PackedLinear.from_float(ex.w_up, block_size=64, bits=2)
+            ex.w_down = E8PackedLinear.from_float(ex.w_down, block_size=64, bits=4)
+        tbl = build_e8_moe_ptr_table(exps)
+        assert tbl is not None
+        xm = torch.randn(5, 64, device=device, dtype=torch.bfloat16)
+        idxm = torch.tensor([[0, 2], [1, 3], [2, 0], [3, 1], [0, 1]], device=device, dtype=torch.long)
+        wm = torch.softmax(torch.randn(5, 2, device=device), dim=-1).to(torch.bfloat16)
+        ys = fused_e8_sparse_moe_topk(xm, idxm, wm, tbl).float()
+        yr_m = torch.zeros_like(ys)
+        for m_i in range(5):
+            for s_i in range(2):
+                yr_m[m_i] += wm[m_i, s_i].float() * exps[int(idxm[m_i, s_i])](xm[m_i : m_i + 1]).float().squeeze(0)
+        assert float((ys - yr_m).abs().max()) < 5e-2
 
     try:
         from imf.spectral_diagnostics import SpectralMonitor

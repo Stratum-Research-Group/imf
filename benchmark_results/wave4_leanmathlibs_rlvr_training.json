@@ -1,0 +1,50 @@
+{
+  "leanbench_30_count": 30,
+  "added_leanmathlibs_pairs": 12000,
+  "total_code_pairs": 23282,
+  "total_math_pal_pairs": 6023,
+  "total_lean_pairs": 15997,
+  "wave4a_381m_kl_rlvr": {
+    "verified_rlvr_rollouts": 2,
+    "bf16_sft_ppl": 1.85,
+    "spectral_bf16": {
+      "effective_rank": 143.77,
+      "participation_ratio": 24.17,
+      "top1_ratio": 0.1804,
+      "n_components_95": 455,
+      "n_samples": 8192
+    },
+    "collapse_violations": {
+      "effective_rank": false,
+      "participation_ratio": false,
+      "top1_ratio": false
+    },
+    "collapse_free": true,
+    "disk_mb": 136.86,
+    "vram_mib": 136.71,
+    "reloaded_sft_ppl": 2.1,
+    "zero_shot_ste_ppl": 3.39
+  },
+  "wave4b_1b_maturation": {
+    "bf16_lm_ppl": 6.43,
+    "bf16_sft_ppl": 2.9,
+    "spectral_bf16": {
+      "effective_rank": 82.61,
+      "participation_ratio": 13.93,
+      "top1_ratio": 0.2467,
+      "n_components_95": 380,
+      "n_samples": 8192
+    },
+    "collapse_violations": {
+      "effective_rank": false,
+      "participation_ratio": false,
+      "top1_ratio": false
+    },
+    "collapse_free": true,
+    "disk_mb": 372.36,
+    "vram_mib": 372.21,
+    "zero_shot_ste_ppl": 7.73,
+    "reloaded_sft_ppl": 3.22
+  },
+  "leanbench_30_zero_overlap_verified": true
+}

@@ -45,41 +45,46 @@ class NestedHypercubeCell(nn.Module):
         self.out_proj = nn.Linear(d_model, d_model)
         self.layer_norm = nn.LayerNorm(d_model)
 
+    def facet_weights(self, coords: torch.Tensor) -> torch.Tensor:
+        """Softmax over the 2^m hypercube vertices, computed in factorized form.
+
+        Facet f has sign vector v(f) in {-1,+1}^m with v_j = +1 iff bit j of f is set.
+        For scores s_f = <coords, v(f)>, softmax(s)_f = prod_j sigmoid(2 * c_j * v_j(f))
+        exactly (the 2^m-way softmax splits into m independent two-way choices), so the
+        weights come from m sigmoids and an outer product instead of an m x 2^m matmul
+        plus a softmax. coords: [..., m] -> weights: [..., 2^m].
+        """
+        p_pos = torch.sigmoid(2.0 * coords)  # P(bit_j = 1), [..., m]
+        w = coords.new_ones(*coords.shape[:-1], 1)
+        # Each step doubles the index range with the new bit as MSB, so the final index is
+        # f = sum_j bit_j * 2^j (bit 0 = LSB), matching the vertex convention above.
+        for j in range(self.hypercube_dim):
+            pj = p_pos[..., j:j + 1]
+            w = torch.cat([w * (1.0 - pj), w * pj], dim=-1)  # new MSB = bit j
+        return w
+
+    def nested_content(self, x: torch.Tensor) -> torch.Tensor:
+        """Routed virtual-cell content [B, T, C] (before the output projection/residual)."""
+        B, T, C = x.shape
+        stage_outputs = []
+        curr_state = x
+        for d_idx, proj in enumerate(self.depth_projections):
+            coords = torch.tanh(proj(curr_state))                 # [-1, 1]^m
+            cell_weights = self.facet_weights(coords)             # (B, T, n_facets), input-dependent
+            cell_embed = torch.matmul(cell_weights, self.facet_basis[d_idx])  # (B, T, C // D)
+            stage_outputs.append(cell_embed)
+            # Recursive refinement: next virtual cell is conditioned on the residual
+            curr_state = curr_state + F.pad(cell_embed, (0, C - cell_embed.shape[-1]))
+        nested_repr = torch.cat(stage_outputs, dim=-1)
+        if nested_repr.shape[-1] < C:
+            nested_repr = F.pad(nested_repr, (0, C - nested_repr.shape[-1]))
+        elif nested_repr.shape[-1] > C:
+            nested_repr = nested_repr[..., :C]
+        return nested_repr
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
         x: (batch_size, seq_len, d_model)
         Returns: (batch_size, seq_len, d_model) mapped through virtual nested cells
         """
-        B, T, C = x.shape
-        stage_outputs = []
-
-        curr_state = x
-        for d_idx, proj in enumerate(self.depth_projections):
-            # Project to hypercube facet coordinates in R^m
-            coords = torch.tanh(proj(curr_state))  # [-1, 1]^m hypercube
-            
-            # Compute distance to all 2^m virtual cell vertices via matrix dot product
-            # Each vertex is a binary sign vector in {-1, 1}^m
-            basis_d = self.facet_basis[d_idx]  # (n_facets, C // recursion_depth)
-            
-            # Virtual cell soft routing weights (simplex over virtual sub-cells)
-            cell_scores = torch.matmul(coords, coords.new_ones(self.hypercube_dim, self.n_facets))
-            cell_weights = F.softmax(cell_scores, dim=-1)  # (B, T, n_facets)
-            
-            # Retrieve virtual cell content
-            cell_embed = torch.matmul(cell_weights, basis_d)  # (B, T, C // D)
-            stage_outputs.append(cell_embed)
-            
-            # Recursive refinement: next virtual cell is conditioned on residual
-            curr_state = curr_state + F.pad(cell_embed, (0, C - cell_embed.shape[-1]))
-
-        # Synthesize concatenated virtual nested cell activations
-        nested_repr = torch.cat(stage_outputs, dim=-1)
-        # Handle padding if C % recursion_depth != 0
-        if nested_repr.shape[-1] < C:
-            nested_repr = F.pad(nested_repr, (0, C - nested_repr.shape[-1]))
-        elif nested_repr.shape[-1] > C:
-            nested_repr = nested_repr[..., :C]
-
-        out = self.layer_norm(x + self.out_proj(nested_repr))
-        return out
+        return self.layer_norm(x + self.out_proj(self.nested_content(x)))

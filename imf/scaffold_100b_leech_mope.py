@@ -22,13 +22,13 @@ import torch.nn as nn
 import torch.nn.functional as F
 from typing import Dict, Any, List, Tuple
 from imf.imf_container import IMFWriter
+from imf.leech_lattice import generate_leech24_minimal_roots
 
 
 class LeechLatticeQuantizer:
     """
-    Constructs the 24-dimensional Leech Lattice Λ_24 minimal roots (kissing number 196,560).
-    For tractable runtime on single workstations, generates the Golay code generator slice
-    representing the 196,560 minimal roots with squared norm 4.
+    24-dimensional Leech Lattice Λ_24 minimal roots (kissing number 196,560, squared norm 8 in
+    this repo's scaling). For tractable runtime, exposes an evenly spaced slice of them.
     """
 
     def __init__(self, d_group: int = 24):
@@ -37,30 +37,17 @@ class LeechLatticeQuantizer:
 
     def _generate_canonical_leech_slice(self, sample_size: int = 1024) -> torch.Tensor:
         """
-        Generates the canonical Golay / Leech roots:
-        Type 1: Permutations of (±2, ±2, 0^22) - norm^2 = 8 (scaled to 4)
-        Type 2: Permutations of (±3, ±1^23)
-        Type 3: (±1^8, 0^16) based on octads of the extended binary Golay code.
+        Returns `sample_size` genuine Leech minimal vectors (norm^2 8), evenly spaced over the
+        full 196,560-vector kissing configuration from imf.leech_lattice so every vector shape
+        is represented. sample_size >= 196,560 returns all of them.
+        (The previous implementation produced 684 vectors of shape (+-2,+-2,0^22), which are
+        not Leech lattice vectors.)
         """
-        roots = []
-        # Type 1 roots
-        for i in range(24):
-            for j in range(i + 1, min(i + 10, 24)):
-                for s1 in [-1.0, 1.0]:
-                    for s2 in [-1.0, 1.0]:
-                        v = torch.zeros(24)
-                        v[i] = s1 * 2.0
-                        v[j] = s2 * 2.0
-                        roots.append(v)
-                        if len(roots) >= sample_size:
-                            break
-                    if len(roots) >= sample_size:
-                        break
-                if len(roots) >= sample_size:
-                    break
-            if len(roots) >= sample_size:
-                break
-        return torch.stack(roots[:sample_size])
+        full = generate_leech24_minimal_roots()
+        if sample_size >= full.shape[0]:
+            return full
+        idx = torch.linspace(0, full.shape[0] - 1, sample_size).round().long()
+        return full[idx]
 
 
 class LeechPolytopeMoPERouter(nn.Module):

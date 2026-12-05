@@ -352,6 +352,50 @@ theorem nilpotent_wy_exact_inverse {d : ℕ}
     rw [neg_pow, h_nil, mul_zero]
   rw [h_neg_nil, sub_zero]
 
+/-- Spectral Participation Ratio & Isotropy Bound (`imf/nextgen_polytope_lm.py::isotropic_spectral_covariance_loss`,
+    `imf/spectral_diagnostics.py::participation_ratio`):
+    for any `d` covariance eigenvalues `lam : Fin d → ℝ`, `(∑ i, lam i)^2 ≤ d * ∑ i, (lam i)^2`
+    (equivalently `PR(lam) = (∑ lam_i)^2 / ∑ lam_i^2 ≤ d` and the Gram anisotropy penalty
+    `(d / PR) - 1 ≥ 0`), with `d * ∑ i, (lam i)^2 - (∑ i, lam i)^2 = (1/2) * ∑ i, ∑ j, (lam i - lam j)^2`
+    vanishing identically when the spectrum is isotropic (`∀ i j, lam i = lam j`). -/
+theorem spectral_participation_ratio_isotropy_bound {d : ℕ}
+    (lam : Fin d → ℝ) :
+    (d : ℝ) * (∑ i : Fin d, (lam i) ^ 2) - (∑ i : Fin d, lam i) ^ 2 =
+      (1 / 2 : ℝ) * ∑ i : Fin d, ∑ j : Fin d, (lam i - lam j) ^ 2 ∧
+    (∑ i : Fin d, lam i) ^ 2 ≤ (d : ℝ) * (∑ i : Fin d, (lam i) ^ 2) ∧
+    ((∀ i j : Fin d, lam i = lam j) →
+      (∑ i : Fin d, lam i) ^ 2 = (d : ℝ) * (∑ i : Fin d, (lam i) ^ 2)) := by
+  have h_lagrange :
+      ∑ i : Fin d, ∑ j : Fin d, (lam i - lam j) ^ 2 =
+        2 * ((d : ℝ) * (∑ i : Fin d, (lam i) ^ 2) - (∑ i : Fin d, lam i) ^ 2) := by
+    have hexp : ∀ i j : Fin d, (lam i - lam j) ^ 2 = (lam i) ^ 2 - 2 * (lam i * lam j) + (lam j) ^ 2 := by
+      intro i j
+      ring
+    simp_rw [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    have h1 : ∑ i : Fin d, ∑ _j : Fin d, (lam i) ^ 2 = (d : ℝ) * ∑ i : Fin d, (lam i) ^ 2 := by
+      simp [Finset.sum_const, ← Finset.mul_sum]
+    have h2 : ∑ _i : Fin d, ∑ j : Fin d, (lam j) ^ 2 = (d : ℝ) * ∑ j : Fin d, (lam j) ^ 2 := by
+      simp [Finset.sum_const]
+    have h3 : ∑ i : Fin d, ∑ j : Fin d, 2 * (lam i * lam j) = 2 * (∑ i : Fin d, lam i) ^ 2 := by
+      simp_rw [← Finset.mul_sum]
+      congr 1
+      rw [sq, Finset.sum_mul]
+    rw [h1, h2, h3]
+    ring
+  have h_id :
+      (d : ℝ) * (∑ i : Fin d, (lam i) ^ 2) - (∑ i : Fin d, lam i) ^ 2 =
+        (1 / 2 : ℝ) * ∑ i : Fin d, ∑ j : Fin d, (lam i - lam j) ^ 2 := by
+    linarith
+  refine ⟨h_id, ?_, ?_⟩
+  · have h_nonneg : (0 : ℝ) ≤ ∑ i : Fin d, ∑ j : Fin d, (lam i - lam j) ^ 2 :=
+      Finset.sum_nonneg (fun i _ => Finset.sum_nonneg (fun j _ => sq_nonneg (lam i - lam j)))
+    linarith
+  · intro hiso
+    have h_zero : ∑ i : Fin d, ∑ j : Fin d, (lam i - lam j) ^ 2 = 0 := by
+      refine Finset.sum_eq_zero (fun i _ => Finset.sum_eq_zero (fun j _ => ?_))
+      rw [hiso i j, sub_self, sq, mul_zero]
+    linarith
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -369,5 +413,6 @@ theorem nilpotent_wy_exact_inverse {d : ℕ}
 #print axioms e8_8d_spinor_coset_parity_repair
 #print axioms e8_u8_4bit_pack_unpack_roundtrip
 #print axioms nilpotent_wy_exact_inverse
+#print axioms spectral_participation_ratio_isotropy_bound
 
 end IMF.SymplecticClutch
