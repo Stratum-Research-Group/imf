@@ -1,0 +1,95 @@
+{
+  "status": "provisional: synthetic-token regression baseline",
+  "git_head": "5487e4cf8c1fe9f5118fcf3ece7f4126034cf46c",
+  "torch": "2.15.0+cu132",
+  "config": {
+    "vocab_size": 128,
+    "d_model": 64,
+    "num_layers": 1,
+    "num_heads": 2,
+    "polytope_dim": 3,
+    "num_experts": 2,
+    "top_k": 1,
+    "max_seq_len": 64,
+    "alpha_recon": 0.5
+  },
+  "seeds": 5,
+  "steps": 80,
+  "k_sigma": 3.0,
+  "pooled_tokens_per_seed": 1536.0,
+  "per_seed": [
+    {
+      "effective_rank": 35.23985992954326,
+      "participation_ratio": 26.265822891811613,
+      "top1_ratio": 0.0776784925781871,
+      "n_components_95": 41.0,
+      "n_samples": 1536.0
+    },
+    {
+      "effective_rank": 34.30528833013005,
+      "participation_ratio": 24.66580462391653,
+      "top1_ratio": 0.07902893485769857,
+      "n_components_95": 42.0,
+      "n_samples": 1536.0
+    },
+    {
+      "effective_rank": 33.51293848625452,
+      "participation_ratio": 24.532565133542175,
+      "top1_ratio": 0.08539776055866968,
+      "n_components_95": 40.0,
+      "n_samples": 1536.0
+    },
+    {
+      "effective_rank": 33.6849286303298,
+      "participation_ratio": 24.774574510323436,
+      "top1_ratio": 0.08408473795266325,
+      "n_components_95": 40.0,
+      "n_samples": 1536.0
+    },
+    {
+      "effective_rank": 33.422011926025846,
+      "participation_ratio": 24.19202196621544,
+      "top1_ratio": 0.0834864424012662,
+      "n_components_95": 41.0,
+      "n_samples": 1536.0
+    }
+  ],
+  "stats": {
+    "effective_rank": {
+      "mean": 34.03300546045669,
+      "sd": 0.7575579032514708,
+      "min": 33.422011926025846,
+      "max": 35.23985992954326
+    },
+    "participation_ratio": {
+      "mean": 24.88615782516184,
+      "sd": 0.801769051508164,
+      "min": 24.19202196621544,
+      "max": 26.265822891811613
+    },
+    "top1_ratio": {
+      "mean": 0.08193527366969697,
+      "sd": 0.0033757268530280253,
+      "min": 0.0776784925781871,
+      "max": 0.08539776055866968
+    },
+    "n_components_95": {
+      "mean": 40.8,
+      "sd": 0.8366600265340756,
+      "min": 40.0,
+      "max": 42.0
+    }
+  },
+  "thresholds": {
+    "effective_rank": {
+      "lower": 31.76033175070228
+    },
+    "participation_ratio": {
+      "lower": 22.480850670637345
+    },
+    "top1_ratio": {
+      "upper": 0.09206245422878104
+    }
+  },
+  "created_unix": 1796455574
+}

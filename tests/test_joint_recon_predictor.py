@@ -30,6 +30,8 @@ def test_joint_recon_predictor_forward_backward():
     assert "loss_pred" in metrics
     assert "loss_recon" in metrics
     assert "effective_rank" in metrics
+    assert "pca_participation_ratio" in metrics  # B*T=32 >= 16 samples
+    assert 1 <= metrics["effective_rank"] <= metrics["pca_max_rank"]
 
     loss = metrics["total_loss"]
     loss.backward()

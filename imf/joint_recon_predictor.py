@@ -18,6 +18,7 @@ import torch.nn.functional as F
 
 from imf.omni_block import IMFOmniBlock
 from imf.polytope_moe import PolytopeMixtureOfExperts
+from imf.spectral_diagnostics import pca_scalar_metrics
 
 
 class IMFJointReconPredictorLM(nn.Module):
@@ -38,6 +39,9 @@ class IMFJointReconPredictorLM(nn.Module):
     ):
         super().__init__()
         self.d_model = d_model
+        # Optional pooled PCA monitor (imf.spectral_diagnostics.SpectralMonitor), fed on
+        # every forward that has targets. None = off (default, no overhead).
+        self.spectral_monitor = None
         self.vocab_size = vocab_size
         self.alpha_recon = alpha_recon
 
@@ -159,17 +163,21 @@ class IMFJointReconPredictorLM(nn.Module):
             with torch.no_grad():
                 latents_flat = latents.reshape(-1, self.d_model)
                 latent_var = latents_flat.var(dim=0).mean().item()
+                if self.spectral_monitor is not None:
+                    self.spectral_monitor.update(latents_flat)
                 # Sample SVD for effective dimensionality / rank (run safely on CPU)
+                # PCA spectrum on variance (s^2), float64; see imf/spectral_diagnostics.py.
+                # "effective_rank" = #components for 95% explained variance (key kept for
+                # backward compatibility; previously computed on s instead of s^2).
                 eff_rank = self.d_model
-                sample_u = latents_flat[:min(128, latents_flat.shape[0])].detach().cpu().float()
-                if sample_u.shape[0] >= 16 and torch.isfinite(sample_u).all():
+                pca_metrics: Dict[str, float] = {}
+                sample_u = latents_flat[:min(128, latents_flat.shape[0])]
+                if sample_u.shape[0] >= 16:
                     try:
-                        s = torch.linalg.svdvals(sample_u - sample_u.mean(dim=0))
-                        s_norm = s / (s.sum() + 1e-7)
-                        cum_energy = torch.cumsum(s_norm, dim=0)
-                        eff_rank = (cum_energy < 0.95).sum().item() + 1
-                    except Exception:
-                        eff_rank = self.d_model
+                        pca_metrics = pca_scalar_metrics(sample_u)
+                        eff_rank = int(pca_metrics["pca_n_components_95"])
+                    except ValueError:  # non-finite latents: report full dim, flag it
+                        pca_metrics = {"pca_nonfinite": 1.0}
 
             metrics = {
                 "total_loss": total_loss,
@@ -178,6 +186,7 @@ class IMFJointReconPredictorLM(nn.Module):
                 "balance_loss": total_balance_loss,
                 "latent_variance": latent_var,
                 "effective_rank": eff_rank,
+                **pca_metrics,
             }
 
         return pred_logits, recon_logits, metrics

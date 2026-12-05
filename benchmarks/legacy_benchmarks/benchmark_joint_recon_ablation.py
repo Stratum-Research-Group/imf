@@ -15,6 +15,7 @@ import torch.nn.functional as F
 
 from imf.joint_recon_predictor import IMFJointReconPredictorLM
 from imf.bpe_tokenizer import BPETokenizer
+from imf.spectral_diagnostics import SpectralMonitor
 from imf.synthetic_reasoning_corpus import MultiDomainCorpusSynthesizer
 
 
@@ -90,6 +91,8 @@ def run_recon_ablation_benchmark():
         elapsed = time.time() - t0
         # Evaluation
         model.eval()
+        monitor = SpectralMonitor(model.d_model)
+        model.spectral_monitor = monitor  # pooled PCA over all val latents, 1 group/sequence
         total_pred_loss = 0.0
         total_tokens = 0
         total_rank = 0.0
@@ -108,6 +111,9 @@ def run_recon_ablation_benchmark():
                 preds = pred_l.squeeze(0).argmax(dim=-1)
                 correct_top1 += (preds == vy.squeeze(0)).sum().item()
 
+        model.spectral_monitor = None
+        pca = monitor.report()
+        ci = monitor.cluster_bootstrap_ci("effective_rank")
         avg_loss = total_pred_loss / total_tokens
         val_ppl = math.exp(min(avg_loss, 20.0))
         top1_acc = (correct_top1 / total_tokens) * 100
@@ -120,6 +126,11 @@ def run_recon_ablation_benchmark():
             "top1_acc": top1_acc,
             "effective_rank": avg_rank,
             "latent_variance": avg_var,
+            "pca_n95": pca["n_components_95"],
+            "pca_participation_ratio": pca["participation_ratio"],
+            "pca_top1_ratio": pca["top1_ratio"],
+            "pca_eff_rank": ci,
+            "pca_n_tokens": pca["n_samples"],
             "time_s": elapsed,
         }
 
@@ -134,6 +145,14 @@ def run_recon_ablation_benchmark():
     print(f"{'Validation Perplexity':<30} | {base_res['val_ppl']:<20.2f} | {joint_res['val_ppl']:<20.2f}")
     print(f"{'Top-1 Next-Token Accuracy':<30} | {base_res['top1_acc']:<19.1f}% | {joint_res['top1_acc']:<19.1f}%")
     print(f"{'Latent Effective Rank (95%)':<30} | {base_res['effective_rank']:<20.1f} | {joint_res['effective_rank']:<20.1f}")
+    for key, label in (("pca_n95", "Pooled PCA n95 (variance)"),
+                       ("pca_participation_ratio", "Pooled participation ratio"),
+                       ("pca_top1_ratio", "Pooled top-1 variance share")):
+        print(f"{label:<30} | {base_res[key]:<20.3f} | {joint_res[key]:<20.3f}")
+    for r, nm in ((base_res, "Baseline"), (joint_res, "Joint")):
+        c = r["pca_eff_rank"]
+        print(f"[ci] {nm}: entropy eff-rank {c['point']:.2f}, 95% cluster-bootstrap CI "
+              f"[{c['lo']:.2f}, {c['hi']:.2f}] ({c['n_groups']} seqs, {r['pca_n_tokens']} tokens)")
     print(f"{'Latent Variance (Anti-Collapse)':<30} | {base_res['latent_variance']:<20.4f} | {joint_res['latent_variance']:<20.4f}")
     print(f"{'Training Runtime (150 steps)':<30} | {base_res['time_s']:<18.1f}s | {joint_res['time_s']:<18.1f}s")
     print("=" * 76)
@@ -141,6 +160,9 @@ def run_recon_ablation_benchmark():
     # Decision verdict
     rank_gain = (joint_res['effective_rank'] - base_res['effective_rank']) / base_res['effective_rank'] * 100
     ppl_diff = base_res['val_ppl'] - joint_res['val_ppl']
+    bc, jc = base_res['pca_eff_rank'], joint_res['pca_eff_rank']
+    separated = jc['lo'] > bc['hi'] or jc['hi'] < bc['lo']
+    print(f"[ci] entropy eff-rank CIs {'do NOT overlap' if separated else 'overlap: difference not statistically supported'}")
     if ppl_diff > 0 or rank_gain > 5.0:
         print(f"\n[+] VERDICT: KEEP IT. Joint reconstruction improved effective latent rank by +{rank_gain:.1f}% without hurting perplexity.")
     else:
