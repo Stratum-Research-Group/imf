@@ -877,9 +877,14 @@ def test_nilpotent_wy_4bit_swiglu_and_pal_solver():
     assert execute_pal_solver("import os\ndef solve():\n    return 1") is None
     assert execute_pal_solver("def solve():\n    return __import__('os').getuid()") is None
 
-    # 4. Pooled `SpectralMonitor` attachment on `IMFNextGenPolytopeLM` (if `imf.spectral_diagnostics` is available)
+    # 4. Pooled `SpectralMonitor` attachment + `isotropic_spectral_covariance_loss` on `IMFNextGenPolytopeLM`
+    from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM, isotropic_spectral_covariance_loss
+
+    collapsed = torch.ones(32, 16) + 1e-4 * torch.randn(32, 16)
+    iso_mat = torch.randn(32, 16)
+    assert float(isotropic_spectral_covariance_loss(collapsed)) > float(isotropic_spectral_covariance_loss(iso_mat))
+
     try:
-        from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
         from imf.spectral_diagnostics import SpectralMonitor
 
         sm_model = IMFNextGenPolytopeLM(vocab_size=64, d_model=32, num_layers=1, num_heads=4, num_experts=4, top_k=2).eval()

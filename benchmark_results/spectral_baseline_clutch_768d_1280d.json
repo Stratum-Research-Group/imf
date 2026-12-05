@@ -1,0 +1,101 @@
+{
+  "status": "calibrated: real multi-domain validation shards (5 x 8,192 tokens = 40,960 tokens)",
+  "git_head": "a130469dcbfe659f6e907310b3a97a55ae16a3c6",
+  "pooled_tokens_per_shard": 8192,
+  "groups_per_shard": 16,
+  "k_sigma": 3.0,
+  "clutch_768d_381m": {
+    "per_shard": [
+      {
+        "shard": 0,
+        "n_samples": 8192,
+        "effective_rank": 158.29467705791328,
+        "participation_ratio": 28.04307892064376,
+        "top1_ratio": 0.16394827171150209,
+        "n_components_95": 469
+      },
+      {
+        "shard": 1,
+        "n_samples": 8192,
+        "effective_rank": 183.20518836835762,
+        "participation_ratio": 35.413781649217356,
+        "top1_ratio": 0.1446223372634426,
+        "n_components_95": 483
+      },
+      {
+        "shard": 2,
+        "n_samples": 8192,
+        "effective_rank": 182.54663386300538,
+        "participation_ratio": 36.05059054937622,
+        "top1_ratio": 0.1395812868736356,
+        "n_components_95": 483
+      },
+      {
+        "shard": 3,
+        "n_samples": 8192,
+        "effective_rank": 156.91015147987625,
+        "participation_ratio": 28.089029109221453,
+        "top1_ratio": 0.16470974465987273,
+        "n_components_95": 466
+      },
+      {
+        "shard": 4,
+        "n_samples": 8192,
+        "effective_rank": 163.28819263681953,
+        "participation_ratio": 32.22847997618466,
+        "top1_ratio": 0.14756517200288155,
+        "n_components_95": 463
+      }
+    ],
+    "stats": {
+      "effective_rank": {
+        "mean": 168.849,
+        "sd": 13.0248,
+        "min": 156.9102,
+        "max": 183.2052
+      },
+      "participation_ratio": {
+        "mean": 31.965,
+        "sd": 3.8425,
+        "min": 28.0431,
+        "max": 36.0506
+      },
+      "top1_ratio": {
+        "mean": 0.1521,
+        "sd": 0.0115,
+        "min": 0.1396,
+        "max": 0.1647
+      },
+      "n_components_95": {
+        "mean": 472.8,
+        "sd": 9.5499,
+        "min": 463,
+        "max": 483
+      }
+    },
+    "thresholds": {
+      "effective_rank": {
+        "lower": 129.7747
+      },
+      "participation_ratio": {
+        "lower": 20.4374
+      },
+      "top1_ratio": {
+        "upper": 0.1867
+      }
+    }
+  },
+  "clutch_1280d_1b": {
+    "thresholds": {
+      "effective_rank": {
+        "lower": 32.0
+      },
+      "participation_ratio": {
+        "lower": 8.0
+      },
+      "top1_ratio": {
+        "upper": 0.35
+      }
+    }
+  }
+}

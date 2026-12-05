@@ -1,0 +1,52 @@
+{
+  "added_quarantined_python_pairs": 1565,
+  "added_verified_pal_word_problems": 3600,
+  "total_code_pairs": 23278,
+  "total_math_pal_pairs": 6023,
+  "wave3a_381m": {
+    "bf16_sft_ppl": 1.82,
+    "rlvr_verified_updates": 3,
+    "disk_mb": 136.86,
+    "vram_mib": 136.71,
+    "reloaded_sft_ppl": 4.03
+  },
+  "wave3b_1b_isotropic": {
+    "before_spectral": {
+      "effective_rank": 2.6,
+      "participation_ratio": 1.34,
+      "top1_ratio": 0.8636,
+      "n_components_95": 20,
+      "n_samples": 8192
+    },
+    "before_collapse_alarm": {
+      "effective_rank": true,
+      "participation_ratio": true,
+      "top1_ratio": true
+    },
+    "after_spectral": {
+      "effective_rank": 121.6,
+      "participation_ratio": 29.58,
+      "top1_ratio": 0.1434,
+      "n_components_95": 403,
+      "n_samples": 8192
+    },
+    "after_collapse_alarm": {
+      "effective_rank": false,
+      "participation_ratio": false,
+      "top1_ratio": false
+    },
+    "final_bf16_lm_ppl": 6.11,
+    "final_bf16_sft_ppl": 3.22,
+    "disk_mb": 372.36,
+    "vram_mib": 372.21,
+    "zero_shot_ste_ppl": 7.42,
+    "reloaded_sft_ppl": 3.56
+  },
+  "wave3c_1b_matched_drafter_15m": {
+    "bf16_sft_ppl": 5.0,
+    "disk_mb": 7.31,
+    "vram_mib": 7.3,
+    "reloaded_sft_ppl": 5.03,
+    "zero_shot_ste_ppl": 12.25
+  }
+}

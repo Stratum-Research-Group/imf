@@ -293,14 +293,16 @@ def kl_mixed_e8_qat_1b(
     def _ste4(self_l: nn.Linear, x_in: torch.Tensor) -> torch.Tensor:
         with torch.no_grad():
             rec, _, _ = quantize_symmetric_4bit_codes(self_l.weight, block_size=block_size, enforce_e8_parity=True)
-        w_s = self_l.weight + (rec.to(self_l.weight.dtype) - self_l.weight).detach()
-        return F.linear(x_in, w_s.to(x_in.dtype), self_l.bias)
+            delta = (rec.to(self_l.weight.dtype) - self_l.weight).detach()
+            del rec
+        return F.linear(x_in, (self_l.weight + delta).to(x_in.dtype), self_l.bias)
 
     def _ste2(self_l: nn.Linear, x_in: torch.Tensor) -> torch.Tensor:
         with torch.no_grad():
             rec, _, _ = quantize_symmetric_2bit_codes(self_l.weight, block_size=block_size, enforce_e8_parity=True)
-        w_s = self_l.weight + (rec.to(self_l.weight.dtype) - self_l.weight).detach()
-        return F.linear(x_in, w_s.to(x_in.dtype), self_l.bias)
+            delta = (rec.to(self_l.weight.dtype) - self_l.weight).detach()
+            del rec
+        return F.linear(x_in, (self_l.weight + delta).to(x_in.dtype), self_l.bias)
 
     for mn, md in m_q.named_modules():
         if isinstance(md, nn.Linear) and md.weight.numel() >= 4096 and "lm_head" not in mn and "router" not in mn:

@@ -190,6 +190,40 @@ def apply_repetition_penalty_inplace(
     return logits_2d
 
 
+def isotropic_spectral_covariance_loss(
+    latents: torch.Tensor,
+    max_tokens: int = 512,
+    var_target: float = 0.20,
+) -> torch.Tensor:
+    """
+    VICReg-style Variance + Frobenius Covariance Isotropy Loss (`O(n^2 d)` Gram trick when `n < d`):
+      1. Variance hinge: prevents per-coordinate variance collapse below `var_target`.
+      2. Scale-invariant anisotropy penalty `D * ||C||_F^2 / (tr C)^2 - 1 >= 0`:
+         Equals `(D / PR) - 1` (`0` iff `participation_ratio == D`, directly suppressing PC1 dominance `top1_ratio`
+         and maximizing `participation_ratio` & `effective_rank` monitored by `imf.spectral_diagnostics`).
+    """
+    z = latents.reshape(-1, latents.size(-1)).float()
+    if z.size(0) > max_tokens:
+        step = max(1, z.size(0) // max_tokens)
+        z = z[::step][:max_tokens]
+    n, d = z.shape
+    if n < 8:
+        return latents.new_zeros(())
+    zc = z - z.mean(dim=0, keepdim=True)
+    std = torch.sqrt(zc.var(dim=0, unbiased=False) + 1e-5)
+    var_hinge = F.relu(var_target - std).mean()
+    # Trace(C) = ||zc||_F^2 / (n-1); ||C||_F^2 = ||zc @ zc.T||_F^2 / (n-1)^2 (n x n instead of d x d!)
+    tr_c = zc.pow(2).sum()
+    if tr_c <= 1e-8:
+        return var_hinge
+    gram = zc @ zc.T  # [n, n]
+    frob_sq = gram.pow(2).sum()
+    inv_pr = frob_sq / (tr_c.pow(2) + 1e-8)  # 1 / participation_ratio in [1/min(n,d), 1]
+    ceil_r = float(min(n - 1, d))
+    aniso_loss = (ceil_r * inv_pr - 1.0).clamp(min=0.0) / max(1.0, ceil_r - 1.0)
+    return aniso_loss + 0.5 * var_hinge
+
+
 class NextGenPolytopeExpert(nn.Module):
     def __init__(self, d_model: int, d_ff: int):
         super().__init__()
@@ -477,6 +511,7 @@ class IMFNextGenPolytopeLM(nn.Module):
         self.rope_base = rope_base
         self.use_nextgen_geometry = use_nextgen_geometry
         self.jepa_weight = jepa_weight
+        self.isotropy_weight: float = 0.0
         self.use_symplectic_clutch = use_symplectic_clutch
         self.use_nested_tower = use_nested_tower
         self.inter_layer_clutch = inter_layer_clutch
@@ -630,10 +665,16 @@ class IMFNextGenPolytopeLM(nn.Module):
 
         if last_topk is not None:
             metrics["last_topk"] = last_topk
+        iso_l = (
+            isotropic_spectral_covariance_loss(latents)
+            if (self.training and self.isotropy_weight > 0.0)
+            else latents.new_zeros(())
+        )
+        metrics["isotropy_loss"] = iso_l
         if targets is not None:
             ce_loss = blackwell_cross_entropy(logits, targets)
-            jepa_l = self.jepa_loss_fn(latents, latents) if self.jepa_loss_fn is not None else ce_loss.new_zeros(())
-            total = ce_loss + aux_total + self.jepa_weight * jepa_l
+            jepa_l = self.jepa_loss_fn(latents, latents) if (self.jepa_loss_fn is not None and self.jepa_weight > 0.0) else ce_loss.new_zeros(())
+            total = ce_loss + aux_total + self.jepa_weight * jepa_l + self.isotropy_weight * iso_l
             metrics.update({"ce_loss": ce_loss, "jepa_loss": jepa_l, "total_loss": total})
         return logits, metrics
 

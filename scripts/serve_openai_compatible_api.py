@@ -93,10 +93,12 @@ NATIVE_MODELS = [
     {"id": "imf-nextgen-clutch-768d", "name": "IMF NextGen Symplectic Clutch 768D (381M Strict-Holdout SFT+PAL, 1.83 SFT PPL, 66.7% Pass@4 Code, 95.3% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_768d_pal_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-768d-t2048", "name": "IMF NextGen Symplectic Clutch 768D T=2048 + RLVR (2.17 SFT PPL, 94.4% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_768d_rlvr.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-768d-e8", "name": "IMF NextGen Symplectic Clutch 768D Mixed 2/4-Bit E8-PLQ (136.9 MB, 2.04 SFT PPL, 149 tok/s)", "path": "checkpoints/imf_nextgen_clutch_768d_pal_mixed_e8.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-1b", "name": "IMF NextGen Symplectic Clutch 1.054B Nesterov-Muon SFT+PAL (3.87 SFT PPL, 90.6% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_proper_sft.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-1b-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Mixed 2/4-Bit E8-PLQ (372.4 MB, 4.30 SFT PPL, 68.8 tok/s CUDAGraph)", "path": "checkpoints/imf_nextgen_clutch_1b_proper_mixed_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b", "name": "IMF NextGen Symplectic Clutch 1.054B Isotropic Nesterov-Muon SFT+PAL (3.22 SFT PPL, eff_rank=155.7, 92.2% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_iso_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Isotropic Mixed 2/4-Bit E8-PLQ (372.4 MB, 3.56 SFT PPL, 80.9 tok/s CUDAGraph)", "path": "checkpoints/imf_nextgen_clutch_1b_iso_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-symplectic-drafter-15m", "name": "IMF Symplectic Drafter 15.28M SFT (90.9% K=4 Accept Rate)", "path": "checkpoints/imf_symplectic_drafter_15m_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-symplectic-drafter-15m-e8", "name": "IMF Symplectic Drafter 15.28M Mixed 2/4-Bit E8-PLQ (7.31 MB, 5.67 SFT PPL)", "path": "checkpoints/imf_symplectic_drafter_15m_mixed_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-symplectic-drafter-15m-1b", "name": "IMF Symplectic Drafter 15.28M 1.054B-Matched BF16 (5.00 SFT PPL, 77.4% K=4 Accept Rate)", "path": "checkpoints/imf_symplectic_drafter_15m_1b_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-symplectic-drafter-15m-1b-e8", "name": "IMF Symplectic Drafter 15.28M 1.054B-Matched Mixed 2/4-Bit E8-PLQ (7.31 MB, 5.03 SFT PPL)", "path": "checkpoints/imf_symplectic_drafter_15m_1b_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-512d-weft-lb2", "name": "IMF NextGen 512D Exported WEFT LittleBit-2 Container", "path": "checkpoints/imf_nextgen_clutch_512d_lb2.weft", "type": "weft"},
     {"id": "weft2-extended-rlvr", "name": "WEFT2 Extended RLVR Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_extended_50k_rlvr.weft", "type": "weft"},
     {"id": "weft2-tool-grpo", "name": "WEFT2 Tool GRPO Sub-Bit", "path": "/home/akarta/Projects/0.WiP/Weft/checkpoints/weft2_tool_grpo.weft", "type": "weft"},
@@ -149,11 +151,13 @@ _NEXTGEN_CLUTCH_FALLBACKS: Dict[str, List[str]] = {
         "checkpoints/imf_nextgen_clutch_768d_e8_plq.imf",
     ],
     "imf-nextgen-clutch-1b-e8": [
+        "checkpoints/imf_nextgen_clutch_1b_iso_mixed_e8.imf",
         "checkpoints/imf_nextgen_clutch_1b_proper_mixed_e8.imf",
         "checkpoints/imf_nextgen_clutch_1b_sft_mixed_e8.imf",
         "checkpoints/imf_nextgen_clutch_1b_e8_plq.imf",
     ],
     "imf-nextgen-clutch-1b": [
+        "checkpoints/imf_nextgen_clutch_1b_iso_sft.imf",
         "checkpoints/imf_nextgen_clutch_1b_proper_sft.imf",
         "checkpoints/imf_nextgen_clutch_1b_sft.imf",
         "checkpoints/imf_nextgen_clutch_1b_proper_best.imf",
@@ -166,6 +170,14 @@ _NEXTGEN_CLUTCH_FALLBACKS: Dict[str, List[str]] = {
         "checkpoints/imf_symplectic_drafter_15m_mixed_e8.imf",
         "checkpoints/imf_symplectic_drafter_15m_sft_e8.imf",
         "checkpoints/imf_symplectic_drafter_15m_e8_plq.imf",
+    ],
+    "imf-symplectic-drafter-15m-1b": [
+        "checkpoints/imf_symplectic_drafter_15m_1b_sft.imf",
+        "checkpoints/imf_symplectic_drafter_15m_sft.imf",
+    ],
+    "imf-symplectic-drafter-15m-1b-e8": [
+        "checkpoints/imf_symplectic_drafter_15m_1b_mixed_e8.imf",
+        "checkpoints/imf_symplectic_drafter_15m_mixed_e8.imf",
     ],
 }
 _NEXTGEN_CLUTCH_PATHS: Dict[str, str] = {k: v[0] for k, v in _NEXTGEN_CLUTCH_FALLBACKS.items()}
@@ -991,11 +1003,15 @@ async def chat_completions(req: ChatCompletionRequest):
             c_model, tok, device = await asyncio.to_thread(get_nextgen_clutch_engine, target_model)
             drafter_model = None
             if req.speculative and not target_model.startswith("imf-symplectic-drafter"):
-                pref_drafter = (
-                    "imf-symplectic-drafter-15m-e8"
-                    if target_model.endswith("-e8") and _resolve_clutch_ckpt("imf-symplectic-drafter-15m-e8") is not None
-                    else "imf-symplectic-drafter-15m"
-                )
+                is_1b = "-1b" in target_model
+                if is_1b and target_model.endswith("-e8") and _resolve_clutch_ckpt("imf-symplectic-drafter-15m-1b-e8") is not None:
+                    pref_drafter = "imf-symplectic-drafter-15m-1b-e8"
+                elif is_1b and _resolve_clutch_ckpt("imf-symplectic-drafter-15m-1b") is not None:
+                    pref_drafter = "imf-symplectic-drafter-15m-1b"
+                elif target_model.endswith("-e8") and _resolve_clutch_ckpt("imf-symplectic-drafter-15m-e8") is not None:
+                    pref_drafter = "imf-symplectic-drafter-15m-e8"
+                else:
+                    pref_drafter = "imf-symplectic-drafter-15m"
                 if _resolve_clutch_ckpt(pref_drafter) is not None:
                     drafter_model, _, _ = await asyncio.to_thread(
                         get_nextgen_clutch_engine, pref_drafter
