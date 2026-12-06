@@ -763,6 +763,67 @@ theorem leech24_u64_two_shell_pack_roundtrip_and_bound
   intro packed
   refine ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
 
+/-- Exact Two-Shell Leech `Λ₂₄` Orthogonal Matching Pursuit (`OMP`) Residual Orthogonality & Global L2 Optimality
+    (`imf/triton_leech24_linear.py::quantize_leech24_two_shell_u64`):
+    given any weight block `w : Fin n → ℝ`, two unit-norm shell vectors `u₁, u₂ : Fin n → ℝ`
+    (`∑ i, u₁ i ^ 2 = 1`, `∑ i, u₂ i ^ 2 = 1`) with non-collinear inner product `g = ∑ i, u₁ i * u₂ i`
+    (`1 - g ^ 2 ≠ 0`), and projections `b₁ = ∑ i, w i * u₁ i`, `b₂ = ∑ i, w i * u₂ i`, defining the
+    2×2 Gram-optimal OMP scales `α₁ = (b₁ - g * b₂) / (1 - g ^ 2)`, `α₂ = (b₂ - g * b₁) / (1 - g ^ 2)`
+    and residual `r i = w i - (α₁ * u₁ i + α₂ * u₂ i)`:
+      1. `∑ i, r i * u₁ i = 0` and `∑ i, r i * u₂ i = 0` (exact orthogonality to `span(u₁, u₂)`), and
+      2. for ALL competing scalar pairs `β₁, β₂ : ℝ`, `∑ i, (r i) ^ 2 ≤ ∑ i, (w i - (β₁ * u₁ i + β₂ * u₂ i)) ^ 2`
+         (strictly minimal L2 quantization error over `span(u₁, u₂)`). -/
+theorem two_shell_omp_normal_equations_residual_orthogonality {n : ℕ}
+    (w u₁ u₂ : Fin n → ℝ)
+    (hu₁ : ∑ i : Fin n, (u₁ i) ^ 2 = 1)
+    (hu₂ : ∑ i : Fin n, (u₂ i) ^ 2 = 1)
+    (hdet : 1 - (∑ i : Fin n, u₁ i * u₂ i) ^ 2 ≠ 0)
+    (β₁ β₂ : ℝ) :
+    let g : ℝ := ∑ i : Fin n, u₁ i * u₂ i
+    let b₁ : ℝ := ∑ i : Fin n, w i * u₁ i
+    let b₂ : ℝ := ∑ i : Fin n, w i * u₂ i
+    let α₁ : ℝ := (b₁ - g * b₂) / (1 - g ^ 2)
+    let α₂ : ℝ := (b₂ - g * b₁) / (1 - g ^ 2)
+    let r : Fin n → ℝ := fun i => w i - (α₁ * u₁ i + α₂ * u₂ i)
+    (∑ i : Fin n, r i * u₁ i = 0) ∧
+    (∑ i : Fin n, r i * u₂ i = 0) ∧
+    (∑ i : Fin n, (r i) ^ 2 ≤ ∑ i : Fin n, (w i - (β₁ * u₁ i + β₂ * u₂ i)) ^ 2) := by
+  intro g b₁ b₂ α₁ α₂ r
+  have hdet_g : 1 - g ^ 2 ≠ 0 := hdet
+  have hr1 : ∑ i : Fin n, r i * u₁ i = 0 := by
+    have hlin : ∀ i : Fin n, r i * u₁ i = w i * u₁ i - α₁ * (u₁ i) ^ 2 - α₂ * (u₁ i * u₂ i) := by
+      intro i; dsimp [r]; ring
+    simp_rw [hlin, Finset.sum_sub_distrib, ← Finset.mul_sum]
+    rw [hu₁]
+    change b₁ - α₁ * 1 - α₂ * g = 0
+    dsimp [α₁, α₂]
+    field_simp [hdet_g]
+    ring
+  have hr2 : ∑ i : Fin n, r i * u₂ i = 0 := by
+    have hlin : ∀ i : Fin n, r i * u₂ i = w i * u₂ i - α₁ * (u₁ i * u₂ i) - α₂ * (u₂ i) ^ 2 := by
+      intro i; dsimp [r]; ring
+    simp_rw [hlin, Finset.sum_sub_distrib, ← Finset.mul_sum]
+    rw [hu₂]
+    change b₂ - α₁ * g - α₂ * 1 = 0
+    dsimp [α₁, α₂]
+    field_simp [hdet_g]
+    ring
+  have hopt : ∑ i : Fin n, (r i) ^ 2 ≤ ∑ i : Fin n, (w i - (β₁ * u₁ i + β₂ * u₂ i)) ^ 2 := by
+    let d : Fin n → ℝ := fun i => (α₁ - β₁) * u₁ i + (α₂ - β₂) * u₂ i
+    have hdecomp : ∀ i : Fin n, (w i - (β₁ * u₁ i + β₂ * u₂ i)) ^ 2 = (r i) ^ 2 + 2 * (r i * d i) + (d i) ^ 2 := by
+      intro i; dsimp [r, d]; ring
+    have horth : ∑ i : Fin n, r i * d i = 0 := by
+      have hd_lin : ∀ i : Fin n, r i * d i = (α₁ - β₁) * (r i * u₁ i) + (α₂ - β₂) * (r i * u₂ i) := by
+        intro i; dsimp [d]; ring
+      simp_rw [hd_lin, Finset.sum_add_distrib, ← Finset.mul_sum, hr1, hr2]
+      ring
+    have hd_nonneg : 0 ≤ ∑ i : Fin n, (d i) ^ 2 :=
+      Finset.sum_nonneg (fun i _ => sq_nonneg (d i))
+    simp_rw [hdecomp]
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, horth]
+    linarith
+  exact ⟨hr1, hr2, hopt⟩
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -789,5 +850,6 @@ theorem leech24_u64_two_shell_pack_roundtrip_and_bound
 #print axioms symplectic_slerp_lie_generator_convex_skew_closure
 #print axioms continual_fwsp_active_set_additivity_and_exact_unlearning
 #print axioms leech24_u64_two_shell_pack_roundtrip_and_bound
+#print axioms two_shell_omp_normal_equations_residual_orthogonality
 
 end IMF.SymplecticClutch

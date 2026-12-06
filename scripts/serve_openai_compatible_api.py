@@ -105,6 +105,10 @@ NATIVE_MODELS = [
     {"id": "imf-nextgen-clutch-768d-wave11", "name": "IMF NextGen Symplectic Clutch 768D Wave 11 STaR Distilled Lean 4 + Doctest SFT", "path": "checkpoints/imf_nextgen_clutch_768d_wave11_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-768d-wave11-e8", "name": "IMF NextGen Symplectic Clutch 768D Wave 11 STaR Mixed 2/4-Bit E8-PLQ", "path": "checkpoints/imf_nextgen_clutch_768d_wave11_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-768d-wave11-leech24", "name": "IMF NextGen Symplectic Clutch 768D Wave 11 STaR Two-Shell Leech24-PLQ (2.67 bpw uint64)", "path": "checkpoints/imf_nextgen_clutch_768d_wave11_leech24.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-768d-wave12-leech24", "name": "IMF NextGen Symplectic Clutch 768D Wave 12 FWSP + Sparse-MoE CUDAGraph Leech24-PLQ (2.67 bpw)", "path": "checkpoints/imf_nextgen_clutch_768d_wave12_fwsp_leech24.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-wave12", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 12 Zero-UNK STaR SFT", "path": "checkpoints/imf_nextgen_clutch_1b_wave12_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-wave12-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 12 FWSP Mixed 2/4-Bit E8-PLQ", "path": "checkpoints/imf_nextgen_clutch_1b_wave12_fwsp_mixed_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-wave12-leech24", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 12 FWSP Two-Shell Leech24-PLQ (2.67 bpw uint64)", "path": "checkpoints/imf_nextgen_clutch_1b_wave12_fwsp_leech24.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-1b", "name": "IMF NextGen Symplectic Clutch 1.054B Isotropic Nesterov-Muon SFT+PAL (3.22 SFT PPL, eff_rank=155.7, 2/164 HumanEval, 92.2% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_iso_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-1b-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Isotropic Mixed 2/4-Bit E8-PLQ (372.4 MB, 3.56 SFT PPL, 155.5 tok/s Sparse-MoE CUDAGraph)", "path": "checkpoints/imf_nextgen_clutch_1b_iso_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-1b-wave4", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 4 Multi-Domain + 0.Leanmathlibs (2.90 SFT PPL, eff_rank=107.7, 4/15 Python-15, 92.6% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_wave4_sft.imf", "type": "imf-nextgen-clutch"},
@@ -208,6 +212,22 @@ _NEXTGEN_CLUTCH_FALLBACKS: Dict[str, List[str]] = {
         "checkpoints/imf_nextgen_clutch_768d_wave11_leech24.imf",
         "checkpoints/imf_nextgen_clutch_768d_wave8_leech24.imf",
         "checkpoints/imf_nextgen_clutch_768d_wave11_mixed_e8.imf",
+    ],
+    "imf-nextgen-clutch-768d-wave12-leech24": [
+        "checkpoints/imf_nextgen_clutch_768d_wave12_fwsp_leech24.imf",
+        "checkpoints/imf_nextgen_clutch_768d_wave11_leech24.imf",
+    ],
+    "imf-nextgen-clutch-1b-wave12": [
+        "checkpoints/imf_nextgen_clutch_1b_wave12_sft.imf",
+        "checkpoints/imf_nextgen_clutch_1b_wave9_sft.imf",
+    ],
+    "imf-nextgen-clutch-1b-wave12-e8": [
+        "checkpoints/imf_nextgen_clutch_1b_wave12_fwsp_mixed_e8.imf",
+        "checkpoints/imf_nextgen_clutch_1b_wave9_fwsp_mixed_e8.imf",
+    ],
+    "imf-nextgen-clutch-1b-wave12-leech24": [
+        "checkpoints/imf_nextgen_clutch_1b_wave12_fwsp_leech24.imf",
+        "checkpoints/imf_nextgen_clutch_1b_wave9_fwsp_mixed_e8.imf",
     ],
     "imf-nextgen-clutch-1b-e8": [
         "checkpoints/imf_nextgen_clutch_1b_iso_mixed_e8.imf",
@@ -449,6 +469,14 @@ class LeanProveRequest(BaseModel):
     model: Optional[str] = "imf-nextgen-clutch-768d-wave5"
     n_model_rollouts: Optional[int] = 4
     repair_rounds: Optional[int] = 1
+    include_portfolio: Optional[bool] = True
+
+
+class SovereignAgentExecuteRequest(BaseModel):
+    directive: str
+    model: Optional[str] = "imf-nextgen-clutch-768d-wave11-e8"
+    drafter: Optional[str] = "imf-symplectic-drafter-15m-e8"
+    consolidate: Optional[bool] = True
     include_portfolio: Optional[bool] = True
 
 
@@ -1862,6 +1890,50 @@ async def prove_lean_theorem(req: LeanProveRequest):
 
     res = await asyncio.to_thread(_run_prove)
     return {"model": model_id, **res}
+
+
+_AGENT_CACHE: Dict[str, Any] = {}
+
+
+@app.post("/v1/agent/execute")
+async def execute_sovereign_agent(req: SovereignAgentExecuteRequest):
+    from imf.cognitive_state_store import CognitiveStateStore
+    from imf.sovereign_closed_loop_agent import SovereignClosedLoopAgent
+
+    model_id = (req.model or "imf-nextgen-clutch-768d-wave11-e8").lower().strip()
+    drafter_id = (req.drafter or "").lower().strip()
+    try:
+        p_model, tok, dev = await asyncio.to_thread(get_nextgen_clutch_engine, model_id)
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    d_model = None
+    if drafter_id:
+        try:
+            d_model, _, _ = await asyncio.to_thread(get_nextgen_clutch_engine, drafter_id)
+        except Exception:
+            d_model = None
+
+    agent_key = f"{model_id}:{drafter_id}"
+
+    def _run_agent():
+        if agent_key not in _AGENT_CACHE:
+            _AGENT_CACHE[agent_key] = SovereignClosedLoopAgent(
+                model=p_model,
+                tokenizer=tok,
+                device=torch.device(dev),
+                dune_store=CognitiveStateStore(),
+                drafter=d_model,
+            )
+        ag = _AGENT_CACHE[agent_key]
+        return ag.execute(
+            req.directive,
+            consolidate=bool(req.consolidate if req.consolidate is not None else True),
+            include_portfolio=bool(req.include_portfolio if req.include_portfolio is not None else True),
+        )
+
+    out = await asyncio.to_thread(_run_agent)
+    return {"model": model_id, "drafter": drafter_id or None, **out}
 
 @app.post("/v1/embeddings")
 async def compute_embeddings(req: dict):

@@ -46,7 +46,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from imf.code_bpe_tokenizer import CodeBPETokenizer
-from imf.imf_container import ENCODING_FLOAT16_SCALES, ENCODING_RAW_BIT, IMFWriter
+from imf.imf_container import ENCODING_FLOAT16_SCALES, ENCODING_RAW_BIT, IMFReader, IMFWriter
 from imf.nextgen_blackwell_ops import blackwell_cross_entropy
 from imf.nextgen_polytope_lm import (
     IMFNextGenPolytopeLM,
@@ -358,6 +358,10 @@ def kl_mixed_e8_qat_1b(
             _, vp = eval_sft_loss(m_q, buckets["val"], device)
             print(f"  [1.054B Mixed-E8 QAT {stp:3d}/{steps}] ste_sft_ppl={vp:.2f}", flush=True)
 
+    _r_s1b = IMFReader(str(src_path))
+    _s1b_cfg = _r_s1b.get_config()
+    _r_s1b.close()
+
     tmp_dst = dst_path.with_suffix(".imf.tmp")
     w = IMFWriter(
         str(tmp_dst),
@@ -370,6 +374,7 @@ def kl_mixed_e8_qat_1b(
             "max_seq_len": 2048,
             "rope_base": 50000.0,
             "quantization": f"e8_mixed_2b4b_parity_bs{block_size}",
+            **({"lean4_ascii_bridge": True} if _s1b_cfg.get("lean4_ascii_bridge") else {}),
         },
         version=2,
     )

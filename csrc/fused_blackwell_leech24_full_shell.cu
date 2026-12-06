@@ -497,8 +497,221 @@ extern "C" int launch_leech24_u64_linear(
     int K_blocks
 ) {
     if (!x_in || !packed_w || !roots_i8 || !y_out || M <= 0 || Out <= 0 || K_blocks <= 0) return -1;
-    // 4 warps per block (128 threads) -> 4 Out rows per blockIdx.x, 8 M rows per blockIdx.y
     dim3 grid((Out + 3) / 4, (M + 7) / 8);
     leech24_u64_warp_linear_kernel<<<grid, 128>>>(x_in, packed_w, roots_i8, y_out, M, Out, K_blocks);
+    return (int)cudaGetLastError();
+}
+
+extern "C" int launch_leech24_u64_linear_stream(
+    const float* x_in,
+    const uint64_t* packed_w,
+    const int8_t* roots_i8,
+    float* y_out,
+    int M,
+    int Out,
+    int K_blocks,
+    uint64_t stream_handle
+) {
+    if (!x_in || !packed_w || !roots_i8 || !y_out || M <= 0 || Out <= 0 || K_blocks <= 0) return -1;
+    dim3 grid((Out + 3) / 4, (M + 7) / 8);
+    cudaStream_t stream = (cudaStream_t)(uintptr_t)stream_handle;
+    leech24_u64_warp_linear_kernel<<<grid, 128, 0, stream>>>(x_in, packed_w, roots_i8, y_out, M, Out, K_blocks);
+    return (int)cudaGetLastError();
+}
+
+/*
+ * CUDA-Graph-Safe Grouped Sparse Top-K Two-Shell Leech24 (`2.67 bpw`) MoE Kernels:
+ *   1. `leech24_u64_grouped_moe_gate_up_swiglu_kernel`:
+ *      Dereferences `gate_ptrs[e]` & `up_ptrs[e]` ONLY for the `M * TopK` routed `(token, slot)` pairs,
+ *      reads `x_in[m, :]` ONCE per warp for both `gate` & `up`, computes `silu(gate) * up` in registers,
+ *      and zero-fills tail padding `H .. H_pad - 1` so no extra pad launch is needed!
+ *   2. `leech24_u64_grouped_moe_down_weighted_kernel`:
+ *      Dereferences `down_ptrs[e]` across `s = 0 .. TopK - 1` and accumulates `topk_w[m, s] * down_s`
+ *      directly into `y_out[M, Out]` without any host-device sync!
+ */
+__global__ void leech24_u64_grouped_moe_gate_up_swiglu_kernel(
+    const float* __restrict__ x_in,                 // [M, K_in_pad]
+    const int64_t* __restrict__ topk_idx,           // [M * TopK]
+    const uint64_t* const* __restrict__ gate_ptrs,  // [num_experts] device ptrs to [H, K_in_blocks]
+    const uint64_t* const* __restrict__ up_ptrs,    // [num_experts] device ptrs to [H, K_in_blocks]
+    const int8_t* __restrict__ roots_i8,            // [196560, 24]
+    float* __restrict__ inter_out,                  // [M * TopK, H_pad]
+    int M,
+    int TopK,
+    int H,
+    int H_pad,
+    int K_in_blocks
+) {
+    int h_col = (blockIdx.x * blockDim.x + threadIdx.x) >> 5;
+    int lane = threadIdx.x & 31;
+    int pair_idx = blockIdx.y;
+    if (h_col >= H_pad || pair_idx >= M * TopK) return;
+
+    if (h_col >= H) {
+        if (lane == 0) inter_out[(size_t)pair_idx * H_pad + h_col] = 0.0f;
+        return;
+    }
+
+    int m = pair_idx / TopK;
+    int exp_id = (int)topk_idx[pair_idx];
+    const uint64_t* g_row = gate_ptrs[exp_id] + (size_t)h_col * K_in_blocks;
+    const uint64_t* u_row = up_ptrs[exp_id] + (size_t)h_col * K_in_blocks;
+    const float* x_row = x_in + (size_t)m * (K_in_blocks * 24);
+    const float inv_sqrt32 = 0.17677669529663689f;
+
+    float acc_g = 0.0f;
+    float acc_u = 0.0f;
+
+    for (int b = lane; b < K_in_blocks; b += 32) {
+        uint64_t pkg = g_row[b];
+        uint32_t g_i1 = (uint32_t)(pkg & 0x3FFFFull);
+        uint32_t g_i2 = (uint32_t)((pkg >> 18) & 0x3FFFFull);
+        uint16_t g_sc = (uint16_t)((pkg >> 36) & 0xFFFFull);
+        uint32_t g_rt = (uint32_t)((pkg >> 52) & 0xFFFull);
+        float g_a1 = __half2float(__ushort_as_half(g_sc)) * inv_sqrt32;
+        float g_a2 = g_a1 * ((float)g_rt * (1.0f / 4095.0f));
+
+        uint64_t pku = u_row[b];
+        uint32_t u_i1 = (uint32_t)(pku & 0x3FFFFull);
+        uint32_t u_i2 = (uint32_t)((pku >> 18) & 0x3FFFFull);
+        uint16_t u_sc = (uint16_t)((pku >> 36) & 0xFFFFull);
+        uint32_t u_rt = (uint32_t)((pku >> 52) & 0xFFFull);
+        float u_a1 = __half2float(__ushort_as_half(u_sc)) * inv_sqrt32;
+        float u_a2 = u_a1 * ((float)u_rt * (1.0f / 4095.0f));
+
+        const int8_t* rg1 = roots_i8 + (size_t)g_i1 * 24;
+        const int8_t* rg2 = roots_i8 + (size_t)g_i2 * 24;
+        const int8_t* ru1 = roots_i8 + (size_t)u_i1 * 24;
+        const int8_t* ru2 = roots_i8 + (size_t)u_i2 * 24;
+        const float* xp = x_row + b * 24;
+
+        #pragma unroll
+        for (int d = 0; d < 24; ++d) {
+            float xv = xp[d];
+            acc_g += xv * (g_a1 * (float)rg1[d] + g_a2 * (float)rg2[d]);
+            acc_u += xv * (u_a1 * (float)ru1[d] + u_a2 * (float)ru2[d]);
+        }
+    }
+
+    #pragma unroll
+    for (int offset = 16; offset > 0; offset >>= 1) {
+        acc_g += __shfl_down_sync(0xffffffffu, acc_g, offset);
+        acc_u += __shfl_down_sync(0xffffffffu, acc_u, offset);
+    }
+
+    if (lane == 0) {
+        float silu_g = acc_g / (1.0f + expf(-acc_g));
+        inter_out[(size_t)pair_idx * H_pad + h_col] = silu_g * acc_u;
+    }
+}
+
+__global__ void leech24_u64_grouped_moe_down_weighted_kernel(
+    const float* __restrict__ inter_in,             // [M * TopK, H_pad]
+    const int64_t* __restrict__ topk_idx,           // [M * TopK]
+    const float* __restrict__ topk_w,               // [M * TopK]
+    const uint64_t* const* __restrict__ down_ptrs,  // [num_experts] device ptrs to [Out, H_blocks]
+    const int8_t* __restrict__ roots_i8,            // [196560, 24]
+    float* __restrict__ y_out,                      // [M, Out]
+    int M,
+    int TopK,
+    int Out,
+    int H_blocks
+) {
+    int out_col = (blockIdx.x * blockDim.x + threadIdx.x) >> 5;
+    int lane = threadIdx.x & 31;
+    int m = blockIdx.y;
+    if (out_col >= Out || m >= M) return;
+
+    const float inv_sqrt32 = 0.17677669529663689f;
+    int H_pad = H_blocks * 24;
+    float acc_total = 0.0f;
+
+    for (int s = 0; s < TopK; ++s) {
+        int pair_idx = m * TopK + s;
+        int exp_id = (int)topk_idx[pair_idx];
+        float w_s = topk_w[pair_idx];
+        const uint64_t* d_row = down_ptrs[exp_id] + (size_t)out_col * H_blocks;
+        const float* in_row = inter_in + (size_t)pair_idx * H_pad;
+
+        float dot_s = 0.0f;
+        for (int b = lane; b < H_blocks; b += 32) {
+            uint64_t pk = d_row[b];
+            uint32_t i1 = (uint32_t)(pk & 0x3FFFFull);
+            uint32_t i2 = (uint32_t)((pk >> 18) & 0x3FFFFull);
+            uint16_t sc = (uint16_t)((pk >> 36) & 0xFFFFull);
+            uint32_t rt = (uint32_t)((pk >> 52) & 0xFFFull);
+            float a1 = __half2float(__ushort_as_half(sc)) * inv_sqrt32;
+            float a2 = a1 * ((float)rt * (1.0f / 4095.0f));
+
+            const int8_t* r1 = roots_i8 + (size_t)i1 * 24;
+            const int8_t* r2 = roots_i8 + (size_t)i2 * 24;
+            const float* xp = in_row + b * 24;
+
+            #pragma unroll
+            for (int d = 0; d < 24; ++d) {
+                dot_s += xp[d] * (a1 * (float)r1[d] + a2 * (float)r2[d]);
+            }
+        }
+        acc_total += w_s * dot_s;
+    }
+
+    #pragma unroll
+    for (int offset = 16; offset > 0; offset >>= 1) {
+        acc_total += __shfl_down_sync(0xffffffffu, acc_total, offset);
+    }
+
+    if (lane == 0) {
+        y_out[(size_t)m * Out + out_col] = acc_total;
+    }
+}
+
+extern "C" int launch_leech24_u64_sparse_moe_topk(
+    const float* x_in,
+    const int64_t* topk_idx,
+    const float* topk_w,
+    const void* gate_ptrs,
+    const void* up_ptrs,
+    const void* down_ptrs,
+    const int8_t* roots_i8,
+    float* inter_buf,
+    float* y_out,
+    int M,
+    int TopK,
+    int Out,
+    int H,
+    int K_in_blocks,
+    int H_blocks,
+    uint64_t stream_handle
+) {
+    if (!x_in || !topk_idx || !topk_w || !gate_ptrs || !up_ptrs || !down_ptrs || !roots_i8 || !inter_buf || !y_out) return -1;
+    cudaStream_t stream = (cudaStream_t)(uintptr_t)stream_handle;
+    int H_pad = H_blocks * 24;
+    dim3 grid1((H_pad + 3) / 4, M * TopK);
+    leech24_u64_grouped_moe_gate_up_swiglu_kernel<<<grid1, 128, 0, stream>>>(
+        x_in,
+        topk_idx,
+        (const uint64_t* const*)gate_ptrs,
+        (const uint64_t* const*)up_ptrs,
+        roots_i8,
+        inter_buf,
+        M,
+        TopK,
+        H,
+        H_pad,
+        K_in_blocks
+    );
+    dim3 grid2((Out + 3) / 4, M);
+    leech24_u64_grouped_moe_down_weighted_kernel<<<grid2, 128, 0, stream>>>(
+        inter_buf,
+        topk_idx,
+        topk_w,
+        (const uint64_t* const*)down_ptrs,
+        roots_i8,
+        y_out,
+        M,
+        TopK,
+        Out,
+        H_blocks
+    );
     return (int)cudaGetLastError();
 }

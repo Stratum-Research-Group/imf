@@ -474,7 +474,7 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
         topk_weights = torch.softmax(sel_logits, dim=-1)
 
         with torch.no_grad():
-            if self.training:
+            if self.training and not torch.cuda.is_current_stream_capturing():
                 counts = torch.bincount(topk_idx.reshape(-1), minlength=self.num_experts).float()
                 self.last_expert_counts.add_(counts)
 
@@ -624,7 +624,7 @@ class DebiasedLeech24VoronoiRouter(nn.Module):
         topk_weights = torch.softmax(sel_logits, dim=-1)
 
         with torch.no_grad():
-            if self.training:
+            if self.training and not torch.cuda.is_current_stream_capturing():
                 counts = torch.bincount(topk_idx.reshape(-1), minlength=self.num_experts).float()
                 self.last_expert_counts.add_(counts)
 

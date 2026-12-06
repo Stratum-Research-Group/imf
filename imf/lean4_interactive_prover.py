@@ -78,10 +78,19 @@ PORTFOLIO_DECISION_PROOFS: Tuple[str, ...] = (
     "by linarith",
     "by nlinarith",
     "by simp",
+    "by simp_all",
     "by aesop",
     "by norm_num",
     "by positivity",
+    "by tauto",
+    "by abel",
+    "by field_simp <;> ring",
+    "by gcongr <;> linarith",
+    "by gcongr <;> positivity",
+    "by constructor <;> linarith",
+    "by constructor <;> nlinarith",
     "by ext <;> simp <;> omega",
+    "by ext <;> simp_all",
     "by ext <;> simp [Fin.succAbove, Fin.lt_def] <;> split_ifs <;> omega",
 )
 
@@ -90,10 +99,12 @@ CLOSER_TACTICS: Tuple[str, ...] = (
     "linarith",
     "nlinarith",
     "simp",
+    "simp_all",
     "aesop",
     "ring",
     "norm_num",
     "positivity",
+    "gcongr",
     "rfl",
 )
 
@@ -523,18 +534,62 @@ def synthesize_context_aware_tactics(statement: str) -> List[str]:
             f"  refine ⟨d, by omega, by nlinarith⟩"
         )
 
+    # 13. Absolute-value polynomial / even-power bounds (`(hq : |q| ≤ b)` with `^ 2` / `^ 4` / `∧`)
+    if abs_le_hyps:
+        abs_lines: List[str] = []
+        for idx_a, (ha_nm, inner_a, bnd_a) in enumerate(abs_le_hyps[:2]):
+            abs_lines.append(f"  have habs_lo_{idx_a} := (abs_le.mp {ha_nm}).1")
+            abs_lines.append(f"  have habs_hi_{idx_a} := (abs_le.mp {ha_nm}).2")
+            abs_lines.append(f"  have hsq_{idx_a} : ({inner_a}) ^ 2 ≤ ({bnd_a}) ^ 2 := by nlinarith")
+            if "^ 4" in statement:
+                abs_lines.append(f"  have hq4_{idx_a} : ({inner_a}) ^ 4 ≤ ({bnd_a}) ^ 4 := by nlinarith")
+        if "∧" in statement:
+            synthesized.append("by\n" + "\n".join(abs_lines) + "\n  constructor <;> nlinarith")
+        synthesized.append("by\n" + "\n".join(abs_lines) + "\n  nlinarith")
+
+    # 14. In-scope equality hypotheses `(h : lhs = rhs)` combined with `simp` / `ring` / `linarith`
+    if eq_hyps:
+        eq_nms = [nm for nm, _, _ in eq_hyps[:3]]
+        synthesized.append(f"by\n  simp [{', '.join(eq_nms)}]")
+        synthesized.append(f"by\n  simp [{', '.join(eq_nms)}] <;> ring")
+        synthesized.append(f"by\n  simp [{', '.join(eq_nms)}] <;> linarith")
+
     return synthesized
 
 
 def retrieve_mathlib_concept_tactics(statement_and_diag: str) -> List[str]:
-    """Retrieves standard Mathlib lemma/tactic templates matching mathematical operators in the statement or goal."""
+    """
+    Retrieves domain-general Mathlib tactic scripts combining:
+      1. Typed binder `have` / SOS forward-chaining (`synthesize_context_aware_tactics`),
+      2. Upstream `.lake/packages/mathlib` IDF-ranked premise retrieval (`synthesize_upstream_premise_tactics`,
+         `0%` holdout peeking!), and
+      3. Standard Mathlib operator-triggered templates.
+    """
+    from imf.mathlib_premise_index import synthesize_upstream_premise_tactics
+
+    stmt_only = statement_and_diag.split("\n", 1)[0] if "\nunsolved goals" in statement_and_diag else statement_and_diag
+    binders = parse_lean4_binders(stmt_only)
+    all_hyp_names: List[str] = []
+    eq_hyp_names: List[str] = []
+    for names, typ in binders:
+        if typ not in ("ℕ", "ℤ", "ℚ", "ℝ", "ℂ") and not typ.startswith("Type"):
+            all_hyp_names.extend(names)
+            if "=" in typ and "∀" not in typ:
+                eq_hyp_names.extend(names)
+
     matched: List[str] = synthesize_context_aware_tactics(statement_and_diag)
+    matched.extend(
+        synthesize_upstream_premise_tactics(
+            statement_and_diag,
+            eq_hyp_names=eq_hyp_names,
+            all_hyp_names=all_hyp_names,
+            top_k=8,
+        )
+    )
     for triggers, templates in MATHLIB_CONCEPT_PREMISES:
-        # Match if >= 2 trigger symbols appear (or all triggers if len == 1)
         hits = sum(1 for t in triggers if t in statement_and_diag)
         if hits >= min(2, len(triggers)):
             matched.extend(templates)
-    # Also extract any `Unknown identifier` hint or hypothesis names (`h... : a = b`) for rewrite salvage!
     eq_hyps = re.findall(r"\(([a-zA-Z0-9_']+)\s*:\s*[^():]+=\s*[^():]+\)", statement_and_diag)
     for h_nm in eq_hyps[:2]:
         matched.append(f"by\n  rw [{h_nm}]\n  ring_nf\n  simp")
@@ -706,6 +761,9 @@ def sanitize_proof_candidate(raw: str) -> str:
         else:
             return "by simp"
 
+    # Replace Lean-3-style single `;` tactic separators (excluding `<;>`) with valid Lean 4 newline indentation
+    txt = re.sub(r"(?<!<);(?!>)\s*", "\n  ", txt)
+
     # Enforce strict >= 2-space indentation on all lines after `by` so Lean 4 parser ALWAYS recovers locally!
     out_lines = txt.splitlines()
     if len(out_lines) > 1:
@@ -739,14 +797,14 @@ def _verify_candidate_grid_lean4(
 
     all_keys = sorted(candidates_by_idx.keys())
     total_cands = sum(len(candidates_by_idx[k]) for k in all_keys)
-    if total_cands > 65 and len(all_keys) > 1:
+    if total_cands > 110 and len(all_keys) > 1:
         if _parallel_root:
             chunks: List[Dict[int, List[str]]] = []
             cur_d: Dict[int, List[str]] = {}
             cur_n = 0
             for k in all_keys:
                 kc = len(candidates_by_idx[k])
-                if cur_d and cur_n + kc > 65:
+                if cur_d and cur_n + kc > 110:
                     chunks.append(cur_d)
                     cur_d = {}
                     cur_n = 0
@@ -927,12 +985,35 @@ class CompilerGuidedLean4Prover:
         self.tok = tokenizer
         self.device = device
 
-    def _batch_generate(self, prompts: List[str], max_new: int = 88, temp: float = 0.0, rep_pen: float = 1.08) -> List[str]:
+    def _batch_generate(
+        self,
+        prompts: List[str],
+        max_new: int = 88,
+        temp: float = 0.0,
+        rep_pen: float = 1.08,
+        chunk_size: int = 20,
+    ) -> List[str]:
         from scripts.eval_wave2_humaneval_gsm8k_1b import gen_batch
 
+        if not prompts:
+            return []
         use_bridge = bool(getattr(self.model, "lean4_ascii_bridge", False))
         enc_prompts = [lean4_to_ascii(p) for p in prompts] if use_bridge else prompts
-        raw_outs = gen_batch(self.model, self.tok, enc_prompts, self.device, max_new=max_new, temp=temp, rep_pen=rep_pen)
+        raw_outs: List[str] = []
+        for s in range(0, len(enc_prompts), chunk_size):
+            raw_outs.extend(
+                gen_batch(
+                    self.model,
+                    self.tok,
+                    enc_prompts[s : s + chunk_size],
+                    self.device,
+                    max_new=max_new,
+                    temp=temp,
+                    rep_pen=rep_pen,
+                )
+            )
+        if self.device.type == "cuda":
+            torch.cuda.empty_cache()
         return [ascii_to_lean4(o) for o in raw_outs] if use_bridge else raw_outs
 
     def prove_benchmark(
@@ -957,12 +1038,24 @@ class CompilerGuidedLean4Prover:
 
         # Evaluate pure model greedy `pass@1` & `pass@4` first
         greedy_grid = {i: [model_rollouts[0][i]] for i in range(total)}
-        greedy_ver, _ = _verify_candidate_grid_lean4(bench_items, greedy_grid, tag_prefix="m_g0")
+        greedy_ver, greedy_diags = _verify_candidate_grid_lean4(bench_items, greedy_grid, tag_prefix="m_g0")
 
-        model_only_grid = {i: [model_rollouts[r][i] for r in range(n_model_rollouts)] for i in range(total)}
-        model_ver, model_diags = _verify_candidate_grid_lean4(bench_items, model_only_grid, tag_prefix="m_k4")
-        solved: Dict[int, str] = dict(greedy_ver)
-        solved.update(model_ver)
+        model_ver: Dict[int, str] = dict(greedy_ver)
+        model_diags: Dict[int, str] = dict(greedy_diags)
+        if n_model_rollouts > 1:
+            rem_m_grid = {
+                i: [model_rollouts[r][i] for r in range(1, n_model_rollouts)]
+                for i in range(total)
+                if i not in greedy_ver
+            }
+            if rem_m_grid:
+                mv_more, md_more = _verify_candidate_grid_lean4(bench_items, rem_m_grid, tag_prefix="m_k4")
+                model_ver.update(mv_more)
+                model_diags.update(md_more)
+        solved: Dict[int, str] = dict(model_ver)
+        tested_per_idx: Dict[int, Set[str]] = {
+            i: {sanitize_proof_candidate(model_rollouts[r][i]) for r in range(n_model_rollouts)} for i in range(total)
+        }
 
         # 2. Retrieval-Augmented Subgoal Search + Prefix-Salvage + Diagnostic Repair Rounds
         for rnd in range(repair_rounds):
@@ -977,8 +1070,12 @@ class CompilerGuidedLean4Prover:
                 stmt_s = bench_items[idx]["statement"]
                 ret_cands = retrieve_mathlib_concept_tactics(stmt_s + "\n" + diag) if include_portfolio else []
                 retrieved_per_open.append(ret_cands)
+                from imf.mathlib_premise_index import get_upstream_mathlib_index
+
+                up_lemmas = get_upstream_mathlib_index().retrieve_premises(stmt_s + "\n" + diag, top_k=6) if include_portfolio else []
                 prev_attempt = sanitize_proof_candidate(model_rollouts[0][idx])
-                hint_block = ("\nRelevant Mathlib patterns:\n" + "\n".join(ret_cands[:2])) if ret_cands else ""
+                lemma_hint = ("\nUpstream Mathlib lemmas: " + ", ".join(up_lemmas)) if up_lemmas else ""
+                hint_block = (lemma_hint + ("\nRelevant Mathlib patterns:\n" + "\n".join(ret_cands[:2]) if ret_cands else ""))
                 repair_prompts.append(
                     f"Repair this Lean 4 tactic proof using the compiler diagnostic.{hint_block}\n"
                     f"Theorem:\n{stmt_s} :=\n"
@@ -998,7 +1095,11 @@ class CompilerGuidedLean4Prover:
                         cands_i.extend(PORTFOLIO_DECISION_PROOFS)
                 cands_i.extend([rep_g0[pos_i], rep_s1[pos_i]])
                 cands_i.extend(_salvage_prefix_closers([model_rollouts[r][idx] for r in range(n_model_rollouts)]))
-                round_grid[idx] = cands_i
+                fresh_i = [c for c in cands_i if sanitize_proof_candidate(c) not in tested_per_idx[idx]]
+                for c in fresh_i:
+                    tested_per_idx[idx].add(sanitize_proof_candidate(c))
+                if fresh_i:
+                    round_grid[idx] = fresh_i
 
             ver_r, diag_r = _verify_candidate_grid_lean4(bench_items, round_grid, tag_prefix=f"rep_{rnd}")
             solved.update(ver_r)
@@ -1031,12 +1132,14 @@ class CompilerGuidedLean4Prover:
                         gen_body = gen_body[2:].strip()
                     if gen_body:
                         cands_p2.append(f"by\n  {op_txt}\n  {gen_body}")
-                    # Combinatorial `<;>` all-subgoal closers + subgoal-triggered Mathlib retrieval
+                    # Combinatorial `<;>` all-subgoal closers + genuinely new subgoal-triggered Mathlib retrieval
                     for cl in CLOSER_TACTICS:
                         cands_p2.append(f"by\n  {op_txt} <;> {cl}")
                         cands_p2.append(f"by\n  {op_txt}\n  all_goals simp_all\n  all_goals {cl}")
                     for ret_t in retrieve_mathlib_concept_tactics(bench_items[idx]["statement"] + "\n" + g_txt):
-                        cands_p2.append(ret_t)
+                        if sanitize_proof_candidate(ret_t) not in tested_per_idx[idx]:
+                            cands_p2.append(ret_t)
+                            tested_per_idx[idx].add(sanitize_proof_candidate(ret_t))
 
                 ver_p2, _ = _verify_candidate_grid_lean4(bench_items, ply2_grid, tag_prefix="ply2")
                 solved.update(ver_p2)

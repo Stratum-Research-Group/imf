@@ -46,6 +46,8 @@ def _get_leech_cuda_lib() -> Optional[ctypes.CDLL]:
             lib = ctypes.CDLL(cand)
             fn_idx = getattr(lib, "launch_leech24_full_shell_snap_indexed", None)
             fn_lin = getattr(lib, "launch_leech24_u64_linear", None)
+            fn_lin_s = getattr(lib, "launch_leech24_u64_linear_stream", None)
+            fn_moe = getattr(lib, "launch_leech24_u64_sparse_moe_topk", None)
             if fn_idx is not None and fn_lin is not None:
                 fn_idx.argtypes = [
                     ctypes.c_void_p,
@@ -66,6 +68,38 @@ def _get_leech_cuda_lib() -> Optional[ctypes.CDLL]:
                     ctypes.c_int,
                 ]
                 fn_lin.restype = ctypes.c_int
+                if fn_lin_s is not None:
+                    fn_lin_s.argtypes = [
+                        ctypes.c_void_p,
+                        ctypes.c_void_p,
+                        ctypes.c_void_p,
+                        ctypes.c_void_p,
+                        ctypes.c_int,
+                        ctypes.c_int,
+                        ctypes.c_int,
+                        ctypes.c_uint64,
+                    ]
+                    fn_lin_s.restype = ctypes.c_int
+                if fn_moe is not None:
+                    fn_moe.argtypes = [
+                        ctypes.c_void_p,
+                        ctypes.c_void_p,
+                        ctypes.c_void_p,
+                        ctypes.c_void_p,
+                        ctypes.c_void_p,
+                        ctypes.c_void_p,
+                        ctypes.c_void_p,
+                        ctypes.c_void_p,
+                        ctypes.c_void_p,
+                        ctypes.c_int,
+                        ctypes.c_int,
+                        ctypes.c_int,
+                        ctypes.c_int,
+                        ctypes.c_int,
+                        ctypes.c_int,
+                        ctypes.c_uint64,
+                    ]
+                    fn_moe.restype = ctypes.c_int
                 _LEECH_CU_LIB = lib
                 return lib
     return None
@@ -324,22 +358,38 @@ class Leech24PackedLinear(nn.Module):
             return x.new_empty(*orig_shape[:-1], self.out_features)
 
         lib = _get_leech_cuda_lib()
-        if lib is not None and x.is_cuda and (not torch.cuda.is_current_stream_capturing()):
+        if lib is not None and x.is_cuda:
             xf = x2d.float()
             if self.k_pad > self.in_features:
                 xf = F.pad(xf, (0, self.k_pad - self.in_features))
             xf = xf.contiguous()
             roots_i8, _, _ = get_shared_leech24_gpu_tables(x.device)
             y_out = torch.empty((M, self.out_features), device=x.device, dtype=torch.float32)
-            rc = lib.launch_leech24_u64_linear(
-                xf.data_ptr(),
-                self.leech_u64_bytes.data_ptr(),
-                roots_i8.data_ptr(),
-                y_out.data_ptr(),
-                M,
-                self.out_features,
-                self.k_blocks,
-            )
+            fn_s = getattr(lib, "launch_leech24_u64_linear_stream", None)
+            if fn_s is not None:
+                stream_h = int(torch.cuda.current_stream(x.device).cuda_stream)
+                rc = fn_s(
+                    xf.data_ptr(),
+                    self.leech_u64_bytes.data_ptr(),
+                    roots_i8.data_ptr(),
+                    y_out.data_ptr(),
+                    M,
+                    self.out_features,
+                    self.k_blocks,
+                    stream_h,
+                )
+            elif not torch.cuda.is_current_stream_capturing():
+                rc = lib.launch_leech24_u64_linear(
+                    xf.data_ptr(),
+                    self.leech_u64_bytes.data_ptr(),
+                    roots_i8.data_ptr(),
+                    y_out.data_ptr(),
+                    M,
+                    self.out_features,
+                    self.k_blocks,
+                )
+            else:
+                rc = -1
             if rc == 0:
                 out = y_out.to(x.dtype)
                 if self.bias is not None:
@@ -543,9 +593,15 @@ def load_leech24_imf_checkpoint(ckpt_path: str | Path, device: str | torch.devic
                     parent = getattr(parent, pt)
                 setattr(parent, parts[-1], Leech24PackedLinear(md.in_features, md.out_features, pk_u8, bias=b_ten))
 
+        has_untied_head = "lm_head.weight" in names
+        if has_untied_head:
+            model.lm_head = nn.Linear(d_model, vocab_size, bias=False)
+
         sd = model.state_dict()
         for k in list(sd.keys()):
-            if k.endswith(".leech_u64_bytes") or k == "lm_head.weight":
+            if k.endswith(".leech_u64_bytes"):
+                continue
+            if k == "lm_head.weight" and not has_untied_head:
                 continue
             if k in names:
                 t_in = reader.read_tensor(k)
@@ -555,10 +611,116 @@ def load_leech24_imf_checkpoint(ckpt_path: str | Path, device: str | torch.devic
 
     model = model.to(dev)
     if dev.type == "cuda":
+        get_shared_leech24_gpu_tables(dev)
         for p in model.parameters():
             if p.is_floating_point():
                 p.data = p.data.to(torch.bfloat16)
-    model.lm_head.weight = model.tok_embed.weight
+    if not has_untied_head:
+        model.lm_head.weight = model.tok_embed.weight
     model.lean4_ascii_bridge = bool(cfg.get("lean4_ascii_bridge", False))  # type: ignore[attr-defined]
     model.eval()
     return model
+
+
+def build_leech24_moe_ptr_table(experts: nn.ModuleList) -> Optional[dict]:
+    """
+    Builds GPU `int64` device-pointer tables `(gate_ptrs, up_ptrs, down_ptrs)` for CUDA-Graph-safe
+    Sparse Top-K `Leech24PackedLinear` MoE execution (`launch_leech24_u64_sparse_moe_topk`).
+    """
+    if len(experts) == 0 or _get_leech_cuda_lib() is None:
+        return None
+    e0 = experts[0]
+    if not (
+        isinstance(getattr(e0, "w_gate", None), Leech24PackedLinear)
+        and isinstance(getattr(e0, "w_up", None), Leech24PackedLinear)
+        and isinstance(getattr(e0, "w_down", None), Leech24PackedLinear)
+    ):
+        return None
+    dev = e0.w_gate.leech_u64_bytes.device
+    if dev.type != "cuda":
+        return None
+
+    g_ptrs, u_ptrs, d_ptrs = [], [], []
+    for ex in experts:
+        if not (
+            isinstance(ex.w_gate, Leech24PackedLinear)
+            and isinstance(ex.w_up, Leech24PackedLinear)
+            and isinstance(ex.w_down, Leech24PackedLinear)
+            and ex.w_gate.bias is None
+            and ex.w_up.bias is None
+            and ex.w_down.bias is None
+        ):
+            return None
+        g_ptrs.append(int(ex.w_gate.leech_u64_bytes.data_ptr()))
+        u_ptrs.append(int(ex.w_up.leech_u64_bytes.data_ptr()))
+        d_ptrs.append(int(ex.w_down.leech_u64_bytes.data_ptr()))
+
+    get_shared_leech24_gpu_tables(dev)
+    return {
+        "first_ptr": g_ptrs[0],
+        "gate_ptrs": torch.tensor(g_ptrs, dtype=torch.int64, device=dev),
+        "up_ptrs": torch.tensor(u_ptrs, dtype=torch.int64, device=dev),
+        "down_ptrs": torch.tensor(d_ptrs, dtype=torch.int64, device=dev),
+        "in_features": int(e0.w_gate.in_features),
+        "hidden_features": int(e0.w_gate.out_features),
+        "out_features": int(e0.w_down.out_features),
+        "k_in_blocks": int(e0.w_gate.k_blocks),
+        "h_blocks": int(e0.w_down.k_blocks),
+    }
+
+
+def fused_leech24_sparse_moe_topk(
+    x: torch.Tensor,
+    topk_idx: torch.Tensor,
+    topk_weights: torch.Tensor,
+    ptr_table: dict,
+) -> torch.Tensor:
+    """
+    Executes grouped Sparse Top-K `Leech24PackedLinear` SwiGLU MoE in 2 CUDA-Graph-safe kernel launches
+    (`gate_up_swiglu` + `down_weighted`) without touching inactive experts or syncing with CPU!
+    """
+    M = x.size(0)
+    TopK = topk_idx.size(1)
+    in_f = int(ptr_table["in_features"])
+    H = int(ptr_table["hidden_features"])
+    out_f = int(ptr_table["out_features"])
+    k_in_blocks = int(ptr_table["k_in_blocks"])
+    h_blocks = int(ptr_table["h_blocks"])
+    k_in_pad = k_in_blocks * 24
+    h_pad = h_blocks * 24
+
+    xf = x.reshape(M, in_f).float()
+    if k_in_pad > in_f:
+        xf = F.pad(xf, (0, k_in_pad - in_f))
+    xf = xf.contiguous()
+    idx_i64 = topk_idx.reshape(-1).to(torch.int64).contiguous()
+    w_f32 = topk_weights.reshape(-1).float().contiguous()
+
+    roots_i8, _, _ = get_shared_leech24_gpu_tables(x.device)
+    inter_buf = torch.empty((M * TopK, h_pad), device=x.device, dtype=torch.float32)
+    y_out = torch.empty((M, out_f), device=x.device, dtype=torch.float32)
+
+    lib = _get_leech_cuda_lib()
+    assert lib is not None
+    stream_h = int(torch.cuda.current_stream(x.device).cuda_stream)
+    rc = lib.launch_leech24_u64_sparse_moe_topk(
+        xf.data_ptr(),
+        idx_i64.data_ptr(),
+        w_f32.data_ptr(),
+        ptr_table["gate_ptrs"].data_ptr(),
+        ptr_table["up_ptrs"].data_ptr(),
+        ptr_table["down_ptrs"].data_ptr(),
+        roots_i8.data_ptr(),
+        inter_buf.data_ptr(),
+        y_out.data_ptr(),
+        M,
+        TopK,
+        out_f,
+        H,
+        k_in_blocks,
+        h_blocks,
+        stream_h,
+    )
+    if rc != 0:
+        raise RuntimeError(f"launch_leech24_u64_sparse_moe_topk failed with CUDA error {rc}")
+    return y_out.to(x.dtype)

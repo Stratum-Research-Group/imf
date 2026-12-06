@@ -287,6 +287,7 @@ class NextGenPolytopeBlock(nn.Module):
 
         self.experts = nn.ModuleList([NextGenPolytopeExpert(d_model, d_ff) for _ in range(num_experts)])
         self._e8_moe_ptr_table: Optional[dict] = None
+        self._leech24_moe_ptr_table: Optional[dict] = None
 
     def get_e8_moe_ptr_table(self) -> Optional[dict]:
         from imf.triton_e8_linear import E8PackedLinear, build_e8_moe_ptr_table
@@ -299,6 +300,18 @@ class NextGenPolytopeBlock(nn.Module):
         if self._e8_moe_ptr_table is None or self._e8_moe_ptr_table.get("first_ptr") != cur_ptr:
             self._e8_moe_ptr_table = build_e8_moe_ptr_table(self.experts)
         return self._e8_moe_ptr_table
+
+    def get_leech24_moe_ptr_table(self) -> Optional[dict]:
+        from imf.triton_leech24_linear import Leech24PackedLinear, build_leech24_moe_ptr_table
+
+        e0 = self.experts[0] if len(self.experts) > 0 else None
+        if e0 is None or not isinstance(getattr(e0, "w_gate", None), Leech24PackedLinear):
+            self._leech24_moe_ptr_table = None
+            return None
+        cur_ptr = e0.w_gate.leech_u64_bytes.data_ptr()
+        if self._leech24_moe_ptr_table is None or self._leech24_moe_ptr_table.get("first_ptr") != cur_ptr:
+            self._leech24_moe_ptr_table = build_leech24_moe_ptr_table(self.experts)
+        return self._leech24_moe_ptr_table
 
     def forward(
         self,
@@ -465,11 +478,18 @@ class NextGenPolytopeBlock(nn.Module):
         h_flat = h_moe.reshape(-1, D)
         flat_idx = topk_idx.reshape(-1)
         flat_w = topk_weights.reshape(-1).to(h_flat.dtype)
-        ptr_tbl = self.get_e8_moe_ptr_table() if (h_flat.is_cuda and h_flat.size(0) <= 16 and not self.training) else None
+        use_sparse_ptr = h_flat.is_cuda and h_flat.size(0) <= 16 and not self.training
+        ptr_tbl = self.get_e8_moe_ptr_table() if use_sparse_ptr else None
+        l24_tbl = self.get_leech24_moe_ptr_table() if (use_sparse_ptr and ptr_tbl is None) else None
         if ptr_tbl is not None:
             from imf.triton_e8_linear import fused_e8_sparse_moe_topk
 
             out_flat = fused_e8_sparse_moe_topk(h_flat, topk_idx, topk_weights.to(h_flat.dtype), ptr_tbl)
+            out = x_mid + out_flat.view(B, S, D)
+        elif l24_tbl is not None:
+            from imf.triton_leech24_linear import fused_leech24_sparse_moe_topk
+
+            out_flat = fused_leech24_sparse_moe_topk(h_flat, topk_idx, topk_weights.to(h_flat.dtype), l24_tbl)
             out = x_mid + out_flat.view(B, S, D)
         elif torch.cuda.is_current_stream_capturing():
             # Static control-flow MoE dispatch (zero `.tolist()` / `.item()` D2H syncs) for float CUDA Graph capture
@@ -897,10 +917,15 @@ class IMFNextGenPolytopeLM(nn.Module):
 
             h_flat = h_moe.reshape(-1, D)
             ptr_tbl = blk.get_e8_moe_ptr_table()
+            l24_tbl = blk.get_leech24_moe_ptr_table() if ptr_tbl is None else None
             if ptr_tbl is not None and h_flat.size(0) <= 16:
                 from imf.triton_e8_linear import fused_e8_sparse_moe_topk
 
                 out_flat = fused_e8_sparse_moe_topk(h_flat, topk_idx, topk_weights.to(h_flat.dtype), ptr_tbl)
+            elif l24_tbl is not None and h_flat.size(0) <= 16:
+                from imf.triton_leech24_linear import fused_leech24_sparse_moe_topk
+
+                out_flat = fused_leech24_sparse_moe_topk(h_flat, topk_idx, topk_weights.to(h_flat.dtype), l24_tbl)
             else:
                 out_flat = torch.zeros_like(h_flat)
                 tw_dt = topk_weights.to(h_flat.dtype)
@@ -959,6 +984,7 @@ class IMFNextGenPolytopeLM(nn.Module):
         if key not in runners:
             for blk_init in self.layers:
                 blk_init.get_e8_moe_ptr_table()
+                blk_init.get_leech24_moe_ptr_table()
             static_in = torch.zeros((1, S), dtype=torch.long, device=input_ids.device)
             static_pos = torch.zeros((1,), dtype=torch.long, device=input_ids.device)
             static_mask = torch.zeros((S, max_len), dtype=torch.bool, device=input_ids.device)

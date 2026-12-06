@@ -511,3 +511,4 @@
 | `IMF.SymplecticClutchSpec` | `symplectic_slerp_lie_generator_convex_skew_closure` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `IMF.SymplecticClutchSpec` | `continual_fwsp_active_set_additivity_and_exact_unlearning` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `IMF.SymplecticClutchSpec` | `leech24_u64_two_shell_pack_roundtrip_and_bound` | `propext`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `two_shell_omp_normal_equations_residual_orthogonality` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |

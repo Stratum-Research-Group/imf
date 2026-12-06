@@ -988,10 +988,10 @@ def test_leech24_u64_packed_linear_gptq_and_imf_roundtrip(tmp_path):
     assert err_gptq < err_omp * 0.75
     assert pk_gptq.shape == (64, (72 // 24) * 8)
 
-    # 3. Full `.imf` v2 export + reload into `Leech24PackedLinear` modules
+    # 3. Full `.imf` v2 export + reload into `Leech24PackedLinear` modules (`d_model=96`, divisible by 16 & 24)
     m_dense = IMFNextGenPolytopeLM(
         vocab_size=64,
-        d_model=72,
+        d_model=96,
         num_layers=1,
         num_heads=4,
         num_experts=4,
@@ -1004,7 +1004,7 @@ def test_leech24_u64_packed_linear_gptq_and_imf_roundtrip(tmp_path):
     meta = export_model_to_leech24_imf(
         m_dense,
         l24_path,
-        model_config={"vocab_size": 64, "d_model": 72, "num_layers": 1, "num_heads": 4, "num_experts": 4, "top_k": 2},
+        model_config={"vocab_size": 64, "d_model": 96, "num_layers": 1, "num_heads": 4, "num_experts": 4, "top_k": 2},
         calibration_input_ids=cal_ids,
     )
     assert meta["quantized_linear_layers"] > 0 and l24_path.exists()
@@ -1012,4 +1012,26 @@ def test_leech24_u64_packed_linear_gptq_and_imf_roundtrip(tmp_path):
     assert isinstance(m_l24.layers[0].qkv, Leech24PackedLinear)
     logits, _ = m_l24(cal_ids[:2])
     assert logits.shape == (2, 16, 64) and torch.isfinite(logits).all()
+
+    if device.type == "cuda":
+        # 4. Sparse Top-K Leech24 MoE CUDA parity + full `CUDAGraph` speculative decoding
+        from imf.triton_leech24_linear import build_leech24_moe_ptr_table, fused_leech24_sparse_moe_topk
+
+        tbl_l24 = build_leech24_moe_ptr_table(m_l24.layers[0].experts)
+        assert tbl_l24 is not None
+        xm = torch.randn(5, 96, device=device, dtype=dtype)
+        idxm = torch.tensor([[0, 2], [1, 3], [2, 0], [3, 1], [0, 1]], device=device, dtype=torch.long)
+        wm = torch.softmax(torch.randn(5, 2, device=device), dim=-1).to(dtype)
+        y_sp = fused_leech24_sparse_moe_topk(xm, idxm, wm, tbl_l24).float()
+        y_rf = torch.zeros_like(y_sp)
+        for mi in range(5):
+            for si in range(2):
+                y_rf[mi] += wm[mi, si].float() * m_l24.layers[0].experts[int(idxm[mi, si])](xm[mi : mi + 1]).float().squeeze(0)
+        assert float((y_sp - y_rf).abs().max().item()) < 5e-2
+
+        d_m = IMFNextGenPolytopeLM(vocab_size=64, d_model=32, num_layers=1, num_heads=4, num_experts=4, top_k=2).to(device=device, dtype=torch.bfloat16).eval()
+        pids = torch.randint(1, 60, (1, 6), device=device)
+        gs = (m_l24.init_cudagraph_state(64, device), d_m.init_cudagraph_state(64, device))
+        out_cg, st_cg = m_l24.generate_speculative(d_m, pids, max_new_tokens=8, K=2, use_cudagraph=True, graph_states=gs, return_stats=True)
+        assert out_cg.shape == (1, 14) and st_cg["used_cudagraph"] is True
 

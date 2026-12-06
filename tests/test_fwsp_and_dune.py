@@ -365,3 +365,47 @@ def test_sovereign_closed_loop_agent_end_to_end(tmp_path):
     assert r_fal["fwsp_consolidation"]["exact_base_restored"] is True
     assert torch.equal(agent.model.lm_head.weight.detach().cpu(), w_base_ref.cpu().to(agent.model.lm_head.weight.dtype))
 
+
+def test_agent_execute_api_endpoint_and_upstream_mathlib_index(tmp_path, monkeypatch):
+    from pathlib import Path
+    from fastapi.testclient import TestClient
+    import imf.cognitive_state_store as cs_mod
+    from imf.mathlib_premise_index import get_upstream_mathlib_index
+    import scripts.serve_openai_compatible_api as api_mod
+
+    # 1. Upstream Mathlib index sanity check (`0` benchmark peeking)
+    idx = get_upstream_mathlib_index()
+    if Path(".lake/packages/mathlib/Mathlib").exists():
+        assert idx.ensure_loaded() is True
+        hits = idx.retrieve_premises("theorem t (y : ZMod q) : ZMod.stdAddChar y = Circle.exp x", top_k=8)
+        assert any("stdAddChar" in h for h in hits)
+
+    # 2. `/v1/agent/execute` endpoint check (assert_fact + math_pal + falsify)
+    if not Path("checkpoints/imf_nextgen_clutch_768d_wave11_mixed_e8.imf").exists():
+        return
+    monkeypatch.setattr(cs_mod, "DB_PATH", str(tmp_path / "agent_api_dune.db"))
+    orig_init = cs_mod.CognitiveStateStore.__init__
+
+    def _patched_init(self, db_path=None, max_rows=10000):
+        orig_init(self, db_path=db_path or str(tmp_path / "agent_api_dune.db"), max_rows=max_rows)
+
+    monkeypatch.setattr(cs_mod.CognitiveStateStore, "__init__", _patched_init)
+    api_mod._AGENT_CACHE.clear()
+
+    client = TestClient(api_mod.app)
+    r_math = client.post(
+        "/v1/agent/execute",
+        json={"directive": "Solve: 18 * 4 - 12", "model": "imf-nextgen-clutch-768d-wave11-e8", "drafter": ""},
+    )
+    assert r_math.status_code == 200
+    body_m = r_math.json()
+    assert body_m["mode"] == "math_pal" and body_m["verified"] is True
+    fid = body_m["fact_node_id"]
+
+    r_fal = client.post(
+        "/v1/agent/execute",
+        json={"directive": f"Falsify {fid}", "model": "imf-nextgen-clutch-768d-wave11-e8", "drafter": ""},
+    )
+    assert r_fal.status_code == 200 and r_fal.json()["fwsp_consolidation"].get("exact_base_restored") is True
+
+
