@@ -485,3 +485,29 @@
 | `Pilot.YangMillsCurvature` | `yang_mills_bianchi_general` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `Pilot.YoshidaSymplecticConservation` | `symplectic_composition` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `Pilot.YoshidaSymplecticConservation` | `symplectic_triple_composition` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `symplectic_clutch_skew` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `symplectic_clutch_cayley_orthogonal` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `symplectic_clutch_energy_conservation` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `amplifier_codec_roundtrip` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `dissipative_strict_contraction` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `pade2_skew_unitarity_error` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `gated_clutch_convex_norm_bound` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `composed_isometry_norm_preservation` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `block_diagonal_clutch_skew` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `block_diagonal_clutch_energy_conservation` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `symplectic_clutch_time_reversal` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `speculative_rejection_mass_preservation` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `dual_svid_normal_equations_orthogonality` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `e8_u8_pack_unpack_roundtrip` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `e8_8d_spinor_coset_parity_repair` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `e8_u8_4bit_pack_unpack_roundtrip` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `nilpotent_wy_exact_inverse` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `spectral_participation_ratio_isotropy_bound` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `leech24_octad_even_sign_norm_and_mod8` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `fwsp_nullspace_protected_weight_invariance` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `dune_stale_closure_monotone_idempotent` | `propext`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `leech24_odd_coset_shape_norm_and_mod8` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `leech24_bihalf_shape_norm_and_direct_sum_kissing` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `symplectic_slerp_lie_generator_convex_skew_closure` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `continual_fwsp_active_set_additivity_and_exact_unlearning` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.SymplecticClutchSpec` | `leech24_u64_two_shell_pack_roundtrip_and_bound` | `propext`, `Quot.sound` | **PASS** |

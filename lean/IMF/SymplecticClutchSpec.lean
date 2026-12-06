@@ -742,6 +742,27 @@ theorem continual_fwsp_active_set_additivity_and_exact_unlearning {d r m : ℕ}
     rw [hzero_C, smul_zero, add_zero]
   exact ⟨hadd, hprot, hunlearn, hrestore⟩
 
+/-- Lossless 64-Bit (`2.67 bits/weight`) Two-Shell Leech `Λ₂₄` Weight-Block Word Packing Bijection
+    (`imf/triton_leech24_linear.py`, `csrc/fused_blackwell_leech24_full_shell.cu`):
+    every minimal vector index in the `196,560`-vector kissing shell of `Λ₂₄` satisfies `196,560 < 2^18`
+    (`262,144`), so packing Shell-1 index `idx₁ < 2^18`, Shell-2 residual index `idx₂ < 2^18`,
+    FP16 primary scale bits `sc₁₆ < 2^16`, and 12-bit residual ratio `rat₁₂ < 2^12` (`18 + 18 + 16 + 12 = 64` bits)
+    into `packed = idx₁ + 2^18 * idx₂ + 2^36 * sc₁₆ + 2^52 * rat₁₂` satisfies `packed < 2^64` (`UInt64`-safe)
+    and recovers all four fields identically without collision. -/
+theorem leech24_u64_two_shell_pack_roundtrip_and_bound
+    (idx₁ idx₂ sc₁₆ rat₁₂ : ℕ)
+    (h₁ : idx₁ < 2 ^ 18) (h₂ : idx₂ < 2 ^ 18)
+    (hs : sc₁₆ < 2 ^ 16) (hr : rat₁₂ < 2 ^ 12) :
+    let packed : ℕ := idx₁ + 2 ^ 18 * idx₂ + 2 ^ 36 * sc₁₆ + 2 ^ 52 * rat₁₂
+    (196560 < 2 ^ 18) ∧
+    (packed < 2 ^ 64) ∧
+    (packed % 2 ^ 18 = idx₁) ∧
+    ((packed / 2 ^ 18) % 2 ^ 18 = idx₂) ∧
+    ((packed / 2 ^ 36) % 2 ^ 16 = sc₁₆) ∧
+    (packed / 2 ^ 52 = rat₁₂) := by
+  intro packed
+  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -767,5 +788,6 @@ theorem continual_fwsp_active_set_additivity_and_exact_unlearning {d r m : ℕ}
 #print axioms leech24_bihalf_shape_norm_and_direct_sum_kissing
 #print axioms symplectic_slerp_lie_generator_convex_skew_closure
 #print axioms continual_fwsp_active_set_additivity_and_exact_unlearning
+#print axioms leech24_u64_two_shell_pack_roundtrip_and_bound
 
 end IMF.SymplecticClutch

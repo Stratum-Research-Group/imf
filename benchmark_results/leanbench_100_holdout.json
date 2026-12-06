@@ -1,0 +1,901 @@
+[
+  {
+    "id": "LeanBench100-001",
+    "source_file": "SRG/IMF/RiemannianAdamW.lean",
+    "orig_name": "manifold_compact_bound",
+    "statement": "theorem manifold_compact_bound (norm_U : Nat) (h_u : norm_U = 1) :\n    norm_U \u2264 1",
+    "opens": [
+      "open Matrix"
+    ],
+    "reference_proof": "by\n  rw [h_u]"
+  },
+  {
+    "id": "LeanBench100-002",
+    "source_file": "SRG/IMF/RiemannianAdamW.lean",
+    "orig_name": "lie_skew_projection_antisym",
+    "statement": "theorem lie_skew_projection_antisym {n : \u2115} (G : Matrix (Fin n) (Fin n) \u211d) :\n    (G - G\u1d40)\u1d40 = -(G - G\u1d40)",
+    "opens": [
+      "open Matrix"
+    ],
+    "reference_proof": "by\n  simp [Matrix.transpose_sub, Matrix.transpose_transpose]"
+  },
+  {
+    "id": "LeanBench100-003",
+    "source_file": "openai-math/350_Yau_s_nodal_bounds_surfaces_and_higher_dimensions/proofs/OAI/Geometry/NodalSets/Waves/ShiftedGaussianSum.lean",
+    "orig_name": "summable_integer_exponential",
+    "statement": "lemma summable_integer_exponential {a : \u211d} (ha : 0 < a) :\n    Summable (fun z : \u2124 \u21a6 Real.exp (-a * |(z:\u211d)|))",
+    "opens": [],
+    "reference_proof": "by\n  apply summable_int_iff_summable_nat_and_neg.mpr\n  constructor <;> simpa [mul_comm] using\n    (Real.summable_exp_nat_mul_iff.mpr (neg_neg_of_pos ha))"
+  },
+  {
+    "id": "LeanBench100-004",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Fourier/IntegerPolynomialTorusPeriod.lean",
+    "orig_name": "integerPolynomial_eval_zmod_eq",
+    "statement": "theorem integerPolynomial_eval_zmod_eq {K : Type*} (P : MvPolynomial K \u2124)\n    (q : \u2115) (x y : K \u2192 \u2124) (hxy : \u2200 k, (x k : ZMod q) = (y k : ZMod q)) :\n    ((eval x P : \u2124) : ZMod q) = ((eval y P : \u2124) : ZMod q)",
+    "opens": [
+      "open MvPolynomial"
+    ],
+    "reference_proof": "by\n  change (Int.castRingHom (ZMod q)) (eval x P) = (Int.castRingHom (ZMod q)) (eval y P)\n  rw [MvPolynomial.map_eval, MvPolynomial.map_eval]\n  exact congrArg (fun z => eval z (MvPolynomial.map (Int.castRingHom (ZMod q)) P)) (funext hxy)"
+  },
+  {
+    "id": "LeanBench100-005",
+    "source_file": "openai-math/234_All_temperature_pressure_of_orthogonally_invariant/proofs/OAI/Probability/InvariantIsing/Core/InvariantOrbitLaw.lean",
+    "orig_name": "paired_map_eq_of_comp",
+    "statement": "lemma paired_map_eq_of_comp {G D : Type*} [MeasurableSpace G] [MeasurableSpace D]\n    (H : Measure G) (d : D) (f Y : G \u2192 \u211d) (T : G \u2192 G)\n    (hf : Measurable f) (hT : Measurable T) (hmap : H.map T=H)\n    (hY : \u2200 u, Y u=f (T u)) :\n    H.map (fun u => (d,Y u))=H.map (fun u => (d,f u))",
+    "opens": [
+      "open MeasureTheory"
+    ],
+    "reference_proof": "by\n  have he : (fun u => (d,Y u))=(fun u => (d,f u)) \u2218 T := by\n    funext u\n    exact Prod.ext rfl (hY u)\n  rw [he,\u2190 Measure.map_map (measurable_const.prodMk hf) hT,hmap]"
+  },
+  {
+    "id": "LeanBench100-006",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Convexity/GeneralCapCoverage.lean",
+    "orig_name": "quartic_bounds",
+    "statement": "theorem quartic_bounds {q : \u211d} (hq : |q| \u2264 1) :\n    0 \u2264 (q ^ 2 + q ^ 4) / 16 \u2227 (q ^ 2 + q ^ 4) / 16 \u2264 1 / 8",
+    "opens": [],
+    "reference_proof": "by\n  have hq2 : q ^ 2 \u2264 1 := by nlinarith only [(abs_le.mp hq).1, (abs_le.mp hq).2]\n  have hq4 : q ^ 4 \u2264 1 := by nlinarith [sq_nonneg (q ^ 2 - 1)]\n  constructor <;> nlinarith [sq_nonneg q, sq_nonneg (q ^ 2)]"
+  },
+  {
+    "id": "LeanBench100-007",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Convexity/GeneralCapCoverage.lean",
+    "orig_name": "radial_lower_est",
+    "statement": "theorem radial_lower_est {\u03b5 M r f : \u211d} (heLt : \u03b5 < 1)\n    (hM : 0 \u2264 M) (hr : 1 / 2 + \u03b5 ^ 2 * M < r) (hf : 1 - \u03b5 \u2264 f) :\n    \u03b5 ^ 2 * M * (1 - \u03b5) < (r - 1 / 2) * f",
+    "opens": [],
+    "reference_proof": "by\n  calc\n    _ \u2264 \u03b5 ^ 2 * M * f := mul_le_mul_of_nonneg_left hf (by positivity)\n    _ < _ := mul_lt_mul_of_pos_right (by linarith only [hr]) (by linarith only [heLt, hf])"
+  },
+  {
+    "id": "LeanBench100-008",
+    "source_file": "openai-math/025_Short_Egyptian_fractions/proofs/OAI/NumberTheory/EgyptianFractions/RationalPhaseCharacter.lean",
+    "orig_name": "stdAddChar_of_val_div",
+    "statement": "theorem stdAddChar_of_val_div {q : \u2115} [NeZero q] (y : ZMod q) (x : \u211d)\n    (hx : (y.val : \u211d) / q = x) :\n    ZMod.stdAddChar y = (Circle.exp (2 * Real.pi * x) : \u2102)",
+    "opens": [],
+    "reference_proof": "by\n  rw [ZMod.stdAddChar_apply, ZMod.toCircle_eq_circleExp, hx]"
+  },
+  {
+    "id": "LeanBench100-009",
+    "source_file": "openai-math/025_Short_Egyptian_fractions/proofs/OAI/NumberTheory/EgyptianFractions/PrefixGrowth.lean",
+    "orig_name": "denominator_growth_bound",
+    "statement": "theorem denominator_growth_bound (k i P n : \u2115)\n    (hP : P \u2264 k ^ (2 ^ i - 1)) (hn : n \u2264 k * P) :\n    n \u2264 k ^ (2 ^ i)",
+    "opens": [],
+    "reference_proof": "by\n  have hpow : 1 \u2264 2 ^ i := Nat.one_le_pow i 2 (by omega)\n  calc\n    n \u2264 k * P := hn\n    _ \u2264 k * k ^ (2 ^ i - 1) := Nat.mul_le_mul_left k hP\n    _ = k ^ (2 ^ i) := by\n      rw [\u2190 pow_succ']\n      congr 1\n      omega"
+  },
+  {
+    "id": "LeanBench100-010",
+    "source_file": "openai-math/293_Invariant_projections_hyperinvariant_subspaces_and/proofs/OAI/Analysis/IrrationalRotation/Analysis/MaskedConvolutionTail.lean",
+    "orig_name": "omitted_index_selector",
+    "statement": "theorem omitted_index_selector (K n v : \u2124)\n    (h : \u00ac (|v| \u2264 K \u2227 |n + v| \u2264 K)) :\n    K < |if K < |v| then v else n + v|",
+    "opens": [],
+    "reference_proof": "by\n  split_ifs with hv\n  \u00b7 exact hv\n  \u00b7 have hv' : |v| \u2264 K := le_of_not_gt hv\n    exact lt_of_not_ge (fun hn => h \u27e8hv', hn\u27e9)"
+  },
+  {
+    "id": "LeanBench100-011",
+    "source_file": "openai-math/293_Invariant_projections_hyperinvariant_subspaces_and/proofs/OAI/Analysis/IrrationalRotation/Analysis/MaskedConvolutionTail.lean",
+    "orig_name": "omitted_index_ratio_bound",
+    "statement": "theorem omitted_index_ratio_bound (K n v : \u2124) (R : \u2124 \u2192 \u211d) (r : \u211d)\n    (hr : r \u2264 min (R v) (R (n + v))) :\n    r \u2264 R (if K < |v| then v else n + v)",
+    "opens": [],
+    "reference_proof": "by\n  split_ifs\n  \u00b7 exact hr.trans (min_le_left _ _)\n  \u00b7 exact hr.trans (min_le_right _ _)"
+  },
+  {
+    "id": "LeanBench100-012",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Estimates/ModularUnitGCD.lean",
+    "orig_name": "zmod_gcd_unit_mul",
+    "statement": "theorem zmod_gcd_unit_mul {N : \u2115} (u : (ZMod N)\u02e3) (t : ZMod N) :\n    Nat.gcd ((u : ZMod N) * t).val N = Nat.gcd t.val N",
+    "opens": [],
+    "reference_proof": "by\n  rw [ZMod.val_mul, \u2190 Nat.gcd_rec, Nat.gcd_comm]\n  exact Nat.Coprime.gcd_mul_left_cancel t.val (ZMod.val_coe_unit_coprime u)"
+  },
+  {
+    "id": "LeanBench100-013",
+    "source_file": "openai-math/350_Yau_s_nodal_bounds_surfaces_and_higher_dimensions/proofs/OAI/Geometry/NodalSets/Elliptic/RealCompactL2.lean",
+    "orig_name": "real_toLp_norm_sq",
+    "statement": "theorem real_toLp_norm_sq {X : Type*} [MeasurableSpace X] {m : Measure X}\n    (f : X \u2192 \u211d) (hf : MemLp f 2 m) : \u2016hf.toLp f\u2016^2 = \u222b x, (f x)^2 \u2202m",
+    "opens": [
+      "open MeasureTheory Set"
+    ],
+    "reference_proof": "by\n  rw [\u2190 real_inner_self_eq_norm_sq,L2.inner_def]\n  apply integral_congr_ae\n  filter_upwards [hf.coeFn_toLp] with x hx\n  rw [hx,real_inner_self_eq_norm_sq,Real.norm_eq_abs,sq_abs]"
+  },
+  {
+    "id": "LeanBench100-014",
+    "source_file": "openai-math/246_Cannon_s_conjecture/proofs/OAI/Geometry/Cannon/Modulus/TangentDiskMeet.lean",
+    "orig_name": "packing_balls_disjoint",
+    "statement": "lemma packing_balls_disjoint {\u03bd : Type*} (z : \u03bd \u2192 \u2102) (r : \u03bd \u2192 \u211d)\n    (hsep : \u2200 i j,i\u2260j \u2192 r i+r j\u2264dist (z i) (z j)) :\n    Pairwise fun i j=>Disjoint (ball (z i) (r i)) (ball (z j) (r j))",
+    "opens": [
+      "open Set Metric Topology"
+    ],
+    "reference_proof": "by\n  intro i j hij\n  apply Set.disjoint_left.mpr\n  intro q hqi hqj\n  have h1:=mem_ball.mp hqi\n  have h2:=mem_ball.mp hqj\n  have ht:=dist_triangle (z i) q (z j)\n  rw [dist_comm (z i) q] at ht\n  have hs:=hsep i j hij\n  linarith"
+  },
+  {
+    "id": "LeanBench100-015",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Dynamics/CanonicalScalarDimensionBudget.lean",
+    "orig_name": "canonicalScalarDimensionBudget",
+    "statement": "theorem canonicalScalarDimensionBudget (d n : \u2115) {p : \u211d}\n    (hn : (n : \u211d) \u2264 p) :\n    4 * (((d * n : \u2115) : \u211d) + 1) \u2264 8 * ((d : \u211d) + 1) * (p + 1)",
+    "opens": [],
+    "reference_proof": "by\n  have hd : (0 : \u211d) \u2264 d := Nat.cast_nonneg d\n  have hp : 0 \u2264 p := (Nat.cast_nonneg n).trans hn\n  have hdn := mul_le_mul_of_nonneg_left hn hd\n  have hdp := mul_nonneg hd hp\n  rw [Nat.cast_mul]\n  nlinarith"
+  },
+  {
+    "id": "LeanBench100-016",
+    "source_file": "openai-math/293_Invariant_projections_hyperinvariant_subspaces_and/proofs/OAI/Analysis/IrrationalRotation/Analysis/SubmeasureLpDensity.lean",
+    "orig_name": "rnDeriv_le_of_le_withDensity",
+    "statement": "theorem rnDeriv_le_of_le_withDensity\n    {X : Type*} [MeasurableSpace X] {\u03bc \u03bd : Measure X} [SigmaFinite \u03bc]\n    {f : X \u2192 \u211d\u22650\u221e} (h\u03bd : \u03bd \u2264 \u03bc.withDensity f) :\n    \u03bd.rnDeriv \u03bc \u2264\u1d50[\u03bc] f",
+    "opens": [
+      "open MeasureTheory Filter"
+    ],
+    "reference_proof": "by\n  apply ae_le_of_forall_setLIntegral_le_of_sigmaFinite (\u03bd.measurable_rnDeriv \u03bc)\n  intro s hs _\n  calc\n    (\u222b\u207b x in s, \u03bd.rnDeriv \u03bc x \u2202\u03bc) \u2264 \u03bd s := Measure.setLIntegral_rnDeriv_le s\n    _ \u2264 \u03bc.withDensity f s := h\u03bd s\n    _ = \u222b\u207b x in s, f x \u2202\u03bc := withDensity_apply f hs"
+  },
+  {
+    "id": "LeanBench100-017",
+    "source_file": "openai-math/267_Positive_temperature_Bose_Einstein_condensation_an/proofs/OAI/Analysis/HardSphere/Bridges/Geometry.lean",
+    "orig_name": "power_div_identity",
+    "statement": "lemma power_div_identity {D : \u211d} (hD : 0 < D) (p : \u211d) :\n    D^p/D = D^(p-1)",
+    "opens": [
+      "open Filter MeasureTheory"
+    ],
+    "reference_proof": "by\n  rw [Real.rpow_sub hD,Real.rpow_one]"
+  },
+  {
+    "id": "LeanBench100-018",
+    "source_file": "openai-math/350_Yau_s_nodal_bounds_surfaces_and_higher_dimensions/proofs/OAI/Geometry/NodalSets/Coefficients/CorrectionAlgebra.lean",
+    "orig_name": "correction_denominator_pos",
+    "statement": "theorem correction_denominator_pos {s u lam : \u211d} (hs : 0 \u2264 s)\n    (hlam : 0 < lam) (hjet : s \u2260 0 \u2228 u \u2260 0) : 0 < s + lam * u ^ 2",
+    "opens": [],
+    "reference_proof": "by\n  rcases hjet with h | h\n  \u00b7 have : 0 < s := lt_of_le_of_ne hs (Ne.symm h)\n    positivity\n  \u00b7 have : 0 < u ^ 2 := sq_pos_of_ne_zero h\n    positivity"
+  },
+  {
+    "id": "LeanBench100-019",
+    "source_file": "openai-math/350_Yau_s_nodal_bounds_surfaces_and_higher_dimensions/proofs/OAI/Geometry/NodalSets/Coefficients/CorrectionAlgebra.lean",
+    "orig_name": "exact_correction",
+    "statement": "theorem exact_correction {u lam s residual d : \u211d} (hlam : lam \u2260 0)\n    (hden : s + lam * u ^ 2 \u2260 0) :\n    let f := residual / (s + lam * u ^ 2)\n    (u * d + f * s) + lam * (f * u - lam\u207b\u00b9 * d) * u = residual",
+    "opens": [],
+    "reference_proof": "by\n  dsimp\n  have hc (f : \u211d) : (u * d + f * s) +\n      lam * (f * u - lam\u207b\u00b9 * d) * u = f * (s + lam * u ^ 2) := by\n    field_simp [hlam]\n    ring\n  rw [hc, div_mul_cancel\u2080 _ hden]"
+  },
+  {
+    "id": "LeanBench100-020",
+    "source_file": "openai-math/025_Short_Egyptian_fractions/proofs/OAI/NumberTheory/EgyptianFractions/PrescribedAnalysis.lean",
+    "orig_name": "one_div_six_hundred_lt_prescribed_rate",
+    "statement": "theorem one_div_six_hundred_lt_prescribed_rate :\n    (1 : \u211d) / 600 < Real.log 2 / 257",
+    "opens": [
+      "open Filter"
+    ],
+    "reference_proof": "by\n  have hlog := Real.one_sub_inv_le_log_of_pos (show (0 : \u211d) < 2 by norm_num)\n  norm_num at hlog\n  linarith"
+  },
+  {
+    "id": "LeanBench100-021",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Polynomial/PolynomialSmooth.lean",
+    "orig_name": "contDiff_mvPolynomial_aeval",
+    "statement": "theorem contDiff_mvPolynomial_aeval {\u03c3 R E : Type*} [CommSemiring R] [Algebra R \u211d]\n    [NormedAddCommGroup E] [NormedSpace \u211d E] {n : \u2115\u221e\u03c9}\n    (P : MvPolynomial \u03c3 R) (f : \u03c3 \u2192 E \u2192 \u211d)\n    (hf : \u2200 i, ContDiff \u211d n (f i)) :\n    ContDiff \u211d n (fun x => aeval (fun i => f i x) P)",
+    "opens": [
+      "open MvPolynomial"
+    ],
+    "reference_proof": "by\n  induction P using MvPolynomial.induction_on with\n  | C a => simpa only [aeval_C] using (contDiff_const (c := algebraMap R \u211d a))\n  | add P Q hP hQ => simpa only [map_add] using hP.add hQ\n  | mul_X P i hP => simpa only [map_mul, aeval_X] using hP.mul (hf i)"
+  },
+  {
+    "id": "LeanBench100-022",
+    "source_file": "openai-math/162_Counterexamples_to_Ryser_s_covering_conjecture/proofs/OAI/Combinatorics/BalancedRyser/Selection/ProfileOccupancy.lean",
+    "orig_name": "not_ae_above_mean_with_margin",
+    "statement": "theorem not_ae_above_mean_with_margin\n    {\u03a9 : Type*} {m\u03a9 : MeasurableSpace \u03a9} (\u03bd : Measure \u03a9) [IsFiniteMeasure \u03bd]\n    {f : \u03a9 \u2192 \u211d} {\u03bc c \u03b5 : \u211d} (hf : Integrable f \u03bd)\n    (hmass : \u03bd.real Set.univ = c) (hc : 0 < c) (h\u03b5 : 0 < \u03b5)\n    (hmean : (\u222b x, f x \u2202\u03bd) = \u03bc * c) :\n    \u00ac (\u2200\u1d50 x \u2202\u03bd, \u03bc + \u03b5 \u2264 f x)",
+    "opens": [
+      "open MeasureTheory"
+    ],
+    "reference_proof": "by\n  intro hhigh\n  have h := integral_mono_ae (integrable_const (\u03bc + \u03b5)) hf hhigh\n  simp only [integral_const, smul_eq_mul] at h\n  rw [hmass, hmean] at h\n  nlinarith [mul_pos hc h\u03b5]"
+  },
+  {
+    "id": "LeanBench100-023",
+    "source_file": "openai-math/162_Counterexamples_to_Ryser_s_covering_conjecture/proofs/OAI/Combinatorics/BalancedRyser/Selection/ProfileOccupancy.lean",
+    "orig_name": "not_ae_below_mean_with_margin",
+    "statement": "theorem not_ae_below_mean_with_margin\n    {\u03a9 : Type*} {m\u03a9 : MeasurableSpace \u03a9} (\u03bd : Measure \u03a9) [IsFiniteMeasure \u03bd]\n    {f : \u03a9 \u2192 \u211d} {\u03bc c \u03b5 : \u211d} (hf : Integrable f \u03bd)\n    (hmass : \u03bd.real Set.univ = c) (hc : 0 < c) (h\u03b5 : 0 < \u03b5)\n    (hmean : (\u222b x, f x \u2202\u03bd) = \u03bc * c) :\n    \u00ac (\u2200\u1d50 x \u2202\u03bd, f x \u2264 \u03bc - \u03b5)",
+    "opens": [
+      "open MeasureTheory"
+    ],
+    "reference_proof": "by\n  intro hlow\n  have h := integral_mono_ae hf (integrable_const (\u03bc - \u03b5)) hlow\n  simp only [integral_const, smul_eq_mul] at h\n  rw [hmass, hmean] at h\n  nlinarith [mul_pos hc h\u03b5]"
+  },
+  {
+    "id": "LeanBench100-024",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Lattices/FactorialIntegerScalars.lean",
+    "orig_name": "rat_nat_div_integer_of_dvd",
+    "statement": "theorem rat_nat_div_integer_of_dvd {m n : \u2115} (h : n \u2223 m) :\n    \u2203 z : \u2124, (m : \u211a) / n = (z : \u211a)",
+    "opens": [],
+    "reference_proof": "by\n  obtain \u27e8d, rfl\u27e9 := h\n  by_cases hn : n = 0\n  \u00b7 exact \u27e80, by simp [hn]\u27e9\n  \u00b7 exact \u27e8d, by push_cast; field_simp\u27e9"
+  },
+  {
+    "id": "LeanBench100-025",
+    "source_file": "openai-math/263_The_ionization_and_generalized_ionization_conjectu/proofs/OAI/Analysis/CoulombRadii/Localization/DyadicTailPartial.lean",
+    "orig_name": "pow_eight_two_thirds",
+    "statement": "lemma pow_eight_two_thirds (k : \u2115) :\n    ((8:\u211d)^k)^(2/3:\u211d) = (4:\u211d)^k",
+    "opens": [
+      "open MeasureTheory Set",
+      "open MeasureTheory Set Filter"
+    ],
+    "reference_proof": "by\n  rw [\u2190 Real.rpow_natCast_mul (by norm_num), mul_comm,\n    Real.rpow_mul_natCast (by norm_num)]\n  congr 1\n  have he : (8:\u211d) = (2:\u211d)^(3:\u211d) := by norm_num\n  rw [he, \u2190 Real.rpow_mul (by norm_num)]\n  norm_num"
+  },
+  {
+    "id": "LeanBench100-026",
+    "source_file": "openai-math/025_Short_Egyptian_fractions/proofs/OAI/NumberTheory/EgyptianFractions/CoordinateBound.lean",
+    "orig_name": "unit_den",
+    "statement": "lemma unit_den (n : \u2115) (hn : 0 < n) : ((1 : \u211a) / (n : \u211a)).den = n",
+    "opens": [],
+    "reference_proof": "by\n  simpa only [one_div] using Rat.inv_natCast_den_of_pos hn"
+  },
+  {
+    "id": "LeanBench100-027",
+    "source_file": "openai-math/025_Short_Egyptian_fractions/proofs/OAI/NumberTheory/EgyptianFractions/CoordinateBound.lean",
+    "orig_name": "one_div_den_le",
+    "statement": "lemma one_div_den_le {q : \u211a} (hq : 0 < q) : (1 : \u211a) / q.den \u2264 q",
+    "opens": [],
+    "reference_proof": "by\n  have hn : (1 : \u2124) \u2264 q.num := by have := Rat.num_pos.mpr hq; omega\n  have hnq : (1 : \u211a) \u2264 (q.num : \u211a) := by exact_mod_cast hn\n  calc\n    (1 : \u211a) / q.den \u2264 (q.num : \u211a) / q.den := by\n      exact div_le_div_of_nonneg_right hnq (by positivity)\n    _ = q := Rat.num_div_den q"
+  },
+  {
+    "id": "LeanBench100-028",
+    "source_file": "openai-math/015_Torus_packet_equidistribution_in_prime_quartic_and/proofs/OAI/NumberTheory/DukePrimeDegree/Geometry/LocalMoment.lean",
+    "orig_name": "moment_le_geometric_bound",
+    "statement": "theorem moment_le_geometric_bound {\u03a9 : Type*}\n    (p : \u03a9 \u2192 \u211d\u22650\u221e) (j : \u03a9 \u2192 \u2115) (r t C : \u211d\u22650\u221e)\n    (htotal : \u2211' \u03c9, p \u03c9 = 1)\n    (htail : \u2200 a : \u2115, valuationTail p j (a + 1) \u2264 C * t ^ (a + 1)) :\n    (\u2211' \u03c9, p \u03c9 * r ^ j \u03c9) \u2264 1 + C * ((r * t) * (1 - r * t)\u207b\u00b9)",
+    "opens": [],
+    "reference_proof": "by\n  simpa only [ENNReal.tsum_geometric_add_one] using\n    moment_le_of_valuation_tail p j r t C htotal htail"
+  },
+  {
+    "id": "LeanBench100-029",
+    "source_file": "openai-math/293_Invariant_projections_hyperinvariant_subspaces_and/proofs/OAI/Analysis/IrrationalRotation/Analysis/BlockReciprocalSum.lean",
+    "orig_name": "tsum_fin_block_reciprocal",
+    "statement": "theorem tsum_fin_block_reciprocal {m : \u2115} (hm : 0 < m) (K : \u211d) :\n    (\u2211' _i : Fin m, 1 / ((m : \u211d) * K)) = 1 / K",
+    "opens": [],
+    "reference_proof": "by\n  have hm0 : (m : \u211d) \u2260 0 := by exact_mod_cast (Nat.ne_of_gt hm)\n  simp only [tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin,\n    nsmul_eq_mul]\n  by_cases hK : K = 0\n  \u00b7 simp [hK]\n  \u00b7 field_simp"
+  },
+  {
+    "id": "LeanBench100-030",
+    "source_file": "openai-math/025_Short_Egyptian_fractions/proofs/OAI/NumberTheory/EgyptianFractions/ReciprocalDerivatives.lean",
+    "orig_name": "reciprocal_phase_iteratedDeriv",
+    "statement": "theorem reciprocal_phase_iteratedDeriv (k : \u2115) (Z x : \u211d) :\n    iteratedDeriv k (fun y : \u211d => Z / y) x =\n      (-1 : \u211d) ^ k * (k.factorial : \u211d) * Z / x ^ (k + 1)",
+    "opens": [],
+    "reference_proof": "by\n  simp only [div_eq_mul_inv]\n  rw [iteratedDeriv_const_mul_field, iteratedDeriv_eq_iterate, iter_deriv_inv]\n  rw [show (-1 - (k : \u2124)) = -((k + 1 : \u2115) : \u2124) by omega, zpow_neg, zpow_natCast]\n  ring"
+  },
+  {
+    "id": "LeanBench100-031",
+    "source_file": "openai-math/246_Cannon_s_conjecture/proofs/OAI/Geometry/Cannon/ScalarLimits/OrderedVariationPath.lean",
+    "orig_name": "ordered_variation_path",
+    "statement": "lemma ordered_variation_path {X : Type*} [TopologicalSpace X]\n    (\u03a9 : Set X) (h\u03a9 : IsPathConnected \u03a9) (W : X \u2192 \u211d)\n    (hvar : \u2203 v \u2208 \u03a9, \u2203 w \u2208 \u03a9, W v \u2260 W w) :\n    \u2203 v w : X, \u2203 q : Path v w, range q \u2286 \u03a9 \u2227 W v < W w",
+    "opens": [
+      "open Set Topology",
+      "open Set MeasureTheory",
+      "open Set Metric",
+      "open Set Filter Topology"
+    ],
+    "reference_proof": "by\n  obtain \u27e8v,hv,w,hw,hvw\u27e9 := hvar\n  have hj := h\u03a9.joinedIn v hv w hw\n  rcases lt_or_gt_of_ne hvw with hlt | hgt\n  \u00b7 exact \u27e8v,w,hj.somePath,by rintro x \u27e8t,rfl\u27e9; exact hj.somePath_mem t,hlt\u27e9\n  \u00b7 exact \u27e8w,v,hj.symm.somePath,by rintro x \u27e8t,rfl\u27e9; exact hj.symm.somePath_mem t,hgt\u27e9"
+  },
+  {
+    "id": "LeanBench100-032",
+    "source_file": "openai-math/191_A_power_improvement_in_the_Heilbronn_triangle_lowe/proofs/OAI/Geometry/HeilbronnTriangle/SampleUpper.lean",
+    "orig_name": "sqrt_cube_div_le_square",
+    "statement": "lemma sqrt_cube_div_le_square {N tau : \u211d} (hN : 1 \u2264 N) (htau : 1 \u2264 tau) :\n    Real.sqrt (N ^ 3 / tau) \u2264 N ^ 2",
+    "opens": [],
+    "reference_proof": "by\n  apply Real.sqrt_le_iff.mpr\n  refine \u27e8sq_nonneg N, ?_\u27e9\n  calc\n    N ^ 3 / tau \u2264 N ^ 3 := div_le_self (by positivity) htau\n    _ \u2264 N ^ 4 := pow_le_pow_right\u2080 hN (by norm_num)\n    _ = (N ^ 2) ^ 2 := by ring"
+  },
+  {
+    "id": "LeanBench100-033",
+    "source_file": "openai-math/293_Invariant_projections_hyperinvariant_subspaces_and/proofs/OAI/Analysis/IrrationalRotation/Analysis/TriangularProbability.lean",
+    "orig_name": "ae_ne_prod",
+    "statement": "theorem ae_ne_prod (\u03bc : Measure \u211d) [IsProbabilityMeasure \u03bc] [NullSingletonClass \u03bc] :\n    \u2200\u1d50 z \u2202\u03bc.prod \u03bc, z.1 \u2260 z.2",
+    "opens": [
+      "open MeasureTheory MeasureTheory.Measure"
+    ],
+    "reference_proof": "by\n  apply (ae_prod_iff_ae_ae measurableSet_diagonal.compl).2\n  exact Filter.Eventually.of_forall fun x => (\u03bc.ae_ne x).mono fun y hy => Ne.symm hy"
+  },
+  {
+    "id": "LeanBench100-034",
+    "source_file": "openai-math/293_Invariant_projections_hyperinvariant_subspaces_and/proofs/OAI/Analysis/IrrationalRotation/Sampling/SamplingHorizon.lean",
+    "orig_name": "rpow_ratio_le_inv",
+    "statement": "theorem rpow_ratio_le_inv {x a b : \u211d} (hx : 1 \u2264 x)\n    (hgap : 1 \u2264 (b - a) * x) :\n    x ^ (a * x) / x ^ (b * x) \u2264 x\u207b\u00b9",
+    "opens": [
+      "open Filter"
+    ],
+    "reference_proof": "by\n  have hxpos : 0 < x := lt_of_lt_of_le zero_lt_one hx\n  rw [\u2190 Real.rpow_sub hxpos, \u2190 Real.rpow_neg_one]\n  apply Real.rpow_le_rpow_of_exponent_le hx\n  linarith"
+  },
+  {
+    "id": "LeanBench100-035",
+    "source_file": "openai-math/293_Invariant_projections_hyperinvariant_subspaces_and/proofs/OAI/Analysis/IrrationalRotation/Sampling/SamplingHorizon.lean",
+    "orig_name": "decay_le_inv",
+    "statement": "theorem decay_le_inv {m : \u211d} (hm : 20 \u2264 m) :\n    m ^ (-m / 20) \u2264 m\u207b\u00b9",
+    "opens": [
+      "open Filter"
+    ],
+    "reference_proof": "by\n  rw [\u2190 Real.rpow_neg_one]\n  exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)"
+  },
+  {
+    "id": "LeanBench100-036",
+    "source_file": "openai-math/236_The_exact_factor_of_IID_threshold_for_free_Ising_s/proofs/OAI/Probability/FreeIsing/Estimates/AbsoluteContinuity.lean",
+    "orig_name": "ac_le_add_integral_of_neg_le_deriv",
+    "statement": "theorem ac_le_add_integral_of_neg_le_deriv\n    {f k : \u211d \u2192 \u211d} {a b : \u211d} (hab : a \u2264 b)\n    (hf : AbsolutelyContinuousOnInterval f a b)\n    (hk : IntervalIntegrable k volume a b)\n    (hbound : \u2200\u1d50 x \u2202volume.restrict (Icc a b), -k x \u2264 deriv f x) :\n    f a \u2264 f b + \u222b x in a..b, k x",
+    "opens": [
+      "open Set Filter MeasureTheory"
+    ],
+    "reference_proof": "by\n  have h := intervalIntegral.integral_mono_ae_restrict hab hk.neg\n    hf.intervalIntegrable_deriv hbound\n  simp only [Pi.neg_apply] at h\n  rw [intervalIntegral.integral_neg, hf.integral_deriv_eq_sub] at h\n  linarith"
+  },
+  {
+    "id": "LeanBench100-037",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Sampling/StagedForecastResidualBudget.lean",
+    "orig_name": "stagedForecastResidual_stageLog_bound",
+    "statement": "theorem stagedForecastResidual_stageLog_bound (n : \u2115) :\n    (n : \u211d) + 1 \u2264 Real.exp ((n : \u211d) + 1)",
+    "opens": [],
+    "reference_proof": "by\n  have h := Real.add_one_le_exp ((n : \u211d) + 1)\n  linarith"
+  },
+  {
+    "id": "LeanBench100-038",
+    "source_file": "openai-math/162_Counterexamples_to_Ryser_s_covering_conjecture/proofs/OAI/Combinatorics/BalancedRyser/Selection/LineOccupancyAsymptotics.lean",
+    "orig_name": "tendsto_vacant_fraction",
+    "statement": "theorem tendsto_vacant_fraction :\n    Tendsto (fun q : \u2115 => (1 - 1 / (q : \u211d)) ^ q) atTop (\ud835\udcdd (Real.exp (-1)))",
+    "opens": [
+      "open Filter Topology"
+    ],
+    "reference_proof": "by\n  simpa [sub_eq_add_neg, div_eq_mul_inv] using Real.tendsto_one_add_div_pow_exp (-1)"
+  },
+  {
+    "id": "LeanBench100-039",
+    "source_file": "openai-math/162_Counterexamples_to_Ryser_s_covering_conjecture/proofs/OAI/Combinatorics/BalancedRyser/Selection/LineOccupancyAsymptotics.lean",
+    "orig_name": "one_quarter_lt_exp_neg_one",
+    "statement": "theorem one_quarter_lt_exp_neg_one : (1 / 4 : \u211d) < Real.exp (-1)",
+    "opens": [
+      "open Filter Topology"
+    ],
+    "reference_proof": "by\n  rw [Real.exp_neg, \u2190 one_div]\n  apply (div_lt_div_iff\u2080 (by norm_num : (0 : \u211d) < 4) (Real.exp_pos 1)).2\n  nlinarith [Real.exp_one_lt_three]"
+  },
+  {
+    "id": "LeanBench100-040",
+    "source_file": "openai-math/293_Invariant_projections_hyperinvariant_subspaces_and/proofs/OAI/Analysis/IrrationalRotation/Spectral/PolarStructure.lean",
+    "orig_name": "ae_countable_joint_range",
+    "statement": "theorem ae_countable_joint_range {X I Y : Type*} [MeasurableSpace X] [Finite I]\n    {\u03bc : Measure X} (f : I \u2192 X \u2192 Y)\n    (hf : \u2200 i, \u2203 S : Set Y, S.Countable \u2227 \u2200\u1d50 x \u2202\u03bc, f i x \u2208 S) :\n    \u2203 R : Set (I \u2192 Y), R.Countable \u2227 \u2200\u1d50 x \u2202\u03bc, (fun i => f i x) \u2208 R",
+    "opens": [
+      "open MeasureTheory Set Filter"
+    ],
+    "reference_proof": "by\n  classical\n  choose S hS using hf\n  refine \u27e8{v | \u2200 i, v i \u2208 S i}, Set.countable_pi (fun i => (hS i).1), ?_\u27e9\n  exact ae_all_iff.2 (fun i => (hS i).2)"
+  },
+  {
+    "id": "LeanBench100-041",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Dynamics/NativeLocalPivotVerticalBudget.lean",
+    "orig_name": "nativeLocalPivotVertical_restore_correlation",
+    "statement": "theorem nativeLocalPivotVertical_restore_correlation\n    {c delta B x : \u211d} (hc : 0 < c)\n    (h : c * delta / (2 * Real.exp B) \u2264 c * x) :\n    delta / (2 * Real.exp B) \u2264 x",
+    "opens": [],
+    "reference_proof": "by\n  rw [mul_div_assoc] at h\n  nlinarith"
+  },
+  {
+    "id": "LeanBench100-042",
+    "source_file": "openai-math/296_The_generator_problem_for_finite_factors/proofs/OAI/Analysis/FactorGeneration/Correlation.lean",
+    "orig_name": "exists_correlation_parameter",
+    "statement": "theorem exists_correlation_parameter {s : \u211d} (hs : 0 < s) :\n    \u2203 \u03b1 : \u211d, 0 < \u03b1 \u2227 \u03b1 < 1 / 4 \u2227 \u03b1 < s / 32",
+    "opens": [
+      "open Filter Topology"
+    ],
+    "reference_proof": "by\n  refine \u27e8min (1 / 8) (s / 64), lt_min (by norm_num) (by positivity), ?_, ?_\u27e9\n  \u00b7 exact lt_of_le_of_lt (min_le_left _ _) (by norm_num)\n  \u00b7 exact lt_of_le_of_lt (min_le_right _ _) (by linarith)"
+  },
+  {
+    "id": "LeanBench100-043",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Estimates/FiniteReciprocalTenthTail.lean",
+    "orig_name": "reciprocal_square_le_reciprocal_difference",
+    "statement": "theorem reciprocal_square_le_reciprocal_difference {n : \u2115} (hn : 0 < n) :\n    1 / ((n : \u211d) + 1) ^ 2 \u2264 1 / (n : \u211d) - 1 / ((n : \u211d) + 1)",
+    "opens": [],
+    "reference_proof": "by\n  have hnR : (0 : \u211d) < n := by exact_mod_cast hn\n  have hp : 0 < (n : \u211d) + 1 := by positivity\n  calc\n    _ \u2264 1 / ((n : \u211d) * ((n : \u211d) + 1)) :=\n      one_div_le_one_div_of_le (mul_pos hnR hp) (by nlinarith)\n    _ = _ := by field_simp; ring"
+  },
+  {
+    "id": "LeanBench100-044",
+    "source_file": "openai-math/162_Counterexamples_to_Ryser_s_covering_conjecture/proofs/OAI/Combinatorics/BalancedRyser/Probability/PointEdgeInjective.lean",
+    "orig_name": "multiplicity_lt_order_of_size_condition",
+    "statement": "theorem multiplicity_lt_order_of_size_condition\n    {q B : \u2115} {\u03c1 : \u211d}\n    (h\u03c1 : \u03c1 < 1) (hq : 0 \u2264 (q : \u211d))\n    (hsize : 2 * (1 + (B : \u211d)) < \u03c1 * q) : B < q",
+    "opens": [],
+    "reference_proof": "by\n  have hmul : \u03c1 * (q : \u211d) \u2264 q := mul_le_of_le_one_left hq (le_of_lt h\u03c1)\n  have hreal : (B : \u211d) < q := by linarith\n  exact_mod_cast hreal"
+  },
+  {
+    "id": "LeanBench100-045",
+    "source_file": "openai-math/099_The_sharp_exponential_scale_of_edit_distance_disto/proofs/OAI/Combinatorics/BinaryEdit/FiniteSeparationArithmetic.lean",
+    "orig_name": "finite_charge_identity",
+    "statement": "theorem finite_charge_identity (m T h : \u2115) (B : \u211d) :\n    (T : \u211d) * ((m : \u211d) * (B / (4 : \u211d) ^ h) / 2) / 2 =\n      ((m : \u211d) * T * B) / (4 : \u211d) ^ (h + 1)",
+    "opens": [],
+    "reference_proof": "by\n  rw [pow_succ]\n  ring"
+  },
+  {
+    "id": "LeanBench100-046",
+    "source_file": "openai-math/191_A_power_improvement_in_the_Heilbronn_triangle_lowe/proofs/OAI/Geometry/HeilbronnTriangle/AnisotropicDyadic.lean",
+    "orig_name": "thin_group_numeric",
+    "statement": "theorem thin_group_numeric {U Z R\u2081 R\u2082 R\u2083 C : \u211d}\n    (hU : 0 < U) (hZ : 0 < Z) (hR : 0 \u2264 R\u2083) (hUR : U \u2264 R\u2083)\n    (hC : 0 \u2264 C) :\n    C * U ^ 4 * Z ^ 2 * (R\u2081 ^ 2 / (U * Z)) *\n        (R\u2082 ^ 2 / (U * Z)) * (R\u2083 / U) \u2264 C * (R\u2081 * R\u2082 * R\u2083) ^ 2",
+    "opens": [],
+    "reference_proof": "by\n  have heq : C * U ^ 4 * Z ^ 2 * (R\u2081 ^ 2 / (U * Z)) *\n      (R\u2082 ^ 2 / (U * Z)) * (R\u2083 / U) = C * R\u2081 ^ 2 * R\u2082 ^ 2 * R\u2083 * U := by\n    field_simp\n  rw [heq]\n  have hmul := mul_le_mul_of_nonneg_left hUR\n    (show 0 \u2264 C * R\u2081 ^ 2 * R\u2082 ^ 2 * R\u2083 by positivity)\n  nlinarith"
+  },
+  {
+    "id": "LeanBench100-047",
+    "source_file": "openai-math/191_A_power_improvement_in_the_Heilbronn_triangle_lowe/proofs/OAI/Geometry/HeilbronnTriangle/AnisotropicDyadic.lean",
+    "orig_name": "thin_normal_group_numeric",
+    "statement": "theorem thin_normal_group_numeric {U Y R\u2081 R\u2082 R\u2083 C : \u211d}\n    (hU : 0 < U) (hY : 0 < Y) (hR : 0 \u2264 R\u2083) (hUR : U \u2264 R\u2083)\n    (hC : 0 \u2264 C) :\n    C * U ^ 2 * Y ^ 2 * (R\u2081 ^ 2 / Y) *\n        (R\u2082 ^ 2 / Y) * (R\u2083 / U) \u2264 C * (R\u2081 * R\u2082 * R\u2083) ^ 2",
+    "opens": [],
+    "reference_proof": "by\n  have heq : C * U ^ 2 * Y ^ 2 * (R\u2081 ^ 2 / Y) *\n      (R\u2082 ^ 2 / Y) * (R\u2083 / U) = C * R\u2081 ^ 2 * R\u2082 ^ 2 * R\u2083 * U := by\n    field_simp\n  rw [heq]\n  have hmul := mul_le_mul_of_nonneg_left hUR\n    (show 0 \u2264 C * R\u2081 ^ 2 * R\u2082 ^ 2 * R\u2083 by positivity)\n  nlinarith"
+  },
+  {
+    "id": "LeanBench100-048",
+    "source_file": "openai-math/350_Yau_s_nodal_bounds_surfaces_and_higher_dimensions/proofs/OAI/Geometry/SmoothYau/Geometry/GaussianLinearDistortion.lean",
+    "orig_name": "gaussian_linear_distortion",
+    "statement": "lemma gaussian_linear_distortion {\u03ba A t : \u211d} (h\u03ba : 0 < \u03ba) :\n    A*t-\u03ba*t^2 \u2264 t-\u03ba/2*t^2 + (A-1)^2/(2*\u03ba)",
+    "opens": [
+      "open Set Filter",
+      "open Set Filter",
+      "open MvPolynomial",
+      "open Set Filter"
+    ],
+    "reference_proof": "by\n  have hc : 2*\u03ba*((A-1)^2/(2*\u03ba)) = (A-1)^2 := by field_simp\n  nlinarith [sq_nonneg (\u03ba*t-(A-1))]"
+  },
+  {
+    "id": "LeanBench100-049",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Sampling/ForecastContinuousNormalization.lean",
+    "orig_name": "forecastContinuous_scaled_error",
+    "statement": "theorem forecastContinuous_scaled_error {Y : Type*}\n    (density : Y \u2192 \u211d) (H : \u211d) (hH : 1 \u2264 H) (hcap : \u2200 y, \u2016density y\u2016 \u2264 H)\n    (y : Y) {target model : \u2102} {\u03b5 : \u211d} (happrox : \u2016target - model\u2016 \u2264 \u03b5) :\n    \u2016(density y : \u2102) * target - (density y : \u2102) * model\u2016 \u2264 H * \u03b5",
+    "opens": [],
+    "reference_proof": "by\n  rw [\u2190 mul_sub, norm_mul, Complex.norm_real]\n  exact mul_le_mul (hcap y) happrox (norm_nonneg _) (zero_le_one.trans hH)"
+  },
+  {
+    "id": "LeanBench100-050",
+    "source_file": "openai-math/151_A_i_C_i_sup_1_sup_counterexample_to_the_entropy_co/proofs/OAI/Dynamics/EntropyCounterexample/SparseVisits.lean",
+    "orig_name": "eventually_mem_of_tendsto_infDist",
+    "statement": "theorem eventually_mem_of_tendsto_infDist {X : Type*} [PseudoMetricSpace X]\n    {K V : Set X} (hK : IsCompact K) (hne : K.Nonempty)\n    (hV : IsOpen V) (hKV : K \u2286 V) {u : \u2115 \u2192 X}\n    (hu : Tendsto (fun n => Metric.infDist (u n) K) atTop (nhds 0)) :\n    \u2200\u1da0 n in atTop, u n \u2208 V",
+    "opens": [
+      "open Function Set Filter"
+    ],
+    "reference_proof": "by\n  obtain \u27e8\u03b4, h\u03b4, hsub\u27e9 := hK.exists_thickening_subset_open hV hKV\n  filter_upwards [hu.eventually (gt_mem_nhds h\u03b4)] with n hn\n  exact hsub ((Metric.mem_thickening_iff_infDist_lt hne).mpr hn)"
+  },
+  {
+    "id": "LeanBench100-051",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Probability/DensityTestParameter.lean",
+    "orig_name": "density_test_norm_le_one",
+    "statement": "theorem density_test_norm_le_one {X : Type*} [MeasurableSpace X] (\u03bc : Measure X)\n    (f : X \u2192 \u211d) (hf : Integrable f \u03bc) (hf0 : \u2200 x, 0 \u2264 f x) (hf1 : (\u222b x, f x \u2202\u03bc) = 1)\n    (\u03c6 : X \u2192 \u211d) (h\u03c6 : \u2200 x, \u2016\u03c6 x\u2016 \u2264 1) : \u2016\u222b x, f x * \u03c6 x \u2202\u03bc\u2016 \u2264 1",
+    "opens": [
+      "open MeasureTheory",
+      "open MeasureTheory"
+    ],
+    "reference_proof": "by\n  rw [\u2190 hf1]\n  apply norm_integral_le_of_norm_le hf\n  filter_upwards [] with x\n  rw [norm_mul, Real.norm_of_nonneg (hf0 x)]\n  exact (mul_le_mul_of_nonneg_left (h\u03c6 x) (hf0 x)).trans_eq (mul_one _)"
+  },
+  {
+    "id": "LeanBench100-052",
+    "source_file": "openai-math/025_Short_Egyptian_fractions/proofs/OAI/NumberTheory/EgyptianFractions/RemoveRepetitions.lean",
+    "orig_name": "reciprocal_sum_update",
+    "statement": "theorem reciprocal_sum_update {k : \u2115} (n : Fin k \u2192 \u2115) (i : Fin k) (a : \u2115) :\n    (\u2211 t, (1 : \u211a) / (Function.update n i a t : \u211a)) =\n      (\u2211 t, (1 : \u211a) / (n t : \u211a)) + 1 / (a : \u211a) - 1 / (n i : \u211a)",
+    "opens": [],
+    "reference_proof": "by\n  classical\n  simp_rw [Function.apply_update (fun _ (v : \u2115) => (1 : \u211a) / v)]\n  rw [Finset.sum_update_of_mem (Finset.mem_univ i)]\n  rw [Finset.sdiff_singleton_eq_erase, Finset.sum_erase_eq_sub (Finset.mem_univ i)]\n  ring"
+  },
+  {
+    "id": "LeanBench100-053",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Estimates/ResidualErrorAllocation.lean",
+    "orig_name": "inv_min_le_of_inv_le",
+    "statement": "theorem inv_min_le_of_inv_le {a b M : \u211d} (ha : a\u207b\u00b9 \u2264 M) (hb : b\u207b\u00b9 \u2264 M) :\n    (min a b)\u207b\u00b9 \u2264 M",
+    "opens": [],
+    "reference_proof": "by\n  rcases le_total a b with h | h\n  \u00b7 simpa only [min_eq_left h] using ha\n  \u00b7 simpa only [min_eq_right h] using hb"
+  },
+  {
+    "id": "LeanBench100-054",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Estimates/ResidualErrorAllocation.lean",
+    "orig_name": "mul_exp_le_exp",
+    "statement": "theorem mul_exp_le_exp {a b c d : \u211d} (hc : c \u2264 Real.exp d) (hab : a + d \u2264 b) :\n    c * Real.exp a \u2264 Real.exp b",
+    "opens": [],
+    "reference_proof": "by\n  calc\n    _ \u2264 Real.exp d * Real.exp a := mul_le_mul_of_nonneg_right hc (Real.exp_nonneg _)\n    _ = Real.exp (d + a) := (Real.exp_add _ _).symm\n    _ \u2264 _ := Real.exp_le_exp.mpr (by linarith)"
+  },
+  {
+    "id": "LeanBench100-055",
+    "source_file": "openai-math/155_A_counterexample_to_periodic_tiling_in_dimension_t/proofs/OAI/Geometry/PeriodicTiling/ResidueCountBound.lean",
+    "orig_name": "scalar_half_bound",
+    "statement": "theorem scalar_half_bound (x c : \u211a) (hx : 0 \u2264 x)\n    (hc : (1 : \u211a) / 1000 \u2264 c) (h : x * (1 + 1000 * c) \u2264 1) : x \u2264 1 / 2",
+    "opens": [],
+    "reference_proof": "by\n  have htwo : (2 : \u211a) \u2264 1 + 1000 * c := by linarith only [hc]\n  apply (le_div_iff\u2080 (by norm_num : (0 : \u211a) < 2)).mpr\n  exact (mul_le_mul_of_nonneg_left htwo hx).trans h"
+  },
+  {
+    "id": "LeanBench100-056",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Convexity/GeneralCapScalarHelpers.lean",
+    "orig_name": "profile_bounds",
+    "statement": "lemma profile_bounds {q : \u211d} (hq : |q| \u2264 1) :\n    0 \u2264 (q ^ 2 + q ^ 4) / 16 \u2227 (q ^ 2 + q ^ 4) / 16 \u2264 1 / 8",
+    "opens": [],
+    "reference_proof": "by\n  have hq2 : q ^ 2 \u2264 1 := by\n    nlinarith [(abs_le.mp hq).1, (abs_le.mp hq).2]\n  have hq4 : q ^ 4 \u2264 1 := by\n    nlinarith [sq_nonneg q, mul_self_le_mul_self (sq_nonneg q) hq2]\n  constructor\n  \u00b7 positivity\n  \u00b7 linarith"
+  },
+  {
+    "id": "LeanBench100-057",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Convexity/GeneralCapScalarHelpers.lean",
+    "orig_name": "abs_product_le_one",
+    "statement": "lemma abs_product_le_one {x y : \u211d} (hx : |x| \u2264 1) (hy : |y| \u2264 1) :\n    |x * y| \u2264 1",
+    "opens": [],
+    "reference_proof": "by\n  rw [abs_mul]\n  nlinarith [abs_nonneg x, abs_nonneg y,\n    mul_le_mul hx hy (abs_nonneg y) (by norm_num : (0 : \u211d) \u2264 1)]"
+  },
+  {
+    "id": "LeanBench100-058",
+    "source_file": "openai-math/025_Short_Egyptian_fractions/proofs/OAI/NumberTheory/EgyptianFractions/GeometricCharacterBound.lean",
+    "orig_name": "norm_geometric_sum_le_two_div",
+    "statement": "theorem norm_geometric_sum_le_two_div {z : \u2102} (hz : \u2016z\u2016 = 1) (hne : z \u2260 1)\n    (N : \u2115) : \u2016\u2211 j \u2208 Finset.range N, z ^ j\u2016 \u2264 2 / \u2016z - 1\u2016",
+    "opens": [],
+    "reference_proof": "by\n  rw [geom_sum_eq hne, norm_div]\n  apply div_le_div_of_nonneg_right _ (norm_nonneg _)\n  calc\n    \u2016z ^ N - 1\u2016 \u2264 \u2016z ^ N\u2016 + \u2016(1 : \u2102)\u2016 := norm_sub_le _ _\n    _ = 2 := by norm_num [norm_pow, hz]"
+  },
+  {
+    "id": "LeanBench100-059",
+    "source_file": "openai-math/025_Short_Egyptian_fractions/proofs/OAI/NumberTheory/EgyptianFractions/GeometricCharacterBound.lean",
+    "orig_name": "norm_geometric_sum_le_card",
+    "statement": "theorem norm_geometric_sum_le_card {z : \u2102} (hz : \u2016z\u2016 = 1) (N : \u2115) :\n    \u2016\u2211 j \u2208 Finset.range N, z ^ j\u2016 \u2264 (N : \u211d)",
+    "opens": [],
+    "reference_proof": "by\n  calc\n    \u2016\u2211 j \u2208 Finset.range N, z ^ j\u2016 \u2264 \u2211 j \u2208 Finset.range N, \u2016z ^ j\u2016 := norm_sum_le _ _\n    _ = (N : \u211d) := by simp [norm_pow, hz]"
+  },
+  {
+    "id": "LeanBench100-060",
+    "source_file": "SRG/IMF/NestedAutonomousEvolution.lean",
+    "orig_name": "nested_cell_dim_bound_1",
+    "statement": "theorem nested_cell_dim_bound_1 (n : Nat) : (n + 1) * 2 \u2265 n * 2",
+    "opens": [],
+    "reference_proof": "by\n  exact Nat.mul_le_mul_right 2 (Nat.le_add_right n 1)"
+  },
+  {
+    "id": "LeanBench100-061",
+    "source_file": "SRG/IMF/NestedAutonomousEvolution.lean",
+    "orig_name": "nested_cell_dim_bound_2",
+    "statement": "theorem nested_cell_dim_bound_2 (n : Nat) : (n + 2) * 2 \u2265 n * 2",
+    "opens": [],
+    "reference_proof": "by\n  exact Nat.mul_le_mul_right 2 (Nat.le_add_right n 2)"
+  },
+  {
+    "id": "LeanBench100-062",
+    "source_file": "SRG/IMF/ArchitecturalInvariants.lean",
+    "orig_name": "landauer_reversible_isometry",
+    "statement": "theorem landauer_reversible_isometry (det_j : Int) (h : det_j = 1) :\n    det_j * 1 = 1",
+    "opens": [],
+    "reference_proof": "by\n  rw [h, Int.mul_one]"
+  },
+  {
+    "id": "LeanBench100-063",
+    "source_file": "SRG/IMF/ArchitecturalInvariants.lean",
+    "orig_name": "paxos_quorum_intersection",
+    "statement": "theorem paxos_quorum_intersection (q1 q2 total : Nat)\n    (h1 : q1 > total / 2) (h2 : q2 > total / 2) :\n    q1 + q2 > total",
+    "opens": [],
+    "reference_proof": "by\n  omega"
+  },
+  {
+    "id": "LeanBench100-064",
+    "source_file": "openai-math/293_Invariant_projections_hyperinvariant_subspaces_and/proofs/OAI/Analysis/IrrationalRotation/Analysis/GeometricAverage.lean",
+    "orig_name": "norm_geometric_sum_le",
+    "statement": "theorem norm_geometric_sum_le (r : \u2102) (hr : r \u2260 1) (hrnorm : \u2016r\u2016 = 1)\n    (n : \u2115) :\n    \u2016\u2211 k \u2208 Finset.range n, r ^ k\u2016 \u2264 2 / \u2016r - 1\u2016",
+    "opens": [
+      "open Filter Topology"
+    ],
+    "reference_proof": "by\n  rw [geom_sum_eq hr, norm_div]\n  apply div_le_div_of_nonneg_right _ (norm_nonneg _)\n  calc\n    \u2016r ^ n - 1\u2016 \u2264 \u2016r ^ n\u2016 + \u2016(1 : \u2102)\u2016 := norm_sub_le _ _\n    _ = 2 := by norm_num [norm_pow, hrnorm]"
+  },
+  {
+    "id": "LeanBench100-065",
+    "source_file": "openai-math/213_Critical_percolation_on_every_quasi_transitive_gra/proofs/OAI/Probability/CriticalPercolation/Exploration/PivotalComparison.lean",
+    "orig_name": "pivotal_comparison",
+    "statement": "lemma pivotal_comparison {u v x a s : \u211d}\n    (hu : 0 < u) (hv : 0 \u2264 v) (ha : 0 \u2264 a)\n    (havoid : s*u \u2264 x*a) (harris : (u+v)*(u+x) \u2264 u) :\n    (a+s)*(u+v) \u2264 a",
+    "opens": [
+      "open Set MeasureTheory ProbabilityTheory",
+      "open Set"
+    ],
+    "reference_proof": "by\n  have h1 := mul_le_mul_of_nonneg_right havoid (add_nonneg hu.le hv)\n  have h2 := mul_le_mul_of_nonneg_left harris ha\n  nlinarith"
+  },
+  {
+    "id": "LeanBench100-066",
+    "source_file": "openai-math/213_Critical_percolation_on_every_quasi_transitive_gra/proofs/OAI/Probability/CriticalPercolation/Exploration/PivotalComparison.lean",
+    "orig_name": "tilted_increment",
+    "statement": "lemma tilted_increment {u v a b g : \u211d}\n    (h0 : 0 < u+v) (h1 : 0 < u+v-b-g) (hc : u*g \u2264 v*b) :\n    a/(u+v-b-g) \u2264 (v+a-g)/(u+v-b-g)-v/(u+v)",
+    "opens": [
+      "open Set MeasureTheory ProbabilityTheory",
+      "open Set"
+    ],
+    "reference_proof": "by\n  have hid : (v+a-g)/(u+v-b-g)-v/(u+v)-a/(u+v-b-g) =\n      (v*b-u*g)/((u+v)*(u+v-b-g)) := by\n    field_simp\n    ring\n  have hn : 0 \u2264 (v*b-u*g)/((u+v)*(u+v-b-g)) :=\n    div_nonneg (sub_nonneg.mpr hc) (mul_pos h0 h1).le\n  linarith"
+  },
+  {
+    "id": "LeanBench100-067",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Angular/CubicEstimates.lean",
+    "orig_name": "profile_excess_bound",
+    "statement": "theorem profile_excess_bound {\u03b5 \u0394 P A D E : \u211d}\n    (h\u03b5 : 0 \u2264 \u03b5) (h\u03b5half : \u03b5 \u2264 1 / 2) (h\u0394 : \u0394 \u2264 \u03b5 ^ 2)\n    (hP : P \u2264 \u03b5 ^ 2 * A + 32 * \u03b5 ^ 3) (hA : A \u2264 D + E + 2 * \u0394) :\n    P \u2264 \u03b5 ^ 2 * (D + E) + 33 * \u03b5 ^ 3",
+    "opens": [],
+    "reference_proof": "by\n  have h\u2081 := mul_le_mul_of_nonneg_left hA (sq_nonneg \u03b5)\n  have h\u2082 := mul_le_mul_of_nonneg_left h\u0394 (show 0 \u2264 2 * \u03b5 ^ 2 by positivity)\n  have h\u2083 : 2 * \u03b5 ^ 4 \u2264 \u03b5 ^ 3 := by\n    nlinarith [mul_nonneg (show 0 \u2264 \u03b5 ^ 3 by positivity) (sub_nonneg.mpr h\u03b5half)]\n  nlinarith"
+  },
+  {
+    "id": "LeanBench100-068",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Angular/CubicEstimates.lean",
+    "orig_name": "no_joint_failure",
+    "statement": "theorem no_joint_failure {\u03b5 P D E : \u211d} (h\u03b5 : 0 < \u03b5)\n    (hP : P \u2264 \u03b5 ^ 2 * (D + E) + 33 * \u03b5 ^ 3) :\n    \u00ac (\u03b5 ^ 2 * D + 100 * \u03b5 ^ 3) +\n      (\u03b5 ^ 2 * E + 100 * \u03b5 ^ 3) < P",
+    "opens": [],
+    "reference_proof": "by\n  have hcube : 0 < \u03b5 ^ 3 := pow_pos h\u03b5 3\n  nlinarith"
+  },
+  {
+    "id": "LeanBench100-069",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Estimates/NestedDiracIntegral.lean",
+    "orig_name": "integral_dirac_first",
+    "statement": "theorem integral_dirac_first {Z X : Type*} [MeasurableSpace Z] [MeasurableSpace X]\n    (\u03bd : Measure X) [SFinite \u03bd] (z : Z) (f : Z \u00d7 X \u2192 \u211d) (hf : Measurable f) :\n    (\u222b p, f p \u2202(Measure.dirac z).prod \u03bd) = \u222b x, f (z, x) \u2202\u03bd",
+    "opens": [
+      "open MeasureTheory",
+      "open MeasureTheory"
+    ],
+    "reference_proof": "by\n  rw [Measure.dirac_prod]\n  exact integral_map measurable_prodMk_left.aemeasurable hf.aestronglyMeasurable"
+  },
+  {
+    "id": "LeanBench100-070",
+    "source_file": "openai-math/334_A_smooth_surface_metric_with_no_local_isometric_im/proofs/OAI/Geometry/IsometricImmersion/Darboux/Drift.lean",
+    "orig_name": "energy_first_jet_contraction",
+    "statement": "theorem energy_first_jet_contraction\n    (gxx gxy gyy zx zy q : \u211d) :\n    q * (-2 * (gyy * zx - gxy * zy)) +\n      (-2 * (-gxy * zx + gxx * zy)) =\n      -2 * ((gxx - q * gxy) * zy - (gxy - q * gyy) * zx)",
+    "opens": [],
+    "reference_proof": "by\n  ring"
+  },
+  {
+    "id": "LeanBench100-071",
+    "source_file": "openai-math/334_A_smooth_surface_metric_with_no_local_isometric_im/proofs/OAI/Geometry/IsometricImmersion/Darboux/Drift.lean",
+    "orig_name": "transverse_coefficient_polynomial",
+    "statement": "theorem transverse_coefficient_polynomial\n    (ell K Ky G Gy rho sigma R : \u211d) :\n    K * G * sigma + rho * (Ky * G + K * R + ell * (Ky * G + K * Gy)) =\n      (ell + 1) * (G * rho * Ky + K * (rho * Gy + 2 * G * sigma)) +\n        K * (rho * R - rho * Gy - (2 * ell + 1) * G * sigma)",
+    "opens": [],
+    "reference_proof": "by\n  ring"
+  },
+  {
+    "id": "LeanBench100-072",
+    "source_file": "openai-math/360_Weak_MTW_curvature_gives_convexity_and_regular_opt/proofs/OAI/Analysis/BiholderTransport/Coordinates/Midpoint.lean",
+    "orig_name": "power_reduction_exponent",
+    "statement": "lemma power_reduction_exponent {beta : \u211d} (hb : 0 < beta) :\n    0 < min beta 1 / 2 \u2227 min beta 1 / 2 \u2264 1",
+    "opens": [
+      "open Set MeasureTheory Manifold Bundle",
+      "open Matrix"
+    ],
+    "reference_proof": "by\n  constructor\n  \u00b7 exact div_pos (lt_min hb (by norm_num)) (by norm_num)\n  \u00b7 have := min_le_right beta (1 : \u211d)\n    linarith"
+  },
+  {
+    "id": "LeanBench100-073",
+    "source_file": "openai-math/360_Weak_MTW_curvature_gives_convexity_and_regular_opt/proofs/OAI/Analysis/BiholderTransport/Coordinates/Midpoint.lean",
+    "orig_name": "scalar_power_small",
+    "statement": "lemma scalar_power_small {r beta C0 F : \u211d} (hr : 0 < r) (hr1 : r \u2264 1)\n    (hC : 0 \u2264 C0) (hF : F \u2264 C0 * r ^ beta) :\n    F + r \u2264 (C0 + 1) * r ^ (min beta 1)",
+    "opens": [
+      "open Set MeasureTheory Manifold Bundle",
+      "open Matrix"
+    ],
+    "reference_proof": "by\n  have hpow := Real.rpow_le_rpow_of_exponent_ge hr hr1 (min_le_left beta 1)\n  have hlin : r \u2264 r ^ min beta 1 := by\n    simpa using Real.rpow_le_rpow_of_exponent_ge hr hr1 (min_le_right beta 1)\n  nlinarith [mul_le_mul_of_nonneg_left hpow hC]"
+  },
+  {
+    "id": "LeanBench100-074",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Probability/NormalizedDensityL1.lean",
+    "orig_name": "positive_mass_inverse_difference",
+    "statement": "theorem positive_mass_inverse_difference {I J : \u211d} (hI : 0 < I) (hJ : 0 < J) :\n    J * |1 / I - 1 / J| = |I - J| / I",
+    "opens": [
+      "open MeasureTheory"
+    ],
+    "reference_proof": "by\n  have he : 1 / I - 1 / J = (J - I) / (I * J) := by field_simp\n  rw [he, abs_div, abs_mul, abs_of_pos hI, abs_of_pos hJ, abs_sub_comm J I]\n  field_simp"
+  },
+  {
+    "id": "LeanBench100-075",
+    "source_file": "openai-math/333_Smooth_isometric_immersions_of_surfaces_into_sup_4/proofs/OAI/Geometry/SurfaceImmersion/Correction/ExactCorrectionRecurrence.lean",
+    "orig_name": "affine_tail_bound",
+    "statement": "theorem affine_tail_bound {x : \u2115 \u2192 \u211d} {a b : \u211d} (ha : 0 \u2264 a) (N : \u2115)\n    (hstep : \u2200 n, N \u2264 n \u2192 x (n + 1) \u2264 a * x n + b) (j : \u2115) :\n    x (N + j) \u2264 arithGeom a b (x N) j",
+    "opens": [
+      "open Filter"
+    ],
+    "reference_proof": "by\n  induction j with\n  | zero => simp\n  | succ j hj =>\n    calc\n      x (N + (j + 1)) \u2264 a * x (N + j) + b := hstep (N + j) (by omega)\n      _ \u2264 a * arithGeom a b (x N) j + b := by gcongr\n      _ = arithGeom a b (x N) (j + 1) := rfl"
+  },
+  {
+    "id": "LeanBench100-076",
+    "source_file": "openai-math/333_Smooth_isometric_immersions_of_surfaces_into_sup_4/proofs/OAI/Geometry/SurfaceImmersion/Correction/ExactCorrectionRecurrence.lean",
+    "orig_name": "error_exponents_pos",
+    "statement": "theorem error_exponents_pos {k : \u211d} (hk : 10 \u2264 k) :\n    0 < (13 * k + 8) / 5 \u2227\n    0 < (3 * k - 18) / 5 \u2227\n    0 < (18 * k + 8) / 5 \u2227\n    0 < (38 * k + 28) / 5 \u2227\n    0 < (13 * k + 8) / 5 \u2227\n    0 < (33 * k + 28) / 5",
+    "opens": [
+      "open Filter"
+    ],
+    "reference_proof": "by\n  constructor <;> [linarith; skip]\n  constructor <;> [linarith; skip]\n  constructor <;> [linarith; skip]\n  constructor <;> [linarith; skip]\n  constructor <;> linarith"
+  },
+  {
+    "id": "LeanBench100-077",
+    "source_file": "openai-math/350_Yau_s_nodal_bounds_surfaces_and_higher_dimensions/proofs/OAI/Geometry/NodalSets/SmoothLimit/IterationGeometricTails.lean",
+    "orig_name": "hasSum_scaled_geometric_shift",
+    "statement": "theorem hasSum_scaled_geometric_shift (r : \u211d) (m : \u2115) :\n    HasSum (fun n : \u2115 \u21a6 r*(1/2:\u211d)^(n+m)) (r*(1/2:\u211d)^m*2)",
+    "opens": [
+      "open Filter"
+    ],
+    "reference_proof": "by\n  simpa only [pow_add,mul_assoc,mul_left_comm,mul_comm] using\n    hasSum_geometric_two.mul_left (r*(1/2:\u211d)^m)"
+  },
+  {
+    "id": "LeanBench100-078",
+    "source_file": "openai-math/162_Counterexamples_to_Ryser_s_covering_conjecture/proofs/OAI/Combinatorics/BalancedRyser/Local/ReuseWitness.lean",
+    "orig_name": "image_snd_sigma",
+    "statement": "theorem image_snd_sigma {\u03b9 \u03b1 : Type*} [DecidableEq \u03b1]\n    (s : Finset \u03b9) (A : \u03b9 \u2192 Finset \u03b1) :\n    (s.sigma A).image (fun x => x.2) = s.biUnion A",
+    "opens": [
+      "open Finset"
+    ],
+    "reference_proof": "by\n  ext a\n  simp only [Finset.mem_image, Finset.mem_sigma, Finset.mem_biUnion]\n  constructor\n  \u00b7 rintro \u27e8\u27e8i, x\u27e9, \u27e8hi, hx\u27e9, rfl\u27e9\n    exact \u27e8i, hi, hx\u27e9\n  \u00b7 rintro \u27e8i, hi, ha\u27e9\n    exact \u27e8\u27e8i, a\u27e9, \u27e8hi, ha\u27e9, rfl\u27e9"
+  },
+  {
+    "id": "LeanBench100-079",
+    "source_file": "openai-math/073_The_Falconer_distance_conjecture/proofs/OAI/MeasureTheory/Falconer/Estimates/EndpointSelectionLosses.lean",
+    "orig_name": "exists_endpoint_count_exponent",
+    "statement": "theorem exists_endpoint_count_exponent {s : \u211d} (hs : 3/2 < s) :\n    \u2203 a : \u211d, 0 < a \u2227 0 < 2*s-3-6*a",
+    "opens": [],
+    "reference_proof": "by\n  refine \u27e8(2*s-3)/12,by linarith,by linarith\u27e9"
+  },
+  {
+    "id": "LeanBench100-080",
+    "source_file": "openai-math/241_Rigidity_of_the_Turing_degrees/proofs/OAI/Computability/DegreeRigidity/Effective/PartialComputability.lean",
+    "orig_name": "partrec_code",
+    "statement": "theorem partrec_code {\u03b1 : Type*} [Primcodable \u03b1] {f : \u03b1 \u2192. \u2115} (hf : Partrec f) :\n    \u2203 c : Nat.Partrec.Code, \u2200 a, c.eval (Encodable.encode a) = f a",
+    "opens": [
+      "open Computable"
+    ],
+    "reference_proof": "by\n  obtain \u27e8c,hc\u27e9 := Nat.Partrec.Code.exists_code.mp hf\n  refine \u27e8c, fun a => ?_\u27e9\n  simp [hc, Encodable.encodek, Part.map_id']"
+  },
+  {
+    "id": "LeanBench100-081",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Angular/Cubic.lean",
+    "orig_name": "endpoint_left",
+    "statement": "lemma endpoint_left (a b : \u211d) :\n    (1 + a * b) / 2 - a * ((a + b) / 2) = (1 - a ^ 2) / 2",
+    "opens": [],
+    "reference_proof": "by ring"
+  },
+  {
+    "id": "LeanBench100-082",
+    "source_file": "openai-math/100_Cylinder_coverings_below_the_half_area_bound/proofs/OAI/Geometry/CylinderCovering/Angular/Cubic.lean",
+    "orig_name": "endpoint_right",
+    "statement": "lemma endpoint_right (a b : \u211d) :\n    (1 + a * b) / 2 - b * ((a + b) / 2) = (1 - b ^ 2) / 2",
+    "opens": [],
+    "reference_proof": "by ring"
+  },
+  {
+    "id": "LeanBench100-083",
+    "source_file": "openai-math/356_Gigli_s_characterization_of_Alexandrov_curvature/proofs/OAI/Geometry/WeakHessian/Geodesics/TwoLegLimit.lean",
+    "orig_name": "le_at_zero_of_positive",
+    "statement": "lemma le_at_zero_of_positive {f g : \u211d \u2192 \u211d} (hf : ContinuousAt f 0)\n    (hg : ContinuousAt g 0) (h : \u2200 t,0 < t \u2192 f t \u2264 g t) : f 0 \u2264 g 0",
+    "opens": [
+      "open Set Filter MeasureTheory",
+      "open Set Filter"
+    ],
+    "reference_proof": "by\n  exact le_of_tendsto_of_tendsto (hf.tendsto.mono_left nhdsWithin_le_nhds)\n    (hg.tendsto.mono_left nhdsWithin_le_nhds)\n    (eventually_nhdsWithin_of_forall fun t (ht : t \u2208 Ioi (0:\u211d)) => h t ht)"
+  },
+  {
+    "id": "LeanBench100-084",
+    "source_file": "openai-math/135_Homogeneous_depth_five_lower_bounds_for_iterated_m/proofs/OAI/Algebra/DepthFive/TraceRank.lean",
+    "orig_name": "hermitian_trace_sq_eq_sum_eigenvalues_sq",
+    "statement": "theorem hermitian_trace_sq_eq_sum_eigenvalues_sq {\u03b9 : Type*} [Fintype \u03b9]\n    [DecidableEq \u03b9] {A : Matrix \u03b9 \u03b9 \u2102} (hA : A.IsHermitian) :\n    (A ^ 2).trace = \u2211 i, ((hA.eigenvalues i : \u2102) ^ 2)",
+    "opens": [],
+    "reference_proof": "by\n  conv_lhs =>\n    rw [hA.spectral_theorem, \u2190 map_pow, Unitary.conjStarAlgAut_apply,\n      Matrix.trace_mul_cycle, Unitary.coe_star_mul_self, one_mul]\n  simp [Matrix.diagonal_pow, Function.comp_def]"
+  },
+  {
+    "id": "LeanBench100-085",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Fourier/WeightedFourierExtraction.lean",
+    "orig_name": "summable_weighted_unit_coefficients",
+    "statement": "theorem summable_weighted_unit_coefficients {\u03b9 : Type*} (w : \u03b9 \u2192 \u211d) (c : \u03b9 \u2192 \u2102)\n    (hw : Summable w) (hwpos : \u2200 i, 0 \u2264 w i) (hc : \u2200 i, \u2016c i\u2016 \u2264 1) :\n    Summable (fun i => (w i : \u2102) * c i)",
+    "opens": [],
+    "reference_proof": "by\n  apply hw.of_norm_bounded\n  intro i\n  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hwpos i)]\n  exact mul_le_of_le_one_right (hwpos i) (hc i)"
+  },
+  {
+    "id": "LeanBench100-086",
+    "source_file": "openai-math/334_A_smooth_surface_metric_with_no_local_isometric_im/proofs/OAI/Geometry/IsometricImmersion/Energy/MultiplierAbsorption.lean",
+    "orig_name": "quadratic_cross_absorption",
+    "statement": "theorem quadratic_cross_absorption {T S J u v : \u211d} (hT : 0 < T) :\n    T / 2 * u ^ 2 + (S - J ^ 2 / (2 * T)) * v ^ 2 \u2264\n      T * u ^ 2 + S * v ^ 2 + J * u * v",
+    "opens": [],
+    "reference_proof": "by\n  have hs : 0 \u2264 (T * u + J * v) ^ 2 / (2 * T) :=\n    div_nonneg (sq_nonneg _) (by positivity)\n  have he : T * u ^ 2 + S * v ^ 2 + J * u * v -\n      (T / 2 * u ^ 2 + (S - J ^ 2 / (2 * T)) * v ^ 2) =\n      (T * u + J * v) ^ 2 / (2 * T) := by\n    field_simp\n    ring\n  linarith"
+  },
+  {
+    "id": "LeanBench100-087",
+    "source_file": "openai-math/293_Invariant_projections_hyperinvariant_subspaces_and/proofs/OAI/Analysis/IrrationalRotation/Analysis/SquaredIntegralLp.lean",
+    "orig_name": "eLpNorm'_two_eq_lintegral_sq_rpow",
+    "statement": "theorem eLpNorm'_two_eq_lintegral_sq_rpow\n    {X : Type*} [MeasurableSpace X] (\u03bc : Measure X) (f : X \u2192 \u211d) :\n    eLpNorm' f 2 \u03bc = (\u222b\u207b x, ENNReal.ofReal (f x ^ 2) \u2202\u03bc) ^ (1 / 2 : \u211d)",
+    "opens": [
+      "open MeasureTheory Filter"
+    ],
+    "reference_proof": "by\n  rw [eLpNorm'_eq_lintegral_enorm]\n  congr 1\n  apply lintegral_congr\n  intro x\n  rw [ENNReal.rpow_two, Real.enorm_eq_ofReal_abs, \u2190 ENNReal.ofReal_pow (abs_nonneg _)]\n  rw [sq_abs]"
+  },
+  {
+    "id": "LeanBench100-088",
+    "source_file": "openai-math/191_A_power_improvement_in_the_Heilbronn_triangle_lowe/proofs/OAI/Geometry/HeilbronnTriangle/PlaneCovolume.lean",
+    "orig_name": "abs_det_int_basis_eq_index",
+    "statement": "theorem abs_det_int_basis_eq_index\n    {\u03b9 : Type*} [Fintype \u03b9] [DecidableEq \u03b9]\n    (L : Submodule \u2124 (\u03b9 \u2192 \u2124)) (b : Basis \u03b9 \u2124 L) :\n    |(Matrix.of (fun i j => ((b i : \u03b9 \u2192 \u2124) j : \u211d))).det| =\n      (L.toAddSubgroup.index : \u211d)",
+    "opens": [
+      "open Module MeasureTheory"
+    ],
+    "reference_proof": "by\n  have h : L.toAddSubgroup.index =\n      (Matrix.of (fun i => (b i : \u03b9 \u2192 \u2124))).det.natAbs := by\n    simpa only [Pi.basisFun_det_apply] using\n      AddSubgroup.index_eq_natAbs_det (Pi.basisFun \u2124 \u03b9) L.toAddSubgroup b\n  rw [h, Nat.cast_natAbs, Int.cast_abs, Int.cast_det]\n  rfl"
+  },
+  {
+    "id": "LeanBench100-089",
+    "source_file": "openai-math/293_Invariant_projections_hyperinvariant_subspaces_and/proofs/OAI/Analysis/IrrationalRotation/Analysis/ConvolutionContradiction.lean",
+    "orig_name": "sqrt_exp_attenuation",
+    "statement": "theorem sqrt_exp_attenuation (L : \u211d) :\n    Real.sqrt (Real.exp (-L / 400)) = Real.exp (-L / 800)",
+    "opens": [],
+    "reference_proof": "by\n  rw [\u2190 Real.exp_half]\n  congr 1\n  ring"
+  },
+  {
+    "id": "LeanBench100-090",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Fourier/FiniteSpectrumCutoff.lean",
+    "orig_name": "finite_series_norm_le",
+    "statement": "theorem finite_series_norm_le {K : Type*} [Fintype K] (c \u03c8 : K \u2192 \u2102)\n    (h\u03c8 : \u2200 k, \u2016\u03c8 k\u2016 \u2264 1) : \u2016\u2211 k, c k * \u03c8 k\u2016 \u2264 \u2211 k, \u2016c k\u2016",
+    "opens": [],
+    "reference_proof": "by\n  apply (norm_sum_le _ _).trans\n  apply Finset.sum_le_sum\n  intro k _\n  rw [norm_mul]\n  exact mul_le_of_le_one_right (norm_nonneg _) (h\u03c8 k)"
+  },
+  {
+    "id": "LeanBench100-091",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Polynomial/PolynomialPartitionBudget.lean",
+    "orig_name": "polynomial_partition_error_step",
+    "statement": "theorem polynomial_partition_error_step (k : \u2115) {L : \u211d} (hL : 0 \u2264 L)\n    {H T : \u2115} (hH : 0 < H) (hHT : H \u2264 T) :\n    L / T + (k : \u211d) * L / H \u2264 ((k + 1 : \u2115) : \u211d) * L / H",
+    "opens": [],
+    "reference_proof": "by\n  have hHR : (0 : \u211d) < H := by exact_mod_cast hH\n  have hHTR : (H : \u211d) \u2264 T := by exact_mod_cast hHT\n  have h := div_le_div_of_nonneg_left hL hHR hHTR\n  calc\n    _ \u2264 L / H + (k : \u211d) * L / H := add_le_add h le_rfl\n    _ = _ := by push_cast; ring"
+  },
+  {
+    "id": "LeanBench100-092",
+    "source_file": "openai-math/102_The_Unique_Games_Conjecture_and_optimal_approximat/proofs/OAI/Computability/VertexCover/Reduction/BatchesTripleSum.lean",
+    "orig_name": "sum_if_mem",
+    "statement": "theorem sum_if_mem {\u03b9 : Type*} [Fintype \u03b9] [DecidableEq \u03b9]\n    (J : Finset \u03b9) (g : \u03b9 \u2192 \u211d) : (\u2211 i : \u03b9, if i \u2208 J then g i else 0) = \u2211 i \u2208 J, g i",
+    "opens": [],
+    "reference_proof": "by\n  classical\n  rw [\u2190 Finset.sum_filter]\n  congr 1\n  ext i\n  simp"
+  },
+  {
+    "id": "LeanBench100-093",
+    "source_file": "openai-math/115_Sampling_and_counting_contingency_tables_with_arbi/proofs/OAI/Combinatorics/ContingencyTables/Counting/InitializationBrackets.lean",
+    "orig_name": "choose_factorial",
+    "statement": "lemma choose_factorial (n k : \u2115) (hk : k\u2264n) :\n    (n.choose k:\u211d)*(k !:\u211d)*((n-k)!:\u211d)=(n !:\u211d)",
+    "opens": [
+      "open Nat"
+    ],
+    "reference_proof": "by\n  exact_mod_cast Nat.choose_mul_factorial_mul_factorial hk"
+  },
+  {
+    "id": "LeanBench100-094",
+    "source_file": "openai-math/127_Average_sensitivity_of_polynomial_threshold_functi/proofs/OAI/Combinatorics/GotsmanLinial/BinomialMoments.lean",
+    "orig_name": "sum_choose_range",
+    "statement": "theorem sum_choose_range (n : \u2115) :\n    (\u2211 k \u2208 Finset.range (n + 1), (n.choose k : \u211d)) = (2 : \u211d) ^ n",
+    "opens": [],
+    "reference_proof": "by\n  exact_mod_cast Nat.sum_range_choose n"
+  },
+  {
+    "id": "LeanBench100-095",
+    "source_file": "openai-math/334_A_smooth_surface_metric_with_no_local_isometric_im/proofs/OAI/Geometry/IsometricImmersion/Coordinates/ShearSpeedBounds.lean",
+    "orig_name": "shear_time_factor_bound",
+    "statement": "theorem shear_time_factor_bound {v b a : \u211d} (hv : 0 < v)\n    (hb : |b| \u2264 v / 2) (ha : a \u2264 -(v ^ 2)) :\n    v ^ 2 / 2 \u2264 -(b ^ 2 + a)",
+    "opens": [],
+    "reference_proof": "by\n  have hb2 : b ^ 2 \u2264 (v / 2) ^ 2 := by\n    have ht := (sq_le_sq\u2080 (abs_nonneg b) (by positivity : 0 \u2264 v / 2)).mpr hb\n    simpa only [sq_abs] using ht\n  nlinarith [sq_nonneg v]"
+  },
+  {
+    "id": "LeanBench100-096",
+    "source_file": "openai-math/334_A_smooth_surface_metric_with_no_local_isometric_im/proofs/OAI/Geometry/IsometricImmersion/Coordinates/ShearSpeedBounds.lean",
+    "orig_name": "shear_principal_floor",
+    "statement": "theorem shear_principal_floor {b a D : \u211d} (hd : b ^ 2 + a < 0)\n    (hD : -(b ^ 2 + a) \u2264 D) :\n    0 < D \u2227 1 / D \u2264 -1 / (b ^ 2 + a)",
+    "opens": [],
+    "reference_proof": "by\n  have hp : 0 < -(b ^ 2 + a) := neg_pos.mpr hd\n  refine \u27e8hp.trans_le hD, ?_\u27e9\n  have h := one_div_le_one_div_of_le hp hD\n  simpa only [div_neg, neg_div] using h"
+  },
+  {
+    "id": "LeanBench100-097",
+    "source_file": "openai-math/210_Foulkes_conjecture_for_sixth_powers_and_quadratic_/proofs/OAI/RepresentationTheory/FoulkesHowe/BackwardCancellation.lean",
+    "orig_name": "eq_zero_of_backward_chain",
+    "statement": "theorem eq_zero_of_backward_chain {M : Type*} [Zero M]\n    (P : \u2115 \u2192 M) (m : \u2115)\n    (hstep : \u2200 k < m, P (k+1) = 0 \u2192 P k = 0)\n    (hm : P m = 0) : P 0 = 0",
+    "opens": [],
+    "reference_proof": "by\n  exact Nat.decreasingInduction (motive := fun k _ => P k = 0)\n    (fun k hk => hstep k (by omega)) hm (Nat.zero_le m)"
+  },
+  {
+    "id": "LeanBench100-098",
+    "source_file": "openai-math/159_Erd_s_s_reciprocal_sum_conjecture_and_quasipolynom/proofs/OAI/Combinatorics/Progressions/Estimates/QuotientTranslatePartition.lean",
+    "orig_name": "additiveFundamentalDomain_op",
+    "statement": "theorem additiveFundamentalDomain_op {E : Type*} [AddCommGroup E] [MeasurableSpace E]\n    (\u0393 : AddSubgroup E) {F : Set E} {\u03bc : Measure E}\n    (hF : IsAddFundamentalDomain \u0393 F \u03bc) : IsAddFundamentalDomain \u0393.op F \u03bc",
+    "opens": [
+      "open MeasureTheory",
+      "open MeasureTheory Set"
+    ],
+    "reference_proof": "by\n  have h := hF.preimage_of_equiv (MeasurePreserving.id \u03bc).quasiMeasurePreserving\n    (\u0393.equivOp.bijective) (fun g x => ?_)\n  \u00b7 exact h\n  \u00b7 change x + (g : E) = (g : E) + x\n    exact add_comm _ _"
+  },
+  {
+    "id": "LeanBench100-099",
+    "source_file": "openai-math/073_The_Falconer_distance_conjecture/proofs/OAI/MeasureTheory/Falconer/Fourier/StationaryWeightCancellation.lean",
+    "orig_name": "stationary_direct_power",
+    "statement": "theorem stationary_direct_power (n j : \u2115) {r q : \u211d} (hr : 0 < r) (hq : 0 < q) :\n    (r*q)^(-((n : \u211d)/2)-(j : \u211d)) =\n      r^(-((n : \u211d)/2))*(r^j)\u207b\u00b9*q^(-((n : \u211d)/2))*(q^j)\u207b\u00b9",
+    "opens": [],
+    "reference_proof": "by\n  rw [sub_eq_add_neg,Real.rpow_add (mul_pos hr hq),Real.mul_rpow hr.le hq.le,\n    Real.rpow_neg_natCast,zpow_neg,zpow_natCast,mul_pow,mul_inv_rev]\n  ring"
+  },
+  {
+    "id": "LeanBench100-100",
+    "source_file": "openai-math/025_Short_Egyptian_fractions/proofs/OAI/NumberTheory/EgyptianFractions/PrefixGap.lean",
+    "orig_name": "sum_den_dvd_prod",
+    "statement": "theorem sum_den_dvd_prod {\u03b1 : Type*} [DecidableEq \u03b1]\n    (s : Finset \u03b1) (q : \u03b1 \u2192 \u211a) :\n    (\u2211 j \u2208 s, q j).den \u2223 \u220f j \u2208 s, (q j).den",
+    "opens": [],
+    "reference_proof": "by\n  induction s using Finset.induction_on with\n  | empty => simp\n  | @insert a s ha ih =>\n    simp only [Finset.sum_insert ha, Finset.prod_insert ha]\n    exact (Rat.add_den_dvd _ _).trans (Nat.mul_dvd_mul_left _ ih)"
+  }
+]

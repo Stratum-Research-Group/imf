@@ -1437,6 +1437,11 @@ class IMFNextGenPolytopeLM(nn.Module):
         try:
             cfg = reader.get_config()
             names = reader.list_tensors()
+            if any(k.endswith(".leech24_u64") for k in names):
+                reader.close()
+                from imf.triton_leech24_linear import load_leech24_imf_checkpoint
+
+                return load_leech24_imf_checkpoint(ckpt_path, device=dev)
             raw_tensors = {k: reader.read_tensor(k) for k in names}
         finally:
             reader.close()
@@ -1489,6 +1494,7 @@ class IMFNextGenPolytopeLM(nn.Module):
         e8_all = [(b, 2) for b in sorted(e8_2b_bases)] + [(b, 4) for b in sorted(e8_4b_bases)]
 
         target_param_dtype = torch.bfloat16 if dev.type == "cuda" else torch.float32
+        model.lean4_ascii_bridge = bool(cfg.get("lean4_ascii_bridge", False))  # type: ignore[attr-defined]
         if not e8_all:
             state = {k: v.to(dtype=torch.float32) for k, v in raw_tensors.items()}
             if "lm_head.weight" not in state and "tok_embed.weight" in state:

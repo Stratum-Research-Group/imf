@@ -286,3 +286,82 @@ def test_leech24_full_shell_cuda_matches_196560_roots():
     idx_k, w_k, c_loss = router_48d(x_tok)
     assert idx_k.shape == (64, 2) and w_k.shape == (64, 2) and bool(torch.isfinite(c_loss))
     router_48d.update_expert_biases()
+
+
+def test_sovereign_closed_loop_agent_end_to_end(tmp_path):
+    from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+    from imf.sovereign_closed_loop_agent import SovereignClosedLoopAgent, classify_directive
+
+    assert classify_directive("Prove theorem t1 (a b : ℕ) : a + b = b + a") == "lean_prove"
+    assert classify_directive("def add_one(x: int) -> int:\n    '''>>> add_one(2)\n    3'''") == "python_code"
+    assert classify_directive("Solve: What is 14 * 3 + 8?") == "math_pal"
+    assert classify_directive("Falsify fact:lean_stmt:123") == "falsify"
+
+    class _CharTok:
+        def encode(self, s: str):
+            return [min(63, max(1, ord(c) % 64)) for c in s[:128]] or [1]
+
+        def decode(self, ids):
+            # Emit a deterministic valid return statement so doctest & PAL pipelines exercise cleanly
+            return "    return x + 1\n"
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    torch.manual_seed(31)
+    model = IMFNextGenPolytopeLM(
+        vocab_size=64, d_model=32, num_layers=1, num_heads=4, num_experts=4, top_k=2
+    ).to(device).eval()
+    drafter = IMFNextGenPolytopeLM(
+        vocab_size=64, d_model=16, num_layers=1, num_heads=4, num_experts=4, top_k=2
+    ).to(device).eval()
+    store = CognitiveStateStore(db_path=str(tmp_path / "sovereign_e2e.db"))
+
+    agent = SovereignClosedLoopAgent(
+        model=model,
+        tokenizer=_CharTok(),
+        device=device,
+        dune_store=store,
+        drafter=drafter,
+        protected_rank=4,
+        fwsp_ridge=1.0,
+        fwsp_step_scale=0.5,
+    )
+    cons = agent.init_consolidator()
+    w_base_ref = cons.w_base.detach().clone()
+
+    # 1. Closed-loop Python synthesis with speculative drafter + public doctest verification + FWSP consolidation
+    py_prompt = (
+        "def add_one(x: int) -> int:\n"
+        '    """Add 1 to x.\n'
+        "    >>> add_one(4)\n"
+        "    5\n"
+        '    """\n'
+    )
+    r_py = agent.execute(py_prompt, consolidate=True)
+    assert r_py["mode"] == "python_code" and r_py["verified"] is True
+    assert r_py["generation_meta"]["speculative"] is True
+    assert r_py["fwsp_consolidation"]["active_valid_nodes"] == 1
+    assert r_py["fwsp_consolidation"]["protected_subspace_max_drift"] < 1e-12
+
+    # 2. Closed-loop Math PAL verification
+    r_math = agent.execute("Solve: 14 * 3 + 8", consolidate=True)
+    assert r_math["mode"] == "math_pal" and r_math["verified"] is True and r_math["answer"] == "50"
+    assert r_math["fwsp_consolidation"]["active_valid_nodes"] == 2
+
+    # 3. Closed-loop Lean 4 kernel proof (`lake env lean --stdin` + `#print axioms`)
+    r_lean = agent.execute(
+        "Prove theorem agent_comm_nat (a b : ℕ) : a + b = b + a",
+        consolidate=True,
+        include_portfolio=True,
+    )
+    assert r_lean["mode"] == "lean_prove" and r_lean["verified"] is True
+    assert r_lean["verified_proof"].startswith("by")
+    assert r_lean["fwsp_consolidation"]["active_valid_nodes"] == 3
+
+    # 4. Selective falsification unlearns `r_py`, `r_math`, `r_lean` back to exact `w_base` (Theorem 25)!
+    for fid in (r_py["fact_node_id"], r_math["fact_node_id"], r_lean["fact_node_id"]):
+        r_fal = agent.execute(f"Falsify {fid}")
+        assert r_fal["mode"] == "falsify" and len(r_fal["invalidated_derived"]) == 1
+
+    assert r_fal["fwsp_consolidation"]["exact_base_restored"] is True
+    assert torch.equal(agent.model.lm_head.weight.detach().cpu(), w_base_ref.cpu().to(agent.model.lm_head.weight.dtype))
+

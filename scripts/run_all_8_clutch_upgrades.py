@@ -213,6 +213,11 @@ def mixed_e8_qat_export(
             _, vp = eval_sft_loss(m_q, val_sft, device)
             print(f"  [Mixed E8 QAT step {stp:3d}/{steps}] ste_sft_ppl={vp:.2f}", flush=True)
 
+    from imf.imf_container import IMFReader as _SrcReader
+    _r_src = _SrcReader(str(src_path))
+    _src_cfg = _r_src.get_config()
+    _r_src.close()
+
     tmp_dst = dst_path.with_suffix(".imf.tmp")
     w = IMFWriter(
         str(tmp_dst),
@@ -225,6 +230,7 @@ def mixed_e8_qat_export(
             "max_seq_len": max_seq_len,
             "rope_base": rope_base,
             "quantization": f"e8_mixed_2b4b_parity_bs{block_size}",
+            **({"lean4_ascii_bridge": True} if _src_cfg.get("lean4_ascii_bridge") else {}),
         },
         version=2,
     )

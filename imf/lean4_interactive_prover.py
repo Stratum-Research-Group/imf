@@ -35,6 +35,42 @@ import torch
 
 ALLOWED_CIC_AXIOMS: Set[str] = {"propext", "Classical.choice", "choice", "Quot.sound"}
 
+LEAN4_UNICODE_TABLE: Tuple[Tuple[str, str], ...] = (
+    ("⁻¹", "__inv_"),
+    ("ℝ", "__R_"), ("ℕ", "__N_"), ("ℤ", "__Z_"), ("ℚ", "__Q_"), ("ℂ", "__C_"),
+    ("≤", "__le_"), ("≥", "__ge_"), ("≠", "__ne_"),
+    ("←", "__lar_"), ("→", "__rar_"), ("↔", "__iff_"), ("↦", "__map_"),
+    ("∀", "__all_"), ("∃", "__ex_"), ("∧", "__and_"), ("∨", "__or_"), ("¬", "__not_"),
+    ("⟨", "__la_"), ("⟩", "__ra_"), ("‖", "__nrm_"), ("ᵀ", "__tr_"),
+    ("∈", "__in_"), ("∉", "__nin_"), ("⊆", "__sub_"), ("∩", "__cap_"), ("∪", "__cup_"),
+    ("∑", "__sum_"), ("∏", "__prd_"), ("∫", "__int_"), ("∂", "__prt_"),
+    ("·", "__dot_"), ("•", "__sml_"), ("∘", "__cmp_"), ("×", "__mul_"), ("⊗", "__otm_"),
+    ("∣", "__dvd_"), ("≃", "__eqv_"), ("∞", "__inf_"),
+    ("₀", "__s0_"), ("₁", "__s1_"), ("₂", "__s2_"), ("₃", "__s3_"), ("₊", "__sp_"),
+    ("α", "__ga_"), ("β", "__gb_"), ("δ", "__gd_"), ("ε", "__gep_"),
+    ("η", "__get_"), ("θ", "__gth_"), ("ι", "__gio_"), ("κ", "__gka_"),
+    ("μ", "__gmu_"), ("ν", "__gnu_"), ("ξ", "__gxi_"), ("ρ", "__grh_"),
+    ("σ", "__gsi_"), ("τ", "__gta_"), ("φ", "__gph_"), ("χ", "__gch_"),
+    ("ψ", "__gps_"), ("ω", "__gom_"), ("Γ", "__gGa_"), ("Δ", "__gDe_"),
+    ("Λ", "__gLa_"), ("Ω", "__gOm_"),
+)
+
+
+def lean4_to_ascii(text: str) -> str:
+    """Lossless zero-`<unk>` ASCII bijection for Mathlib Unicode declarations and tactic proofs."""
+    out = text.replace("__", "__du_")
+    for uni, asc in LEAN4_UNICODE_TABLE:
+        out = out.replace(uni, asc)
+    return "".join(f"__u{ord(c):04x}_" if ord(c) > 127 else c for c in out)
+
+
+def ascii_to_lean4(text: str) -> str:
+    """Exact inverse of `lean4_to_ascii`: restores all Mathlib Unicode operators, binders, and types."""
+    out = re.sub(r"__u([0-9a-fA-F]{4,6})_", lambda m: chr(int(m.group(1), 16)), text)
+    for uni, asc in reversed(LEAN4_UNICODE_TABLE):
+        out = out.replace(asc, uni)
+    return out.replace("__du_", "__")
+
 # Domain-general Mathlib decision tactics (zero problem-specific constants!)
 PORTFOLIO_DECISION_PROOFS: Tuple[str, ...] = (
     "by ring",
@@ -528,14 +564,24 @@ def _probe_subgoals_lean4(
     bench_items: Sequence[dict],
     openers_by_idx: Dict[int, List[str]],
     timeout_s: float = 90.0,
+    _parallel_root: bool = True,
 ) -> Dict[int, List[Tuple[str, str]]]:
     """
-    Runs 1st-ply structural openers in a single `lake env lean --stdin` pass (`by <opener>; done`)
-    and captures the exact intermediate `unsolved goals` compiler state `(opener, unsolved_goal_state)`
-    for 2nd-ply neural + combinatorial subgoal search!
+    Runs 1st-ply structural openers in bounded `<= 20`-theorem chunks across 4 parallel Lean 4 workers
+    and captures intermediate `unsolved goals` compiler states `(opener, unsolved_goal_state)`.
     """
+    from concurrent.futures import ThreadPoolExecutor
+
     if not openers_by_idx:
         return {}
+    keys = sorted(openers_by_idx.keys())
+    if len(keys) > 20 and _parallel_root:
+        chunks = [{k: openers_by_idx[k] for k in keys[i : i + 20]} for i in range(0, len(keys), 20)]
+        merged: Dict[int, List[Tuple[str, str]]] = {}
+        with ThreadPoolExecutor(max_workers=min(8, len(chunks))) as pool:
+            for fut in [pool.submit(_probe_subgoals_lean4, bench_items, ch, timeout_s, False) for ch in chunks]:
+                merged.update(fut.result())
+        return merged
     src_lines = ["import Mathlib", "noncomputable section", "open Classical BigOperators Finset"]
     meta: List[Tuple[int, str, int]] = []  # (bench_idx, opener, start_line_1idx)
     cur_ln = 4
@@ -620,24 +666,60 @@ def sanitize_proof_candidate(raw: str) -> str:
         txt = txt.split("```", 1)[1].split("```", 1)[0].strip()
     if ":=" in txt and txt.lstrip().startswith(("theorem ", "lemma ", "noncomputable ")):
         txt = txt.split(":=", 1)[1].strip()
-    for stop_tok in ("\ntheorem ", "\nlemma ", "\n#print ", "\n/--", "\nend ", "\nsection "):
+    for stop_tok in ("\ntheorem ", "\nlemma ", "\n#print ", "\n/--", "\nend ", "\nsection ", "\n###", "\ndef "):
         if stop_tok in txt:
             txt = txt.split(stop_tok, 1)[0].strip()
-    # Drop trailing truncated lines that have unbalanced brackets/parens
-    lines = [ln.rstrip() for ln in txt.splitlines() if ln.strip()]
+    # Strip unclosed block comments or odd double-quotes that could leak past `end sec_...`
+    if "/-" in txt and "-/" not in txt:
+        txt = txt.split("/-", 1)[0].strip()
+    lines = [ln.rstrip() for ln in txt.splitlines() if ln.strip() and ln.count('"') % 2 == 0]
     while len(lines) > 1:
         joined = "\n".join(lines)
-        if joined.count("(") == joined.count(")") and joined.count("[") == joined.count("]") and joined.count("⟨") == joined.count("⟩"):
+        if (
+            joined.count("(") == joined.count(")")
+            and joined.count("[") == joined.count("]")
+            and joined.count("{") == joined.count("}")
+            and joined.count("⟨") == joined.count("⟩")
+        ):
             break
         lines.pop()
     txt = "\n".join(lines).strip()
     if not txt:
         return "by simp"
-    if not txt.startswith("by") and "\n" not in txt and any(
-        txt.startswith(t)
-        for t in ("simp", "ring", "omega", "linarith", "nlinarith", "norm_num", "aesop", "decide", "exact ", "rw ", "intro ", "ext", "positivity")
+    joined_chk = txt
+    if (
+        joined_chk.count("(") != joined_chk.count(")")
+        or joined_chk.count("[") != joined_chk.count("]")
+        or joined_chk.count("{") != joined_chk.count("}")
+        or joined_chk.count("⟨") != joined_chk.count("⟩")
     ):
-        txt = "by " + txt
+        return "by simp"
+
+    valid_tactic_starts = (
+        "simp", "ring", "omega", "linarith", "nlinarith", "norm_num", "aesop", "decide",
+        "exact ", "apply ", "refine ", "rw ", "intro", "ext", "positivity", "have ",
+        "rcases ", "obtain ", "cases ", "induction ", "constructor", "split_ifs", "funext", "congr", "rfl", " trivial", "tauto", "abel", "field_simp", "push_neg", "contrapose",
+    )
+    if not (txt == "by" or txt.startswith(("by ", "by\n", "by\t"))):
+        if txt.startswith(valid_tactic_starts):
+            txt = ("by " + txt) if "\n" not in txt else ("by\n  " + "\n  ".join(ln.lstrip() for ln in txt.splitlines()))
+        else:
+            return "by simp"
+
+    # Enforce strict >= 2-space indentation on all lines after `by` so Lean 4 parser ALWAYS recovers locally!
+    out_lines = txt.splitlines()
+    if len(out_lines) > 1:
+        head = out_lines[0].strip()
+        rest = []
+        for ln in out_lines[1:]:
+            s_ln = ln.strip()
+            if not s_ln:
+                continue
+            indent = len(ln) - len(ln.lstrip(" "))
+            rest.append(ln if indent >= 2 else ("  " + s_ln))
+        txt = head + ("\n" + "\n".join(rest) if rest else " simp")
+    elif txt == "by":
+        txt = "by simp"
     return txt
 
 
@@ -646,21 +728,60 @@ def _verify_candidate_grid_lean4(
     candidates_by_idx: Dict[int, List[str]],
     tag_prefix: str = "cand",
     timeout_s: float = 110.0,
+    _parallel_root: bool = True,
 ) -> Tuple[Dict[int, str], Dict[int, str]]:
     """
-    Verifies multiple candidate proofs per theorem in `lake env lean --stdin`, automatically
-    splitting grids > 160 candidates into bounded chunks so `import Mathlib` + 500+ tactics
-    can never hit subprocess timeout.
+    Verifies multiple candidate proofs per theorem in `lake env lean --stdin`, partitioning
+    large grids into `<= 65`-candidate chunks and executing chunks across up to 4 parallel
+    Lean 4 worker processes so `LeanBench-100` never hits subprocess timeouts.
     """
+    from concurrent.futures import ThreadPoolExecutor
+
     all_keys = sorted(candidates_by_idx.keys())
     total_cands = sum(len(candidates_by_idx[k]) for k in all_keys)
-    if total_cands > 90 and len(all_keys) > 1:
-        verified_all: Dict[int, str] = {}
-        diag_all: Dict[int, str] = {}
+    if total_cands > 65 and len(all_keys) > 1:
+        if _parallel_root:
+            chunks: List[Dict[int, List[str]]] = []
+            cur_d: Dict[int, List[str]] = {}
+            cur_n = 0
+            for k in all_keys:
+                kc = len(candidates_by_idx[k])
+                if cur_d and cur_n + kc > 65:
+                    chunks.append(cur_d)
+                    cur_d = {}
+                    cur_n = 0
+                cur_d[k] = candidates_by_idx[k]
+                cur_n += kc
+            if cur_d:
+                chunks.append(cur_d)
+            verified_all: Dict[int, str] = {}
+            diag_all: Dict[int, str] = {}
+            with ThreadPoolExecutor(max_workers=min(8, len(chunks))) as pool:
+                futs = [
+                    pool.submit(
+                        _verify_candidate_grid_lean4,
+                        bench_items,
+                        ch,
+                        f"{tag_prefix}c{ci}",
+                        timeout_s,
+                        False,
+                    )
+                    for ci, ch in enumerate(chunks)
+                ]
+                for fut in futs:
+                    v_h, d_h = fut.result()
+                    verified_all.update(v_h)
+                    diag_all.update(d_h)
+            return verified_all, diag_all
+
+        verified_all = {}
+        diag_all = {}
         mid = len(all_keys) // 2
         for half_i, sub_keys in enumerate((all_keys[:mid], all_keys[mid:])):
             sub_dict = {k: candidates_by_idx[k] for k in sub_keys}
-            v_h, d_h = _verify_candidate_grid_lean4(bench_items, sub_dict, tag_prefix=f"{tag_prefix}h{half_i}", timeout_s=timeout_s)
+            v_h, d_h = _verify_candidate_grid_lean4(
+                bench_items, sub_dict, tag_prefix=f"{tag_prefix}h{half_i}", timeout_s=timeout_s, _parallel_root=False
+            )
             verified_all.update(v_h)
             diag_all.update(d_h)
         return verified_all, diag_all
@@ -726,11 +847,25 @@ def _verify_candidate_grid_lean4(
 
     if unprinted_by_idx:
         tot_unp = sum(len(v) for v in unprinted_by_idx.values())
+        unp_keys = sorted(unprinted_by_idx.keys())
         if tot_unp < len(meta_map):
-            v2, _ = _verify_candidate_grid_lean4(bench_items, unprinted_by_idx, tag_prefix=tag_prefix + "_r", timeout_s=75.0)
+            v2, _ = _verify_candidate_grid_lean4(
+                bench_items, unprinted_by_idx, tag_prefix=tag_prefix + "_r", timeout_s=75.0, _parallel_root=False
+            )
             verified.update(v2)
-        elif len(meta_map) > 1 and "_drop0" not in tag_prefix:
-            # First candidate caused a fatal Lean 4 parser abort -> drop culprit `meta_map[0]` and re-verify remaining!
+        elif len(unp_keys) > 1 and tag_prefix.count("_bs") < 2:
+            # A fatal Lean 4 parser error aborted `#print axioms` early -> bisect at most 2 levels!
+            mid_u = len(unp_keys) // 2
+            for hi_u, sk_u in enumerate((unp_keys[:mid_u], unp_keys[mid_u:])):
+                v_u, _ = _verify_candidate_grid_lean4(
+                    bench_items,
+                    {k: unprinted_by_idx[k] for k in sk_u},
+                    tag_prefix=f"{tag_prefix}_bs{hi_u}",
+                    timeout_s=60.0,
+                    _parallel_root=False,
+                )
+                verified.update(v_u)
+        elif len(meta_map) > 1 and tag_prefix.count("_d0") < 1:
             first_idx = meta_map[0][1]
             trimmed = {k: list(v) for k, v in unprinted_by_idx.items()}
             if first_idx in trimmed and trimmed[first_idx]:
@@ -738,7 +873,9 @@ def _verify_candidate_grid_lean4(
                 if not trimmed[first_idx]:
                     del trimmed[first_idx]
             if trimmed:
-                v2, _ = _verify_candidate_grid_lean4(bench_items, trimmed, tag_prefix=tag_prefix + "_drop0", timeout_s=75.0)
+                v2, _ = _verify_candidate_grid_lean4(
+                    bench_items, trimmed, tag_prefix=tag_prefix + "_d0", timeout_s=60.0, _parallel_root=False
+                )
                 verified.update(v2)
 
     # Extract concise compiler error / unsolved goal per open theorem from `<stdin>:LINE:COL: error: ...`
@@ -793,7 +930,10 @@ class CompilerGuidedLean4Prover:
     def _batch_generate(self, prompts: List[str], max_new: int = 88, temp: float = 0.0, rep_pen: float = 1.08) -> List[str]:
         from scripts.eval_wave2_humaneval_gsm8k_1b import gen_batch
 
-        return gen_batch(self.model, self.tok, prompts, self.device, max_new=max_new, temp=temp, rep_pen=rep_pen)
+        use_bridge = bool(getattr(self.model, "lean4_ascii_bridge", False))
+        enc_prompts = [lean4_to_ascii(p) for p in prompts] if use_bridge else prompts
+        raw_outs = gen_batch(self.model, self.tok, enc_prompts, self.device, max_new=max_new, temp=temp, rep_pen=rep_pen)
+        return [ascii_to_lean4(o) for o in raw_outs] if use_bridge else raw_outs
 
     def prove_benchmark(
         self,
@@ -942,4 +1082,5 @@ class CompilerGuidedLean4Prover:
             "compiler_guided_closed_loop_count": f"{len(solved)}/{total}",
             "ply2_subgoal_nodes_registered": subgoal_nodes_registered,
             "solved_theorem_ids": [bench_items[i]["id"] for i in sorted(solved.keys())],
+            "verified_proofs_by_id": {bench_items[i]["id"]: solved[i] for i in sorted(solved.keys())},
         }

@@ -942,3 +942,74 @@ def test_nilpotent_wy_4bit_swiglu_and_pal_solver():
     assert sanitize_proof_candidate("```lean\nby\n  ring\n```") == "by\n  ring"
     assert "thm_ok" in parse_print_axioms_clean("'thm_ok' depends on axioms: [propext, choice, Quot.sound]")
     assert "thm_bad" not in parse_print_axioms_clean("'thm_bad' depends on axioms: [propext, sorryAx, Quot.sound]")
+
+
+def test_leech24_u64_packed_linear_gptq_and_imf_roundtrip(tmp_path):
+    import torch.nn.functional as F
+    from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+    from imf.triton_leech24_linear import (
+        Leech24PackedLinear,
+        dequantize_leech24_two_shell_u64_reference,
+        export_model_to_leech24_imf,
+        load_leech24_imf_checkpoint,
+        quantize_leech24_two_shell_u64,
+        quantize_leech24_two_shell_u64_gptq,
+    )
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
+    torch.manual_seed(26)
+
+    # 1. Non-divisible-by-24 shape (`in_features=80`, `out_features=64`) + CUDA vs reference bit-exactness
+    w = torch.randn(64, 80, device=device, dtype=dtype) * 0.03
+    recon, pk_u8 = quantize_leech24_two_shell_u64(w, omp_iters=1)
+    assert pk_u8.shape == (64, ((80 + 23) // 24) * 8)
+    ref_deq = dequantize_leech24_two_shell_u64_reference(pk_u8.to(device), 64, 80, dtype=torch.float32)
+    assert float((recon.float() - ref_deq).abs().max().item()) < 5e-4
+
+    lin_l24 = Leech24PackedLinear(80, 64, pk_u8).to(device)
+    for M in (1, 5, 16):
+        x = torch.randn(M, 80, device=device, dtype=dtype)
+        y_l24 = lin_l24(x).float()
+        y_ref = F.linear(x.float(), ref_deq)
+        assert float((y_l24 - y_ref).abs().max().item()) < 5e-2
+
+    # 2. Block-24 GPTQ strictly lowers activation reconstruction error on correlated inputs
+    u_act = torch.randn(72, 12, device=device)
+    x_cal = torch.randn(256, 12, device=device) @ u_act.T + 0.05 * torch.randn(256, 72, device=device)
+    w_corr = torch.randn(64, 72, device=device) * 0.03
+    y_true = x_cal @ w_corr.T
+    q_omp, _ = quantize_leech24_two_shell_u64(w_corr, omp_iters=1)
+    q_gptq, pk_gptq = quantize_leech24_two_shell_u64_gptq(
+        w_corr, (x_cal.T @ x_cal) / x_cal.size(0), omp_iters=1
+    )
+    err_omp = float((x_cal @ q_omp.T - y_true).norm().item())
+    err_gptq = float((x_cal @ q_gptq.T - y_true).norm().item())
+    assert err_gptq < err_omp * 0.75
+    assert pk_gptq.shape == (64, (72 // 24) * 8)
+
+    # 3. Full `.imf` v2 export + reload into `Leech24PackedLinear` modules
+    m_dense = IMFNextGenPolytopeLM(
+        vocab_size=64,
+        d_model=72,
+        num_layers=1,
+        num_heads=4,
+        num_experts=4,
+        top_k=2,
+        use_symplectic_clutch=True,
+        use_block_diagonal_clutch=True,
+    ).to(device).eval()
+    cal_ids = torch.randint(1, 60, (4, 16), device=device)
+    l24_path = tmp_path / "leech24_model.imf"
+    meta = export_model_to_leech24_imf(
+        m_dense,
+        l24_path,
+        model_config={"vocab_size": 64, "d_model": 72, "num_layers": 1, "num_heads": 4, "num_experts": 4, "top_k": 2},
+        calibration_input_ids=cal_ids,
+    )
+    assert meta["quantized_linear_layers"] > 0 and l24_path.exists()
+    m_l24 = load_leech24_imf_checkpoint(l24_path, device=device)
+    assert isinstance(m_l24.layers[0].qkv, Leech24PackedLinear)
+    logits, _ = m_l24(cal_ids[:2])
+    assert logits.shape == (2, 16, 64) and torch.isfinite(logits).all()
+
