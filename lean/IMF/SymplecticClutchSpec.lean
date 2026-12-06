@@ -677,6 +677,71 @@ theorem leech24_bihalf_shape_norm_and_direct_sum_kissing
     ring
   exact ⟨hv_sq, hv_mod, hprod⟩
 
+/-- Symplectic Lie-Algebraic Generator Merge Closure & Exact Cayley Orthogonality
+    (`scripts/run_wave5_prover_slerp_drafter.py::symplectic_slerp_state_dict`):
+    for any two skew-symmetric generators `Ω₁, Ω₂ : Matrix (Fin n) (Fin n) ℝ` (`Ω₁ᵀ = -Ω₁`, `Ω₂ᵀ = -Ω₂`)
+    and any interpolation scalar `t : ℝ`, the merged generator `Ω_t = (1 - t) • Ω₁ + t • Ω₂` remains
+    strictly skew-symmetric (`Ω_tᵀ = -Ω_t` in `so(n)`), and its rational Cayley transform
+    `U_t = (1 + Ω_t)⁻¹ * (1 - Ω_t)` is strictly orthogonal (`U_tᵀ * U_t = 1`). -/
+theorem symplectic_slerp_lie_generator_convex_skew_closure {n : ℕ}
+    (Ω₁ Ω₂ : Matrix (Fin n) (Fin n) ℝ)
+    (hΩ₁ : Ω₁ᵀ = -Ω₁) (hΩ₂ : Ω₂ᵀ = -Ω₂) (t : ℝ) :
+    let Ω_t : Matrix (Fin n) (Fin n) ℝ := (1 - t) • Ω₁ + t • Ω₂
+    let U_t : Matrix (Fin n) (Fin n) ℝ := (1 + Ω_t)⁻¹ * (1 - Ω_t)
+    (Ω_tᵀ = -Ω_t) ∧ (U_tᵀ * U_t = 1) := by
+  intro Ω_t U_t
+  have hskew : Ω_tᵀ = -Ω_t := by
+    simp only [Ω_t, Matrix.transpose_add, Matrix.transpose_smul, hΩ₁, hΩ₂, smul_neg, neg_add_rev]
+    abel
+  exact ⟨hskew, cayley_orthogonal Ω_t hskew⟩
+
+/-- Continual FWSP + DUNE Active-Set Additivity, Protected-Subspace Zero-Drift, & Exact Unlearning
+    (`imf/fwsp_protected_editor.py::ContinualFWSPDuneConsolidator`):
+    given orthonormal protected basis `Q : Matrix (Fin d) (Fin r) ℝ` (`Qᵀ * Q = 1`), complementary
+    projector `P_perp = 1 - Q * Qᵀ`, any regularized Gram inverse `M : Matrix (Fin d) (Fin d) ℝ`,
+    and DUNE per-node cross-residual sums `C_A, C_B : Matrix (Fin d) (Fin m) ℝ`, defining the
+    closed-form FWSP weight patch `Δ(C) = (P_perp * (M * (P_perp * C)))ᵀ`:
+      1. `Δ(C_A + C_B) = Δ(C_A) + Δ(C_B)` (exact active-set linearity across DUNE valid memories),
+      2. `(W_base + α • Δ(C_A)) * Q = W_base * Q` (zero interference on `span(Q)` for any step `α : ℝ`), and
+      3. `(W_base + α • Δ(C_A + C_B)) - α • Δ(C_B) = W_base + α • Δ(C_A)` and `W_base + α • Δ(0) = W_base`
+         (exact reversible unlearning when DUNE falsifies subset `B` or all derived memories!). -/
+theorem continual_fwsp_active_set_additivity_and_exact_unlearning {d r m : ℕ}
+    (Q : Matrix (Fin d) (Fin r) ℝ) (hQ : Qᵀ * Q = 1)
+    (M : Matrix (Fin d) (Fin d) ℝ)
+    (W_base : Matrix (Fin m) (Fin d) ℝ)
+    (C_A C_B : Matrix (Fin d) (Fin m) ℝ) (α : ℝ) :
+    let P_perp : Matrix (Fin d) (Fin d) ℝ := 1 - Q * Qᵀ
+    let Δ : Matrix (Fin d) (Fin m) ℝ → Matrix (Fin m) (Fin d) ℝ :=
+      fun C => (P_perp * (M * (P_perp * C)))ᵀ
+    (Δ (C_A + C_B) = Δ C_A + Δ C_B) ∧
+    ((W_base + α • Δ C_A) * Q = W_base * Q) ∧
+    ((W_base + α • Δ (C_A + C_B)) - α • Δ C_B = W_base + α • Δ C_A) ∧
+    (W_base + α • Δ 0 = W_base) := by
+  intro P_perp Δ
+  have hsym : P_perpᵀ = P_perp := by
+    simp [P_perp, Matrix.transpose_sub, Matrix.transpose_mul, Matrix.transpose_transpose]
+  have hPQ : P_perp * Q = 0 := by
+    change (1 - Q * Qᵀ) * Q = 0
+    rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_assoc, hQ, Matrix.mul_one, sub_self]
+  have hadd : Δ (C_A + C_B) = Δ C_A + Δ C_B := by
+    simp only [Δ, Matrix.mul_add, Matrix.transpose_add]
+  have hzero_C : Δ 0 = 0 := by
+    simp only [Δ, Matrix.mul_zero, Matrix.transpose_zero]
+  have hΔQ : (Δ C_A) * Q = 0 := by
+    have htr : Δ C_A = (M * (P_perp * C_A))ᵀ * P_perp := by
+      calc
+        Δ C_A = (P_perp * (M * (P_perp * C_A)))ᵀ := rfl
+        _ = (M * (P_perp * C_A))ᵀ * P_perpᵀ := Matrix.transpose_mul P_perp (M * (P_perp * C_A))
+        _ = (M * (P_perp * C_A))ᵀ * P_perp := by rw [hsym]
+    rw [htr, Matrix.mul_assoc, hPQ, Matrix.mul_zero]
+  have hprot : (W_base + α • Δ C_A) * Q = W_base * Q := by
+    rw [Matrix.add_mul, Matrix.smul_mul, hΔQ, smul_zero, add_zero]
+  have hunlearn : (W_base + α • Δ (C_A + C_B)) - α • Δ C_B = W_base + α • Δ C_A := by
+    rw [hadd, smul_add, add_sub_assoc, add_sub_cancel_right]
+  have hrestore : W_base + α • Δ 0 = W_base := by
+    rw [hzero_C, smul_zero, add_zero]
+  exact ⟨hadd, hprot, hunlearn, hrestore⟩
+
 #print axioms symplectic_clutch_skew
 #print axioms symplectic_clutch_cayley_orthogonal
 #print axioms symplectic_clutch_energy_conservation
@@ -700,5 +765,7 @@ theorem leech24_bihalf_shape_norm_and_direct_sum_kissing
 #print axioms dune_stale_closure_monotone_idempotent
 #print axioms leech24_odd_coset_shape_norm_and_mod8
 #print axioms leech24_bihalf_shape_norm_and_direct_sum_kissing
+#print axioms symplectic_slerp_lie_generator_convex_skew_closure
+#print axioms continual_fwsp_active_set_additivity_and_exact_unlearning
 
 end IMF.SymplecticClutch

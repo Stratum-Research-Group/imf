@@ -248,7 +248,11 @@ def parse_lean4_binders(statement: str) -> List[Tuple[List[str], str]]:
             inner = statement[i + 1 : j - 1].strip()
             if ":" in inner:
                 lhs, rhs = inner.split(":", 1)
-                names = [tok for tok in lhs.strip().split() if re.match(r"^[A-Za-z_][A-Za-z0-9_']*$", tok)]
+                names = [
+                    tok
+                    for tok in lhs.strip().split()
+                    if tok.replace("'", "").replace("✝", "").isidentifier()
+                ]
                 if names:
                     binders.append((names, rhs.strip()))
             i = j
@@ -462,11 +466,12 @@ def synthesize_context_aware_tactics(statement: str) -> List[str]:
     # 11. Bipartite Finset double-counting (`hdeg : ∀ p ∈ S, (D.filter (On p)).card = i`)
     if ".filter" in statement and ".card" in statement and forall_hyps:
         hf_nm, hf_typ = forall_hyps[0]
-        m_rel = re.search(r"\.filter\s*\(([A-Za-z0-9_']+)\s+", hf_typ)
+        m_rel = re.search(r"\.filter\s*\(([^\s()]+)\s+", hf_typ)
         if m_rel:
             rel_nm = m_rel.group(1)
             synthesized.append(
                 f"by\n  refine Eq.trans (Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow {rel_nm}).symm ?_\n"
+                f"  dsimp only [Finset.bipartiteAbove]\n"
                 f"  rw [Finset.sum_congr rfl {hf_nm}]\n  simp [Nat.mul_comm]"
             )
 
@@ -649,7 +654,7 @@ def _verify_candidate_grid_lean4(
     """
     all_keys = sorted(candidates_by_idx.keys())
     total_cands = sum(len(candidates_by_idx[k]) for k in all_keys)
-    if total_cands > 160 and len(all_keys) > 1:
+    if total_cands > 90 and len(all_keys) > 1:
         verified_all: Dict[int, str] = {}
         diag_all: Dict[int, str] = {}
         mid = len(all_keys) // 2
@@ -719,9 +724,22 @@ def _verify_candidate_grid_lean4(
         ):
             unprinted_by_idx.setdefault(idx, []).append(prf)
 
-    if unprinted_by_idx and sum(len(v) for v in unprinted_by_idx.values()) < len(meta_map):
-        v2, _ = _verify_candidate_grid_lean4(bench_items, unprinted_by_idx, tag_prefix=tag_prefix + "_r", timeout_s=75.0)
-        verified.update(v2)
+    if unprinted_by_idx:
+        tot_unp = sum(len(v) for v in unprinted_by_idx.values())
+        if tot_unp < len(meta_map):
+            v2, _ = _verify_candidate_grid_lean4(bench_items, unprinted_by_idx, tag_prefix=tag_prefix + "_r", timeout_s=75.0)
+            verified.update(v2)
+        elif len(meta_map) > 1 and "_drop0" not in tag_prefix:
+            # First candidate caused a fatal Lean 4 parser abort -> drop culprit `meta_map[0]` and re-verify remaining!
+            first_idx = meta_map[0][1]
+            trimmed = {k: list(v) for k, v in unprinted_by_idx.items()}
+            if first_idx in trimmed and trimmed[first_idx]:
+                trimmed[first_idx] = trimmed[first_idx][1:]
+                if not trimmed[first_idx]:
+                    del trimmed[first_idx]
+            if trimmed:
+                v2, _ = _verify_candidate_grid_lean4(bench_items, trimmed, tag_prefix=tag_prefix + "_drop0", timeout_s=75.0)
+                verified.update(v2)
 
     # Extract concise compiler error / unsolved goal per open theorem from `<stdin>:LINE:COL: error: ...`
     diagnostics: Dict[int, str] = {}
@@ -833,12 +851,13 @@ class CompilerGuidedLean4Prover:
 
             round_grid: Dict[int, List[str]] = {}
             for pos_i, idx in enumerate(open_idxs):
-                cands_i: List[str] = [rep_g0[pos_i], rep_s1[pos_i]]
-                cands_i.extend(_salvage_prefix_closers([model_rollouts[r][idx] for r in range(n_model_rollouts)]))
+                cands_i: List[str] = []
                 if include_portfolio:
                     cands_i.extend(retrieved_per_open[pos_i])
                     if rnd == 0:
                         cands_i.extend(PORTFOLIO_DECISION_PROOFS)
+                cands_i.extend([rep_g0[pos_i], rep_s1[pos_i]])
+                cands_i.extend(_salvage_prefix_closers([model_rollouts[r][idx] for r in range(n_model_rollouts)]))
                 round_grid[idx] = cands_i
 
             ver_r, diag_r = _verify_candidate_grid_lean4(bench_items, round_grid, tag_prefix=f"rep_{rnd}")

@@ -1,0 +1,50 @@
+{
+  "LinearSoftmaxTopK_NoPolytope": {
+    "params": 115419077,
+    "steps": 2000,
+    "token_steps": 4096000,
+    "final_val_ce": 1.7225,
+    "final_val_ppl": 5.6,
+    "tok_per_s": 14543.2,
+    "expert_load_cv": 0.0402,
+    "effective_rank": 100.87,
+    "participation_ratio": 24.14,
+    "top1_ratio": 0.1713
+  },
+  "ProductOfE8_4x8D_32D": {
+    "params": 115519437,
+    "steps": 2000,
+    "token_steps": 4096000,
+    "final_val_ce": 1.7017,
+    "final_val_ppl": 5.48,
+    "tok_per_s": 14177.7,
+    "expert_load_cv": 0.0004,
+    "effective_rank": 93.08,
+    "participation_ratio": 21.5,
+    "top1_ratio": 0.1842
+  },
+  "Leech24_FullShell196560_24D": {
+    "params": 115486157,
+    "steps": 2000,
+    "token_steps": 4096000,
+    "final_val_ce": 1.7071,
+    "final_val_ppl": 5.51,
+    "tok_per_s": 13853.6,
+    "expert_load_cv": 0.0057,
+    "effective_rank": 93.47,
+    "participation_ratio": 21.45,
+    "top1_ratio": 0.1833
+  },
+  "ProductOfLeech_2x24D_48D": {
+    "params": 115585997,
+    "steps": 2000,
+    "token_steps": 4096000,
+    "final_val_ce": 1.7172,
+    "final_val_ppl": 5.57,
+    "tok_per_s": 11678.5,
+    "expert_load_cv": 0.0015,
+    "effective_rank": 92.04,
+    "participation_ratio": 21.61,
+    "top1_ratio": 0.1811
+  }
+}

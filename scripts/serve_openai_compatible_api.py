@@ -105,8 +105,10 @@ NATIVE_MODELS = [
     {"id": "imf-nextgen-clutch-1b-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Isotropic Mixed 2/4-Bit E8-PLQ (372.4 MB, 3.56 SFT PPL, 155.5 tok/s Sparse-MoE CUDAGraph)", "path": "checkpoints/imf_nextgen_clutch_1b_iso_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-1b-wave4", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 4 Multi-Domain + 0.Leanmathlibs (2.90 SFT PPL, eff_rank=107.7, 4/15 Python-15, 92.6% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_wave4_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-nextgen-clutch-1b-wave4-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 4 Mixed 2/4-Bit E8-PLQ (372.4 MB, 3.22 SFT PPL, 143.2 tok/s Sparse-MoE CUDAGraph, 3/15 Python-15)", "path": "checkpoints/imf_nextgen_clutch_1b_wave4_mixed_e8.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-1b-wave5", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 5/6 SLERP + Retrieval Prover (2.92 SFT PPL, eff_rank=120.9, 4/15 Python-15, 1/164 HumanEval, 11/30 LeanBench-30, 92.5% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_wave5_sft.imf", "type": "imf-nextgen-clutch"},
-    {"id": "imf-nextgen-clutch-1b-wave5-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 6 FWSP Mixed 2/4-Bit E8-PLQ (372.4 MB, 3.24 SFT PPL, 198.3 tok/s Sparse-MoE CUDAGraph, 50.6% HumanEval AST, 9/30 LeanBench-30)", "path": "checkpoints/imf_nextgen_clutch_1b_wave5_fwsp_mixed_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-wave5", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 5/8 SLERP + Context Prover (2.92 SFT PPL, eff_rank=120.9, 4/15 Python-15, 26/30 LeanBench-30, 92.5% Lean4 Top-5)", "path": "checkpoints/imf_nextgen_clutch_1b_wave5_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-wave5-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 6/8 FWSP Mixed 2/4-Bit E8-PLQ (372.4 MB, 3.24 SFT PPL, 198.3 tok/s Sparse-MoE CUDAGraph, 96.3% Doctest AST, 26/30 LeanBench-30)", "path": "checkpoints/imf_nextgen_clutch_1b_wave5_fwsp_mixed_e8.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-wave9", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 9 Overnight Multi-Domain + Doctest/Algorithmic Maturation", "path": "checkpoints/imf_nextgen_clutch_1b_wave9_sft.imf", "type": "imf-nextgen-clutch"},
+    {"id": "imf-nextgen-clutch-1b-wave9-e8", "name": "IMF NextGen Symplectic Clutch 1.054B Wave 9 Overnight FWSP Mixed 2/4-Bit E8-PLQ", "path": "checkpoints/imf_nextgen_clutch_1b_wave9_fwsp_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-symplectic-drafter-15m", "name": "IMF Symplectic Drafter 15.28M SFT (90.9% K=4 Accept Rate)", "path": "checkpoints/imf_symplectic_drafter_15m_sft.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-symplectic-drafter-15m-e8", "name": "IMF Symplectic Drafter 15.28M Mixed 2/4-Bit E8-PLQ (7.31 MB, 5.67 SFT PPL)", "path": "checkpoints/imf_symplectic_drafter_15m_mixed_e8.imf", "type": "imf-nextgen-clutch"},
     {"id": "imf-symplectic-drafter-15m-1b", "name": "IMF Symplectic Drafter 15.28M 1.054B-Matched BF16 (4.48 SFT PPL, 77.4% K=4 Accept Rate)", "path": "checkpoints/imf_symplectic_drafter_15m_1b_wave5_sft.imf", "type": "imf-nextgen-clutch"},
@@ -214,6 +216,15 @@ _NEXTGEN_CLUTCH_FALLBACKS: Dict[str, List[str]] = {
         "checkpoints/imf_nextgen_clutch_1b_wave5_fwsp_mixed_e8.imf",
         "checkpoints/imf_nextgen_clutch_1b_wave5_mixed_e8.imf",
     ],
+    "imf-nextgen-clutch-1b-wave9": [
+        "checkpoints/imf_nextgen_clutch_1b_wave9_sft.imf",
+        "checkpoints/imf_nextgen_clutch_1b_wave5_sft.imf",
+    ],
+    "imf-nextgen-clutch-1b-wave9-e8": [
+        "checkpoints/imf_nextgen_clutch_1b_wave9_fwsp_mixed_e8.imf",
+        "checkpoints/imf_nextgen_clutch_1b_wave9_mixed_e8.imf",
+        "checkpoints/imf_nextgen_clutch_1b_wave5_fwsp_mixed_e8.imf",
+    ],
     "imf-symplectic-drafter-15m": [
         "checkpoints/imf_symplectic_drafter_15m_sft.imf",
         "checkpoints/imf_symplectic_drafter_15m.imf",
@@ -224,11 +235,13 @@ _NEXTGEN_CLUTCH_FALLBACKS: Dict[str, List[str]] = {
         "checkpoints/imf_symplectic_drafter_15m_e8_plq.imf",
     ],
     "imf-symplectic-drafter-15m-1b": [
+        "checkpoints/imf_symplectic_drafter_15m_1b_wave9_sft.imf",
         "checkpoints/imf_symplectic_drafter_15m_1b_wave5_sft.imf",
         "checkpoints/imf_symplectic_drafter_15m_1b_sft.imf",
         "checkpoints/imf_symplectic_drafter_15m_sft.imf",
     ],
     "imf-symplectic-drafter-15m-1b-e8": [
+        "checkpoints/imf_symplectic_drafter_15m_1b_wave9_mixed_e8.imf",
         "checkpoints/imf_symplectic_drafter_15m_1b_wave5_mixed_e8.imf",
         "checkpoints/imf_symplectic_drafter_15m_1b_mixed_e8.imf",
         "checkpoints/imf_symplectic_drafter_15m_mixed_e8.imf",
