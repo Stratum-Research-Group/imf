@@ -166,10 +166,10 @@ class HolographicSequenceBlock(nn.Module):
     pre-norm residual connections and an FFN, matching IMFCayleySequenceLayer's API.
     """
 
-    def __init__(self, dim: int, init_decay: float = 0.95, unitary_keys: bool = True, shift_keys: bool = False, matrix_state: bool = False):
+    def __init__(self, dim: int, init_decay: float = 0.95, unitary_keys: bool = True, shift_keys: bool = False, matrix_state: bool = False, int8_state: bool = False):
         super().__init__()
         self.norm1 = nn.LayerNorm(dim)
-        self.hrr = HolographicHRRState(dim, init_decay=init_decay, unitary_keys=unitary_keys, shift_keys=shift_keys, matrix_state=matrix_state)
+        self.hrr = HolographicHRRState(dim, init_decay=init_decay, unitary_keys=unitary_keys, shift_keys=shift_keys, matrix_state=matrix_state, int8_state=int8_state)
         self.norm2 = nn.LayerNorm(dim)
         self.ffn = nn.Sequential(
             nn.Linear(dim, dim * 2),
