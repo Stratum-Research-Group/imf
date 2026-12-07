@@ -117,6 +117,7 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         conv_kernel_size: int = 4,
         layerscale_init: float = 0.0,
         rope: bool = False,
+        out_gate: bool = False,
     ):
         super().__init__()
         self._use_swiglu = swiglu
@@ -128,6 +129,7 @@ class IMFMultiHeadDecoderBlock(nn.Module):
                                        per_token_gamma=per_token_gamma, erase=erase, qk_norm=qk_norm, rope=rope)
         self.ls1 = nn.Parameter(torch.full((d_model,), layerscale_init)) if layerscale_init > 0.0 else None
         self.ls2 = nn.Parameter(torch.full((d_model,), layerscale_init)) if layerscale_init > 0.0 else None
+        self.out_gate = nn.Linear(d_model, d_model, bias=True) if out_gate else None
         self.use_higher_arity = use_higher_arity
         self.use_continuous_simplex = use_continuous_simplex
         self.arity = arity
@@ -157,6 +159,8 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         if getattr(self, "conv", None) is not None:
             h_in = self.conv(h_in.transpose(1, 2))[:, :, :x.size(1)].transpose(1, 2)
         savg_out = self.savg(h_in)
+        if getattr(self, "out_gate", None) is not None:
+            savg_out = savg_out * F.silu(self.out_gate(h_in))
         if getattr(self, "ls1", None) is not None:
             savg_out = savg_out * self.ls1
         x = x + savg_out
@@ -189,6 +193,8 @@ class IMFMultiHeadDecoderBlock(nn.Module):
             next_st = (next_savg, conv_buf)
         else:
             savg_out, next_st = self.savg.step(norm_x, state, int8_state=int8_state)
+        if getattr(self, "out_gate", None) is not None:
+            savg_out = savg_out * F.silu(self.out_gate(norm_x))
         if getattr(self, "ls1", None) is not None:
             savg_out = savg_out * self.ls1
         x_t = x_t + savg_out
@@ -206,7 +212,7 @@ class IMFMultiHeadLM(nn.Module):
                  causal_conv: bool = False, swiglu: bool = False, rmsnorm: bool = False,
                  qk_norm: bool = False, conv_kernel_size: int = 4, layerscale_init: float = 0.0,
                  recursion_embed: bool = False, tie_embeddings: bool = True, rope: bool = False,
-                 mtp_steps: int = 1):
+                 mtp_steps: int = 1, out_gate: bool = False):
         super().__init__()
         self.grad_ckpt = grad_ckpt
         self.mor_recursions = max(1, mor_recursions)
@@ -217,7 +223,7 @@ class IMFMultiHeadLM(nn.Module):
             IMFMultiHeadDecoderBlock(
                 d_model, num_heads, preset=preset, per_token_gamma=per_token_gamma, erase=erase,
                 causal_conv=causal_conv, swiglu=swiglu, rmsnorm=rmsnorm,
-                qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init, rope=rope,
+                qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init, rope=rope, out_gate=out_gate,
             )
             for _ in range(n_layers)
         ])
@@ -407,6 +413,7 @@ def run_benchmark(
     optimizer: str = "adamw",
     rope: bool = False,
     mtp_steps: int = 1,
+    out_gate: bool = False,
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -440,7 +447,7 @@ def run_benchmark(
             mor_recursions=mor_recursions, cross_layer_kv=cross_layer_kv,
             causal_conv=causal_conv, swiglu=swiglu, rmsnorm=rmsnorm,
             qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init,
-            recursion_embed=recursion_embed, tie_embeddings=tie_embeddings, rope=rope, mtp_steps=mtp_steps,
+            recursion_embed=recursion_embed, tie_embeddings=tie_embeddings, rope=rope, mtp_steps=mtp_steps, out_gate=out_gate,
         ).to(device)
     }
 
@@ -592,6 +599,9 @@ def run_benchmark(
                 "recursion_embed": recursion_embed,
                 "layerscale_init": layerscale_init,
                 "tie_embeddings": tie_embeddings,
+                "rope": rope,
+                "mtp_steps": mtp_steps,
+                "out_gate": out_gate,
                 "val_ppl": float(val_ppl),
                 "train_loss": float(loss.item()),
                 "pca_effective_rank": float(extra_metrics.get("pca_effective_rank", 0.0)),
@@ -699,6 +709,7 @@ if __name__ == "__main__":
     parser.add_argument("--optimizer", type=str, default="adamw", choices=["adamw", "muon"], help="Optimizer choice")
     parser.add_argument("--rope", action="store_true", help="Apply RoPE to Q and U in SAVG")
     parser.add_argument("--mtp_steps", type=int, default=1, help="Multi-Token Prediction heads (>1 adds auxiliary future-token loss)")
+    parser.add_argument("--out_gate", action="store_true", help="Add SiLU output gate on SAVG before residual")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -744,4 +755,5 @@ if __name__ == "__main__":
         optimizer=args.optimizer,
         rope=args.rope,
         mtp_steps=args.mtp_steps,
+        out_gate=args.out_gate,
     )

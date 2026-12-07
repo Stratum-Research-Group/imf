@@ -206,7 +206,10 @@ def main():
                                        qk_norm=ckpt.get("qk_norm", False),
                                        recursion_embed=ckpt.get("recursion_embed", False),
                                        layerscale_init=ckpt.get("layerscale_init", 0.0),
-                                       tie_embeddings=ckpt.get("tie_embeddings", True)).to(device)
+                                       tie_embeddings=ckpt.get("tie_embeddings", True),
+                                       rope=ckpt.get("rope", False),
+                                       mtp_steps=ckpt.get("mtp_steps", 1),
+                                       out_gate=ckpt.get("out_gate", False)).to(device)
             state_dict = ckpt["model_state"]
             if args.checkpoint.endswith(".safetensors"):
                 from safetensors.torch import load_file

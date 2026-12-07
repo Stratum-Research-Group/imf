@@ -183,6 +183,7 @@ def test_rope_and_mtp_steps(tmp_path):
     run_benchmark(
         train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
+        out_gate=True,
     )
     assert "Graph break" not in res.stderr
 
@@ -371,6 +372,7 @@ def test_rope_and_mtp_steps(tmp_path):
     run_benchmark(
         train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
+        out_gate=True,
     )
     assert "Graph break" not in res.stderr
 
@@ -505,6 +507,7 @@ def test_rope_and_mtp_steps(tmp_path):
     run_benchmark(
         train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
+        out_gate=True,
     )
     assert "Graph break" not in res.stderr
 
@@ -676,6 +679,7 @@ def test_rope_and_mtp_steps(tmp_path):
     run_benchmark(
         train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
+        out_gate=True,
     )
 
 
@@ -832,4 +836,5 @@ def test_rope_and_mtp_steps(tmp_path):
     run_benchmark(
         train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
+        out_gate=True,
     )
