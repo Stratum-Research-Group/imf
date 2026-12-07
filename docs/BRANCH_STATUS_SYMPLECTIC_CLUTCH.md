@@ -25,6 +25,8 @@
 | IMF MoR (2L $\times$ 3 + `--out_gate --v_residual`) | 2,002,644 | 10,000 | **7.74** | 29.61 ms | `benchmark_results/mor_frontier_2l_3r_outgate_vres_10k.json` |
 | IMF MoR (2L $\times$ 3, `--seq_len 512 --grad_accum 2`) | 1,871,059 | 2,000 | **12.95** | 137.10 ms | `benchmark_results/mor_frontier_2l_3r_seq512_2k.json` |
 | IMF MoR (4L $\times$ 3, `d_model=512`, `--out_gate --v_residual`) | 15,258,280 | 3,000 | **8.82** | 219.71 ms | `benchmark_results/mor_frontier_512d_4l_3r_3k.json` |
+| Standard Causal Transformer (SDPA, 4L, `d_model=512`) | 13,877,760 | 10,000 | 8.60 | 13.57 ms | `benchmark_results/mor_frontier_512d_4l_3r_10k.json` |
+| IMF MoR (4L $\times$ 3, `d_model=512`, `--out_gate --v_residual`) | 15,258,280 | 10,000 | **6.90** | 212.39 ms | `benchmark_results/mor_frontier_512d_4l_3r_10k.json` |
 | Standard Causal Transformer (SDPA, 2L, BPE-1000) | 2,360,320 | 3,000 | 56.75 | 4.80 ms | `benchmark_results/mor_frontier_bpe_2l_3r_3k.json` |
 | IMF MoR (2L $\times$ 3, BPE-1000, `--lr 3e-4`) | 1,984,339 | 3,000 | **29.25** | 22.70 ms | `benchmark_results/mor_frontier_bpe_2l_3r_3k.json` |
 | Standard Causal Transformer (SDPA, 2L, BPE-1000, `--lr 1e-3`) | 2,360,320 | 3,000 | 32.83 | 6.58 ms | `benchmark_results/mor_frontier_bpe_2l_3r_3k_lr1e3.json` |
