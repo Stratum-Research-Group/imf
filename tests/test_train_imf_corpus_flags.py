@@ -139,6 +139,21 @@ def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
     from safetensors.torch import load_file
     loaded = load_file(str(st_path))
     assert any(k.endswith(".__shape__") for k in loaded.keys())
+    assert any(k.endswith(".__group_size__") for k in loaded.keys())
+    # Verify group-wise int4 unpack round-trip matches checkpoint weights closely
+    ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    for k, v in loaded.items():
+        if k.endswith((".__scale__", ".__shape__", ".__group_size__")):
+            continue
+        if f"{k}.__shape__" in loaded:
+            shape = tuple(int(x) for x in loaded[f"{k}.__shape__"].tolist())
+            gs = int(loaded[f"{k}.__group_size__"][0].item())
+            hi = ((v >> 4) & 0x0F).to(torch.int8) - 8
+            lo = (v & 0x0F).to(torch.int8) - 8
+            deq = (torch.stack([hi, lo], dim=-1).reshape(-1).view(-1, gs).float() * loaded[f"{k}.__scale__"].unsqueeze(1)).reshape(-1)
+            numel = ckpt["model_state"][k].numel()
+            max_scale = float(loaded[f"{k}.__scale__"].max().item())
+            assert torch.allclose(deq[:numel].reshape(shape), ckpt["model_state"][k].float(), atol=0.51 * max_scale + 1e-5)
 
     m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1,
                        per_token_gamma=True, erase=True, mor_recursions=3, grad_ckpt=True)
@@ -289,6 +304,21 @@ def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
     from safetensors.torch import load_file
     loaded = load_file(str(st_path))
     assert any(k.endswith(".__shape__") for k in loaded.keys())
+    assert any(k.endswith(".__group_size__") for k in loaded.keys())
+    # Verify group-wise int4 unpack round-trip matches checkpoint weights closely
+    ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    for k, v in loaded.items():
+        if k.endswith((".__scale__", ".__shape__", ".__group_size__")):
+            continue
+        if f"{k}.__shape__" in loaded:
+            shape = tuple(int(x) for x in loaded[f"{k}.__shape__"].tolist())
+            gs = int(loaded[f"{k}.__group_size__"][0].item())
+            hi = ((v >> 4) & 0x0F).to(torch.int8) - 8
+            lo = (v & 0x0F).to(torch.int8) - 8
+            deq = (torch.stack([hi, lo], dim=-1).reshape(-1).view(-1, gs).float() * loaded[f"{k}.__scale__"].unsqueeze(1)).reshape(-1)
+            numel = ckpt["model_state"][k].numel()
+            max_scale = float(loaded[f"{k}.__scale__"].max().item())
+            assert torch.allclose(deq[:numel].reshape(shape), ckpt["model_state"][k].float(), atol=0.51 * max_scale + 1e-5)
 
     m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1,
                        per_token_gamma=True, erase=True, mor_recursions=3, grad_ckpt=True)
@@ -385,6 +415,21 @@ def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
     from safetensors.torch import load_file
     loaded = load_file(str(st_path))
     assert any(k.endswith(".__shape__") for k in loaded.keys())
+    assert any(k.endswith(".__group_size__") for k in loaded.keys())
+    # Verify group-wise int4 unpack round-trip matches checkpoint weights closely
+    ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    for k, v in loaded.items():
+        if k.endswith((".__scale__", ".__shape__", ".__group_size__")):
+            continue
+        if f"{k}.__shape__" in loaded:
+            shape = tuple(int(x) for x in loaded[f"{k}.__shape__"].tolist())
+            gs = int(loaded[f"{k}.__group_size__"][0].item())
+            hi = ((v >> 4) & 0x0F).to(torch.int8) - 8
+            lo = (v & 0x0F).to(torch.int8) - 8
+            deq = (torch.stack([hi, lo], dim=-1).reshape(-1).view(-1, gs).float() * loaded[f"{k}.__scale__"].unsqueeze(1)).reshape(-1)
+            numel = ckpt["model_state"][k].numel()
+            max_scale = float(loaded[f"{k}.__scale__"].max().item())
+            assert torch.allclose(deq[:numel].reshape(shape), ckpt["model_state"][k].float(), atol=0.51 * max_scale + 1e-5)
 
     m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1,
                        per_token_gamma=True, erase=True, mor_recursions=3, grad_ckpt=True)
@@ -518,6 +563,21 @@ def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
     from safetensors.torch import load_file
     loaded = load_file(str(st_path))
     assert any(k.endswith(".__shape__") for k in loaded.keys())
+    assert any(k.endswith(".__group_size__") for k in loaded.keys())
+    # Verify group-wise int4 unpack round-trip matches checkpoint weights closely
+    ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    for k, v in loaded.items():
+        if k.endswith((".__scale__", ".__shape__", ".__group_size__")):
+            continue
+        if f"{k}.__shape__" in loaded:
+            shape = tuple(int(x) for x in loaded[f"{k}.__shape__"].tolist())
+            gs = int(loaded[f"{k}.__group_size__"][0].item())
+            hi = ((v >> 4) & 0x0F).to(torch.int8) - 8
+            lo = (v & 0x0F).to(torch.int8) - 8
+            deq = (torch.stack([hi, lo], dim=-1).reshape(-1).view(-1, gs).float() * loaded[f"{k}.__scale__"].unsqueeze(1)).reshape(-1)
+            numel = ckpt["model_state"][k].numel()
+            max_scale = float(loaded[f"{k}.__scale__"].max().item())
+            assert torch.allclose(deq[:numel].reshape(shape), ckpt["model_state"][k].float(), atol=0.51 * max_scale + 1e-5)
 
     m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1,
                        per_token_gamma=True, erase=True, mor_recursions=3, grad_ckpt=True)
@@ -636,6 +696,21 @@ def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
     from safetensors.torch import load_file
     loaded = load_file(str(st_path))
     assert any(k.endswith(".__shape__") for k in loaded.keys())
+    assert any(k.endswith(".__group_size__") for k in loaded.keys())
+    # Verify group-wise int4 unpack round-trip matches checkpoint weights closely
+    ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    for k, v in loaded.items():
+        if k.endswith((".__scale__", ".__shape__", ".__group_size__")):
+            continue
+        if f"{k}.__shape__" in loaded:
+            shape = tuple(int(x) for x in loaded[f"{k}.__shape__"].tolist())
+            gs = int(loaded[f"{k}.__group_size__"][0].item())
+            hi = ((v >> 4) & 0x0F).to(torch.int8) - 8
+            lo = (v & 0x0F).to(torch.int8) - 8
+            deq = (torch.stack([hi, lo], dim=-1).reshape(-1).view(-1, gs).float() * loaded[f"{k}.__scale__"].unsqueeze(1)).reshape(-1)
+            numel = ckpt["model_state"][k].numel()
+            max_scale = float(loaded[f"{k}.__scale__"].max().item())
+            assert torch.allclose(deq[:numel].reshape(shape), ckpt["model_state"][k].float(), atol=0.51 * max_scale + 1e-5)
 
     m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1,
                        per_token_gamma=True, erase=True, mor_recursions=3, grad_ckpt=True)

@@ -584,15 +584,20 @@ def run_benchmark(
                         sd[k] = (t / scale).round().clamp(-127, 127).to(torch.int8)
                         sd[f"{k}.__scale__"] = scale.to(torch.float32)
                     elif quantize_export == "int4" and t.is_floating_point() and t.ndim >= 2:
-                        scale = (t.abs().max() / 7.0).clamp(min=1e-8)
-                        q = (t / scale).round().clamp(-7, 7).to(torch.int8) + 8
-                        flat = q.reshape(-1)
-                        if flat.numel() % 2 != 0:
-                            flat = torch.cat([flat, torch.zeros(1, dtype=torch.int8)])
-                        packed = (flat[0::2].to(torch.uint8) << 4) | (flat[1::2].to(torch.uint8) & 0x0F)
+                        gs = 32
+                        flat = t.reshape(-1)
+                        pad = (-flat.numel()) % gs
+                        if pad > 0:
+                            flat = torch.cat([flat, torch.zeros(pad, dtype=flat.dtype)])
+                        groups = flat.view(-1, gs)
+                        scale = (groups.abs().max(dim=1, keepdim=True).values / 7.0).clamp(min=1e-8)
+                        q = (groups / scale).round().clamp(-7, 7).to(torch.int8) + 8
+                        q_flat = q.reshape(-1)
+                        packed = (q_flat[0::2].to(torch.uint8) << 4) | (q_flat[1::2].to(torch.uint8) & 0x0F)
                         sd[k] = packed
-                        sd[f"{k}.__scale__"] = scale.to(torch.float32)
+                        sd[f"{k}.__scale__"] = scale.squeeze(1).to(torch.float32)
                         sd[f"{k}.__shape__"] = torch.tensor(list(t.shape), dtype=torch.int64)
+                        sd[f"{k}.__group_size__"] = torch.tensor([gs], dtype=torch.int64)
                     else:
                         sd[k] = t
                 save_file(sd, str(st_path))

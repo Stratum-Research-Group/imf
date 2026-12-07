@@ -213,10 +213,27 @@ def main():
                 raw = load_file(args.checkpoint)
                 state_dict = {}
                 for k, v in raw.items():
-                    if k.endswith(".__scale__"):
+                    if k.endswith((".__scale__", ".__shape__", ".__group_size__")):
                         continue
                     sk = f"{k}.__scale__"
-                    state_dict[k] = (v.float() * raw[sk]) if sk in raw else v
+                    shk = f"{k}.__shape__"
+                    gsk = f"{k}.__group_size__"
+                    if shk in raw:
+                        shape = tuple(int(x) for x in raw[shk].tolist())
+                        gs = int(raw[gsk][0].item()) if gsk in raw else 32
+                        hi = ((v >> 4) & 0x0F).to(torch.int8) - 8
+                        lo = (v & 0x0F).to(torch.int8) - 8
+                        q = torch.stack([hi, lo], dim=-1).reshape(-1)
+                        groups = q.view(-1, gs).float()
+                        deq = (groups * raw[sk].unsqueeze(1)).reshape(-1)
+                        numel = 1
+                        for d in shape:
+                            numel *= d
+                        state_dict[k] = deq[:numel].reshape(shape)
+                    elif sk in raw:
+                        state_dict[k] = v.float() * raw[sk]
+                    else:
+                        state_dict[k] = v
             model.load_state_dict(state_dict)
 
             tokenizer_meta = ckpt.get("tokenizer_meta")
