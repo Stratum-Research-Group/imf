@@ -113,11 +113,19 @@ class MultiHeadSAVGLayer(nn.Module):
         A = torch.zeros(batch_size, H, d, d, device=device, dtype=dtype)
         return S, A
 
+    @staticmethod
+    def _quantize_state_int8(S: torch.Tensor, A: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        def _q(t: torch.Tensor) -> torch.Tensor:
+            scale = t.abs().amax(dim=(-2, -1), keepdim=True).clamp(min=1e-8) / 127.0
+            return torch.round(t / scale).clamp(-127.0, 127.0) * scale
+        return _q(S), _q(A)
+
     def step(
         self,
         x_t: torch.Tensor,
         state: tuple[torch.Tensor, torch.Tensor],
-        use_triton: bool = True
+        use_triton: bool = True,
+        int8_state: bool = False,
     ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]:
         """
         O(1) Streaming Multi-Head Autoregressive Step.
@@ -144,8 +152,10 @@ class MultiHeadSAVGLayer(nn.Module):
                 S_prev.reshape(B * H, d, d), A_prev.reshape(B * H, d, d),
             )
             gate_t = torch.sigmoid(self.W_gate(x_t))
-            return (self.out_proj(gate_t * out_f.view(B, D)),
-                    (S_f.view(B, H, d, d), A_f.view(B, H, d, d)))
+            next_S, next_A = S_f.view(B, H, d, d), A_f.view(B, H, d, d)
+            if int8_state:
+                next_S, next_A = self._quantize_state_int8(next_S, next_A)
+            return (self.out_proj(gate_t * out_f.view(B, D)), (next_S, next_A))
 
         # PyTorch multi-head recurrence step
         sym_inc = 0.5 * (torch.matmul(u_t.unsqueeze(-1), v_t.unsqueeze(-2)) + torch.matmul(v_t.unsqueeze(-1), u_t.unsqueeze(-2)))
