@@ -349,6 +349,7 @@ def run_benchmark(
                 "preset": "decayotton_orthoplex",
                 "per_token_gamma": per_token_gamma,
                 "erase": erase,
+                "mor_recursions": mor_recursions,
                 "val_ppl": float(val_ppl),
                 "train_loss": float(loss.item()),
                 "tokenizer_meta": tok_meta,
