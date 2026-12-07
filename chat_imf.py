@@ -34,8 +34,6 @@ def stream_generate(
     Supports both recurrent O(1) step generation and autoregressive sequence forward passes.
     """
     model.eval()
-    if args.compile and hasattr(model, "generate_step"):
-        model.generate_step = torch.compile(model.generate_step, mode="default")
     if hasattr(tokenizer, "encode"):
         input_ids = tokenizer.encode(prompt)
     else:
@@ -231,6 +229,8 @@ def main():
     print("   Decoding Complexity   : O(1) constant state per step")
     print("=" * 65)
 
+    if args.compile and hasattr(model, "generate_step"):
+        model.generate_step = torch.compile(model.generate_step, mode="default")
     if args.prompt:
         print(f"\n[Prompt]: {args.prompt}")
         print("[Response]: ", end="", flush=True)
