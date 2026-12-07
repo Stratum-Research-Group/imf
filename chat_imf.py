@@ -142,6 +142,7 @@ def main():
     parser.add_argument("--prompt", type=str, default="", help="Single prompt generation mode")
     parser.add_argument("--int8_state", action="store_true", help="Use INT8-quantized recurrent state during streaming step()")
     parser.add_argument("--int4_weights", action="store_true", help="Convert nn.Linear weights to group-wise Int4Linear")
+    parser.add_argument("--safetensors", type=str, default="", help="Optional .safetensors weights file (supports direct int4 loading)")
     parser.add_argument("--rep_penalty", type=float, default=1.15, help="Repetition penalty (>1.0 discourages repeats)")
     parser.add_argument("--compile", action="store_true", help="Compile model.generate_step with torch.compile(mode='default')")
     parser.add_argument("--mor_exit_thresh", type=float, default=0.0, help="Early-exit gate threshold for MoR streaming inference")
@@ -221,9 +222,10 @@ def main():
                                        out_gate=ckpt.get("out_gate", False),
                                        v_residual=ckpt.get("v_residual", "v_res_alpha" in ckpt["model_state"])).to(device)
             state_dict = ckpt["model_state"]
-            if args.checkpoint.endswith(".safetensors"):
+            st_file = args.safetensors if getattr(args, "safetensors", "") else (args.checkpoint if args.checkpoint.endswith(".safetensors") else "")
+            if st_file:
                 from safetensors.torch import load_file
-                raw = load_file(args.checkpoint)
+                raw = load_file(st_file)
                 state_dict = {}
                 for k, v in raw.items():
                     if k.endswith((".__scale__", ".__shape__", ".__group_size__")):
