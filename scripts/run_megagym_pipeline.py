@@ -438,6 +438,7 @@ def main():
     parser.add_argument("--skip-lean", action="store_true", help="Skip full Lean 4 rebuild/check")
     parser.add_argument("--skip-gpu", action="store_true", help="Skip CUDA GPU benchmarks")
     parser.add_argument("--auto-prove", action="store_true", help="Run MCTSLeanProver on any unresolved sorry/admit goals during Stage 7")
+    parser.add_argument("--prevision", action="store_true", help="Log PreVision outcome calibration across pipeline stages")
     args = parser.parse_args()
 
     PipelineLogger.banner("CANONICAL MEGAGYM 32B PIPELINE ORCHESTRATOR")
@@ -475,6 +476,11 @@ def main():
         print(f"  - {name.ljust(35)} : {status_str} ({dt:6.2f}s)")
 
     print("-" * 80)
+    if args.prevision:
+        from imf.prevision_outcome import OutcomePrediction, evaluate_outcome_prediction, summarize_outcome_calibration
+        recs = [evaluate_outcome_prediction(OutcomePrediction(True, 0.9, name), passed) for name, passed, _ in summary]
+        cal = summarize_outcome_calibration(recs)
+        print(f"  [PreVision] Stage calibration: acc={cal['accuracy']:.3f}, mean_brier={cal['mean_brier']:.4f} ({cal['count']} stages)")
     if pipeline_success:
         PipelineLogger.success(f"ALL PIPELINE STAGES COMPLETED SUCCESSFULLY in {total_time:.2f}s")
         sys.exit(0)

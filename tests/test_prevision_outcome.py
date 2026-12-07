@@ -16,3 +16,10 @@ def test_prevision_outcome_calibration():
     assert summary["count"] == 3
     assert 0.6 < summary["accuracy"] < 0.7
     assert summary["mean_brier"] > 0.0
+
+
+def test_megagym_prevision_flag_help():
+    import subprocess, sys
+    res = subprocess.run([sys.executable, "scripts/run_megagym_pipeline.py", "--help"], capture_output=True, text=True, timeout=15)
+    assert res.returncode == 0
+    assert "--prevision" in res.stdout
