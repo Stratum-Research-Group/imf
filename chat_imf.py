@@ -134,6 +134,7 @@ def main():
     parser.add_argument("--max_tokens", type=int, default=120, help="Max tokens to generate per turn")
     parser.add_argument("--prompt", type=str, default="", help="Single prompt generation mode")
     parser.add_argument("--int8_state", action="store_true", help="Use INT8-quantized recurrent state during streaming step()")
+    parser.add_argument("--int4_weights", action="store_true", help="Convert nn.Linear weights to group-wise Int4Linear")
     parser.add_argument("--compile", action="store_true", help="Compile model.generate_step with torch.compile(mode='default')")
     parser.add_argument("--mor_exit_thresh", type=float, default=0.0, help="Early-exit gate threshold for MoR streaming inference")
     args = parser.parse_args()
@@ -209,7 +210,8 @@ def main():
                                        tie_embeddings=ckpt.get("tie_embeddings", True),
                                        rope=ckpt.get("rope", False),
                                        mtp_steps=ckpt.get("mtp_steps", 1),
-                                       out_gate=ckpt.get("out_gate", False)).to(device)
+                                       out_gate=ckpt.get("out_gate", False),
+                                       v_residual=ckpt.get("v_residual", "v_res_alpha" in ckpt["model_state"])).to(device)
             state_dict = ckpt["model_state"]
             if args.checkpoint.endswith(".safetensors"):
                 from safetensors.torch import load_file
@@ -238,11 +240,17 @@ def main():
                     else:
                         state_dict[k] = v
             model.load_state_dict(state_dict)
+            if getattr(args, "int4_weights", False):
+                from imf.int4_linear import Int4Linear
+                for mod in model.modules():
+                    for cname, child in list(mod.named_children()):
+                        if isinstance(child, torch.nn.Linear) and child.weight.numel() >= 1024:
+                            setattr(mod, cname, Int4Linear.from_linear(child, group_size=32))
 
             tokenizer_meta = ckpt.get("tokenizer_meta")
             if tokenizer_meta and tokenizer_meta.get("merges") is not None:
                 tokenizer = BPETokenizer(vocab=tokenizer_meta["vocab"], merges=tokenizer_meta["merges"])
-            elif tokenizer_meta and "vocab" in tokenizer_meta:
+            elif tokenizer_meta and tokenizer_meta.get("vocab") is not None:
                 tokenizer = CharTokenizer("")
                 tokenizer.char2idx = dict(tokenizer_meta["vocab"])
                 tokenizer.idx2char = {v: k for k, v in tokenizer.char2idx.items()}

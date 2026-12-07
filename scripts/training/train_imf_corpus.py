@@ -614,6 +614,7 @@ def run_benchmark(
                 "rope": rope,
                 "mtp_steps": mtp_steps,
                 "out_gate": out_gate,
+                "v_residual": v_residual,
                 "val_ppl": float(val_ppl),
                 "train_loss": float(loss.item()),
                 "pca_effective_rank": float(extra_metrics.get("pca_effective_rank", 0.0)),

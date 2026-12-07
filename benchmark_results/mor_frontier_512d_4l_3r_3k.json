@@ -1,0 +1,32 @@
+{
+  "Standard Causal Transformer (SDPA)": {
+    "params": 13877760,
+    "final_train_loss": 1.8689587116241455,
+    "val_loss": 2.6831485867500304,
+    "val_ppl": 14.631088098695686,
+    "ms_per_step": 14.598596976664945
+  },
+  "IMF Multi-Head SAVG (Polytope 10D) +per-token-gamma +erase": {
+    "params": 15258280,
+    "final_train_loss": 1.254869818687439,
+    "val_loss": 2.176587587594986,
+    "val_ppl": 8.81617046063385,
+    "ms_per_step": 219.71189674233273,
+    "pca_n_components_95": 295.0,
+    "pca_participation_ratio": 42.343955817021076,
+    "pca_effective_rank": 134.81319491939234,
+    "pca_top1_ratio": 0.10531971918400955,
+    "pca_max_rank": 512.0,
+    "pca_n_samples": 2048.0,
+    "spectral_collapsed": false,
+    "mor_gate_means": [
+      1.0,
+      1.0
+    ],
+    "cross_kv_mix": [
+      -0.0269,
+      0.0135,
+      0.0261
+    ]
+  }
+}
