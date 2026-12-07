@@ -184,3 +184,16 @@ def test_chat_imf_loads_vocab_only_char_ckpt(tmp_path):
         capture_output=True, text=True, timeout=30,
     )
     assert res.returncode == 0, res.stderr
+
+
+def test_train_imf_corpus_mor_gate_reg(tmp_path):
+    from train_imf_corpus import run_benchmark
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    out_json = tmp_path / "gate_reg.json"
+    run_benchmark(
+        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, mor_recursions=3, mor_gate_reg=0.05,
+        save_json=str(out_json),
+    )
+    assert out_json.exists()

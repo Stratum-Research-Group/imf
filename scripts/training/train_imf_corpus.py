@@ -166,6 +166,7 @@ class IMFMultiHeadLM(nn.Module):
         self.mor_routers = nn.ModuleList([nn.Linear(d_model, 1) for _ in range(self.mor_recursions - 1)]) if self.mor_recursions > 1 else None
         self.cross_kv_mix = nn.Parameter(torch.zeros(max(0, n_layers - 1))) if cross_layer_kv and n_layers > 1 else None
         self.last_gate_means: list[float] = []
+        self.last_gate_loss: torch.Tensor | None = None
         self.ln_f = nn.LayerNorm(d_model)
         self.head = nn.Linear(d_model, vocab_size, bias=False)
         self.head.weight = self.tok_embed.weight
@@ -173,6 +174,7 @@ class IMFMultiHeadLM(nn.Module):
     def forward(self, idx: torch.Tensor, return_hidden: bool = False):
         x = self.tok_embed(idx)
         gate_means = []
+        gate_losses = []
         for r in range(self.mor_recursions):
             h = x
             prev_h = None
@@ -189,8 +191,10 @@ class IMFMultiHeadLM(nn.Module):
             else:
                 gate = torch.sigmoid(self.mor_routers[r - 1](x))
                 gate_means.append(float(gate.mean().item()))
+                gate_losses.append(gate.mean())
                 x = x + gate * (h - x)
         self.last_gate_means = gate_means
+        self.last_gate_loss = torch.stack(gate_losses).mean() if gate_losses else None
         h_out = self.ln_f(x)
         logits = self.head(h_out)
         return (logits, h_out) if return_hidden else logits
@@ -303,7 +307,8 @@ def run_benchmark(
         use_bpe=use_bpe, target_vocab_size=bpe_vocab_size, data_path=data_path,
         bpe_train_chars=bpe_train_chars, max_corpus_chars=max_corpus_chars,
     )
-    print(f"[*] Dataset: TinyShakespeare (Train: {len(train_data):,} tokens, Val: {len(val_data):,} tokens)")
+    corpus_name = Path(data_path).name if data_path else "frontier_technical_corpus.txt"
+    print(f"[*] Dataset: {corpus_name} (Train: {len(train_data):,} tokens, Val: {len(val_data):,} tokens)")
     print(f"[*] Vocabulary: {tokenizer.vocab_size} unique tokens")
 
     seq_len = 128
@@ -340,6 +345,8 @@ def run_benchmark(
             with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(use_bf16 and device.type == "cuda")):
                 logits = model(x)
                 loss = F.cross_entropy(logits.view(-1, tokenizer.vocab_size), y.view(-1))
+                if mor_gate_reg > 0.0 and isinstance(model, IMFMultiHeadLM) and model.last_gate_loss is not None:
+                    loss = loss + mor_gate_reg * model.last_gate_loss
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
@@ -352,7 +359,9 @@ def run_benchmark(
                 with torch.no_grad():
                     _, h_tmp = model(x, return_hidden=True)
                 pm = pca_scalar_metrics(h_tmp.reshape(-1, h_tmp.size(-1)).float(), prefix="pca_")
-                print(f"    [PCA step {step}] eff_rank={pm.get('pca_effective_rank', 0):.2f} | top1={pm.get('pca_top1_ratio', 0):.3f}")
+                er = pm.get("pca_effective_rank", 0.0)
+                warn = " [WARN: low eff_rank]" if er < 4.0 else ""
+                print(f"    [PCA step {step}] eff_rank={er:.2f} | top1={pm.get('pca_top1_ratio', 0):.3f}{warn}")
 
         train_time = (time.perf_counter() - t0) * 1000
         ms_per_step = train_time / train_steps
