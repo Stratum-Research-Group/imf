@@ -249,3 +249,21 @@ def test_train_imf_corpus_lr_and_spectral_monitor(tmp_path):
     imf_entry = [v for k, v in data.items() if "IMF" in k][0]
     assert "spectral_monitor" in imf_entry
     assert isinstance(imf_entry.get("spectral_collapsed"), bool)
+
+
+def test_train_imf_corpus_causal_conv_swiglu_rmsnorm():
+    from train_imf_corpus import IMFMultiHeadLM
+    m = IMFMultiHeadLM(
+        vocab_size=32, d_model=64, num_heads=4, n_layers=2,
+        per_token_gamma=True, erase=True, mor_recursions=2,
+        causal_conv=True, swiglu=True, rmsnorm=True,
+    )
+    x = torch.randint(0, 32, (2, 16))
+    out = m(x)
+    assert out.shape == (2, 16, 32)
+    out.sum().backward()
+    m.eval()
+    st = m.init_streaming_states(1, torch.device("cpu"))
+    with torch.no_grad():
+        logits, _ = m.generate_step(torch.randint(0, 32, (1,)), st)
+    assert logits.shape == (1, 32)
