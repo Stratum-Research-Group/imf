@@ -140,6 +140,8 @@ def main():
     if ckpt_path.exists():
         print(f"[*] Loading trained IMF checkpoint from {ckpt_path}...")
         ckpt = torch.load(ckpt_path, map_location=device)
+        if "val_ppl" in ckpt or "train_loss" in ckpt:
+            print(f"[*] Checkpoint metrics: train_loss={ckpt.get('train_loss', 'n/a')}, val_ppl={ckpt.get('val_ppl', 'n/a')}")
         vocab_size = ckpt.get("vocab_size", 65)
         d_model = ckpt.get("d_model", 128)
         num_heads = ckpt.get("num_heads", 4)

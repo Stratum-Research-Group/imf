@@ -242,6 +242,8 @@ def run_benchmark(
     n_layers: int = 3,
     bpe_train_chars: int = 500_000,
     max_corpus_chars: int = 0,
+    use_bf16: bool = False,
+    save_json: str = "",
 ):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("=" * 85)
@@ -286,8 +288,9 @@ def run_benchmark(
         for step in range(1, train_steps + 1):
             x, y = get_batch(train_data, batch_size=batch_size, seq_len=seq_len, device=device)
             opt.zero_grad()
-            logits = model(x)
-            loss = F.cross_entropy(logits.view(-1, tokenizer.vocab_size), y.view(-1))
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(use_bf16 and device.type == "cuda")):
+                logits = model(x)
+                loss = F.cross_entropy(logits.view(-1, tokenizer.vocab_size), y.view(-1))
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
@@ -337,11 +340,23 @@ def run_benchmark(
     print("\n" + "=" * 95)
     print("PRETRAINING BENCHMARK SUMMARY (150 steps on 1.1M token corpus)")
     print("=" * 95)
+    if save_json:
+        import json
+        out_p = Path(save_json)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(results, indent=2))
+        print(f"  [+] Saved benchmark summary JSON to {out_p}")
     print(f"{'Model Architecture':40s} | {'Params':10s} | {'Train Loss':10s} | {'Val Loss':10s} | {'Val PPL':10s} | {'Step Time':10s}")
     print("-" * 95)
     for name, r in results.items():
         print(f"{name:40s} | {r['params']:10,d} | {r['final_train_loss']:10.4f} | {r['val_loss']:10.4f} | {r['val_ppl']:10.2f} | {r['ms_per_step']:7.2f} ms")
     print("=" * 95)
+    if save_json:
+        import json
+        out_p = Path(save_json)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(results, indent=2))
+        print(f"  [+] Saved benchmark summary JSON to {out_p}")
 
 
 if __name__ == "__main__":
@@ -361,6 +376,8 @@ if __name__ == "__main__":
     parser.add_argument("--n_layers", type=int, default=3, help="Number of decoder layers")
     parser.add_argument("--bpe_train_chars", type=int, default=500_000, help="Max chars used to train BPE tokenizer")
     parser.add_argument("--max_corpus_chars", type=int, default=0, help="Optional cap on corpus characters (0 = full corpus)")
+    parser.add_argument("--bf16", action="store_true", help="Enable bfloat16 autocast on CUDA")
+    parser.add_argument("--save_json", type=str, default="", help="Optional path to save benchmark summary JSON")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -377,4 +394,6 @@ if __name__ == "__main__":
         n_layers=args.n_layers,
         bpe_train_chars=args.bpe_train_chars,
         max_corpus_chars=args.max_corpus_chars,
+        use_bf16=args.bf16,
+        save_json=args.save_json,
     )
