@@ -50,7 +50,7 @@ def stream_generate(
     if hasattr(model, "init_streaming_states") and hasattr(model, "generate_step"):
         # Recurrent O(1) path
         states = model.init_streaming_states(batch_size=1, device=device)
-        with torch.no_grad():
+        with torch.inference_mode():
             for tok_id in input_ids[:-1]:
                 tok_tensor = torch.tensor([tok_id], device=device)
                 _, states = model.generate_step(tok_tensor, states)
@@ -94,7 +94,7 @@ def stream_generate(
         generated_count = 0
         t_start = time.perf_counter()
 
-        with torch.no_grad():
+        with torch.inference_mode():
             for _ in range(max_new_tokens):
                 logits = model(tokens_tensor)  # [1, T, vocab_size]
                 next_token_logits = logits[0, -1, :] / max(temperature, 1e-5)

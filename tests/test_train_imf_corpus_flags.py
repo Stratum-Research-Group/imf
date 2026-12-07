@@ -154,8 +154,9 @@ def test_train_imf_corpus_cross_layer_kv_and_early_exit():
     states = m.init_streaming_states(1, torch.device("cpu"))
     tok = torch.randint(0, 32, (1,))
     with torch.no_grad():
-        l_step, next_st = m.generate_step(tok, states, int8_state=True, mor_exit_thresh=0.99)
+        l_step, next_st = m.generate_step(tok, states, int8_state=True, mor_exit_thresh=1.0)
     assert l_step.shape == (1, 32) and len(next_st) == 3
+    assert m.last_early_exits > 0
 
 
 def test_chat_imf_loads_vocab_only_char_ckpt(tmp_path):

@@ -207,7 +207,7 @@ class IMFMultiHeadLM(nn.Module):
         x = self.tok_embed(token_t)
         next_states = []
         for r in range(self.mor_recursions):
-            if r > 0 and self.mor_routers is not None and mor_exit_thresh > 0.0 and x.shape[0] == 1:
+            if r > 0 and self.mor_routers is not None and mor_exit_thresh > 0.0 and x.shape[0] == 1 and not torch.compiler.is_compiling():
                 gate = torch.sigmoid(self.mor_routers[r - 1](x))
                 if gate.item() < mor_exit_thresh:
                     self.last_early_exits += 1
@@ -405,6 +405,8 @@ def run_benchmark(
                 extra_metrics["spectral_monitor"] = spec_mon.report()
             if model.last_gate_means:
                 extra_metrics["mor_gate_means"] = model.last_gate_means
+            if model.cross_kv_mix is not None:
+                extra_metrics["cross_kv_mix"] = [round(float(torch.tanh(w).item()), 4) for w in model.cross_kv_mix]
             print(f"  [+] PCA: eff_rank={pca_m.get('pca_effective_rank', 0):.2f} | erank_ratio={pca_m.get('pca_erank_ratio', 0):.3f} | top1={pca_m.get('pca_top1_ratio', 0):.3f}" +
                   (f" | MoR gates={[round(g, 3) for g in model.last_gate_means]}" if model.last_gate_means else ""))
 
