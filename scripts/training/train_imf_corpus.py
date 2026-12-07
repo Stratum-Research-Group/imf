@@ -116,6 +116,7 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         qk_norm: bool = False,
         conv_kernel_size: int = 4,
         layerscale_init: float = 0.0,
+        rope: bool = False,
     ):
         super().__init__()
         self._use_swiglu = swiglu
@@ -124,7 +125,7 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         self.ln1 = nn.RMSNorm(d_model) if rmsnorm else nn.LayerNorm(d_model)
         self.conv = nn.Conv1d(d_model, d_model, kernel_size=self.conv_kernel_size, padding=self.conv_kernel_size - 1, groups=d_model) if causal_conv else None
         self.savg = MultiHeadSAVGLayer(d_model=d_model, num_heads=num_heads, preset=preset,
-                                       per_token_gamma=per_token_gamma, erase=erase, qk_norm=qk_norm)
+                                       per_token_gamma=per_token_gamma, erase=erase, qk_norm=qk_norm, rope=rope)
         self.ls1 = nn.Parameter(torch.full((d_model,), layerscale_init)) if layerscale_init > 0.0 else None
         self.ls2 = nn.Parameter(torch.full((d_model,), layerscale_init)) if layerscale_init > 0.0 else None
         self.use_higher_arity = use_higher_arity
@@ -204,7 +205,8 @@ class IMFMultiHeadLM(nn.Module):
                  grad_ckpt: bool = False, mor_recursions: int = 1, cross_layer_kv: bool = False,
                  causal_conv: bool = False, swiglu: bool = False, rmsnorm: bool = False,
                  qk_norm: bool = False, conv_kernel_size: int = 4, layerscale_init: float = 0.0,
-                 recursion_embed: bool = False, tie_embeddings: bool = True):
+                 recursion_embed: bool = False, tie_embeddings: bool = True, rope: bool = False,
+                 mtp_steps: int = 1):
         super().__init__()
         self.grad_ckpt = grad_ckpt
         self.mor_recursions = max(1, mor_recursions)
@@ -215,7 +217,7 @@ class IMFMultiHeadLM(nn.Module):
             IMFMultiHeadDecoderBlock(
                 d_model, num_heads, preset=preset, per_token_gamma=per_token_gamma, erase=erase,
                 causal_conv=causal_conv, swiglu=swiglu, rmsnorm=rmsnorm,
-                qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init,
+                qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init, rope=rope,
             )
             for _ in range(n_layers)
         ])
@@ -228,6 +230,8 @@ class IMFMultiHeadLM(nn.Module):
         self.head = nn.Linear(d_model, vocab_size, bias=False)
         if tie_embeddings:
             self.head.weight = self.tok_embed.weight
+        self.mtp_steps = max(1, mtp_steps)
+        self.mtp_projs = nn.ModuleList([nn.Linear(d_model, d_model, bias=False) for _ in range(self.mtp_steps - 1)]) if self.mtp_steps > 1 else None
 
     def forward(self, idx: torch.Tensor, return_hidden: bool = False, mor_exit_thresh: float = 0.0, cram_halt_eps: float = 0.0):
         x = self.tok_embed(idx)
@@ -401,6 +405,8 @@ def run_benchmark(
     quantize_export: str = "none",
     cram_halt_eps: float = 0.0,
     optimizer: str = "adamw",
+    rope: bool = False,
+    mtp_steps: int = 1,
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -434,7 +440,7 @@ def run_benchmark(
             mor_recursions=mor_recursions, cross_layer_kv=cross_layer_kv,
             causal_conv=causal_conv, swiglu=swiglu, rmsnorm=rmsnorm,
             qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init,
-            recursion_embed=recursion_embed, tie_embeddings=tie_embeddings,
+            recursion_embed=recursion_embed, tie_embeddings=tie_embeddings, rope=rope, mtp_steps=mtp_steps,
         ).to(device)
     }
 
@@ -477,13 +483,34 @@ def run_benchmark(
             for _ in range(grad_accum):
                 x, y = get_batch(train_data, batch_size=batch_size, seq_len=seq_len, device=device)
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(use_bf16 and device.type == "cuda")):
-                    logits = model(x, mor_exit_thresh=mor_exit_thresh, cram_halt_eps=cram_halt_eps) if isinstance(model, IMFMultiHeadLM) else model(x)
+                    logits, h_out = model(x, return_hidden=True, mor_exit_thresh=mor_exit_thresh, cram_halt_eps=cram_halt_eps) if isinstance(model, IMFMultiHeadLM) else (model(x), None)
                     loss = F.cross_entropy(logits.view(-1, tokenizer.vocab_size), y.view(-1))
+                    if isinstance(model, IMFMultiHeadLM) and model.mtp_projs is not None and h_out is not None:
+                        mtp_loss = 0.0
+                        for k_idx, proj in enumerate(model.mtp_projs):
+                            shift = k_idx + 1
+                            if x.size(1) > shift:
+                                mtp_logits = model.head(proj(h_out[:, :-shift, :]))
+                                mtp_loss = mtp_loss + F.cross_entropy(
+                                    mtp_logits.reshape(-1, tokenizer.vocab_size),
+                                    y[:, shift:].reshape(-1),
+                                )
+                        loss = loss + (0.2 / len(model.mtp_projs)) * mtp_loss
                     if mor_gate_reg > 0.0 and isinstance(model, IMFMultiHeadLM) and model.last_gate_loss is not None:
                         loss = loss + mor_gate_reg * model.last_gate_loss
                 (loss / grad_accum).backward()
                 total_loss_val += float(loss.item()) / grad_accum
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            if optimizer == "muon":
+                with torch.no_grad():
+                    for p in opt.param_groups[0]["params"]:
+                        if p.grad is not None and p.grad.ndim == 2:
+                            g = p.grad.float()
+                            g = g / (g.norm() + 1e-7)
+                            for _ in range(5):
+                                a = g @ g.T if g.size(0) <= g.size(1) else g.T @ g
+                                g = 1.5 * g - 0.5 * (a @ g if g.size(0) <= g.size(1) else g @ a)
+                            p.grad.copy_(g.to(p.grad.dtype))
             opt.step()
             step_losses.append(total_loss_val)
 
@@ -670,6 +697,8 @@ if __name__ == "__main__":
     parser.add_argument("--quantize_export", type=str, default="none", choices=["none", "int8", "int4"], help="Quantization for safetensors export")
     parser.add_argument("--cram_halt_eps", type=float, default=0.0, help="CRAM energy-halting RMS delta threshold (>0 enables adaptive halt)")
     parser.add_argument("--optimizer", type=str, default="adamw", choices=["adamw", "muon"], help="Optimizer choice")
+    parser.add_argument("--rope", action="store_true", help="Apply RoPE to Q and U in SAVG")
+    parser.add_argument("--mtp_steps", type=int, default=1, help="Multi-Token Prediction heads (>1 adds auxiliary future-token loss)")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -713,4 +742,6 @@ if __name__ == "__main__":
         quantize_export=args.quantize_export,
         cram_halt_eps=args.cram_halt_eps,
         optimizer=args.optimizer,
+        rope=args.rope,
+        mtp_steps=args.mtp_steps,
     )

@@ -161,6 +161,29 @@ def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
     out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
     out.sum().backward()
     assert m.last_early_exits >= 1
+
+
+def test_rope_and_mtp_steps(tmp_path):
+    from train_imf_corpus import run_benchmark, IMFMultiHeadLM
+    m = IMFMultiHeadLM(
+        vocab_size=32, d_model=64, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, rope=True, mtp_steps=2,
+    )
+    x = torch.randint(0, 32, (2, 16))
+    logits, h = m(x, return_hidden=True)
+    assert logits.shape == (2, 16, 32) and h.shape == (2, 16, 64)
+    m.eval()
+    st = m.init_streaming_states(1, torch.device("cpu"))
+    with torch.no_grad():
+        step_logits, _ = m.generate_step(torch.randint(0, 32, (1,)), st)
+    assert step_logits.shape == (1, 32)
+
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    run_benchmark(
+        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
+    )
     assert "Graph break" not in res.stderr
 
 
@@ -326,6 +349,29 @@ def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
     out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
     out.sum().backward()
     assert m.last_early_exits >= 1
+
+
+def test_rope_and_mtp_steps(tmp_path):
+    from train_imf_corpus import run_benchmark, IMFMultiHeadLM
+    m = IMFMultiHeadLM(
+        vocab_size=32, d_model=64, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, rope=True, mtp_steps=2,
+    )
+    x = torch.randint(0, 32, (2, 16))
+    logits, h = m(x, return_hidden=True)
+    assert logits.shape == (2, 16, 32) and h.shape == (2, 16, 64)
+    m.eval()
+    st = m.init_streaming_states(1, torch.device("cpu"))
+    with torch.no_grad():
+        step_logits, _ = m.generate_step(torch.randint(0, 32, (1,)), st)
+    assert step_logits.shape == (1, 32)
+
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    run_benchmark(
+        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
+    )
     assert "Graph break" not in res.stderr
 
 
@@ -437,6 +483,29 @@ def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
     out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
     out.sum().backward()
     assert m.last_early_exits >= 1
+
+
+def test_rope_and_mtp_steps(tmp_path):
+    from train_imf_corpus import run_benchmark, IMFMultiHeadLM
+    m = IMFMultiHeadLM(
+        vocab_size=32, d_model=64, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, rope=True, mtp_steps=2,
+    )
+    x = torch.randint(0, 32, (2, 16))
+    logits, h = m(x, return_hidden=True)
+    assert logits.shape == (2, 16, 32) and h.shape == (2, 16, 64)
+    m.eval()
+    st = m.init_streaming_states(1, torch.device("cpu"))
+    with torch.no_grad():
+        step_logits, _ = m.generate_step(torch.randint(0, 32, (1,)), st)
+    assert step_logits.shape == (1, 32)
+
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    run_benchmark(
+        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
+    )
     assert "Graph break" not in res.stderr
 
 
@@ -587,6 +656,29 @@ def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
     assert m.last_early_exits >= 1
 
 
+def test_rope_and_mtp_steps(tmp_path):
+    from train_imf_corpus import run_benchmark, IMFMultiHeadLM
+    m = IMFMultiHeadLM(
+        vocab_size=32, d_model=64, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, rope=True, mtp_steps=2,
+    )
+    x = torch.randint(0, 32, (2, 16))
+    logits, h = m(x, return_hidden=True)
+    assert logits.shape == (2, 16, 32) and h.shape == (2, 16, 64)
+    m.eval()
+    st = m.init_streaming_states(1, torch.device("cpu"))
+    with torch.no_grad():
+        step_logits, _ = m.generate_step(torch.randint(0, 32, (1,)), st)
+    assert step_logits.shape == (1, 32)
+
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    run_benchmark(
+        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
+    )
+
+
 def test_train_imf_corpus_qknorm_rec_layerscale_convk_untie():
     from train_imf_corpus import IMFMultiHeadLM
     m = IMFMultiHeadLM(
@@ -718,3 +810,26 @@ def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
     out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
     out.sum().backward()
     assert m.last_early_exits >= 1
+
+
+def test_rope_and_mtp_steps(tmp_path):
+    from train_imf_corpus import run_benchmark, IMFMultiHeadLM
+    m = IMFMultiHeadLM(
+        vocab_size=32, d_model=64, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, rope=True, mtp_steps=2,
+    )
+    x = torch.randint(0, 32, (2, 16))
+    logits, h = m(x, return_hidden=True)
+    assert logits.shape == (2, 16, 32) and h.shape == (2, 16, 64)
+    m.eval()
+    st = m.init_streaming_states(1, torch.device("cpu"))
+    with torch.no_grad():
+        step_logits, _ = m.generate_step(torch.randint(0, 32, (1,)), st)
+    assert step_logits.shape == (1, 32)
+
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    run_benchmark(
+        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
+    )

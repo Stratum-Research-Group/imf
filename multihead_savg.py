@@ -14,6 +14,29 @@ from triton_savg_kernel import SAVGScanFunction, HAS_TRITON
 from polytope_connector import ConfigurablePolytopeConnector
 
 
+def _apply_rope(x: torch.Tensor, offset: int = 0) -> torch.Tensor:
+    """Apply rotary position embeddings to [..., T, d] (or [..., d] when T=1)."""
+    d = x.shape[-1]
+    half = d // 2
+    if half == 0:
+        return x
+    seq_len = x.shape[-2] if x.ndim >= 3 else 1
+    pos = torch.arange(offset, offset + seq_len, device=x.device, dtype=torch.float32)
+    inv_freq = 1.0 / (10000.0 ** (torch.arange(0, half, device=x.device, dtype=torch.float32) / half))
+    freqs = torch.outer(pos, inv_freq)
+    cos = freqs.cos().to(x.dtype)
+    sin = freqs.sin().to(x.dtype)
+    if x.ndim == 4:
+        cos = cos.unsqueeze(0).unsqueeze(0)
+        sin = sin.unsqueeze(0).unsqueeze(0)
+    elif x.ndim == 3:
+        cos = cos.squeeze(0).unsqueeze(0) if seq_len == 1 else cos.unsqueeze(0)
+        sin = sin.squeeze(0).unsqueeze(0) if seq_len == 1 else sin.unsqueeze(0)
+    x1, x2 = x[..., :half], x[..., half:2 * half]
+    rot = torch.cat([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1)
+    return torch.cat([rot, x[..., 2 * half:]], dim=-1) if 2 * half < d else rot
+
+
 class MultiHeadSAVGLayer(nn.Module):
     """
     Multi-Head SAVG Layer:
@@ -32,6 +55,7 @@ class MultiHeadSAVGLayer(nn.Module):
         init_gamma_a: float = 0.90,
         erase: bool = False,
         qk_norm: bool = False,
+        rope: bool = False,
     ):
         super().__init__()
         if erase and not per_token_gamma:
@@ -64,6 +88,7 @@ class MultiHeadSAVGLayer(nn.Module):
         if erase:
             self.beta_head = nn.Linear(d_model, num_heads)
         self.qk_norm = qk_norm
+        self.rope = rope
         if qk_norm:
             self.q_norm = nn.RMSNorm(self.d_head)
             self.k_norm = nn.RMSNorm(self.d_head)
@@ -80,6 +105,9 @@ class MultiHeadSAVGLayer(nn.Module):
         if getattr(self, "qk_norm", False):
             U = self.k_norm(U)
             Q = self.q_norm(Q)
+        if getattr(self, "rope", False):
+            U = _apply_rope(U)
+            Q = _apply_rope(Q)
 
         # 2. Reshape for batched Triton execution: (B * H, T, d)
         U_flat = U.reshape(B * H, T, d)
@@ -150,6 +178,9 @@ class MultiHeadSAVGLayer(nn.Module):
         if getattr(self, "qk_norm", False):
             u_t = self.k_norm(u_t)
             q_t = self.q_norm(q_t)
+        if getattr(self, "rope", False):
+            u_t = _apply_rope(u_t)
+            q_t = _apply_rope(q_t)
         g_t = self.connector.compute_grid_modulation(x_t.unsqueeze(1)).squeeze(1).squeeze(-1)  # [B, 1]
 
         if self.erase:
