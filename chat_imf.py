@@ -29,6 +29,7 @@ def stream_generate(
     device: torch.device = torch.device("cpu"),
     int8_state: bool = False,
     mor_exit_thresh: float = 0.0,
+    rep_penalty: float = 1.0,
 ):
     """
     Stream tokens to stdout in real time.
@@ -59,9 +60,13 @@ def stream_generate(
             generated_count = 0
             t_start = time.perf_counter()
 
+            seen_toks = set(input_ids)
             for _ in range(max_new_tokens):
                 logits, states = model.generate_step(curr_tok, states, int8_state=int8_state, mor_exit_thresh=mor_exit_thresh)
                 logits = logits[0] / max(temperature, 1e-5)
+                if rep_penalty != 1.0:
+                    for tid in seen_toks:
+                        logits[tid] = logits[tid] / rep_penalty if logits[tid] > 0 else logits[tid] * rep_penalty
 
                 if top_k > 0:
                     v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
@@ -69,6 +74,7 @@ def stream_generate(
 
                 probs = F.softmax(logits, dim=-1)
                 next_tok_id = torch.multinomial(probs, num_samples=1).item()
+                seen_toks.add(next_tok_id)
 
                 if hasattr(tokenizer, "decode"):
                     token_str = tokenizer.decode([next_tok_id])
@@ -105,6 +111,7 @@ def stream_generate(
 
                 probs = F.softmax(next_token_logits, dim=-1)
                 next_tok_id = torch.multinomial(probs, num_samples=1).item()
+                seen_toks.add(next_tok_id)
 
                 if hasattr(tokenizer, "decode"):
                     token_str = tokenizer.decode([next_tok_id])
@@ -135,6 +142,7 @@ def main():
     parser.add_argument("--prompt", type=str, default="", help="Single prompt generation mode")
     parser.add_argument("--int8_state", action="store_true", help="Use INT8-quantized recurrent state during streaming step()")
     parser.add_argument("--int4_weights", action="store_true", help="Convert nn.Linear weights to group-wise Int4Linear")
+    parser.add_argument("--rep_penalty", type=float, default=1.15, help="Repetition penalty (>1.0 discourages repeats)")
     parser.add_argument("--compile", action="store_true", help="Compile model.generate_step with torch.compile(mode='default')")
     parser.add_argument("--mor_exit_thresh", type=float, default=0.0, help="Early-exit gate threshold for MoR streaming inference")
     args = parser.parse_args()
@@ -293,7 +301,7 @@ def main():
     if args.prompt:
         print(f"\n[Prompt]: {args.prompt}")
         print("[Response]: ", end="", flush=True)
-        stream_generate(model, tokenizer, args.prompt, max_new_tokens=args.max_tokens, temperature=args.temperature, top_k=args.top_k, device=device, int8_state=args.int8_state, mor_exit_thresh=args.mor_exit_thresh)
+        stream_generate(model, tokenizer, args.prompt, max_new_tokens=args.max_tokens, temperature=args.temperature, top_k=args.top_k, device=device, int8_state=args.int8_state, mor_exit_thresh=args.mor_exit_thresh, rep_penalty=args.rep_penalty)
         return
 
     print("Type your prompt and press Enter. Type 'exit' or 'quit' to terminate.\n")
