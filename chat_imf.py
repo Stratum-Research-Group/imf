@@ -152,6 +152,7 @@ def main():
         d_model = ckpt.get("d_model", 128)
         num_heads = ckpt.get("num_heads", 4)
         n_layers = ckpt.get("n_layers", 3)
+        print(f"[*] Model config: {n_layers}L x {ckpt.get('mor_recursions', 1)} MoR, d_model={d_model}, heads={num_heads}, cross_layer_kv={'cross_kv_mix' in ckpt.get('model_state', {})}")
         preset = ckpt.get("preset", "decayotton_orthoplex")
         # Check if checkpoint is an IMFOmniLM checkpoint
         if "model_state_dict" in ckpt:

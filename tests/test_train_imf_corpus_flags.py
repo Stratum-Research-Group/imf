@@ -92,6 +92,7 @@ def test_chat_imf_routes_n_layers_6_multihead_ckpt(tmp_path):
         capture_output=True, text=True, timeout=30,
     )
     assert res.returncode == 0, res.stderr
+    assert "Graph break" not in res.stderr
 
 
 def test_train_imf_corpus_grad_ckpt_and_bf16_flags():
@@ -187,6 +188,7 @@ def test_chat_imf_loads_vocab_only_char_ckpt(tmp_path):
         capture_output=True, text=True, timeout=30,
     )
     assert res.returncode == 0, res.stderr
+    assert "Graph break" not in res.stderr
 
 
 def test_train_imf_corpus_mor_gate_reg(tmp_path):
@@ -228,6 +230,7 @@ def test_chat_imf_compile_and_mor_exit(tmp_path):
         capture_output=True, text=True, timeout=60,
     )
     assert res.returncode == 0, res.stderr
+    assert "Graph break" not in res.stderr
 
 
 def test_train_imf_corpus_lr_and_spectral_monitor(tmp_path):
@@ -245,3 +248,4 @@ def test_train_imf_corpus_lr_and_spectral_monitor(tmp_path):
     data = json.loads(out_json.read_text())
     imf_entry = [v for k, v in data.items() if "IMF" in k][0]
     assert "spectral_monitor" in imf_entry
+    assert isinstance(imf_entry.get("spectral_collapsed"), bool)

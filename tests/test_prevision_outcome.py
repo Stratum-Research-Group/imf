@@ -1,0 +1,18 @@
+from imf.prevision_outcome import (
+    OutcomePrediction,
+    evaluate_outcome_prediction,
+    summarize_outcome_calibration,
+)
+
+
+def test_prevision_outcome_calibration():
+    r1 = evaluate_outcome_prediction(OutcomePrediction(True, 0.9, "all tests pass"), True)
+    r2 = evaluate_outcome_prediction(OutcomePrediction(False, 0.8, "syntax error"), False)
+    r3 = evaluate_outcome_prediction(OutcomePrediction(True, 0.7, "risky"), False)
+    assert r1["correct"] is True
+    assert r2["correct"] is True
+    assert r3["correct"] is False
+    summary = summarize_outcome_calibration([r1, r2, r3])
+    assert summary["count"] == 3
+    assert 0.6 < summary["accuracy"] < 0.7
+    assert summary["mean_brier"] > 0.0
