@@ -27,14 +27,26 @@ class MultiHeadSAVGLayer(nn.Module):
         preset: str = "decayotton_orthoplex",
         gamma_s: float = 0.999,
         gamma_a: float = 0.990,
+        per_token_gamma: bool = False,
+        init_gamma_s: float = 0.95,
+        init_gamma_a: float = 0.90,
+        erase: bool = False,
     ):
         super().__init__()
+        if erase and not per_token_gamma:
+            raise ValueError("erase=True requires per_token_gamma=True")
         assert d_model % num_heads == 0, "d_model must be divisible by num_heads"
         self.d_model = d_model
         self.num_heads = num_heads
         self.d_head = d_model // num_heads
         self.gamma_s = gamma_s
         self.gamma_a = gamma_a
+        # per_token_gamma=False (default) keeps the constant gamma_s/gamma_a and the original state_dict.
+        # True: per-head, per-token decays from `gamma_head` (gamma_s/gamma_a arguments then unused).
+        self.per_token_gamma = per_token_gamma
+        # erase=True (needs per_token_gamma): per-head, per-token delta-rule erase strength from `beta_head`
+        # (imf/savg_erase.py); no new parameters when False.
+        self.erase = erase
 
         self.W_u = nn.Linear(d_model, d_model, bias=False)
         self.W_v = nn.Linear(d_model, d_model, bias=False)
@@ -44,6 +56,12 @@ class MultiHeadSAVGLayer(nn.Module):
 
         self.connector = ConfigurablePolytopeConnector(d_model, preset=preset)
         nn.init.zeros_(self.W_gate.bias)
+
+        if per_token_gamma:
+            from imf.savg_pertoken_gamma import make_gamma_head
+            self.gamma_head = make_gamma_head(d_model, num_heads, init_gamma_s, init_gamma_a)
+        if erase:
+            self.beta_head = nn.Linear(d_model, num_heads)
 
     def forward(self, x: torch.Tensor, use_triton: bool = True) -> torch.Tensor:
         B, T, D = x.shape
@@ -65,9 +83,21 @@ class MultiHeadSAVGLayer(nn.Module):
         grid_mod_flat = grid_mod.unsqueeze(1).expand(B, H, T).reshape(B * H, T)
 
         # 4. Fused SAVG Scan across all heads
-        out_scan = SAVGScanFunction.apply(
-            U_flat, V_flat, Q_flat, grid_mod_flat, self.gamma_s, self.gamma_a, use_triton
-        )  # [B * H, T, d]
+        if self.per_token_gamma:
+            from imf.savg_pertoken_gamma import savg_scan_pertoken
+            gam = torch.sigmoid(self.gamma_head(x)).view(B, T, H, 2)
+            gs = gam[..., 0].transpose(1, 2).reshape(B * H, T)
+            ga = gam[..., 1].transpose(1, 2).reshape(B * H, T)
+            if self.erase:
+                from imf.savg_erase import savg_scan_erase
+                beta = torch.sigmoid(self.beta_head(x)).transpose(1, 2).reshape(B * H, T)
+                out_scan = savg_scan_erase(U_flat, V_flat, Q_flat, grid_mod_flat, gs, ga, beta, use_triton)
+            else:
+                out_scan = savg_scan_pertoken(U_flat, V_flat, Q_flat, grid_mod_flat, gs, ga, use_triton)
+        else:
+            out_scan = SAVGScanFunction.apply(
+                U_flat, V_flat, Q_flat, grid_mod_flat, self.gamma_s, self.gamma_a, use_triton
+            )  # [B * H, T, d]
 
         # 5. Restore multi-head structure: [B, T, H * d] = [B, T, D]
         out_scan = out_scan.view(B, H, T, d).transpose(1, 2).reshape(B, T, D)
@@ -103,13 +133,33 @@ class MultiHeadSAVGLayer(nn.Module):
         q_t = self.W_q(x_t).view(B, H, d)
         g_t = self.connector.compute_grid_modulation(x_t.unsqueeze(1)).squeeze(1).squeeze(-1)  # [B, 1]
 
+        if self.erase:
+            from imf.savg_erase import savg_step_erase
+            gam = torch.sigmoid(self.gamma_head(x_t)).view(B, H, 2)
+            beta_t = torch.sigmoid(self.beta_head(x_t))  # [B, H]
+            g_bh = g_t.reshape(B, 1).expand(B, H).reshape(B * H)
+            out_f, S_f, A_f = savg_step_erase(
+                u_t.reshape(B * H, d), v_t.reshape(B * H, d), q_t.reshape(B * H, d), g_bh,
+                gam[..., 0].reshape(B * H), gam[..., 1].reshape(B * H), beta_t.reshape(B * H),
+                S_prev.reshape(B * H, d, d), A_prev.reshape(B * H, d, d),
+            )
+            gate_t = torch.sigmoid(self.W_gate(x_t))
+            return (self.out_proj(gate_t * out_f.view(B, D)),
+                    (S_f.view(B, H, d, d), A_f.view(B, H, d, d)))
+
         # PyTorch multi-head recurrence step
         sym_inc = 0.5 * (torch.matmul(u_t.unsqueeze(-1), v_t.unsqueeze(-2)) + torch.matmul(v_t.unsqueeze(-1), u_t.unsqueeze(-2)))
         anti_inc = 0.5 * (torch.matmul(u_t.unsqueeze(-1), v_t.unsqueeze(-2)) - torch.matmul(v_t.unsqueeze(-1), u_t.unsqueeze(-2)))
         g_broadcast = g_t.unsqueeze(-1).unsqueeze(-1)  # [B, 1, 1, 1]
 
-        S_next = self.gamma_s * S_prev + g_broadcast * sym_inc
-        A_next = self.gamma_a * A_prev + g_broadcast * anti_inc
+        if self.per_token_gamma:
+            gam = torch.sigmoid(self.gamma_head(x_t)).view(B, H, 2)
+            gs_b = gam[..., 0].view(B, H, 1, 1)
+            ga_b = gam[..., 1].view(B, H, 1, 1)
+        else:
+            gs_b, ga_b = self.gamma_s, self.gamma_a
+        S_next = gs_b * S_prev + g_broadcast * sym_inc
+        A_next = ga_b * A_prev + g_broadcast * anti_inc
         net_state = S_next + A_next  # [B, H, d, d]
 
         out_t = torch.matmul(net_state, q_t.unsqueeze(-1)).squeeze(-1)  # [B, H, d]

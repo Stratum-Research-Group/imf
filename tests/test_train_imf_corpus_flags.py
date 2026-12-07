@@ -1,0 +1,70 @@
+import inspect
+import sys
+from pathlib import Path
+
+import pytest
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "training"))
+import train_imf_corpus as tic  # noqa: E402
+
+DEV = "cuda" if torch.cuda.is_available() else "cpu"
+KW = dict(vocab_size=40, d_model=32, num_heads=4, n_layers=2, preset="tetrahedron")
+
+
+def _lm(**flags):
+    torch.manual_seed(0)
+    return tic.IMFMultiHeadLM(**KW, **flags).to(DEV)
+
+
+def test_model_class_defaults_are_unchanged_constant_gamma():
+    m = _lm()
+    assert not any("gamma_head" in k or "beta_head" in k for k in m.state_dict())
+
+
+def test_training_script_turns_per_token_gamma_on_by_default_and_erase_off():
+    sig = inspect.signature(tic.run_benchmark)
+    assert sig.parameters["per_token_gamma"].default is True
+    assert sig.parameters["erase"].default is False
+
+
+@pytest.mark.parametrize("flags,expect", [
+    ({"per_token_gamma": True}, ("gamma_head",)),
+    ({"per_token_gamma": True, "erase": True}, ("gamma_head", "beta_head")),
+])
+def test_flagged_model_trains_and_streaming_equals_full_forward(flags, expect):
+    m = _lm(**flags)
+    keys = list(m.state_dict())
+    for e in expect:
+        assert any(e in k for k in keys)
+    idx = torch.randint(0, 40, (2, 12), device=DEV)
+    logits = m(idx)
+    assert logits.shape == (2, 12, 40) and torch.isfinite(logits).all()
+    logits.sum().backward()
+    assert all(p.grad is not None for p in m.parameters())
+    with torch.no_grad():
+        states = m.init_streaming_states(2, torch.device(DEV))
+        outs = []
+        for t in range(12):
+            lt, states = m.generate_step(idx[:, t], states)
+            outs.append(lt)
+        assert torch.allclose(torch.stack(outs, 1), m(idx), atol=1e-4, rtol=1e-4)
+
+
+def test_checkpoint_round_trip_uses_saved_flags_like_chat_imf():
+    flags = {"per_token_gamma": True, "erase": True}
+    src = _lm(**flags)
+    ckpt = {"model_state": src.state_dict(), **flags}                 # what the training script saves
+    dst = tic.IMFMultiHeadLM(**KW, per_token_gamma=ckpt.get("per_token_gamma", False),
+                             erase=ckpt.get("erase", False)).to(DEV)   # what chat_imf now does
+    dst.load_state_dict(ckpt["model_state"])
+    idx = torch.randint(0, 40, (1, 8), device=DEV)
+    assert torch.allclose(src(idx), dst(idx))
+    # legacy checkpoint (no flags saved) still loads into a default model
+    old = _lm()
+    legacy = {"model_state": old.state_dict()}
+    tic.IMFMultiHeadLM(**KW, per_token_gamma=legacy.get("per_token_gamma", False),
+                       erase=legacy.get("erase", False)).to(DEV).load_state_dict(legacy["model_state"])
+    # and a flagged checkpoint is NOT silently loadable into a default model
+    with pytest.raises(RuntimeError):
+        _lm().load_state_dict(src.state_dict())
