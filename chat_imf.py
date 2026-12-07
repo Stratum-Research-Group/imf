@@ -191,8 +191,10 @@ def main():
             model.load_state_dict(ckpt["model_state"])
 
             tokenizer_meta = ckpt.get("tokenizer_meta")
-            if tokenizer_meta and "merges" in tokenizer_meta:
+            if tokenizer_meta and tokenizer_meta.get("merges") is not None:
                 tokenizer = BPETokenizer(vocab=tokenizer_meta["vocab"], merges=tokenizer_meta["merges"])
+            elif tokenizer_meta and "chars" in tokenizer_meta:
+                tokenizer = CharTokenizer("".join(tokenizer_meta["chars"]))
             elif "chars" in ckpt:
                 tokenizer = CharTokenizer("".join(ckpt["chars"]))
             else:

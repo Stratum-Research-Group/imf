@@ -371,3 +371,19 @@ Train on D ∈ [2, 256] with a distance curriculum, 20,000 steps, batch 32, stat
   - `per_token` (705,864 params): `train_loss_last=1.6508±0.0481`, `val128=2.4410±0.0363`, `val512=2.4048±0.0350`, `ppl128=11.48` (12s)
   - `per_token+erase` (707,412 params): `train_loss_last=1.5701±0.0497`, `val128=2.4373±0.0330`, `val512=2.4067±0.0314`, `ppl128=11.44` (13s)
   - On the 42.5 MB corpus, `per_token` and `per_token+erase` generalize cleanly, outperforming both `const` (`ppl128` `11.48`/`11.44` vs `18.87`) and `transformer` (`14.57`), and improving from `val128` to `val512` (`2.44` -> `2.40`) while `const` degrades (`2.94` -> `3.13`).
+
+---
+
+## 14. Scaled Frontier Run, INT8 State Quantization & Holographic Matrix State (2026-12-07)
+
+### 14.1 Scaled Frontier Corpus (`d_model=256, n_layers=6`, 2,000 steps)
+- `d_head=32` (`num_heads=8`) vs `d_head=64` (`num_heads=4`) in `savg_scan_erase`: `1.324 ms` vs `8.490 ms` ($6.4\times$ faster per layer).
+- **Standard Causal Transformer (SDPA)** (`5,372,672` params): `Val Loss 2.6319`, `Val PPL 13.90` (`12.27 ms/step`).
+- **IMF Multi-Head SAVG `+per-token-gamma +erase`** (`5,291,760` params, `num_heads=8`): `Val Loss 2.2825`, `Val PPL 9.80` (`21.54 ms/step`).
+
+### 14.2 INT8 Recurrent State Quantization
+- Added opt-in `int8_state: bool = False` to `MultiHeadSAVGLayer.step()`, `FusedSAVGLayer.step()`, `IMFMultiHeadLM.generate_step()`, and `chat_imf.py --int8_state` (`CosineSim = 0.999830` vs FP32 over 64 steps).
+
+### 14.3 `feat/holographic-llm` Follow-up
+- Ported `imf/spectral_diagnostics.py` (`16 passed`).
+- Added opt-in `shift_keys` and $D \times D$ `matrix_state` to `HolographicHRRState` / `HolographicSequenceBlock` (`26 passed`), improving 6-pair associative-recall accuracy from `0.109±0.022` to `0.194±0.013`.
