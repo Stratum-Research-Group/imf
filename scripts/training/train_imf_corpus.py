@@ -181,7 +181,7 @@ class IMFMultiHeadLM(nn.Module):
         return self.head(self.ln_f(x)), next_states
 
 
-def load_dataset(use_bpe: bool = False, target_vocab_size: int = 500, data_path: str = ""):
+def load_dataset(use_bpe: bool = False, target_vocab_size: int = 500, data_path: str = "", bpe_train_chars: int = 500_000):
     resolved_path = Path(data_path) if data_path else (Path(__file__).parent / "data" / "tinyshakespeare.txt")
     if not resolved_path.exists():
         raise FileNotFoundError(f"Missing {resolved_path}")
@@ -193,7 +193,8 @@ def load_dataset(use_bpe: bool = False, target_vocab_size: int = 500, data_path:
             tokenizer = BPETokenizer.load(bpe_path)
         else:
             tokenizer = BPETokenizer()
-            tokenizer.train(text, target_vocab_size=target_vocab_size)
+            bpe_sample = text[:bpe_train_chars] if bpe_train_chars > 0 else text
+            tokenizer.train(bpe_sample, target_vocab_size=target_vocab_size)
             tokenizer.save(bpe_path)
         encoded = torch.tensor(tokenizer.encode(text), dtype=torch.long)
     else:
@@ -349,9 +350,11 @@ if __name__ == "__main__":
                         help="Also enable the delta-rule erase (requires per_token_gamma; experimental)")
     parser.add_argument("--data", type=str, default="", help="Optional path to training text corpus")
     parser.add_argument("--d_model", type=int, default=128, help="Model hidden dimension")
-    parser.add_argument("--num_heads", type=int, default=4, help="Number of attention/SAVG heads")
+    parser.add_argument("--num_heads", type=int, default=0, help="Number of heads (0 = auto max(4, d_model // 32) for d_head <= 32)")
     parser.add_argument("--n_layers", type=int, default=3, help="Number of decoder layers")
+    parser.add_argument("--bpe_train_chars", type=int, default=500_000, help="Max chars used to train BPE tokenizer")
     args = parser.parse_args()
+    num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
     run_benchmark(
         use_bpe=args.use_bpe,
@@ -362,6 +365,6 @@ if __name__ == "__main__":
         erase=args.erase,
         data_path=args.data,
         d_model=args.d_model,
-        num_heads=args.num_heads,
+        num_heads=num_heads,
         n_layers=args.n_layers,
     )
