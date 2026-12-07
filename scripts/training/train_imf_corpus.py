@@ -411,6 +411,8 @@ def run_benchmark(
                 "mor_recursions": mor_recursions,
                 "val_ppl": float(val_ppl),
                 "train_loss": float(loss.item()),
+                "pca_effective_rank": float(extra_metrics.get("pca_effective_rank", 0.0)),
+                "mor_gate_means": extra_metrics.get("mor_gate_means", []),
                 "tokenizer_meta": tok_meta,
             }, ckpt_path)
             print(f"  [+] Saved trained checkpoint to {ckpt_path}")

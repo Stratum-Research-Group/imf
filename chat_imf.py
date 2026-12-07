@@ -265,6 +265,8 @@ def main():
                 temperature=args.temperature,
                 top_k=args.top_k,
                 device=device,
+                int8_state=args.int8_state,
+                mor_exit_thresh=args.mor_exit_thresh,
             )
             print()
         except KeyboardInterrupt:

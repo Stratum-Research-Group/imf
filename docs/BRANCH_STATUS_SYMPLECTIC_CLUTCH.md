@@ -26,4 +26,4 @@
 - `torch.compile(mode="default")`: `0.194 ms` (`5,163.5 tok/s`)
 
 ## Test Gate
-- `pytest tests/test_train_imf_corpus_flags.py tests/test_savg_pertoken_layers.py tests/test_savg_erase.py tests/test_savg_pertoken_gamma.py tests/test_imf_components.py tests/test_probe_harness.py -q`: **117 passed**.
+- `pytest tests/test_train_imf_corpus_flags.py tests/test_savg_pertoken_layers.py tests/test_savg_erase.py tests/test_savg_pertoken_gamma.py tests/test_imf_components.py tests/test_probe_harness.py -q`: **119 passed**.
