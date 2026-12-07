@@ -257,7 +257,8 @@ class IMFMultiHeadLM(nn.Module):
                 x = h
             else:
                 gate = torch.sigmoid(self.mor_routers[r - 1](x))
-                gate_means.append(float(gate.mean().item()))
+                if not torch.compiler.is_compiling():
+                    gate_means.append(float(gate.mean().item()))
                 gate_losses.append(gate.mean())
                 x = x + gate * (h - x)
         self.last_gate_means = gate_means
@@ -386,6 +387,7 @@ def run_benchmark(
     seq_len: int = 128,
     mor_exit_thresh: float = 0.0,
     use_compile: bool = False,
+    save_safetensors: str = "",
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -549,6 +551,13 @@ def run_benchmark(
                 "tokenizer_meta": tok_meta,
             }, ckpt_path)
             print(f"  [+] Saved trained checkpoint to {ckpt_path}")
+            if save_safetensors:
+                from safetensors.torch import save_file
+                st_path = Path(save_safetensors)
+                st_path.parent.mkdir(parents=True, exist_ok=True)
+                sd = {k: v.detach().cpu().contiguous() for k, v in model.state_dict().items()}
+                save_file(sd, str(st_path))
+                print(f"  [+] Saved safetensors weights to {st_path}")
 
     # Summary Table
     print("\n" + "=" * 95)
@@ -613,6 +622,7 @@ if __name__ == "__main__":
     parser.add_argument("--seq_len", type=int, default=128, help="Training sequence length")
     parser.add_argument("--mor_exit_thresh", type=float, default=0.0, help="Early-exit gate threshold for MoR forward()")
     parser.add_argument("--compile", action="store_true", help="Enable torch.compile() on models")
+    parser.add_argument("--save_safetensors", type=str, default="", help="Optional path to save safetensors weights")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -652,4 +662,5 @@ if __name__ == "__main__":
         seq_len=args.seq_len,
         mor_exit_thresh=args.mor_exit_thresh,
         use_compile=args.compile,
+        save_safetensors=args.save_safetensors,
     )

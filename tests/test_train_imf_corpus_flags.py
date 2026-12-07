@@ -282,6 +282,35 @@ def test_train_imf_corpus_mor_exit_thresh_forward():
     assert m.last_early_exits >= 1
 
 
+def test_chat_imf_loads_full_mor_flags(tmp_path):
+    import os, subprocess, sys
+    from train_imf_corpus import IMFMultiHeadLM
+    ckpt_path = tmp_path / "mor_full.pt"
+    model = IMFMultiHeadLM(
+        vocab_size=32, d_model=64, num_heads=4, n_layers=2,
+        per_token_gamma=True, erase=True, mor_recursions=2,
+        cross_layer_kv=True, causal_conv=True, conv_kernel_size=4,
+        swiglu=True, rmsnorm=True, qk_norm=True,
+        recursion_embed=True, layerscale_init=0.1, tie_embeddings=False,
+    )
+    torch.save({
+        "model_state": model.state_dict(),
+        "vocab_size": 32, "d_model": 64, "num_heads": 4, "n_layers": 2,
+        "preset": "decayotton_orthoplex",
+        "per_token_gamma": True, "erase": True, "mor_recursions": 2,
+        "cross_layer_kv": True, "causal_conv": True, "conv_kernel_size": 4,
+        "swiglu": True, "rmsnorm": True, "qk_norm": True,
+        "recursion_embed": True, "layerscale_init": 0.1, "tie_embeddings": False,
+        "tokenizer_meta": {"chars": "".join(chr(65 + i) for i in range(32))},
+    }, ckpt_path)
+    res = subprocess.run(
+        [sys.executable, "chat_imf.py", "--checkpoint", str(ckpt_path), "--prompt", "A", "--max_tokens", "4"],
+        env={**os.environ, "PYTHONPATH": "scripts/training"},
+        capture_output=True, text=True, timeout=30,
+    )
+    assert res.returncode == 0, res.stderr
+
+
 def test_train_imf_corpus_qknorm_rec_layerscale_convk_untie():
     from train_imf_corpus import IMFMultiHeadLM
     m = IMFMultiHeadLM(
@@ -315,3 +344,32 @@ def test_train_imf_corpus_mor_exit_thresh_forward():
     out = m(x, mor_exit_thresh=1.0)
     assert out.shape == (2, 16, 32)
     assert m.last_early_exits >= 1
+
+
+def test_chat_imf_loads_full_mor_flags(tmp_path):
+    import os, subprocess, sys
+    from train_imf_corpus import IMFMultiHeadLM
+    ckpt_path = tmp_path / "mor_full.pt"
+    model = IMFMultiHeadLM(
+        vocab_size=32, d_model=64, num_heads=4, n_layers=2,
+        per_token_gamma=True, erase=True, mor_recursions=2,
+        cross_layer_kv=True, causal_conv=True, conv_kernel_size=4,
+        swiglu=True, rmsnorm=True, qk_norm=True,
+        recursion_embed=True, layerscale_init=0.1, tie_embeddings=False,
+    )
+    torch.save({
+        "model_state": model.state_dict(),
+        "vocab_size": 32, "d_model": 64, "num_heads": 4, "n_layers": 2,
+        "preset": "decayotton_orthoplex",
+        "per_token_gamma": True, "erase": True, "mor_recursions": 2,
+        "cross_layer_kv": True, "causal_conv": True, "conv_kernel_size": 4,
+        "swiglu": True, "rmsnorm": True, "qk_norm": True,
+        "recursion_embed": True, "layerscale_init": 0.1, "tie_embeddings": False,
+        "tokenizer_meta": {"chars": "".join(chr(65 + i) for i in range(32))},
+    }, ckpt_path)
+    res = subprocess.run(
+        [sys.executable, "chat_imf.py", "--checkpoint", str(ckpt_path), "--prompt", "A", "--max_tokens", "4"],
+        env={**os.environ, "PYTHONPATH": "scripts/training"},
+        capture_output=True, text=True, timeout=30,
+    )
+    assert res.returncode == 0, res.stderr

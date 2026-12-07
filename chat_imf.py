@@ -198,7 +198,15 @@ def main():
                 model = IMFMultiHeadLM(vocab_size=vocab_size, d_model=d_model, num_heads=num_heads, n_layers=n_layers, preset=preset,
                                        per_token_gamma=ckpt.get("per_token_gamma", False), erase=ckpt.get("erase", False),
                                        mor_recursions=ckpt.get("mor_recursions", 1),
-                                       cross_layer_kv=("cross_kv_mix" in ckpt["model_state"])).to(device)
+                                       cross_layer_kv=ckpt.get("cross_layer_kv", "cross_kv_mix" in ckpt["model_state"]),
+                                       causal_conv=ckpt.get("causal_conv", False),
+                                       conv_kernel_size=ckpt.get("conv_kernel_size", 4),
+                                       swiglu=ckpt.get("swiglu", False),
+                                       rmsnorm=ckpt.get("rmsnorm", False),
+                                       qk_norm=ckpt.get("qk_norm", False),
+                                       recursion_embed=ckpt.get("recursion_embed", False),
+                                       layerscale_init=ckpt.get("layerscale_init", 0.0),
+                                       tie_embeddings=ckpt.get("tie_embeddings", True)).to(device)
             model.load_state_dict(ckpt["model_state"])
 
             tokenizer_meta = ckpt.get("tokenizer_meta")
