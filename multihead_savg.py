@@ -31,6 +31,7 @@ class MultiHeadSAVGLayer(nn.Module):
         init_gamma_s: float = 0.95,
         init_gamma_a: float = 0.90,
         erase: bool = False,
+        qk_norm: bool = False,
     ):
         super().__init__()
         if erase and not per_token_gamma:
@@ -62,6 +63,10 @@ class MultiHeadSAVGLayer(nn.Module):
             self.gamma_head = make_gamma_head(d_model, num_heads, init_gamma_s, init_gamma_a)
         if erase:
             self.beta_head = nn.Linear(d_model, num_heads)
+        self.qk_norm = qk_norm
+        if qk_norm:
+            self.q_norm = nn.RMSNorm(self.d_head)
+            self.k_norm = nn.RMSNorm(self.d_head)
 
     def forward(self, x: torch.Tensor, use_triton: bool = True) -> torch.Tensor:
         B, T, D = x.shape
@@ -72,6 +77,9 @@ class MultiHeadSAVGLayer(nn.Module):
         U = self.W_u(x).view(B, T, H, d).transpose(1, 2)  # [B, H, T, d]
         V = self.W_v(x).view(B, T, H, d).transpose(1, 2)  # [B, H, T, d]
         Q = self.W_q(x).view(B, T, H, d).transpose(1, 2)  # [B, H, T, d]
+        if getattr(self, "qk_norm", False):
+            U = self.k_norm(U)
+            Q = self.q_norm(Q)
 
         # 2. Reshape for batched Triton execution: (B * H, T, d)
         U_flat = U.reshape(B * H, T, d)
@@ -91,7 +99,10 @@ class MultiHeadSAVGLayer(nn.Module):
             if self.erase:
                 from imf.savg_erase import savg_scan_erase
                 beta = torch.sigmoid(self.beta_head(x)).transpose(1, 2).reshape(B * H, T)
-                out_scan = savg_scan_erase(U_flat, V_flat, Q_flat, grid_mod_flat, gs, ga, beta, use_triton)
+                out_scan = savg_scan_erase(
+                U_flat.float(), V_flat.float(), Q_flat.float(), grid_mod_flat.float(),
+                gs.float(), ga.float(), beta.float(), use_triton
+            ).to(x.dtype)
             else:
                 out_scan = savg_scan_pertoken(U_flat, V_flat, Q_flat, grid_mod_flat, gs, ga, use_triton)
         else:
@@ -139,6 +150,9 @@ class MultiHeadSAVGLayer(nn.Module):
         u_t = self.W_u(x_t).view(B, H, d)
         v_t = self.W_v(x_t).view(B, H, d)
         q_t = self.W_q(x_t).view(B, H, d)
+        if getattr(self, "qk_norm", False):
+            u_t = self.k_norm(u_t)
+            q_t = self.q_norm(q_t)
         g_t = self.connector.compute_grid_modulation(x_t.unsqueeze(1)).squeeze(1).squeeze(-1)  # [B, 1]
 
         if self.erase:

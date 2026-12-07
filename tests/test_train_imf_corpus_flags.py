@@ -267,3 +267,25 @@ def test_train_imf_corpus_causal_conv_swiglu_rmsnorm():
     with torch.no_grad():
         logits, _ = m.generate_step(torch.randint(0, 32, (1,)), st)
     assert logits.shape == (1, 32)
+
+
+def test_train_imf_corpus_qknorm_rec_layerscale_convk_untie():
+    from train_imf_corpus import IMFMultiHeadLM
+    m = IMFMultiHeadLM(
+        vocab_size=32, d_model=64, num_heads=4, n_layers=2,
+        per_token_gamma=True, erase=True, mor_recursions=3,
+        causal_conv=True, swiglu=True, rmsnorm=True,
+        qk_norm=True, conv_kernel_size=8, layerscale_init=0.1,
+        recursion_embed=True, tie_embeddings=False,
+    )
+    assert m.head.weight is not m.tok_embed.weight
+    assert m.rec_embed is not None and m.rec_embed.num_embeddings == 3
+    x = torch.randint(0, 32, (2, 16))
+    out = m(x)
+    assert out.shape == (2, 16, 32)
+    out.sum().backward()
+    m.eval()
+    st = m.init_streaming_states(1, torch.device("cpu"))
+    with torch.no_grad():
+        logits, _ = m.generate_step(torch.randint(0, 32, (1,)), st)
+    assert logits.shape == (1, 32)
