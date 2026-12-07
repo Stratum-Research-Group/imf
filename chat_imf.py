@@ -191,7 +191,8 @@ def main():
             else:
                 model = IMFMultiHeadLM(vocab_size=vocab_size, d_model=d_model, num_heads=num_heads, n_layers=n_layers, preset=preset,
                                        per_token_gamma=ckpt.get("per_token_gamma", False), erase=ckpt.get("erase", False),
-                                       mor_recursions=ckpt.get("mor_recursions", 1)).to(device)
+                                       mor_recursions=ckpt.get("mor_recursions", 1),
+                                       cross_layer_kv=("cross_kv_mix" in ckpt["model_state"])).to(device)
             model.load_state_dict(ckpt["model_state"])
 
             tokenizer_meta = ckpt.get("tokenizer_meta")
