@@ -28,6 +28,7 @@ def stream_generate(
     top_k: int = 40,
     device: torch.device = torch.device("cpu"),
     int8_state: bool = False,
+    mor_exit_thresh: float = 0.0,
 ):
     """
     Stream tokens to stdout in real time.
@@ -59,7 +60,7 @@ def stream_generate(
             t_start = time.perf_counter()
 
             for _ in range(max_new_tokens):
-                logits, states = model.generate_step(curr_tok, states, int8_state=int8_state)
+                logits, states = model.generate_step(curr_tok, states, int8_state=int8_state, mor_exit_thresh=mor_exit_thresh)
                 logits = logits[0] / max(temperature, 1e-5)
 
                 if top_k > 0:
@@ -133,6 +134,7 @@ def main():
     parser.add_argument("--prompt", type=str, default="", help="Single prompt generation mode")
     parser.add_argument("--int8_state", action="store_true", help="Use INT8-quantized recurrent state during streaming step()")
     parser.add_argument("--compile", action="store_true", help="Compile model.generate_step with torch.compile(mode='default')")
+    parser.add_argument("--mor_exit_thresh", type=float, default=0.0, help="Early-exit gate threshold for MoR streaming inference")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -198,13 +200,18 @@ def main():
             tokenizer_meta = ckpt.get("tokenizer_meta")
             if tokenizer_meta and tokenizer_meta.get("merges") is not None:
                 tokenizer = BPETokenizer(vocab=tokenizer_meta["vocab"], merges=tokenizer_meta["merges"])
+            elif tokenizer_meta and "vocab" in tokenizer_meta:
+                tokenizer = CharTokenizer("")
+                tokenizer.char2idx = dict(tokenizer_meta["vocab"])
+                tokenizer.idx2char = {v: k for k, v in tokenizer.char2idx.items()}
+                tokenizer.vocab_size = len(tokenizer.char2idx)
             elif tokenizer_meta and "chars" in tokenizer_meta:
                 tokenizer = CharTokenizer("".join(tokenizer_meta["chars"]))
             elif "chars" in ckpt:
                 tokenizer = CharTokenizer("".join(ckpt["chars"]))
             else:
-                data_file = Path("data/tinyshakespeare.txt")
-                tokenizer = CharTokenizer(data_file.read_text(encoding="utf-8")) if data_file.exists() else None
+                data_file = Path("data/frontier_corpus/frontier_technical_corpus.txt")
+                tokenizer = CharTokenizer(data_file.read_text(encoding="utf-8")[:500000]) if data_file.exists() else None
     else:
         print("[*] No saved checkpoint found. Scaffolding pretrained weights on TinyShakespeare...")
         from train_imf_corpus import load_dataset
@@ -236,7 +243,7 @@ def main():
     if args.prompt:
         print(f"\n[Prompt]: {args.prompt}")
         print("[Response]: ", end="", flush=True)
-        stream_generate(model, tokenizer, args.prompt, max_new_tokens=args.max_tokens, temperature=args.temperature, top_k=args.top_k, device=device, int8_state=args.int8_state)
+        stream_generate(model, tokenizer, args.prompt, max_new_tokens=args.max_tokens, temperature=args.temperature, top_k=args.top_k, device=device, int8_state=args.int8_state, mor_exit_thresh=args.mor_exit_thresh)
         return
 
     print("Type your prompt and press Enter. Type 'exit' or 'quit' to terminate.\n")

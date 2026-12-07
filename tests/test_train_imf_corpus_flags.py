@@ -156,3 +156,31 @@ def test_train_imf_corpus_cross_layer_kv_and_early_exit():
     with torch.no_grad():
         l_step, next_st = m.generate_step(tok, states, int8_state=True, mor_exit_thresh=0.99)
     assert l_step.shape == (1, 32) and len(next_st) == 3
+
+
+def test_chat_imf_loads_vocab_only_char_ckpt(tmp_path):
+    import subprocess, sys
+    from train_imf_corpus import IMFMultiHeadLM
+    ckpt_path = tmp_path / "mh_vocab.pt"
+    model = IMFMultiHeadLM(
+        vocab_size=32, d_model=64, num_heads=4, n_layers=2,
+        per_token_gamma=True, erase=True, mor_recursions=3, cross_layer_kv=True,
+    )
+    torch.save({
+        "model_state": model.state_dict(),
+        "vocab_size": 32,
+        "d_model": 64,
+        "num_heads": 4,
+        "n_layers": 2,
+        "preset": "decayotton_orthoplex",
+        "per_token_gamma": True,
+        "erase": True,
+        "mor_recursions": 3,
+        "tokenizer_meta": {"vocab": {chr(65 + i): i for i in range(32)}, "merges": None},
+    }, ckpt_path)
+    res = subprocess.run(
+        [sys.executable, "chat_imf.py", "--checkpoint", str(ckpt_path), "--prompt", "A", "--max_tokens", "6", "--int8_state", "--mor_exit_thresh", "0.1"],
+        env={"PYTHONPATH": "scripts/training", "PATH": ""},
+        capture_output=True, text=True, timeout=30,
+    )
+    assert res.returncode == 0, res.stderr

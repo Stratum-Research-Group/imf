@@ -224,7 +224,7 @@ class IMFMultiHeadLM(nn.Module):
 
 
 def load_dataset(use_bpe: bool = False, target_vocab_size: int = 500, data_path: str = "", bpe_train_chars: int = 500_000, max_corpus_chars: int = 0):
-    resolved_path = Path(data_path) if data_path else (Path(__file__).parent / "data" / "tinyshakespeare.txt")
+    resolved_path = Path(data_path) if data_path else (Path(__file__).resolve().parents[2] / "data" / "frontier_corpus" / "frontier_technical_corpus.txt")
     if not resolved_path.exists():
         raise FileNotFoundError(f"Missing {resolved_path}")
     text = resolved_path.read_text(encoding="utf-8")
@@ -290,6 +290,7 @@ def run_benchmark(
     seed: int = 42,
     mor_recursions: int = 1,
     cross_layer_kv: bool = False,
+    mor_gate_reg: float = 0.0,
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -346,6 +347,12 @@ def run_benchmark(
 
             if step % 50 == 0 or step == 1:
                 print(f"  Step {step:3d}/{train_steps} | Train Loss: {loss.item():.4f}")
+            if isinstance(model, IMFMultiHeadLM) and step % 1000 == 0:
+                from imf.spectral_diagnostics import pca_scalar_metrics
+                with torch.no_grad():
+                    _, h_tmp = model(x, return_hidden=True)
+                pm = pca_scalar_metrics(h_tmp.reshape(-1, h_tmp.size(-1)).float(), prefix="pca_")
+                print(f"    [PCA step {step}] eff_rank={pm.get('pca_effective_rank', 0):.2f} | top1={pm.get('pca_top1_ratio', 0):.3f}")
 
         train_time = (time.perf_counter() - t0) * 1000
         ms_per_step = train_time / train_steps
@@ -445,6 +452,7 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
     parser.add_argument("--mor_recursions", type=int, default=1, help="Mixture-of-Recursions shared-block depth (>1 enables token-level router)")
     parser.add_argument("--cross_layer_kv", action="store_true", help="Enable WhiteMatter-style cross-layer residual mixing")
+    parser.add_argument("--mor_gate_reg", type=float, default=0.0, help="Optional L1 sparsity weight on MoR router gates")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -467,4 +475,5 @@ if __name__ == "__main__":
         seed=args.seed,
         mor_recursions=args.mor_recursions,
         cross_layer_kv=args.cross_layer_kv,
+        mor_gate_reg=args.mor_gate_reg,
     )
