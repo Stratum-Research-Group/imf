@@ -181,11 +181,11 @@ class IMFMultiHeadLM(nn.Module):
         return self.head(self.ln_f(x)), next_states
 
 
-def load_dataset(use_bpe: bool = False, target_vocab_size: int = 500):
-    data_path = Path(__file__).parent / "data" / "tinyshakespeare.txt"
-    if not data_path.exists():
-        raise FileNotFoundError(f"Missing {data_path}")
-    text = data_path.read_text(encoding="utf-8")
+def load_dataset(use_bpe: bool = False, target_vocab_size: int = 500, data_path: str = ""):
+    resolved_path = Path(data_path) if data_path else (Path(__file__).parent / "data" / "tinyshakespeare.txt")
+    if not resolved_path.exists():
+        raise FileNotFoundError(f"Missing {resolved_path}")
+    text = resolved_path.read_text(encoding="utf-8")
     if use_bpe:
         from imf.bpe_tokenizer import BPETokenizer
         bpe_path = Path(__file__).parent / "data" / "shakespeare_bpe.json"
@@ -233,6 +233,7 @@ def run_benchmark(
     save_checkpoint: str = "",
     per_token_gamma: bool = True,
     erase: bool = False,
+    data_path: str = "",
 ):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("=" * 85)
@@ -240,7 +241,9 @@ def run_benchmark(
     print(f"PRETRAINING COMPARISON: Standard Transformer vs IMF Multi-Head SAVG ({tok_type}) on {device}")
     print("=" * 85)
 
-    tokenizer, train_data, val_data = load_dataset(use_bpe=use_bpe, target_vocab_size=bpe_vocab_size)
+    tokenizer, train_data, val_data = load_dataset(
+        use_bpe=use_bpe, target_vocab_size=bpe_vocab_size, data_path=data_path
+    )
     print(f"[*] Dataset: TinyShakespeare (Train: {len(train_data):,} tokens, Val: {len(val_data):,} tokens)")
     print(f"[*] Vocabulary: {tokenizer.vocab_size} unique tokens")
 
@@ -344,6 +347,7 @@ if __name__ == "__main__":
                              "0.999/0.990 decays, e.g. to reproduce or resume older checkpoints.")
     parser.add_argument("--erase", action="store_true",
                         help="Also enable the delta-rule erase (requires per_token_gamma; experimental)")
+    parser.add_argument("--data", type=str, default="", help="Optional path to training text corpus")
     args = parser.parse_args()
 
     run_benchmark(
@@ -353,4 +357,5 @@ if __name__ == "__main__":
         save_checkpoint=args.save_checkpoint,
         per_token_gamma=args.per_token_gamma,
         erase=args.erase,
+        data_path=args.data,
     )
