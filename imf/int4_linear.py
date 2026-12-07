@@ -4,6 +4,52 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+try:
+    import triton
+    import triton.language as tl
+    HAS_TRITON = True
+except ImportError:  # pragma: no cover
+    HAS_TRITON = False
+
+
+if HAS_TRITON:
+    @triton.jit
+    def _int4_linear_kernel(
+        X_ptr, QW_ptr, S_ptr, Y_ptr,
+        M, N, K,
+        stride_xm, stride_xk,
+        stride_ym, stride_yn,
+        GROUP_SIZE: tl.constexpr,
+        BLOCK_M: tl.constexpr,
+        BLOCK_N: tl.constexpr,
+        BLOCK_K: tl.constexpr,
+    ):
+        pid_m = tl.program_id(0)
+        pid_n = tl.program_id(1)
+        offs_m = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)
+        offs_n = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)
+        acc = tl.zeros((BLOCK_M, BLOCK_N), dtype=tl.float32)
+
+        for k0 in range(0, K, BLOCK_K):
+            offs_k = k0 + tl.arange(0, BLOCK_K)
+            x_mask = (offs_m[:, None] < M) & (offs_k[None, :] < K)
+            x = tl.load(X_ptr + offs_m[:, None] * stride_xm + offs_k[None, :] * stride_xk, mask=x_mask, other=0.0).to(tl.float32)
+
+            flat_idx = offs_n[:, None] * K + offs_k[None, :]
+            byte_idx = flat_idx // 2
+            is_lo = (flat_idx % 2) == 1
+            w_mask = (offs_n[:, None] < N) & (offs_k[None, :] < K)
+            packed = tl.load(QW_ptr + byte_idx, mask=w_mask, other=0)
+            nib = tl.where(is_lo, packed & 0x0F, (packed >> 4) & 0x0F).to(tl.int32) - 8
+            grp_idx = flat_idx // GROUP_SIZE
+            scale = tl.load(S_ptr + grp_idx, mask=w_mask, other=1.0).to(tl.float32)
+            w = nib.to(tl.float32) * scale
+
+            acc += tl.dot(x, tl.trans(w))
+
+        y_mask = (offs_m[:, None] < M) & (offs_n[None, :] < N)
+        tl.store(Y_ptr + offs_m[:, None] * stride_ym + offs_n[None, :] * stride_yn, acc, mask=y_mask)
+
 
 class Int4Linear(nn.Module):
     """Group-wise int4 quantized linear layer (packs 2 int4 weights per uint8)."""
@@ -46,5 +92,24 @@ class Int4Linear(nn.Module):
         return w.view(self.out_features, self.in_features).to(dtype)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if HAS_TRITON and x.is_cuda and self.in_features % 32 == 0 and self.out_features % 16 == 0:
+            orig_shape = x.shape
+            x2d = x.reshape(-1, self.in_features).contiguous()
+            M, K = x2d.shape
+            N = self.out_features
+            y = torch.empty((M, N), device=x.device, dtype=x.dtype)
+            BLOCK_M, BLOCK_N, BLOCK_K = 16, 32, 32
+            grid = (triton.cdiv(M, BLOCK_M), triton.cdiv(N, BLOCK_N))
+            _int4_linear_kernel[grid](
+                x2d, self.qweight, self.scales, y,
+                M, N, K,
+                x2d.stride(0), x2d.stride(1),
+                y.stride(0), y.stride(1),
+                GROUP_SIZE=self.group_size,
+                BLOCK_M=BLOCK_M, BLOCK_N=BLOCK_N, BLOCK_K=BLOCK_K,
+            )
+            if self.bias is not None:
+                y = y + self.bias.to(x.dtype)
+            return y.view(*orig_shape[:-1], N)
         w = self.dequantize(x.dtype)
         return F.linear(x, w, self.bias.to(x.dtype) if self.bias is not None else None)
