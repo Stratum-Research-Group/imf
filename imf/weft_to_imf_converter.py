@@ -178,7 +178,7 @@ def convert_weft_to_imf(
         elif mode == "reconstructed":
             # Reconstruct dense weight tensor W: (out_features, in_features)
             w_dense = reconstruct_weight_matrix(tdata, dtype=target_dtype)
-            weight_name = name if name.endswith(".weight") or ("." in name and not name.endswith("_proj")) else f"{name}.weight"
+            weight_name = name if name.endswith(".weight") else f"{name}.weight"
             writer.add_tensor(weight_name, w_dense, encoding=ENCODING_FLOAT16_SCALES)
             num_tensors_written += 1
 
