@@ -229,7 +229,7 @@ class IMFMultiHeadLM(nn.Module):
         if tie_embeddings:
             self.head.weight = self.tok_embed.weight
 
-    def forward(self, idx: torch.Tensor, return_hidden: bool = False, mor_exit_thresh: float = 0.0):
+    def forward(self, idx: torch.Tensor, return_hidden: bool = False, mor_exit_thresh: float = 0.0, cram_halt_eps: float = 0.0):
         x = self.tok_embed(idx)
         gate_means = []
         gate_losses = []
@@ -262,7 +262,15 @@ class IMFMultiHeadLM(nn.Module):
                 gate_losses.append(gate.mean())
                 if mor_exit_thresh > 0.0:
                     gate = gate * (gate >= mor_exit_thresh).to(gate.dtype)
-                x = x + gate * (h - x)
+                x_next = x + gate * (h - x)
+                if cram_halt_eps > 0.0 and not torch.compiler.is_compiling():
+                    from imf.holographic_entanglement_pipeline import cram_energy_halt
+                    halted, _ = cram_energy_halt(x, x_next, eps=cram_halt_eps)
+                    if bool(halted.all()):
+                        x = x_next
+                        self.last_early_exits += 1
+                        break
+                x = x_next
         self.last_gate_means = gate_means
         self.last_gate_loss = torch.stack(gate_losses).mean() if gate_losses else None
         h_out = self.ln_f(x)
@@ -391,6 +399,7 @@ def run_benchmark(
     use_compile: bool = False,
     save_safetensors: str = "",
     quantize_export: str = "none",
+    cram_halt_eps: float = 0.0,
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -459,7 +468,7 @@ def run_benchmark(
             for _ in range(grad_accum):
                 x, y = get_batch(train_data, batch_size=batch_size, seq_len=seq_len, device=device)
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(use_bf16 and device.type == "cuda")):
-                    logits = model(x, mor_exit_thresh=mor_exit_thresh) if isinstance(model, IMFMultiHeadLM) else model(x)
+                    logits = model(x, mor_exit_thresh=mor_exit_thresh, cram_halt_eps=cram_halt_eps) if isinstance(model, IMFMultiHeadLM) else model(x)
                     loss = F.cross_entropy(logits.view(-1, tokenizer.vocab_size), y.view(-1))
                     if mor_gate_reg > 0.0 and isinstance(model, IMFMultiHeadLM) and model.last_gate_loss is not None:
                         loss = loss + mor_gate_reg * model.last_gate_loss
@@ -635,6 +644,7 @@ if __name__ == "__main__":
     parser.add_argument("--compile", action="store_true", help="Enable torch.compile() on models")
     parser.add_argument("--save_safetensors", type=str, default="", help="Optional path to save safetensors weights")
     parser.add_argument("--quantize_export", type=str, default="none", choices=["none", "int8"], help="Quantization for safetensors export")
+    parser.add_argument("--cram_halt_eps", type=float, default=0.0, help="CRAM energy-halting RMS delta threshold (>0 enables adaptive halt)")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -676,4 +686,5 @@ if __name__ == "__main__":
         use_compile=args.compile,
         save_safetensors=args.save_safetensors,
         quantize_export=args.quantize_export,
+        cram_halt_eps=args.cram_halt_eps,
     )

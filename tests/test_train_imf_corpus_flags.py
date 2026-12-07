@@ -116,6 +116,12 @@ def test_cram_energy_halt_and_int8_safetensors(tmp_path):
     from safetensors.torch import load_file
     loaded = load_file(str(st_path))
     assert any(k.endswith(".__scale__") for k in loaded.keys())
+
+    from train_imf_corpus import IMFMultiHeadLM
+    m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1, per_token_gamma=True, erase=True, mor_recursions=3)
+    out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
+    assert out.shape == (2, 8, 32)
+    assert m.last_early_exits >= 1
     assert "Graph break" not in res.stderr
 
 
@@ -236,6 +242,12 @@ def test_cram_energy_halt_and_int8_safetensors(tmp_path):
     from safetensors.torch import load_file
     loaded = load_file(str(st_path))
     assert any(k.endswith(".__scale__") for k in loaded.keys())
+
+    from train_imf_corpus import IMFMultiHeadLM
+    m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1, per_token_gamma=True, erase=True, mor_recursions=3)
+    out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
+    assert out.shape == (2, 8, 32)
+    assert m.last_early_exits >= 1
     assert "Graph break" not in res.stderr
 
 
@@ -302,6 +314,12 @@ def test_cram_energy_halt_and_int8_safetensors(tmp_path):
     from safetensors.torch import load_file
     loaded = load_file(str(st_path))
     assert any(k.endswith(".__scale__") for k in loaded.keys())
+
+    from train_imf_corpus import IMFMultiHeadLM
+    m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1, per_token_gamma=True, erase=True, mor_recursions=3)
+    out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
+    assert out.shape == (2, 8, 32)
+    assert m.last_early_exits >= 1
     assert "Graph break" not in res.stderr
 
 
@@ -406,6 +424,12 @@ def test_cram_energy_halt_and_int8_safetensors(tmp_path):
     loaded = load_file(str(st_path))
     assert any(k.endswith(".__scale__") for k in loaded.keys())
 
+    from train_imf_corpus import IMFMultiHeadLM
+    m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1, per_token_gamma=True, erase=True, mor_recursions=3)
+    out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
+    assert out.shape == (2, 8, 32)
+    assert m.last_early_exits >= 1
+
 
 def test_train_imf_corpus_qknorm_rec_layerscale_convk_untie():
     from train_imf_corpus import IMFMultiHeadLM
@@ -493,3 +517,9 @@ def test_cram_energy_halt_and_int8_safetensors(tmp_path):
     from safetensors.torch import load_file
     loaded = load_file(str(st_path))
     assert any(k.endswith(".__scale__") for k in loaded.keys())
+
+    from train_imf_corpus import IMFMultiHeadLM
+    m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1, per_token_gamma=True, erase=True, mor_recursions=3)
+    out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
+    assert out.shape == (2, 8, 32)
+    assert m.last_early_exits >= 1

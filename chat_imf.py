@@ -207,7 +207,17 @@ def main():
                                        recursion_embed=ckpt.get("recursion_embed", False),
                                        layerscale_init=ckpt.get("layerscale_init", 0.0),
                                        tie_embeddings=ckpt.get("tie_embeddings", True)).to(device)
-            model.load_state_dict(ckpt["model_state"])
+            state_dict = ckpt["model_state"]
+            if args.checkpoint.endswith(".safetensors"):
+                from safetensors.torch import load_file
+                raw = load_file(args.checkpoint)
+                state_dict = {}
+                for k, v in raw.items():
+                    if k.endswith(".__scale__"):
+                        continue
+                    sk = f"{k}.__scale__"
+                    state_dict[k] = (v.float() * raw[sk]) if sk in raw else v
+            model.load_state_dict(state_dict)
 
             tokenizer_meta = ckpt.get("tokenizer_meta")
             if tokenizer_meta and tokenizer_meta.get("merges") is not None:
