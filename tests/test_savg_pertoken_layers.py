@@ -207,3 +207,18 @@ def test_mh_erase_streaming_step_equals_full_scan():
             o, (S, A) = layer.step(x[:, t], (S, A))
             outs.append(o)
         assert torch.allclose(torch.stack(outs, 1), layer(x), **TOL)
+
+
+def test_multihead_savg_step_int8_state():
+    torch.manual_seed(0)
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    layer = MultiHeadSAVGLayer(d_model=64, num_heads=4, per_token_gamma=True, erase=True).to(device).eval()
+    x = torch.randn(2, 16, 64, device=device)
+    with torch.no_grad():
+        st_fp = layer.init_state(2, device=device, dtype=x.dtype)
+        st_q8 = layer.init_state(2, device=device, dtype=x.dtype)
+        for t in range(x.shape[1]):
+            y_fp, st_fp = layer.step(x[:, t, :], st_fp, int8_state=False)
+            y_q8, st_q8 = layer.step(x[:, t, :], st_q8, int8_state=True)
+        cos = torch.nn.functional.cosine_similarity(y_fp, y_q8, dim=-1).mean().item()
+        assert cos > 0.995, f"Expected high cosine similarity with int8_state, got {cos}"
