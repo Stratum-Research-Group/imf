@@ -185,6 +185,17 @@ def test_rope_and_mtp_steps(tmp_path):
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
         out_gate=True, v_residual=True,
     )
+
+
+def test_int4_linear_and_active_gather_scatter():
+    from imf.int4_linear import Int4Linear
+    lin = torch.nn.Linear(64, 32, bias=True)
+    q_lin = Int4Linear.from_linear(lin, group_size=32)
+    x = torch.randn(2, 8, 64)
+    y_ref = lin(x)
+    y_q = q_lin(x)
+    assert y_q.shape == y_ref.shape
+    assert torch.allclose(y_q, y_ref, atol=0.35)
     assert "Graph break" not in res.stderr
 
 
@@ -374,6 +385,17 @@ def test_rope_and_mtp_steps(tmp_path):
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
         out_gate=True, v_residual=True,
     )
+
+
+def test_int4_linear_and_active_gather_scatter():
+    from imf.int4_linear import Int4Linear
+    lin = torch.nn.Linear(64, 32, bias=True)
+    q_lin = Int4Linear.from_linear(lin, group_size=32)
+    x = torch.randn(2, 8, 64)
+    y_ref = lin(x)
+    y_q = q_lin(x)
+    assert y_q.shape == y_ref.shape
+    assert torch.allclose(y_q, y_ref, atol=0.35)
     assert "Graph break" not in res.stderr
 
 
@@ -509,6 +531,17 @@ def test_rope_and_mtp_steps(tmp_path):
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
         out_gate=True, v_residual=True,
     )
+
+
+def test_int4_linear_and_active_gather_scatter():
+    from imf.int4_linear import Int4Linear
+    lin = torch.nn.Linear(64, 32, bias=True)
+    q_lin = Int4Linear.from_linear(lin, group_size=32)
+    x = torch.randn(2, 8, 64)
+    y_ref = lin(x)
+    y_q = q_lin(x)
+    assert y_q.shape == y_ref.shape
+    assert torch.allclose(y_q, y_ref, atol=0.35)
     assert "Graph break" not in res.stderr
 
 
@@ -683,6 +716,17 @@ def test_rope_and_mtp_steps(tmp_path):
     )
 
 
+def test_int4_linear_and_active_gather_scatter():
+    from imf.int4_linear import Int4Linear
+    lin = torch.nn.Linear(64, 32, bias=True)
+    q_lin = Int4Linear.from_linear(lin, group_size=32)
+    x = torch.randn(2, 8, 64)
+    y_ref = lin(x)
+    y_q = q_lin(x)
+    assert y_q.shape == y_ref.shape
+    assert torch.allclose(y_q, y_ref, atol=0.35)
+
+
 def test_train_imf_corpus_qknorm_rec_layerscale_convk_untie():
     from train_imf_corpus import IMFMultiHeadLM
     m = IMFMultiHeadLM(
@@ -838,3 +882,14 @@ def test_rope_and_mtp_steps(tmp_path):
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
         out_gate=True, v_residual=True,
     )
+
+
+def test_int4_linear_and_active_gather_scatter():
+    from imf.int4_linear import Int4Linear
+    lin = torch.nn.Linear(64, 32, bias=True)
+    q_lin = Int4Linear.from_linear(lin, group_size=32)
+    x = torch.randn(2, 8, 64)
+    y_ref = lin(x)
+    y_q = q_lin(x)
+    assert y_q.shape == y_ref.shape
+    assert torch.allclose(y_q, y_ref, atol=0.35)

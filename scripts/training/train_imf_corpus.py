@@ -245,12 +245,16 @@ class IMFMultiHeadLM(nn.Module):
         gate_means = []
         gate_losses = []
         for r in range(self.mor_recursions):
+            active_idx = None
             if r > 0 and self.mor_routers is not None and mor_exit_thresh > 0.0 and not torch.compiler.is_compiling():
                 gate_pre = torch.sigmoid(self.mor_routers[r - 1](x))
-                if float(gate_pre.mean().item()) < mor_exit_thresh:
+                row_active = gate_pre.mean(dim=(1, 2)) >= mor_exit_thresh
+                if not bool(row_active.any()):
                     self.last_early_exits += 1
                     break
-            h = x
+                if not bool(row_active.all()):
+                    active_idx = row_active.nonzero(as_tuple=False).squeeze(-1)
+            h = x if active_idx is None else x.index_select(0, active_idx)
             if getattr(self, "rec_embed", None) is not None:
                 h = h + self.rec_embed.weight[r]
             if getattr(self, "rec_embed", None) is not None:
@@ -273,7 +277,13 @@ class IMFMultiHeadLM(nn.Module):
                 gate_losses.append(gate.mean())
                 if mor_exit_thresh > 0.0:
                     gate = gate * (gate >= mor_exit_thresh).to(gate.dtype)
-                x_next = x + gate * (h - x)
+                if active_idx is not None:
+                    gate_act = gate.index_select(0, active_idx)
+                    x_act = x.index_select(0, active_idx)
+                    x_next = x.clone()
+                    x_next.index_copy_(0, active_idx, x_act + gate_act * (h - x_act))
+                else:
+                    x_next = x + gate * (h - x)
                 if cram_halt_eps > 0.0 and not torch.compiler.is_compiling():
                     from imf.holographic_entanglement_pipeline import cram_energy_halt
                     halted, _ = cram_energy_halt(x, x_next, eps=cram_halt_eps)
