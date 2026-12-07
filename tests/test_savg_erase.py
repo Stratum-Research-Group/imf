@@ -115,3 +115,24 @@ def test_beta_zero_triton_matches_pertoken_gamma_kernel_forward_and_backward():
     (o2 * do).sum().backward()
     for x, y in zip(a, b):
         assert float((x.grad - y.grad).abs().max() / (y.grad.abs().max() + 1e-8)) < 2e-3
+
+
+def test_savg_scan_erase_bfloat16():
+    if not torch.cuda.is_available():
+        pytest.skip("CUDA required for Triton bf16 test")
+    from imf.savg_erase import savg_scan_erase
+    torch.manual_seed(0)
+    B, T, D = 4, 16, 32
+    U = torch.randn(B, T, D, device="cuda", dtype=torch.bfloat16, requires_grad=True)
+    V = torch.randn(B, T, D, device="cuda", dtype=torch.bfloat16, requires_grad=True)
+    Q = torch.randn(B, T, D, device="cuda", dtype=torch.bfloat16, requires_grad=True)
+    g = (torch.rand(B, T, device="cuda", dtype=torch.bfloat16) * 0.1 + 0.89).detach().requires_grad_(True)
+    gs = (torch.rand(B, T, device="cuda", dtype=torch.bfloat16) * 0.1 + 0.89).detach().requires_grad_(True)
+    ga = (torch.rand(B, T, device="cuda", dtype=torch.bfloat16) * 0.1 + 0.89).detach().requires_grad_(True)
+    beta = torch.rand(B, T, device="cuda", dtype=torch.bfloat16, requires_grad=True)
+    out = savg_scan_erase(U, V, Q, g, gs, ga, beta)
+    assert out.shape == (B, T, D)
+    assert torch.isfinite(out).all()
+    out.sum().backward()
+    for t in (U, V, Q, g, gs, ga, beta):
+        assert t.grad is not None and torch.isfinite(t.grad).all()

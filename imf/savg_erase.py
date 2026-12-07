@@ -272,9 +272,12 @@ if HAS_TRITON:
 class SAVGEraseFunction(torch.autograd.Function):
     @staticmethod
     def forward(ctx, U, V, Q, g, gs, ga, beta, use_triton=True):
-        U, V, Q, g, gs, ga, beta = (x.contiguous() for x in (U, V, Q, g, gs, ga, beta))
+        orig_dtype = U.dtype
+        cast_fp32 = orig_dtype in (torch.float16, torch.bfloat16)
+        U, V, Q, g, gs, ga, beta = (x.contiguous().float() if cast_fp32 else x.contiguous() for x in (U, V, Q, g, gs, ga, beta))
         ctx.save_for_backward(U, V, Q, g, gs, ga, beta)
         ctx.use_triton = use_triton
+        ctx.orig_dtype = orig_dtype
         if use_triton and HAS_TRITON and U.is_cuda:
             B, T, D = U.shape
             Out = torch.empty_like(U)
@@ -285,14 +288,14 @@ class SAVGEraseFunction(torch.autograd.Function):
                 Out.stride(0), Out.stride(1), Out.stride(2),
                 BLOCK_D=triton.next_power_of_2(D),
             )
-            return Out
+            return Out.to(orig_dtype)
         with torch.enable_grad():
-            return pytorch_reference_savg_scan_erase(U, V, Q, g, gs, ga, beta).detach()
+            return pytorch_reference_savg_scan_erase(U, V, Q, g, gs, ga, beta).detach().to(orig_dtype)
 
     @staticmethod
     def backward(ctx, grad_out):
         U, V, Q, g, gs, ga, beta = ctx.saved_tensors
-        grad_out = grad_out.contiguous()
+        grad_out = grad_out.contiguous().float() if ctx.orig_dtype in (torch.float16, torch.bfloat16) else grad_out.contiguous()
         if ctx.use_triton and HAS_TRITON and U.is_cuda:
             B, T, D = U.shape
             BD = triton.next_power_of_2(D)
