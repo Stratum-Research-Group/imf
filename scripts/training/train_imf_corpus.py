@@ -229,11 +229,16 @@ class IMFMultiHeadLM(nn.Module):
         if tie_embeddings:
             self.head.weight = self.tok_embed.weight
 
-    def forward(self, idx: torch.Tensor, return_hidden: bool = False):
+    def forward(self, idx: torch.Tensor, return_hidden: bool = False, mor_exit_thresh: float = 0.0):
         x = self.tok_embed(idx)
         gate_means = []
         gate_losses = []
         for r in range(self.mor_recursions):
+            if r > 0 and self.mor_routers is not None and mor_exit_thresh > 0.0 and not torch.compiler.is_compiling():
+                gate_pre = torch.sigmoid(self.mor_routers[r - 1](x))
+                if float(gate_pre.mean().item()) < mor_exit_thresh:
+                    self.last_early_exits += 1
+                    break
             h = x
             if getattr(self, "rec_embed", None) is not None:
                 h = h + self.rec_embed.weight[r]
@@ -379,6 +384,8 @@ def run_benchmark(
     min_lr_ratio: float = 0.1,
     grad_accum: int = 1,
     seq_len: int = 128,
+    mor_exit_thresh: float = 0.0,
+    use_compile: bool = False,
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -419,6 +426,8 @@ def run_benchmark(
     results = {}
 
     for name, model in models.items():
+        if use_compile and hasattr(torch, "compile"):
+            model = torch.compile(model)
         params = sum(p.numel() for p in model.parameters())
         print(f"\n[*] Training {name} ({params:,} parameters)...")
         opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
@@ -445,7 +454,7 @@ def run_benchmark(
             for _ in range(grad_accum):
                 x, y = get_batch(train_data, batch_size=batch_size, seq_len=seq_len, device=device)
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(use_bf16 and device.type == "cuda")):
-                    logits = model(x)
+                    logits = model(x, mor_exit_thresh=mor_exit_thresh) if isinstance(model, IMFMultiHeadLM) else model(x)
                     loss = F.cross_entropy(logits.view(-1, tokenizer.vocab_size), y.view(-1))
                     if mor_gate_reg > 0.0 and isinstance(model, IMFMultiHeadLM) and model.last_gate_loss is not None:
                         loss = loss + mor_gate_reg * model.last_gate_loss
@@ -524,6 +533,15 @@ def run_benchmark(
                 "per_token_gamma": per_token_gamma,
                 "erase": erase,
                 "mor_recursions": mor_recursions,
+                "cross_layer_kv": cross_layer_kv,
+                "causal_conv": causal_conv,
+                "conv_kernel_size": conv_kernel_size,
+                "swiglu": swiglu,
+                "rmsnorm": rmsnorm,
+                "qk_norm": qk_norm,
+                "recursion_embed": recursion_embed,
+                "layerscale_init": layerscale_init,
+                "tie_embeddings": tie_embeddings,
                 "val_ppl": float(val_ppl),
                 "train_loss": float(loss.item()),
                 "pca_effective_rank": float(extra_metrics.get("pca_effective_rank", 0.0)),
@@ -593,6 +611,8 @@ if __name__ == "__main__":
     parser.add_argument("--min_lr_ratio", type=float, default=0.1, help="Minimum LR ratio for cosine decay")
     parser.add_argument("--grad_accum", type=int, default=1, help="Gradient accumulation steps")
     parser.add_argument("--seq_len", type=int, default=128, help="Training sequence length")
+    parser.add_argument("--mor_exit_thresh", type=float, default=0.0, help="Early-exit gate threshold for MoR forward()")
+    parser.add_argument("--compile", action="store_true", help="Enable torch.compile() on models")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -630,4 +650,6 @@ if __name__ == "__main__":
         min_lr_ratio=args.min_lr_ratio,
         grad_accum=args.grad_accum,
         seq_len=args.seq_len,
+        mor_exit_thresh=args.mor_exit_thresh,
+        use_compile=args.compile,
     )

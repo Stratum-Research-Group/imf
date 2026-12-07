@@ -269,6 +269,19 @@ def test_train_imf_corpus_causal_conv_swiglu_rmsnorm():
     assert logits.shape == (1, 32)
 
 
+def test_train_imf_corpus_mor_exit_thresh_forward():
+    from train_imf_corpus import IMFMultiHeadLM
+    m = IMFMultiHeadLM(
+        vocab_size=32, d_model=64, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, mor_recursions=3,
+    )
+    x = torch.randint(0, 32, (2, 16))
+    # With threshold=1.0, sigmoid(gate) < 1.0 always triggers early exit on r=1
+    out = m(x, mor_exit_thresh=1.0)
+    assert out.shape == (2, 16, 32)
+    assert m.last_early_exits >= 1
+
+
 def test_train_imf_corpus_qknorm_rec_layerscale_convk_untie():
     from train_imf_corpus import IMFMultiHeadLM
     m = IMFMultiHeadLM(
@@ -289,3 +302,16 @@ def test_train_imf_corpus_qknorm_rec_layerscale_convk_untie():
     with torch.no_grad():
         logits, _ = m.generate_step(torch.randint(0, 32, (1,)), st)
     assert logits.shape == (1, 32)
+
+
+def test_train_imf_corpus_mor_exit_thresh_forward():
+    from train_imf_corpus import IMFMultiHeadLM
+    m = IMFMultiHeadLM(
+        vocab_size=32, d_model=64, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, mor_recursions=3,
+    )
+    x = torch.randint(0, 32, (2, 16))
+    # With threshold=1.0, sigmoid(gate) < 1.0 always triggers early exit on r=1
+    out = m(x, mor_exit_thresh=1.0)
+    assert out.shape == (2, 16, 32)
+    assert m.last_early_exits >= 1
