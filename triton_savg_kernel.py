@@ -408,11 +408,24 @@ class SAVGScanFunction(torch.autograd.Function):
 
 
 class FusedSAVGLayer(nn.Module):
-    """Production-ready SAVG Layer with Autograd and Triton acceleration."""
-    def __init__(self, d_model: int, preset: str = "decayotton_orthoplex"):
+    """Production-ready SAVG Layer with Autograd and Triton acceleration.
+
+    per_token_gamma=False (default): constant decays 0.999 / 0.990 -- identical behaviour and state_dict as before.
+    per_token_gamma=True: input-dependent decays gs_t, ga_t = sigmoid(gamma_head(x_t)) (see imf/savg_pertoken_gamma.py);
+    adds a `gamma_head` Linear and uses the per-token kernels for both the scan and `step`.
+    erase=True (requires per_token_gamma=True): additionally applies a delta-rule erase of the stored value for the
+    written key before each write (imf/savg_erase.py); adds a `beta_head` Linear (erase strength per token).
+    """
+    def __init__(self, d_model: int, preset: str = "decayotton_orthoplex",
+                 per_token_gamma: bool = False, init_gamma_s: float = 0.95, init_gamma_a: float = 0.90,
+                 erase: bool = False):
         super().__init__()
         from polytope_connector import ConfigurablePolytopeConnector
+        if erase and not per_token_gamma:
+            raise ValueError("erase=True requires per_token_gamma=True")
         self.d_model = d_model
+        self.per_token_gamma = per_token_gamma
+        self.erase = erase
         self.W_u = nn.Linear(d_model, d_model, bias=False)
         self.W_v = nn.Linear(d_model, d_model, bias=False)
         self.W_q = nn.Linear(d_model, d_model, bias=False)
@@ -423,6 +436,12 @@ class FusedSAVGLayer(nn.Module):
         # Initialize gate bias to favor balanced symmetric/antisymmetric mixture
         nn.init.zeros_(self.W_gate.bias)
 
+        if per_token_gamma:
+            from imf.savg_pertoken_gamma import make_gamma_head
+            self.gamma_head = make_gamma_head(d_model, 1, init_gamma_s, init_gamma_a)
+        if erase:
+            self.beta_head = nn.Linear(d_model, 1)
+
     def forward(self, x: torch.Tensor, use_triton: bool = True) -> torch.Tensor:
         U = self.W_u(x)
         V = self.W_v(x)
@@ -430,7 +449,17 @@ class FusedSAVGLayer(nn.Module):
         gate = torch.sigmoid(self.W_gate(x))
 
         grid_mod = self.connector.compute_grid_modulation(x).squeeze(-1).squeeze(-1)
-        out_scan = SAVGScanFunction.apply(U, V, Q, grid_mod, 0.999, 0.990, use_triton)
+        if self.per_token_gamma:
+            gam = torch.sigmoid(self.gamma_head(x))
+            if self.erase:
+                from imf.savg_erase import savg_scan_erase
+                beta = torch.sigmoid(self.beta_head(x)).squeeze(-1)
+                out_scan = savg_scan_erase(U, V, Q, grid_mod, gam[..., 0], gam[..., 1], beta, use_triton)
+            else:
+                from imf.savg_pertoken_gamma import savg_scan_pertoken
+                out_scan = savg_scan_pertoken(U, V, Q, grid_mod, gam[..., 0], gam[..., 1], use_triton)
+        else:
+            out_scan = SAVGScanFunction.apply(U, V, Q, grid_mod, 0.999, 0.990, use_triton)
         # Dynamic gated routing: gate balances symmetric and directional features
         return self.out_proj(gate * out_scan)
 
@@ -466,6 +495,19 @@ class FusedSAVGLayer(nn.Module):
         v_t = self.W_v(x_t)
         q_t = self.W_q(x_t)
         g_t = self.connector.compute_grid_modulation(x_t.unsqueeze(1)).squeeze(1).squeeze(-1).squeeze(-1) # [B]
+
+        if self.per_token_gamma:
+            # gamma_s / gamma_a arguments are ignored: decays come from gamma_head(x_t)
+            gam = torch.sigmoid(self.gamma_head(x_t))
+            if self.erase:
+                from imf.savg_erase import savg_step_erase
+                beta_t = torch.sigmoid(self.beta_head(x_t)).squeeze(-1)
+                out_t, S_next, A_next = savg_step_erase(u_t, v_t, q_t, g_t, gam[:, 0], gam[:, 1], beta_t, S_prev, A_prev)
+            else:
+                from imf.savg_pertoken_gamma import savg_step_pertoken
+                out_t, S_next, A_next = savg_step_pertoken(u_t, v_t, q_t, g_t, gam[:, 0], gam[:, 1], S_prev, A_prev, use_triton)
+            gate_t = torch.sigmoid(self.W_gate(x_t))
+            return self.out_proj(gate_t * out_t), (S_next, A_next)
 
         if HAS_TRITON and use_triton and device.type == "cuda" and (D & (D - 1) == 0):
             S_next = torch.empty_like(S_prev)

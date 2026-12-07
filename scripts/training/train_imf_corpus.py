@@ -93,10 +93,13 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         arity: int = 3,
         arity_rank: int = 16,
         use_continuous_simplex: bool = False,
+        per_token_gamma: bool = False,
+        erase: bool = False,
     ):
         super().__init__()
         self.ln1 = nn.LayerNorm(d_model)
-        self.savg = MultiHeadSAVGLayer(d_model=d_model, num_heads=num_heads, preset=preset)
+        self.savg = MultiHeadSAVGLayer(d_model=d_model, num_heads=num_heads, preset=preset,
+                                       per_token_gamma=per_token_gamma, erase=erase)
         self.use_higher_arity = use_higher_arity
         self.use_continuous_simplex = use_continuous_simplex
         self.arity = arity
@@ -148,11 +151,13 @@ class IMFMultiHeadDecoderBlock(nn.Module):
 
 
 class IMFMultiHeadLM(nn.Module):
-    def __init__(self, vocab_size: int, d_model: int = 128, num_heads: int = 4, n_layers: int = 3, preset: str = "decayotton_orthoplex"):
+    def __init__(self, vocab_size: int, d_model: int = 128, num_heads: int = 4, n_layers: int = 3,
+                 preset: str = "decayotton_orthoplex", per_token_gamma: bool = False, erase: bool = False):
         super().__init__()
         self.tok_embed = nn.Embedding(vocab_size, d_model)
         self.blocks = nn.ModuleList([
-            IMFMultiHeadDecoderBlock(d_model, num_heads, preset=preset) for _ in range(n_layers)
+            IMFMultiHeadDecoderBlock(d_model, num_heads, preset=preset, per_token_gamma=per_token_gamma, erase=erase)
+            for _ in range(n_layers)
         ])
         self.ln_f = nn.LayerNorm(d_model)
         self.head = nn.Linear(d_model, vocab_size, bias=False)
@@ -226,6 +231,8 @@ def run_benchmark(
     bpe_vocab_size: int = 500,
     train_steps: int = 150,
     save_checkpoint: str = "",
+    per_token_gamma: bool = True,
+    erase: bool = False,
 ):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("=" * 85)
@@ -243,12 +250,16 @@ def run_benchmark(
     seq_len = 128
     batch_size = 16
 
+    imf_name = "IMF Multi-Head SAVG (Polytope 10D)"
+    if per_token_gamma:
+        imf_name += " +per-token-gamma" + (" +erase" if erase else "")
     models = {
         "Standard Causal Transformer (SDPA)": BaselineTransformerLM(
             vocab_size=tokenizer.vocab_size, d_model=d_model, num_heads=num_heads, n_layers=n_layers
         ).to(device),
-        "IMF Multi-Head SAVG (Polytope 10D)": IMFMultiHeadLM(
-            vocab_size=tokenizer.vocab_size, d_model=d_model, num_heads=num_heads, n_layers=n_layers, preset="decayotton_orthoplex"
+        imf_name: IMFMultiHeadLM(
+            vocab_size=tokenizer.vocab_size, d_model=d_model, num_heads=num_heads, n_layers=n_layers,
+            preset="decayotton_orthoplex", per_token_gamma=per_token_gamma, erase=erase,
         ).to(device)
     }
 
@@ -305,6 +316,8 @@ def run_benchmark(
                 "num_heads": num_heads,
                 "n_layers": n_layers,
                 "preset": "decayotton_orthoplex",
+                "per_token_gamma": per_token_gamma,
+                "erase": erase,
                 "tokenizer_meta": tok_meta,
             }, ckpt_path)
             print(f"  [+] Saved trained checkpoint to {ckpt_path}")
@@ -326,6 +339,11 @@ if __name__ == "__main__":
     parser.add_argument("--bpe_vocab_size", type=int, default=500, help="Target vocabulary size for BPE")
     parser.add_argument("--train_steps", type=int, default=150, help="Number of training steps")
     parser.add_argument("--save_checkpoint", type=str, default="", help="Optional path to save IMF model checkpoint")
+    parser.add_argument("--per_token_gamma", action=argparse.BooleanOptionalAction, default=True,
+                        help="Input-dependent SAVG decays (default ON). Use --no-per_token_gamma for the original constant "
+                             "0.999/0.990 decays, e.g. to reproduce or resume older checkpoints.")
+    parser.add_argument("--erase", action="store_true",
+                        help="Also enable the delta-rule erase (requires per_token_gamma; experimental)")
     args = parser.parse_args()
 
     run_benchmark(
@@ -333,4 +351,6 @@ if __name__ == "__main__":
         bpe_vocab_size=args.bpe_vocab_size,
         train_steps=args.train_steps,
         save_checkpoint=args.save_checkpoint,
+        per_token_gamma=args.per_token_gamma,
+        erase=args.erase,
     )

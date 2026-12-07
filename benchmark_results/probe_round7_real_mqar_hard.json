@@ -1,0 +1,219 @@
+{
+  "config": {
+    "steps": 2000,
+    "seeds": 3,
+    "bs": 64,
+    "kinds": "mh_const,mh_pt,mh_pt_erase,gdn",
+    "tasks": "mqar_pair",
+    "var_hi": 16,
+    "needle_train_hi": 64,
+    "needle_eval": "8,32,64,128",
+    "preset": "m512",
+    "mqar_writes": 12,
+    "mqar_keys": 6,
+    "out": "benchmark_results/probe_round7_real_mqar_hard.json"
+  },
+  "torch": "2.15.0+cu132",
+  "results": {
+    "mh_const/mqar_pair": {
+      "state_floats": 2048,
+      "n_params": 44448,
+      "agg": {
+        "acc_all": {
+          "mean": 0.6220703125,
+          "sd": 0.01234540710915091
+        },
+        "acc_overwritten": {
+          "mean": 0.4710334738095601,
+          "sd": 0.011115456410767985
+        },
+        "acc_single_write": {
+          "mean": 0.9879671732584635,
+          "sd": 0.003633330725401915
+        },
+        "frac_overwritten": {
+          "mean": 0.707763671875,
+          "sd": 0.007254715799855286
+        },
+        "chance": {
+          "mean": 0.0625,
+          "sd": 0.0
+        }
+      },
+      "per_seed": [
+        {
+          "acc_all": 0.610107421875,
+          "acc_overwritten": 0.45924657583236694,
+          "acc_single_write": 0.9846938848495483,
+          "frac_overwritten": 0.712890625,
+          "chance": 0.0625
+        },
+        {
+          "acc_all": 0.621337890625,
+          "acc_overwritten": 0.47252747416496277,
+          "acc_single_write": 0.9873310923576355,
+          "frac_overwritten": 0.7109375,
+          "chance": 0.0625
+        },
+        {
+          "acc_all": 0.634765625,
+          "acc_overwritten": 0.4813263714313507,
+          "acc_single_write": 0.9918765425682068,
+          "frac_overwritten": 0.699462890625,
+          "chance": 0.0625
+        }
+      ],
+      "sec": 24.24417734146118
+    },
+    "mh_pt/mqar_pair": {
+      "state_floats": 2048,
+      "n_params": 44968,
+      "agg": {
+        "acc_all": {
+          "mean": 0.8548177083333334,
+          "sd": 0.005260838658494136
+        },
+        "acc_overwritten": {
+          "mean": 0.8344168265660604,
+          "sd": 0.008287982259924562
+        },
+        "acc_single_write": {
+          "mean": 0.9042012890179952,
+          "sd": 0.002020185685269749
+        },
+        "frac_overwritten": {
+          "mean": 0.707763671875,
+          "sd": 0.007254715799855286
+        },
+        "chance": {
+          "mean": 0.0625,
+          "sd": 0.0
+        }
+      },
+      "per_seed": [
+        {
+          "acc_all": 0.85986328125,
+          "acc_overwritten": 0.8428082466125488,
+          "acc_single_write": 0.9022108912467957,
+          "frac_overwritten": 0.712890625,
+          "chance": 0.0625
+        },
+        {
+          "acc_all": 0.849365234375,
+          "acc_overwritten": 0.8262363076210022,
+          "acc_single_write": 0.90625,
+          "frac_overwritten": 0.7109375,
+          "chance": 0.0625
+        },
+        {
+          "acc_all": 0.855224609375,
+          "acc_overwritten": 0.8342059254646301,
+          "acc_single_write": 0.9041429758071899,
+          "frac_overwritten": 0.699462890625,
+          "chance": 0.0625
+        }
+      ],
+      "sec": 22.192434549331665
+    },
+    "mh_pt_erase/mqar_pair": {
+      "state_floats": 2048,
+      "n_params": 45228,
+      "agg": {
+        "acc_all": {
+          "mean": 0.9822591145833334,
+          "sd": 0.003969319140057682
+        },
+        "acc_overwritten": {
+          "mean": 0.9808158278465271,
+          "sd": 0.0040931893552950994
+        },
+        "acc_single_write": {
+          "mean": 0.9857763250668844,
+          "sd": 0.003776186834056447
+        },
+        "frac_overwritten": {
+          "mean": 0.707763671875,
+          "sd": 0.007254715799855286
+        },
+        "chance": {
+          "mean": 0.0625,
+          "sd": 0.0
+        }
+      },
+      "per_seed": [
+        {
+          "acc_all": 0.983642578125,
+          "acc_overwritten": 0.9818493127822876,
+          "acc_single_write": 0.988095223903656,
+          "frac_overwritten": 0.712890625,
+          "chance": 0.0625
+        },
+        {
+          "acc_all": 0.977783203125,
+          "acc_overwritten": 0.9763049483299255,
+          "acc_single_write": 0.9814189672470093,
+          "frac_overwritten": 0.7109375,
+          "chance": 0.0625
+        },
+        {
+          "acc_all": 0.9853515625,
+          "acc_overwritten": 0.9842932224273682,
+          "acc_single_write": 0.9878147840499878,
+          "frac_overwritten": 0.699462890625,
+          "chance": 0.0625
+        }
+      ],
+      "sec": 24.075181245803833
+    },
+    "gdn/mqar_pair": {
+      "state_floats": 484,
+      "n_params": 28626,
+      "agg": {
+        "acc_all": {
+          "mean": 0.9840494791666666,
+          "sd": 0.007760190683099847
+        },
+        "acc_overwritten": {
+          "mean": 0.9860245188077291,
+          "sd": 0.0076596248657250475
+        },
+        "acc_single_write": {
+          "mean": 0.9792577823003134,
+          "sd": 0.00816763985261119
+        },
+        "frac_overwritten": {
+          "mean": 0.707763671875,
+          "sd": 0.007254715799855286
+        },
+        "chance": {
+          "mean": 0.0625,
+          "sd": 0.0
+        }
+      },
+      "per_seed": [
+        {
+          "acc_all": 0.978515625,
+          "acc_overwritten": 0.9804794788360596,
+          "acc_single_write": 0.9736394286155701,
+          "frac_overwritten": 0.712890625,
+          "chance": 0.0625
+        },
+        {
+          "acc_all": 0.980712890625,
+          "acc_overwritten": 0.9828296899795532,
+          "acc_single_write": 0.9755067825317383,
+          "frac_overwritten": 0.7109375,
+          "chance": 0.0625
+        },
+        {
+          "acc_all": 0.992919921875,
+          "acc_overwritten": 0.9947643876075745,
+          "acc_single_write": 0.9886271357536316,
+          "frac_overwritten": 0.699462890625,
+          "chance": 0.0625
+        }
+      ],
+      "sec": 80.29966926574707
+    }
+  }
+}
