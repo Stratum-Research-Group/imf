@@ -176,4 +176,6 @@ class MultiHeadSAVGLayer(nn.Module):
         out_t = out_t.view(B, D)
 
         gate_t = torch.sigmoid(self.W_gate(x_t))
+        if int8_state:
+            S_next, A_next = self._quantize_state_int8(S_next, A_next)
         return self.out_proj(gate_t * out_t), (S_next, A_next)

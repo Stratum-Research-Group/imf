@@ -68,3 +68,28 @@ def test_checkpoint_round_trip_uses_saved_flags_like_chat_imf():
     # and a flagged checkpoint is NOT silently loadable into a default model
     with pytest.raises(RuntimeError):
         _lm().load_state_dict(src.state_dict())
+
+
+def test_chat_imf_routes_n_layers_6_multihead_ckpt(tmp_path):
+    import subprocess, sys
+    from train_imf_corpus import IMFMultiHeadLM
+    ckpt_path = tmp_path / "mh_6l.pt"
+    model = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=6, per_token_gamma=True, erase=True)
+    torch.save({
+        "model_state": model.state_dict(),
+        "vocab_size": 32,
+        "d_model": 64,
+        "num_heads": 4,
+        "n_layers": 6,
+        "preset": "decayotton_orthoplex",
+        "per_token_gamma": True,
+        "erase": True,
+        "tokenizer_meta": {"chars": "".join(chr(65 + i) for i in range(32))},
+    }, ckpt_path)
+    res = subprocess.run(
+        [sys.executable, "chat_imf.py", "--checkpoint", str(ckpt_path), "--prompt", "A", "--max_tokens", "4", "--int8_state"],
+        env={"PYTHONPATH": "scripts/training", "PATH": ""},
+        capture_output=True, text=True, timeout=30,
+    )
+    assert "ScaledIMFDecoderLM" not in res.stderr
+    assert "Error(s) in loading state_dict" not in res.stderr
