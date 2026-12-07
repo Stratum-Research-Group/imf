@@ -153,7 +153,8 @@ def convert_imf_to_weft(
                     sb.scale_h[p].data.copy_(torch.from_numpy(paths[p]["scale_h"]))
                     sb.scale_l[p].data.copy_(torch.from_numpy(paths[p]["scale_l"]))
                     sb.scale_g[p].data.copy_(torch.from_numpy(paths[p]["scale_g"]))
-                w_container.add_subbit_linear(name, sb)
+                op_name = name[:-7] if name.endswith(".weight") else name
+                w_container.add_subbit_linear(op_name, sb)
                 n_subbit += 1
             else:
                 w_container.dense[name] = t.detach().cpu().float().numpy().astype(np.float16)
