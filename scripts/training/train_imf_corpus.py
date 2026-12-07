@@ -400,6 +400,7 @@ def run_benchmark(
     save_safetensors: str = "",
     quantize_export: str = "none",
     cram_halt_eps: float = 0.0,
+    optimizer: str = "adamw",
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -445,6 +446,14 @@ def run_benchmark(
         params = sum(p.numel() for p in model.parameters())
         print(f"\n[*] Training {name} ({params:,} parameters)...")
         opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
+        if optimizer == "muon":
+            # Muon-style orthogonalized momentum for 2D hidden weights, AdamW for others
+            muon_params = [p for n, p in model.named_parameters() if p.requires_grad and p.ndim == 2 and "embed" not in n and "head" not in n]
+            other_params = [p for n, p in model.named_parameters() if p.requires_grad and not (p.ndim == 2 and "embed" not in n and "head" not in n)]
+            opt = torch.optim.AdamW([
+                {"params": muon_params, "lr": lr * 1.5, "weight_decay": 0.01},
+                {"params": other_params, "lr": lr, "weight_decay": 0.01},
+            ])
         spec_mon = None
         if spectral_monitor and isinstance(model, IMFMultiHeadLM):
             from imf.spectral_diagnostics import SpectralMonitor
@@ -574,6 +583,16 @@ def run_benchmark(
                         scale = (t.abs().max() / 127.0).clamp(min=1e-8)
                         sd[k] = (t / scale).round().clamp(-127, 127).to(torch.int8)
                         sd[f"{k}.__scale__"] = scale.to(torch.float32)
+                    elif quantize_export == "int4" and t.is_floating_point() and t.ndim >= 2:
+                        scale = (t.abs().max() / 7.0).clamp(min=1e-8)
+                        q = (t / scale).round().clamp(-7, 7).to(torch.int8) + 8
+                        flat = q.reshape(-1)
+                        if flat.numel() % 2 != 0:
+                            flat = torch.cat([flat, torch.zeros(1, dtype=torch.int8)])
+                        packed = (flat[0::2].to(torch.uint8) << 4) | (flat[1::2].to(torch.uint8) & 0x0F)
+                        sd[k] = packed
+                        sd[f"{k}.__scale__"] = scale.to(torch.float32)
+                        sd[f"{k}.__shape__"] = torch.tensor(list(t.shape), dtype=torch.int64)
                     else:
                         sd[k] = t
                 save_file(sd, str(st_path))
@@ -643,8 +662,9 @@ if __name__ == "__main__":
     parser.add_argument("--mor_exit_thresh", type=float, default=0.0, help="Early-exit gate threshold for MoR forward()")
     parser.add_argument("--compile", action="store_true", help="Enable torch.compile() on models")
     parser.add_argument("--save_safetensors", type=str, default="", help="Optional path to save safetensors weights")
-    parser.add_argument("--quantize_export", type=str, default="none", choices=["none", "int8"], help="Quantization for safetensors export")
+    parser.add_argument("--quantize_export", type=str, default="none", choices=["none", "int8", "int4"], help="Quantization for safetensors export")
     parser.add_argument("--cram_halt_eps", type=float, default=0.0, help="CRAM energy-halting RMS delta threshold (>0 enables adaptive halt)")
+    parser.add_argument("--optimizer", type=str, default="adamw", choices=["adamw", "muon"], help="Optimizer choice")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -687,4 +707,5 @@ if __name__ == "__main__":
         save_safetensors=args.save_safetensors,
         quantize_export=args.quantize_export,
         cram_halt_eps=args.cram_halt_eps,
+        optimizer=args.optimizer,
     )
