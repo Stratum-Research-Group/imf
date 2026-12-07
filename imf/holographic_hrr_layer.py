@@ -49,10 +49,11 @@ class HolographicHRRState(nn.Module):
       3. Distributed FFT circular-convolution key-value superposition.
     """
 
-    def __init__(self, dim: int, init_decay: float = 0.95, unitary_keys: bool = True):
+    def __init__(self, dim: int, init_decay: float = 0.95, unitary_keys: bool = True, shift_keys: bool = False):
         super().__init__()
         self.dim = dim
         self.unitary_keys = unitary_keys
+        self.shift_keys = shift_keys
 
         self.q_proj = nn.Linear(dim, dim, bias=False)
         self.k_proj = nn.Linear(dim, dim, bias=False)
@@ -93,6 +94,9 @@ class HolographicHRRState(nn.Module):
         q = self.q_proj(x)
         k = self.k_proj(x)
         v = self.v_proj(x)
+        if self.shift_keys:
+            k = torch.roll(k, shifts=1, dims=-1)
+            q = torch.roll(q, shifts=1, dims=-1)
 
         bound = hrr_bind(k, v, unitary_keys=self.unitary_keys)
         rotor = self.get_cayley_rotor()

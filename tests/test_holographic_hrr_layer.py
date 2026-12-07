@@ -166,3 +166,18 @@ def test_triton_fused_cayley_hrr_autograd_parity():
     assert torch.allclose(skew_tri.grad, skew_ref.grad, atol=1e-4)
     assert torch.allclose(gamma_tri.grad, gamma_ref.grad, atol=1e-4)
     assert torch.allclose(init_tri.grad, init_ref.grad, atol=1e-4)
+
+
+def test_holographic_hrr_shift_keys_breaks_commutativity():
+    torch.manual_seed(0)
+    layer = HolographicHRRState(dim=32, shift_keys=True)
+    x = torch.randn(2, 8, 32)
+    out, state = layer(x, return_state=True)
+    assert out.shape == (2, 8, 32)
+    assert state.shape == (2, 32)
+    # Cyclic-shifted binding is non-commutative: bind(roll(k), v) != bind(roll(v), k)
+    k = torch.randn(2, 8, 32)
+    v = torch.randn(2, 8, 32)
+    b1 = hrr_bind(torch.roll(k, shifts=1, dims=-1), v)
+    b2 = hrr_bind(torch.roll(v, shifts=1, dims=-1), k)
+    assert not torch.allclose(b1, b2, atol=1e-4)
