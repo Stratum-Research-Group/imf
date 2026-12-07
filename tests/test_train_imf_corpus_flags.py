@@ -151,6 +151,8 @@ def test_train_imf_corpus_cross_layer_kv_and_early_exit():
     logits, h = m(x, return_hidden=True)
     assert logits.shape == (2, 16, 32) and h.shape == (2, 16, 64)
     assert len(m.last_gate_means) == 2
+    logits.sum().backward()
+    assert m.cross_kv_mix is not None and m.cross_kv_mix.grad is not None
     states = m.init_streaming_states(1, torch.device("cpu"))
     tok = torch.randint(0, 32, (1,))
     with torch.no_grad():

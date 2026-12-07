@@ -400,6 +400,7 @@ def run_benchmark(
             h_val_flat = h_val.reshape(-1, h_val.size(-1)).float()
             pca_m = pca_scalar_metrics(h_val_flat, prefix="pca_")
             extra_metrics.update(pca_m)
+            extra_metrics["spectral_collapsed"] = bool(pca_m.get("pca_effective_rank", 0.0) < 4.0)
             if spec_mon is not None:
                 spec_mon.update(h_val_flat)
                 extra_metrics["spectral_monitor"] = spec_mon.report()
@@ -429,6 +430,7 @@ def run_benchmark(
             torch.save({
                 "model_state": model.state_dict(),
                 "vocab_size": tokenizer.vocab_size,
+                "bpe_vocab_size": bpe_vocab_size if use_bpe else 0,
                 "d_model": d_model,
                 "num_heads": num_heads,
                 "n_layers": n_layers,

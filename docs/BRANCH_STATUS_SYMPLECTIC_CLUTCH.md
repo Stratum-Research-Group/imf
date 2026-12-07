@@ -26,10 +26,12 @@
 | IMF MoR (2L $\times$ 3, BPE-1000, `--lr 1e-3`) | 1,984,339 | 3,000 | **20.39** | 26.11 ms | `benchmark_results/mor_frontier_bpe_2l_3r_3k_lr1e3.json` |
 | Standard Causal Transformer (SDPA, 2L, BPE-2000, `--lr 1e-3`) | 2,616,320 | 3,000 | 65.18 | 4.97 ms | `benchmark_results/mor_frontier_bpe2k_2l_3r_3k.json` |
 | IMF MoR (2L $\times$ 3, BPE-2000, `--lr 1e-3`) | 2,240,339 | 3,000 | **46.65** | 23.42 ms | `benchmark_results/mor_frontier_bpe2k_2l_3r_3k.json` |
+| Standard Causal Transformer (SDPA, 3L, BPE-1000, `--lr 1e-3`) | 3,150,080 | 3,000 | 24.03 | 6.46 ms | `benchmark_results/mor_frontier_bpe_3l_3r_3k.json` |
+| IMF MoR (3L $\times$ 3, BPE-1000, `--lr 1e-3`) | 2,847,996 | 3,000 | **21.23** | 34.96 ms | `benchmark_results/mor_frontier_bpe_3l_3r_3k.json` |
 
 ## Streaming Inference (`MultiHeadSAVGLayer.step()`, `d_model=256, num_heads=8`)
 - Eager (`torch.inference_mode()`): `0.582 ms` (`1,717.6 tok/s`)
 - `torch.compile(mode="default")`: `0.194 ms` (`5,163.5 tok/s`)
 
 ## Test Gate
-- `pytest tests/test_train_imf_corpus_flags.py tests/test_savg_pertoken_layers.py tests/test_savg_erase.py tests/test_savg_pertoken_gamma.py tests/test_imf_components.py tests/test_probe_harness.py -q`: **119 passed**.
+- `pytest tests/test_train_imf_corpus_flags.py tests/test_savg_pertoken_layers.py tests/test_savg_erase.py tests/test_savg_pertoken_gamma.py tests/test_imf_components.py tests/test_probe_harness.py -q`: **120 passed**.
