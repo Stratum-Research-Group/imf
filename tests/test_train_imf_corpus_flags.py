@@ -128,3 +128,14 @@ def test_train_imf_corpus_mor_recursions():
     assert out.shape == (2, 16, 32)
     out.sum().backward()
     assert m.mor_routers is not None and len(m.mor_routers) == 2
+
+
+def test_train_imf_corpus_mor_generate_step():
+    from train_imf_corpus import IMFMultiHeadLM
+    m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=2, per_token_gamma=True, erase=True, mor_recursions=3).eval()
+    states = m.init_streaming_states(2, torch.device("cpu"))
+    tok = torch.randint(0, 32, (2,))
+    with torch.no_grad():
+        logits, next_states = m.generate_step(tok, states, int8_state=True)
+    assert logits.shape == (2, 32)
+    assert len(next_states) == 3 and len(next_states[0]) == 2
