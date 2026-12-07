@@ -7,6 +7,7 @@ Guarantees with strict zero axioms:
 """
 
 import time
+import torch
 from dataclasses import dataclass
 from typing import List, Dict, Any
 from imf.domain_execution_verifiers import DomainExecutionVerifierRegistry
@@ -95,6 +96,12 @@ class HolographicEntanglementPipeline:
         print(f"  PAPER 115 PIPELINE RESULT: {'PASSED (3/3 Zero Axioms)' if all_ok else 'FAILED'}")
         print("=" * 80)
         return {"passed": all_ok, "lemmas": results}
+
+
+def cram_energy_halt(h_prev: torch.Tensor, h_curr: torch.Tensor, eps: float = 1e-3) -> tuple[torch.Tensor, torch.Tensor]:
+    """CRAM-style equilibrium halting: returns (halted_mask, rms_delta) per token."""
+    delta = (h_curr - h_prev).float().pow(2).mean(dim=-1).sqrt()
+    return (delta < eps), delta
 
 if __name__ == "__main__":
     pipeline = HolographicEntanglementPipeline()

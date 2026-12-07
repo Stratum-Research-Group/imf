@@ -260,6 +260,8 @@ class IMFMultiHeadLM(nn.Module):
                 if not torch.compiler.is_compiling():
                     gate_means.append(float(gate.mean().item()))
                 gate_losses.append(gate.mean())
+                if mor_exit_thresh > 0.0:
+                    gate = gate * (gate >= mor_exit_thresh).to(gate.dtype)
                 x = x + gate * (h - x)
         self.last_gate_means = gate_means
         self.last_gate_loss = torch.stack(gate_losses).mean() if gate_losses else None
@@ -388,6 +390,7 @@ def run_benchmark(
     mor_exit_thresh: float = 0.0,
     use_compile: bool = False,
     save_safetensors: str = "",
+    quantize_export: str = "none",
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -555,7 +558,15 @@ def run_benchmark(
                 from safetensors.torch import save_file
                 st_path = Path(save_safetensors)
                 st_path.parent.mkdir(parents=True, exist_ok=True)
-                sd = {k: v.detach().cpu().contiguous() for k, v in model.state_dict().items()}
+                sd = {}
+                for k, v in model.state_dict().items():
+                    t = v.detach().cpu().contiguous()
+                    if quantize_export == "int8" and t.is_floating_point() and t.ndim >= 2:
+                        scale = (t.abs().max() / 127.0).clamp(min=1e-8)
+                        sd[k] = (t / scale).round().clamp(-127, 127).to(torch.int8)
+                        sd[f"{k}.__scale__"] = scale.to(torch.float32)
+                    else:
+                        sd[k] = t
                 save_file(sd, str(st_path))
                 print(f"  [+] Saved safetensors weights to {st_path}")
 
@@ -623,6 +634,7 @@ if __name__ == "__main__":
     parser.add_argument("--mor_exit_thresh", type=float, default=0.0, help="Early-exit gate threshold for MoR forward()")
     parser.add_argument("--compile", action="store_true", help="Enable torch.compile() on models")
     parser.add_argument("--save_safetensors", type=str, default="", help="Optional path to save safetensors weights")
+    parser.add_argument("--quantize_export", type=str, default="none", choices=["none", "int8"], help="Quantization for safetensors export")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -663,4 +675,5 @@ if __name__ == "__main__":
         mor_exit_thresh=args.mor_exit_thresh,
         use_compile=args.compile,
         save_safetensors=args.save_safetensors,
+        quantize_export=args.quantize_export,
     )

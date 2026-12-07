@@ -92,6 +92,30 @@ def test_chat_imf_routes_n_layers_6_multihead_ckpt(tmp_path):
         capture_output=True, text=True, timeout=30,
     )
     assert res.returncode == 0, res.stderr
+
+
+def test_cram_energy_halt_and_int8_safetensors(tmp_path):
+    from imf.holographic_entanglement_pipeline import cram_energy_halt
+    h0 = torch.zeros(2, 4, 16)
+    h1 = torch.full((2, 4, 16), 1e-4)
+    halted, delta = cram_energy_halt(h0, h1, eps=1e-3)
+    assert halted.shape == (2, 4) and bool(halted.all())
+    assert delta.shape == (2, 4)
+
+    from train_imf_corpus import run_benchmark
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    st_path = tmp_path / "weights.safetensors"
+    ckpt_path = tmp_path / "ckpt.pt"
+    run_benchmark(
+        train_steps=1, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, save_checkpoint=str(ckpt_path),
+        save_safetensors=str(st_path), quantize_export="int8",
+    )
+    assert st_path.exists()
+    from safetensors.torch import load_file
+    loaded = load_file(str(st_path))
+    assert any(k.endswith(".__scale__") for k in loaded.keys())
     assert "Graph break" not in res.stderr
 
 
@@ -188,6 +212,30 @@ def test_chat_imf_loads_vocab_only_char_ckpt(tmp_path):
         capture_output=True, text=True, timeout=30,
     )
     assert res.returncode == 0, res.stderr
+
+
+def test_cram_energy_halt_and_int8_safetensors(tmp_path):
+    from imf.holographic_entanglement_pipeline import cram_energy_halt
+    h0 = torch.zeros(2, 4, 16)
+    h1 = torch.full((2, 4, 16), 1e-4)
+    halted, delta = cram_energy_halt(h0, h1, eps=1e-3)
+    assert halted.shape == (2, 4) and bool(halted.all())
+    assert delta.shape == (2, 4)
+
+    from train_imf_corpus import run_benchmark
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    st_path = tmp_path / "weights.safetensors"
+    ckpt_path = tmp_path / "ckpt.pt"
+    run_benchmark(
+        train_steps=1, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, save_checkpoint=str(ckpt_path),
+        save_safetensors=str(st_path), quantize_export="int8",
+    )
+    assert st_path.exists()
+    from safetensors.torch import load_file
+    loaded = load_file(str(st_path))
+    assert any(k.endswith(".__scale__") for k in loaded.keys())
     assert "Graph break" not in res.stderr
 
 
@@ -230,6 +278,30 @@ def test_chat_imf_compile_and_mor_exit(tmp_path):
         capture_output=True, text=True, timeout=60,
     )
     assert res.returncode == 0, res.stderr
+
+
+def test_cram_energy_halt_and_int8_safetensors(tmp_path):
+    from imf.holographic_entanglement_pipeline import cram_energy_halt
+    h0 = torch.zeros(2, 4, 16)
+    h1 = torch.full((2, 4, 16), 1e-4)
+    halted, delta = cram_energy_halt(h0, h1, eps=1e-3)
+    assert halted.shape == (2, 4) and bool(halted.all())
+    assert delta.shape == (2, 4)
+
+    from train_imf_corpus import run_benchmark
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    st_path = tmp_path / "weights.safetensors"
+    ckpt_path = tmp_path / "ckpt.pt"
+    run_benchmark(
+        train_steps=1, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, save_checkpoint=str(ckpt_path),
+        save_safetensors=str(st_path), quantize_export="int8",
+    )
+    assert st_path.exists()
+    from safetensors.torch import load_file
+    loaded = load_file(str(st_path))
+    assert any(k.endswith(".__scale__") for k in loaded.keys())
     assert "Graph break" not in res.stderr
 
 
@@ -311,6 +383,30 @@ def test_chat_imf_loads_full_mor_flags(tmp_path):
     assert res.returncode == 0, res.stderr
 
 
+def test_cram_energy_halt_and_int8_safetensors(tmp_path):
+    from imf.holographic_entanglement_pipeline import cram_energy_halt
+    h0 = torch.zeros(2, 4, 16)
+    h1 = torch.full((2, 4, 16), 1e-4)
+    halted, delta = cram_energy_halt(h0, h1, eps=1e-3)
+    assert halted.shape == (2, 4) and bool(halted.all())
+    assert delta.shape == (2, 4)
+
+    from train_imf_corpus import run_benchmark
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    st_path = tmp_path / "weights.safetensors"
+    ckpt_path = tmp_path / "ckpt.pt"
+    run_benchmark(
+        train_steps=1, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, save_checkpoint=str(ckpt_path),
+        save_safetensors=str(st_path), quantize_export="int8",
+    )
+    assert st_path.exists()
+    from safetensors.torch import load_file
+    loaded = load_file(str(st_path))
+    assert any(k.endswith(".__scale__") for k in loaded.keys())
+
+
 def test_train_imf_corpus_qknorm_rec_layerscale_convk_untie():
     from train_imf_corpus import IMFMultiHeadLM
     m = IMFMultiHeadLM(
@@ -373,3 +469,27 @@ def test_chat_imf_loads_full_mor_flags(tmp_path):
         capture_output=True, text=True, timeout=30,
     )
     assert res.returncode == 0, res.stderr
+
+
+def test_cram_energy_halt_and_int8_safetensors(tmp_path):
+    from imf.holographic_entanglement_pipeline import cram_energy_halt
+    h0 = torch.zeros(2, 4, 16)
+    h1 = torch.full((2, 4, 16), 1e-4)
+    halted, delta = cram_energy_halt(h0, h1, eps=1e-3)
+    assert halted.shape == (2, 4) and bool(halted.all())
+    assert delta.shape == (2, 4)
+
+    from train_imf_corpus import run_benchmark
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    st_path = tmp_path / "weights.safetensors"
+    ckpt_path = tmp_path / "ckpt.pt"
+    run_benchmark(
+        train_steps=1, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, save_checkpoint=str(ckpt_path),
+        save_safetensors=str(st_path), quantize_export="int8",
+    )
+    assert st_path.exists()
+    from safetensors.torch import load_file
+    loaded = load_file(str(st_path))
+    assert any(k.endswith(".__scale__") for k in loaded.keys())
