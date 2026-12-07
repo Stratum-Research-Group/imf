@@ -34,6 +34,8 @@ def stream_generate(
     Supports both recurrent O(1) step generation and autoregressive sequence forward passes.
     """
     model.eval()
+    if args.compile and hasattr(model, "generate_step"):
+        model.generate_step = torch.compile(model.generate_step, mode="default")
     if hasattr(tokenizer, "encode"):
         input_ids = tokenizer.encode(prompt)
     else:
@@ -132,6 +134,7 @@ def main():
     parser.add_argument("--max_tokens", type=int, default=120, help="Max tokens to generate per turn")
     parser.add_argument("--prompt", type=str, default="", help="Single prompt generation mode")
     parser.add_argument("--int8_state", action="store_true", help="Use INT8-quantized recurrent state during streaming step()")
+    parser.add_argument("--compile", action="store_true", help="Compile model.generate_step with torch.compile(mode='default')")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

@@ -387,3 +387,8 @@ Train on D ∈ [2, 256] with a distance curriculum, 20,000 steps, batch 32, stat
 ### 14.3 `feat/holographic-llm` Follow-up
 - Ported `imf/spectral_diagnostics.py` (`16 passed`).
 - Added opt-in `shift_keys` and $D \times D$ `matrix_state` to `HolographicHRRState` / `HolographicSequenceBlock` (`26 passed`), improving 6-pair associative-recall accuracy from `0.109±0.022` to `0.194±0.013`.
+
+### 14.4 `bfloat16`, `torch.compile`, `--grad_ckpt` & `main` Sync
+- Added `bfloat16` autocast-safe casting to `savg_scan_erase` and `savg_scan_pertoken`, `--bf16`, `--grad_ckpt`, `--seed`, and `--save_json` to `scripts/training/train_imf_corpus.py`, and `--compile` to `chat_imf.py`.
+- `MultiHeadSAVGLayer.step()` (`d_model=256, num_heads=8`) under `torch.inference_mode()`: eager `0.582 ms` (`1717.6 tok/s`) $\to$ `torch.compile(mode="default")` `0.194 ms` (`5163.5 tok/s`, $3.0\times$ faster).
+- Full SAVG + probe test suite: **113 passed** on both `feat/symplectic-clutch` (`1734d5d`) and `main` (`81f6df0`).
