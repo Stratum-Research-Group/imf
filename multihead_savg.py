@@ -99,10 +99,7 @@ class MultiHeadSAVGLayer(nn.Module):
             if self.erase:
                 from imf.savg_erase import savg_scan_erase
                 beta = torch.sigmoid(self.beta_head(x)).transpose(1, 2).reshape(B * H, T)
-                out_scan = savg_scan_erase(
-                U_flat.float(), V_flat.float(), Q_flat.float(), grid_mod_flat.float(),
-                gs.float(), ga.float(), beta.float(), use_triton
-            ).to(x.dtype)
+                out_scan = savg_scan_erase(U_flat, V_flat, Q_flat, grid_mod_flat, gs, ga, beta, use_triton).to(x.dtype)
             else:
                 out_scan = savg_scan_pertoken(U_flat, V_flat, Q_flat, grid_mod_flat, gs, ga, use_triton)
         else:

@@ -160,7 +160,7 @@ if HAS_TRITON:
             be = tl.load(be_ptr + pid_b * s_gb + t * s_gt)
             Sd = gs * S
             Ad = ga * A
-            nu = tl.sqrt(tl.sum(v * v) + 1e-24)
+            nu = tl.sqrt(tl.sum(v.to(tl.float32) * v.to(tl.float32)) + 1e-24)
             kh = v / nu
             r = tl.sum((Sd + Ad) * kh[None, :], axis=1)
             e = -be * (r[:, None] * kh[None, :])
@@ -199,7 +199,7 @@ if HAS_TRITON:
             be = tl.load(be_ptr + pid_b * s_gb + t * s_gt)
             Sd = gs * S
             Ad = ga * A
-            nu = tl.sqrt(tl.sum(v * v) + 1e-24)
+            nu = tl.sqrt(tl.sum(v.to(tl.float32) * v.to(tl.float32)) + 1e-24)
             kh = v / nu
             r = tl.sum((Sd + Ad) * kh[None, :], axis=1)
             e = -be * (r[:, None] * kh[None, :])
@@ -244,7 +244,7 @@ if HAS_TRITON:
             Sd = gs * s_p
             Ad = ga * a_p
             M = Sd + Ad
-            nu = tl.sqrt(tl.sum(v * v) + 1e-24)
+            nu = tl.sqrt(tl.sum(v.to(tl.float32) * v.to(tl.float32)) + 1e-24)
             kh = v / nu
             r = tl.sum(M * kh[None, :], axis=1)
             Gkh = tl.sum(G * kh[None, :], axis=1)
