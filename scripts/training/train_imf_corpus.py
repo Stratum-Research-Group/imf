@@ -153,25 +153,33 @@ class IMFMultiHeadDecoderBlock(nn.Module):
 class IMFMultiHeadLM(nn.Module):
     def __init__(self, vocab_size: int, d_model: int = 128, num_heads: int = 4, n_layers: int = 3,
                  preset: str = "decayotton_orthoplex", per_token_gamma: bool = False, erase: bool = False,
-                 grad_ckpt: bool = False, mor_recursions: int = 1):
+                 grad_ckpt: bool = False, mor_recursions: int = 1, cross_layer_kv: bool = False):
         super().__init__()
         self.grad_ckpt = grad_ckpt
         self.mor_recursions = max(1, mor_recursions)
+        self.cross_layer_kv = cross_layer_kv
         self.tok_embed = nn.Embedding(vocab_size, d_model)
         self.blocks = nn.ModuleList([
             IMFMultiHeadDecoderBlock(d_model, num_heads, preset=preset, per_token_gamma=per_token_gamma, erase=erase)
             for _ in range(n_layers)
         ])
         self.mor_routers = nn.ModuleList([nn.Linear(d_model, 1) for _ in range(self.mor_recursions - 1)]) if self.mor_recursions > 1 else None
+        self.cross_kv_mix = nn.Parameter(torch.zeros(max(0, n_layers - 1))) if cross_layer_kv and n_layers > 1 else None
+        self.last_gate_means: list[float] = []
         self.ln_f = nn.LayerNorm(d_model)
         self.head = nn.Linear(d_model, vocab_size, bias=False)
         self.head.weight = self.tok_embed.weight
 
-    def forward(self, idx: torch.Tensor):
+    def forward(self, idx: torch.Tensor, return_hidden: bool = False):
         x = self.tok_embed(idx)
+        gate_means = []
         for r in range(self.mor_recursions):
             h = x
-            for block in self.blocks:
+            prev_h = None
+            for i, block in enumerate(self.blocks):
+                if prev_h is not None and self.cross_kv_mix is not None:
+                    h = h + torch.tanh(self.cross_kv_mix[i - 1]) * prev_h
+                prev_h = h
                 if self.grad_ckpt and self.training:
                     h = torch.utils.checkpoint.checkpoint(block, h, use_reentrant=False)
                 else:
@@ -180,27 +188,38 @@ class IMFMultiHeadLM(nn.Module):
                 x = h
             else:
                 gate = torch.sigmoid(self.mor_routers[r - 1](x))
+                gate_means.append(float(gate.mean().item()))
                 x = x + gate * (h - x)
-        return self.head(self.ln_f(x))
+        self.last_gate_means = gate_means
+        h_out = self.ln_f(x)
+        logits = self.head(h_out)
+        return (logits, h_out) if return_hidden else logits
 
     def init_streaming_states(self, batch_size: int, device: torch.device):
         return [[b.savg.init_state(batch_size, device) for b in self.blocks] for _ in range(self.mor_recursions)]
 
-    def generate_step(self, token_t: torch.Tensor, states, int8_state: bool = False):
+    def generate_step(self, token_t: torch.Tensor, states, int8_state: bool = False, mor_exit_thresh: float = 0.0):
         x = self.tok_embed(token_t)
         next_states = []
         for r in range(self.mor_recursions):
+            if r > 0 and self.mor_routers is not None and mor_exit_thresh > 0.0 and x.shape[0] == 1:
+                gate = torch.sigmoid(self.mor_routers[r - 1](x))
+                if gate.item() < mor_exit_thresh:
+                    next_states.extend(states[r:])
+                    break
+            else:
+                gate = torch.sigmoid(self.mor_routers[r - 1](x)) if (r > 0 and self.mor_routers is not None) else None
             h = x
+            prev_h = None
             r_states = []
             for i, block in enumerate(self.blocks):
+                if prev_h is not None and self.cross_kv_mix is not None:
+                    h = h + torch.tanh(self.cross_kv_mix[i - 1]) * prev_h
+                prev_h = h
                 h, next_st = block.step(h, states[r][i], int8_state=int8_state)
                 r_states.append(next_st)
             next_states.append(r_states)
-            if r == 0 or self.mor_routers is None:
-                x = h
-            else:
-                gate = torch.sigmoid(self.mor_routers[r - 1](x))
-                x = x + gate * (h - x)
+            x = h if gate is None else (x + gate * (h - x))
         return self.head(self.ln_f(x)), next_states
 
 
@@ -270,6 +289,7 @@ def run_benchmark(
     grad_ckpt: bool = False,
     seed: int = 42,
     mor_recursions: int = 1,
+    cross_layer_kv: bool = False,
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -298,7 +318,7 @@ def run_benchmark(
         imf_name: IMFMultiHeadLM(
             vocab_size=tokenizer.vocab_size, d_model=d_model, num_heads=num_heads, n_layers=n_layers,
             preset="decayotton_orthoplex", per_token_gamma=per_token_gamma, erase=erase, grad_ckpt=grad_ckpt,
-            mor_recursions=mor_recursions,
+            mor_recursions=mor_recursions, cross_layer_kv=cross_layer_kv,
         ).to(device)
     }
 
@@ -333,6 +353,20 @@ def run_benchmark(
         # Validation Perplexity
         val_loss, val_ppl = evaluate_perplexity(model, val_data, seq_len=seq_len, device=device)
         print(f"  [+] Val Loss: {val_loss:.4f} | Val Perplexity: {val_ppl:.2f} | Time: {train_time:.1f} ms ({ms_per_step:.2f} ms/step)")
+
+        extra_metrics = {}
+        if isinstance(model, IMFMultiHeadLM):
+            from imf.spectral_diagnostics import pca_scalar_metrics
+            model.eval()
+            with torch.no_grad():
+                vx, _ = get_batch(val_data, batch_size=min(16, batch_size), seq_len=seq_len, device=device)
+                _, h_val = model(vx, return_hidden=True)
+            pca_m = pca_scalar_metrics(h_val.reshape(-1, h_val.size(-1)).float(), prefix="pca_")
+            extra_metrics.update(pca_m)
+            if model.last_gate_means:
+                extra_metrics["mor_gate_means"] = model.last_gate_means
+            print(f"  [+] PCA: eff_rank={pca_m.get('pca_effective_rank', 0):.2f} | erank_ratio={pca_m.get('pca_erank_ratio', 0):.3f} | top1={pca_m.get('pca_top1_ratio', 0):.3f}" +
+                  (f" | MoR gates={[round(g, 3) for g in model.last_gate_means]}" if model.last_gate_means else ""))
 
         results[name] = {
             "params": params,
@@ -410,6 +444,7 @@ if __name__ == "__main__":
     parser.add_argument("--grad_ckpt", action="store_true", help="Enable activation checkpointing in IMFMultiHeadLM")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
     parser.add_argument("--mor_recursions", type=int, default=1, help="Mixture-of-Recursions shared-block depth (>1 enables token-level router)")
+    parser.add_argument("--cross_layer_kv", action="store_true", help="Enable WhiteMatter-style cross-layer residual mixing")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -431,4 +466,5 @@ if __name__ == "__main__":
         grad_ckpt=args.grad_ckpt,
         seed=args.seed,
         mor_recursions=args.mor_recursions,
+        cross_layer_kv=args.cross_layer_kv,
     )
