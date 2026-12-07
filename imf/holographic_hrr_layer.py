@@ -49,12 +49,13 @@ class HolographicHRRState(nn.Module):
       3. Distributed FFT circular-convolution key-value superposition.
     """
 
-    def __init__(self, dim: int, init_decay: float = 0.95, unitary_keys: bool = True, shift_keys: bool = False, matrix_state: bool = False):
+    def __init__(self, dim: int, init_decay: float = 0.95, unitary_keys: bool = True, shift_keys: bool = False, matrix_state: bool = False, int8_state: bool = False):
         super().__init__()
         self.dim = dim
         self.unitary_keys = unitary_keys
         self.shift_keys = shift_keys
         self.matrix_state = matrix_state
+        self.int8_state = int8_state
 
         self.q_proj = nn.Linear(dim, dim, bias=False)
         self.k_proj = nn.Linear(dim, dim, bias=False)
@@ -121,6 +122,9 @@ class HolographicHRRState(nn.Module):
                 pred_v = torch.einsum("bij,bj->bi", s_rot, k_t)
                 err = v_t - b_t * pred_v
                 state = s_rot + torch.einsum("bi,bj->bij", err, k_t)
+                if self.int8_state:
+                    scale = state.abs().amax(dim=(-2, -1), keepdim=True).clamp(min=1e-8) / 127.0
+                    state = torch.round(state / scale).clamp(-127.0, 127.0) * scale
                 outputs.append(torch.einsum("bij,bj->bi", state, q_n[:, t, :]))
             out = self.o_proj(torch.stack(outputs, dim=1))
             if return_state:

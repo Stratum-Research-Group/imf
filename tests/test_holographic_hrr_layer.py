@@ -192,3 +192,14 @@ def test_holographic_hrr_matrix_state_shapes_and_grad():
     assert state.shape == (2, 16, 16)
     out.sum().backward()
     assert x.grad is not None
+
+
+def test_holographic_hrr_matrix_state_int8():
+    torch.manual_seed(0)
+    layer = HolographicHRRState(dim=16, matrix_state=True, int8_state=True).eval()
+    x = torch.randn(2, 6, 16)
+    with torch.no_grad():
+        out, state = layer(x, return_state=True)
+    assert out.shape == (2, 6, 16)
+    assert state.shape == (2, 16, 16)
+    assert torch.isfinite(out).all()
