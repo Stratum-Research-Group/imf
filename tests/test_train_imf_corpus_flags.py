@@ -122,6 +122,30 @@ def test_cram_energy_halt_and_int8_safetensors(tmp_path):
     out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
     assert out.shape == (2, 8, 32)
     assert m.last_early_exits >= 1
+
+
+def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
+    from train_imf_corpus import run_benchmark, IMFMultiHeadLM
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    st_path = tmp_path / "weights_int4.safetensors"
+    ckpt_path = tmp_path / "ckpt_int4.pt"
+    run_benchmark(
+        train_steps=1, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, save_checkpoint=str(ckpt_path),
+        save_safetensors=str(st_path), quantize_export="int4", optimizer="muon",
+    )
+    assert st_path.exists()
+    from safetensors.torch import load_file
+    loaded = load_file(str(st_path))
+    assert any(k.endswith(".__shape__") for k in loaded.keys())
+
+    m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1,
+                       per_token_gamma=True, erase=True, mor_recursions=3, grad_ckpt=True)
+    m.train()
+    out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
+    out.sum().backward()
+    assert m.last_early_exits >= 1
     assert "Graph break" not in res.stderr
 
 
@@ -248,6 +272,30 @@ def test_cram_energy_halt_and_int8_safetensors(tmp_path):
     out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
     assert out.shape == (2, 8, 32)
     assert m.last_early_exits >= 1
+
+
+def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
+    from train_imf_corpus import run_benchmark, IMFMultiHeadLM
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    st_path = tmp_path / "weights_int4.safetensors"
+    ckpt_path = tmp_path / "ckpt_int4.pt"
+    run_benchmark(
+        train_steps=1, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, save_checkpoint=str(ckpt_path),
+        save_safetensors=str(st_path), quantize_export="int4", optimizer="muon",
+    )
+    assert st_path.exists()
+    from safetensors.torch import load_file
+    loaded = load_file(str(st_path))
+    assert any(k.endswith(".__shape__") for k in loaded.keys())
+
+    m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1,
+                       per_token_gamma=True, erase=True, mor_recursions=3, grad_ckpt=True)
+    m.train()
+    out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
+    out.sum().backward()
+    assert m.last_early_exits >= 1
     assert "Graph break" not in res.stderr
 
 
@@ -319,6 +367,30 @@ def test_cram_energy_halt_and_int8_safetensors(tmp_path):
     m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1, per_token_gamma=True, erase=True, mor_recursions=3)
     out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
     assert out.shape == (2, 8, 32)
+    assert m.last_early_exits >= 1
+
+
+def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
+    from train_imf_corpus import run_benchmark, IMFMultiHeadLM
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    st_path = tmp_path / "weights_int4.safetensors"
+    ckpt_path = tmp_path / "ckpt_int4.pt"
+    run_benchmark(
+        train_steps=1, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, save_checkpoint=str(ckpt_path),
+        save_safetensors=str(st_path), quantize_export="int4", optimizer="muon",
+    )
+    assert st_path.exists()
+    from safetensors.torch import load_file
+    loaded = load_file(str(st_path))
+    assert any(k.endswith(".__shape__") for k in loaded.keys())
+
+    m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1,
+                       per_token_gamma=True, erase=True, mor_recursions=3, grad_ckpt=True)
+    m.train()
+    out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
+    out.sum().backward()
     assert m.last_early_exits >= 1
     assert "Graph break" not in res.stderr
 
@@ -431,6 +503,30 @@ def test_cram_energy_halt_and_int8_safetensors(tmp_path):
     assert m.last_early_exits >= 1
 
 
+def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
+    from train_imf_corpus import run_benchmark, IMFMultiHeadLM
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    st_path = tmp_path / "weights_int4.safetensors"
+    ckpt_path = tmp_path / "ckpt_int4.pt"
+    run_benchmark(
+        train_steps=1, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, save_checkpoint=str(ckpt_path),
+        save_safetensors=str(st_path), quantize_export="int4", optimizer="muon",
+    )
+    assert st_path.exists()
+    from safetensors.torch import load_file
+    loaded = load_file(str(st_path))
+    assert any(k.endswith(".__shape__") for k in loaded.keys())
+
+    m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1,
+                       per_token_gamma=True, erase=True, mor_recursions=3, grad_ckpt=True)
+    m.train()
+    out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
+    out.sum().backward()
+    assert m.last_early_exits >= 1
+
+
 def test_train_imf_corpus_qknorm_rec_layerscale_convk_untie():
     from train_imf_corpus import IMFMultiHeadLM
     m = IMFMultiHeadLM(
@@ -522,4 +618,28 @@ def test_cram_energy_halt_and_int8_safetensors(tmp_path):
     m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1, per_token_gamma=True, erase=True, mor_recursions=3)
     out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
     assert out.shape == (2, 8, 32)
+    assert m.last_early_exits >= 1
+
+
+def test_int4_safetensors_muon_and_grad_ckpt_cram(tmp_path):
+    from train_imf_corpus import run_benchmark, IMFMultiHeadLM
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    st_path = tmp_path / "weights_int4.safetensors"
+    ckpt_path = tmp_path / "ckpt_int4.pt"
+    run_benchmark(
+        train_steps=1, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, save_checkpoint=str(ckpt_path),
+        save_safetensors=str(st_path), quantize_export="int4", optimizer="muon",
+    )
+    assert st_path.exists()
+    from safetensors.torch import load_file
+    loaded = load_file(str(st_path))
+    assert any(k.endswith(".__shape__") for k in loaded.keys())
+
+    m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1,
+                       per_token_gamma=True, erase=True, mor_recursions=3, grad_ckpt=True)
+    m.train()
+    out = m(torch.randint(0, 32, (2, 8)), cram_halt_eps=1e6)
+    out.sum().backward()
     assert m.last_early_exits >= 1
