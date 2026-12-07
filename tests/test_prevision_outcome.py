@@ -23,3 +23,8 @@ def test_megagym_prevision_flag_help():
     res = subprocess.run([sys.executable, "scripts/run_megagym_pipeline.py", "--help"], capture_output=True, text=True, timeout=15)
     assert res.returncode == 0
     assert "--prevision" in res.stdout
+
+
+def test_prevision_outcome_empty():
+    s = summarize_outcome_calibration([])
+    assert s == {"accuracy": 0.0, "mean_brier": 0.0, "count": 0}

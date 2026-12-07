@@ -38,6 +38,6 @@
 
 ## MegaGym Pipeline & PreVision Outcome Helper
 - `scripts/run_megagym_pipeline.py --fast` (with Stage 7 Lean 4): **ALL 8 STAGES PASSED** (zero `sorry` across 214 Lean 4 modules, `verify_lean4_axioms.py` & `verify_mathlib_proof_integrity.py --all --strict` passed).
-- `imf/prevision_outcome.py` (`--prevision` in `run_megagym_pipeline.py`) & `imf/search_pathology.py` (`arXiv:2612.05687v1`): **123 passed** in full SAVG + probe + PreVision + SearchPathology suite.
+- `imf/prevision_outcome.py` (`--prevision` in `run_megagym_pipeline.py`: `acc=1.000, mean_brier=0.0100` across 8 stages) & `imf/search_pathology.py` (`arXiv:2612.05687v1`): **125 passed** in full SAVG + probe + PreVision + SearchPathology suite.
 - `tests/test_megagym_automation_and_integrity.py`: **4 passed in 85.60s**.
 - `imf/prevision_outcome.py` (`tests/test_prevision_outcome.py`): Product-level outcome prediction & Brier calibration helper for MegaGym / SWE-agent (`arXiv:2612.04946`).
