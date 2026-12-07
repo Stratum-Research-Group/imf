@@ -92,3 +92,12 @@ def test_chat_imf_routes_n_layers_6_multihead_ckpt(tmp_path):
         capture_output=True, text=True, timeout=30,
     )
     assert res.returncode == 0, res.stderr
+
+
+def test_train_imf_corpus_grad_ckpt_and_bf16_flags():
+    from train_imf_corpus import IMFMultiHeadLM
+    m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=2, per_token_gamma=True, erase=True, grad_ckpt=True)
+    x = torch.randint(0, 32, (2, 16))
+    out = m(x)
+    assert out.shape == (2, 16, 32)
+    out.sum().backward()

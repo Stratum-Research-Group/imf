@@ -146,3 +146,23 @@ def test_step_triton_matches_cpu_step_and_scan(D):
     assert torch.allclose(out_k, out_t, atol=1e-4, rtol=1e-4)
     assert torch.allclose(S_k, S_t, atol=1e-4, rtol=1e-4) and torch.allclose(A_k, A_t, atol=1e-4, rtol=1e-4)
     assert torch.allclose(out_k, savg_scan_pertoken(*ins, use_triton=True), atol=1e-4, rtol=1e-4)
+
+
+def test_savg_scan_pertoken_bfloat16():
+    if not torch.cuda.is_available():
+        pytest.skip("CUDA required for Triton bf16 test")
+    from imf.savg_pertoken_gamma import savg_scan_pertoken
+    torch.manual_seed(0)
+    B, T, D = 4, 16, 32
+    U = torch.randn(B, T, D, device="cuda", dtype=torch.bfloat16, requires_grad=True)
+    V = torch.randn(B, T, D, device="cuda", dtype=torch.bfloat16, requires_grad=True)
+    Q = torch.randn(B, T, D, device="cuda", dtype=torch.bfloat16, requires_grad=True)
+    g = (torch.rand(B, T, device="cuda", dtype=torch.bfloat16) * 0.1 + 0.89).detach().requires_grad_(True)
+    gs = (torch.rand(B, T, device="cuda", dtype=torch.bfloat16) * 0.1 + 0.89).detach().requires_grad_(True)
+    ga = (torch.rand(B, T, device="cuda", dtype=torch.bfloat16) * 0.1 + 0.89).detach().requires_grad_(True)
+    out = savg_scan_pertoken(U, V, Q, g, gs, ga)
+    assert out.shape == (B, T, D)
+    assert torch.isfinite(out).all()
+    out.sum().backward()
+    for t in (U, V, Q, g, gs, ga):
+        assert t.grad is not None and torch.isfinite(t.grad).all()
