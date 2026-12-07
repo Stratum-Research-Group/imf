@@ -154,11 +154,11 @@ class IMFMultiHeadDecoderBlock(nn.Module):
             nn.Linear(4 * d_model, d_model)
         )
 
-    def forward(self, x: torch.Tensor):
+    def forward(self, x: torch.Tensor, v0: torch.Tensor | None = None, v_res_alpha: torch.Tensor | None = None):
         h_in = self.ln1(x)
         if getattr(self, "conv", None) is not None:
             h_in = self.conv(h_in.transpose(1, 2))[:, :, :x.size(1)].transpose(1, 2)
-        savg_out = self.savg(h_in)
+        savg_out = self.savg(h_in, v0=v0, v_res_alpha=v_res_alpha)
         if getattr(self, "out_gate", None) is not None:
             savg_out = savg_out * F.silu(self.out_gate(h_in))
         if getattr(self, "ls1", None) is not None:
@@ -212,7 +212,7 @@ class IMFMultiHeadLM(nn.Module):
                  causal_conv: bool = False, swiglu: bool = False, rmsnorm: bool = False,
                  qk_norm: bool = False, conv_kernel_size: int = 4, layerscale_init: float = 0.0,
                  recursion_embed: bool = False, tie_embeddings: bool = True, rope: bool = False,
-                 mtp_steps: int = 1, out_gate: bool = False):
+                 mtp_steps: int = 1, out_gate: bool = False, v_residual: bool = False):
         super().__init__()
         self.grad_ckpt = grad_ckpt
         self.mor_recursions = max(1, mor_recursions)
@@ -238,6 +238,7 @@ class IMFMultiHeadLM(nn.Module):
             self.head.weight = self.tok_embed.weight
         self.mtp_steps = max(1, mtp_steps)
         self.mtp_projs = nn.ModuleList([nn.Linear(d_model, d_model, bias=False) for _ in range(self.mtp_steps - 1)]) if self.mtp_steps > 1 else None
+        self.v_res_alpha = nn.Parameter(torch.zeros(max(0, n_layers - 1))) if (v_residual and n_layers > 1) else None
 
     def forward(self, idx: torch.Tensor, return_hidden: bool = False, mor_exit_thresh: float = 0.0, cram_halt_eps: float = 0.0):
         x = self.tok_embed(idx)
@@ -414,6 +415,7 @@ def run_benchmark(
     rope: bool = False,
     mtp_steps: int = 1,
     out_gate: bool = False,
+    v_residual: bool = False,
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -447,7 +449,7 @@ def run_benchmark(
             mor_recursions=mor_recursions, cross_layer_kv=cross_layer_kv,
             causal_conv=causal_conv, swiglu=swiglu, rmsnorm=rmsnorm,
             qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init,
-            recursion_embed=recursion_embed, tie_embeddings=tie_embeddings, rope=rope, mtp_steps=mtp_steps, out_gate=out_gate,
+            recursion_embed=recursion_embed, tie_embeddings=tie_embeddings, rope=rope, mtp_steps=mtp_steps, out_gate=out_gate, v_residual=v_residual,
         ).to(device)
     }
 
@@ -710,6 +712,7 @@ if __name__ == "__main__":
     parser.add_argument("--rope", action="store_true", help="Apply RoPE to Q and U in SAVG")
     parser.add_argument("--mtp_steps", type=int, default=1, help="Multi-Token Prediction heads (>1 adds auxiliary future-token loss)")
     parser.add_argument("--out_gate", action="store_true", help="Add SiLU output gate on SAVG before residual")
+    parser.add_argument("--v_residual", action="store_true", help="Enable Value Residual mixing from layer 0")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -756,4 +759,5 @@ if __name__ == "__main__":
         rope=args.rope,
         mtp_steps=args.mtp_steps,
         out_gate=args.out_gate,
+        v_residual=args.v_residual,
     )

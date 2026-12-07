@@ -181,9 +181,9 @@ def test_rope_and_mtp_steps(tmp_path):
     data_file = tmp_path / "tiny.txt"
     data_file.write_text("hello world " * 200, encoding="utf-8")
     run_benchmark(
-        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=2,
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
-        out_gate=True,
+        out_gate=True, v_residual=True,
     )
     assert "Graph break" not in res.stderr
 
@@ -370,9 +370,9 @@ def test_rope_and_mtp_steps(tmp_path):
     data_file = tmp_path / "tiny.txt"
     data_file.write_text("hello world " * 200, encoding="utf-8")
     run_benchmark(
-        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=2,
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
-        out_gate=True,
+        out_gate=True, v_residual=True,
     )
     assert "Graph break" not in res.stderr
 
@@ -505,9 +505,9 @@ def test_rope_and_mtp_steps(tmp_path):
     data_file = tmp_path / "tiny.txt"
     data_file.write_text("hello world " * 200, encoding="utf-8")
     run_benchmark(
-        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=2,
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
-        out_gate=True,
+        out_gate=True, v_residual=True,
     )
     assert "Graph break" not in res.stderr
 
@@ -677,9 +677,9 @@ def test_rope_and_mtp_steps(tmp_path):
     data_file = tmp_path / "tiny.txt"
     data_file.write_text("hello world " * 200, encoding="utf-8")
     run_benchmark(
-        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=2,
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
-        out_gate=True,
+        out_gate=True, v_residual=True,
     )
 
 
@@ -834,7 +834,7 @@ def test_rope_and_mtp_steps(tmp_path):
     data_file = tmp_path / "tiny.txt"
     data_file.write_text("hello world " * 200, encoding="utf-8")
     run_benchmark(
-        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=2,
         per_token_gamma=True, erase=True, rope=True, mtp_steps=2, optimizer="muon",
-        out_gate=True,
+        out_gate=True, v_residual=True,
     )

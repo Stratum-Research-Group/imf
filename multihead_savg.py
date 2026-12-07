@@ -93,7 +93,7 @@ class MultiHeadSAVGLayer(nn.Module):
             self.q_norm = nn.RMSNorm(self.d_head)
             self.k_norm = nn.RMSNorm(self.d_head)
 
-    def forward(self, x: torch.Tensor, use_triton: bool = True) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, use_triton: bool = True, v0: torch.Tensor | None = None, v_res_alpha: torch.Tensor | None = None) -> torch.Tensor:
         B, T, D = x.shape
         H = self.num_heads
         d = self.d_head
@@ -101,6 +101,8 @@ class MultiHeadSAVGLayer(nn.Module):
         # 1. Linear projections
         U = self.W_u(x).view(B, T, H, d).transpose(1, 2)  # [B, H, T, d]
         V = self.W_v(x).view(B, T, H, d).transpose(1, 2)  # [B, H, T, d]
+        if v0 is not None and v_res_alpha is not None:
+            V = V + torch.sigmoid(v_res_alpha) * v0
         Q = self.W_q(x).view(B, T, H, d).transpose(1, 2)  # [B, H, T, d]
         if getattr(self, "qk_norm", False):
             U = self.k_norm(U)
