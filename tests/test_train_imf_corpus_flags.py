@@ -238,3 +238,7 @@ def test_train_imf_corpus_lr_and_spectral_monitor(tmp_path):
         save_json=str(out_json),
     )
     assert out_json.exists()
+    import json
+    data = json.loads(out_json.read_text())
+    imf_entry = [v for k, v in data.items() if "IMF" in k][0]
+    assert "spectral_monitor" in imf_entry

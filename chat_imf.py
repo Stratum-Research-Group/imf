@@ -86,7 +86,8 @@ def stream_generate(
 
             elapsed = time.perf_counter() - t_start
             tok_per_sec = generated_count / max(elapsed, 1e-5)
-            print(f"\n\n[INFO] Generated {generated_count} tokens in {elapsed:.3f}s ({tok_per_sec:.1f} tok/s, O(1) recurrent step)")
+            exit_info = f", early_exits={model.last_early_exits}" if (mor_exit_thresh > 0 and hasattr(model, "last_early_exits")) else ""
+            print(f"\n\n[INFO] Generated {generated_count} tokens in {elapsed:.3f}s ({tok_per_sec:.1f} tok/s, O(1) recurrent step{exit_info})")
     else:
         # Autoregressive forward path (e.g. IMFOmniLM)
         tokens_tensor = torch.tensor([input_ids], device=device)

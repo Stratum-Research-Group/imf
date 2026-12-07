@@ -397,8 +397,12 @@ def run_benchmark(
             with torch.no_grad():
                 vx, _ = get_batch(val_data, batch_size=min(16, batch_size), seq_len=seq_len, device=device)
                 _, h_val = model(vx, return_hidden=True)
-            pca_m = pca_scalar_metrics(h_val.reshape(-1, h_val.size(-1)).float(), prefix="pca_")
+            h_val_flat = h_val.reshape(-1, h_val.size(-1)).float()
+            pca_m = pca_scalar_metrics(h_val_flat, prefix="pca_")
             extra_metrics.update(pca_m)
+            if spec_mon is not None:
+                spec_mon.update(h_val_flat)
+                extra_metrics["spectral_monitor"] = spec_mon.report()
             if model.last_gate_means:
                 extra_metrics["mor_gate_means"] = model.last_gate_means
             print(f"  [+] PCA: eff_rank={pca_m.get('pca_effective_rank', 0):.2f} | erank_ratio={pca_m.get('pca_erank_ratio', 0):.3f} | top1={pca_m.get('pca_top1_ratio', 0):.3f}" +
@@ -410,6 +414,7 @@ def run_benchmark(
             "val_loss": val_loss,
             "val_ppl": val_ppl,
             "ms_per_step": ms_per_step,
+            **extra_metrics,
         }
 
         if save_checkpoint and "IMF" in name:
@@ -445,7 +450,7 @@ def run_benchmark(
         import json
         out_p = Path(save_json)
         out_p.parent.mkdir(parents=True, exist_ok=True)
-        out_p.write_text(json.dumps(results, indent=2))
+        out_p.write_text(json.dumps(results, indent=2, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
         print(f"  [+] Saved benchmark summary JSON to {out_p}")
     print(f"{'Model Architecture':40s} | {'Params':10s} | {'Train Loss':10s} | {'Val Loss':10s} | {'Val PPL':10s} | {'Step Time':10s}")
     print("-" * 95)
@@ -456,7 +461,7 @@ def run_benchmark(
         import json
         out_p = Path(save_json)
         out_p.parent.mkdir(parents=True, exist_ok=True)
-        out_p.write_text(json.dumps(results, indent=2))
+        out_p.write_text(json.dumps(results, indent=2, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
         print(f"  [+] Saved benchmark summary JSON to {out_p}")
 
 
