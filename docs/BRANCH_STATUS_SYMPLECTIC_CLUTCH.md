@@ -35,3 +35,8 @@
 
 ## Test Gate
 - `pytest tests/test_train_imf_corpus_flags.py tests/test_savg_pertoken_layers.py tests/test_savg_erase.py tests/test_savg_pertoken_gamma.py tests/test_imf_components.py tests/test_probe_harness.py -q`: **120 passed**.
+
+## MegaGym Pipeline & PreVision Outcome Helper
+- `scripts/run_megagym_pipeline.py --fast --skip-lean`: **ALL 8 STAGES PASSED in 113.48s** (Hardware Discovery, Parquet Lake Audit, Manifest & Ledger Integrity, Worked Examples Vol I–IV, 9-module PyTest Invariant Suite, Blackwell SM 12.0 GPU Benchmarks, Thesis Checksums 21/21 OK).
+- `tests/test_megagym_automation_and_integrity.py`: **4 passed in 85.60s**.
+- `imf/prevision_outcome.py` (`tests/test_prevision_outcome.py`): Product-level outcome prediction & Brier calibration helper for MegaGym / SWE-agent (`arXiv:2612.04946`).
