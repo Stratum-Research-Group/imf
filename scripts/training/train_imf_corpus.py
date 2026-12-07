@@ -142,9 +142,9 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         x = x + self.mlp(self.ln2(x))
         return x
 
-    def step(self, x_t: torch.Tensor, state):
+    def step(self, x_t: torch.Tensor, state, int8_state: bool = False):
         norm_x = self.ln1(x_t)
-        savg_out, next_st = self.savg.step(norm_x, state)
+        savg_out, next_st = self.savg.step(norm_x, state, int8_state=int8_state)
         x_t = x_t + savg_out
         x_t = x_t + self.mlp(self.ln2(x_t))
         return x_t, next_st
@@ -172,11 +172,11 @@ class IMFMultiHeadLM(nn.Module):
     def init_streaming_states(self, batch_size: int, device: torch.device):
         return [b.savg.init_state(batch_size, device) for b in self.blocks]
 
-    def generate_step(self, token_t: torch.Tensor, states):
+    def generate_step(self, token_t: torch.Tensor, states, int8_state: bool = False):
         x = self.tok_embed(token_t)
         next_states = []
         for i, block in enumerate(self.blocks):
-            x, next_st = block.step(x, states[i])
+            x, next_st = block.step(x, states[i], int8_state=int8_state)
             next_states.append(next_st)
         return self.head(self.ln_f(x)), next_states
 
@@ -234,6 +234,9 @@ def run_benchmark(
     per_token_gamma: bool = True,
     erase: bool = False,
     data_path: str = "",
+    d_model: int = 128,
+    num_heads: int = 4,
+    n_layers: int = 3,
 ):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("=" * 85)
@@ -247,9 +250,6 @@ def run_benchmark(
     print(f"[*] Dataset: TinyShakespeare (Train: {len(train_data):,} tokens, Val: {len(val_data):,} tokens)")
     print(f"[*] Vocabulary: {tokenizer.vocab_size} unique tokens")
 
-    d_model = 128
-    num_heads = 4
-    n_layers = 3
     seq_len = 128
     batch_size = 16
 
@@ -348,6 +348,9 @@ if __name__ == "__main__":
     parser.add_argument("--erase", action="store_true",
                         help="Also enable the delta-rule erase (requires per_token_gamma; experimental)")
     parser.add_argument("--data", type=str, default="", help="Optional path to training text corpus")
+    parser.add_argument("--d_model", type=int, default=128, help="Model hidden dimension")
+    parser.add_argument("--num_heads", type=int, default=4, help="Number of attention/SAVG heads")
+    parser.add_argument("--n_layers", type=int, default=3, help="Number of decoder layers")
     args = parser.parse_args()
 
     run_benchmark(
@@ -358,4 +361,7 @@ if __name__ == "__main__":
         per_token_gamma=args.per_token_gamma,
         erase=args.erase,
         data_path=args.data,
+        d_model=args.d_model,
+        num_heads=args.num_heads,
+        n_layers=args.n_layers,
     )
