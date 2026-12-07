@@ -253,3 +253,31 @@ def test_fused_savg_step_int8_state():
             y_q8, st_q8 = layer.step(x[:, t, :], st_q8, int8_state=True)
         cos = torch.nn.functional.cosine_similarity(y_fp, y_q8, dim=-1).mean().item()
         assert cos > 0.995, f"Expected high cosine similarity with int8_state on FusedSAVGLayer, got {cos}"
+
+
+def test_multihead_savg_bfloat16():
+    if not torch.cuda.is_available():
+        pytest.skip("CUDA required for Triton bf16 test")
+    torch.manual_seed(0)
+    for erase in (False, True):
+        layer = MultiHeadSAVGLayer(d_model=64, num_heads=4, per_token_gamma=True, erase=erase).cuda()
+        x = torch.randn(2, 16, 64, device="cuda", requires_grad=True)
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+            out = layer(x)
+        assert out.shape == (2, 16, 64) and torch.isfinite(out).all()
+        out.sum().backward()
+        assert x.grad is not None and torch.isfinite(x.grad).all()
+
+
+def test_fused_savg_bfloat16():
+    if not torch.cuda.is_available():
+        pytest.skip("CUDA required for Triton bf16 test")
+    from triton_savg_kernel import FusedSAVGLayer
+    torch.manual_seed(0)
+    layer = FusedSAVGLayer(d_model=32, per_token_gamma=True, erase=True).cuda()
+    x = torch.randn(2, 16, 32, device="cuda", requires_grad=True)
+    with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+        out = layer(x)
+    assert out.shape == (2, 16, 32) and torch.isfinite(out).all()
+    out.sum().backward()
+    assert x.grad is not None and torch.isfinite(x.grad).all()
