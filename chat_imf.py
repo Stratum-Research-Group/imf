@@ -168,7 +168,12 @@ def main():
             arity_projs = [k for k in ckpt["model_state"].keys() if "blocks.0.arity_binding.projections." in k]
             arity = len(arity_projs) if arity_projs else (3 if use_higher_arity else 3)
 
-            if "ScaledIMFDecoderLM" in str(ckpt.get("arch", "")) or n_layers >= 6 or use_higher_arity or use_continuous_simplex:
+            is_imf_multihead = (
+                "per_token_gamma" in ckpt
+                or "erase" in ckpt
+                or any(k.startswith("blocks.0.savg.") for k in ckpt["model_state"].keys())
+            )
+            if not is_imf_multihead and ("ScaledIMFDecoderLM" in str(ckpt.get("arch", "")) or n_layers >= 6 or use_higher_arity or use_continuous_simplex):
                 from train_scaled_imf import ScaledIMFDecoderLM
                 model = ScaledIMFDecoderLM(
                     vocab_size=vocab_size,
