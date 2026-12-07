@@ -49,16 +49,18 @@ class HolographicHRRState(nn.Module):
       3. Distributed FFT circular-convolution key-value superposition.
     """
 
-    def __init__(self, dim: int, init_decay: float = 0.95, unitary_keys: bool = True, shift_keys: bool = False):
+    def __init__(self, dim: int, init_decay: float = 0.95, unitary_keys: bool = True, shift_keys: bool = False, matrix_state: bool = False):
         super().__init__()
         self.dim = dim
         self.unitary_keys = unitary_keys
         self.shift_keys = shift_keys
+        self.matrix_state = matrix_state
 
         self.q_proj = nn.Linear(dim, dim, bias=False)
         self.k_proj = nn.Linear(dim, dim, bias=False)
         self.v_proj = nn.Linear(dim, dim, bias=False)
         self.o_proj = nn.Linear(dim, dim, bias=False)
+        self.beta_proj = nn.Linear(dim, 1) if matrix_state else None
 
         self.skew_gen = nn.Parameter(torch.randn(dim, dim) * 0.01)
         # Parameterize gamma = sigmoid(decay_logit) in (0, 1) for strict Lyapunov stability.
@@ -98,9 +100,34 @@ class HolographicHRRState(nn.Module):
             k = torch.roll(k, shifts=1, dims=-1)
             q = torch.roll(q, shifts=1, dims=-1)
 
-        bound = hrr_bind(k, v, unitary_keys=self.unitary_keys)
         rotor = self.get_cayley_rotor()
         gamma = self.gamma
+
+        if self.matrix_state:
+            k_n = F.normalize(k, dim=-1)
+            q_n = F.normalize(q, dim=-1)
+            beta = torch.sigmoid(self.beta_proj(x))
+            state = (
+                torch.zeros(bsz, dim, dim, device=x.device, dtype=x.dtype)
+                if initial_state is None
+                else initial_state
+            )
+            outputs = []
+            for t in range(seq_len):
+                s_rot = gamma * torch.matmul(state, rotor)
+                k_t = k_n[:, t, :]
+                v_t = v[:, t, :]
+                b_t = beta[:, t, :]
+                pred_v = torch.einsum("bij,bj->bi", s_rot, k_t)
+                err = v_t - b_t * pred_v
+                state = s_rot + torch.einsum("bi,bj->bij", err, k_t)
+                outputs.append(torch.einsum("bij,bj->bi", state, q_n[:, t, :]))
+            out = self.o_proj(torch.stack(outputs, dim=1))
+            if return_state:
+                return out, state
+            return out
+
+        bound = hrr_bind(k, v, unitary_keys=self.unitary_keys)
 
         state = (
             torch.zeros(bsz, dim, device=x.device, dtype=x.dtype)
@@ -135,10 +162,10 @@ class HolographicSequenceBlock(nn.Module):
     pre-norm residual connections and an FFN, matching IMFCayleySequenceLayer's API.
     """
 
-    def __init__(self, dim: int, init_decay: float = 0.95, unitary_keys: bool = True, shift_keys: bool = False):
+    def __init__(self, dim: int, init_decay: float = 0.95, unitary_keys: bool = True, shift_keys: bool = False, matrix_state: bool = False):
         super().__init__()
         self.norm1 = nn.LayerNorm(dim)
-        self.hrr = HolographicHRRState(dim, init_decay=init_decay, unitary_keys=unitary_keys, shift_keys=shift_keys)
+        self.hrr = HolographicHRRState(dim, init_decay=init_decay, unitary_keys=unitary_keys, shift_keys=shift_keys, matrix_state=matrix_state)
         self.norm2 = nn.LayerNorm(dim)
         self.ffn = nn.Sequential(
             nn.Linear(dim, dim * 2),

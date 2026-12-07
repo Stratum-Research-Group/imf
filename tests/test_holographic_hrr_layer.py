@@ -181,3 +181,14 @@ def test_holographic_hrr_shift_keys_breaks_commutativity():
     b1 = hrr_bind(torch.roll(k, shifts=1, dims=-1), v)
     b2 = hrr_bind(torch.roll(v, shifts=1, dims=-1), k)
     assert not torch.allclose(b1, b2, atol=1e-4)
+
+
+def test_holographic_hrr_matrix_state_shapes_and_grad():
+    torch.manual_seed(0)
+    layer = HolographicHRRState(dim=16, matrix_state=True)
+    x = torch.randn(2, 6, 16, requires_grad=True)
+    out, state = layer(x, return_state=True)
+    assert out.shape == (2, 6, 16)
+    assert state.shape == (2, 16, 16)
+    out.sum().backward()
+    assert x.grad is not None
