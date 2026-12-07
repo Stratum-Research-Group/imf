@@ -250,7 +250,9 @@ def run_benchmark(
     use_bf16: bool = False,
     save_json: str = "",
     grad_ckpt: bool = False,
+    seed: int = 42,
 ):
+    torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("=" * 85)
     tok_type = f"BPE Subword (target vocab: {bpe_vocab_size})" if use_bpe else "Character"
@@ -385,6 +387,7 @@ if __name__ == "__main__":
     parser.add_argument("--bf16", action="store_true", help="Enable bfloat16 autocast on CUDA")
     parser.add_argument("--save_json", type=str, default="", help="Optional path to save benchmark summary JSON")
     parser.add_argument("--grad_ckpt", action="store_true", help="Enable activation checkpointing in IMFMultiHeadLM")
+    parser.add_argument("--seed", type=int, default=42, help="Random seed")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -404,4 +407,5 @@ if __name__ == "__main__":
         use_bf16=args.bf16,
         save_json=args.save_json,
         grad_ckpt=args.grad_ckpt,
+        seed=args.seed,
     )

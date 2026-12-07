@@ -101,3 +101,20 @@ def test_train_imf_corpus_grad_ckpt_and_bf16_flags():
     out = m(x)
     assert out.shape == (2, 16, 32)
     out.sum().backward()
+
+
+def test_train_imf_corpus_save_json_and_seed(tmp_path):
+    import json
+    from train_imf_corpus import run_benchmark
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    out_json = tmp_path / "summary.json"
+    run_benchmark(
+        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, save_json=str(out_json), seed=123,
+    )
+    assert out_json.exists()
+    data = json.loads(out_json.read_text())
+    assert len(data) == 2
+    for v in data.values():
+        assert {"params", "final_train_loss", "val_loss", "val_ppl", "ms_per_step"} <= set(v.keys())
