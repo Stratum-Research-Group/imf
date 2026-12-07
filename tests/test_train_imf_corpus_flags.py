@@ -91,5 +91,4 @@ def test_chat_imf_routes_n_layers_6_multihead_ckpt(tmp_path):
         env={"PYTHONPATH": "scripts/training", "PATH": ""},
         capture_output=True, text=True, timeout=30,
     )
-    assert "ScaledIMFDecoderLM" not in res.stderr
-    assert "Error(s) in loading state_dict" not in res.stderr
+    assert res.returncode == 0, res.stderr

@@ -469,13 +469,21 @@ class FusedSAVGLayer(nn.Module):
         A = torch.zeros(batch_size, self.d_model, self.d_model, device=device, dtype=dtype)
         return S, A
 
+    @staticmethod
+    def _quantize_state_int8(S: torch.Tensor, A: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        def _q(t: torch.Tensor) -> torch.Tensor:
+            scale = t.abs().amax(dim=(-2, -1), keepdim=True).clamp(min=1e-8) / 127.0
+            return torch.round(t / scale).clamp(-127.0, 127.0) * scale
+        return _q(S), _q(A)
+
     def step(
         self,
         x_t: torch.Tensor,
         state: tuple[torch.Tensor, torch.Tensor],
         gamma_s: float = 0.999,
         gamma_a: float = 0.990,
-        use_triton: bool = True
+        use_triton: bool = True,
+        int8_state: bool = False,
     ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]:
         """
         O(1) streaming autoregressive generation step.
@@ -507,6 +515,8 @@ class FusedSAVGLayer(nn.Module):
                 from imf.savg_pertoken_gamma import savg_step_pertoken
                 out_t, S_next, A_next = savg_step_pertoken(u_t, v_t, q_t, g_t, gam[:, 0], gam[:, 1], S_prev, A_prev, use_triton)
             gate_t = torch.sigmoid(self.W_gate(x_t))
+            if int8_state:
+                S_next, A_next = self._quantize_state_int8(S_next, A_next)
             return self.out_proj(gate_t * out_t), (S_next, A_next)
 
         if HAS_TRITON and use_triton and device.type == "cuda" and (D & (D - 1) == 0):
@@ -543,6 +553,8 @@ class FusedSAVGLayer(nn.Module):
             out_t = torch.bmm(net_state, q_t.unsqueeze(-1)).squeeze(-1)
 
         gate_t = torch.sigmoid(self.W_gate(x_t))
+        if int8_state:
+            S_next, A_next = self._quantize_state_int8(S_next, A_next)
         return self.out_proj(gate_t * out_t), (S_next, A_next)
 
 
