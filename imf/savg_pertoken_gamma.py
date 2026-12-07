@@ -273,9 +273,12 @@ def savg_step_pertoken(u, v, q, g, gs, ga, S, A, use_triton=True):
 class SAVGPerTokenGammaFunction(torch.autograd.Function):
     @staticmethod
     def forward(ctx, U, V, Q, g, gs, ga, use_triton=True):
-        U, V, Q, g, gs, ga = (x.contiguous() for x in (U, V, Q, g, gs, ga))
+        orig_dtype = U.dtype
+        cast_fp32 = orig_dtype in (torch.float16, torch.bfloat16)
+        U, V, Q, g, gs, ga = (x.contiguous().float() if cast_fp32 else x.contiguous() for x in (U, V, Q, g, gs, ga))
         ctx.save_for_backward(U, V, Q, g, gs, ga)
         ctx.use_triton = use_triton
+        ctx.orig_dtype = orig_dtype
         if use_triton and HAS_TRITON and U.is_cuda:
             B, T, D = U.shape
             Out = torch.empty_like(U)
@@ -286,14 +289,14 @@ class SAVGPerTokenGammaFunction(torch.autograd.Function):
                 Out.stride(0), Out.stride(1), Out.stride(2),
                 BLOCK_D=triton.next_power_of_2(D),
             )
-            return Out
+            return Out.to(orig_dtype)
         with torch.enable_grad():
-            return pytorch_reference_savg_scan_pt(U, V, Q, g, gs, ga).detach()
+            return pytorch_reference_savg_scan_pt(U, V, Q, g, gs, ga).detach().to(orig_dtype)
 
     @staticmethod
     def backward(ctx, grad_out):
         U, V, Q, g, gs, ga = ctx.saved_tensors
-        grad_out = grad_out.contiguous()
+        grad_out = grad_out.contiguous().float() if ctx.orig_dtype in (torch.float16, torch.bfloat16) else grad_out.contiguous()
         if ctx.use_triton and HAS_TRITON and U.is_cuda:
             B, T, D = U.shape
             BD = triton.next_power_of_2(D)

@@ -152,8 +152,10 @@ class IMFMultiHeadDecoderBlock(nn.Module):
 
 class IMFMultiHeadLM(nn.Module):
     def __init__(self, vocab_size: int, d_model: int = 128, num_heads: int = 4, n_layers: int = 3,
-                 preset: str = "decayotton_orthoplex", per_token_gamma: bool = False, erase: bool = False):
+                 preset: str = "decayotton_orthoplex", per_token_gamma: bool = False, erase: bool = False,
+                 grad_ckpt: bool = False):
         super().__init__()
+        self.grad_ckpt = grad_ckpt
         self.tok_embed = nn.Embedding(vocab_size, d_model)
         self.blocks = nn.ModuleList([
             IMFMultiHeadDecoderBlock(d_model, num_heads, preset=preset, per_token_gamma=per_token_gamma, erase=erase)
@@ -166,7 +168,10 @@ class IMFMultiHeadLM(nn.Module):
     def forward(self, idx: torch.Tensor):
         x = self.tok_embed(idx)
         for block in self.blocks:
-            x = block(x)
+            if self.grad_ckpt and self.training:
+                x = torch.utils.checkpoint.checkpoint(block, x, use_reentrant=False)
+            else:
+                x = block(x)
         return self.head(self.ln_f(x))
 
     def init_streaming_states(self, batch_size: int, device: torch.device):
@@ -244,6 +249,7 @@ def run_benchmark(
     max_corpus_chars: int = 0,
     use_bf16: bool = False,
     save_json: str = "",
+    grad_ckpt: bool = False,
 ):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("=" * 85)
@@ -270,7 +276,7 @@ def run_benchmark(
         ).to(device),
         imf_name: IMFMultiHeadLM(
             vocab_size=tokenizer.vocab_size, d_model=d_model, num_heads=num_heads, n_layers=n_layers,
-            preset="decayotton_orthoplex", per_token_gamma=per_token_gamma, erase=erase,
+            preset="decayotton_orthoplex", per_token_gamma=per_token_gamma, erase=erase, grad_ckpt=grad_ckpt,
         ).to(device)
     }
 
@@ -378,6 +384,7 @@ if __name__ == "__main__":
     parser.add_argument("--max_corpus_chars", type=int, default=0, help="Optional cap on corpus characters (0 = full corpus)")
     parser.add_argument("--bf16", action="store_true", help="Enable bfloat16 autocast on CUDA")
     parser.add_argument("--save_json", type=str, default="", help="Optional path to save benchmark summary JSON")
+    parser.add_argument("--grad_ckpt", action="store_true", help="Enable activation checkpointing in IMFMultiHeadLM")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -396,4 +403,5 @@ if __name__ == "__main__":
         max_corpus_chars=args.max_corpus_chars,
         use_bf16=args.bf16,
         save_json=args.save_json,
+        grad_ckpt=args.grad_ckpt,
     )
