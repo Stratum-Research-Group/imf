@@ -181,11 +181,13 @@ class IMFMultiHeadLM(nn.Module):
         return self.head(self.ln_f(x)), next_states
 
 
-def load_dataset(use_bpe: bool = False, target_vocab_size: int = 500, data_path: str = "", bpe_train_chars: int = 500_000):
+def load_dataset(use_bpe: bool = False, target_vocab_size: int = 500, data_path: str = "", bpe_train_chars: int = 500_000, max_corpus_chars: int = 0):
     resolved_path = Path(data_path) if data_path else (Path(__file__).parent / "data" / "tinyshakespeare.txt")
     if not resolved_path.exists():
         raise FileNotFoundError(f"Missing {resolved_path}")
     text = resolved_path.read_text(encoding="utf-8")
+    if max_corpus_chars > 0:
+        text = text[:max_corpus_chars]
     if use_bpe:
         from imf.bpe_tokenizer import BPETokenizer
         bpe_path = Path(__file__).parent / "data" / "shakespeare_bpe.json"
@@ -238,6 +240,8 @@ def run_benchmark(
     d_model: int = 128,
     num_heads: int = 4,
     n_layers: int = 3,
+    bpe_train_chars: int = 500_000,
+    max_corpus_chars: int = 0,
 ):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("=" * 85)
@@ -246,7 +250,8 @@ def run_benchmark(
     print("=" * 85)
 
     tokenizer, train_data, val_data = load_dataset(
-        use_bpe=use_bpe, target_vocab_size=bpe_vocab_size, data_path=data_path
+        use_bpe=use_bpe, target_vocab_size=bpe_vocab_size, data_path=data_path,
+        bpe_train_chars=bpe_train_chars, max_corpus_chars=max_corpus_chars,
     )
     print(f"[*] Dataset: TinyShakespeare (Train: {len(train_data):,} tokens, Val: {len(val_data):,} tokens)")
     print(f"[*] Vocabulary: {tokenizer.vocab_size} unique tokens")
@@ -322,6 +327,8 @@ def run_benchmark(
                 "preset": "decayotton_orthoplex",
                 "per_token_gamma": per_token_gamma,
                 "erase": erase,
+                "val_ppl": float(val_ppl),
+                "train_loss": float(loss.item()),
                 "tokenizer_meta": tok_meta,
             }, ckpt_path)
             print(f"  [+] Saved trained checkpoint to {ckpt_path}")
@@ -353,6 +360,7 @@ if __name__ == "__main__":
     parser.add_argument("--num_heads", type=int, default=0, help="Number of heads (0 = auto max(4, d_model // 32) for d_head <= 32)")
     parser.add_argument("--n_layers", type=int, default=3, help="Number of decoder layers")
     parser.add_argument("--bpe_train_chars", type=int, default=500_000, help="Max chars used to train BPE tokenizer")
+    parser.add_argument("--max_corpus_chars", type=int, default=0, help="Optional cap on corpus characters (0 = full corpus)")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -367,4 +375,6 @@ if __name__ == "__main__":
         d_model=args.d_model,
         num_heads=num_heads,
         n_layers=args.n_layers,
+        bpe_train_chars=args.bpe_train_chars,
+        max_corpus_chars=args.max_corpus_chars,
     )
