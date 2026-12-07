@@ -144,7 +144,9 @@ def main():
         print(f"[*] Loading trained IMF checkpoint from {ckpt_path}...")
         ckpt = torch.load(ckpt_path, map_location=device)
         if "val_ppl" in ckpt or "train_loss" in ckpt:
-            print(f"[*] Checkpoint metrics: train_loss={ckpt.get('train_loss', 'n/a')}, val_ppl={ckpt.get('val_ppl', 'n/a')}")
+            print(f"[*] Checkpoint metrics: train_loss={ckpt.get('train_loss', 'n/a')}, val_ppl={ckpt.get('val_ppl', 'n/a')}"
+                  + (f", pca_eff_rank={ckpt['pca_effective_rank']:.2f}" if "pca_effective_rank" in ckpt else "")
+                  + (f", mor_gates={[round(g, 3) for g in ckpt['mor_gate_means']]}" if ckpt.get("mor_gate_means") else ""))
         vocab_size = ckpt.get("vocab_size", 65)
         d_model = ckpt.get("d_model", 128)
         num_heads = ckpt.get("num_heads", 4)

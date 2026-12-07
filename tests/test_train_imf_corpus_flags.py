@@ -225,3 +225,16 @@ def test_chat_imf_compile_and_mor_exit(tmp_path):
         capture_output=True, text=True, timeout=60,
     )
     assert res.returncode == 0, res.stderr
+
+
+def test_train_imf_corpus_lr_and_spectral_monitor(tmp_path):
+    from train_imf_corpus import run_benchmark
+    data_file = tmp_path / "tiny.txt"
+    data_file.write_text("hello world " * 200, encoding="utf-8")
+    out_json = tmp_path / "lr_spec.json"
+    run_benchmark(
+        train_steps=2, data_path=str(data_file), d_model=32, num_heads=4, n_layers=1,
+        per_token_gamma=True, erase=True, lr=3e-4, warmup_steps=1, spectral_monitor=True,
+        save_json=str(out_json),
+    )
+    assert out_json.exists()

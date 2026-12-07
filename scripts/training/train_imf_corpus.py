@@ -167,6 +167,7 @@ class IMFMultiHeadLM(nn.Module):
         self.cross_kv_mix = nn.Parameter(torch.zeros(max(0, n_layers - 1))) if cross_layer_kv and n_layers > 1 else None
         self.last_gate_means: list[float] = []
         self.last_gate_loss: torch.Tensor | None = None
+        self.last_early_exits: int = 0
         self.ln_f = nn.LayerNorm(d_model)
         self.head = nn.Linear(d_model, vocab_size, bias=False)
         self.head.weight = self.tok_embed.weight
@@ -209,6 +210,7 @@ class IMFMultiHeadLM(nn.Module):
             if r > 0 and self.mor_routers is not None and mor_exit_thresh > 0.0 and x.shape[0] == 1:
                 gate = torch.sigmoid(self.mor_routers[r - 1](x))
                 if gate.item() < mor_exit_thresh:
+                    self.last_early_exits += 1
                     next_states.extend(states[r:])
                     break
             else:
@@ -295,6 +297,9 @@ def run_benchmark(
     mor_recursions: int = 1,
     cross_layer_kv: bool = False,
     mor_gate_reg: float = 0.0,
+    lr: float = 1e-3,
+    warmup_steps: int = 0,
+    spectral_monitor: bool = False,
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -333,13 +338,25 @@ def run_benchmark(
     for name, model in models.items():
         params = sum(p.numel() for p in model.parameters())
         print(f"\n[*] Training {name} ({params:,} parameters)...")
-        opt = torch.optim.AdamW(model.parameters(), lr=2e-3, weight_decay=0.01)
+        opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
+        spec_mon = None
+        if spectral_monitor and isinstance(model, IMFMultiHeadLM):
+            from imf.spectral_diagnostics import SpectralMonitor
+            spec_mon = SpectralMonitor(dim=d_model)
 
         model.train()
         t0 = time.perf_counter()
         step_losses = []
 
         for step in range(1, train_steps + 1):
+            if warmup_steps > 0 or lr != 2e-3:
+                if step <= warmup_steps:
+                    cur_lr = lr * step / max(1, warmup_steps)
+                else:
+                    prog = (step - warmup_steps) / max(1, train_steps - warmup_steps)
+                    cur_lr = lr * 0.5 * (1.0 + math.cos(math.pi * prog))
+                for pg in opt.param_groups:
+                    pg["lr"] = cur_lr
             x, y = get_batch(train_data, batch_size=batch_size, seq_len=seq_len, device=device)
             opt.zero_grad()
             with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(use_bf16 and device.type == "cuda")):
@@ -358,7 +375,10 @@ def run_benchmark(
                 from imf.spectral_diagnostics import pca_scalar_metrics
                 with torch.no_grad():
                     _, h_tmp = model(x, return_hidden=True)
-                pm = pca_scalar_metrics(h_tmp.reshape(-1, h_tmp.size(-1)).float(), prefix="pca_")
+                h_flat = h_tmp.reshape(-1, h_tmp.size(-1)).float()
+                if spec_mon is not None:
+                    spec_mon.update(h_flat)
+                pm = pca_scalar_metrics(h_flat, prefix="pca_")
                 er = pm.get("pca_effective_rank", 0.0)
                 warn = " [WARN: low eff_rank]" if er < 4.0 else ""
                 print(f"    [PCA step {step}] eff_rank={er:.2f} | top1={pm.get('pca_top1_ratio', 0):.3f}{warn}")
@@ -464,6 +484,9 @@ if __name__ == "__main__":
     parser.add_argument("--mor_recursions", type=int, default=1, help="Mixture-of-Recursions shared-block depth (>1 enables token-level router)")
     parser.add_argument("--cross_layer_kv", action="store_true", help="Enable WhiteMatter-style cross-layer residual mixing")
     parser.add_argument("--mor_gate_reg", type=float, default=0.0, help="Optional L1 sparsity weight on MoR router gates")
+    parser.add_argument("--lr", type=float, default=1e-3, help="Peak learning rate")
+    parser.add_argument("--warmup_steps", type=int, default=0, help="Linear warmup steps before cosine decay")
+    parser.add_argument("--spectral_monitor", action="store_true", help="Enable running-covariance SpectralMonitor")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -487,4 +510,7 @@ if __name__ == "__main__":
         mor_recursions=args.mor_recursions,
         cross_layer_kv=args.cross_layer_kv,
         mor_gate_reg=args.mor_gate_reg,
+        lr=args.lr,
+        warmup_steps=args.warmup_steps,
+        spectral_monitor=args.spectral_monitor,
     )

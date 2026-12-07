@@ -20,6 +20,8 @@
 | IMF MoR (2L $\times$ 3 recursions) | 1,837,650 | 5,000 | **9.50** | 20.84 ms | `benchmark_results/mor_frontier_2l_3r_5k.json` |
 | Standard Causal Transformer (SDPA, 2L) | 2,213,632 | 10,000 | 19.16 | 4.40 ms | `benchmark_results/mor_frontier_2l_3r_10k.json` |
 | IMF MoR (2L $\times$ 3 + `--cross_layer_kv`) | 1,837,651 | 10,000 | **8.76** | 21.59 ms | `benchmark_results/mor_frontier_2l_3r_10k.json` |
+| Standard Causal Transformer (SDPA, 2L, BPE-1000) | 2,360,320 | 3,000 | 56.75 | 4.80 ms | `benchmark_results/mor_frontier_bpe_2l_3r_3k.json` |
+| IMF MoR (2L $\times$ 3, BPE-1000, `--lr 3e-4`) | 1,984,339 | 3,000 | **29.25** | 22.70 ms | `benchmark_results/mor_frontier_bpe_2l_3r_3k.json` |
 
 ## Streaming Inference (`MultiHeadSAVGLayer.step()`, `d_model=256, num_heads=8`)
 - Eager (`torch.inference_mode()`): `0.582 ms` (`1,717.6 tok/s`)
