@@ -153,25 +153,34 @@ class IMFMultiHeadDecoderBlock(nn.Module):
 class IMFMultiHeadLM(nn.Module):
     def __init__(self, vocab_size: int, d_model: int = 128, num_heads: int = 4, n_layers: int = 3,
                  preset: str = "decayotton_orthoplex", per_token_gamma: bool = False, erase: bool = False,
-                 grad_ckpt: bool = False):
+                 grad_ckpt: bool = False, mor_recursions: int = 1):
         super().__init__()
         self.grad_ckpt = grad_ckpt
+        self.mor_recursions = max(1, mor_recursions)
         self.tok_embed = nn.Embedding(vocab_size, d_model)
         self.blocks = nn.ModuleList([
             IMFMultiHeadDecoderBlock(d_model, num_heads, preset=preset, per_token_gamma=per_token_gamma, erase=erase)
             for _ in range(n_layers)
         ])
+        self.mor_routers = nn.ModuleList([nn.Linear(d_model, 1) for _ in range(self.mor_recursions - 1)]) if self.mor_recursions > 1 else None
         self.ln_f = nn.LayerNorm(d_model)
         self.head = nn.Linear(d_model, vocab_size, bias=False)
         self.head.weight = self.tok_embed.weight
 
     def forward(self, idx: torch.Tensor):
         x = self.tok_embed(idx)
-        for block in self.blocks:
-            if self.grad_ckpt and self.training:
-                x = torch.utils.checkpoint.checkpoint(block, x, use_reentrant=False)
+        for r in range(self.mor_recursions):
+            h = x
+            for block in self.blocks:
+                if self.grad_ckpt and self.training:
+                    h = torch.utils.checkpoint.checkpoint(block, h, use_reentrant=False)
+                else:
+                    h = block(h)
+            if r == 0 or self.mor_routers is None:
+                x = h
             else:
-                x = block(x)
+                gate = torch.sigmoid(self.mor_routers[r - 1](x))
+                x = x + gate * (h - x)
         return self.head(self.ln_f(x))
 
     def init_streaming_states(self, batch_size: int, device: torch.device):
@@ -251,6 +260,7 @@ def run_benchmark(
     save_json: str = "",
     grad_ckpt: bool = False,
     seed: int = 42,
+    mor_recursions: int = 1,
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -279,6 +289,7 @@ def run_benchmark(
         imf_name: IMFMultiHeadLM(
             vocab_size=tokenizer.vocab_size, d_model=d_model, num_heads=num_heads, n_layers=n_layers,
             preset="decayotton_orthoplex", per_token_gamma=per_token_gamma, erase=erase, grad_ckpt=grad_ckpt,
+            mor_recursions=mor_recursions,
         ).to(device)
     }
 
@@ -388,6 +399,7 @@ if __name__ == "__main__":
     parser.add_argument("--save_json", type=str, default="", help="Optional path to save benchmark summary JSON")
     parser.add_argument("--grad_ckpt", action="store_true", help="Enable activation checkpointing in IMFMultiHeadLM")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
+    parser.add_argument("--mor_recursions", type=int, default=1, help="Mixture-of-Recursions shared-block depth (>1 enables token-level router)")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -408,4 +420,5 @@ if __name__ == "__main__":
         save_json=args.save_json,
         grad_ckpt=args.grad_ckpt,
         seed=args.seed,
+        mor_recursions=args.mor_recursions,
     )

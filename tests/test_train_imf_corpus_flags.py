@@ -118,3 +118,13 @@ def test_train_imf_corpus_save_json_and_seed(tmp_path):
     assert len(data) == 2
     for v in data.values():
         assert {"params", "final_train_loss", "val_loss", "val_ppl", "ms_per_step"} <= set(v.keys())
+
+
+def test_train_imf_corpus_mor_recursions():
+    from train_imf_corpus import IMFMultiHeadLM
+    m = IMFMultiHeadLM(vocab_size=32, d_model=64, num_heads=4, n_layers=1, per_token_gamma=True, erase=True, mor_recursions=3)
+    x = torch.randint(0, 32, (2, 16))
+    out = m(x)
+    assert out.shape == (2, 16, 32)
+    out.sum().backward()
+    assert m.mor_routers is not None and len(m.mor_routers) == 2
