@@ -139,3 +139,20 @@ def test_train_imf_corpus_mor_generate_step():
         logits, next_states = m.generate_step(tok, states, int8_state=True)
     assert logits.shape == (2, 32)
     assert len(next_states) == 3 and len(next_states[0]) == 2
+
+
+def test_train_imf_corpus_cross_layer_kv_and_early_exit():
+    from train_imf_corpus import IMFMultiHeadLM
+    m = IMFMultiHeadLM(
+        vocab_size=32, d_model=64, num_heads=4, n_layers=2,
+        per_token_gamma=True, erase=True, mor_recursions=3, cross_layer_kv=True,
+    ).eval()
+    x = torch.randint(0, 32, (2, 16))
+    logits, h = m(x, return_hidden=True)
+    assert logits.shape == (2, 16, 32) and h.shape == (2, 16, 64)
+    assert len(m.last_gate_means) == 2
+    states = m.init_streaming_states(1, torch.device("cpu"))
+    tok = torch.randint(0, 32, (1,))
+    with torch.no_grad():
+        l_step, next_st = m.generate_step(tok, states, int8_state=True, mor_exit_thresh=0.99)
+    assert l_step.shape == (1, 32) and len(next_st) == 3

@@ -1,0 +1,16 @@
+{
+  "Standard Causal Transformer (SDPA)": {
+    "params": 2213632,
+    "final_train_loss": 2.534055709838867,
+    "val_loss": 2.9528929710388185,
+    "val_ppl": 19.16130672774328,
+    "ms_per_step": 4.39966997349984
+  },
+  "IMF Multi-Head SAVG (Polytope 10D) +per-token-gamma +erase": {
+    "params": 1837651,
+    "final_train_loss": 1.4364279508590698,
+    "val_loss": 2.1697297036647796,
+    "val_ppl": 8.75591702857357,
+    "ms_per_step": 21.585617558000013
+  }
+}
