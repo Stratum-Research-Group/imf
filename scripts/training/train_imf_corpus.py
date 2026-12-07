@@ -184,14 +184,23 @@ class IMFMultiHeadLM(nn.Module):
         return self.head(self.ln_f(x))
 
     def init_streaming_states(self, batch_size: int, device: torch.device):
-        return [b.savg.init_state(batch_size, device) for b in self.blocks]
+        return [[b.savg.init_state(batch_size, device) for b in self.blocks] for _ in range(self.mor_recursions)]
 
     def generate_step(self, token_t: torch.Tensor, states, int8_state: bool = False):
         x = self.tok_embed(token_t)
         next_states = []
-        for i, block in enumerate(self.blocks):
-            x, next_st = block.step(x, states[i], int8_state=int8_state)
-            next_states.append(next_st)
+        for r in range(self.mor_recursions):
+            h = x
+            r_states = []
+            for i, block in enumerate(self.blocks):
+                h, next_st = block.step(h, states[r][i], int8_state=int8_state)
+                r_states.append(next_st)
+            next_states.append(r_states)
+            if r == 0 or self.mor_routers is None:
+                x = h
+            else:
+                gate = torch.sigmoid(self.mor_routers[r - 1](x))
+                x = x + gate * (h - x)
         return self.head(self.ln_f(x)), next_states
 
 
