@@ -131,6 +131,8 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         decoupled_write: bool = False,
         cayley_heads: int = 0,
         cayley_d_head: int = 8,
+        local_attn_window: int = 0,
+        local_attn_heads: int = 0,
     ):
         super().__init__()
         self._use_swiglu = swiglu
@@ -148,6 +150,13 @@ class IMFMultiHeadDecoderBlock(nn.Module):
             self.cayley = InputDependentCayleyLieChannel(d_model=d_model, num_heads=cayley_heads, d_head=cayley_d_head)
         else:
             self.cayley = None
+        if local_attn_window > 0:
+            from imf.sliding_window_local_attn import SlidingWindowLocalAttention
+            self.local_attn = SlidingWindowLocalAttention(
+                d_model=d_model, window_size=local_attn_window, num_heads=local_attn_heads, qk_norm=qk_norm
+            )
+        else:
+            self.local_attn = None
         self.ls1 = nn.Parameter(torch.full((d_model,), layerscale_init)) if layerscale_init > 0.0 else None
         self.ls2 = nn.Parameter(torch.full((d_model,), layerscale_init)) if layerscale_init > 0.0 else None
         self.out_gate = nn.Linear(d_model, d_model, bias=True) if out_gate else None
@@ -191,6 +200,8 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         savg_out = self.savg(h_in, v0=v0, v_res_alpha=v_res_alpha)
         if getattr(self, "cayley", None) is not None:
             savg_out = savg_out + self.cayley(h_in)
+        if getattr(self, "local_attn", None) is not None:
+            savg_out = savg_out + self.local_attn(h_in)
         if getattr(self, "out_gate", None) is not None:
             savg_out = savg_out * F.silu(self.out_gate(h_in))
         if getattr(self, "ls1", None) is not None:
@@ -228,17 +239,21 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         norm_x = self.ln1(x_t)
         has_conv = getattr(self, "conv", None) is not None
         has_cayley = getattr(self, "cayley", None) is not None
-        if has_cayley and has_conv:
-            savg_st, conv_buf, cayley_st = state
-        elif has_cayley:
-            savg_st, cayley_st = state
-            conv_buf = None
-        elif has_conv:
-            savg_st, conv_buf = state
-            cayley_st = None
-        else:
+        has_local = getattr(self, "local_attn", None) is not None
+        if not (has_conv or has_cayley or has_local):
             savg_st = state
-            conv_buf, cayley_st = None, None
+            conv_buf, cayley_st, local_st = None, None, None
+        else:
+            idx_st = 0
+            savg_st = state[idx_st]
+            idx_st += 1
+            conv_buf = state[idx_st] if has_conv else None
+            if has_conv:
+                idx_st += 1
+            cayley_st = state[idx_st] if has_cayley else None
+            if has_cayley:
+                idx_st += 1
+            local_st = state[idx_st] if has_local else None
 
         if has_conv:
             conv_buf = torch.cat([conv_buf[:, :, 1:], norm_x.unsqueeze(-1)], dim=-1)
@@ -253,14 +268,23 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         else:
             next_cayley = None
 
-        if has_cayley and has_conv:
-            next_st = (next_savg, conv_buf, next_cayley)
-        elif has_cayley:
-            next_st = (next_savg, next_cayley)
-        elif has_conv:
-            next_st = (next_savg, conv_buf)
+        if has_local:
+            loc_out, next_local = self.local_attn.step(norm_x, local_st)
+            savg_out = savg_out + loc_out
         else:
+            next_local = None
+
+        if not (has_conv or has_cayley or has_local):
             next_st = next_savg
+        else:
+            parts = [next_savg]
+            if has_conv:
+                parts.append(conv_buf)
+            if has_cayley:
+                parts.append(next_cayley)
+            if has_local:
+                parts.append(next_local)
+            next_st = tuple(parts)
 
         if getattr(self, "out_gate", None) is not None:
             savg_out = savg_out * F.silu(self.out_gate(norm_x))
@@ -283,11 +307,16 @@ class IMFMultiHeadLM(nn.Module):
                  recursion_embed: bool = False, tie_embeddings: bool = True, rope: bool = False,
                  mtp_steps: int = 1, out_gate: bool = False, v_residual: bool = False,
                  wy_chunked: bool = False, decoupled_write: bool = False,
-                 cayley_heads: int = 0, cayley_d_head: int = 8):
+                 cayley_heads: int = 0, cayley_d_head: int = 8, cayley_every: int = 1,
+                 local_attn_window: int = 0, local_attn_heads: int = 0, local_attn_every: int = 1):
         super().__init__()
         self.grad_ckpt = grad_ckpt
         self.mor_recursions = max(1, mor_recursions)
         self.cross_layer_kv = cross_layer_kv
+        self.cayley_every = max(1, cayley_every)
+        self.local_attn_window = local_attn_window
+        self.local_attn_heads = local_attn_heads
+        self.local_attn_every = max(1, local_attn_every)
         self.tok_embed = nn.Embedding(vocab_size, d_model)
         nn.init.normal_(self.tok_embed.weight, mean=0.0, std=1.0 / math.sqrt(d_model))
         self.rec_embed = nn.Embedding(self.mor_recursions, d_model) if (recursion_embed and self.mor_recursions > 1) else None
@@ -299,9 +328,12 @@ class IMFMultiHeadLM(nn.Module):
                 causal_conv=causal_conv, swiglu=swiglu, rmsnorm=rmsnorm,
                 qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init, rope=rope, out_gate=out_gate,
                 wy_chunked=wy_chunked, decoupled_write=decoupled_write,
-                cayley_heads=cayley_heads, cayley_d_head=cayley_d_head,
+                cayley_heads=(cayley_heads if ((layer_idx + 1) % self.cayley_every == 0) else 0),
+                cayley_d_head=cayley_d_head,
+                local_attn_window=(local_attn_window if ((layer_idx + 1) % self.local_attn_every == 0) else 0),
+                local_attn_heads=local_attn_heads,
             )
-            for _ in range(n_layers)
+            for layer_idx in range(n_layers)
         ])
         self.mor_routers = nn.ModuleList([nn.Linear(d_model, 1) for _ in range(self.mor_recursions - 1)]) if self.mor_recursions > 1 else None
         if self.mor_routers is not None:
@@ -408,15 +440,17 @@ class IMFMultiHeadLM(nn.Module):
             dt = st.dtype if hasattr(st, "dtype") else st[0].dtype
             has_conv = getattr(b, "conv", None) is not None
             has_cayley = getattr(b, "cayley", None) is not None
-            cbuf = torch.zeros(batch_size, b.conv.in_channels, b.conv_kernel_size, device=device, dtype=dt) if has_conv else None
-            cst = b.cayley.init_state(batch_size, device, dtype=dt, state_quant=state_quant) if has_cayley else None
-            if has_cayley and has_conv:
-                return (st, cbuf, cst)
-            if has_cayley:
-                return (st, cst)
+            has_local = getattr(b, "local_attn", None) is not None
+            if not (has_conv or has_cayley or has_local):
+                return st
+            parts = [st]
             if has_conv:
-                return (st, cbuf)
-            return st
+                parts.append(torch.zeros(batch_size, b.conv.in_channels, b.conv_kernel_size, device=device, dtype=dt))
+            if has_cayley:
+                parts.append(b.cayley.init_state(batch_size, device, dtype=dt, state_quant=state_quant))
+            if has_local:
+                parts.append(b.local_attn.init_state(batch_size, device, dtype=dt))
+            return tuple(parts)
         return [[_blk_st(b) for b in self.blocks] for _ in range(self.mor_recursions)]
 
     def generate_step(self, token_t: torch.Tensor, states, int8_state: bool = False, mor_exit_thresh: float = 0.0, state_quant: str = "none"):
@@ -587,6 +621,13 @@ def run_benchmark(
     eval_lengths: str = "",
     cayley_heads: int = 0,
     cayley_d_head: int = 8,
+    cayley_every: int = 1,
+    local_attn_window: int = 0,
+    local_attn_heads: int = 0,
+    local_attn_every: int = 1,
+    skip_baseline: bool = False,
+    save_every: int = 1000,
+    resume: bool = False,
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -594,8 +635,8 @@ def run_benchmark(
     tok_type = f"BPE Subword (target vocab: {bpe_vocab_size})" if use_bpe else "Character"
     print(f"PRETRAINING COMPARISON: Standard Transformer vs IMF Multi-Head SAVG ({tok_type}) on {device}")
     print("=" * 85)
-    if d_model // num_heads > 32:
-        print(f"[!] Perf note: d_head={d_model // num_heads} (>32); --num_heads {max(4, d_model // 32)} (d_head=32) runs ~2x faster in Triton SAVG.")
+    if d_model // num_heads > 32 and not wy_chunked:
+        print(f"[!] Perf note: d_head={d_model // num_heads} (>32); use --wy_chunked for 5x faster Tensor-Core WY scan or --num_heads {max(4, d_model // 32)}.")
 
     tokenizer, train_data, val_data = load_dataset(
         use_bpe=use_bpe, target_vocab_size=bpe_vocab_size, data_path=data_path,
@@ -612,21 +653,22 @@ def run_benchmark(
     imf_name = "IMF Multi-Head SAVG (Polytope 10D)"
     if per_token_gamma:
         imf_name += " +per-token-gamma" + (" +erase" if erase else "")
-    models = {
-        "Standard Causal Transformer (SDPA)": BaselineTransformerLM(
+    models = {}
+    if not skip_baseline:
+        models["Standard Causal Transformer (SDPA)"] = BaselineTransformerLM(
             vocab_size=tokenizer.vocab_size, d_model=d_model, num_heads=num_heads, n_layers=n_layers
-        ).to(device),
-        imf_name: IMFMultiHeadLM(
-            vocab_size=tokenizer.vocab_size, d_model=d_model, num_heads=num_heads, n_layers=n_layers,
-            preset="decayotton_orthoplex", per_token_gamma=per_token_gamma, erase=erase, grad_ckpt=grad_ckpt,
-            mor_recursions=mor_recursions, cross_layer_kv=cross_layer_kv,
-            causal_conv=causal_conv, swiglu=swiglu, rmsnorm=rmsnorm,
-            qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init,
-            recursion_embed=recursion_embed, tie_embeddings=tie_embeddings, rope=rope, mtp_steps=mtp_steps, out_gate=out_gate, v_residual=v_residual,
-            wy_chunked=wy_chunked, decoupled_write=decoupled_write,
-            cayley_heads=cayley_heads, cayley_d_head=cayley_d_head,
         ).to(device)
-    }
+    models[imf_name] = IMFMultiHeadLM(
+        vocab_size=tokenizer.vocab_size, d_model=d_model, num_heads=num_heads, n_layers=n_layers,
+        preset="decayotton_orthoplex", per_token_gamma=per_token_gamma, erase=erase, grad_ckpt=grad_ckpt,
+        mor_recursions=mor_recursions, cross_layer_kv=cross_layer_kv,
+        causal_conv=causal_conv, swiglu=swiglu, rmsnorm=rmsnorm,
+        qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init,
+        recursion_embed=recursion_embed, tie_embeddings=tie_embeddings, rope=rope, mtp_steps=mtp_steps, out_gate=out_gate, v_residual=v_residual,
+        wy_chunked=wy_chunked, decoupled_write=decoupled_write,
+        cayley_heads=cayley_heads, cayley_d_head=cayley_d_head, cayley_every=cayley_every,
+        local_attn_window=local_attn_window, local_attn_heads=local_attn_heads, local_attn_every=local_attn_every,
+    ).to(device)
 
     results = {}
 
@@ -655,12 +697,21 @@ def run_benchmark(
             from imf.spectral_diagnostics import SpectralMonitor
             spec_mon = SpectralMonitor(dim=d_model)
 
+        start_step = 1
+        if resume and save_checkpoint and "IMF" in name and Path(save_checkpoint).exists():
+            prev_ck = torch.load(save_checkpoint, map_location=device, weights_only=False)
+            raw_model.load_state_dict(prev_ck["model_state"])
+            if "optimizer_state" in prev_ck:
+                opt.load_state_dict(prev_ck["optimizer_state"])
+            start_step = int(prev_ck.get("completed_step", 0)) + 1
+            print(f"  [↻] Resumed {save_checkpoint} at step {start_step}/{train_steps}", flush=True)
+
         raw_model.train()
         t0 = time.perf_counter()
         t_steady0 = t0
-        step_losses = []
+        step_losses = [0.0]
 
-        for step in range(1, train_steps + 1):
+        for step in range(start_step, train_steps + 1):
             if warmup_steps > 0 or lr != 2e-3:
                 if step <= warmup_steps:
                     cur_lr = lr * step / max(1, warmup_steps)
@@ -722,6 +773,54 @@ def run_benchmark(
                 er = pm.get("pca_effective_rank", 0.0)
                 warn = " [WARN: low eff_rank]" if er < 4.0 else ""
                 print(f"    [PCA step {step}] eff_rank={er:.2f} | top1={pm.get('pca_top1_ratio', 0):.3f}{warn}")
+            if save_checkpoint and "IMF" in name and save_every > 0 and (step % save_every == 0) and step < train_steps:
+                ckpt_mid = Path(save_checkpoint)
+                ckpt_mid.parent.mkdir(parents=True, exist_ok=True)
+                tmp_mid = ckpt_mid.with_suffix(".pt.tmp")
+                tok_meta_mid = {
+                    "tokenizer_type": getattr(tokenizer, "_tokenizer_type", "bpe" if use_bpe else "char"),
+                    "vocab": tokenizer.vocab if hasattr(tokenizer, "vocab") else getattr(tokenizer, "char2idx", None),
+                    "merges": tokenizer.merges if hasattr(tokenizer, "merges") else None,
+                    "chars": "".join(tokenizer.chars) if hasattr(tokenizer, "chars") else None,
+                }
+                torch.save({
+                    "model_state": raw_model.state_dict(),
+                    "optimizer_state": opt.state_dict(),
+                    "completed_step": step,
+                    "vocab_size": tokenizer.vocab_size,
+                    "bpe_vocab_size": bpe_vocab_size if use_bpe else 0,
+                    "d_model": d_model,
+                    "num_heads": num_heads,
+                    "n_layers": n_layers,
+                    "preset": "decayotton_orthoplex",
+                    "per_token_gamma": per_token_gamma,
+                    "erase": erase,
+                    "mor_recursions": mor_recursions,
+                    "cross_layer_kv": cross_layer_kv,
+                    "causal_conv": causal_conv,
+                    "conv_kernel_size": conv_kernel_size,
+                    "swiglu": swiglu,
+                    "rmsnorm": rmsnorm,
+                    "qk_norm": qk_norm,
+                    "recursion_embed": recursion_embed,
+                    "layerscale_init": layerscale_init,
+                    "tie_embeddings": tie_embeddings,
+                    "rope": rope,
+                    "mtp_steps": mtp_steps,
+                    "out_gate": out_gate,
+                    "v_residual": v_residual,
+                    "wy_chunked": wy_chunked,
+                    "decoupled_write": decoupled_write,
+                    "cayley_heads": cayley_heads,
+                    "cayley_d_head": cayley_d_head,
+                    "cayley_every": cayley_every,
+                    "local_attn_window": local_attn_window,
+                    "local_attn_heads": local_attn_heads,
+                    "local_attn_every": local_attn_every,
+                    "train_loss": float(total_loss_val),
+                    "tokenizer_meta": tok_meta_mid,
+                }, tmp_mid)
+                tmp_mid.replace(ckpt_mid)
 
         if device.type == "cuda":
             torch.cuda.synchronize()
@@ -817,6 +916,10 @@ def run_benchmark(
                 "decoupled_write": decoupled_write,
                 "cayley_heads": cayley_heads,
                 "cayley_d_head": cayley_d_head,
+                "cayley_every": cayley_every,
+                "local_attn_window": local_attn_window,
+                "local_attn_heads": local_attn_heads,
+                "local_attn_every": local_attn_every,
                 "val_ppl": float(val_ppl),
                 "train_loss": float(loss.item()),
                 "pca_effective_rank": float(extra_metrics.get("pca_effective_rank", 0.0)),
@@ -933,6 +1036,13 @@ if __name__ == "__main__":
     parser.add_argument("--eval_lengths", type=str, default="", help="Comma-separated evaluation sequence lengths (e.g. '512,1024,2048')")
     parser.add_argument("--cayley_heads", type=int, default=0, help="Hybrid InputDependentCayleyLieChannel heads (>0 enables SO(d_h) tracking channel)")
     parser.add_argument("--cayley_d_head", type=int, default=8, help="Head dimension for hybrid CayleyLie channel")
+    parser.add_argument("--cayley_every", type=int, default=1, help="Place CayleyLie channel every K decoder layers")
+    parser.add_argument("--local_attn_window", type=int, default=0, help="O(W) local sliding-window causal attention window (>0 enables hybrid local attention)")
+    parser.add_argument("--local_attn_heads", type=int, default=0, help="Heads for local sliding-window attention (0 = auto)")
+    parser.add_argument("--local_attn_every", type=int, default=1, help="Place local sliding-window attention every K decoder layers (e.g. 4 for 3:1 hybrid)")
+    parser.add_argument("--skip_baseline", action="store_true", help="Train only IMF model without re-running Standard Causal Transformer SDPA baseline")
+    parser.add_argument("--save_every", type=int, default=1000, help="Atomic mid-run checkpoint frequency in steps")
+    parser.add_argument("--resume", action="store_true", help="Resume from existing --save_checkpoint if present")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -986,4 +1096,11 @@ if __name__ == "__main__":
         eval_lengths=args.eval_lengths,
         cayley_heads=args.cayley_heads,
         cayley_d_head=args.cayley_d_head,
+        cayley_every=args.cayley_every,
+        local_attn_window=args.local_attn_window,
+        local_attn_heads=args.local_attn_heads,
+        local_attn_every=args.local_attn_every,
+        skip_baseline=args.skip_baseline,
+        save_every=args.save_every,
+        resume=args.resume,
     )

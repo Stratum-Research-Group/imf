@@ -53,8 +53,11 @@ class InputDependentCayleyLieChannel(nn.Module):
         n_skew = (d_head * (d_head - 1)) // 2
         self.n_skew = n_skew
         triu_r, triu_c = torch.triu_indices(d_head, d_head, offset=1)
-        self.register_buffer("_triu_r", triu_r, persistent=False)
-        self.register_buffer("_triu_c", triu_c, persistent=False)
+        basis = torch.zeros(n_skew, d_head, d_head, dtype=torch.float32)
+        basis[torch.arange(n_skew), triu_r, triu_c] = 1.0
+        basis[torch.arange(n_skew), triu_c, triu_r] = -1.0
+        self.register_buffer("_skew_basis", basis.view(n_skew, d_head * d_head), persistent=False)
+        self.register_buffer("_eye", torch.eye(d_head, dtype=torch.float32), persistent=False)
 
         self.skew_proj = nn.Linear(d_model, num_heads * n_skew, bias=True)
         nn.init.normal_(self.skew_proj.weight, mean=0.0, std=0.04)
@@ -76,12 +79,8 @@ class InputDependentCayleyLieChannel(nn.Module):
         """Builds exact orthogonal U = (I - A)(I + A)^{-1} in SO(d_head) from upper-tri parameters."""
         lead_shape = skew_params.shape[:-1]
         dh = self.d_head
-        A = skew_params.new_zeros(*lead_shape, dh, dh, dtype=torch.float32)
-        sp_f = skew_params.float()
-        A[..., self._triu_r, self._triu_c] = sp_f
-        A[..., self._triu_c, self._triu_r] = -sp_f
-        eye = torch.eye(dh, device=skew_params.device, dtype=torch.float32)
-        return torch.linalg.solve(eye + A, eye - A)
+        A = torch.matmul(skew_params.float(), self._skew_basis).view(*lead_shape, dh, dh)
+        return torch.linalg.solve(self._eye + A, self._eye - A)
 
     def init_state(self, batch_size: int, device: torch.device, dtype=torch.float32, state_quant: str = "none"):
         S = torch.zeros(batch_size, self.num_heads, self.d_head, self.d_head, device=device, dtype=dtype)

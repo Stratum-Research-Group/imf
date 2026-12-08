@@ -126,6 +126,10 @@ def load_mor_checkpoint(ckpt_path: str | Path, device: torch.device) -> Tuple[IM
         decoupled_write=ckpt.get("decoupled_write", any("write_head" in k for k in ckpt["model_state"])),
         cayley_heads=ckpt.get("cayley_heads", 0),
         cayley_d_head=ckpt.get("cayley_d_head", 8),
+        cayley_every=ckpt.get("cayley_every", 1),
+        local_attn_window=ckpt.get("local_attn_window", 0),
+        local_attn_heads=ckpt.get("local_attn_heads", 0),
+        local_attn_every=ckpt.get("local_attn_every", 1),
     ).to(device)
     model.load_state_dict(ckpt["model_state"])
 

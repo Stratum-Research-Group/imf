@@ -274,7 +274,11 @@ def main():
                                        wy_chunked=ckpt.get("wy_chunked", False),
                                        decoupled_write=ckpt.get("decoupled_write", any("write_head" in k for k in ckpt["model_state"])),
                                        cayley_heads=ckpt.get("cayley_heads", 0),
-                                       cayley_d_head=ckpt.get("cayley_d_head", 8)).to(device)
+                                       cayley_d_head=ckpt.get("cayley_d_head", 8),
+                                       cayley_every=ckpt.get("cayley_every", 1),
+                                       local_attn_window=ckpt.get("local_attn_window", 0),
+                                       local_attn_heads=ckpt.get("local_attn_heads", 0),
+                                       local_attn_every=ckpt.get("local_attn_every", 1)).to(device)
             state_dict = ckpt["model_state"]
             st_file = args.safetensors if getattr(args, "safetensors", "") else (args.checkpoint if args.checkpoint.endswith(".safetensors") else "")
             raw_st = None

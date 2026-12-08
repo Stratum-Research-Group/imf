@@ -1,0 +1,35 @@
+{
+  "IMF Multi-Head SAVG (Polytope 10D) +per-token-gamma +erase": {
+    "params": 18210585,
+    "final_train_loss": 0.5973823666572571,
+    "val_loss": 3.338673412799835,
+    "val_ppl": 28.18171639262876,
+    "ms_per_step": 449.38989116330015,
+    "steady_ms_per_step": 447.1773620889088,
+    "length_extrapolation": {
+      "ppl_512": 29.92260419840373,
+      "loss_512": 3.3986141880353293,
+      "ppl_1024": 25.693881622673743,
+      "loss_1024": 3.2462528944015503,
+      "ppl_2048": 26.520688690577956,
+      "loss_2048": 3.277925133705139
+    },
+    "pca_n_components_95": 386.0,
+    "pca_participation_ratio": 112.3457979795251,
+    "pca_effective_rank": 251.73523978927676,
+    "pca_top1_ratio": 0.05077697334906737,
+    "pca_max_rank": 512.0,
+    "pca_n_samples": 8192.0,
+    "spectral_collapsed": false,
+    "mor_early_exits": 0,
+    "mor_gate_means": [
+      0.4324509799480438,
+      0.1648518294095993
+    ],
+    "cross_kv_mix": [
+      0.1606,
+      -0.0597,
+      -0.1496
+    ]
+  }
+}

@@ -355,7 +355,12 @@ def savg_scan_wy_chunked(
         Out: [B, T, D] in U.dtype
     """
     orig_dtype = U.dtype
-    tc_dtype = orig_dtype if orig_dtype in (torch.bfloat16, torch.float16) else torch.float32
+    if orig_dtype in (torch.bfloat16, torch.float16):
+        tc_dtype = orig_dtype
+    elif U.is_cuda and torch.is_autocast_enabled("cuda"):
+        tc_dtype = torch.get_autocast_dtype("cuda")
+    else:
+        tc_dtype = torch.float32
     B, T, D = U.shape
     C = min(chunk_size, max(16, ((T + 15) // 16) * 16)) if T < chunk_size else chunk_size
     N_chunks = (T + C - 1) // C
@@ -437,33 +442,98 @@ def savg_scan_wy_chunked(
         be_col = be_c.unsqueeze(-1)
         K_wy_be = be_col * K_wy
         U_wy_be = be_col * U_wy
-        G_qk = G_causal * QK
+        G_qk_tc = (G_causal * QK).to(tc_dtype)
+        K_wy_be_tc = K_wy_be.to(tc_dtype)
+        U_wy_be_tc = U_wy_be.to(tc_dtype)
 
-        Q_eff = G_init.unsqueeze(-1) * Q_f - torch.matmul(G_qk, K_wy_be)
-        Out_intra = W_out - torch.matmul(G_qk, U_wy_be)
+        Q_eff = (G_init.unsqueeze(-1) * Q_f - torch.matmul(G_qk_tc, K_wy_be_tc).float()).to(tc_dtype)
+        Out_intra = W_out - torch.matmul(G_qk_tc, U_wy_be_tc).float()
 
         ge = G_end.unsqueeze(-1)
         ge_tc = ge.to(tc_dtype)
-        P_wy = torch.matmul((ge * K_wy_be).transpose(-1, -2), KH_f)
+        P_wy = torch.matmul((ge_tc * K_wy_be_tc).transpose(-1, -2), KH_c).float()
         Trans = G_state_decay.view(B, N_chunks, 1, 1) * eye_d - P_wy
         M_intra = (
             torch.matmul((ge_tc * Uh_c).transpose(-1, -2), V_c).float()
             + sign_c * torch.matmul((ge_tc * Vh_c).transpose(-1, -2), U_c).float()
-            - torch.matmul((ge * U_wy_be).transpose(-1, -2), KH_f)
+            - torch.matmul((ge_tc * U_wy_be_tc).transpose(-1, -2), KH_c).float()
         )
 
         # Fused SRAM Row-Strip Tensor-Core Triton inter-chunk scan (zero spilling at D=128, O(N) work!)
         if run_triton_solve:
-            use_bf16_tc = orig_dtype in (torch.bfloat16, torch.float16)
+            use_bf16_tc = tc_dtype in (torch.bfloat16, torch.float16)
             M_prev = _triton_inter_chunk_strip_scan(Trans, M_intra, use_bf16_tc)
         else:
             M_prev = _parallel_inter_chunk_scan(Trans, M_intra)
-        out_chunks = Out_intra + torch.matmul(Q_eff, M_prev.transpose(-1, -2))  # [B, N, C, D]
+        out_chunks = Out_intra + torch.matmul(Q_eff, M_prev.to(tc_dtype).transpose(-1, -2)).float()  # [B, N, C, D]
         return out_chunks.reshape(B, N_chunks * C, D)
 
-    out_total = _run_channel(gs_p, +1.0)
-    if not sym_only:
-        out_total = out_total + _run_channel(ga_p, -1.0)
+    if sym_only:
+        out_total = _run_channel(gs_p, +1.0)
+        return out_total[:, :T, :].to(orig_dtype)
+
+    # Fused dual-channel (S, A) batched pass: halves Triton & cuBLAS launches and graph breaks!
+    gam_2 = torch.stack([gs_p, ga_p], dim=0).clamp(min=1e-6, max=1.0).view(2, B, N_chunks, C)
+    sign_2 = torch.tensor([1.0, -1.0], device=U.device, dtype=torch.float32).view(2, 1, 1, 1, 1)
+
+    L2 = torch.cumsum(torch.log(gam_2), dim=-1)
+    diff2 = (L2.unsqueeze(-1) - L2.unsqueeze(-2)).masked_fill(~causal_lower, -80.0)
+    G_causal2 = torch.exp(diff2) * causal_lower.float()
+    G_strict2 = G_causal2 * strict_lower.float()
+    G_init2 = torch.exp(L2)
+    G_end2 = G_causal2[:, :, :, C - 1, :]
+    G_state_decay2 = G_init2[:, :, :, C - 1]
+
+    W_rhs2 = torch.matmul((G_strict2 * KV.unsqueeze(0)).to(tc_dtype), Uh_c.unsqueeze(0)).float() + sign_2 * torch.matmul(
+        (G_strict2 * KU.unsqueeze(0)).to(tc_dtype), Vh_c.unsqueeze(0)
+    ).float()
+    W_out2 = torch.matmul((G_causal2 * QV.unsqueeze(0)).to(tc_dtype), Uh_c.unsqueeze(0)).float() + sign_2 * torch.matmul(
+        (G_causal2 * QU.unsqueeze(0)).to(tc_dtype), Vh_c.unsqueeze(0)
+    ).float()
+
+    L_wy2 = G_strict2 * be_c.unsqueeze(0).unsqueeze(-2) * KK.unsqueeze(0)
+    cat_rhs2 = torch.cat([G_init2.unsqueeze(-1) * KH_f.unsqueeze(0), W_rhs2], dim=-1)
+    if run_triton_solve:
+        solved2 = _solve_unit_lower_triton(L_wy2, cat_rhs2)
+    else:
+        solved2 = torch.linalg.solve_triangular(eye_c + L_wy2, cat_rhs2, upper=False, unitriangular=True)
+    K_wy2, U_wy2 = solved2.split(D, dim=-1)
+
+    be_col2 = be_c.unsqueeze(0).unsqueeze(-1)
+    K_wy_be2 = be_col2 * K_wy2
+    U_wy_be2 = be_col2 * U_wy2
+    G_qk_tc2 = (G_causal2 * QK.unsqueeze(0)).to(tc_dtype)
+    K_wy_be_tc2 = K_wy_be2.to(tc_dtype)
+    U_wy_be_tc2 = U_wy_be2.to(tc_dtype)
+
+    Q_eff2 = (G_init2.unsqueeze(-1) * Q_f.unsqueeze(0) - torch.matmul(G_qk_tc2, K_wy_be_tc2).float()).to(tc_dtype)
+    Out_intra2 = W_out2 - torch.matmul(G_qk_tc2, U_wy_be_tc2).float()
+
+    ge2 = G_end2.unsqueeze(-1)
+    ge_tc2 = ge2.to(tc_dtype)
+    P_wy2 = torch.matmul((ge_tc2 * K_wy_be_tc2).transpose(-1, -2), KH_c.unsqueeze(0)).float()
+    Trans2 = G_state_decay2.view(2, B, N_chunks, 1, 1) * eye_d - P_wy2
+    M_intra2 = (
+        torch.matmul((ge_tc2 * Uh_c.unsqueeze(0)).transpose(-1, -2), V_c.unsqueeze(0)).float()
+        + sign_2 * torch.matmul((ge_tc2 * Vh_c.unsqueeze(0)).transpose(-1, -2), U_c.unsqueeze(0)).float()
+        - torch.matmul((ge_tc2 * U_wy_be_tc2).transpose(-1, -2), KH_c.unsqueeze(0)).float()
+    )
+
+    if run_triton_solve:
+        use_bf16_tc = tc_dtype in (torch.bfloat16, torch.float16)
+        M_prev2 = _triton_inter_chunk_strip_scan(
+            Trans2.view(2 * B, N_chunks, D, D),
+            M_intra2.view(2 * B, N_chunks, D, D),
+            use_bf16_tc,
+        ).view(2, B, N_chunks, D, D)
+    else:
+        M_prev2 = _parallel_inter_chunk_scan(
+            Trans2.view(2 * B, N_chunks, D, D),
+            M_intra2.view(2 * B, N_chunks, D, D),
+        ).view(2, B, N_chunks, D, D)
+
+    out_chunks2 = Out_intra2 + torch.matmul(Q_eff2, M_prev2.to(tc_dtype).transpose(-1, -2)).float()
+    out_total = (out_chunks2[0] + out_chunks2[1]).reshape(B, N_chunks * C, D)
     return out_total[:, :T, :].to(orig_dtype)
 
 

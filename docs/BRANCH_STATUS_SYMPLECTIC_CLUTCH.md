@@ -76,6 +76,12 @@
 - `torch.compile(mode="default")`: `0.194 ms` (`5,163.5 tok/s`)
 - Full `17.2M` `512d` `CodeBPE-4096` (`4L x 3 MoR`, `int4` `.safetensors` `14 MB` + `int8`/`fp8` recurrent state): `50.5–74.1 tok/s` eager `O(1)` streaming in `chat_imf.py` with preserved Lean-4/code whitespace, indentation, and multi-byte UTF-8 symbols (`α`, `↔`).
 
+## Phase-3 Scaling & Hybridization (`d_head=128`, `W=64` Local-Attn, Fused Triton `INT4x2`/`FP8` `step()`, `PreVision` Subgoal Search)
+- **High-Rank `d_head=128` `--wy_chunked` (`17,112,696` params, `H=4, 512d, 4L x 3, seq_len=512 -> 2048`, 10k steps)**: `Val PPL 29.75` (`ppl_512 = 30.41`, `ppl_1024 = 34.73`, **`ppl_2048 = 29.70 — 2.99x` better than SDPA `88.82`**) (`benchmark_results/mor_frontier_codebpe4096_512d_4h_wy128_seq512_10k.json`).
+- **`3:1` Hybrid (`W=64` Local-Attn + `d_head=128` WY-SAVG + `Cayley-Lie`, `18,210,585` params, 10k steps)**: **`Val PPL 28.18`** (`ppl_512 = 29.92`, **`ppl_1024 = 25.69`**, **`ppl_2048 = 26.52 — 3.35x` better than SDPA `88.82`**) (`benchmark_results/mor_frontier_codebpe4096_512d_4h_wy128_w64_cayley_seq512_10k.json`).
+- **Fused SRAM Triton `INT4x2` / `FP8` Recurrent `step()` (`imf/triton_packed_savg_step.py`)**: **`29.74x` speedup & `11.2x` lower HBM spike** at `H=4, D=128, B=256` (`INT4x2`), **`24.04x` speedup** (`FP8`), and `4.93x` / `4.16x` at `H=16, D=32, B=256` (`benchmark_results/triton_packed_step_serving_benchmark.json`).
+- **Multi-Round ReST/STaR (`1,047` quarantined traces) & `PreVision` Best-First Subgoal Search (`imf/prevision_subgoal_search.py`)**: `Core-Lean-12` **`1/12 -> 9/12`**, `LeanBench-100` unassisted `pass@4` **`1/100 -> 10/100`**, `PreVision` reranked `top1` **`7/100`**, `mean_brier = 0.0051` (`benchmark_results/phase3_leanbench100_multiround_rest_prevision.json`).
+
 ## Test Gate
 - `pytest tests/test_packed_state_and_hybrid_cayley.py tests/test_mor_lean4_verifier_sft.py tests/test_savg_wy_chunked.py tests/test_train_imf_corpus_flags.py tests/test_savg_pertoken_layers.py tests/test_savg_erase.py tests/test_savg_pertoken_gamma.py tests/test_mor_weft_bridge.py tests/test_phase2_probes_and_cram.py tests/test_imf_components.py tests/test_probe_harness.py tests/test_prevision_outcome.py tests/test_search_pathology.py tests/test_imf_to_weft_converter.py tests/test_weft_to_imf_converter.py tests/test_code_bpe_tokenizer.py -q`: **165 passed** (`0 failed, 0 skipped`), plus `cd imf_rs && cargo test`: **3 passed** (`0 failed`).
 

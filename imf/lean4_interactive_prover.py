@@ -631,9 +631,11 @@ def _probe_subgoals_lean4(
         return {}
     keys = sorted(openers_by_idx.keys())
     if len(keys) > 20 and _parallel_root:
+        import os
+        max_w = max(1, int(os.environ.get("IMF_LEAN_WORKERS", "3")))
         chunks = [{k: openers_by_idx[k] for k in keys[i : i + 20]} for i in range(0, len(keys), 20)]
         merged: Dict[int, List[Tuple[str, str]]] = {}
-        with ThreadPoolExecutor(max_workers=min(8, len(chunks))) as pool:
+        with ThreadPoolExecutor(max_workers=min(max_w, len(chunks))) as pool:
             for fut in [pool.submit(_probe_subgoals_lean4, bench_items, ch, timeout_s, False) for ch in chunks]:
                 merged.update(fut.result())
         return merged
@@ -812,9 +814,11 @@ def _verify_candidate_grid_lean4(
                 cur_n += kc
             if cur_d:
                 chunks.append(cur_d)
+            import os
+            max_w = max(1, int(os.environ.get("IMF_LEAN_WORKERS", "3")))
             verified_all: Dict[int, str] = {}
             diag_all: Dict[int, str] = {}
-            with ThreadPoolExecutor(max_workers=min(8, len(chunks))) as pool:
+            with ThreadPoolExecutor(max_workers=min(max_w, len(chunks))) as pool:
                 futs = [
                     pool.submit(
                         _verify_candidate_grid_lean4,

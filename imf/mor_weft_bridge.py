@@ -58,6 +58,10 @@ _MOR_CONFIG_KEYS = (
     "decoupled_write",
     "cayley_heads",
     "cayley_d_head",
+    "cayley_every",
+    "local_attn_window",
+    "local_attn_heads",
+    "local_attn_every",
     "val_ppl",
     "train_loss",
     "pca_effective_rank",
@@ -140,6 +144,10 @@ def build_mor_model_from_config(cfg: Dict[str, Any], device: str | torch.device 
         decoupled_write=bool(cfg.get("decoupled_write", False)),
         cayley_heads=int(cfg.get("cayley_heads", 0)),
         cayley_d_head=int(cfg.get("cayley_d_head", 8)),
+        cayley_every=int(cfg.get("cayley_every", 1)),
+        local_attn_window=int(cfg.get("local_attn_window", 0)),
+        local_attn_heads=int(cfg.get("local_attn_heads", 0)),
+        local_attn_every=int(cfg.get("local_attn_every", 1)),
     )
     return model.to(device)
 

@@ -41,7 +41,7 @@ class AutocastRMSNorm(nn.RMSNorm):
     """RMSNorm that casts weight to input dtype so PyTorch dispatches to its fused CUDA kernel under autocast."""
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         w = self.weight.to(x.dtype) if (self.weight is not None and self.weight.dtype != x.dtype) else self.weight
-        return F.rms_norm(x, self.normalized_shape, w, self.eps)
+        return F.rms_norm(x, self.normalized_shape, w, self.eps).to(x.dtype)
 
 
 class MultiHeadSAVGLayer(nn.Module):
@@ -224,25 +224,10 @@ class MultiHeadSAVGLayer(nn.Module):
         Supports both FP32 tuple `(S, A)` and physical `PackedRecurrentState` (`fp8`, `int8`, `int4x2`).
         """
         from imf.packed_recurrent_state import PackedRecurrentState
+        from imf.triton_packed_savg_step import can_use_triton_packed_step, triton_packed_savg_step
 
         B, D = x_t.shape
         H, d = self.num_heads, self.d_head
-        if isinstance(state, PackedRecurrentState):
-            q_mode = state_quant if state_quant not in ("none", "", None) else state.mode
-            S_prev, A_prev = state.unpack(dtype=torch.float32)
-            pack_output = q_mode != "none"
-        else:
-            q_mode = state_quant if state_quant not in ("none", "", None) else ("int8" if int8_state else "none")
-            S_prev, A_prev = state  # [B, H, d, d]
-            pack_output = physical_state and (q_mode != "none")
-
-        def _finalize_state(nS: torch.Tensor, nA: torch.Tensor):
-            if pack_output:
-                return PackedRecurrentState.pack(nS, nA, mode=q_mode)
-            if q_mode != "none":
-                return self._quantize_state(nS, nA, mode=q_mode)
-            return (nS, nA)
-
         u_t = self.W_u(x_t).view(B, H, d)
         v_t = self.W_v(x_t).view(B, H, d)
         if v0_t is not None and v_res_alpha is not None:
@@ -259,6 +244,50 @@ class MultiHeadSAVGLayer(nn.Module):
             g_bh_mat = g_t * torch.sigmoid(self.write_head(x_t))  # [B, H]
         else:
             g_bh_mat = g_t.reshape(B, 1).expand(B, H)
+
+        if isinstance(state, PackedRecurrentState):
+            q_mode = state_quant if state_quant not in ("none", "", None) else state.mode
+            if (
+                use_triton
+                and q_mode == state.mode
+                and can_use_triton_packed_step(state, d)
+                and not torch.compiler.is_compiling()
+            ):
+                if self.per_token_gamma:
+                    gam = torch.sigmoid(self.gamma_head(x_t)).view(B, H, 2)
+                    gs_bh, ga_bh = gam[..., 0], gam[..., 1]
+                else:
+                    gs_bh = torch.full((B, H), self.gamma_s, device=x_t.device, dtype=torch.float32)
+                    ga_bh = torch.full((B, H), self.gamma_a, device=x_t.device, dtype=torch.float32)
+                beta_bh = torch.sigmoid(self.beta_head(x_t)) if self.erase else None
+                out_bh, next_packed = triton_packed_savg_step(
+                    u_t,
+                    v_t,
+                    q_t,
+                    g_bh_mat,
+                    gs_bh,
+                    ga_bh,
+                    beta_bh,
+                    state,
+                    has_erase=self.erase,
+                    sym_only=getattr(self, "sym_only", False),
+                )
+                gate_t = torch.sigmoid(self.W_gate(x_t))
+                return self.out_proj(gate_t * out_bh.reshape(B, D)), next_packed
+
+            S_prev, A_prev = state.unpack(dtype=torch.float32)
+            pack_output = q_mode != "none"
+        else:
+            q_mode = state_quant if state_quant not in ("none", "", None) else ("int8" if int8_state else "none")
+            S_prev, A_prev = state  # [B, H, d, d]
+            pack_output = physical_state and (q_mode != "none")
+
+        def _finalize_state(nS: torch.Tensor, nA: torch.Tensor):
+            if pack_output:
+                return PackedRecurrentState.pack(nS, nA, mode=q_mode)
+            if q_mode != "none":
+                return self._quantize_state(nS, nA, mode=q_mode)
+            return (nS, nA)
 
         use_wy = getattr(self, "wy_chunked", False) or getattr(self, "sym_only", False)
         if self.per_token_gamma and use_wy:
