@@ -388,6 +388,81 @@ pub unsafe extern "C" fn imf_shm_ring_consume_batch_avx2(
     0
 }
 
+/// Physical INT4x2 Recurrent State Packing (2 signed nibbles [-7..7]+8 per u8 byte)
+#[no_mangle]
+pub unsafe extern "C" fn imf_pack_state_int4x2(
+    src_ptr: *const f32,
+    num_elems: usize,
+    packed_out_ptr: *mut u8,
+    scale_out_ptr: *mut f32,
+) -> i32 {
+    if src_ptr.is_null() || packed_out_ptr.is_null() || scale_out_ptr.is_null() || num_elems == 0 || num_elems % 2 != 0 {
+        return -1;
+    }
+    let src = std::slice::from_raw_parts(src_ptr, num_elems);
+    let dst = std::slice::from_raw_parts_mut(packed_out_ptr, num_elems / 2);
+
+    let mut amax = 0.0f32;
+    for &v in src.iter() {
+        let av = v.abs();
+        if av > amax {
+            amax = av;
+        }
+    }
+    let scale = (amax.max(1e-8)) / 7.0;
+    *scale_out_ptr = scale;
+    let inv_scale = 1.0 / scale;
+
+    for i in 0..(num_elems / 2) {
+        let q0 = ((src[2 * i] * inv_scale).round().clamp(-7.0, 7.0) as i8 + 8) as u8;
+        let q1 = ((src[2 * i + 1] * inv_scale).round().clamp(-7.0, 7.0) as i8 + 8) as u8;
+        dst[i] = (q0 << 4) | (q1 & 0x0F);
+    }
+    0
+}
+
+/// Fused Physical INT4x2 Dual-Matrix Readout: out = (s_scale * S_int4 + a_scale * A_int4) @ q
+/// Operates directly on packed u8 bytes without allocating FP32 state matrices.
+#[no_mangle]
+pub unsafe extern "C" fn imf_packed_int4x2_savg_readout(
+    s_packed_ptr: *const u8,
+    s_scale: f32,
+    a_packed_ptr: *const u8,
+    a_scale: f32,
+    q_ptr: *const f32,
+    out_ptr: *mut f32,
+    dim: usize,
+) -> i32 {
+    if s_packed_ptr.is_null() || a_packed_ptr.is_null() || q_ptr.is_null() || out_ptr.is_null() || dim == 0 || dim % 2 != 0 {
+        return -1;
+    }
+    let half_d = dim / 2;
+    let s_pk = std::slice::from_raw_parts(s_packed_ptr, dim * half_d);
+    let a_pk = std::slice::from_raw_parts(a_packed_ptr, dim * half_d);
+    let q = std::slice::from_raw_parts(q_ptr, dim);
+    let out = std::slice::from_raw_parts_mut(out_ptr, dim);
+
+    for r in 0..dim {
+        let mut acc_s = 0.0f32;
+        let mut acc_a = 0.0f32;
+        let row_off = r * half_d;
+        for c2 in 0..half_d {
+            let sb = s_pk[row_off + c2];
+            let ab = a_pk[row_off + c2];
+            let s0 = (((sb >> 4) & 0x0F) as i8 - 8) as f32;
+            let s1 = ((sb & 0x0F) as i8 - 8) as f32;
+            let a0 = (((ab >> 4) & 0x0F) as i8 - 8) as f32;
+            let a1 = ((ab & 0x0F) as i8 - 8) as f32;
+            let q0 = q[2 * c2];
+            let q1 = q[2 * c2 + 1];
+            acc_s += s0 * q0 + s1 * q1;
+            acc_a += a0 * q0 + a1 * q1;
+        }
+        out[r] = s_scale * acc_s + a_scale * acc_a;
+    }
+    0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -456,6 +531,46 @@ mod tests {
                 assert_eq!(out_proj[i * dim + d], 2.0);
             }
         }
+    }
+
+    #[test]
+    fn test_packed_int4x2_savg_readout() {
+        let dim = 16usize;
+        let s_f32: Vec<f32> = (0..(dim * dim)).map(|i| ((i as f32) * 0.13).sin()).collect();
+        let a_f32: Vec<f32> = (0..(dim * dim)).map(|i| ((i as f32) * 0.29).cos() * 0.5).collect();
+        let q: Vec<f32> = (0..dim).map(|i| ((i as f32) - 8.0) * 0.1).collect();
+
+        let mut s_pk = vec![0u8; dim * dim / 2];
+        let mut a_pk = vec![0u8; dim * dim / 2];
+        let mut s_sc = 0.0f32;
+        let mut a_sc = 0.0f32;
+        let mut out_q = vec![0.0f32; dim];
+
+        unsafe {
+            assert_eq!(imf_pack_state_int4x2(s_f32.as_ptr(), s_f32.len(), s_pk.as_mut_ptr(), &mut s_sc), 0);
+            assert_eq!(imf_pack_state_int4x2(a_f32.as_ptr(), a_f32.len(), a_pk.as_mut_ptr(), &mut a_sc), 0);
+            assert_eq!(
+                imf_packed_int4x2_savg_readout(
+                    s_pk.as_ptr(), s_sc, a_pk.as_ptr(), a_sc, q.as_ptr(), out_q.as_mut_ptr(), dim
+                ),
+                0
+            );
+        }
+
+        let mut dot_ref_q = 0.0f32;
+        let mut norm_ref = 0.0f32;
+        let mut norm_q = 0.0f32;
+        for r in 0..dim {
+            let mut y_ref = 0.0f32;
+            for c in 0..dim {
+                y_ref += (s_f32[r * dim + c] + a_f32[r * dim + c]) * q[c];
+            }
+            dot_ref_q += y_ref * out_q[r];
+            norm_ref += y_ref * y_ref;
+            norm_q += out_q[r] * out_q[r];
+        }
+        let cos = dot_ref_q / (norm_ref.sqrt() * norm_q.sqrt());
+        assert!(cos > 0.995, "Expected cosine > 0.995 for int4x2 readout, got {}", cos);
     }
 }
 

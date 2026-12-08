@@ -172,9 +172,12 @@ class MultiHeadSAVGLayer(nn.Module):
         gate = torch.sigmoid(self.W_gate(x))
         return self.out_proj(gate * out_scan)
 
-    def init_state(self, batch_size: int, device: torch.device, dtype=torch.float32):
-        """Initializes constant recurrent state tensors across all heads: [B, H, d, d]."""
+    def init_state(self, batch_size: int, device: torch.device, dtype=torch.float32, state_quant: str = "none"):
+        """Initializes constant recurrent state tensors across all heads: [B, H, d, d] (or physical PackedRecurrentState)."""
         H, d = self.num_heads, self.d_head
+        if state_quant not in ("none", "", None):
+            from imf.packed_recurrent_state import PackedRecurrentState
+            return PackedRecurrentState.zeros(batch_size, H, d, device=device, mode=state_quant, logical_dtype=dtype)
         S = torch.zeros(batch_size, H, d, d, device=device, dtype=dtype)
         A = torch.zeros(batch_size, H, d, d, device=device, dtype=dtype)
         return S, A
@@ -208,22 +211,37 @@ class MultiHeadSAVGLayer(nn.Module):
     def step(
         self,
         x_t: torch.Tensor,
-        state: tuple[torch.Tensor, torch.Tensor],
+        state,
         use_triton: bool = True,
         int8_state: bool = False,
         v0_t: torch.Tensor | None = None,
         v_res_alpha: torch.Tensor | None = None,
         state_quant: str = "none",
-    ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]:
+        physical_state: bool = False,
+    ):
         """
         O(1) Streaming Multi-Head Autoregressive Step.
-        Note: Operates via geometric state decay factors gamma_s and gamma_a (bounded retention
-        across past associative writes S and A).
+        Supports both FP32 tuple `(S, A)` and physical `PackedRecurrentState` (`fp8`, `int8`, `int4x2`).
         """
+        from imf.packed_recurrent_state import PackedRecurrentState
+
         B, D = x_t.shape
         H, d = self.num_heads, self.d_head
-        S_prev, A_prev = state  # [B, H, d, d]
-        q_mode = state_quant if state_quant not in ("none", "", None) else ("int8" if int8_state else "none")
+        if isinstance(state, PackedRecurrentState):
+            q_mode = state_quant if state_quant not in ("none", "", None) else state.mode
+            S_prev, A_prev = state.unpack(dtype=torch.float32)
+            pack_output = q_mode != "none"
+        else:
+            q_mode = state_quant if state_quant not in ("none", "", None) else ("int8" if int8_state else "none")
+            S_prev, A_prev = state  # [B, H, d, d]
+            pack_output = physical_state and (q_mode != "none")
+
+        def _finalize_state(nS: torch.Tensor, nA: torch.Tensor):
+            if pack_output:
+                return PackedRecurrentState.pack(nS, nA, mode=q_mode)
+            if q_mode != "none":
+                return self._quantize_state(nS, nA, mode=q_mode)
+            return (nS, nA)
 
         u_t = self.W_u(x_t).view(B, H, d)
         v_t = self.W_v(x_t).view(B, H, d)
@@ -255,9 +273,7 @@ class MultiHeadSAVGLayer(nn.Module):
             )
             gate_t = torch.sigmoid(self.W_gate(x_t))
             next_S, next_A = S_f.view(B, H, d, d), A_f.view(B, H, d, d)
-            if q_mode != "none":
-                next_S, next_A = self._quantize_state(next_S, next_A, mode=q_mode)
-            return (self.out_proj(gate_t * out_f.view(B, D)), (next_S, next_A))
+            return (self.out_proj(gate_t * out_f.view(B, D)), _finalize_state(next_S, next_A))
 
         if self.erase:
             from imf.savg_erase import savg_step_erase
@@ -270,9 +286,7 @@ class MultiHeadSAVGLayer(nn.Module):
             )
             gate_t = torch.sigmoid(self.W_gate(x_t))
             next_S, next_A = S_f.view(B, H, d, d), A_f.view(B, H, d, d)
-            if q_mode != "none":
-                next_S, next_A = self._quantize_state(next_S, next_A, mode=q_mode)
-            return (self.out_proj(gate_t * out_f.view(B, D)), (next_S, next_A))
+            return (self.out_proj(gate_t * out_f.view(B, D)), _finalize_state(next_S, next_A))
 
         # PyTorch multi-head recurrence step
         sym_inc = 0.5 * (torch.matmul(u_t.unsqueeze(-1), v_t.unsqueeze(-2)) + torch.matmul(v_t.unsqueeze(-1), u_t.unsqueeze(-2)))
@@ -293,6 +307,4 @@ class MultiHeadSAVGLayer(nn.Module):
         out_t = out_t.view(B, D)
 
         gate_t = torch.sigmoid(self.W_gate(x_t))
-        if q_mode != "none":
-            S_next, A_next = self._quantize_state(S_next, A_next, mode=q_mode)
-        return self.out_proj(gate_t * out_t), (S_next, A_next)
+        return self.out_proj(gate_t * out_t), _finalize_state(S_next, A_next)

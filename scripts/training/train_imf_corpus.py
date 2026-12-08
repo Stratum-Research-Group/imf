@@ -129,6 +129,8 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         out_gate: bool = False,
         wy_chunked: bool = False,
         decoupled_write: bool = False,
+        cayley_heads: int = 0,
+        cayley_d_head: int = 8,
     ):
         super().__init__()
         self._use_swiglu = swiglu
@@ -141,6 +143,11 @@ class IMFMultiHeadDecoderBlock(nn.Module):
             per_token_gamma=per_token_gamma, erase=erase, qk_norm=qk_norm, rope=rope,
             wy_chunked=wy_chunked, decoupled_write=decoupled_write,
         )
+        if cayley_heads > 0:
+            from imf.cayley_lie_channel import InputDependentCayleyLieChannel
+            self.cayley = InputDependentCayleyLieChannel(d_model=d_model, num_heads=cayley_heads, d_head=cayley_d_head)
+        else:
+            self.cayley = None
         self.ls1 = nn.Parameter(torch.full((d_model,), layerscale_init)) if layerscale_init > 0.0 else None
         self.ls2 = nn.Parameter(torch.full((d_model,), layerscale_init)) if layerscale_init > 0.0 else None
         self.out_gate = nn.Linear(d_model, d_model, bias=True) if out_gate else None
@@ -182,6 +189,8 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         if return_v:
             v_cur = self.savg.W_v(h_in).view(h_in.size(0), h_in.size(1), self.savg.num_heads, self.savg.d_head).transpose(1, 2)
         savg_out = self.savg(h_in, v0=v0, v_res_alpha=v_res_alpha)
+        if getattr(self, "cayley", None) is not None:
+            savg_out = savg_out + self.cayley(h_in)
         if getattr(self, "out_gate", None) is not None:
             savg_out = savg_out * F.silu(self.out_gate(h_in))
         if getattr(self, "ls1", None) is not None:
@@ -217,16 +226,42 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         state_quant: str = "none",
     ):
         norm_x = self.ln1(x_t)
-        if getattr(self, "conv", None) is not None:
+        has_conv = getattr(self, "conv", None) is not None
+        has_cayley = getattr(self, "cayley", None) is not None
+        if has_cayley and has_conv:
+            savg_st, conv_buf, cayley_st = state
+        elif has_cayley:
+            savg_st, cayley_st = state
+            conv_buf = None
+        elif has_conv:
             savg_st, conv_buf = state
+            cayley_st = None
+        else:
+            savg_st = state
+            conv_buf, cayley_st = None, None
+
+        if has_conv:
             conv_buf = torch.cat([conv_buf[:, :, 1:], norm_x.unsqueeze(-1)], dim=-1)
             norm_x = F.conv1d(conv_buf, self.conv.weight, self.conv.bias, groups=norm_x.size(-1)).squeeze(-1)
-            v_cur_t = self.savg.W_v(norm_x).view(norm_x.size(0), self.savg.num_heads, self.savg.d_head) if return_v else None
-            savg_out, next_savg = self.savg.step(norm_x, savg_st, int8_state=int8_state, v0_t=v0_t, v_res_alpha=v_res_alpha, state_quant=state_quant)
+
+        v_cur_t = self.savg.W_v(norm_x).view(norm_x.size(0), self.savg.num_heads, self.savg.d_head) if return_v else None
+        savg_out, next_savg = self.savg.step(norm_x, savg_st, int8_state=int8_state, v0_t=v0_t, v_res_alpha=v_res_alpha, state_quant=state_quant)
+        if has_cayley:
+            q_eff = state_quant if state_quant not in ("none", "", None) else ("int8" if int8_state else "none")
+            c_out, next_cayley = self.cayley.step(norm_x, cayley_st, state_quant=q_eff)
+            savg_out = savg_out + c_out
+        else:
+            next_cayley = None
+
+        if has_cayley and has_conv:
+            next_st = (next_savg, conv_buf, next_cayley)
+        elif has_cayley:
+            next_st = (next_savg, next_cayley)
+        elif has_conv:
             next_st = (next_savg, conv_buf)
         else:
-            v_cur_t = self.savg.W_v(norm_x).view(norm_x.size(0), self.savg.num_heads, self.savg.d_head) if return_v else None
-            savg_out, next_st = self.savg.step(norm_x, state, int8_state=int8_state, v0_t=v0_t, v_res_alpha=v_res_alpha, state_quant=state_quant)
+            next_st = next_savg
+
         if getattr(self, "out_gate", None) is not None:
             savg_out = savg_out * F.silu(self.out_gate(norm_x))
         if getattr(self, "ls1", None) is not None:
@@ -247,7 +282,8 @@ class IMFMultiHeadLM(nn.Module):
                  qk_norm: bool = False, conv_kernel_size: int = 4, layerscale_init: float = 0.0,
                  recursion_embed: bool = False, tie_embeddings: bool = True, rope: bool = False,
                  mtp_steps: int = 1, out_gate: bool = False, v_residual: bool = False,
-                 wy_chunked: bool = False, decoupled_write: bool = False):
+                 wy_chunked: bool = False, decoupled_write: bool = False,
+                 cayley_heads: int = 0, cayley_d_head: int = 8):
         super().__init__()
         self.grad_ckpt = grad_ckpt
         self.mor_recursions = max(1, mor_recursions)
@@ -263,6 +299,7 @@ class IMFMultiHeadLM(nn.Module):
                 causal_conv=causal_conv, swiglu=swiglu, rmsnorm=rmsnorm,
                 qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init, rope=rope, out_gate=out_gate,
                 wy_chunked=wy_chunked, decoupled_write=decoupled_write,
+                cayley_heads=cayley_heads, cayley_d_head=cayley_d_head,
             )
             for _ in range(n_layers)
         ])
@@ -365,11 +402,20 @@ class IMFMultiHeadLM(nn.Module):
         logits = self.head(h_out)
         return (logits, h_out) if return_hidden else logits
 
-    def init_streaming_states(self, batch_size: int, device: torch.device):
+    def init_streaming_states(self, batch_size: int, device: torch.device, state_quant: str = "none"):
         def _blk_st(b):
-            st = b.savg.init_state(batch_size, device)
-            if getattr(b, "conv", None) is not None:
-                return (st, torch.zeros(batch_size, b.conv.in_channels, b.conv_kernel_size, device=device, dtype=st[0].dtype))
+            st = b.savg.init_state(batch_size, device, state_quant=state_quant)
+            dt = st.dtype if hasattr(st, "dtype") else st[0].dtype
+            has_conv = getattr(b, "conv", None) is not None
+            has_cayley = getattr(b, "cayley", None) is not None
+            cbuf = torch.zeros(batch_size, b.conv.in_channels, b.conv_kernel_size, device=device, dtype=dt) if has_conv else None
+            cst = b.cayley.init_state(batch_size, device, dtype=dt, state_quant=state_quant) if has_cayley else None
+            if has_cayley and has_conv:
+                return (st, cbuf, cst)
+            if has_cayley:
+                return (st, cst)
+            if has_conv:
+                return (st, cbuf)
             return st
         return [[_blk_st(b) for b in self.blocks] for _ in range(self.mor_recursions)]
 
@@ -539,6 +585,8 @@ def run_benchmark(
     wy_chunked: bool = False,
     decoupled_write: bool = False,
     eval_lengths: str = "",
+    cayley_heads: int = 0,
+    cayley_d_head: int = 8,
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -576,6 +624,7 @@ def run_benchmark(
             qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init,
             recursion_embed=recursion_embed, tie_embeddings=tie_embeddings, rope=rope, mtp_steps=mtp_steps, out_gate=out_gate, v_residual=v_residual,
             wy_chunked=wy_chunked, decoupled_write=decoupled_write,
+            cayley_heads=cayley_heads, cayley_d_head=cayley_d_head,
         ).to(device)
     }
 
@@ -766,6 +815,8 @@ def run_benchmark(
                 "v_residual": v_residual,
                 "wy_chunked": wy_chunked,
                 "decoupled_write": decoupled_write,
+                "cayley_heads": cayley_heads,
+                "cayley_d_head": cayley_d_head,
                 "val_ppl": float(val_ppl),
                 "train_loss": float(loss.item()),
                 "pca_effective_rank": float(extra_metrics.get("pca_effective_rank", 0.0)),
@@ -880,6 +931,8 @@ if __name__ == "__main__":
     parser.add_argument("--wy_chunked", action="store_true", help="Use chunkwise parallel WY Tensor-Core SAVG scan")
     parser.add_argument("--decoupled_write", action="store_true", help="Enable GDN-2 decoupled per-head write gate")
     parser.add_argument("--eval_lengths", type=str, default="", help="Comma-separated evaluation sequence lengths (e.g. '512,1024,2048')")
+    parser.add_argument("--cayley_heads", type=int, default=0, help="Hybrid InputDependentCayleyLieChannel heads (>0 enables SO(d_h) tracking channel)")
+    parser.add_argument("--cayley_d_head", type=int, default=8, help="Head dimension for hybrid CayleyLie channel")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -931,4 +984,6 @@ if __name__ == "__main__":
         wy_chunked=args.wy_chunked,
         decoupled_write=args.decoupled_write,
         eval_lengths=args.eval_lengths,
+        cayley_heads=args.cayley_heads,
+        cayley_d_head=args.cayley_d_head,
     )

@@ -56,6 +56,8 @@ _MOR_CONFIG_KEYS = (
     "v_residual",
     "wy_chunked",
     "decoupled_write",
+    "cayley_heads",
+    "cayley_d_head",
     "val_ppl",
     "train_loss",
     "pca_effective_rank",
@@ -136,6 +138,8 @@ def build_mor_model_from_config(cfg: Dict[str, Any], device: str | torch.device 
         v_residual=bool(cfg.get("v_residual", False)),
         wy_chunked=bool(cfg.get("wy_chunked", False)),
         decoupled_write=bool(cfg.get("decoupled_write", False)),
+        cayley_heads=int(cfg.get("cayley_heads", 0)),
+        cayley_d_head=int(cfg.get("cayley_d_head", 8)),
     )
     return model.to(device)
 

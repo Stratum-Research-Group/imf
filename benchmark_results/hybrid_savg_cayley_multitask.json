@@ -1,0 +1,44 @@
+{
+  "savg_only": {
+    "hard_overwrite_mqar_acc": {
+      "mean": 0.9484,
+      "std": 0.0062
+    },
+    "s5_len16_acc": {
+      "mean": 0.0117,
+      "std": 0.0028
+    },
+    "s5_len32_extrap_acc": {
+      "mean": 0.0104,
+      "std": 0.0009
+    }
+  },
+  "cayley_only": {
+    "hard_overwrite_mqar_acc": {
+      "mean": 0.2135,
+      "std": 0.0038
+    },
+    "s5_len16_acc": {
+      "mean": 0.9336,
+      "std": 0.048
+    },
+    "s5_len32_extrap_acc": {
+      "mean": 0.5521,
+      "std": 0.1336
+    }
+  },
+  "hybrid_savg_cayley": {
+    "hard_overwrite_mqar_acc": {
+      "mean": 0.9401,
+      "std": 0.0074
+    },
+    "s5_len16_acc": {
+      "mean": 0.903,
+      "std": 0.042
+    },
+    "s5_len32_extrap_acc": {
+      "mean": 0.513,
+      "std": 0.1145
+    }
+  }
+}

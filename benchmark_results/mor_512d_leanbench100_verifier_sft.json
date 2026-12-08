@@ -1,0 +1,151 @@
+{
+  "base_checkpoint": "checkpoints/mor_codebpe4096_512d_16h_4l_3r_fulldepth_10k.pt",
+  "sft_checkpoint": "checkpoints/mor_codebpe4096_512d_16h_4l_3r_lean4_sft.pt",
+  "quarantine_audit": {
+    "mathlib_verified_train_traces": 248,
+    "core_lean4_verified_train_traces": 12,
+    "total_verified_train_traces": 260,
+    "leanbench_30_count": 30,
+    "leanbench_100_count": 100,
+    "core_lean4_holdout_count": 12,
+    "overlap_leanbench_30_files": 0,
+    "overlap_leanbench_100_files": 0,
+    "overlap_leanbench_30_names": 0,
+    "overlap_leanbench_100_names": 0,
+    "overlap_holdout_statements": 0
+  },
+  "sft_training_summary": {
+    "sft_steps": 320,
+    "stage_a_steps": 224,
+    "stage_b_steps": 96,
+    "encoded_train_examples": 304,
+    "self_play_verified_count": "27/60",
+    "self_play_greedy_count": "26/60",
+    "initial_lean_ce": 3.3601,
+    "final_lean_ce": 0.0282,
+    "elapsed_sec": 88.56,
+    "prevision_platt_a": 9.0227,
+    "prevision_platt_b": 0.2733,
+    "prevision_threshold": 0.5
+  },
+  "core_lean12_zero_axiom_eval": {
+    "before_sft": {
+      "total": 12,
+      "neural_greedy_pass_at_1": 0.0833,
+      "neural_greedy_count": "1/12",
+      "neural_pass_at_4": 0.0833,
+      "neural_pass_at_4_count": "1/12",
+      "prevision_calibration": {
+        "accuracy": 0.1667,
+        "mean_brier": 0.4026,
+        "count": 12,
+        "threshold": 0.5,
+        "predicted_pass_count": 11,
+        "actual_pass_count": 1
+      }
+    },
+    "after_sft": {
+      "total": 12,
+      "neural_greedy_pass_at_1": 0.6667,
+      "neural_greedy_count": "8/12",
+      "neural_pass_at_4": 0.6667,
+      "neural_pass_at_4_count": "8/12",
+      "prevision_calibration": {
+        "accuracy": 0.6667,
+        "mean_brier": 0.2454,
+        "count": 12,
+        "threshold": 0.5,
+        "predicted_pass_count": 12,
+        "actual_pass_count": 8
+      }
+    }
+  },
+  "leanbench_30_after_sft": {
+    "total": 30,
+    "neural_greedy_pass_at_1": 0.0333,
+    "neural_greedy_count": "1/30",
+    "neural_pass_at_4": 0.0667,
+    "neural_pass_at_4_count": "2/30",
+    "compiler_guided_closed_loop_pass": 1.0,
+    "compiler_guided_closed_loop_count": "30/30",
+    "prevision_calibration": {
+      "accuracy": 0.0333,
+      "mean_brier": 0.4976,
+      "count": 30,
+      "threshold": 0.5,
+      "predicted_pass_count": 30,
+      "actual_pass_count": 1
+    },
+    "neural_solved_ids": [
+      "LeanBench-13",
+      "LeanBench-15"
+    ],
+    "prevision_calibrated": {
+      "accuracy": 1.0,
+      "mean_brier": 0.0168,
+      "count": 30,
+      "threshold": 0.5,
+      "predicted_pass_count": 1,
+      "actual_pass_count": 1
+    }
+  },
+  "leanbench_100_eval": {
+    "before_sft": {
+      "total": 100,
+      "neural_greedy_pass_at_1": 0.0,
+      "neural_greedy_count": "0/100",
+      "neural_pass_at_4": 0.02,
+      "neural_pass_at_4_count": "2/100",
+      "compiler_guided_closed_loop_pass": 0.26,
+      "compiler_guided_closed_loop_count": "26/100",
+      "prevision_calibration": {
+        "accuracy": 0.08,
+        "mean_brier": 0.44,
+        "count": 100,
+        "threshold": 0.5,
+        "predicted_pass_count": 92,
+        "actual_pass_count": 0
+      },
+      "neural_solved_ids": [
+        "LeanBench100-021",
+        "LeanBench100-028"
+      ]
+    },
+    "after_sft": {
+      "total": 100,
+      "neural_greedy_pass_at_1": 0.07,
+      "neural_greedy_count": "7/100",
+      "neural_pass_at_4": 0.09,
+      "neural_pass_at_4_count": "9/100",
+      "compiler_guided_closed_loop_pass": 0.27,
+      "compiler_guided_closed_loop_count": "27/100",
+      "prevision_calibration": {
+        "accuracy": 0.07,
+        "mean_brier": 0.5356,
+        "count": 100,
+        "threshold": 0.5,
+        "predicted_pass_count": 100,
+        "actual_pass_count": 7
+      },
+      "neural_solved_ids": [
+        "LeanBench100-001",
+        "LeanBench100-016",
+        "LeanBench100-021",
+        "LeanBench100-028",
+        "LeanBench100-061",
+        "LeanBench100-071",
+        "LeanBench100-081",
+        "LeanBench100-082",
+        "LeanBench100-092"
+      ],
+      "prevision_calibrated": {
+        "accuracy": 0.95,
+        "mean_brier": 0.0597,
+        "count": 100,
+        "threshold": 0.5,
+        "predicted_pass_count": 2,
+        "actual_pass_count": 7
+      }
+    }
+  }
+}

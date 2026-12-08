@@ -5,36 +5,35 @@
 
 ---
 
-## 1. Current Baseline on `feat/symplectic-clutch`
+## 1. Completed Baseline & Post-Phase-2 Milestones on `feat/symplectic-clutch`
 
-- **10,000-step Frontier Technical Corpus (`d_model=512, n_layers=4, mor_recursions=3, seq_len=512`)**:
-  - **IMF Multi-Head SAVG MoR (`15,258,280` params)**: **`Val PPL 4.73`** vs. Standard Causal Transformer SDPA `Val PPL 4.80`.
-- **`512d` Speed & MoR Adaptive-Gating Upgrade (`d_model=512, num_heads=16, 4L x 3, seq_len=512, grad_accum=2, --compile`)**:
-  - Zero-transpose, chunk-checkpointed (`chunk_t=32`) Triton kernels (`imf/savg_erase.py`) + `AutocastRMSNorm` + per-block `torch.compile` + non-saturating `softplus` MoR gate regularization reduced step latency from **`1,570.98 ms/step` -> `192.90 ms/step` (`184.26 ms/step` steady-state, `8.53x` faster)** with specialized gates **`[0.040, 0.453]`** (`550` early exits) and **`Val PPL 10.25`** vs. SDPA `18.16` at 300 steps.
-- **True `4,096`-Vocab `CodeBPETokenizer` Frontier Benchmarks (`d_model=512, num_heads=16, 4L x 3`)**:
-  - Eliminated the hardcoded `shakespeare_bpe.json` (`1,000`-vocab) cache bug via corpus/vocab-keyed `data/bpe_cache/`.
-  - **3,000 steps (`seq_len=256`)**: IMF Multi-Head SAVG (`17,185,800` params) **`Val PPL 39.18`** (`63.59 ms/step` steady) vs. SDPA (`15,756,288` params) `Val PPL 43.34`.
-  - **10,000 steps (`seq_len=512`, `512 -> 1024 -> 2048` extrapolation)**: While early training-time `--mor_exit_thresh 0.22` collapsed `9,608/10,000` steps to `4L x 1` (`89.18 ms/step`, `ppl_512 = 35.31` vs. SDPA `19.25`; root cause fixed by removing post-exit `softplus` penalty), IMF's `O(1)` recurrent state **improved monotonically beyond training length (`37.17 -> 36.27 -> 32.06` at `2048` tokens)** whereas SDPA degraded **`4.47x` (`20.02 -> 51.56 -> 89.41`)**.
-- **Completed Roadmap Items 2–5**:
-  - **Chunkwise Parallel WY Scan (`imf/savg_wy_chunked.py`)**: Exact `1.3e-5` parity across all 7 gradients; **`4.75x` faster than Triton at `d_head=128`** (`21.56 ms` vs. `102.45 ms`).
-  - **`.pt <-> .imf <-> .weft` MoR Bridge (`imf/mor_weft_bridge.py`)**: Lossless `.imf` FP16 (`33.08 MB`, `PPL 37.05`), near-lossless `int4` `.safetensors` (`13.07 MB`, `PPL 37.44`), and `7.64 MB` `.weft` LittleBit-2 (`PPL 61.33` after 150-step scale-QAT).
-  - **Phase-2 Probes (`H1a`, `H2`, `H4`, `H6`) & `CRAMEquilibriumHead` (`imf/holographic_entanglement_pipeline.py`)**: `H1a` dual `(S,A)` `+12.53%` directional/reversal recall (`0.9590` vs. `0.8337`); `H4` `InputDependentCayleyLieSSM` **`0.8932` on non-abelian $S_5$ (`0.3763` zero-shot `2x` length extrap vs. `0.0083` chance)**; `H6` `FP8`/`INT8` recurrent state lossless (`48.86`/`48.94` vs. `48.95`) and `INT4` state `50.50`.
-- **Test Suite**: **`159 passed`** across all 14 SAVG, WY, MoR-WEFT, Phase-2/CRAM, BPE/CodeBPE, PreVision, and SearchPathology test suites.
+- **Full-Depth vs. Early-Exit `4L x 3` `CodeBPE-4096` (`512d, H=16, seq_len=512 -> 2048`, 10,000 steps)**:
+  - Keeping `--mor_exit_thresh 0.0` during training preserved active, specialized MoR router gates **`[0.556, 0.321]`** (`0` training early exits, `eff_rank = 255.02`, `Val PPL 34.93` vs. `35.31` early-exit) and **`2.73x` superior zero-shot `2048`-token extrapolation (`32.59` vs. SDPA `88.82`)**, while enabling inference-only `--mor_exit_thresh 0.40` (`50.7 -> 76.2 tok/s` in `chat_imf.py`).
+  - **Architectural Diagnostic**: Because tied-weight `4L x 3` (`34.93`) and collapsed `4L x 1` (`35.31`) converge to nearly identical `ppl_512` (`Train Loss ~ 0.73`), the remaining in-window subword gap to SDPA (`18.96`) is strictly **`d_head = 32` associative state-rank capacity-bound (`H * d_head^2`), not MoR compute-depth-bound**.
+- **Hybrid `SAVG + InputDependentCayleyLieChannel` Block (`imf/cayley_lie_channel.py`, 3-Seed Multi-Task)**:
+  - Fused $SO(d_h)$ Cayley-Lie parallel associative scan + $O(1)$ streaming `step()` alongside `MultiHeadSAVGLayer` (`--cayley_heads`, `--cayley_d_head`), achieving **`0.9401` on Hard Overwrite-MQAR AND `0.9030` on Non-Abelian $S_5(16)$ (`0.5130` zero-shot on $S_5(32)$)** simultaneously (`savg_only`: `0.9484 / 0.0117`; `cayley_only`: `0.2135 / 0.9336`).
+- **Fused SRAM Triton WY Solver + Row-Strip Tensor-Core Inter-Chunk Scan (`imf/savg_wy_chunked.py`)**:
+  - Linear $O(T)$ scaling across `T = 1024..8192` with exact 7-input gradient parity and **`5.05x–5.64x` fwd+bwd speedup at `d_head = 128`** (`578.97 ms -> 114.70 ms` compiled, `171.29 ms` eager at `T = 8192`).
+- **Quarantined Verifier-Guided Lean-4 SFT + ReST/STaR + `PreVision` Calibration (`scripts/run_mor_lean4_verifier_sft_eval.py`)**:
+  - Strict `0` overlap across `260` standalone kernel-verified training traces vs. `LeanBench-30` & `LeanBench-100`; `27/60` (`45.0%`) self-play proofs verified live via `lake env lean --stdin`.
+  - Constructive `Core-Lean-12` (`DomainExecutionVerifierRegistry.verify_lean4`): **`1/12 (8.3%) -> 8/12 (66.7%)`** greedy `pass@1`.
+  - `LeanBench-100`: unassisted neural greedy `pass@1` **`0/100 -> 7/100`**, `pass@4` **`2/100 -> 9/100`**, closed-loop **`27/100`** (`30/30` on `LeanBench-30`), and `PreVision` calibrated **`accuracy = 0.9500`, `mean_brier = 0.0597` (`7.37x` Brier improvement)**.
+- **Physical Packed `FP8` / `INT8` / `INT4x2` Recurrent State (`imf/packed_recurrent_state.py`, `imf_rs/src/lib.rs`)**:
+  - Physical GPU tensor storage (`float8_e4m3fn`, `int8`, and per-row `bfloat16`-scaled `uint8` `int4x2`) + Rust C-ABI `imf_pack_state_int4x2` / `imf_packed_int4x2_savg_readout`, cutting `S, A` state bytes `4.0x` (`fp8`/`int8`) and `7.0x` (`int4x2`; `312.0 KiB` total `4L x 3` streaming state in `chat_imf.py`).
+- **Test Suite**: **`165 passed`** in Python (`16` test suites) + **`3 passed`** in Rust (`imf_rs`).
 
 ---
 
-## 2. Next Phase Roadmap (Post-Phase-2)
+## 2. Next Phase Roadmap (Phase-3 Scaling & Hybridization)
 
-1. **Full-Depth `4L x 3` `CodeBPE-4096` `seq_len=512..1024` Run (Curriculum Early-Exit)**
-   - Keep `--mor_exit_thresh 0.0` during training (inference-only early exit, now that the post-exit gate-penalty trap is fixed) so all `3` MoR recursions stay active at `seq_len=512`, combining in-window `4L x 3` perplexity (`< 19` PPL target) with SAVG's `2.8x` superior `2048`-token extrapolation.
-2. **Hybrid `SAVG + InputDependentCayleyLieSSM` Channel (`H4 -> Full LM`)**
-   - Fuse a lightweight `d_head=8` `InputDependentCayleyLieSSM` (`lie_id`) head alongside `MultiHeadSAVGLayer` heads so the LM combines SAVG's associative key-value recall (`0.967` Hard-MQAR) with non-abelian state/code-execution tracking (`0.893` $S_5$).
-3. **Fused Triton Intra-Chunk WY Kernel & `d_head=64..128` Scaling**
-   - Fuse `savg_scan_wy_chunked`'s `64 x 64` unit-triangular forward substitution and `tl.dot` Tensor-Core matmuls into a single SRAM Triton kernel to eliminate intermediate `[B*H, N, 64, 64]` DRAM traffic and push `seq_len = 2048..8192` training throughput past SDPA.
-4. **Downstream SFT / Verifier Loop on Lean-4 & Passkey-4k (`MegaGym` + `DomainExecutionVerifierRegistry`)**
-   - Fine-tune the `17.2M` / `50M+` `CodeBPE-4096` checkpoint on instruction/Lean-4 proof pairs with `verify_lean4` rejection sampling (`PreVision` calibrated outcome scoring) and evaluate on `leanbench_100_holdout.json`.
-5. **Native `INT4` / `FP8` Packed Recurrent State Buffers in `C++`/`Rust` & Triton `step()`**
-   - Materialize physical `fp8_e4m3fn` / packed `uint8` (`int4x2`) recurrent state tensors in `MultiHeadSAVGLayer.step()` and `csrc/` / `imf_rs/` so multi-batch serving cuts recurrent state SRAM/VRAM bandwidth `4x–8x` in hardware.
+1. **High-Rank `d_head = 128` WY-SAVG (`H=4..8, d_model=512..1024`) Frontier Run**
+   - Exploit the `5.05x–5.64x` `d_head=128` WY Tensor-Core kernel (`--wy_chunked`) to expand per-head associative state capacity `16x` (`32x32 -> 128x128`, `4x` total state floats per layer at equal `d_model`) and test closing the in-window `seq_len=512..2048` `CodeBPE-4096` perplexity gap to SDPA while retaining `O(1)` extrapolation.
+2. **Sliding-Window Local Attention (`W=64`) + Global WY-SAVG + Cayley-Lie Hybrid (`Jamba/Gated-DeltaNet-H1` Style)**
+   - Pair 1 lightweight `W=64` local sliding-window attention layer (exact short-range subword copy) with 3 `WY-SAVG + CayleyLie` recurrent layers (`O(1)` global associative + non-abelian state) under strict `O(W)` bounded KV memory.
+3. **Fused Triton `INT4x2` / `FP8` Recurrent `step()` Kernel for Multi-Batch Serving (`B = 32..256`)**
+   - Fuse nibble unpack + `(S + A) @ q` + rank-2 SAVG+Erase write + row-max `bfloat16` repack into a single SRAM Triton `step()` kernel so `B=64` serving avoids intermediate FP32 `[B, H, d, d]` materialization in HBM.
+4. **Multi-Round ReST/STaR Expert Iteration & Subgoal Value Critic (`PreVision` Best-First Tree Search) on `LeanBench-100`**
+   - Use the calibrated `PreVision` Brier head (`mean_brier = 0.0597`) as a priority-queue node scorer inside 2-ply `unsolved goals` Lean-4 subgoal search and scale quarantined Mathlib traces from `260 -> 2,000+` across 3 ReST rounds.
 
 ---
 
@@ -43,4 +42,4 @@
 | Branch | Purpose | Status | Next Action |
 |---|---|---|---|
 | `main` | Independent baseline | Isolated | Do not merge `feat/symplectic-clutch` into `main` |
-| `feat/symplectic-clutch` | MoR + SAVG + WY chunked scan + MoR-WEFT bridge + Phase-2 probes + CRAM + `CodeBPE-4096` 10k | Active (`159` tests green) | Full-depth `4L x 3` `seq_len=512..1024` run, hybrid `SAVG + CayleyLieSSM` block, and Lean-4 verifier SFT |
+| `feat/symplectic-clutch` | MoR + SAVG + Fused WY `8K` + Hybrid Cayley-Lie + Physical `FP8`/`INT4x2` State + Lean-4 Verifier SFT | Active (`165` Py + `3` Rust tests green) | High-rank `d_head=128` `--wy_chunked` LM scaling, `W=64` local-attn hybrid, and multi-round Lean-4 ReST |

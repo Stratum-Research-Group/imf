@@ -17,6 +17,10 @@ import torch.nn.functional as F
 
 from imf.bpe_tokenizer import BPETokenizer
 from imf.code_bpe_tokenizer import CodeBPETokenizer
+
+_TRAIN_DIR = str(Path(__file__).resolve().parent / "scripts" / "training")
+if _TRAIN_DIR not in sys.path:
+    sys.path.insert(0, _TRAIN_DIR)
 from train_imf_corpus import IMFMultiHeadLM, CharTokenizer
 
 
@@ -90,12 +94,22 @@ def stream_generate(
 
     # Check if model supports streaming recurrent state
     if hasattr(model, "init_streaming_states") and hasattr(model, "generate_step"):
-        # Recurrent O(1) path
-        states = model.init_streaming_states(batch_size=1, device=device)
+        import inspect
+        from imf.packed_recurrent_state import count_state_tree_nbytes
+
+        eff_q = state_quant if state_quant not in ("none", "", None) else ("int8" if int8_state else "none")
+        init_sig = inspect.signature(model.init_streaming_states)
+        if "state_quant" in init_sig.parameters and eff_q != "none":
+            states = model.init_streaming_states(batch_size=1, device=device, state_quant=eff_q)
+        else:
+            states = model.init_streaming_states(batch_size=1, device=device)
         with torch.inference_mode():
             for tok_id in input_ids[:-1]:
                 tok_tensor = torch.tensor([tok_id], device=device)
-                _, states = model.generate_step(tok_tensor, states)
+                if eff_q != "none" and "state_quant" in inspect.signature(model.generate_step).parameters:
+                    _, states = model.generate_step(tok_tensor, states, state_quant=eff_q)
+                else:
+                    _, states = model.generate_step(tok_tensor, states)
 
             curr_tok = torch.tensor([input_ids[-1]], device=device)
             generated_count = 0
@@ -130,8 +144,9 @@ def stream_generate(
 
             elapsed = time.perf_counter() - t_start
             tok_per_sec = generated_count / max(elapsed, 1e-5)
+            st_kib = count_state_tree_nbytes(states) / 1024.0
             exit_info = f", early_exits={model.last_early_exits}" if (mor_exit_thresh > 0 and hasattr(model, "last_early_exits")) else ""
-            print(f"\n\n[INFO] Generated {generated_count} tokens in {elapsed:.3f}s ({tok_per_sec:.1f} tok/s, O(1) recurrent step{exit_info})")
+            print(f"\n\n[INFO] Generated {generated_count} tokens in {elapsed:.3f}s ({tok_per_sec:.1f} tok/s, O(1) state={st_kib:.1f} KiB [{eff_q}]{exit_info})")
     else:
         # Autoregressive forward path (e.g. IMFOmniLM)
         tokens_tensor = torch.tensor([input_ids], device=device)
@@ -257,7 +272,9 @@ def main():
                                        out_gate=ckpt.get("out_gate", False),
                                        v_residual=ckpt.get("v_residual", "v_res_alpha" in ckpt["model_state"]),
                                        wy_chunked=ckpt.get("wy_chunked", False),
-                                       decoupled_write=ckpt.get("decoupled_write", any("write_head" in k for k in ckpt["model_state"]))).to(device)
+                                       decoupled_write=ckpt.get("decoupled_write", any("write_head" in k for k in ckpt["model_state"])),
+                                       cayley_heads=ckpt.get("cayley_heads", 0),
+                                       cayley_d_head=ckpt.get("cayley_d_head", 8)).to(device)
             state_dict = ckpt["model_state"]
             st_file = args.safetensors if getattr(args, "safetensors", "") else (args.checkpoint if args.checkpoint.endswith(".safetensors") else "")
             raw_st = None
