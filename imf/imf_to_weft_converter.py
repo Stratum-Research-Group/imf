@@ -169,6 +169,10 @@ def convert_imf_to_weft(
                 sb.bias.data.copy_(reader.read_tensor(bias_name).float())
                 consumed.add(bias_name)
             w_container.add_subbit_linear(op_name, sb)
+            for p_idx, fmap in sorted(paths_map.items()):
+                t_sl = reader.read_tensor(fmap["scale_l"]).float()
+                if t_sl.shape != sb.scale_l[p_idx].shape and op_name in w_container.tensors:
+                    w_container.tensors[op_name]["paths"][p_idx]["scale_l"] = t_sl.numpy().astype(np.float16)
             n_subbit += 1
 
         for name in names:
