@@ -16,7 +16,46 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from imf.bpe_tokenizer import BPETokenizer
+from imf.code_bpe_tokenizer import CodeBPETokenizer
 from train_imf_corpus import IMFMultiHeadLM, CharTokenizer
+
+
+def _sample_next_token(
+    raw_logits: torch.Tensor,
+    temperature: float,
+    top_k: int,
+    top_p: float,
+    rep_penalty: float,
+    seen_toks: set[int],
+) -> int:
+    logits = raw_logits.clone().float()
+    if rep_penalty != 1.0 and seen_toks:
+        for tid in seen_toks:
+            if 0 <= tid < logits.numel():
+                logits[tid] = logits[tid] / rep_penalty if logits[tid] > 0 else logits[tid] * rep_penalty
+    if temperature <= 0.0:
+        return int(torch.argmax(logits).item())
+    logits = logits / max(temperature, 1e-5)
+    if top_k > 0:
+        v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+        logits[logits < v[-1]] = -float("Inf")
+    if 0.0 < top_p < 1.0:
+        sorted_logits, sorted_idx = torch.sort(logits, descending=True)
+        cum_probs = torch.cumsum(F.softmax(sorted_logits, dim=-1), dim=-1)
+        remove = cum_probs > top_p
+        remove[..., 1:] = remove[..., :-1].clone()
+        remove[..., 0] = False
+        logits[sorted_idx[remove]] = -float("Inf")
+    probs = F.softmax(logits, dim=-1)
+    return int(torch.multinomial(probs, num_samples=1).item())
+
+
+def _decode_single_token(tokenizer, tok_id: int) -> str:
+    if isinstance(tokenizer, BPETokenizer):
+        return tokenizer.decode([tok_id], strip=False)
+    if hasattr(tokenizer, "decode"):
+        return tokenizer.decode([tok_id])
+    return tokenizer.idx2char.get(tok_id, "")
 
 
 def stream_generate(
@@ -26,6 +65,7 @@ def stream_generate(
     max_new_tokens: int = 150,
     temperature: float = 0.7,
     top_k: int = 40,
+    top_p: float = 0.9,
     device: torch.device = torch.device("cpu"),
     int8_state: bool = False,
     mor_exit_thresh: float = 0.0,
@@ -61,25 +101,19 @@ def stream_generate(
             t_start = time.perf_counter()
 
             seen_toks = set(input_ids)
+            gen_ids: list[int] = []
+            printed_len = 0
             for _ in range(max_new_tokens):
                 logits, states = model.generate_step(curr_tok, states, int8_state=int8_state, mor_exit_thresh=mor_exit_thresh)
-                logits = logits[0] / max(temperature, 1e-5)
-                if rep_penalty != 1.0:
-                    for tid in seen_toks:
-                        logits[tid] = logits[tid] / rep_penalty if logits[tid] > 0 else logits[tid] * rep_penalty
-
-                if top_k > 0:
-                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
-                    logits[logits < v[-1]] = -float("Inf")
-
-                probs = F.softmax(logits, dim=-1)
-                next_tok_id = torch.multinomial(probs, num_samples=1).item()
+                next_tok_id = _sample_next_token(logits[0], temperature, top_k, top_p, rep_penalty, seen_toks)
                 seen_toks.add(next_tok_id)
-
-                if hasattr(tokenizer, "decode"):
-                    token_str = tokenizer.decode([next_tok_id])
+                gen_ids.append(next_tok_id)
+                if isinstance(tokenizer, CodeBPETokenizer):
+                    full_dec = tokenizer.decode(gen_ids).rstrip("\ufffd")
+                    token_str = full_dec[printed_len:]
+                    printed_len = len(full_dec)
                 else:
-                    token_str = tokenizer.idx2char.get(next_tok_id, "")
+                    token_str = _decode_single_token(tokenizer, next_tok_id)
 
                 sys.stdout.write(token_str)
                 sys.stdout.flush()
@@ -100,23 +134,13 @@ def stream_generate(
         generated_count = 0
         t_start = time.perf_counter()
 
+        seen_toks = set(input_ids)
         with torch.inference_mode():
             for _ in range(max_new_tokens):
                 logits = model(tokens_tensor)  # [1, T, vocab_size]
-                next_token_logits = logits[0, -1, :] / max(temperature, 1e-5)
-
-                if top_k > 0:
-                    v, _ = torch.topk(next_token_logits, min(top_k, next_token_logits.size(-1)))
-                    next_token_logits[next_token_logits < v[-1]] = -float("Inf")
-
-                probs = F.softmax(next_token_logits, dim=-1)
-                next_tok_id = torch.multinomial(probs, num_samples=1).item()
+                next_tok_id = _sample_next_token(logits[0, -1, :], temperature, top_k, top_p, rep_penalty, seen_toks)
                 seen_toks.add(next_tok_id)
-
-                if hasattr(tokenizer, "decode"):
-                    token_str = tokenizer.decode([next_tok_id])
-                else:
-                    token_str = tokenizer.idx2char.get(next_tok_id, "")
+                token_str = _decode_single_token(tokenizer, next_tok_id)
 
                 sys.stdout.write(token_str)
                 sys.stdout.flush()
@@ -137,6 +161,7 @@ def main():
     parser.add_argument("--checkpoint", type=str, default="checkpoints/imf_model.pt", help="Path to trained checkpoint")
     parser.add_argument("--temperature", type=float, default=0.75, help="Sampling temperature")
     parser.add_argument("--top_k", type=int, default=30, help="Top-k filtering")
+    parser.add_argument("--top_p", type=float, default=0.9, help="Nucleus (top-p) probability threshold (1.0 disables)")
     parser.add_argument("--cot", action="store_true", help="Enable Bidirectional Chain-of-Thought (CoT) cut reasoning mode")
     parser.add_argument("--max_tokens", type=int, default=120, help="Max tokens to generate per turn")
     parser.add_argument("--prompt", type=str, default="", help="Single prompt generation mode")
@@ -223,55 +248,74 @@ def main():
                                        v_residual=ckpt.get("v_residual", "v_res_alpha" in ckpt["model_state"])).to(device)
             state_dict = ckpt["model_state"]
             st_file = args.safetensors if getattr(args, "safetensors", "") else (args.checkpoint if args.checkpoint.endswith(".safetensors") else "")
+            raw_st = None
             if st_file:
                 from safetensors.torch import load_file
-                raw = load_file(st_file)
+                raw_st = load_file(st_file)
                 state_dict = {}
-                for k, v in raw.items():
+                for k, v in raw_st.items():
                     if k.endswith((".__scale__", ".__shape__", ".__group_size__")):
                         continue
                     sk = f"{k}.__scale__"
                     shk = f"{k}.__shape__"
                     gsk = f"{k}.__group_size__"
-                    if shk in raw:
-                        shape = tuple(int(x) for x in raw[shk].tolist())
-                        gs = int(raw[gsk][0].item()) if gsk in raw else 32
+                    if shk in raw_st:
+                        shape = tuple(int(x) for x in raw_st[shk].tolist())
+                        gs = int(raw_st[gsk][0].item()) if gsk in raw_st else 32
                         hi = ((v >> 4) & 0x0F).to(torch.int8) - 8
                         lo = (v & 0x0F).to(torch.int8) - 8
                         q = torch.stack([hi, lo], dim=-1).reshape(-1)
                         groups = q.view(-1, gs).float()
-                        deq = (groups * raw[sk].unsqueeze(1)).reshape(-1)
+                        deq = (groups * raw_st[sk].unsqueeze(1)).reshape(-1)
                         numel = 1
                         for d in shape:
                             numel *= d
                         state_dict[k] = deq[:numel].reshape(shape)
-                    elif sk in raw:
-                        state_dict[k] = v.float() * raw[sk]
+                    elif sk in raw_st:
+                        state_dict[k] = v.float() * raw_st[sk]
                     else:
                         state_dict[k] = v
             model.load_state_dict(state_dict)
             if getattr(args, "int4_weights", False):
                 from imf.int4_linear import Int4Linear
-                for mod in model.modules():
+                for mpath, mod in list(model.named_modules()):
                     for cname, child in list(mod.named_children()):
-                        if isinstance(child, torch.nn.Linear) and child.weight.numel() >= 1024:
-                            setattr(mod, cname, Int4Linear.from_linear(child, group_size=32))
+                        if isinstance(child, torch.nn.Linear) and child.weight.numel() >= 1024 and cname != "head":
+                            fq_w = f"{mpath}.{cname}.weight" if mpath else f"{cname}.weight"
+                            if raw_st is not None and f"{fq_w}.__shape__" in raw_st:
+                                gs = int(raw_st[f"{fq_w}.__group_size__"][0].item()) if f"{fq_w}.__group_size__" in raw_st else 32
+                                qlin = Int4Linear(child.in_features, child.out_features, group_size=gs, bias=child.bias is not None).to(device)
+                                qlin.qweight.copy_(raw_st[fq_w].to(device))
+                                qlin.scales.copy_(raw_st[f"{fq_w}.__scale__"].to(device))
+                                if child.bias is not None and qlin.bias is not None:
+                                    qlin.bias.data.copy_(child.bias.detach())
+                                setattr(mod, cname, qlin)
+                            else:
+                                setattr(mod, cname, Int4Linear.from_linear(child, group_size=32))
 
             tokenizer_meta = ckpt.get("tokenizer_meta")
             if tokenizer_meta and tokenizer_meta.get("merges") is not None:
-                tokenizer = BPETokenizer(vocab=tokenizer_meta["vocab"], merges=tokenizer_meta["merges"])
+                vmap = tokenizer_meta["vocab"]
+                is_code = tokenizer_meta.get("tokenizer_type") == "code" or ("<0x20>" in vmap)
+                tok_cls = CodeBPETokenizer if is_code else BPETokenizer
+                tokenizer = tok_cls(vocab=vmap, merges=tokenizer_meta["merges"])
+            elif tokenizer_meta and tokenizer_meta.get("chars") is not None:
+                tokenizer = CharTokenizer("".join(tokenizer_meta["chars"]))
             elif tokenizer_meta and tokenizer_meta.get("vocab") is not None:
                 tokenizer = CharTokenizer("")
                 tokenizer.char2idx = dict(tokenizer_meta["vocab"])
                 tokenizer.idx2char = {v: k for k, v in tokenizer.char2idx.items()}
                 tokenizer.vocab_size = len(tokenizer.char2idx)
-            elif tokenizer_meta and "chars" in tokenizer_meta:
-                tokenizer = CharTokenizer("".join(tokenizer_meta["chars"]))
             elif "chars" in ckpt:
                 tokenizer = CharTokenizer("".join(ckpt["chars"]))
             else:
                 data_file = Path("data/frontier_corpus/frontier_technical_corpus.txt")
-                tokenizer = CharTokenizer(data_file.read_text(encoding="utf-8")[:500000]) if data_file.exists() else None
+                if data_file.exists():
+                    raw_txt = data_file.read_text(encoding="utf-8")
+                    tok_500k = CharTokenizer(raw_txt[:500000])
+                    tokenizer = tok_500k if tok_500k.vocab_size == vocab_size else CharTokenizer(raw_txt)
+                else:
+                    tokenizer = None
     else:
         print("[*] No saved checkpoint found. Scaffolding pretrained weights on TinyShakespeare...")
         from train_imf_corpus import load_dataset
@@ -303,7 +347,7 @@ def main():
     if args.prompt:
         print(f"\n[Prompt]: {args.prompt}")
         print("[Response]: ", end="", flush=True)
-        stream_generate(model, tokenizer, args.prompt, max_new_tokens=args.max_tokens, temperature=args.temperature, top_k=args.top_k, device=device, int8_state=args.int8_state, mor_exit_thresh=args.mor_exit_thresh, rep_penalty=args.rep_penalty)
+        stream_generate(model, tokenizer, args.prompt, max_new_tokens=args.max_tokens, temperature=args.temperature, top_k=args.top_k, top_p=args.top_p, device=device, int8_state=args.int8_state, mor_exit_thresh=args.mor_exit_thresh, rep_penalty=args.rep_penalty)
         return
 
     print("Type your prompt and press Enter. Type 'exit' or 'quit' to terminate.\n")
@@ -324,9 +368,11 @@ def main():
                 max_new_tokens=args.max_tokens,
                 temperature=args.temperature,
                 top_k=args.top_k,
+                top_p=args.top_p,
                 device=device,
                 int8_state=args.int8_state,
                 mor_exit_thresh=args.mor_exit_thresh,
+                rep_penalty=args.rep_penalty,
             )
             print()
         except KeyboardInterrupt:

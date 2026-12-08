@@ -28,6 +28,7 @@ class CharTokenizer:
     """Self-contained character-level tokenizer."""
     def __init__(self, text: str):
         chars = sorted(list(set(text)))
+        self.chars = chars
         self.char2idx = {ch: i for i, ch in enumerate(chars)}
         self.idx2char = {i: ch for i, ch in enumerate(chars)}
         self.vocab_size = len(chars)
@@ -69,6 +70,7 @@ class BaselineTransformerLM(nn.Module):
     def __init__(self, vocab_size: int, d_model: int = 128, num_heads: int = 4, n_layers: int = 3):
         super().__init__()
         self.tok_embed = nn.Embedding(vocab_size, d_model)
+        nn.init.normal_(self.tok_embed.weight, mean=0.0, std=1.0 / math.sqrt(d_model))
         self.pos_embed = nn.Parameter(torch.randn(1, 2048, d_model) * 0.02)
         self.blocks = nn.ModuleList([
             BaselineTransformerBlock(d_model, num_heads) for _ in range(n_layers)
@@ -83,6 +85,13 @@ class BaselineTransformerLM(nn.Module):
         for block in self.blocks:
             x = block(x)
         return self.head(self.ln_f(x))
+
+
+class AutocastRMSNorm(nn.RMSNorm):
+    """RMSNorm that casts weight to input dtype so PyTorch dispatches to its fused CUDA kernel under autocast."""
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        w = self.weight.to(x.dtype) if (self.weight is not None and self.weight.dtype != x.dtype) else self.weight
+        return F.rms_norm(x, self.normalized_shape, w, self.eps)
 
 
 class SwiGLU(nn.Module):
@@ -123,7 +132,7 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         self._use_swiglu = swiglu
         self._use_rmsnorm = rmsnorm
         self.conv_kernel_size = max(1, conv_kernel_size)
-        self.ln1 = nn.RMSNorm(d_model) if rmsnorm else nn.LayerNorm(d_model)
+        self.ln1 = AutocastRMSNorm(d_model) if rmsnorm else nn.LayerNorm(d_model)
         self.conv = nn.Conv1d(d_model, d_model, kernel_size=self.conv_kernel_size, padding=self.conv_kernel_size - 1, groups=d_model) if causal_conv else None
         self.savg = MultiHeadSAVGLayer(d_model=d_model, num_heads=num_heads, preset=preset,
                                        per_token_gamma=per_token_gamma, erase=erase, qk_norm=qk_norm, rope=rope)
@@ -147,17 +156,26 @@ class IMFMultiHeadDecoderBlock(nn.Module):
             self.arity_binding = None
             self.continuous_binding = None
 
-        self.ln2 = nn.RMSNorm(d_model) if getattr(self, "_use_rmsnorm", False) else nn.LayerNorm(d_model)
+        self.ln2 = AutocastRMSNorm(d_model) if getattr(self, "_use_rmsnorm", False) else nn.LayerNorm(d_model)
         self.mlp = SwiGLU(d_model) if getattr(self, "_use_swiglu", False) else nn.Sequential(
             nn.Linear(d_model, 4 * d_model),
             nn.GELU(),
             nn.Linear(4 * d_model, d_model)
         )
 
-    def forward(self, x: torch.Tensor, v0: torch.Tensor | None = None, v_res_alpha: torch.Tensor | None = None):
+    def forward(
+        self,
+        x: torch.Tensor,
+        v0: torch.Tensor | None = None,
+        v_res_alpha: torch.Tensor | None = None,
+        return_v: bool = False,
+    ):
         h_in = self.ln1(x)
         if getattr(self, "conv", None) is not None:
             h_in = self.conv(h_in.transpose(1, 2))[:, :, :x.size(1)].transpose(1, 2)
+        v_cur = None
+        if return_v:
+            v_cur = self.savg.W_v(h_in).view(h_in.size(0), h_in.size(1), self.savg.num_heads, self.savg.d_head).transpose(1, 2)
         savg_out = self.savg(h_in, v0=v0, v_res_alpha=v_res_alpha)
         if getattr(self, "out_gate", None) is not None:
             savg_out = savg_out * F.silu(self.out_gate(h_in))
@@ -181,18 +199,28 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         if getattr(self, "ls2", None) is not None:
             mlp_out = mlp_out * self.ls2
         x = x + mlp_out
-        return x
+        return (x, v_cur) if return_v else x
 
-    def step(self, x_t: torch.Tensor, state, int8_state: bool = False):
+    def step(
+        self,
+        x_t: torch.Tensor,
+        state,
+        int8_state: bool = False,
+        v0_t: torch.Tensor | None = None,
+        v_res_alpha: torch.Tensor | None = None,
+        return_v: bool = False,
+    ):
         norm_x = self.ln1(x_t)
         if getattr(self, "conv", None) is not None:
             savg_st, conv_buf = state
             conv_buf = torch.cat([conv_buf[:, :, 1:], norm_x.unsqueeze(-1)], dim=-1)
             norm_x = F.conv1d(conv_buf, self.conv.weight, self.conv.bias, groups=norm_x.size(-1)).squeeze(-1)
-            savg_out, next_savg = self.savg.step(norm_x, savg_st, int8_state=int8_state)
+            v_cur_t = self.savg.W_v(norm_x).view(norm_x.size(0), self.savg.num_heads, self.savg.d_head) if return_v else None
+            savg_out, next_savg = self.savg.step(norm_x, savg_st, int8_state=int8_state, v0_t=v0_t, v_res_alpha=v_res_alpha)
             next_st = (next_savg, conv_buf)
         else:
-            savg_out, next_st = self.savg.step(norm_x, state, int8_state=int8_state)
+            v_cur_t = self.savg.W_v(norm_x).view(norm_x.size(0), self.savg.num_heads, self.savg.d_head) if return_v else None
+            savg_out, next_st = self.savg.step(norm_x, state, int8_state=int8_state, v0_t=v0_t, v_res_alpha=v_res_alpha)
         if getattr(self, "out_gate", None) is not None:
             savg_out = savg_out * F.silu(self.out_gate(norm_x))
         if getattr(self, "ls1", None) is not None:
@@ -202,7 +230,7 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         if getattr(self, "ls2", None) is not None:
             mlp_out = mlp_out * self.ls2
         x_t = x_t + mlp_out
-        return x_t, next_st
+        return (x_t, next_st, v_cur_t) if return_v else (x_t, next_st)
 
 
 class IMFMultiHeadLM(nn.Module):
@@ -218,7 +246,10 @@ class IMFMultiHeadLM(nn.Module):
         self.mor_recursions = max(1, mor_recursions)
         self.cross_layer_kv = cross_layer_kv
         self.tok_embed = nn.Embedding(vocab_size, d_model)
+        nn.init.normal_(self.tok_embed.weight, mean=0.0, std=1.0 / math.sqrt(d_model))
         self.rec_embed = nn.Embedding(self.mor_recursions, d_model) if (recursion_embed and self.mor_recursions > 1) else None
+        if self.rec_embed is not None:
+            nn.init.normal_(self.rec_embed.weight, mean=0.0, std=0.02)
         self.blocks = nn.ModuleList([
             IMFMultiHeadDecoderBlock(
                 d_model, num_heads, preset=preset, per_token_gamma=per_token_gamma, erase=erase,
@@ -228,53 +259,82 @@ class IMFMultiHeadLM(nn.Module):
             for _ in range(n_layers)
         ])
         self.mor_routers = nn.ModuleList([nn.Linear(d_model, 1) for _ in range(self.mor_recursions - 1)]) if self.mor_recursions > 1 else None
+        if self.mor_routers is not None:
+            for rtr in self.mor_routers:
+                nn.init.normal_(rtr.weight, mean=0.0, std=0.02)
+                nn.init.zeros_(rtr.bias)
         self.cross_kv_mix = nn.Parameter(torch.zeros(max(0, n_layers - 1))) if cross_layer_kv and n_layers > 1 else None
         self.last_gate_means: list[float] = []
         self.last_gate_loss: torch.Tensor | None = None
         self.last_early_exits: int = 0
-        self.ln_f = nn.RMSNorm(d_model) if rmsnorm else nn.LayerNorm(d_model)
+        self.ln_f = AutocastRMSNorm(d_model) if rmsnorm else nn.LayerNorm(d_model)
         self.head = nn.Linear(d_model, vocab_size, bias=False)
         if tie_embeddings:
             self.head.weight = self.tok_embed.weight
+        else:
+            nn.init.normal_(self.head.weight, mean=0.0, std=1.0 / math.sqrt(d_model))
         self.mtp_steps = max(1, mtp_steps)
         self.mtp_projs = nn.ModuleList([nn.Linear(d_model, d_model, bias=False) for _ in range(self.mtp_steps - 1)]) if self.mtp_steps > 1 else None
         self.v_res_alpha = nn.Parameter(torch.zeros(max(0, n_layers - 1))) if (v_residual and n_layers > 1) else None
+
+    def enable_compiled_blocks(self):
+        """Compiles shared decoder blocks once without mutating state_dict keys or unrolling MoR loops."""
+        if hasattr(torch, "compile"):
+            object.__setattr__(self, "_compiled_blocks", [torch.compile(b) for b in self.blocks])
 
     def forward(self, idx: torch.Tensor, return_hidden: bool = False, mor_exit_thresh: float = 0.0, cram_halt_eps: float = 0.0):
         x = self.tok_embed(idx)
         gate_means = []
         gate_losses = []
+        compiled_blocks = getattr(self, "_compiled_blocks", None)
+        exec_blocks = compiled_blocks if compiled_blocks is not None else self.blocks
         for r in range(self.mor_recursions):
             active_idx = None
+            gate_pre = None
+            logit_pre = None
             if r > 0 and self.mor_routers is not None and mor_exit_thresh > 0.0 and not torch.compiler.is_compiling():
-                gate_pre = torch.sigmoid(self.mor_routers[r - 1](x))
+                logit_pre = self.mor_routers[r - 1](x)
+                gate_pre = torch.sigmoid(logit_pre)
                 row_active = gate_pre.mean(dim=(1, 2)) >= mor_exit_thresh
                 if not bool(row_active.any()):
                     self.last_early_exits += 1
+                    if not torch.compiler.is_compiling():
+                        gate_means.append(float(gate_pre.mean().item()))
+                    gate_losses.append(F.softplus(logit_pre).mean())
                     break
-                if not bool(row_active.all()):
+                if compiled_blocks is None and not bool(row_active.all()):
                     active_idx = row_active.nonzero(as_tuple=False).squeeze(-1)
             h = x if active_idx is None else x.index_select(0, active_idx)
             if getattr(self, "rec_embed", None) is not None:
                 h = h + self.rec_embed.weight[r]
-            if getattr(self, "rec_embed", None) is not None:
-                h = h + self.rec_embed.weight[r]
             prev_h = None
-            for i, block in enumerate(self.blocks):
+            v0 = None
+            use_vres = getattr(self, "v_res_alpha", None) is not None
+            for i, block in enumerate(exec_blocks):
                 if prev_h is not None and self.cross_kv_mix is not None:
                     h = h + torch.tanh(self.cross_kv_mix[i - 1]) * prev_h
                 prev_h = h
+                need_v0 = use_vres and i == 0
+                v_alpha = self.v_res_alpha[i - 1] if (use_vres and i > 0) else None
+                v_in = v0 if (use_vres and i > 0) else None
                 if self.grad_ckpt and self.training:
-                    h = torch.utils.checkpoint.checkpoint(block, h, use_reentrant=False)
+                    out_blk = torch.utils.checkpoint.checkpoint(
+                        self.blocks[i], h, v_in, v_alpha, need_v0, use_reentrant=False
+                    )
                 else:
-                    h = block(h)
+                    out_blk = block(h, v0=v_in, v_res_alpha=v_alpha, return_v=need_v0)
+                if need_v0:
+                    h, v0 = out_blk
+                else:
+                    h = out_blk
             if r == 0 or self.mor_routers is None:
                 x = h
             else:
-                gate = torch.sigmoid(self.mor_routers[r - 1](x))
+                router_logit = logit_pre if logit_pre is not None else self.mor_routers[r - 1](x)
+                gate = gate_pre if gate_pre is not None else torch.sigmoid(router_logit)
                 if not torch.compiler.is_compiling():
                     gate_means.append(float(gate.mean().item()))
-                gate_losses.append(gate.mean())
+                gate_losses.append(F.softplus(router_logit).mean())
                 if mor_exit_thresh > 0.0:
                     gate = gate * (gate >= mor_exit_thresh).to(gate.dtype)
                 if active_idx is not None:
@@ -309,6 +369,7 @@ class IMFMultiHeadLM(nn.Module):
     def generate_step(self, token_t: torch.Tensor, states, int8_state: bool = False, mor_exit_thresh: float = 0.0):
         x = self.tok_embed(token_t)
         next_states = []
+        use_vres = getattr(self, "v_res_alpha", None) is not None
         for r in range(self.mor_recursions):
             if r > 0 and self.mor_routers is not None and mor_exit_thresh > 0.0 and x.shape[0] == 1 and not torch.compiler.is_compiling():
                 gate = torch.sigmoid(self.mor_routers[r - 1](x))
@@ -322,19 +383,32 @@ class IMFMultiHeadLM(nn.Module):
             if getattr(self, "rec_embed", None) is not None:
                 h = h + self.rec_embed.weight[r]
             prev_h = None
+            v0_t = None
             r_states = []
             for i, block in enumerate(self.blocks):
                 if prev_h is not None and self.cross_kv_mix is not None:
                     h = h + torch.tanh(self.cross_kv_mix[i - 1]) * prev_h
                 prev_h = h
-                h, next_st = block.step(h, states[r][i], int8_state=int8_state)
+                if use_vres and i == 0:
+                    h, next_st, v0_t = block.step(h, states[r][i], int8_state=int8_state, return_v=True)
+                else:
+                    v_alpha = self.v_res_alpha[i - 1] if (use_vres and i > 0) else None
+                    v_in = v0_t if (use_vres and i > 0) else None
+                    h, next_st = block.step(h, states[r][i], int8_state=int8_state, v0_t=v_in, v_res_alpha=v_alpha)
                 r_states.append(next_st)
             next_states.append(r_states)
             x = h if gate is None else (x + gate * (h - x))
         return self.head(self.ln_f(x)), next_states
 
 
-def load_dataset(use_bpe: bool = False, target_vocab_size: int = 500, data_path: str = "", bpe_train_chars: int = 500_000, max_corpus_chars: int = 0):
+def load_dataset(
+    use_bpe: bool = False,
+    target_vocab_size: int = 500,
+    data_path: str = "",
+    bpe_train_chars: int = 500_000,
+    max_corpus_chars: int = 0,
+    bpe_type: str = "auto",
+):
     resolved_path = Path(data_path) if data_path else (Path(__file__).resolve().parents[2] / "data" / "frontier_corpus" / "frontier_technical_corpus.txt")
     if not resolved_path.exists():
         raise FileNotFoundError(f"Missing {resolved_path}")
@@ -342,18 +416,46 @@ def load_dataset(use_bpe: bool = False, target_vocab_size: int = 500, data_path:
     if max_corpus_chars > 0:
         text = text[:max_corpus_chars]
     if use_bpe:
-        from imf.bpe_tokenizer import BPETokenizer
-        bpe_path = Path(__file__).parent / "data" / "shakespeare_bpe.json"
-        if bpe_path.exists():
-            tokenizer = BPETokenizer.load(bpe_path)
+        import hashlib
+        eff_bpe_type = ("code" if target_vocab_size >= 400 else "word") if bpe_type == "auto" else bpe_type
+        tok_cls = None
+        if eff_bpe_type == "code":
+            from imf.code_bpe_tokenizer import CodeBPETokenizer as tok_cls
         else:
-            tokenizer = BPETokenizer()
+            from imf.bpe_tokenizer import BPETokenizer as tok_cls
+
+        st = resolved_path.stat()
+        path_hash = hashlib.sha1(str(resolved_path.resolve()).encode("utf-8")).hexdigest()[:8]
+        cache_dir = Path(__file__).resolve().parents[2] / "data" / "bpe_cache"
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        bpe_key = f"{resolved_path.stem}_{path_hash}_{eff_bpe_type}_v{target_vocab_size}_c{bpe_train_chars}_m{max_corpus_chars}"
+        bpe_path = cache_dir / f"{bpe_key}.json"
+        tok_tensor_path = cache_dir / f"{bpe_key}_s{st.st_size}_t{st.st_mtime_ns}.pt"
+
+        tokenizer = None
+        if bpe_path.exists():
+            loaded_tok = tok_cls.load(bpe_path)
+            # Accept cached tokenizer only if it reached target_vocab_size or exhausted corpus merges at <= target_vocab_size
+            if loaded_tok.vocab_size == target_vocab_size:
+                tokenizer = loaded_tok
+        if tokenizer is None:
+            tokenizer = tok_cls()
             bpe_sample = text[:bpe_train_chars] if bpe_train_chars > 0 else text
             tokenizer.train(bpe_sample, target_vocab_size=target_vocab_size)
             tokenizer.save(bpe_path)
-        encoded = torch.tensor(tokenizer.encode(text), dtype=torch.long)
+            if tok_tensor_path.exists():
+                tok_tensor_path.unlink()
+        tokenizer._tokenizer_type = eff_bpe_type
+
+        if max_corpus_chars == 0 and tok_tensor_path.exists():
+            encoded = torch.load(tok_tensor_path, map_location="cpu", weights_only=True)
+        else:
+            encoded = torch.tensor(tokenizer.encode(text), dtype=torch.long)
+            if max_corpus_chars == 0 and len(text) >= 100_000:
+                torch.save(encoded, tok_tensor_path)
     else:
         tokenizer = CharTokenizer(text)
+        tokenizer._tokenizer_type = "char"
         encoded = torch.tensor(tokenizer.encode(text), dtype=torch.long)
     n = int(0.9 * len(encoded))
     train_data = encoded[:n]
@@ -426,6 +528,7 @@ def run_benchmark(
     mtp_steps: int = 1,
     out_gate: bool = False,
     v_residual: bool = False,
+    bpe_type: str = "auto",
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -433,10 +536,12 @@ def run_benchmark(
     tok_type = f"BPE Subword (target vocab: {bpe_vocab_size})" if use_bpe else "Character"
     print(f"PRETRAINING COMPARISON: Standard Transformer vs IMF Multi-Head SAVG ({tok_type}) on {device}")
     print("=" * 85)
+    if d_model // num_heads > 32:
+        print(f"[!] Perf note: d_head={d_model // num_heads} (>32); --num_heads {max(4, d_model // 32)} (d_head=32) runs ~2x faster in Triton SAVG.")
 
     tokenizer, train_data, val_data = load_dataset(
         use_bpe=use_bpe, target_vocab_size=bpe_vocab_size, data_path=data_path,
-        bpe_train_chars=bpe_train_chars, max_corpus_chars=max_corpus_chars,
+        bpe_train_chars=bpe_train_chars, max_corpus_chars=max_corpus_chars, bpe_type=bpe_type,
     )
     corpus_name = Path(data_path).name if data_path else "frontier_technical_corpus.txt"
     print(f"[*] Dataset: {corpus_name} (Train: {len(train_data):,} tokens, Val: {len(val_data):,} tokens)")
@@ -465,27 +570,34 @@ def run_benchmark(
 
     results = {}
 
-    for name, model in models.items():
+    for name, raw_model in models.items():
         if use_compile and hasattr(torch, "compile"):
-            model = torch.compile(model)
-        params = sum(p.numel() for p in model.parameters())
+            if isinstance(raw_model, IMFMultiHeadLM):
+                raw_model.enable_compiled_blocks()
+                exec_model = raw_model
+            else:
+                exec_model = torch.compile(raw_model)
+        else:
+            exec_model = raw_model
+        params = sum(p.numel() for p in raw_model.parameters())
         print(f"\n[*] Training {name} ({params:,} parameters)...")
-        opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
+        opt = torch.optim.AdamW(raw_model.parameters(), lr=lr, weight_decay=0.01)
         if optimizer == "muon":
             # Muon-style orthogonalized momentum for 2D hidden weights, AdamW for others
-            muon_params = [p for n, p in model.named_parameters() if p.requires_grad and p.ndim == 2 and "embed" not in n and "head" not in n]
-            other_params = [p for n, p in model.named_parameters() if p.requires_grad and not (p.ndim == 2 and "embed" not in n and "head" not in n)]
+            muon_params = [p for n, p in raw_model.named_parameters() if p.requires_grad and p.ndim == 2 and "embed" not in n and "head" not in n]
+            other_params = [p for n, p in raw_model.named_parameters() if p.requires_grad and not (p.ndim == 2 and "embed" not in n and "head" not in n)]
             opt = torch.optim.AdamW([
                 {"params": muon_params, "lr": lr * 1.5, "weight_decay": 0.01},
                 {"params": other_params, "lr": lr, "weight_decay": 0.01},
             ])
         spec_mon = None
-        if spectral_monitor and isinstance(model, IMFMultiHeadLM):
+        if spectral_monitor and isinstance(raw_model, IMFMultiHeadLM):
             from imf.spectral_diagnostics import SpectralMonitor
             spec_mon = SpectralMonitor(dim=d_model)
 
-        model.train()
+        raw_model.train()
         t0 = time.perf_counter()
+        t_steady0 = t0
         step_losses = []
 
         for step in range(1, train_steps + 1):
@@ -502,24 +614,24 @@ def run_benchmark(
             for _ in range(grad_accum):
                 x, y = get_batch(train_data, batch_size=batch_size, seq_len=seq_len, device=device)
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(use_bf16 and device.type == "cuda")):
-                    logits, h_out = model(x, return_hidden=True, mor_exit_thresh=mor_exit_thresh, cram_halt_eps=cram_halt_eps) if isinstance(model, IMFMultiHeadLM) else (model(x), None)
+                    logits, h_out = exec_model(x, return_hidden=True, mor_exit_thresh=mor_exit_thresh, cram_halt_eps=cram_halt_eps) if isinstance(raw_model, IMFMultiHeadLM) else (exec_model(x), None)
                     loss = F.cross_entropy(logits.view(-1, tokenizer.vocab_size), y.view(-1))
-                    if isinstance(model, IMFMultiHeadLM) and model.mtp_projs is not None and h_out is not None:
+                    if isinstance(raw_model, IMFMultiHeadLM) and raw_model.mtp_projs is not None and h_out is not None:
                         mtp_loss = 0.0
-                        for k_idx, proj in enumerate(model.mtp_projs):
+                        for k_idx, proj in enumerate(raw_model.mtp_projs):
                             shift = k_idx + 1
                             if x.size(1) > shift:
-                                mtp_logits = model.head(proj(h_out[:, :-shift, :]))
+                                mtp_logits = raw_model.head(proj(h_out[:, :-shift, :]))
                                 mtp_loss = mtp_loss + F.cross_entropy(
                                     mtp_logits.reshape(-1, tokenizer.vocab_size),
                                     y[:, shift:].reshape(-1),
                                 )
-                        loss = loss + (0.2 / len(model.mtp_projs)) * mtp_loss
-                    if mor_gate_reg > 0.0 and isinstance(model, IMFMultiHeadLM) and model.last_gate_loss is not None:
-                        loss = loss + mor_gate_reg * model.last_gate_loss
+                        loss = loss + (0.2 / len(raw_model.mtp_projs)) * mtp_loss
+                    if mor_gate_reg > 0.0 and isinstance(raw_model, IMFMultiHeadLM) and raw_model.last_gate_loss is not None:
+                        loss = loss + mor_gate_reg * raw_model.last_gate_loss
                 (loss / grad_accum).backward()
                 total_loss_val += float(loss.item()) / grad_accum
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_(raw_model.parameters(), 1.0)
             if optimizer == "muon":
                 with torch.no_grad():
                     for p in opt.param_groups[0]["params"]:
@@ -532,13 +644,17 @@ def run_benchmark(
                             p.grad.copy_(g.to(p.grad.dtype))
             opt.step()
             step_losses.append(total_loss_val)
+            if step == 1 and train_steps > 1:
+                if device.type == "cuda":
+                    torch.cuda.synchronize()
+                t_steady0 = time.perf_counter()
 
             if step % 50 == 0 or step == 1:
                 print(f"  Step {step:3d}/{train_steps} | Train Loss: {loss.item():.4f}")
-            if isinstance(model, IMFMultiHeadLM) and step % 1000 == 0:
+            if isinstance(raw_model, IMFMultiHeadLM) and step % 1000 == 0:
                 from imf.spectral_diagnostics import pca_scalar_metrics
                 with torch.no_grad():
-                    _, h_tmp = model(x, return_hidden=True)
+                    _, h_tmp = raw_model(x, return_hidden=True)
                 h_flat = h_tmp.reshape(-1, h_tmp.size(-1)).float()
                 if spec_mon is not None:
                     spec_mon.update(h_flat)
@@ -547,33 +663,38 @@ def run_benchmark(
                 warn = " [WARN: low eff_rank]" if er < 4.0 else ""
                 print(f"    [PCA step {step}] eff_rank={er:.2f} | top1={pm.get('pca_top1_ratio', 0):.3f}{warn}")
 
-        train_time = (time.perf_counter() - t0) * 1000
+        if device.type == "cuda":
+            torch.cuda.synchronize()
+        t_end = time.perf_counter()
+        train_time = (t_end - t0) * 1000
         ms_per_step = train_time / train_steps
+        steady_ms_per_step = ((t_end - t_steady0) * 1000 / (train_steps - 1)) if train_steps > 1 else ms_per_step
 
         # Validation Perplexity
-        val_loss, val_ppl = evaluate_perplexity(model, val_data, seq_len=seq_len, device=device)
-        print(f"  [+] Val Loss: {val_loss:.4f} | Val Perplexity: {val_ppl:.2f} | Time: {train_time:.1f} ms ({ms_per_step:.2f} ms/step)")
+        val_loss, val_ppl = evaluate_perplexity(raw_model, val_data, seq_len=seq_len, device=device)
+        print(f"  [+] Val Loss: {val_loss:.4f} | Val Perplexity: {val_ppl:.2f} | Time: {train_time:.1f} ms ({ms_per_step:.2f} ms/step; steady {steady_ms_per_step:.2f} ms/step)")
 
         extra_metrics = {}
-        if isinstance(model, IMFMultiHeadLM):
+        if isinstance(raw_model, IMFMultiHeadLM):
             from imf.spectral_diagnostics import pca_scalar_metrics
-            model.eval()
+            raw_model.eval()
             with torch.no_grad():
                 vx, _ = get_batch(val_data, batch_size=min(16, batch_size), seq_len=seq_len, device=device)
-                _, h_val = model(vx, return_hidden=True)
+                _, h_val = raw_model(vx, return_hidden=True)
             h_val_flat = h_val.reshape(-1, h_val.size(-1)).float()
             pca_m = pca_scalar_metrics(h_val_flat, prefix="pca_")
             extra_metrics.update(pca_m)
             extra_metrics["spectral_collapsed"] = bool(pca_m.get("pca_effective_rank", 0.0) < 4.0)
+            extra_metrics["mor_early_exits"] = int(raw_model.last_early_exits)
             if spec_mon is not None:
                 spec_mon.update(h_val_flat)
                 extra_metrics["spectral_monitor"] = spec_mon.report()
-            if model.last_gate_means:
-                extra_metrics["mor_gate_means"] = model.last_gate_means
-            if model.cross_kv_mix is not None:
-                extra_metrics["cross_kv_mix"] = [round(float(torch.tanh(w).item()), 4) for w in model.cross_kv_mix]
+            if raw_model.last_gate_means:
+                extra_metrics["mor_gate_means"] = raw_model.last_gate_means
+            if raw_model.cross_kv_mix is not None:
+                extra_metrics["cross_kv_mix"] = [round(float(torch.tanh(w).item()), 4) for w in raw_model.cross_kv_mix]
             print(f"  [+] PCA: eff_rank={pca_m.get('pca_effective_rank', 0):.2f} | erank_ratio={pca_m.get('pca_erank_ratio', 0):.3f} | top1={pca_m.get('pca_top1_ratio', 0):.3f}" +
-                  (f" | MoR gates={[round(g, 3) for g in model.last_gate_means]}" if model.last_gate_means else ""))
+                  (f" | MoR gates={[round(g, 3) for g in raw_model.last_gate_means]}" if raw_model.last_gate_means else ""))
 
         results[name] = {
             "params": params,
@@ -581,6 +702,7 @@ def run_benchmark(
             "val_loss": val_loss,
             "val_ppl": val_ppl,
             "ms_per_step": ms_per_step,
+            "steady_ms_per_step": steady_ms_per_step,
             **extra_metrics,
         }
 
@@ -588,11 +710,13 @@ def run_benchmark(
             ckpt_path = Path(save_checkpoint)
             ckpt_path.parent.mkdir(parents=True, exist_ok=True)
             tok_meta = {
-                "vocab": tokenizer.vocab if hasattr(tokenizer, "vocab") else None,
+                "tokenizer_type": getattr(tokenizer, "_tokenizer_type", "bpe" if use_bpe else "char"),
+                "vocab": tokenizer.vocab if hasattr(tokenizer, "vocab") else getattr(tokenizer, "char2idx", None),
                 "merges": tokenizer.merges if hasattr(tokenizer, "merges") else None,
+                "chars": "".join(tokenizer.chars) if hasattr(tokenizer, "chars") else None,
             }
             torch.save({
-                "model_state": model.state_dict(),
+                "model_state": raw_model.state_dict(),
                 "vocab_size": tokenizer.vocab_size,
                 "bpe_vocab_size": bpe_vocab_size if use_bpe else 0,
                 "d_model": d_model,
@@ -627,9 +751,10 @@ def run_benchmark(
                 st_path = Path(save_safetensors)
                 st_path.parent.mkdir(parents=True, exist_ok=True)
                 sd = {}
-                for k, v in model.state_dict().items():
+                for k, v in raw_model.state_dict().items():
                     t = v.detach().cpu().contiguous()
-                    if quantize_export == "int8" and t.is_floating_point() and t.ndim >= 2:
+                    is_vocab_param = ("tok_embed" in k) or (k == "head.weight")
+                    if (quantize_export == "int8" or (quantize_export == "int4" and is_vocab_param)) and t.is_floating_point() and t.ndim >= 2:
                         scale = (t.abs().max() / 127.0).clamp(min=1e-8)
                         sd[k] = (t / scale).round().clamp(-127, 127).to(torch.int8)
                         sd[f"{k}.__scale__"] = scale.to(torch.float32)
@@ -724,6 +849,7 @@ if __name__ == "__main__":
     parser.add_argument("--mtp_steps", type=int, default=1, help="Multi-Token Prediction heads (>1 adds auxiliary future-token loss)")
     parser.add_argument("--out_gate", action="store_true", help="Add SiLU output gate on SAVG before residual")
     parser.add_argument("--v_residual", action="store_true", help="Enable Value Residual mixing from layer 0")
+    parser.add_argument("--bpe_type", type=str, default="auto", choices=["auto", "code", "word"], help="BPE tokenizer variant ('code' preserves exact whitespace/newlines)")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -771,4 +897,5 @@ if __name__ == "__main__":
         mtp_steps=args.mtp_steps,
         out_gate=args.out_gate,
         v_residual=args.v_residual,
+        bpe_type=args.bpe_type,
     )

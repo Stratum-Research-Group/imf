@@ -319,6 +319,10 @@ class SAVGPerTokenGammaFunction(torch.autograd.Function):
         return dU, dV, dQ, dg, dgs, dga, None
 
 
+_dynamo_disable = torch._dynamo.disable if hasattr(torch, "_dynamo") else (lambda fn: fn)
+
+
+@_dynamo_disable
 def savg_scan_pertoken(U, V, Q, g, gs, ga, use_triton=True):
     """Autograd-enabled SAVG scan with per-token decays gs, ga of shape [B, T]."""
     return SAVGPerTokenGammaFunction.apply(U, V, Q, g, gs, ga, use_triton)

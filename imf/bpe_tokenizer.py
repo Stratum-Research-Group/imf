@@ -24,6 +24,7 @@ class BPETokenizer:
             self.vocab = {tok: idx for idx, tok in enumerate(self.special_tokens)}
             self.inverse_vocab = {idx: tok for tok, idx in self.vocab.items()}
             self.merges = []
+        self._bpe_ranks: Dict[Tuple[str, str], int] = {pair: i for i, pair in enumerate(self.merges)}
         self._word_cache: Dict[str, List[int]] = {}
 
     @property
@@ -107,6 +108,8 @@ class BPETokenizer:
             self.merges.append(best_pair)
 
         self.inverse_vocab = {idx: tok for tok, idx in self.vocab.items()}
+        self._bpe_ranks = {pair: i for i, pair in enumerate(self.merges)}
+        self._word_cache.clear()
 
     def encode(self, text: str, add_special_tokens: bool = False) -> List[int]:
         """Encode text string into list of token IDs with subword memoization."""
@@ -121,19 +124,30 @@ class BPETokenizer:
                 continue
 
             word_tuple = tuple(list(word) + ["</w>"])
-            for pair in self.merges:
-                first, second = pair
-                merged = first + second
-                new_word = []
-                i = 0
-                while i < len(word_tuple):
-                    if i < len(word_tuple) - 1 and word_tuple[i] == first and word_tuple[i + 1] == second:
-                        new_word.append(merged)
-                        i += 2
-                    else:
-                        new_word.append(word_tuple[i])
-                        i += 1
-                word_tuple = tuple(new_word)
+            if len(word_tuple) > 1 and self._bpe_ranks:
+                while len(word_tuple) > 1:
+                    min_rank = float("inf")
+                    best_pair = None
+                    for i in range(len(word_tuple) - 1):
+                        p = (word_tuple[i], word_tuple[i + 1])
+                        r = self._bpe_ranks.get(p, float("inf"))
+                        if r < min_rank:
+                            min_rank = r
+                            best_pair = p
+                    if best_pair is None:
+                        break
+                    first, second = best_pair
+                    merged = first + second
+                    new_word = []
+                    i = 0
+                    while i < len(word_tuple):
+                        if i < len(word_tuple) - 1 and word_tuple[i] == first and word_tuple[i + 1] == second:
+                            new_word.append(merged)
+                            i += 2
+                        else:
+                            new_word.append(word_tuple[i])
+                            i += 1
+                    word_tuple = tuple(new_word)
 
             w_toks = [self.vocab.get(sym, self.unk_id) for sym in word_tuple]
             self._word_cache[word] = w_toks
@@ -144,14 +158,14 @@ class BPETokenizer:
 
         return tokens
 
-    def decode(self, indices: List[int]) -> str:
+    def decode(self, indices: List[int], strip: bool = True) -> str:
         """Decode list of token IDs back into string."""
         tokens = [self.inverse_vocab.get(idx, "") for idx in indices]
         # Remove special tokens
         filtered = [tok for tok in tokens if tok not in self.special_tokens]
         # Reconstruct words from </w> marker
         joined = "".join(filtered).replace("</w>", " ")
-        return joined.strip()
+        return joined.strip() if strip else joined
 
     def save(self, filepath: Union[str, Path]):
         path = Path(filepath)

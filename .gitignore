@@ -47,6 +47,8 @@ checkpoints/
 bin/
 data/expanded_corpus/
 data/hybrid_corpus/
+data/bpe_cache/
+scripts/training/data/
 
 # IDE / Editor artifacts
 .vscode/

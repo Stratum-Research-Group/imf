@@ -81,18 +81,18 @@ def test_streaming_step_equals_scan_cpu():
 
 
 @needs_cuda
-@pytest.mark.parametrize("D", [5, 22, 32])
+@pytest.mark.parametrize("D", [5, 22, 32, 64])
 def test_triton_forward_matches_reference(D):
-    ins = _inputs(B=2, T=17, D=D, dtype=torch.float32)
+    ins = _inputs(B=2, T=70, D=D, dtype=torch.float32)
     ins = [x.cuda() for x in ins]
     out = savg_scan_erase(*ins, use_triton=True)
     assert torch.allclose(out, pytorch_reference_savg_scan_erase(*ins), atol=1e-4, rtol=1e-4)
 
 
 @needs_cuda
-@pytest.mark.parametrize("D", [5, 22, 32])
+@pytest.mark.parametrize("D", [5, 22, 32, 64])
 def test_triton_backward_matches_analytic_all_inputs(D):
-    ins = [x.cuda().requires_grad_(True) for x in _inputs(B=2, T=17, D=D, dtype=torch.float32)]
+    ins = [x.cuda().requires_grad_(True) for x in _inputs(B=2, T=70, D=D, dtype=torch.float32)]
     out = savg_scan_erase(*ins, use_triton=True)
     do = torch.randn_like(out)
     (out * do).sum().backward()

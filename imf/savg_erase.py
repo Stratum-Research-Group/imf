@@ -151,22 +151,26 @@ if HAS_TRITON:
         S = tl.zeros([BLOCK_D, BLOCK_D], dtype=tl.float32)
         A = tl.zeros([BLOCK_D, BLOCK_D], dtype=tl.float32)
         for t in range(0, T):
-            u = tl.load(U_ptr + pid_b * s_ub + t * s_ut + o * s_ud, mask=m, other=0.0)
-            v = tl.load(V_ptr + pid_b * s_vb + t * s_vt + o * s_vd, mask=m, other=0.0)
-            q = tl.load(Q_ptr + pid_b * s_qb + t * s_qt + o * s_qd, mask=m, other=0.0)
-            g = tl.load(g_ptr + pid_b * s_gb + t * s_gt)
-            gs = tl.load(gs_ptr + pid_b * s_gb + t * s_gt)
-            ga = tl.load(ga_ptr + pid_b * s_gb + t * s_gt)
-            be = tl.load(be_ptr + pid_b * s_gb + t * s_gt)
+            u = tl.load(U_ptr + pid_b * s_ub + t * s_ut + o * s_ud, mask=m, other=0.0).to(tl.float32)
+            v = tl.load(V_ptr + pid_b * s_vb + t * s_vt + o * s_vd, mask=m, other=0.0).to(tl.float32)
+            q = tl.load(Q_ptr + pid_b * s_qb + t * s_qt + o * s_qd, mask=m, other=0.0).to(tl.float32)
+            g = tl.load(g_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+            gs = tl.load(gs_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+            ga = tl.load(ga_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+            be = tl.load(be_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
             Sd = gs * S
             Ad = ga * A
-            nu = tl.sqrt(tl.sum(v.to(tl.float32) * v.to(tl.float32)) + 1e-24)
+            nu = tl.sqrt(tl.sum(v * v) + 1e-24)
             kh = v / nu
             r = tl.sum((Sd + Ad) * kh[None, :], axis=1)
-            e = -be * (r[:, None] * kh[None, :])
-            P = u[:, None] * v[None, :]
-            S = Sd + g * 0.5 * (P + tl.trans(P)) + 0.5 * (e + tl.trans(e))
-            A = Ad + g * 0.5 * (P - tl.trans(P)) + 0.5 * (e - tl.trans(e))
+            uv = u[:, None] * v[None, :]
+            vu = v[:, None] * u[None, :]
+            rk = r[:, None] * kh[None, :]
+            kr = kh[:, None] * r[None, :]
+            hg = 0.5 * g
+            hbe = 0.5 * be
+            S = Sd + hg * (uv + vu) - hbe * (rk + kr)
+            A = Ad + hg * (uv - vu) - hbe * (rk - kr)
             out = tl.sum((S + A) * q[None, :], axis=1)
             tl.store(Out_ptr + pid_b * s_ob + t * s_ot + o * s_od, out, mask=m)
 
@@ -174,150 +178,221 @@ if HAS_TRITON:
     def _er_bwd_kernel(
         U_ptr, V_ptr, Q_ptr, g_ptr, gs_ptr, ga_ptr, be_ptr, dOut_ptr,
         dU_ptr, dV_ptr, dQ_ptr, dg_ptr, dgs_ptr, dga_ptr, dbe_ptr,
-        Sf_ptr, Af_ptr,
-        T, D,
+        Sckpt_ptr, Ackpt_ptr, Sbuf_ptr, Abuf_ptr,
+        T, D, NC, chunk_t,
         s_ub, s_ut, s_ud, s_vb, s_vt, s_vd, s_qb, s_qt, s_qd,
         s_gb, s_gt, s_dob, s_dot, s_dod,
         s_dub, s_dut, s_dud, s_dvb, s_dvt, s_dvd, s_dqb, s_dqt, s_dqd,
-        s_sb, s_st, s_sd1, s_sd2,
+        s_cb, s_cc, s_cd1, s_cd2,
+        s_bb, s_bt, s_bd1, s_bd2,
         BLOCK_D: tl.constexpr,
     ):
         pid_b = tl.program_id(axis=0)
         o = tl.arange(0, BLOCK_D)
         m = o < D
         m2d = m[:, None] & m[None, :]
+        d2d_c = o[:, None] * s_cd1 + o[None, :] * s_cd2
+        d2d_b = o[:, None] * s_bd1 + o[None, :] * s_bd2
 
-        # forward sweep: save S_t, A_t
+        # 1. Forward checkpoint sweep: store (S, A) only at chunk boundaries (zero tl.trans)
         S = tl.zeros([BLOCK_D, BLOCK_D], dtype=tl.float32)
         A = tl.zeros([BLOCK_D, BLOCK_D], dtype=tl.float32)
-        for t in range(0, T):
-            u = tl.load(U_ptr + pid_b * s_ub + t * s_ut + o * s_ud, mask=m, other=0.0)
-            v = tl.load(V_ptr + pid_b * s_vb + t * s_vt + o * s_vd, mask=m, other=0.0)
-            g = tl.load(g_ptr + pid_b * s_gb + t * s_gt)
-            gs = tl.load(gs_ptr + pid_b * s_gb + t * s_gt)
-            ga = tl.load(ga_ptr + pid_b * s_gb + t * s_gt)
-            be = tl.load(be_ptr + pid_b * s_gb + t * s_gt)
-            Sd = gs * S
-            Ad = ga * A
-            nu = tl.sqrt(tl.sum(v.to(tl.float32) * v.to(tl.float32)) + 1e-24)
-            kh = v / nu
-            r = tl.sum((Sd + Ad) * kh[None, :], axis=1)
-            e = -be * (r[:, None] * kh[None, :])
-            P = u[:, None] * v[None, :]
-            S = Sd + g * 0.5 * (P + tl.trans(P)) + 0.5 * (e + tl.trans(e))
-            A = Ad + g * 0.5 * (P - tl.trans(P)) + 0.5 * (e - tl.trans(e))
-            off = pid_b * s_sb + t * s_st + o[:, None] * s_sd1 + o[None, :] * s_sd2
-            tl.store(Sf_ptr + off, S, mask=m2d)
-            tl.store(Af_ptr + off, A, mask=m2d)
+        for c in range(0, NC):
+            c_off = pid_b * s_cb + c * s_cc + d2d_c
+            tl.store(Sckpt_ptr + c_off, S, mask=m2d)
+            tl.store(Ackpt_ptr + c_off, A, mask=m2d)
+            t_base = c * chunk_t
+            c_len = tl.minimum(chunk_t, T - t_base)
+            for k in range(0, c_len):
+                t = t_base + k
+                u = tl.load(U_ptr + pid_b * s_ub + t * s_ut + o * s_ud, mask=m, other=0.0).to(tl.float32)
+                v = tl.load(V_ptr + pid_b * s_vb + t * s_vt + o * s_vd, mask=m, other=0.0).to(tl.float32)
+                g = tl.load(g_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+                gs = tl.load(gs_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+                ga = tl.load(ga_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+                be = tl.load(be_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+                Sd = gs * S
+                Ad = ga * A
+                nu = tl.sqrt(tl.sum(v * v) + 1e-24)
+                kh = v / nu
+                r = tl.sum((Sd + Ad) * kh[None, :], axis=1)
+                uv = u[:, None] * v[None, :]
+                vu = v[:, None] * u[None, :]
+                rk = r[:, None] * kh[None, :]
+                kr = kh[:, None] * r[None, :]
+                hg = 0.5 * g
+                hbe = 0.5 * be
+                S = Sd + hg * (uv + vu) - hbe * (rk + kr)
+                A = Ad + hg * (uv - vu) - hbe * (rk - kr)
 
-        # reverse adjoint sweep
+        # 2. Reverse chunked adjoint sweep (aS kept symmetric, aA kept antisymmetric, zero tl.trans)
         aS = tl.zeros([BLOCK_D, BLOCK_D], dtype=tl.float32)
         aA = tl.zeros([BLOCK_D, BLOCK_D], dtype=tl.float32)
-        for t_step in range(0, T):
-            t = T - 1 - t_step
-            u = tl.load(U_ptr + pid_b * s_ub + t * s_ut + o * s_ud, mask=m, other=0.0)
-            v = tl.load(V_ptr + pid_b * s_vb + t * s_vt + o * s_vd, mask=m, other=0.0)
-            q = tl.load(Q_ptr + pid_b * s_qb + t * s_qt + o * s_qd, mask=m, other=0.0)
-            do = tl.load(dOut_ptr + pid_b * s_dob + t * s_dot + o * s_dod, mask=m, other=0.0)
-            g = tl.load(g_ptr + pid_b * s_gb + t * s_gt)
-            gs = tl.load(gs_ptr + pid_b * s_gb + t * s_gt)
-            ga = tl.load(ga_ptr + pid_b * s_gb + t * s_gt)
-            be = tl.load(be_ptr + pid_b * s_gb + t * s_gt)
+        for c_rev in range(0, NC):
+            c = NC - 1 - c_rev
+            t_base = c * chunk_t
+            c_len = tl.minimum(chunk_t, T - t_base)
+            c_off = pid_b * s_cb + c * s_cc + d2d_c
+            S = tl.load(Sckpt_ptr + c_off, mask=m2d, other=0.0)
+            A = tl.load(Ackpt_ptr + c_off, mask=m2d, other=0.0)
+            for k in range(0, c_len):
+                b_off = pid_b * s_bb + k * s_bt + d2d_b
+                tl.store(Sbuf_ptr + b_off, S, mask=m2d)
+                tl.store(Abuf_ptr + b_off, A, mask=m2d)
+                t = t_base + k
+                u = tl.load(U_ptr + pid_b * s_ub + t * s_ut + o * s_ud, mask=m, other=0.0).to(tl.float32)
+                v = tl.load(V_ptr + pid_b * s_vb + t * s_vt + o * s_vd, mask=m, other=0.0).to(tl.float32)
+                g = tl.load(g_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+                gs = tl.load(gs_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+                ga = tl.load(ga_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+                be = tl.load(be_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+                Sd = gs * S
+                Ad = ga * A
+                nu = tl.sqrt(tl.sum(v * v) + 1e-24)
+                kh = v / nu
+                r = tl.sum((Sd + Ad) * kh[None, :], axis=1)
+                uv = u[:, None] * v[None, :]
+                vu = v[:, None] * u[None, :]
+                rk = r[:, None] * kh[None, :]
+                kr = kh[:, None] * r[None, :]
+                hg = 0.5 * g
+                hbe = 0.5 * be
+                S = Sd + hg * (uv + vu) - hbe * (rk + kr)
+                A = Ad + hg * (uv - vu) - hbe * (rk - kr)
 
-            off_t = pid_b * s_sb + t * s_st + o[:, None] * s_sd1 + o[None, :] * s_sd2
-            off_p = pid_b * s_sb + (t - 1) * s_st + o[:, None] * s_sd1 + o[None, :] * s_sd2
-            has_prev = t > 0
-            s_t = tl.load(Sf_ptr + off_t, mask=m2d, other=0.0)
-            a_t = tl.load(Af_ptr + off_t, mask=m2d, other=0.0)
-            s_p = tl.load(Sf_ptr + off_p, mask=m2d & has_prev, other=0.0)
-            a_p = tl.load(Af_ptr + off_p, mask=m2d & has_prev, other=0.0)
+            # S, A now hold S_{t_base + c_len - 1}, A_{t_base + c_len - 1}; carry backward in registers!
+            st = S
+            at = A
+            for k_rev in range(0, c_len):
+                k = c_len - 1 - k_rev
+                t = t_base + k
+                u = tl.load(U_ptr + pid_b * s_ub + t * s_ut + o * s_ud, mask=m, other=0.0).to(tl.float32)
+                v = tl.load(V_ptr + pid_b * s_vb + t * s_vt + o * s_vd, mask=m, other=0.0).to(tl.float32)
+                q = tl.load(Q_ptr + pid_b * s_qb + t * s_qt + o * s_qd, mask=m, other=0.0).to(tl.float32)
+                do = tl.load(dOut_ptr + pid_b * s_dob + t * s_dot + o * s_dod, mask=m, other=0.0).to(tl.float32)
+                g = tl.load(g_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+                gs = tl.load(gs_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+                ga = tl.load(ga_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
+                be = tl.load(be_ptr + pid_b * s_gb + t * s_gt).to(tl.float32)
 
-            dq = tl.sum(tl.trans(s_t + a_t) * do[None, :], axis=1)
-            tl.store(dQ_ptr + pid_b * s_dqb + t * s_dqt + o * s_dqd, dq, mask=m)
+                b_off = pid_b * s_bb + k * s_bt + d2d_b
+                sp = tl.load(Sbuf_ptr + b_off, mask=m2d, other=0.0)
+                ap = tl.load(Abuf_ptr + b_off, mask=m2d, other=0.0)
 
-            d_net = do[:, None] * q[None, :]
-            aS = aS + 0.5 * (d_net + tl.trans(d_net))
-            aA = aA + 0.5 * (d_net - tl.trans(d_net))
-            G = 0.5 * (aS + tl.trans(aS)) + 0.5 * (aA - tl.trans(aA))
+                dq = tl.sum((st + at) * do[:, None], axis=0)
+                tl.store(dQ_ptr + pid_b * s_dqb + t * s_dqt + o * s_dqd, dq, mask=m)
 
-            P = u[:, None] * v[None, :]
-            Sd = gs * s_p
-            Ad = ga * a_p
-            M = Sd + Ad
-            nu = tl.sqrt(tl.sum(v.to(tl.float32) * v.to(tl.float32)) + 1e-24)
-            kh = v / nu
-            r = tl.sum(M * kh[None, :], axis=1)
-            Gkh = tl.sum(G * kh[None, :], axis=1)
+                doq = do[:, None] * q[None, :]
+                qdo = q[:, None] * do[None, :]
+                aS = aS + 0.5 * (doq + qdo)
+                aA = aA + 0.5 * (doq - qdo)
+                G = aS + aA
 
-            tl.store(dg_ptr + pid_b * s_gb + t * s_gt, tl.sum(G * P))
-            tl.store(dbe_ptr + pid_b * s_gb + t * s_gt, -tl.sum(r * Gkh))
-            dr = -be * Gkh
-            dkh = -be * tl.sum(tl.trans(G) * r[None, :], axis=1) + tl.sum(tl.trans(M) * dr[None, :], axis=1)
-            dM = dr[:, None] * kh[None, :]
-            dSd = aS + dM
-            dAd = aA + dM
-            tl.store(dgs_ptr + pid_b * s_gb + t * s_gt, tl.sum(dSd * s_p))
-            tl.store(dga_ptr + pid_b * s_gb + t * s_gt, tl.sum(dAd * a_p))
+                M = gs * sp + ga * ap
+                nu = tl.sqrt(tl.sum(v * v) + 1e-24)
+                kh = v / nu
+                r = tl.sum(M * kh[None, :], axis=1)
+                Gkh = tl.sum(G * kh[None, :], axis=1)
+                Gv = tl.sum(G * v[None, :], axis=1)
 
-            du = g * tl.sum(G * v[None, :], axis=1)
-            dv_p = g * tl.sum(tl.trans(G) * u[None, :], axis=1)
-            dv_kh = (dkh - kh * tl.sum(kh * dkh)) / nu
-            tl.store(dU_ptr + pid_b * s_dub + t * s_dut + o * s_dud, du, mask=m)
-            tl.store(dV_ptr + pid_b * s_dvb + t * s_dvt + o * s_dvd, dv_p + dv_kh, mask=m)
+                tl.store(dg_ptr + pid_b * s_gb + t * s_gt, tl.sum(u * Gv))
+                tl.store(dbe_ptr + pid_b * s_gb + t * s_gt, -tl.sum(r * Gkh))
+                dr = -be * Gkh
+                dkh = -be * tl.sum(G * r[:, None], axis=0) + tl.sum(M * dr[:, None], axis=0)
 
-            aS = gs * dSd
-            aA = ga * dAd
+                drk = dr[:, None] * kh[None, :]
+                kdr = kh[:, None] * dr[None, :]
+                dSd_sym = aS + 0.5 * (drk + kdr)
+                dAd_anti = aA + 0.5 * (drk - kdr)
+                tl.store(dgs_ptr + pid_b * s_gb + t * s_gt, tl.sum(dSd_sym * sp))
+                tl.store(dga_ptr + pid_b * s_gb + t * s_gt, tl.sum(dAd_anti * ap))
+
+                tl.store(dU_ptr + pid_b * s_dub + t * s_dut + o * s_dud, g * Gv, mask=m)
+                dv_p = g * tl.sum(G * u[:, None], axis=0)
+                dv_kh = (dkh - kh * tl.sum(kh * dkh)) / nu
+                tl.store(dV_ptr + pid_b * s_dvb + t * s_dvt + o * s_dvd, dv_p + dv_kh, mask=m)
+
+                aS = gs * dSd_sym
+                aA = ga * dAd_anti
+                st = sp
+                at = ap
 
 
 class SAVGEraseFunction(torch.autograd.Function):
     @staticmethod
     def forward(ctx, U, V, Q, g, gs, ga, beta, use_triton=True):
         orig_dtype = U.dtype
-        cast_fp32 = orig_dtype in (torch.float16, torch.bfloat16)
-        U, V, Q, g, gs, ga, beta = (x.contiguous().float() if cast_fp32 else x.contiguous() for x in (U, V, Q, g, gs, ga, beta))
-        ctx.save_for_backward(U, V, Q, g, gs, ga, beta)
-        ctx.use_triton = use_triton
-        ctx.orig_dtype = orig_dtype
         if use_triton and HAS_TRITON and U.is_cuda:
+            U, V, Q, g, gs, ga, beta = (x.contiguous() for x in (U, V, Q, g, gs, ga, beta))
+            ctx.save_for_backward(U, V, Q, g, gs, ga, beta)
+            ctx.use_triton = True
+            ctx.orig_dtype = orig_dtype
             B, T, D = U.shape
             Out = torch.empty_like(U)
+            BD = triton.next_power_of_2(D)
+            nw = 8 if BD >= 64 else 4
             _er_fwd_kernel[(B,)](
                 U, V, Q, g, gs, ga, beta, Out, T, D,
                 U.stride(0), U.stride(1), U.stride(2), V.stride(0), V.stride(1), V.stride(2),
                 Q.stride(0), Q.stride(1), Q.stride(2), g.stride(0), g.stride(1),
                 Out.stride(0), Out.stride(1), Out.stride(2),
-                BLOCK_D=triton.next_power_of_2(D),
+                BLOCK_D=BD,
+                num_warps=nw,
             )
-            return Out.to(orig_dtype)
+            return Out
+        cast_fp32 = orig_dtype in (torch.float16, torch.bfloat16)
+        U, V, Q, g, gs, ga, beta = (x.contiguous().float() if cast_fp32 else x.contiguous() for x in (U, V, Q, g, gs, ga, beta))
+        ctx.save_for_backward(U, V, Q, g, gs, ga, beta)
+        ctx.use_triton = False
+        ctx.orig_dtype = orig_dtype
         with torch.enable_grad():
             return pytorch_reference_savg_scan_erase(U, V, Q, g, gs, ga, beta).detach().to(orig_dtype)
 
     @staticmethod
     def backward(ctx, grad_out):
         U, V, Q, g, gs, ga, beta = ctx.saved_tensors
-        grad_out = grad_out.contiguous().float() if ctx.orig_dtype in (torch.float16, torch.bfloat16) else grad_out.contiguous()
         if ctx.use_triton and HAS_TRITON and U.is_cuda:
+            grad_out = grad_out.contiguous()
             B, T, D = U.shape
             BD = triton.next_power_of_2(D)
-            dU, dV, dQ = torch.empty_like(U), torch.empty_like(V), torch.empty_like(Q)
-            dg, dgs, dga, dbe = (torch.empty_like(g) for _ in range(4))
-            Sf = torch.empty(B, T, BD, BD, device=U.device, dtype=torch.float32)
-            Af = torch.empty_like(Sf)
+            chunk_t = 32
+            NC = triton.cdiv(max(1, T), chunk_t)
+            nw = 8 if BD >= 64 else 4
+            dU = torch.empty(B, T, D, device=U.device, dtype=ctx.orig_dtype)
+            dV = torch.empty(B, T, D, device=V.device, dtype=ctx.orig_dtype)
+            dQ = torch.empty(B, T, D, device=Q.device, dtype=ctx.orig_dtype)
+            dg = torch.empty(B, T, device=g.device, dtype=g.dtype)
+            dgs = torch.empty(B, T, device=gs.device, dtype=gs.dtype)
+            dga = torch.empty(B, T, device=ga.device, dtype=ga.dtype)
+            dbe = torch.empty(B, T, device=beta.device, dtype=beta.dtype)
+            Sckpt = torch.empty(B, NC, BD, BD, device=U.device, dtype=torch.float32)
+            Ackpt = torch.empty_like(Sckpt)
+            buf_len = max(1, min(T, chunk_t))
+            Sbuf = torch.empty(B, buf_len, BD, BD, device=U.device, dtype=torch.float32)
+            Abuf = torch.empty_like(Sbuf)
             _er_bwd_kernel[(B,)](
-                U, V, Q, g, gs, ga, beta, grad_out, dU, dV, dQ, dg, dgs, dga, dbe, Sf, Af, T, D,
+                U, V, Q, g, gs, ga, beta, grad_out, dU, dV, dQ, dg, dgs, dga, dbe,
+                Sckpt, Ackpt, Sbuf, Abuf, T, D, NC, chunk_t,
                 U.stride(0), U.stride(1), U.stride(2), V.stride(0), V.stride(1), V.stride(2),
                 Q.stride(0), Q.stride(1), Q.stride(2), g.stride(0), g.stride(1),
                 grad_out.stride(0), grad_out.stride(1), grad_out.stride(2),
                 dU.stride(0), dU.stride(1), dU.stride(2), dV.stride(0), dV.stride(1), dV.stride(2),
                 dQ.stride(0), dQ.stride(1), dQ.stride(2),
-                Sf.stride(0), Sf.stride(1), Sf.stride(2), Sf.stride(3),
+                Sckpt.stride(0), Sckpt.stride(1), Sckpt.stride(2), Sckpt.stride(3),
+                Sbuf.stride(0), Sbuf.stride(1), Sbuf.stride(2), Sbuf.stride(3),
                 BLOCK_D=BD,
+                num_warps=nw,
             )
             return dU, dV, dQ, dg, dgs, dga, dbe, None
+        grad_out = grad_out.contiguous().float() if ctx.orig_dtype in (torch.float16, torch.bfloat16) else grad_out.contiguous()
         out = analytic_savg_backward_erase(U, V, Q, g, gs, ga, beta, grad_out)
-        return (*out, None)
+        return (*(x.to(t.dtype) for x, t in zip(out, (U, V, Q, g, gs, ga, beta))), None)
 
 
+_dynamo_disable = torch._dynamo.disable if hasattr(torch, "_dynamo") else (lambda fn: fn)
+
+
+@_dynamo_disable
 def savg_scan_erase(U, V, Q, g, gs, ga, beta, use_triton=True):
     """Autograd-enabled SAVG scan with per-token decays gs, ga and delta-rule erase strength beta (all [B, T])."""
     return SAVGEraseFunction.apply(U, V, Q, g, gs, ga, beta, use_triton)

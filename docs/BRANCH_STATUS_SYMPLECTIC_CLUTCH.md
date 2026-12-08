@@ -3,11 +3,12 @@
 ## Architecture Summary
 - **Multi-Head SAVG (`MultiHeadSAVGLayer`, `FusedSAVGLayer`)**:
   - Input-dependent per-token decays (`per_token_gamma=True`, default ON) in `imf/savg_pertoken_gamma.py`.
-  - Fused Triton delta-rule erase kernel (`erase=True`) in `imf/savg_erase.py` with `bfloat16` autocast-safe casting.
-  - Opt-in `int8_state` per-head symmetric quantization in `step()` (`CosineSim = 0.999830` vs. FP32).
+  - Zero-transpose, chunk-checkpointed (`chunk_t=32`) fused Triton delta-rule erase kernel (`erase=True`) in `imf/savg_erase.py` with native `bfloat16` inputs/outputs (`3.37x` faster & `8x` lower backward workspace VRAM at `d_head=64`; `7.76x` faster at `H=16, d_head=32`) and `AutocastRMSNorm` fused CUDA dispatch.
+  - Opt-in `int8_state` per-head symmetric quantization in `step()` (`CosineSim = 0.999830` vs. FP32) and vocabulary/head-protected `int4` `.safetensors` export (`4.7x` disk reduction).
 - **Mixture-of-Recursions & Cross-Layer Mixing (`IMFMultiHeadLM` in `scripts/training/train_imf_corpus.py`)**:
-  - `--mor_recursions` shared-block recursion with token-level sigmoid router and `--mor_exit_thresh` early-exit in `generate_step()`.
-  - `--cross_layer_kv` learned cross-layer residual mixing.
+  - `--mor_recursions` shared-block recursion with `1/sqrt(d_model)` tied-embedding init, non-saturating `softplus` gate regularization (`--mor_gate_reg`), per-block `torch.compile` (`enable_compiled_blocks()`), and `--mor_exit_thresh` early-exit in both `forward()` and `generate_step()`.
+  - `--cross_layer_kv` learned cross-layer residual mixing and `--v_residual` Layer-0 Value Residual mixing across both `forward()` and `generate_step()`.
+  - Keyed BPE/CodeBPE cache (`data/bpe_cache/`) supporting true `4,096`-vocab `CodeBPETokenizer` with exact whitespace/newline/Unicode preservation and `--top_p` nucleus streaming in `chat_imf.py`.
   - Periodic `pca_scalar_metrics` (`imf/spectral_diagnostics.py`) and MoR gate diagnostics.
 - **Default Corpus**: `data/frontier_corpus/frontier_technical_corpus.txt` (STEM / technical English).
 
@@ -41,13 +42,18 @@
 | IMF MoR (2L $\times$ 3, BPE-2000, `--lr 1e-3`) | 2,240,339 | 3,000 | **46.65** | 23.42 ms | `benchmark_results/mor_frontier_bpe2k_2l_3r_3k.json` |
 | Standard Causal Transformer (SDPA, 3L, BPE-1000, `--lr 1e-3`) | 3,150,080 | 3,000 | 24.03 | 6.46 ms | `benchmark_results/mor_frontier_bpe_3l_3r_3k.json` |
 | IMF MoR (3L $\times$ 3, BPE-1000, `--lr 1e-3`) | 2,847,996 | 3,000 | **21.23** | 34.96 ms | `benchmark_results/mor_frontier_bpe_3l_3r_3k.json` |
+| Standard Causal Transformer (SDPA, 4L, `d_model=512`, `H=16`, `seq_len=512`, `--compile`) | 13,877,760 | 300 | 18.16 | 139.95 ms (92.85 ms steady) | `benchmark_results/mor_frontier_512d_16h_4l_3r_seq512_speedup.json` |
+| IMF MoR (4L $\times$ 3, `d_model=512`, `H=16`, `seq_len=512`, `--compile`, `gates=[0.040, 0.453]`) | 15,307,272 | 300 | **10.25** | **192.90 ms (184.26 ms steady, 8.53x speedup)** | `benchmark_results/mor_frontier_512d_16h_4l_3r_seq512_speedup.json` |
+| Standard Causal Transformer (SDPA, 4L, `d_model=512`, `H=16`, `CodeBPE-4096`, `seq_len=256`, `--compile`) | 15,756,288 | 3,000 | 43.34 | 34.36 ms (25.14 ms steady) | `benchmark_results/mor_frontier_codebpe4096_512d_16h_4l_3r_3k.json` |
+| IMF MoR (4L $\times$ 3, `d_model=512`, `H=16`, `CodeBPE-4096`, `seq_len=256`, `--compile`, `gates=[0.011, 0.202]`) | 17,185,800 | 3,000 | **39.18** | **71.26 ms (63.59 ms steady, 6.27x speedup)** | `benchmark_results/mor_frontier_codebpe4096_512d_16h_4l_3r_3k.json` |
 
 ## Streaming Inference (`MultiHeadSAVGLayer.step()`, `d_model=256, num_heads=8`)
 - Eager (`torch.inference_mode()`): `0.582 ms` (`1,717.6 tok/s`)
 - `torch.compile(mode="default")`: `0.194 ms` (`5,163.5 tok/s`)
+- Full `17.2M` `512d` `CodeBPE-4096` (`4L x 3 MoR`, `int4` `.safetensors` `14 MB` + `int8` recurrent state): `59.4–74.1 tok/s` eager `O(1)` streaming in `chat_imf.py` with preserved Lean-4/code whitespace, indentation, and multi-byte UTF-8 symbols.
 
 ## Test Gate
-- `pytest tests/test_train_imf_corpus_flags.py tests/test_savg_pertoken_layers.py tests/test_savg_erase.py tests/test_savg_pertoken_gamma.py tests/test_imf_components.py tests/test_probe_harness.py -q`: **120 passed**.
+- `pytest tests/test_train_imf_corpus_flags.py tests/test_savg_pertoken_layers.py tests/test_savg_erase.py tests/test_savg_pertoken_gamma.py tests/test_imf_components.py tests/test_probe_harness.py tests/test_prevision_outcome.py tests/test_search_pathology.py tests/test_imf_to_weft_converter.py tests/test_weft_to_imf_converter.py tests/test_code_bpe_tokenizer.py -q`: **144 passed**.
 
 ## MegaGym Pipeline & PreVision Outcome Helper
 - `scripts/run_megagym_pipeline.py --fast` (with Stage 7 Lean 4): **ALL 8 STAGES PASSED** (zero `sorry` across 214 Lean 4 modules, `verify_lean4_axioms.py` & `verify_mathlib_proof_integrity.py --all --strict` passed).

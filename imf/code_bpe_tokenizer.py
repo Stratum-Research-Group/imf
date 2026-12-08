@@ -31,6 +31,11 @@ class CodeBPETokenizer:
             self.inverse_vocab = {idx: tok for tok, idx in self.vocab.items()}
             self.merges = []
         self._bpe_ranks = {pair: i for i, pair in enumerate(self.merges)}
+        self._seg_cache: Dict[str, List[int]] = {}
+
+    @property
+    def vocab_size(self) -> int:
+        return len(self.vocab)
 
     @property
     def pad_id(self) -> int:
@@ -123,6 +128,7 @@ class CodeBPETokenizer:
 
         self._bpe_ranks = {pair: i for i, pair in enumerate(self.merges)}
         self.inverse_vocab = {idx: tok for tok, idx in self.vocab.items()}
+        self._seg_cache = {}
 
     def encode(self, text: str, add_special_tokens: bool = False) -> List[int]:
         tokens = []
@@ -131,6 +137,10 @@ class CodeBPETokenizer:
 
         segments = self._pre_tokenize(text)
         for seg in segments:
+            cached = self._seg_cache.get(seg)
+            if cached is not None:
+                tokens.extend(cached)
+                continue
             seg_tuple = tuple(list(seg))
             if len(seg_tuple) > 1 and self._bpe_ranks:
                 while True:
@@ -157,15 +167,18 @@ class CodeBPETokenizer:
                             i += 1
                     seg_tuple = tuple(new_seg)
 
+            seg_toks: List[int] = []
             for sym in seg_tuple:
                 if sym in self.vocab:
-                    tokens.append(self.vocab[sym])
+                    seg_toks.append(self.vocab[sym])
                 else:
                     raw_bytes = sym.encode("utf-8", errors="replace")
                     if all(f"<0x{b:02X}>" in self.vocab for b in raw_bytes):
-                        tokens.extend(self.vocab[f"<0x{b:02X}>"] for b in raw_bytes)
+                        seg_toks.extend(self.vocab[f"<0x{b:02X}>"] for b in raw_bytes)
                     else:
-                        tokens.append(self.unk_id)
+                        seg_toks.append(self.unk_id)
+            self._seg_cache[seg] = seg_toks
+            tokens.extend(seg_toks)
 
         if add_special_tokens:
             tokens.append(self.eos_id)

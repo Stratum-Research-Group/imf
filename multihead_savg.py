@@ -37,6 +37,13 @@ def _apply_rope(x: torch.Tensor, offset: int = 0) -> torch.Tensor:
     return torch.cat([rot, x[..., 2 * half:]], dim=-1) if 2 * half < d else rot
 
 
+class AutocastRMSNorm(nn.RMSNorm):
+    """RMSNorm that casts weight to input dtype so PyTorch dispatches to its fused CUDA kernel under autocast."""
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        w = self.weight.to(x.dtype) if (self.weight is not None and self.weight.dtype != x.dtype) else self.weight
+        return F.rms_norm(x, self.normalized_shape, w, self.eps)
+
+
 class MultiHeadSAVGLayer(nn.Module):
     """
     Multi-Head SAVG Layer:
@@ -90,8 +97,8 @@ class MultiHeadSAVGLayer(nn.Module):
         self.qk_norm = qk_norm
         self.rope = rope
         if qk_norm:
-            self.q_norm = nn.RMSNorm(self.d_head)
-            self.k_norm = nn.RMSNorm(self.d_head)
+            self.q_norm = AutocastRMSNorm(self.d_head)
+            self.k_norm = AutocastRMSNorm(self.d_head)
 
     def forward(self, x: torch.Tensor, use_triton: bool = True, v0: torch.Tensor | None = None, v_res_alpha: torch.Tensor | None = None) -> torch.Tensor:
         B, T, D = x.shape
@@ -164,6 +171,8 @@ class MultiHeadSAVGLayer(nn.Module):
         state: tuple[torch.Tensor, torch.Tensor],
         use_triton: bool = True,
         int8_state: bool = False,
+        v0_t: torch.Tensor | None = None,
+        v_res_alpha: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]:
         """
         O(1) Streaming Multi-Head Autoregressive Step.
@@ -176,6 +185,8 @@ class MultiHeadSAVGLayer(nn.Module):
 
         u_t = self.W_u(x_t).view(B, H, d)
         v_t = self.W_v(x_t).view(B, H, d)
+        if v0_t is not None and v_res_alpha is not None:
+            v_t = v_t + torch.sigmoid(v_res_alpha) * v0_t
         q_t = self.W_q(x_t).view(B, H, d)
         if getattr(self, "qk_norm", False):
             u_t = self.k_norm(u_t)
