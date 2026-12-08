@@ -131,8 +131,49 @@ def convert_imf_to_weft(
         names = reader.list_tensors()
         w_container = WeftModelContainer(metadata={"source_imf": str(imf_path), **cfg})
         n_subbit, n_dense = 0, 0
+        consumed = set()
+
+        # Pass 1: Lossless roundtrip for factorized `weft_subbit.<op>.path<p>.*` tensors
+        subbit_ops: dict[str, dict[int, dict[str, str]]] = {}
+        for name in names:
+            if ".path" in name and name.endswith((".u_packed", ".v_packed", ".scale_h", ".scale_l", ".scale_g")):
+                rest = name[len("weft_subbit."):] if name.startswith("weft_subbit.") else name
+                op_name, tail = rest.split(".path", 1)
+                p_str, field = tail.split(".", 1)
+                subbit_ops.setdefault(op_name, {}).setdefault(int(p_str), {})[field] = name
+                consumed.add(name)
+
+        for op_name, paths_map in subbit_ops.items():
+            num_p = len(paths_map)
+            u0 = reader.read_tensor(paths_map[0]["u_packed"])
+            v0 = reader.read_tensor(paths_map[0]["v_packed"])
+            sg0 = reader.read_tensor(paths_map[0]["scale_g"])
+            out_f = u0.shape[0]
+            in_f = v0.shape[0]
+            r_use = sg0.shape[0] if sg0.ndim >= 1 else 16
+            bias_name = f"{op_name}.bias"
+            has_bias = bias_name in names
+            sb = WeftSubBitLinear(in_features=in_f, out_features=out_f, rank=r_use, num_paths=num_p, bias=has_bias)
+            for p_idx, fmap in sorted(paths_map.items()):
+                sb.u_packed[p_idx].data.copy_(reader.read_tensor(fmap["u_packed"]).to(torch.int32))
+                sb.v_packed[p_idx].data.copy_(reader.read_tensor(fmap["v_packed"]).to(torch.int32))
+                sb.scale_h[p_idx].data.copy_(reader.read_tensor(fmap["scale_h"]).float())
+                t_sl = reader.read_tensor(fmap["scale_l"]).float()
+                if t_sl.shape == sb.scale_l[p_idx].shape:
+                    sb.scale_l[p_idx].data.copy_(t_sl)
+                else:
+                    n_cp = min(t_sl.numel(), sb.scale_l[p_idx].numel())
+                    sb.scale_l[p_idx].data[:n_cp].copy_(t_sl.reshape(-1)[:n_cp])
+                sb.scale_g[p_idx].data.copy_(reader.read_tensor(fmap["scale_g"]).float())
+            if has_bias and sb.bias is not None:
+                sb.bias.data.copy_(reader.read_tensor(bias_name).float())
+                consumed.add(bias_name)
+            w_container.add_subbit_linear(op_name, sb)
+            n_subbit += 1
 
         for name in names:
+            if name in consumed:
+                continue
             t = reader.read_tensor(name)
             if (
                 t.ndim == 2
