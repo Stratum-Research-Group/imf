@@ -4,7 +4,8 @@
 - **Multi-Head SAVG (`MultiHeadSAVGLayer`, `FusedSAVGLayer`)**:
   - Input-dependent per-token decays (`per_token_gamma=True`, default ON) in `imf/savg_pertoken_gamma.py`.
   - Zero-transpose, chunk-checkpointed (`chunk_t=32`) fused Triton delta-rule erase kernel (`erase=True`) in `imf/savg_erase.py` with native `bfloat16` inputs/outputs (`3.37x` faster & `8x` lower backward workspace VRAM at `d_head=64`; `7.76x` faster at `H=16, d_head=32`) and `AutocastRMSNorm` fused CUDA dispatch.
-  - Opt-in `int8_state` per-head symmetric quantization in `step()` (`CosineSim = 0.999830` vs. FP32) and vocabulary/head-protected `int4` `.safetensors` export (`4.7x` disk reduction).
+  - Parallel Tensor-Core chunkwise WY scan (`imf/savg_wy_chunked.py`, `--wy_chunked`): ties SRAM Triton at `d_head=64` (`20.53 ms` vs. `20.41 ms`) and runs **`4.75x` faster at `d_head=128`** (`21.56 ms` vs. `102.45 ms`).
+  - Recurrent state quantization (`--state_quant int8|fp8|int4`) in `step()` (`int8` `PPL 48.94`, `fp8` `PPL 48.86`, `int4` `PPL 50.50` vs. `FP32` `PPL 48.95`), vocabulary/head-protected `int4` `.safetensors` export (`5.03x` disk reduction, `+0.39` PPL delta), and full `.pt <-> .imf <-> .weft` MoR bridge (`imf/mor_weft_bridge.py`).
 - **Mixture-of-Recursions & Cross-Layer Mixing (`IMFMultiHeadLM` in `scripts/training/train_imf_corpus.py`)**:
   - `--mor_recursions` shared-block recursion with `1/sqrt(d_model)` tied-embedding init, non-saturating `softplus` gate regularization (`--mor_gate_reg`), per-block `torch.compile` (`enable_compiled_blocks()`), and `--mor_exit_thresh` early-exit in both `forward()` and `generate_step()`.
   - `--cross_layer_kv` learned cross-layer residual mixing and `--v_residual` Layer-0 Value Residual mixing across both `forward()` and `generate_step()`.
@@ -46,14 +47,23 @@
 | IMF MoR (4L $\times$ 3, `d_model=512`, `H=16`, `seq_len=512`, `--compile`, `gates=[0.040, 0.453]`) | 15,307,272 | 300 | **10.25** | **192.90 ms (184.26 ms steady, 8.53x speedup)** | `benchmark_results/mor_frontier_512d_16h_4l_3r_seq512_speedup.json` |
 | Standard Causal Transformer (SDPA, 4L, `d_model=512`, `H=16`, `CodeBPE-4096`, `seq_len=256`, `--compile`) | 15,756,288 | 3,000 | 43.34 | 34.36 ms (25.14 ms steady) | `benchmark_results/mor_frontier_codebpe4096_512d_16h_4l_3r_3k.json` |
 | IMF MoR (4L $\times$ 3, `d_model=512`, `H=16`, `CodeBPE-4096`, `seq_len=256`, `--compile`, `gates=[0.011, 0.202]`) | 17,185,800 | 3,000 | **39.18** | **71.26 ms (63.59 ms steady, 6.27x speedup)** | `benchmark_results/mor_frontier_codebpe4096_512d_16h_4l_3r_3k.json` |
+| Standard Causal Transformer (SDPA, 4L, `d_model=512`, `H=16`, `CodeBPE-4096`, `seq_len=512->2048`) | 15,756,288 | 10,000 | 19.25 (`1024`: 51.56, `2048`: **89.41**) | 51.04 ms | `benchmark_results/mor_frontier_codebpe4096_512d_16h_4l_3r_seq512_10k.json` |
+| IMF MoR (4L $\times$ 3 early-exit, `d_model=512`, `H=16`, `CodeBPE-4096`, `seq_len=512->2048`) | 17,185,800 | 10,000 | 35.31 (`1024`: **36.27**, `2048`: **32.06 — 2.79x better extrap**) | **89.31 ms** | `benchmark_results/mor_frontier_codebpe4096_512d_16h_4l_3r_seq512_10k.json` |
+
+## Phase-2 Probes, WEFT Compression & CRAM Equilibrium (`benchmark_results/phase2_probes_and_cram.json`, `benchmark_results/mor_weft_vs_int4_512d_comparison.json`)
+- **`H1a` Directional / Reversal Recall**: Dual `(S, A)` (`512` floats) **`0.9590`** vs. Symmetric-only `S` (`529` floats) `0.8337` (**`+12.53%`**).
+- **`H2 / H3 (WY) / CRAM` Hard Overwrite-MQAR**: `mh_pt_erase_wy` **`0.9671`**, `mh_pt_erase` **`0.9661`**, `mh_pt_erase_gdn2` `0.9580`, `mh_pt_erase_cram` `0.9570`.
+- **`H4` Non-Abelian $S_5$ Tracking (`chance=0.0083`)**: Fixed `lie` `0.0169`, `mh_pt_erase` `0.0124`, vs. **`InputDependentCayleyLieSSM` (`lie_id`) `0.8932` (`len16`) & `0.3763` (`len32` zero-shot extrapolation)**.
+- **`H5` Weight Formats (`17.2M` `CodeBPE-4096` `512d`)**: `.pt` FP32 `65.77 MB` (`PPL 37.05`) -> `.imf` FP16 `33.08 MB` (`PPL 37.05`) -> `int4` `.safetensors` **`13.07 MB` (`PPL 37.44`)** -> `.weft` LittleBit-2 (`r128, p4` + 150-step scale-QAT) **`7.64 MB` (`PPL 61.33`)**.
+- **`H6` Recurrent State Quantization (`128`-step `O(1)` streaming)**: FP32 `PPL 48.95` | `INT8` **`PPL 48.94`** (`cos=0.999996`) | `FP8` **`PPL 48.86`** (`cos=0.999968`) | `INT4` **`PPL 50.50`** (`cos=0.998005`).
 
 ## Streaming Inference (`MultiHeadSAVGLayer.step()`, `d_model=256, num_heads=8`)
 - Eager (`torch.inference_mode()`): `0.582 ms` (`1,717.6 tok/s`)
 - `torch.compile(mode="default")`: `0.194 ms` (`5,163.5 tok/s`)
-- Full `17.2M` `512d` `CodeBPE-4096` (`4L x 3 MoR`, `int4` `.safetensors` `14 MB` + `int8` recurrent state): `59.4–74.1 tok/s` eager `O(1)` streaming in `chat_imf.py` with preserved Lean-4/code whitespace, indentation, and multi-byte UTF-8 symbols.
+- Full `17.2M` `512d` `CodeBPE-4096` (`4L x 3 MoR`, `int4` `.safetensors` `14 MB` + `int8`/`fp8` recurrent state): `50.5–74.1 tok/s` eager `O(1)` streaming in `chat_imf.py` with preserved Lean-4/code whitespace, indentation, and multi-byte UTF-8 symbols (`α`, `↔`).
 
 ## Test Gate
-- `pytest tests/test_train_imf_corpus_flags.py tests/test_savg_pertoken_layers.py tests/test_savg_erase.py tests/test_savg_pertoken_gamma.py tests/test_imf_components.py tests/test_probe_harness.py tests/test_prevision_outcome.py tests/test_search_pathology.py tests/test_imf_to_weft_converter.py tests/test_weft_to_imf_converter.py tests/test_code_bpe_tokenizer.py -q`: **144 passed**.
+- `pytest tests/test_train_imf_corpus_flags.py tests/test_savg_pertoken_layers.py tests/test_savg_erase.py tests/test_savg_pertoken_gamma.py tests/test_savg_wy_chunked.py tests/test_mor_weft_bridge.py tests/test_phase2_probes_and_cram.py tests/test_imf_components.py tests/test_probe_harness.py tests/test_prevision_outcome.py tests/test_search_pathology.py tests/test_imf_to_weft_converter.py tests/test_weft_to_imf_converter.py tests/test_code_bpe_tokenizer.py -q`: **159 passed**.
 
 ## MegaGym Pipeline & PreVision Outcome Helper
 - `scripts/run_megagym_pipeline.py --fast` (with Stage 7 Lean 4): **ALL 8 STAGES PASSED** (zero `sorry` across 214 Lean 4 modules, `verify_lean4_axioms.py` & `verify_mathlib_proof_integrity.py --all --strict` passed).

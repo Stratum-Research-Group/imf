@@ -1,0 +1,336 @@
+{
+  "H1a_directional_reversal_recall": {
+    "savg_dir_sym": {
+      "state_floats": 529,
+      "params": 17235,
+      "overall_acc": {
+        "mean": 0.8337,
+        "std": 0.0155,
+        "seeds": [
+          0.8545,
+          0.8174,
+          0.8291
+        ]
+      },
+      "fwd_acc": {
+        "mean": 0.8374,
+        "std": 0.037,
+        "seeds": [
+          0.8812,
+          0.7907,
+          0.8401
+        ]
+      },
+      "rev_acc": {
+        "mean": 0.8294,
+        "std": 0.0114,
+        "seeds": [
+          0.8267,
+          0.8445,
+          0.8169
+        ]
+      }
+    },
+    "savg_dir_dual": {
+      "state_floats": 512,
+      "params": 14099,
+      "overall_acc": {
+        "mean": 0.959,
+        "std": 0.0079,
+        "seeds": [
+          0.9561,
+          0.9697,
+          0.9512
+        ]
+      },
+      "fwd_acc": {
+        "mean": 0.9502,
+        "std": 0.0371,
+        "seeds": [
+          1.0,
+          0.9399,
+          0.9108
+        ]
+      },
+      "rev_acc": {
+        "mean": 0.9687,
+        "std": 0.0413,
+        "seeds": [
+          0.9104,
+          1.0,
+          0.9959
+        ]
+      }
+    }
+  },
+  "H2_WY_CRAM_hard_overwrite_mqar": {
+    "mh_pt_erase": {
+      "state_floats": 2048,
+      "params": 45228,
+      "overall_acc": {
+        "mean": 0.9661,
+        "std": 0.0012,
+        "seeds": [
+          0.9658,
+          0.9648,
+          0.9678
+        ]
+      },
+      "overwritten_acc": {
+        "mean": 0.9646,
+        "std": 0.0028,
+        "seeds": [
+          0.9654,
+          0.9608,
+          0.9675
+        ]
+      },
+      "single_write_acc": {
+        "mean": 0.9698,
+        "std": 0.0032,
+        "seeds": [
+          0.9668,
+          0.9742,
+          0.9684
+        ]
+      }
+    },
+    "mh_pt_erase_gdn2": {
+      "state_floats": 2048,
+      "params": 45488,
+      "overall_acc": {
+        "mean": 0.958,
+        "std": 0.0052,
+        "seeds": [
+          0.9512,
+          0.9639,
+          0.959
+        ]
+      },
+      "overwritten_acc": {
+        "mean": 0.9516,
+        "std": 0.0068,
+        "seeds": [
+          0.9419,
+          0.9566,
+          0.9562
+        ]
+      },
+      "single_write_acc": {
+        "mean": 0.9731,
+        "std": 0.0063,
+        "seeds": [
+          0.9734,
+          0.9806,
+          0.9652
+        ]
+      }
+    },
+    "mh_pt_erase_wy": {
+      "state_floats": 2048,
+      "params": 45228,
+      "overall_acc": {
+        "mean": 0.9671,
+        "std": 0.0009,
+        "seeds": [
+          0.9678,
+          0.9658,
+          0.9678
+        ]
+      },
+      "overwritten_acc": {
+        "mean": 0.965,
+        "std": 0.0033,
+        "seeds": [
+          0.9696,
+          0.9622,
+          0.9633
+        ]
+      },
+      "single_write_acc": {
+        "mean": 0.9718,
+        "std": 0.0061,
+        "seeds": [
+          0.9635,
+          0.9742,
+          0.9778
+        ]
+      }
+    },
+    "mh_pt_erase_cram": {
+      "state_floats": 2048,
+      "params": 49325,
+      "overall_acc": {
+        "mean": 0.957,
+        "std": 0.0032,
+        "seeds": [
+          0.957,
+          0.9609,
+          0.9531
+        ]
+      },
+      "overwritten_acc": {
+        "mean": 0.9539,
+        "std": 0.004,
+        "seeds": [
+          0.9502,
+          0.9594,
+          0.952
+        ]
+      },
+      "single_write_acc": {
+        "mean": 0.9645,
+        "std": 0.0072,
+        "seeds": [
+          0.9734,
+          0.9645,
+          0.9557
+        ]
+      },
+      "cram_mean_equil_steps": {
+        "mean": 8.0,
+        "std": 0.0,
+        "seeds": [
+          8.0,
+          8.0,
+          8.0
+        ]
+      }
+    }
+  },
+  "H4_non_abelian_s5_tracking": {
+    "lie": {
+      "state_floats": 512,
+      "params": 29376,
+      "s5_len16_final_acc": {
+        "mean": 0.0169,
+        "std": 0.0024,
+        "seeds": [
+          0.0195,
+          0.0176,
+          0.0137
+        ]
+      },
+      "s5_len32_extrap_final_acc": {
+        "mean": 0.0065,
+        "std": 0.0009,
+        "seeds": [
+          0.0078,
+          0.0059,
+          0.0059
+        ]
+      }
+    },
+    "mh_pt_erase": {
+      "state_floats": 2048,
+      "params": 34836,
+      "s5_len16_final_acc": {
+        "mean": 0.0124,
+        "std": 0.0024,
+        "seeds": [
+          0.0117,
+          0.0156,
+          0.0098
+        ]
+      },
+      "s5_len32_extrap_final_acc": {
+        "mean": 0.0078,
+        "std": 0.0032,
+        "seeds": [
+          0.0039,
+          0.0078,
+          0.0117
+        ]
+      }
+    },
+    "lie_id": {
+      "state_floats": 512,
+      "params": 62656,
+      "s5_len16_final_acc": {
+        "mean": 0.8932,
+        "std": 0.0378,
+        "seeds": [
+          0.9062,
+          0.9316,
+          0.8418
+        ]
+      },
+      "s5_len32_extrap_final_acc": {
+        "mean": 0.3763,
+        "std": 0.1281,
+        "seeds": [
+          0.459,
+          0.4746,
+          0.1953
+        ]
+      }
+    }
+  },
+  "H6_recurrent_state_quantization_512d": {
+    "none": {
+      "val_loss_128": 3.8907,
+      "val_ppl_128": 48.95,
+      "logit_cosine_vs_fp32": 1.0,
+      "top1_agreement_vs_fp32": 1.0
+    },
+    "fp8": {
+      "val_loss_128": 3.889,
+      "val_ppl_128": 48.86,
+      "logit_cosine_vs_fp32": 0.999968,
+      "top1_agreement_vs_fp32": 0.9834
+    },
+    "int8": {
+      "val_loss_128": 3.8905,
+      "val_ppl_128": 48.94,
+      "logit_cosine_vs_fp32": 0.999996,
+      "top1_agreement_vs_fp32": 0.9951
+    },
+    "int4": {
+      "val_loss_128": 3.9219,
+      "val_ppl_128": 50.5,
+      "logit_cosine_vs_fp32": 0.998005,
+      "top1_agreement_vs_fp32": 0.8535
+    }
+  },
+  "Item5_CRAM_equilibrium_vs_unrolled": {
+    "no_refinement": {
+      "recall_acc": {
+        "mean": 0.312,
+        "std": 0.0076,
+        "seeds": [
+          0.3013,
+          0.3184,
+          0.3164
+        ]
+      },
+      "mean_steps": 0.0,
+      "ms_per_train_step": 0.403
+    },
+    "unrolled_mlp_4step": {
+      "recall_acc": {
+        "mean": 0.304,
+        "std": 0.0051,
+        "seeds": [
+          0.2969,
+          0.3086,
+          0.3066
+        ]
+      },
+      "mean_steps": 4.0,
+      "ms_per_train_step": 1.319
+    },
+    "cram_equilibrium_adaptive": {
+      "recall_acc": {
+        "mean": 0.3089,
+        "std": 0.0065,
+        "seeds": [
+          0.2998,
+          0.3145,
+          0.3125
+        ]
+      },
+      "mean_steps": 9.0,
+      "ms_per_train_step": 2.821
+    }
+  }
+}

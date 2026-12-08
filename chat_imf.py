@@ -70,6 +70,7 @@ def stream_generate(
     int8_state: bool = False,
     mor_exit_thresh: float = 0.0,
     rep_penalty: float = 1.0,
+    state_quant: str = "none",
 ):
     """
     Stream tokens to stdout in real time.
@@ -104,7 +105,10 @@ def stream_generate(
             gen_ids: list[int] = []
             printed_len = 0
             for _ in range(max_new_tokens):
-                logits, states = model.generate_step(curr_tok, states, int8_state=int8_state, mor_exit_thresh=mor_exit_thresh)
+                if state_quant not in ("none", "", None):
+                    logits, states = model.generate_step(curr_tok, states, int8_state=int8_state, mor_exit_thresh=mor_exit_thresh, state_quant=state_quant)
+                else:
+                    logits, states = model.generate_step(curr_tok, states, int8_state=int8_state, mor_exit_thresh=mor_exit_thresh)
                 next_tok_id = _sample_next_token(logits[0], temperature, top_k, top_p, rep_penalty, seen_toks)
                 seen_toks.add(next_tok_id)
                 gen_ids.append(next_tok_id)
@@ -166,6 +170,7 @@ def main():
     parser.add_argument("--max_tokens", type=int, default=120, help="Max tokens to generate per turn")
     parser.add_argument("--prompt", type=str, default="", help="Single prompt generation mode")
     parser.add_argument("--int8_state", action="store_true", help="Use INT8-quantized recurrent state during streaming step()")
+    parser.add_argument("--state_quant", type=str, default="none", choices=["none", "int8", "int4", "fp8"], help="Recurrent state quantization mode")
     parser.add_argument("--int4_weights", action="store_true", help="Convert nn.Linear weights to group-wise Int4Linear")
     parser.add_argument("--safetensors", type=str, default="", help="Optional .safetensors weights file (supports direct int4 loading)")
     parser.add_argument("--rep_penalty", type=float, default=1.15, help="Repetition penalty (>1.0 discourages repeats)")
@@ -178,7 +183,12 @@ def main():
     ckpt_path = Path(args.checkpoint)
     if ckpt_path.exists():
         print(f"[*] Loading trained IMF checkpoint from {ckpt_path}...")
-        ckpt = torch.load(ckpt_path, map_location=device)
+        if ckpt_path.suffix in (".imf", ".weft"):
+            from imf.mor_weft_bridge import load_mor_from_imf, load_mor_from_weft
+            model, cfg = (load_mor_from_weft(ckpt_path, device=device) if ckpt_path.suffix == ".weft" else load_mor_from_imf(ckpt_path, device=device))
+            ckpt = {"model_state": model.state_dict(), **cfg}
+        else:
+            ckpt = torch.load(ckpt_path, map_location=device)
         if "val_ppl" in ckpt or "train_loss" in ckpt:
             print(f"[*] Checkpoint metrics: train_loss={ckpt.get('train_loss', 'n/a')}, val_ppl={ckpt.get('val_ppl', 'n/a')}"
                   + (f", pca_eff_rank={ckpt['pca_effective_rank']:.2f}" if "pca_effective_rank" in ckpt else "")
@@ -245,7 +255,9 @@ def main():
                                        rope=ckpt.get("rope", False),
                                        mtp_steps=ckpt.get("mtp_steps", 1),
                                        out_gate=ckpt.get("out_gate", False),
-                                       v_residual=ckpt.get("v_residual", "v_res_alpha" in ckpt["model_state"])).to(device)
+                                       v_residual=ckpt.get("v_residual", "v_res_alpha" in ckpt["model_state"]),
+                                       wy_chunked=ckpt.get("wy_chunked", False),
+                                       decoupled_write=ckpt.get("decoupled_write", any("write_head" in k for k in ckpt["model_state"]))).to(device)
             state_dict = ckpt["model_state"]
             st_file = args.safetensors if getattr(args, "safetensors", "") else (args.checkpoint if args.checkpoint.endswith(".safetensors") else "")
             raw_st = None
@@ -347,7 +359,7 @@ def main():
     if args.prompt:
         print(f"\n[Prompt]: {args.prompt}")
         print("[Response]: ", end="", flush=True)
-        stream_generate(model, tokenizer, args.prompt, max_new_tokens=args.max_tokens, temperature=args.temperature, top_k=args.top_k, top_p=args.top_p, device=device, int8_state=args.int8_state, mor_exit_thresh=args.mor_exit_thresh, rep_penalty=args.rep_penalty)
+        stream_generate(model, tokenizer, args.prompt, max_new_tokens=args.max_tokens, temperature=args.temperature, top_k=args.top_k, top_p=args.top_p, device=device, int8_state=args.int8_state, mor_exit_thresh=args.mor_exit_thresh, rep_penalty=args.rep_penalty, state_quant=args.state_quant)
         return
 
     print("Type your prompt and press Enter. Type 'exit' or 'quit' to terminate.\n")

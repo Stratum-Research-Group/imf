@@ -127,6 +127,8 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         layerscale_init: float = 0.0,
         rope: bool = False,
         out_gate: bool = False,
+        wy_chunked: bool = False,
+        decoupled_write: bool = False,
     ):
         super().__init__()
         self._use_swiglu = swiglu
@@ -134,8 +136,11 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         self.conv_kernel_size = max(1, conv_kernel_size)
         self.ln1 = AutocastRMSNorm(d_model) if rmsnorm else nn.LayerNorm(d_model)
         self.conv = nn.Conv1d(d_model, d_model, kernel_size=self.conv_kernel_size, padding=self.conv_kernel_size - 1, groups=d_model) if causal_conv else None
-        self.savg = MultiHeadSAVGLayer(d_model=d_model, num_heads=num_heads, preset=preset,
-                                       per_token_gamma=per_token_gamma, erase=erase, qk_norm=qk_norm, rope=rope)
+        self.savg = MultiHeadSAVGLayer(
+            d_model=d_model, num_heads=num_heads, preset=preset,
+            per_token_gamma=per_token_gamma, erase=erase, qk_norm=qk_norm, rope=rope,
+            wy_chunked=wy_chunked, decoupled_write=decoupled_write,
+        )
         self.ls1 = nn.Parameter(torch.full((d_model,), layerscale_init)) if layerscale_init > 0.0 else None
         self.ls2 = nn.Parameter(torch.full((d_model,), layerscale_init)) if layerscale_init > 0.0 else None
         self.out_gate = nn.Linear(d_model, d_model, bias=True) if out_gate else None
@@ -209,6 +214,7 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         v0_t: torch.Tensor | None = None,
         v_res_alpha: torch.Tensor | None = None,
         return_v: bool = False,
+        state_quant: str = "none",
     ):
         norm_x = self.ln1(x_t)
         if getattr(self, "conv", None) is not None:
@@ -216,11 +222,11 @@ class IMFMultiHeadDecoderBlock(nn.Module):
             conv_buf = torch.cat([conv_buf[:, :, 1:], norm_x.unsqueeze(-1)], dim=-1)
             norm_x = F.conv1d(conv_buf, self.conv.weight, self.conv.bias, groups=norm_x.size(-1)).squeeze(-1)
             v_cur_t = self.savg.W_v(norm_x).view(norm_x.size(0), self.savg.num_heads, self.savg.d_head) if return_v else None
-            savg_out, next_savg = self.savg.step(norm_x, savg_st, int8_state=int8_state, v0_t=v0_t, v_res_alpha=v_res_alpha)
+            savg_out, next_savg = self.savg.step(norm_x, savg_st, int8_state=int8_state, v0_t=v0_t, v_res_alpha=v_res_alpha, state_quant=state_quant)
             next_st = (next_savg, conv_buf)
         else:
             v_cur_t = self.savg.W_v(norm_x).view(norm_x.size(0), self.savg.num_heads, self.savg.d_head) if return_v else None
-            savg_out, next_st = self.savg.step(norm_x, state, int8_state=int8_state, v0_t=v0_t, v_res_alpha=v_res_alpha)
+            savg_out, next_st = self.savg.step(norm_x, state, int8_state=int8_state, v0_t=v0_t, v_res_alpha=v_res_alpha, state_quant=state_quant)
         if getattr(self, "out_gate", None) is not None:
             savg_out = savg_out * F.silu(self.out_gate(norm_x))
         if getattr(self, "ls1", None) is not None:
@@ -240,7 +246,8 @@ class IMFMultiHeadLM(nn.Module):
                  causal_conv: bool = False, swiglu: bool = False, rmsnorm: bool = False,
                  qk_norm: bool = False, conv_kernel_size: int = 4, layerscale_init: float = 0.0,
                  recursion_embed: bool = False, tie_embeddings: bool = True, rope: bool = False,
-                 mtp_steps: int = 1, out_gate: bool = False, v_residual: bool = False):
+                 mtp_steps: int = 1, out_gate: bool = False, v_residual: bool = False,
+                 wy_chunked: bool = False, decoupled_write: bool = False):
         super().__init__()
         self.grad_ckpt = grad_ckpt
         self.mor_recursions = max(1, mor_recursions)
@@ -255,6 +262,7 @@ class IMFMultiHeadLM(nn.Module):
                 d_model, num_heads, preset=preset, per_token_gamma=per_token_gamma, erase=erase,
                 causal_conv=causal_conv, swiglu=swiglu, rmsnorm=rmsnorm,
                 qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init, rope=rope, out_gate=out_gate,
+                wy_chunked=wy_chunked, decoupled_write=decoupled_write,
             )
             for _ in range(n_layers)
         ])
@@ -300,7 +308,6 @@ class IMFMultiHeadLM(nn.Module):
                     self.last_early_exits += 1
                     if not torch.compiler.is_compiling():
                         gate_means.append(float(gate_pre.mean().item()))
-                    gate_losses.append(F.softplus(logit_pre).mean())
                     break
                 if compiled_blocks is None and not bool(row_active.all()):
                     active_idx = row_active.nonzero(as_tuple=False).squeeze(-1)
@@ -366,7 +373,7 @@ class IMFMultiHeadLM(nn.Module):
             return st
         return [[_blk_st(b) for b in self.blocks] for _ in range(self.mor_recursions)]
 
-    def generate_step(self, token_t: torch.Tensor, states, int8_state: bool = False, mor_exit_thresh: float = 0.0):
+    def generate_step(self, token_t: torch.Tensor, states, int8_state: bool = False, mor_exit_thresh: float = 0.0, state_quant: str = "none"):
         x = self.tok_embed(token_t)
         next_states = []
         use_vres = getattr(self, "v_res_alpha", None) is not None
@@ -390,11 +397,11 @@ class IMFMultiHeadLM(nn.Module):
                     h = h + torch.tanh(self.cross_kv_mix[i - 1]) * prev_h
                 prev_h = h
                 if use_vres and i == 0:
-                    h, next_st, v0_t = block.step(h, states[r][i], int8_state=int8_state, return_v=True)
+                    h, next_st, v0_t = block.step(h, states[r][i], int8_state=int8_state, return_v=True, state_quant=state_quant)
                 else:
                     v_alpha = self.v_res_alpha[i - 1] if (use_vres and i > 0) else None
                     v_in = v0_t if (use_vres and i > 0) else None
-                    h, next_st = block.step(h, states[r][i], int8_state=int8_state, v0_t=v_in, v_res_alpha=v_alpha)
+                    h, next_st = block.step(h, states[r][i], int8_state=int8_state, v0_t=v_in, v_res_alpha=v_alpha, state_quant=state_quant)
                 r_states.append(next_st)
             next_states.append(r_states)
             x = h if gate is None else (x + gate * (h - x))
@@ -529,6 +536,9 @@ def run_benchmark(
     out_gate: bool = False,
     v_residual: bool = False,
     bpe_type: str = "auto",
+    wy_chunked: bool = False,
+    decoupled_write: bool = False,
+    eval_lengths: str = "",
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -565,6 +575,7 @@ def run_benchmark(
             causal_conv=causal_conv, swiglu=swiglu, rmsnorm=rmsnorm,
             qk_norm=qk_norm, conv_kernel_size=conv_kernel_size, layerscale_init=layerscale_init,
             recursion_embed=recursion_embed, tie_embeddings=tie_embeddings, rope=rope, mtp_steps=mtp_steps, out_gate=out_gate, v_residual=v_residual,
+            wy_chunked=wy_chunked, decoupled_write=decoupled_write,
         ).to(device)
     }
 
@@ -675,6 +686,20 @@ def run_benchmark(
         print(f"  [+] Val Loss: {val_loss:.4f} | Val Perplexity: {val_ppl:.2f} | Time: {train_time:.1f} ms ({ms_per_step:.2f} ms/step; steady {steady_ms_per_step:.2f} ms/step)")
 
         extra_metrics = {}
+        if eval_lengths:
+            extrap = {}
+            for raw_L in eval_lengths.split(","):
+                raw_L = raw_L.strip()
+                if not raw_L:
+                    continue
+                L_eval = int(raw_L)
+                if L_eval < len(val_data) - 2 and (not isinstance(raw_model, BaselineTransformerLM) or L_eval <= raw_model.pos_embed.size(1)):
+                    vl_L, vp_L = evaluate_perplexity(raw_model, val_data, seq_len=L_eval, device=device, eval_batches=12)
+                    extrap[f"ppl_{L_eval}"] = float(vp_L)
+                    extrap[f"loss_{L_eval}"] = float(vl_L)
+            if extrap:
+                extra_metrics["length_extrapolation"] = extrap
+                print(f"  [+] Length Extrapolation: " + " | ".join(f"{k}={v:.2f}" for k, v in extrap.items() if k.startswith("ppl_")))
         if isinstance(raw_model, IMFMultiHeadLM):
             from imf.spectral_diagnostics import pca_scalar_metrics
             raw_model.eval()
@@ -739,6 +764,8 @@ def run_benchmark(
                 "mtp_steps": mtp_steps,
                 "out_gate": out_gate,
                 "v_residual": v_residual,
+                "wy_chunked": wy_chunked,
+                "decoupled_write": decoupled_write,
                 "val_ppl": float(val_ppl),
                 "train_loss": float(loss.item()),
                 "pca_effective_rank": float(extra_metrics.get("pca_effective_rank", 0.0)),
@@ -850,6 +877,9 @@ if __name__ == "__main__":
     parser.add_argument("--out_gate", action="store_true", help="Add SiLU output gate on SAVG before residual")
     parser.add_argument("--v_residual", action="store_true", help="Enable Value Residual mixing from layer 0")
     parser.add_argument("--bpe_type", type=str, default="auto", choices=["auto", "code", "word"], help="BPE tokenizer variant ('code' preserves exact whitespace/newlines)")
+    parser.add_argument("--wy_chunked", action="store_true", help="Use chunkwise parallel WY Tensor-Core SAVG scan")
+    parser.add_argument("--decoupled_write", action="store_true", help="Enable GDN-2 decoupled per-head write gate")
+    parser.add_argument("--eval_lengths", type=str, default="", help="Comma-separated evaluation sequence lengths (e.g. '512,1024,2048')")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -898,4 +928,7 @@ if __name__ == "__main__":
         out_gate=args.out_gate,
         v_residual=args.v_residual,
         bpe_type=args.bpe_type,
+        wy_chunked=args.wy_chunked,
+        decoupled_write=args.decoupled_write,
+        eval_lengths=args.eval_lengths,
     )

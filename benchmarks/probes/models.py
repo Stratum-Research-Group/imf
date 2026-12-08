@@ -250,20 +250,132 @@ class HRRLayer(nn.Module):
 
 
 class RealMH(nn.Module):
-    """The REPO's MultiHeadSAVGLayer (real gate, out_proj and polytope modulation), in one of three modes:
-    constant gamma (original), per_token_gamma, per_token_gamma + erase. d_model 64, 4 heads (d_head 16);
-    state floats = heads * 2 * d_head^2 = 2048 (not matched to the other probe layers).
+    """The REPO's MultiHeadSAVGLayer (real gate, out_proj and polytope modulation), supporting:
+    constant gamma, per_token_gamma, erase, wy_chunked, decoupled_write (H2), sym_only (H1a), and CRAM head (Item 5).
     """
 
-    def __init__(self, d_model, heads=4, per_token_gamma=False, erase=False, preset="decayotton_orthoplex"):
+    def __init__(
+        self,
+        d_model,
+        heads=4,
+        per_token_gamma=False,
+        erase=False,
+        preset="decayotton_orthoplex",
+        wy_chunked=False,
+        decoupled_write=False,
+        sym_only=False,
+        cram_head=False,
+    ):
         super().__init__()
         from multihead_savg import MultiHeadSAVGLayer
-        self.layer = MultiHeadSAVGLayer(d_model=d_model, num_heads=heads, preset=preset,
-                                        per_token_gamma=per_token_gamma, erase=erase)
-        self.state_floats = heads * 2 * (d_model // heads) ** 2
+        self.layer = MultiHeadSAVGLayer(
+            d_model=d_model, num_heads=heads, preset=preset,
+            per_token_gamma=per_token_gamma, erase=erase,
+            wy_chunked=wy_chunked, decoupled_write=decoupled_write, sym_only=sym_only,
+        )
+        channels = 1 if sym_only else 2
+        self.state_floats = heads * channels * (d_model // heads) ** 2
+        if cram_head:
+            from imf.holographic_entanglement_pipeline import CRAMEquilibriumHead
+            self.cram = CRAMEquilibriumHead(d_model=d_model, num_attractors=64, max_steps=8, eps=1e-3)
+        else:
+            self.cram = None
 
     def forward(self, x):
-        return self.layer(x)
+        out = self.layer(x)
+        return self.cram(out) if self.cram is not None else out
+
+
+class SharedBasisDirSAVG(nn.Module):
+    """
+    H1a Shared-Entity-Basis Bigram SAVG probe (matched ~512 state floats):
+    Binds previous token's entity projection u_t = W(x_{t-1}) with current token's entity projection v_t = W(x_t)
+    using a SHARED entity basis W, and reads out via query conditioned on (x_{t-1}, x_t) (e.g. [QFWD, node] vs [QREV, node]).
+    - sym_only=False: dual-decay S (gamma_s) + A (gamma_a), breaking u <-> v exchange symmetry via A = 0.5(u v^T - v u^T).
+    - sym_only=True : symmetric-only S = 0.5(u v^T + v u^T) at matched state floats (d_eff = round(sqrt(2) * d_state)).
+    """
+
+    def __init__(self, d_model, d_state=16, sym_only=False):
+        super().__init__()
+        from imf.savg_pertoken_gamma import make_gamma_head
+        from imf.savg_wy_chunked import savg_scan_wy_chunked
+        self._scan = savg_scan_wy_chunked
+        self.sym_only = sym_only
+        d_eff = int(round(d_state * 1.41421356)) if sym_only else d_state
+        self.d = d_eff
+        self.entity_w = nn.Linear(d_model, d_eff, bias=False)
+        self.g = nn.Linear(2 * d_model, 1)
+        self.gam = make_gamma_head(d_model, 1, 0.98, 0.95)
+        self.q_h0 = nn.Linear(2 * d_model, d_eff, bias=False)
+        self.q_h1 = nn.Linear(2 * d_model, d_eff, bias=False)
+        self.o = nn.Linear(2 * d_eff, d_model, bias=False)
+        self.state_floats = (1 if sym_only else 2) * d_eff * d_eff
+
+    def forward(self, x):
+        B, T, D = x.shape
+        x_prev = F.pad(x[:, :-1, :], (0, 0, 1, 0))
+        pair_ctx = torch.cat([x_prev, x], dim=-1)
+        u = self.entity_w(x_prev)
+        v = self.entity_w(x)
+        q0 = self.q_h0(pair_ctx)
+        q1 = self.q_h1(pair_ctx)
+        g = torch.sigmoid(self.g(pair_ctx)).squeeze(-1)
+        gam = torch.sigmoid(self.gam(x))
+        be = torch.zeros_like(g)
+        # With beta=0: S(v, u) == S(u, v) and A(v, u) == -A(u, v), so y0=(S+A)q0 and y1=(S-A)q1=(S+A)^T q1
+        # read from the exact same single (S, A) state! When sym_only=True (A=0), both reduce to S q0 and S q1.
+        y0 = self._scan(u, v, q0, g, gam[..., 0], gam[..., 1], be, sym_only=self.sym_only)
+        y1 = self._scan(v, u, q1, g, gam[..., 0], gam[..., 1], be, sym_only=self.sym_only)
+        return self.o(torch.cat([y0, y1], dim=-1))
+
+
+class InputDependentCayleyLieSSM(nn.Module):
+    """
+    H4 Input-Dependent Orthogonal Cayley Lie SSM (arXiv:2611.17162 & 2609.24797):
+    Replaces ContinuousLieGroupSSM's fixed commuting rotator U = exp(dt A_0) with an
+    input-dependent skew-symmetric generator A(x_t) = 0.5 * (G(x_t) - G(x_t)^T) per head
+    and exact orthogonal Cayley transition:
+        U_t = (I - A_t)(I + A_t)^{-1} in SO(d_h),   U_t^T U_t == I
+        S_t = U_t S_{t-1} + v_t k_t^T
+    Non-commuting U(x_1) U(x_2) != U(x_2) U(x_1) enables non-abelian group (S5) state tracking.
+    """
+
+    def __init__(self, d_model, heads=8):
+        super().__init__()
+        assert d_model % heads == 0
+        self.heads = heads
+        self.dh = d_model // heads
+        self.gen_proj = nn.Linear(d_model, heads * self.dh * self.dh, bias=True)
+        nn.init.normal_(self.gen_proj.weight, mean=0.0, std=0.05)
+        nn.init.zeros_(self.gen_proj.bias)
+        self.k_proj = nn.Linear(d_model, d_model, bias=False)
+        self.v_proj = nn.Linear(d_model, d_model, bias=False)
+        self.q_proj = nn.Linear(d_model, d_model, bias=False)
+        self.write_gate = nn.Linear(d_model, heads)
+        self.out_proj = nn.Linear(d_model, d_model, bias=False)
+        self.state_floats = heads * self.dh * self.dh
+
+    def forward(self, x):
+        B, T, D = x.shape
+        H, dh = self.heads, self.dh
+        raw_g = self.gen_proj(x).view(B, T, H, dh, dh).float()
+        A = 0.5 * (raw_g - raw_g.transpose(-1, -2))
+        eye = torch.eye(dh, device=x.device, dtype=torch.float32)
+        # Batched parallel Cayley solve across ALL (B, T, H) simultaneously!
+        U_all = torch.linalg.solve(eye + A, eye - A)  # [B, T, H, dh, dh], exact SO(dh)
+
+        k = F.normalize(self.k_proj(x).view(B, T, H, dh).float(), dim=-1)
+        v = self.v_proj(x).view(B, T, H, dh).float()
+        q = self.q_proj(x).view(B, T, H, dh).float()
+        w = torch.sigmoid(self.write_gate(x)).float().view(B, T, H, 1, 1)
+
+        S = x.new_zeros(B, H, dh, dh, dtype=torch.float32)
+        outs = []
+        for t in range(T):
+            S = torch.matmul(U_all[:, t], S) + w[:, t] * torch.matmul(v[:, t].unsqueeze(-1), k[:, t].unsqueeze(-2))
+            outs.append(torch.matmul(S, q[:, t].unsqueeze(-1)).squeeze(-1))
+        y = torch.stack(outs, dim=1).reshape(B, T, D).to(x.dtype)
+        return self.out_proj(y)
 
 
 class NoMem(nn.Module):
@@ -301,7 +413,13 @@ def make_layer(kind, d_model=64, preset="round1"):
             "hrr": lambda: HRRLayer(d_model, z["hrr"]),
             "mh_const": lambda: RealMH(d_model),
             "mh_pt": lambda: RealMH(d_model, per_token_gamma=True),
-            "mh_pt_erase": lambda: RealMH(d_model, per_token_gamma=True, erase=True)}[kind]()
+            "mh_pt_erase": lambda: RealMH(d_model, per_token_gamma=True, erase=True),
+            "mh_pt_erase_wy": lambda: RealMH(d_model, per_token_gamma=True, erase=True, wy_chunked=True),
+            "mh_pt_erase_gdn2": lambda: RealMH(d_model, per_token_gamma=True, erase=True, decoupled_write=True),
+            "mh_pt_erase_cram": lambda: RealMH(d_model, per_token_gamma=True, erase=True, cram_head=True),
+            "savg_dir_dual": lambda: SharedBasisDirSAVG(d_model, z["savg"], sym_only=False),
+            "savg_dir_sym": lambda: SharedBasisDirSAVG(d_model, z["savg"], sym_only=True),
+            "lie_id": lambda: InputDependentCayleyLieSSM(d_model, z["lie"])}[kind]()
 
 
 class ProbeNet(nn.Module):

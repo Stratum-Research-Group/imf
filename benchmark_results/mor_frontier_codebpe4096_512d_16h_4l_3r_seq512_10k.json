@@ -1,0 +1,51 @@
+{
+  "Standard Causal Transformer (SDPA)": {
+    "params": 15756288,
+    "final_train_loss": 0.6724129915237427,
+    "val_loss": 2.9574098944664002,
+    "val_ppl": 19.24805264785752,
+    "ms_per_step": 51.040678381099134,
+    "steady_ms_per_step": 50.91018781448095,
+    "length_extrapolation": {
+      "ppl_512": 20.017852284289283,
+      "loss_512": 2.996624489625295,
+      "ppl_1024": 51.55677139317953,
+      "loss_1024": 3.9426835576693215,
+      "ppl_2048": 89.40933523098708,
+      "loss_2048": 4.49322509765625
+    }
+  },
+  "IMF Multi-Head SAVG (Polytope 10D) +per-token-gamma +erase": {
+    "params": 17185800,
+    "final_train_loss": 0.733346700668335,
+    "val_loss": 3.5640586733818056,
+    "val_ppl": 35.30620308827681,
+    "ms_per_step": 89.3103750469003,
+    "steady_ms_per_step": 89.18230833573317,
+    "length_extrapolation": {
+      "ppl_512": 37.16815584672102,
+      "loss_512": 3.6154523690541587,
+      "ppl_1024": 36.26760644371248,
+      "loss_1024": 3.5909249583880105,
+      "ppl_2048": 32.05634779514357,
+      "loss_2048": 3.4674952228864035
+    },
+    "pca_n_components_95": 386.0,
+    "pca_participation_ratio": 108.5256233621796,
+    "pca_effective_rank": 249.58116794988092,
+    "pca_top1_ratio": 0.05451309968151338,
+    "pca_max_rank": 512.0,
+    "pca_n_samples": 8192.0,
+    "spectral_collapsed": false,
+    "mor_early_exits": 9608,
+    "mor_gate_means": [
+      0.0017557472456246614,
+      0.05517755448818207
+    ],
+    "cross_kv_mix": [
+      0.299,
+      -0.0314,
+      -0.2678
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "pt_fp32": {
+    "size_mb": 65.77,
+    "val_loss": 3.6123,
+    "val_ppl": 37.05
+  },
+  "imf_fp16_tied": {
+    "size_mb": 33.08,
+    "val_loss": 3.6123,
+    "val_ppl": 37.05
+  },
+  "safetensors_int4_vocab_int8": {
+    "size_mb": 13.07,
+    "val_loss": 3.6226,
+    "val_ppl": 37.44
+  },
+  "weft_littlebit2_r64_p2_zeroshot": {
+    "size_mb": 5.32,
+    "val_loss": 7.5101,
+    "val_ppl": 1826.41
+  },
+  "weft_littlebit2_r128_p4_zeroshot": {
+    "size_mb": 7.64,
+    "val_loss": 4.2977,
+    "val_ppl": 73.53
+  },
+  "weft_littlebit2_r128_p4_scale_qat150": {
+    "size_mb": 7.64,
+    "val_loss": 4.1162,
+    "val_ppl": 61.33
+  }
+}

@@ -185,6 +185,8 @@ def convert_imf_to_weft(
                 and t.shape[1] >= min_2d_dim
                 and "embed" not in name
                 and "lm_head" not in name
+                and not name.startswith("head.")
+                and "_head." not in name
                 and "router" not in name
                 and "jepa" not in name
             ):

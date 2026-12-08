@@ -63,10 +63,15 @@ class MultiHeadSAVGLayer(nn.Module):
         erase: bool = False,
         qk_norm: bool = False,
         rope: bool = False,
+        wy_chunked: bool = False,
+        decoupled_write: bool = False,
+        sym_only: bool = False,
     ):
         super().__init__()
         if erase and not per_token_gamma:
             raise ValueError("erase=True requires per_token_gamma=True")
+        if wy_chunked and not per_token_gamma:
+            raise ValueError("wy_chunked=True requires per_token_gamma=True")
         assert d_model % num_heads == 0, "d_model must be divisible by num_heads"
         self.d_model = d_model
         self.num_heads = num_heads
@@ -79,6 +84,9 @@ class MultiHeadSAVGLayer(nn.Module):
         # erase=True (needs per_token_gamma): per-head, per-token delta-rule erase strength from `beta_head`
         # (imf/savg_erase.py); no new parameters when False.
         self.erase = erase
+        self.wy_chunked = wy_chunked
+        self.decoupled_write = decoupled_write
+        self.sym_only = sym_only
 
         self.W_u = nn.Linear(d_model, d_model, bias=False)
         self.W_v = nn.Linear(d_model, d_model, bias=False)
@@ -94,6 +102,8 @@ class MultiHeadSAVGLayer(nn.Module):
             self.gamma_head = make_gamma_head(d_model, num_heads, init_gamma_s, init_gamma_a)
         if erase:
             self.beta_head = nn.Linear(d_model, num_heads)
+        if decoupled_write:
+            self.write_head = nn.Linear(d_model, num_heads)
         self.qk_norm = qk_norm
         self.rope = rope
         if qk_norm:
@@ -123,9 +133,13 @@ class MultiHeadSAVGLayer(nn.Module):
         V_flat = V.reshape(B * H, T, d)
         Q_flat = Q.reshape(B * H, T, d)
 
-        # 3. Polytope modulation (broadcast across heads)
+        # 3. Polytope modulation (broadcast across heads, optionally scaled by decoupled GDN-2 write gate)
         grid_mod = self.connector.compute_grid_modulation(x).squeeze(-1).squeeze(-1)  # [B, T]
-        grid_mod_flat = grid_mod.unsqueeze(1).expand(B, H, T).reshape(B * H, T)
+        if getattr(self, "decoupled_write", False):
+            w_gate = torch.sigmoid(self.write_head(x)).transpose(1, 2)  # [B, H, T]
+            grid_mod_flat = (grid_mod.unsqueeze(1) * w_gate).reshape(B * H, T)
+        else:
+            grid_mod_flat = grid_mod.unsqueeze(1).expand(B, H, T).reshape(B * H, T)
 
         # 4. Fused SAVG Scan across all heads
         if self.per_token_gamma:
@@ -133,7 +147,14 @@ class MultiHeadSAVGLayer(nn.Module):
             gam = torch.sigmoid(self.gamma_head(x)).view(B, T, H, 2)
             gs = gam[..., 0].transpose(1, 2).reshape(B * H, T)
             ga = gam[..., 1].transpose(1, 2).reshape(B * H, T)
-            if self.erase:
+            use_wy = getattr(self, "wy_chunked", False) or getattr(self, "sym_only", False)
+            if use_wy:
+                from imf.savg_wy_chunked import savg_scan_wy_chunked
+                beta = torch.sigmoid(self.beta_head(x)).transpose(1, 2).reshape(B * H, T) if self.erase else torch.zeros_like(gs)
+                out_scan = savg_scan_wy_chunked(
+                    U_flat, V_flat, Q_flat, grid_mod_flat, gs, ga, beta, sym_only=getattr(self, "sym_only", False)
+                ).to(x.dtype)
+            elif self.erase:
                 from imf.savg_erase import savg_scan_erase
                 beta = torch.sigmoid(self.beta_head(x)).transpose(1, 2).reshape(B * H, T)
                 out_scan = savg_scan_erase(U_flat, V_flat, Q_flat, grid_mod_flat, gs, ga, beta, use_triton).to(x.dtype)
@@ -160,10 +181,29 @@ class MultiHeadSAVGLayer(nn.Module):
 
     @staticmethod
     def _quantize_state_int8(S: torch.Tensor, A: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        def _q(t: torch.Tensor) -> torch.Tensor:
+        return MultiHeadSAVGLayer._quantize_state(S, A, mode="int8")
+
+    @staticmethod
+    def _quantize_state(S: torch.Tensor, A: torch.Tensor, mode: str = "int8") -> tuple[torch.Tensor, torch.Tensor]:
+        if mode in ("none", "", None):
+            return S, A
+        if mode == "int4":
+            def _q4(t: torch.Tensor) -> torch.Tensor:
+                scale = t.abs().amax(dim=(-2, -1), keepdim=True).clamp(min=1e-8) / 7.0
+                return torch.round(t / scale).clamp(-7.0, 7.0) * scale
+            return _q4(S), _q4(A)
+        if mode == "fp8":
+            def _qfp8(t: torch.Tensor) -> torch.Tensor:
+                scale = t.abs().amax(dim=(-2, -1), keepdim=True).clamp(min=1e-8) / 448.0
+                scaled = (t / scale).clamp(-448.0, 448.0)
+                if hasattr(torch, "float8_e4m3fn"):
+                    return scaled.to(torch.float8_e4m3fn).to(t.dtype) * scale
+                return torch.round(scaled * 8.0) / 8.0 * scale
+            return _qfp8(S), _qfp8(A)
+        def _q8(t: torch.Tensor) -> torch.Tensor:
             scale = t.abs().amax(dim=(-2, -1), keepdim=True).clamp(min=1e-8) / 127.0
             return torch.round(t / scale).clamp(-127.0, 127.0) * scale
-        return _q(S), _q(A)
+        return _q8(S), _q8(A)
 
     def step(
         self,
@@ -173,6 +213,7 @@ class MultiHeadSAVGLayer(nn.Module):
         int8_state: bool = False,
         v0_t: torch.Tensor | None = None,
         v_res_alpha: torch.Tensor | None = None,
+        state_quant: str = "none",
     ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]:
         """
         O(1) Streaming Multi-Head Autoregressive Step.
@@ -182,6 +223,7 @@ class MultiHeadSAVGLayer(nn.Module):
         B, D = x_t.shape
         H, d = self.num_heads, self.d_head
         S_prev, A_prev = state  # [B, H, d, d]
+        q_mode = state_quant if state_quant not in ("none", "", None) else ("int8" if int8_state else "none")
 
         u_t = self.W_u(x_t).view(B, H, d)
         v_t = self.W_v(x_t).view(B, H, d)
@@ -195,27 +237,47 @@ class MultiHeadSAVGLayer(nn.Module):
             u_t = _apply_rope(u_t)
             q_t = _apply_rope(q_t)
         g_t = self.connector.compute_grid_modulation(x_t.unsqueeze(1)).squeeze(1).squeeze(-1)  # [B, 1]
+        if getattr(self, "decoupled_write", False):
+            g_bh_mat = g_t * torch.sigmoid(self.write_head(x_t))  # [B, H]
+        else:
+            g_bh_mat = g_t.reshape(B, 1).expand(B, H)
+
+        use_wy = getattr(self, "wy_chunked", False) or getattr(self, "sym_only", False)
+        if self.per_token_gamma and use_wy:
+            from imf.savg_wy_chunked import savg_step_wy
+            gam = torch.sigmoid(self.gamma_head(x_t)).view(B, H, 2)
+            beta_t = torch.sigmoid(self.beta_head(x_t)) if self.erase else torch.zeros(B, H, device=x_t.device, dtype=x_t.dtype)
+            out_f, S_f, A_f = savg_step_wy(
+                u_t.reshape(B * H, d), v_t.reshape(B * H, d), q_t.reshape(B * H, d), g_bh_mat.reshape(B * H),
+                gam[..., 0].reshape(B * H), gam[..., 1].reshape(B * H), beta_t.reshape(B * H),
+                S_prev.reshape(B * H, d, d), A_prev.reshape(B * H, d, d),
+                sym_only=getattr(self, "sym_only", False),
+            )
+            gate_t = torch.sigmoid(self.W_gate(x_t))
+            next_S, next_A = S_f.view(B, H, d, d), A_f.view(B, H, d, d)
+            if q_mode != "none":
+                next_S, next_A = self._quantize_state(next_S, next_A, mode=q_mode)
+            return (self.out_proj(gate_t * out_f.view(B, D)), (next_S, next_A))
 
         if self.erase:
             from imf.savg_erase import savg_step_erase
             gam = torch.sigmoid(self.gamma_head(x_t)).view(B, H, 2)
             beta_t = torch.sigmoid(self.beta_head(x_t))  # [B, H]
-            g_bh = g_t.reshape(B, 1).expand(B, H).reshape(B * H)
             out_f, S_f, A_f = savg_step_erase(
-                u_t.reshape(B * H, d), v_t.reshape(B * H, d), q_t.reshape(B * H, d), g_bh,
+                u_t.reshape(B * H, d), v_t.reshape(B * H, d), q_t.reshape(B * H, d), g_bh_mat.reshape(B * H),
                 gam[..., 0].reshape(B * H), gam[..., 1].reshape(B * H), beta_t.reshape(B * H),
                 S_prev.reshape(B * H, d, d), A_prev.reshape(B * H, d, d),
             )
             gate_t = torch.sigmoid(self.W_gate(x_t))
             next_S, next_A = S_f.view(B, H, d, d), A_f.view(B, H, d, d)
-            if int8_state:
-                next_S, next_A = self._quantize_state_int8(next_S, next_A)
+            if q_mode != "none":
+                next_S, next_A = self._quantize_state(next_S, next_A, mode=q_mode)
             return (self.out_proj(gate_t * out_f.view(B, D)), (next_S, next_A))
 
         # PyTorch multi-head recurrence step
         sym_inc = 0.5 * (torch.matmul(u_t.unsqueeze(-1), v_t.unsqueeze(-2)) + torch.matmul(v_t.unsqueeze(-1), u_t.unsqueeze(-2)))
         anti_inc = 0.5 * (torch.matmul(u_t.unsqueeze(-1), v_t.unsqueeze(-2)) - torch.matmul(v_t.unsqueeze(-1), u_t.unsqueeze(-2)))
-        g_broadcast = g_t.unsqueeze(-1).unsqueeze(-1)  # [B, 1, 1, 1]
+        g_broadcast = g_bh_mat.view(B, H, 1, 1)
 
         if self.per_token_gamma:
             gam = torch.sigmoid(self.gamma_head(x_t)).view(B, H, 2)
@@ -231,6 +293,6 @@ class MultiHeadSAVGLayer(nn.Module):
         out_t = out_t.view(B, D)
 
         gate_t = torch.sigmoid(self.W_gate(x_t))
-        if int8_state:
-            S_next, A_next = self._quantize_state_int8(S_next, A_next)
+        if q_mode != "none":
+            S_next, A_next = self._quantize_state(S_next, A_next, mode=q_mode)
         return self.out_proj(gate_t * out_t), (S_next, A_next)

@@ -183,3 +183,86 @@ def needle_batch(batch, dist_lo, dist_hi, gen=None, width=None):
                          torch.tensor([KEYS * VALS + int(nk[i])])])
         x[i, width - len(row):] = row
     return x, nv, D
+
+
+# ---- directional / reversal recall (H1a) --------------------------------------------------------
+DIR_NODES = 16
+DIR_PAIR_VOCAB = DIR_NODES * DIR_NODES + 2 * DIR_NODES  # edge=(a*16+b), fwd_query=(256+a), rev_query=(272+b)
+
+
+def directional_mqar_pair_batch(batch, n_edges=6, gen=None):
+    """
+    H1a Directional / Reversal Recall with pair tokens (zero conv confound).
+    Samples a directed cycle/permutation subset of `n_edges` edges (a_i -> b_i) where nodes appear as BOTH
+    sources and targets across different edges (e.g. a -> b and b -> c), so symmetric co-occurrence {a, b}
+    is ambiguous with {b, c} unless direction (source vs target) is preserved.
+    Half of queries ask FWD(a) -> b; half ask REV(b) -> a.
+    Returns x [B, n_edges + 1], y [B] (0..15), is_rev [B] bool.
+    """
+    assert 2 <= n_edges <= DIR_NODES
+    x = torch.empty(batch, n_edges + 1, dtype=torch.long)
+    y = torch.empty(batch, dtype=torch.long)
+    is_rev = torch.randint(0, 2, (batch,), generator=gen).bool()
+
+    for i in range(batch):
+        nodes = torch.randperm(DIR_NODES, generator=gen)[:n_edges]
+        # Directed cycle over the selected nodes: nodes[0]->nodes[1]->...->nodes[-1]->nodes[0]
+        # Every node in the episode has in-degree 1 AND out-degree 1!
+        dsts = torch.roll(nodes, shifts=-1, dims=0)
+        order = torch.randperm(n_edges, generator=gen)
+        srcs_shuf = nodes[order]
+        dsts_shuf = dsts[order]
+        x[i, :n_edges] = srcs_shuf * DIR_NODES + dsts_shuf
+
+        q_idx = int(torch.randint(0, n_edges, (1,), generator=gen).item())
+        a_q, b_q = int(srcs_shuf[q_idx].item()), int(dsts_shuf[q_idx].item())
+        if bool(is_rev[i].item()):
+            x[i, -1] = DIR_NODES * DIR_NODES + DIR_NODES + b_q  # REV(b) -> a
+            y[i] = a_q
+        else:
+            x[i, -1] = DIR_NODES * DIR_NODES + a_q              # FWD(a) -> b
+            y[i] = b_q
+    return x, y, is_rev
+
+
+DIR_TOK_SEP = DIR_NODES
+DIR_TOK_QFWD = DIR_NODES + 1
+DIR_TOK_QREV = DIR_NODES + 2
+DIR_CHAIN_VOCAB = DIR_NODES + 3  # 0..15 entities, 16=SEP, 17=QFWD, 18=QREV
+
+
+def directional_chain_batch(batch, n_edges=6, gen=None):
+    """
+    Two-token Entity-Level Directional / Reversal Recall (H1a, zero pair-embedding shortcut):
+    Each directed edge (a -> b) is presented as individual entity tokens `a, b, SEP` in a shuffled
+    directed cycle (so every entity `v` appears ONCE as a source `v -> next` and ONCE as a target `prev -> v`).
+    Final two tokens are `[QFWD, v]` (predict `next`) or `[QREV, v]` (predict `prev`).
+    Because `a` and `b` use the SAME atomic entity token IDs regardless of direction, symmetric co-occurrence
+    around `v` activates `{prev, next}` equally (50% ceiling without directional asymmetry).
+    Returns x [B, 3 * n_edges + 2], y [B] (0..15), is_rev [B] bool.
+    """
+    assert 3 <= n_edges <= DIR_NODES
+    x = torch.full((batch, 3 * n_edges + 2), DIR_TOK_SEP, dtype=torch.long)
+    y = torch.empty(batch, dtype=torch.long)
+    is_rev = torch.randint(0, 2, (batch,), generator=gen).bool()
+
+    for i in range(batch):
+        nodes = torch.randperm(DIR_NODES, generator=gen)[:n_edges]
+        dsts = torch.roll(nodes, shifts=-1, dims=0)
+        order = torch.randperm(n_edges, generator=gen)
+        srcs_s = nodes[order]
+        dsts_s = dsts[order]
+        x[i, 0 : 3 * n_edges : 3] = srcs_s
+        x[i, 1 : 3 * n_edges : 3] = dsts_s
+
+        q_idx = int(torch.randint(0, n_edges, (1,), generator=gen).item())
+        a_q, b_q = int(srcs_s[q_idx].item()), int(dsts_s[q_idx].item())
+        if bool(is_rev[i].item()):
+            x[i, -2] = DIR_TOK_QREV
+            x[i, -1] = b_q
+            y[i] = a_q
+        else:
+            x[i, -2] = DIR_TOK_QFWD
+            x[i, -1] = a_q
+            y[i] = b_q
+    return x, y, is_rev
