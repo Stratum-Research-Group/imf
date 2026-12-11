@@ -628,6 +628,7 @@ def run_benchmark(
     skip_baseline: bool = False,
     save_every: int = 1000,
     resume: bool = False,
+    batch_size: int = 16,
 ):
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -647,7 +648,7 @@ def run_benchmark(
     print(f"[*] Vocabulary: {tokenizer.vocab_size} unique tokens")
 
     seq_len = max(16, seq_len)
-    batch_size = 16
+    batch_size = max(1, batch_size)
     grad_accum = max(1, grad_accum)
 
     imf_name = "IMF Multi-Head SAVG (Polytope 10D)"
@@ -1043,6 +1044,7 @@ if __name__ == "__main__":
     parser.add_argument("--skip_baseline", action="store_true", help="Train only IMF model without re-running Standard Causal Transformer SDPA baseline")
     parser.add_argument("--save_every", type=int, default=1000, help="Atomic mid-run checkpoint frequency in steps")
     parser.add_argument("--resume", action="store_true", help="Resume from existing --save_checkpoint if present")
+    parser.add_argument("--batch_size", type=int, default=16, help="Micro-batch size per forward pass")
     args = parser.parse_args()
     num_heads = args.num_heads if args.num_heads > 0 else max(4, args.d_model // 32)
 
@@ -1103,4 +1105,5 @@ if __name__ == "__main__":
         skip_baseline=args.skip_baseline,
         save_every=args.save_every,
         resume=args.resume,
+        batch_size=args.batch_size,
     )
