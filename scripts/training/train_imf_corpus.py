@@ -148,15 +148,19 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         if cayley_heads > 0:
             from imf.cayley_lie_channel import InputDependentCayleyLieChannel
             self.cayley = InputDependentCayleyLieChannel(d_model=d_model, num_heads=cayley_heads, d_head=cayley_d_head)
+            self._has_cayley = True
         else:
             self.cayley = None
+            self._has_cayley = False
         if local_attn_window > 0:
             from imf.sliding_window_local_attn import SlidingWindowLocalAttention
             self.local_attn = SlidingWindowLocalAttention(
                 d_model=d_model, window_size=local_attn_window, num_heads=local_attn_heads, qk_norm=qk_norm
             )
+            self._has_local_attn = True
         else:
             self.local_attn = None
+            self._has_local_attn = False
         self.ls1 = nn.Parameter(torch.full((d_model,), layerscale_init)) if layerscale_init > 0.0 else None
         self.ls2 = nn.Parameter(torch.full((d_model,), layerscale_init)) if layerscale_init > 0.0 else None
         self.out_gate = nn.Linear(d_model, d_model, bias=True) if out_gate else None
@@ -198,9 +202,9 @@ class IMFMultiHeadDecoderBlock(nn.Module):
         if return_v:
             v_cur = self.savg.W_v(h_in).view(h_in.size(0), h_in.size(1), self.savg.num_heads, self.savg.d_head).transpose(1, 2)
         savg_out = self.savg(h_in, v0=v0, v_res_alpha=v_res_alpha)
-        if getattr(self, "cayley", None) is not None:
+        if getattr(self, "_has_cayley", False):
             savg_out = savg_out + self.cayley(h_in)
-        if getattr(self, "local_attn", None) is not None:
+        if getattr(self, "_has_local_attn", False):
             savg_out = savg_out + self.local_attn(h_in)
         if getattr(self, "out_gate", None) is not None:
             savg_out = savg_out * F.silu(self.out_gate(h_in))

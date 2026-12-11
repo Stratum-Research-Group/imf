@@ -1,0 +1,165 @@
+{
+  "base_checkpoint": "checkpoints/mor_codebpe4096_768d_6h_wy128_w64_cayley_10k.pt",
+  "saved_checkpoint": "checkpoints/mor_codebpe4096_768d_phase3_rest2_lean4.pt",
+  "quarantine_1k_audit": {
+    "total_verified_train_traces": 1047,
+    "unique_mathlib_source_files": 467,
+    "leanbench_30_count": 30,
+    "leanbench_100_count": 100,
+    "overlap_leanbench_30_files": 0,
+    "overlap_leanbench_100_files": 0,
+    "overlap_holdout_names": 0,
+    "overlap_holdout_statements": 0
+  },
+  "round_0_baseline": {
+    "core_lean12": {
+      "total": 12,
+      "neural_greedy_pass_at_1": 0.0833,
+      "neural_greedy_count": "1/12",
+      "neural_pass_at_4": 0.0833,
+      "neural_pass_at_4_count": "1/12",
+      "prevision_calibration": {
+        "accuracy": 0.0833,
+        "mean_brier": 0.5163,
+        "count": 12,
+        "threshold": 0.5,
+        "predicted_pass_count": 12,
+        "actual_pass_count": 1
+      }
+    },
+    "leanbench_100": {
+      "total": 100,
+      "neural_greedy_pass_at_1": 0.0,
+      "neural_greedy_count": "0/100",
+      "prevision_reranked_top1_pass": 0.0,
+      "prevision_reranked_top1_count": "0/100",
+      "neural_pass_at_4": 0.0,
+      "neural_pass_at_4_count": "0/100",
+      "prevision_best_first_subgoal_pass": 0.0,
+      "prevision_best_first_subgoal_count": "0/100",
+      "priority_queue_nodes_scored": 0,
+      "priority_queue_nodes_expanded": 0,
+      "prevision_calibration": {
+        "accuracy": 1.0,
+        "mean_brier": 0.1694,
+        "count": 100,
+        "predicted_pass_count": 0,
+        "actual_pass_count": 0
+      }
+    }
+  },
+  "rest_rounds": [
+    {
+      "round": 1,
+      "train_steps_cumulative": 160,
+      "mean_lean_ce": 0.8727,
+      "self_play_neural_verified": "9/50",
+      "self_play_subgoal_verified": "9/50",
+      "new_on_policy_traces_added": 9,
+      "platt_a": 4.1094,
+      "platt_b": -0.3277,
+      "elapsed_sec": 317.21,
+      "core_lean12": {
+        "total": 12,
+        "neural_greedy_pass_at_1": 0.3333,
+        "neural_greedy_count": "4/12",
+        "neural_pass_at_4": 0.5833,
+        "neural_pass_at_4_count": "7/12",
+        "prevision_calibration": {
+          "accuracy": 0.3333,
+          "mean_brier": 0.3856,
+          "count": 12,
+          "threshold": 0.5,
+          "predicted_pass_count": 12,
+          "actual_pass_count": 4
+        }
+      },
+      "leanbench_100": {
+        "total": 100,
+        "neural_greedy_pass_at_1": 0.04,
+        "neural_greedy_count": "4/100",
+        "prevision_reranked_top1_pass": 0.06,
+        "prevision_reranked_top1_count": "6/100",
+        "neural_pass_at_4": 0.08,
+        "neural_pass_at_4_count": "8/100",
+        "prevision_best_first_subgoal_pass": 0.08,
+        "prevision_best_first_subgoal_count": "8/100",
+        "priority_queue_nodes_scored": 0,
+        "priority_queue_nodes_expanded": 0,
+        "prevision_calibration": {
+          "accuracy": 0.96,
+          "mean_brier": 0.0526,
+          "count": 100,
+          "predicted_pass_count": 0,
+          "actual_pass_count": 4
+        }
+      }
+    },
+    {
+      "round": 2,
+      "train_steps_cumulative": 320,
+      "mean_lean_ce": 0.4486,
+      "self_play_neural_verified": "6/50",
+      "self_play_subgoal_verified": "11/50",
+      "new_on_policy_traces_added": 10,
+      "platt_a": 3.7052,
+      "platt_b": -1.0593,
+      "elapsed_sec": 1999.61,
+      "core_lean12": {
+        "total": 12,
+        "neural_greedy_pass_at_1": 0.5833,
+        "neural_greedy_count": "7/12",
+        "neural_pass_at_4": 0.6667,
+        "neural_pass_at_4_count": "8/12",
+        "prevision_calibration": {
+          "accuracy": 0.5833,
+          "mean_brier": 0.2414,
+          "count": 12,
+          "threshold": 0.5,
+          "predicted_pass_count": 12,
+          "actual_pass_count": 7
+        }
+      },
+      "leanbench_100": {
+        "total": 100,
+        "neural_greedy_pass_at_1": 0.04,
+        "neural_greedy_count": "4/100",
+        "prevision_reranked_top1_pass": 0.08,
+        "prevision_reranked_top1_count": "8/100",
+        "neural_pass_at_4": 0.09,
+        "neural_pass_at_4_count": "9/100",
+        "prevision_best_first_subgoal_pass": 0.26,
+        "prevision_best_first_subgoal_count": "26/100",
+        "priority_queue_nodes_scored": 238,
+        "priority_queue_nodes_expanded": 210,
+        "prevision_calibration": {
+          "accuracy": 0.96,
+          "mean_brier": 0.0423,
+          "count": 100,
+          "predicted_pass_count": 0,
+          "actual_pass_count": 4
+        }
+      },
+      "leanbench_30": {
+        "total": 30,
+        "neural_greedy_pass_at_1": 0.0333,
+        "neural_greedy_count": "1/30",
+        "prevision_reranked_top1_pass": 0.0667,
+        "prevision_reranked_top1_count": "2/30",
+        "neural_pass_at_4": 0.0667,
+        "neural_pass_at_4_count": "2/30",
+        "prevision_best_first_subgoal_pass": 1.0,
+        "prevision_best_first_subgoal_count": "30/30",
+        "priority_queue_nodes_scored": 48,
+        "priority_queue_nodes_expanded": 47,
+        "prevision_calibration": {
+          "accuracy": 0.9667,
+          "mean_brier": 0.0286,
+          "count": 30,
+          "predicted_pass_count": 0,
+          "actual_pass_count": 1
+        }
+      }
+    }
+  ]
+}
