@@ -1,0 +1,129 @@
+{
+  "experiment": "matched_100step_381m_init_ablation_dc_carrier_reproduction",
+  "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+  "total_elapsed_sec": 86.76,
+  "arms": {
+    "prefix_n01": {
+      "init_mode": "prefix_n01",
+      "seed": 101,
+      "steps": 100,
+      "lr_muon": 0.006,
+      "lr_adamw": 0.0004,
+      "warmup": 20,
+      "batch_size": 8,
+      "seq_len": 256,
+      "step1_train_ce": 572.7612,
+      "elapsed_sec": 44.8,
+      "trajectory": [
+        {
+          "step": 0,
+          "h_moe_cos": {
+            "L0": 0.0807,
+            "L8": 0.1381,
+            "L11": 0.1674
+          },
+          "step0_val_decomposition": {
+            "blackwell_val_ce": 652.7635,
+            "pytorch_val_ce": 652.7635,
+            "logit_std": 29.7086,
+            "max_logit_mean": 696.3691,
+            "self_token_copy_logit_mean": 696.3691,
+            "next_token_target_logit_mean": 43.6056,
+            "tok_embed_std": 0.9995
+          }
+        },
+        {
+          "step": 20,
+          "train_ce": 311.8539,
+          "tok_embed_std": 0.9993,
+          "h_moe_cos": {
+            "L0": 0.0859,
+            "L8": 0.555,
+            "L11": 0.693
+          }
+        },
+        {
+          "step": 50,
+          "train_ce": 31.0574,
+          "tok_embed_std": 0.9985,
+          "h_moe_cos": {
+            "L0": 0.1021,
+            "L8": 0.9193,
+            "L11": 0.9426
+          }
+        },
+        {
+          "step": 100,
+          "train_ce": 11.8585,
+          "tok_embed_std": 0.9979,
+          "h_moe_cos": {
+            "L0": 0.1531,
+            "L8": 0.9757,
+            "L11": 0.9852
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "init_mode": "fixed",
+      "seed": 101,
+      "steps": 100,
+      "lr_muon": 0.006,
+      "lr_adamw": 0.0004,
+      "warmup": 20,
+      "batch_size": 8,
+      "seq_len": 256,
+      "step1_train_ce": 8.1799,
+      "elapsed_sec": 41.71,
+      "trajectory": [
+        {
+          "step": 0,
+          "h_moe_cos": {
+            "L0": 0.3454,
+            "L8": 0.4531,
+            "L11": 0.4449
+          },
+          "step0_val_decomposition": {
+            "blackwell_val_ce": 8.3295,
+            "pytorch_val_ce": 8.3295,
+            "logit_std": 0.5514,
+            "max_logit_mean": 2.0592,
+            "self_token_copy_logit_mean": 1.6394,
+            "next_token_target_logit_mean": 0.1376,
+            "tok_embed_std": 0.02
+          }
+        },
+        {
+          "step": 20,
+          "train_ce": 5.2169,
+          "tok_embed_std": 0.0202,
+          "h_moe_cos": {
+            "L0": 0.5674,
+            "L8": 0.9058,
+            "L11": 0.9201
+          }
+        },
+        {
+          "step": 50,
+          "train_ce": 3.8748,
+          "tok_embed_std": 0.0216,
+          "h_moe_cos": {
+            "L0": 0.3613,
+            "L8": 0.5498,
+            "L11": 0.5851
+          }
+        },
+        {
+          "step": 100,
+          "train_ce": 3.7886,
+          "tok_embed_std": 0.0241,
+          "h_moe_cos": {
+            "L0": 0.4118,
+            "L8": 0.409,
+            "L11": 0.4255
+          }
+        }
+      ]
+    }
+  }
+}

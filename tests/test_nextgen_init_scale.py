@@ -30,10 +30,19 @@ def test_init_weights_logit_and_residual_scale_prevents_softmax_saturation():
     assert 0.018 <= emb_std <= 0.022, f"Expected N(0, 0.02) on tok_embed, got std={emb_std}"
 
     expected_resid_std = 0.02 / math.sqrt(2 * num_layers)
-    oproj_std = float(model.layers[0].o_proj.weight.detach().float().std().item())
-    wdown_std = float(model.layers[0].experts[0].w_down.weight.detach().float().std().item())
-    assert 0.85 * expected_resid_std <= oproj_std <= 1.15 * expected_resid_std
-    assert 0.85 * expected_resid_std <= wdown_std <= 1.15 * expected_resid_std
+    assert len(model.layers) == num_layers
+    for li, blk in enumerate(model.layers):
+        assert hasattr(blk, "o_proj"), f"Layer {li} missing o_proj"
+        assert hasattr(blk, "experts") and len(blk.experts) > 0, f"Layer {li} missing experts"
+        oproj_std = float(blk.o_proj.weight.detach().float().std().item())
+        assert 0.85 * expected_resid_std <= oproj_std <= 1.15 * expected_resid_std, (
+            f"Layer {li} o_proj std={oproj_std} outside expected 1/sqrt(2*L) band around {expected_resid_std}"
+        )
+        for ei, exp in enumerate(blk.experts):
+            wdown_std = float(exp.w_down.weight.detach().float().std().item())
+            assert 0.85 * expected_resid_std <= wdown_std <= 1.15 * expected_resid_std, (
+                f"Layer {li} expert {ei} w_down std={wdown_std} outside expected 1/sqrt(2*L) band around {expected_resid_std}"
+            )
 
     xb = torch.randint(0, vocab_size, (4, 32))
     yb = torch.randint(0, vocab_size, (4, 32))
