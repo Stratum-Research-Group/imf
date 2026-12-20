@@ -38,6 +38,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
@@ -1704,3 +1705,393 @@ def inspect_checkpoint(
     summary_path.write_text(json.dumps(full_report, indent=2) + "\n", encoding="utf-8")
     full_report["summary_json"] = str(summary_path)
     return full_report
+
+
+# ---------------------------------------------------------------------------
+# Standing Pre-Export MoPE Router & Initialization Health Gate (`--router-gate`)
+# ---------------------------------------------------------------------------
+
+ROUTER_GATE_MAX_TOK_EMBED_STD: float = 0.25
+ROUTER_GATE_MAX_UPSTREAM_H_MOE_COS: float = 0.90
+ROUTER_GATE_MIN_ACTIVE_EXPERTS_EXCLUSIVE: int = 2  # fails when active_experts <= 2 (for num_experts > 2)
+ROUTER_GATE_MAX_MODAL_PAIR_SHARE: float = 0.90
+ROUTER_GATE_MIN_RAW_LOGIT_STD: float = 0.03
+
+
+def _compute_router_raw_and_live_logits_f32(
+    router: nn.Module,
+    h_in: torch.Tensor,
+) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """
+    Computes `(raw_logits_no_snap, raw_logits_live, z_proj)` in float32 for any IMF MoPE router
+    (`DebiasedE8ProductVoronoiRouter`, `DebiasedLeech24VoronoiRouter`, or `LinearSoftmaxTopKRouter`),
+    supporting dense `nn.Linear`, `E8PackedLinear`, and `Leech24PackedLinear` router projections.
+    """
+    from imf.nextgen_blackwell_ops import matryoshka_e8_ste_quantize
+
+    d_model = int(router.d_model)
+    x_flat = h_in.reshape(-1, d_model)
+    w_dtype = router.proj.weight.dtype if hasattr(router.proj, "weight") and isinstance(router.proj.weight, torch.Tensor) else x_flat.dtype
+    z = router.proj(x_flat.to(w_dtype)).float()
+    r_dim = int(getattr(router, "r_dim", z.size(-1)))
+
+    if not hasattr(router, "centroids"):
+        # LinearSoftmaxTopKRouter fallback
+        return z, z, z
+
+    block_dim = 24 if (r_dim % 24 == 0 and hasattr(router, "_leech_snap_unit")) else 8
+    zb = F.normalize(z.view(-1, block_dim), dim=-1, eps=1e-6)
+    cn = F.normalize(router.centroids.float(), dim=-1, eps=1e-6)
+    scale = router.logit_scale.float().abs().clamp(min=1.0, max=32.0)
+
+    zlat_nosnap = F.normalize(zb.view(-1, r_dim), dim=-1, eps=1e-6)
+    rl_no_snap = (zlat_nosnap @ cn.T) * scale
+
+    if block_dim == 8:
+        q_ste, _ = matryoshka_e8_ste_quantize(zb * 1.4142135, shells=int(getattr(router, "matryoshka_shells", 2)))
+        zq = 0.5 * zb + 0.5 * (q_ste / 1.4142135)
+    else:
+        q_ste, _ = router._leech_snap_unit(zb)
+        zq = 0.5 * zb + 0.5 * q_ste
+    zlat_live = F.normalize(zq.view(-1, r_dim), dim=-1, eps=1e-6)
+    rl_live = (zlat_live @ cn.T) * scale
+    return rl_no_snap, rl_live, z
+
+
+@torch.no_grad()
+def audit_router_and_init_gate(
+    model: nn.Module,
+    eval_token_batches: Optional[torch.Tensor] = None,
+    probe_n: int = 4096,
+    seq_len: int = 128,
+    max_tok_embed_std: float = ROUTER_GATE_MAX_TOK_EMBED_STD,
+    max_upstream_h_moe_cos: float = ROUTER_GATE_MAX_UPSTREAM_H_MOE_COS,
+    min_active_experts_exclusive: int = ROUTER_GATE_MIN_ACTIVE_EXPERTS_EXCLUSIVE,
+    max_modal_pair_share: float = ROUTER_GATE_MAX_MODAL_PAIR_SHARE,
+    min_raw_logit_std: float = ROUTER_GATE_MIN_RAW_LOGIT_STD,
+    raise_on_fail: bool = False,
+    device: Optional[torch.device] = None,
+) -> Dict[str, object]:
+    """
+    Standing pre-export MoPE router & embedding-initialization health gate.
+
+    Evaluates `model` on `eval_token_batches` (`[num_seqs, seq_len]` real held-out corpus tokens;
+    loaded automatically via `_load_real_validation_token_batches` when `None`) and fails closed
+    (`passed == False`, raising `GateVerificationError` if `raise_on_fail=True`) whenever ANY of
+    the following five hard fail conditions holds:
+
+      1. `tok_embed_std > max_tok_embed_std` (`0.25`): catches missing `_init_weights()` leaving
+         `tok_embed` at `N(0, 1)` tied to `lm_head`.
+      2. Any layer `li` has `upstream_h_moe_cos >= max_upstream_h_moe_cos` (`0.90`): directly
+         catches DC norm-parking (`cos ~ 0.93–0.99`) on `blk.norm2` output even when a layer still
+         reports `8/8` active experts and passes the downstream routing dispersion thresholds!
+      3. Any layer `li` (with `num_experts > min_active_experts_exclusive`) has
+         `active_experts <= min_active_experts_exclusive` (`2`): catches dead-expert collapse (`2/8`).
+      4. Any layer `li` has `modal_pair_token_share >= max_modal_pair_share` (`0.90`): catches
+         near-constant lockstep routing (`99.6%–100%` on a single expert pair).
+      5. Any layer `li` has `raw_logit_token_std_mean < min_raw_logit_std` (`0.03`): catches
+         vanished token-to-token angular variation entering the router gate.
+    """
+    model.eval()
+    p0 = next(model.parameters(), None)
+    dev = device or (p0.device if p0 is not None else torch.device("cpu"))
+    vocab_size = int(getattr(model, "vocab_size", model.tok_embed.num_embeddings))
+    d_model = int(getattr(model, "d_model", model.tok_embed.embedding_dim))
+
+    if eval_token_batches is None:
+        token_batches, probe_src = _load_real_validation_token_batches(
+            seq_len=seq_len, num_tokens_target=probe_n, vocab_size=vocab_size
+        )
+    else:
+        tb = eval_token_batches.detach().to(torch.long).cpu()
+        if tb.ndim == 1:
+            n_seqs = max(1, tb.numel() // seq_len)
+            tb = tb[: n_seqs * seq_len].view(n_seqs, seq_len)
+        token_batches = tb.clamp(0, vocab_size - 1)
+        probe_src = "caller_provided_token_batches"
+
+    tok_w = model.tok_embed.weight.detach().float()
+    tok_embed_std = float(tok_w.std().item())
+    tok_embed_row_norm_mean = float(tok_w.norm(dim=-1).mean().item())
+    lm_head_tied = bool(
+        hasattr(model, "lm_head")
+        and hasattr(model.lm_head, "weight")
+        and isinstance(model.lm_head.weight, torch.Tensor)
+        and model.lm_head.weight.data_ptr() == model.tok_embed.weight.data_ptr()
+    )
+
+    n_layers = len(model.layers)
+    counts_per_layer: List[torch.Tensor] = []
+    nosnap_acc: List[torch.Tensor] = []
+    live_acc: List[torch.Tensor] = []
+    for li in range(n_layers):
+        ne = int(model.layers[li].router.num_experts)
+        counts_per_layer.append(torch.zeros(ne, dtype=torch.long))
+        nosnap_acc.append(torch.zeros(ne, dtype=torch.float64))
+        live_acc.append(torch.zeros(ne, dtype=torch.float64))
+
+    z_mean_acc = [0.0 for _ in range(n_layers)]
+    z_std_acc = [0.0 for _ in range(n_layers)]
+    pair_counters = [Counter() for _ in range(n_layers)]
+    h_pre_samples: List[List[torch.Tensor]] = [[] for _ in range(n_layers)]
+    max_sample_tokens = min(2048, int(token_batches.numel()))
+    collected_sample_tokens = 0
+    total_tokens = 0
+    n_chunks = 0
+    batch_step = 8
+
+    for s in range(0, token_batches.size(0), batch_step):
+        xb = token_batches[s : s + batch_step].to(dev)
+        B_cur, T_cur = int(xb.size(0)), int(xb.size(1))
+        if B_cur * T_cur == 0:
+            continue
+        x = model.tok_embed(xb)
+        prev = torch.zeros_like(x)
+        n_chunks += 1
+        total_tokens += B_cur * T_cur
+        take_for_cos = max(0, max_sample_tokens - collected_sample_tokens)
+
+        for li, blk in enumerate(model.layers):
+            cap: Dict[str, torch.Tensor] = {}
+            hd_pre = blk.norm2.register_forward_hook(lambda _m, _i, out: cap.__setitem__("h_pre", out.detach()))
+            hd_in = blk.router.proj.register_forward_hook(lambda _m, inp, _o: cap.__setitem__("h_in", inp[0].detach()))
+            try:
+                anti = -0.1 * prev if getattr(model, "use_nextgen_geometry", True) else None
+                x_next, bm = blk(x, anti)
+            finally:
+                hd_pre.remove()
+                hd_in.remove()
+
+            if take_for_cos > 0:
+                flat_pre = cap["h_pre"].reshape(-1, d_model)[:take_for_cos].float().cpu()
+                h_pre_samples[li].append(flat_pre)
+
+            rln, rll, z = _compute_router_raw_and_live_logits_f32(blk.router, cap["h_in"])
+            if rln.size(0) > 1:
+                nosnap_acc[li] += rln.double().std(dim=0).cpu()
+                live_acc[li] += rll.double().std(dim=0).cpu()
+                z_std_acc[li] += float(z.std(dim=0).mean().item())
+            z_mean_acc[li] += float(z.mean(dim=0).norm().item())
+
+            top_k = int(getattr(blk.router, "top_k", 2))
+            tk = bm["topk_idx"].reshape(-1, top_k).detach().cpu()
+            ne_li = int(blk.router.num_experts)
+            counts_per_layer[li] += torch.bincount(tk.reshape(-1), minlength=ne_li)
+            for row in tk.tolist():
+                pair_key = tuple(sorted(int(v) for v in row))
+                pair_counters[li][pair_key] += 1
+
+            prev, x = x, x_next
+
+        if take_for_cos > 0:
+            collected_sample_tokens += min(take_for_cos, B_cur * T_cur)
+        if total_tokens >= probe_n:
+            break
+
+    violations: List[Dict[str, object]] = []
+    if tok_embed_std > max_tok_embed_std:
+        violations.append(
+            {
+                "scope": "global",
+                "layer": None,
+                "check": "tok_embed_std",
+                "observed": round(tok_embed_std, 6),
+                "threshold": f"<= {max_tok_embed_std}",
+                "message": (
+                    f"tok_embed.weight std={tok_embed_std:.4f} exceeds {max_tok_embed_std:.4f} "
+                    "(indicates uninitialised N(0, 1) embedding scale)"
+                ),
+            }
+        )
+
+    per_layer: List[Dict[str, object]] = []
+    for li in range(n_layers):
+        c = counts_per_layer[li]
+        r = model.layers[li].router
+        ne = int(r.num_experts)
+        active_experts = int((c > 0).sum().item())
+        nosnap_std = float((nosnap_acc[li] / max(1, n_chunks)).mean().item())
+        live_std = float((live_acc[li] / max(1, n_chunks)).mean().item())
+        if pair_counters[li]:
+            top_pair, top_pair_cnt = pair_counters[li].most_common(1)[0]
+        else:
+            top_pair, top_pair_cnt = (), 0
+        modal_share = float(top_pair_cnt) / max(1, total_tokens)
+
+        probs = c.double() / max(1, int(c.sum().item()))
+        nz = probs[probs > 0]
+        load_ent_norm = float(-(nz * torch.log2(nz)).sum().item() / max(1e-12, math.log2(max(2, ne))))
+
+        hm = torch.cat(h_pre_samples[li], dim=0)  # [M, d_model]
+        n_cos = min(512, int(hm.size(0)))
+        if n_cos >= 2:
+            u_sub = F.normalize(hm[:n_cos], dim=-1, eps=1e-12)
+            cos_off = float(((u_sub @ u_sub.T).sum().item() - float(n_cos)) / float(n_cos * (n_cos - 1)))
+        else:
+            cos_off = 0.0
+        hm_mean = hm.mean(dim=0)
+        mean_to_tok = float(hm_mean.norm().item() / hm.norm(dim=-1).mean().clamp(min=1e-12).item())
+
+        b_ten = getattr(r, "expert_bias", torch.zeros(ne)).detach().float().cpu()
+        bias_span = float((b_ten.max() - b_ten.min()).item()) if b_ten.numel() > 0 else 0.0
+        bias_mean_abs = float(b_ten.mean().abs().item()) if b_ten.numel() > 0 else 0.0
+        l_scale = float(r.logit_scale.detach().float().abs().item()) if hasattr(r, "logit_scale") else 1.0
+
+        layer_violations: List[str] = []
+        if cos_off >= max_upstream_h_moe_cos:
+            msg = (
+                f"layers.{li} upstream_h_moe_cos={cos_off:.4f} >= {max_upstream_h_moe_cos:.4f} "
+                "(norm-parked DC carrier representation entering router)"
+            )
+            layer_violations.append("upstream_h_moe_cos")
+            violations.append(
+                {
+                    "scope": "layer",
+                    "layer": li,
+                    "check": "upstream_h_moe_cos",
+                    "observed": round(cos_off, 6),
+                    "threshold": f"< {max_upstream_h_moe_cos}",
+                    "message": msg,
+                }
+            )
+        if ne > min_active_experts_exclusive and active_experts <= min_active_experts_exclusive:
+            msg = (
+                f"layers.{li} active_experts={active_experts}/{ne} <= {min_active_experts_exclusive} "
+                "(dead-expert collapse)"
+            )
+            layer_violations.append("active_experts")
+            violations.append(
+                {
+                    "scope": "layer",
+                    "layer": li,
+                    "check": "active_experts",
+                    "observed": active_experts,
+                    "threshold": f"> {min_active_experts_exclusive}",
+                    "message": msg,
+                }
+            )
+        if ne > int(getattr(r, "top_k", 2)) and modal_share >= max_modal_pair_share:
+            msg = (
+                f"layers.{li} modal_pair_token_share={modal_share:.4f} >= {max_modal_pair_share:.4f} "
+                f"on pair {list(top_pair)} (constant-function lockstep router)"
+            )
+            layer_violations.append("modal_pair_token_share")
+            violations.append(
+                {
+                    "scope": "layer",
+                    "layer": li,
+                    "check": "modal_pair_token_share",
+                    "observed": round(modal_share, 6),
+                    "threshold": f"< {max_modal_pair_share}",
+                    "message": msg,
+                }
+            )
+        if nosnap_std < min_raw_logit_std:
+            msg = (
+                f"layers.{li} raw_logit_token_std_mean={nosnap_std:.4f} < {min_raw_logit_std:.4f} "
+                "(router logits carry insufficient token-dependent variation)"
+            )
+            layer_violations.append("raw_logit_token_std_mean")
+            violations.append(
+                {
+                    "scope": "layer",
+                    "layer": li,
+                    "check": "raw_logit_token_std_mean",
+                    "observed": round(nosnap_std, 6),
+                    "threshold": f">= {min_raw_logit_std}",
+                    "message": msg,
+                }
+            )
+
+        per_layer.append(
+            {
+                "layer": li,
+                "num_experts": ne,
+                "active_experts": active_experts,
+                "top2_counts": c.tolist(),
+                "modal_top2_pair": list(top_pair),
+                "modal_pair_token_share": round(modal_share, 4),
+                "distinct_top2_pairs_used": len(pair_counters[li]),
+                "normalized_bank_load_entropy": round(load_ent_norm, 4),
+                "raw_logit_token_std_mean": round(nosnap_std, 4),
+                "live_logit_token_std_mean": round(live_std, 4),
+                "logit_scale": round(l_scale, 4),
+                "z_mean_norm": round(z_mean_acc[li] / max(1, n_chunks), 4),
+                "z_coord_std": round(z_std_acc[li] / max(1, n_chunks), 4),
+                "expert_bias_span": round(bias_span, 4),
+                "expert_bias_mean_abs": round(bias_mean_abs, 6),
+                "upstream_h_moe_cos": round(cos_off, 4),
+                "upstream_h_moe_mean_to_tok_ratio": round(mean_to_tok, 4),
+                "passed": len(layer_violations) == 0,
+                "failed_checks": layer_violations,
+            }
+        )
+
+    passed = len(violations) == 0
+    report: Dict[str, object] = {
+        "passed": passed,
+        "probe_source": probe_src,
+        "eval_tokens": total_tokens,
+        "num_layers": n_layers,
+        "d_model": d_model,
+        "vocab_size": vocab_size,
+        "lm_head_tied": lm_head_tied,
+        "tok_embed_std": round(tok_embed_std, 6),
+        "tok_embed_row_norm_mean": round(tok_embed_row_norm_mean, 4),
+        "thresholds": {
+            "max_tok_embed_std": max_tok_embed_std,
+            "max_upstream_h_moe_cos": max_upstream_h_moe_cos,
+            "min_active_experts_exclusive": min_active_experts_exclusive,
+            "max_modal_pair_share": max_modal_pair_share,
+            "min_raw_logit_std": min_raw_logit_std,
+        },
+        "summary": {
+            "min_active_experts": min(int(l["active_experts"]) for l in per_layer),
+            "max_modal_pair_token_share": max(float(l["modal_pair_token_share"]) for l in per_layer),
+            "min_raw_logit_token_std_mean": min(float(l["raw_logit_token_std_mean"]) for l in per_layer),
+            "max_upstream_h_moe_cos": max(float(l["upstream_h_moe_cos"]) for l in per_layer),
+            "violation_count": len(violations),
+        },
+        "violations": violations,
+        "layers": per_layer,
+    }
+    if raise_on_fail and not passed:
+        summary_lines = "; ".join(str(v["message"]) for v in violations[:6])
+        raise GateVerificationError(
+            f"Pre-export router & init gate FAILED ({len(violations)} violation(s)): {summary_lines}"
+        )
+    return report
+
+
+def audit_checkpoint_router_and_init_gate(
+    ckpt_path: str | Path,
+    probe_n: int = 4096,
+    seq_len: int = 128,
+    raise_on_fail: bool = False,
+    device: Optional[torch.device] = None,
+    **threshold_kwargs,
+) -> Dict[str, object]:
+    """Loads an `.imf` checkpoint and runs `audit_router_and_init_gate` on real validation tokens."""
+    from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
+
+    dev = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    ckpt_p = Path(ckpt_path)
+    if not ckpt_p.exists():
+        raise FileNotFoundError(f"Checkpoint not found: {ckpt_p}")
+    model = IMFNextGenPolytopeLM.from_imf_checkpoint(str(ckpt_p), device=dev)
+    try:
+        rep = audit_router_and_init_gate(
+            model=model,
+            eval_token_batches=None,
+            probe_n=probe_n,
+            seq_len=seq_len,
+            raise_on_fail=raise_on_fail,
+            device=dev,
+            **threshold_kwargs,
+        )
+        rep["checkpoint"] = str(ckpt_p)
+        return rep
+    finally:
+        del model
+        if dev.type == "cuda":
+            torch.cuda.empty_cache()

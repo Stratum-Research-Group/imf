@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+from typing import Tuple
 
 import numpy as np
 import pytest
@@ -17,6 +18,8 @@ from PIL import Image
 
 from imf.clutch_inspector import (
     ClutchStageBundle,
+    GateVerificationError,
+    audit_router_and_init_gate,
     build_random_init_control_bundle,
     build_rank_deficient_control_bundle,
     compute_c3_e8_residual,
@@ -28,6 +31,7 @@ from imf.clutch_inspector import (
     sweep_plane_and_jacobian,
     verify_mandatory_gates,
 )
+from imf.nextgen_polytope_lm import IMFNextGenPolytopeLM
 
 
 def test_mandatory_gates_random_init_and_rank2_projection() -> None:
@@ -188,3 +192,129 @@ def test_plane_modes_png_filename_and_hyperspace_artifacts(tmp_path: Path) -> No
     grid_obj = json.loads(Path(exported["grid_jsons"]["pca"]).read_text(encoding="utf-8"))
     assert grid_obj["plane"] == "pca"
     assert len(grid_obj["xyz"]) == 24
+
+
+def _build_small_nextgen_model(seed: int = 101) -> Tuple[IMFNextGenPolytopeLM, torch.Tensor]:
+    torch.manual_seed(seed)
+    model = IMFNextGenPolytopeLM(
+        vocab_size=256,
+        d_model=64,
+        num_layers=4,
+        num_heads=4,
+        num_experts=8,
+        top_k=2,
+        use_nextgen_geometry=True,
+        use_symplectic_clutch=True,
+        use_block_diagonal_clutch=True,
+    ).cpu()
+    gen = torch.Generator(device="cpu").manual_seed(seed + 7)
+    eval_toks = torch.randint(0, 256, (8, 64), generator=gen, dtype=torch.long)
+    return model, eval_toks
+
+
+def test_router_and_init_gate_passes_clean_model_and_catches_8of8_norm_parked_cos() -> None:
+    """
+    1. A clean `_init_weights()` model with 8/8 active experts and unparked `norm2` outputs passes.
+    2. A layer whose representation is norm-parked along a DC carrier (`upstream_h_moe_cos >= 0.90`)
+       while its `router.proj` lives in the 63D orthogonal complement STILL achieves `8/8` active
+       experts, low modal share (`< 0.30`), and healthy `raw_logit_token_std_mean >= 0.03`, yet MUST
+       fail specifically on `upstream_h_moe_cos`.
+    """
+    model, eval_toks = _build_small_nextgen_model(seed=101)
+    rep_clean = audit_router_and_init_gate(
+        model, eval_token_batches=eval_toks, probe_n=512, seq_len=64, device=torch.device("cpu")
+    )
+    assert rep_clean["passed"] is True, f"Clean model failed gate: {rep_clean['violations']}"
+    assert rep_clean["tok_embed_std"] < 0.25
+    assert rep_clean["summary"]["min_active_experts"] == 8
+    assert rep_clean["summary"]["max_upstream_h_moe_cos"] < 0.90
+
+    # Construct an 8/8 active layer on top of a parked DC representation (`cos >= 0.96`) at layer 2:
+    # Wrap `layers[2].norm2` to inject a strong constant carrier `10.0 * u_dc` while projecting
+    # `layers[2].router.proj.weight` strictly orthogonal to `u_dc` so all 8 experts keep routing normally!
+    u_dc = torch.zeros(model.d_model, dtype=torch.float32)
+    u_dc[0] = 1.0  # unit carrier ray e_0
+    with torch.no_grad():
+        w = model.layers[2].router.proj.weight
+        w[:, 0] = 0.0  # router.proj ignores e_0 completely -> 8/8 experts, healthy logit_std, low modal share!
+
+    orig_norm2 = model.layers[2].norm2
+
+    class _ParkedNormWrapper(torch.nn.Module):
+        def __init__(self, base: torch.nn.Module, dc_vec: torch.Tensor):
+            super().__init__()
+            self.base = base
+            self.register_buffer("dc_vec", dc_vec)
+
+        def forward(self, x_pos: torch.Tensor, x_neg=None) -> torch.Tensor:
+            y = self.base(x_pos, x_neg)
+            # Small AC component orthogonal to e_0 + dominant DC carrier along e_0 -> cos = 40^2 / (40^2 + 64) > 0.96
+            return y + 40.0 * self.dc_vec.to(y.dtype)
+
+    model.layers[2].norm2 = _ParkedNormWrapper(orig_norm2, u_dc)
+
+    rep_parked = audit_router_and_init_gate(
+        model, eval_token_batches=eval_toks, probe_n=512, seq_len=64, device=torch.device("cpu")
+    )
+    l2 = rep_parked["layers"][2]
+    # Confirm the exact failure mode warned about: 8/8 active, low modal share, healthy logit_std...
+    assert l2["active_experts"] == 8
+    assert l2["modal_pair_token_share"] < 0.90
+    assert l2["raw_logit_token_std_mean"] >= 0.03
+    # ...yet caught by `upstream_h_moe_cos >= 0.90`!
+    assert l2["upstream_h_moe_cos"] >= 0.90
+    assert l2["failed_checks"] == ["upstream_h_moe_cos"]
+    assert rep_parked["passed"] is False
+
+    with pytest.raises(GateVerificationError, match="upstream_h_moe_cos"):
+        audit_router_and_init_gate(
+            model,
+            eval_token_batches=eval_toks,
+            probe_n=512,
+            seq_len=64,
+            raise_on_fail=True,
+            device=torch.device("cpu"),
+        )
+
+
+def test_router_and_init_gate_catches_n01_tok_embed_and_2of8_lockstep_router() -> None:
+    model, eval_toks = _build_small_nextgen_model(seed=202)
+    with torch.no_grad():
+        # 1. Simulate legacy uninitialised N(0, 1) embedding scale
+        torch.nn.init.normal_(model.tok_embed.weight, mean=0.0, std=1.0)
+        # 2. Simulate L3 collapsed onto 2/8 lockstep pair [0, 6] via DC-dominated `router.proj`:
+        #    small AC projection (`1e-3`) + strong alignment (`50.0`) onto e_0 where `norm2` has a positive
+        #    component, or direct constant carrier alignment so block-unit normalized `z_blocks` sits near a
+        #    single direction (`raw_logit_token_std_mean < 0.01`, `active_experts == 2`, `modal_share == 1.0`).
+        w3 = model.layers[3].router.proj.weight
+        w3.mul_(1e-3)
+        w3[:, 0] = torch.linspace(1.0, 2.0, w3.size(0)) * 50.0
+        model.layers[3].router.expert_bias.copy_(
+            torch.tensor([8.0, -8.0, -8.0, -8.0, -8.0, -8.0, 8.0, -8.0])
+        )
+    # Give L3's input a mild positive mean along e_0 (`cos ~ 0.5 < 0.90` so `upstream_h_moe_cos` stays below 0.90
+    # while `w3[:, 0] * 50` swamps the `1e-3` orthogonal variation inside `router.proj`)
+    orig_n2 = model.layers[3].norm2
+
+    class _MildCarrierNorm(torch.nn.Module):
+        def __init__(self, base: torch.nn.Module):
+            super().__init__()
+            self.base = base
+
+        def forward(self, x_pos: torch.Tensor, x_neg=None) -> torch.Tensor:
+            y = self.base(x_pos, x_neg)
+            y_out = y.clone()
+            y_out[..., 0] = y_out[..., 0] + 6.0
+            return y_out
+
+    model.layers[3].norm2 = _MildCarrierNorm(orig_n2)
+
+    rep = audit_router_and_init_gate(
+        model, eval_token_batches=eval_toks, probe_n=512, seq_len=64, device=torch.device("cpu")
+    )
+    assert rep["passed"] is False
+    checks = {(v["layer"], v["check"]) for v in rep["violations"]}
+    assert (None, "tok_embed_std") in checks
+    assert (3, "active_experts") in checks
+    assert (3, "modal_pair_token_share") in checks
+    assert (3, "raw_logit_token_std_mean") in checks

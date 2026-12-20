@@ -1,0 +1,1048 @@
+{
+  "description": "Standing pre-export MoPE router & initialization health gate (`--router-gate`) baseline audit on legacy pre-_init_weights checkpoints (`381M` wave11_sft and `1.054B` 1b_wave12_sft).",
+  "checkpoints": {
+    "381m_wave11_sft": {
+      "passed": false,
+      "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+      "eval_tokens": 4096,
+      "num_layers": 12,
+      "d_model": 768,
+      "vocab_size": 4096,
+      "lm_head_tied": true,
+      "tok_embed_std": 0.985684,
+      "tok_embed_row_norm_mean": 27.3071,
+      "thresholds": {
+        "max_tok_embed_std": 0.25,
+        "max_upstream_h_moe_cos": 0.9,
+        "min_active_experts_exclusive": 2,
+        "max_modal_pair_share": 0.9,
+        "min_raw_logit_std": 0.03
+      },
+      "summary": {
+        "min_active_experts": 2,
+        "max_modal_pair_token_share": 1.0,
+        "min_raw_logit_token_std_mean": 0.0092,
+        "max_upstream_h_moe_cos": 0.9888,
+        "violation_count": 12
+      },
+      "violations": [
+        {
+          "scope": "global",
+          "layer": null,
+          "check": "tok_embed_std",
+          "observed": 0.985684,
+          "threshold": "<= 0.25",
+          "message": "tok_embed.weight std=0.9857 exceeds 0.2500 (indicates uninitialised N(0, 1) embedding scale)"
+        },
+        {
+          "scope": "layer",
+          "layer": 6,
+          "check": "upstream_h_moe_cos",
+          "observed": 0.943781,
+          "threshold": "< 0.9",
+          "message": "layers.6 upstream_h_moe_cos=0.9438 >= 0.9000 (norm-parked DC carrier representation entering router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 7,
+          "check": "upstream_h_moe_cos",
+          "observed": 0.966758,
+          "threshold": "< 0.9",
+          "message": "layers.7 upstream_h_moe_cos=0.9668 >= 0.9000 (norm-parked DC carrier representation entering router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 8,
+          "check": "upstream_h_moe_cos",
+          "observed": 0.976916,
+          "threshold": "< 0.9",
+          "message": "layers.8 upstream_h_moe_cos=0.9769 >= 0.9000 (norm-parked DC carrier representation entering router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 8,
+          "check": "active_experts",
+          "observed": 2,
+          "threshold": "> 2",
+          "message": "layers.8 active_experts=2/8 <= 2 (dead-expert collapse)"
+        },
+        {
+          "scope": "layer",
+          "layer": 8,
+          "check": "modal_pair_token_share",
+          "observed": 1.0,
+          "threshold": "< 0.9",
+          "message": "layers.8 modal_pair_token_share=1.0000 >= 0.9000 on pair [0, 6] (constant-function lockstep router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 8,
+          "check": "raw_logit_token_std_mean",
+          "observed": 0.009173,
+          "threshold": ">= 0.03",
+          "message": "layers.8 raw_logit_token_std_mean=0.0092 < 0.0300 (router logits carry insufficient token-dependent variation)"
+        },
+        {
+          "scope": "layer",
+          "layer": 9,
+          "check": "upstream_h_moe_cos",
+          "observed": 0.983046,
+          "threshold": "< 0.9",
+          "message": "layers.9 upstream_h_moe_cos=0.9830 >= 0.9000 (norm-parked DC carrier representation entering router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 10,
+          "check": "upstream_h_moe_cos",
+          "observed": 0.986561,
+          "threshold": "< 0.9",
+          "message": "layers.10 upstream_h_moe_cos=0.9866 >= 0.9000 (norm-parked DC carrier representation entering router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 11,
+          "check": "upstream_h_moe_cos",
+          "observed": 0.988842,
+          "threshold": "< 0.9",
+          "message": "layers.11 upstream_h_moe_cos=0.9888 >= 0.9000 (norm-parked DC carrier representation entering router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 11,
+          "check": "modal_pair_token_share",
+          "observed": 0.998779,
+          "threshold": "< 0.9",
+          "message": "layers.11 modal_pair_token_share=0.9988 >= 0.9000 on pair [1, 6] (constant-function lockstep router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 11,
+          "check": "raw_logit_token_std_mean",
+          "observed": 0.024567,
+          "threshold": ">= 0.03",
+          "message": "layers.11 raw_logit_token_std_mean=0.0246 < 0.0300 (router logits carry insufficient token-dependent variation)"
+        }
+      ],
+      "layers": [
+        {
+          "layer": 0,
+          "num_experts": 8,
+          "active_experts": 8,
+          "top2_counts": [
+            1262,
+            971,
+            1131,
+            906,
+            347,
+            441,
+            2174,
+            960
+          ],
+          "modal_top2_pair": [
+            2,
+            6
+          ],
+          "modal_pair_token_share": 0.2246,
+          "distinct_top2_pairs_used": 28,
+          "normalized_bank_load_entropy": 0.9389,
+          "raw_logit_token_std_mean": 0.571,
+          "live_logit_token_std_mean": 0.5708,
+          "logit_scale": 2.7812,
+          "z_mean_norm": 11.0791,
+          "z_coord_std": 1.8384,
+          "expert_bias_span": 1.5586,
+          "expert_bias_mean_abs": 0.085976,
+          "upstream_h_moe_cos": 0.7658,
+          "upstream_h_moe_mean_to_tok_ratio": 0.8607,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "layer": 1,
+          "num_experts": 8,
+          "active_experts": 8,
+          "top2_counts": [
+            813,
+            1507,
+            440,
+            662,
+            1633,
+            1121,
+            1053,
+            963
+          ],
+          "modal_top2_pair": [
+            1,
+            4
+          ],
+          "modal_pair_token_share": 0.2161,
+          "distinct_top2_pairs_used": 27,
+          "normalized_bank_load_entropy": 0.9666,
+          "raw_logit_token_std_mean": 0.8061,
+          "live_logit_token_std_mean": 0.8051,
+          "logit_scale": 2.9375,
+          "z_mean_norm": 4.4315,
+          "z_coord_std": 2.0903,
+          "expert_bias_span": 0.8809,
+          "expert_bias_mean_abs": 0.275848,
+          "upstream_h_moe_cos": 0.6953,
+          "upstream_h_moe_mean_to_tok_ratio": 0.8038,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "layer": 2,
+          "num_experts": 8,
+          "active_experts": 8,
+          "top2_counts": [
+            924,
+            1558,
+            537,
+            1638,
+            791,
+            841,
+            1576,
+            327
+          ],
+          "modal_top2_pair": [
+            3,
+            6
+          ],
+          "modal_pair_token_share": 0.1714,
+          "distinct_top2_pairs_used": 28,
+          "normalized_bank_load_entropy": 0.9461,
+          "raw_logit_token_std_mean": 0.8117,
+          "live_logit_token_std_mean": 0.8108,
+          "logit_scale": 2.9531,
+          "z_mean_norm": 4.91,
+          "z_coord_std": 2.0232,
+          "expert_bias_span": 0.9141,
+          "expert_bias_mean_abs": 0.167114,
+          "upstream_h_moe_cos": 0.5398,
+          "upstream_h_moe_mean_to_tok_ratio": 0.6918,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "layer": 3,
+          "num_experts": 8,
+          "active_experts": 8,
+          "top2_counts": [
+            1076,
+            1415,
+            1795,
+            921,
+            375,
+            405,
+            999,
+            1206
+          ],
+          "modal_top2_pair": [
+            2,
+            7
+          ],
+          "modal_pair_token_share": 0.1519,
+          "distinct_top2_pairs_used": 28,
+          "normalized_bank_load_entropy": 0.9506,
+          "raw_logit_token_std_mean": 0.825,
+          "live_logit_token_std_mean": 0.8238,
+          "logit_scale": 3.0,
+          "z_mean_norm": 4.445,
+          "z_coord_std": 2.1564,
+          "expert_bias_span": 1.1738,
+          "expert_bias_mean_abs": 0.813721,
+          "upstream_h_moe_cos": 0.5469,
+          "upstream_h_moe_mean_to_tok_ratio": 0.6998,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "layer": 4,
+          "num_experts": 8,
+          "active_experts": 8,
+          "top2_counts": [
+            1399,
+            1233,
+            1164,
+            264,
+            1239,
+            816,
+            1626,
+            451
+          ],
+          "modal_top2_pair": [
+            0,
+            1
+          ],
+          "modal_pair_token_share": 0.144,
+          "distinct_top2_pairs_used": 28,
+          "normalized_bank_load_entropy": 0.9478,
+          "raw_logit_token_std_mean": 0.7706,
+          "live_logit_token_std_mean": 0.7694,
+          "logit_scale": 2.9375,
+          "z_mean_norm": 10.2997,
+          "z_coord_std": 1.7902,
+          "expert_bias_span": 1.2812,
+          "expert_bias_mean_abs": 6.621094,
+          "upstream_h_moe_cos": 0.7486,
+          "upstream_h_moe_mean_to_tok_ratio": 0.8494,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "layer": 5,
+          "num_experts": 8,
+          "active_experts": 8,
+          "top2_counts": [
+            1152,
+            1363,
+            1227,
+            1993,
+            382,
+            662,
+            938,
+            475
+          ],
+          "modal_top2_pair": [
+            2,
+            3
+          ],
+          "modal_pair_token_share": 0.2244,
+          "distinct_top2_pairs_used": 28,
+          "normalized_bank_load_entropy": 0.9435,
+          "raw_logit_token_std_mean": 0.5373,
+          "live_logit_token_std_mean": 0.5373,
+          "logit_scale": 2.875,
+          "z_mean_norm": 15.35,
+          "z_coord_std": 1.116,
+          "expert_bias_span": 1.125,
+          "expert_bias_mean_abs": 6.789062,
+          "upstream_h_moe_cos": 0.8826,
+          "upstream_h_moe_mean_to_tok_ratio": 0.933,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "layer": 6,
+          "num_experts": 8,
+          "active_experts": 8,
+          "top2_counts": [
+            1300,
+            1151,
+            845,
+            1021,
+            1478,
+            643,
+            800,
+            954
+          ],
+          "modal_top2_pair": [
+            0,
+            4
+          ],
+          "modal_pair_token_share": 0.2717,
+          "distinct_top2_pairs_used": 26,
+          "normalized_bank_load_entropy": 0.9849,
+          "raw_logit_token_std_mean": 0.2558,
+          "live_logit_token_std_mean": 0.2544,
+          "logit_scale": 2.7969,
+          "z_mean_norm": 26.7041,
+          "z_coord_std": 0.8211,
+          "expert_bias_span": 1.6562,
+          "expert_bias_mean_abs": 6.957031,
+          "upstream_h_moe_cos": 0.9438,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9686,
+          "passed": false,
+          "failed_checks": [
+            "upstream_h_moe_cos"
+          ]
+        },
+        {
+          "layer": 7,
+          "num_experts": 8,
+          "active_experts": 8,
+          "top2_counts": [
+            1549,
+            1289,
+            1106,
+            1757,
+            282,
+            27,
+            2164,
+            18
+          ],
+          "modal_top2_pair": [
+            0,
+            1
+          ],
+          "modal_pair_token_share": 0.2891,
+          "distinct_top2_pairs_used": 16,
+          "normalized_bank_load_entropy": 0.8206,
+          "raw_logit_token_std_mean": 0.0993,
+          "live_logit_token_std_mean": 0.0967,
+          "logit_scale": 2.8281,
+          "z_mean_norm": 25.8449,
+          "z_coord_std": 0.6759,
+          "expert_bias_span": 2.7188,
+          "expert_bias_mean_abs": 6.808594,
+          "upstream_h_moe_cos": 0.9668,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9816,
+          "passed": false,
+          "failed_checks": [
+            "upstream_h_moe_cos"
+          ]
+        },
+        {
+          "layer": 8,
+          "num_experts": 8,
+          "active_experts": 2,
+          "top2_counts": [
+            4096,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4096,
+            0
+          ],
+          "modal_top2_pair": [
+            0,
+            6
+          ],
+          "modal_pair_token_share": 1.0,
+          "distinct_top2_pairs_used": 1,
+          "normalized_bank_load_entropy": 0.3333,
+          "raw_logit_token_std_mean": 0.0092,
+          "live_logit_token_std_mean": 0.0046,
+          "logit_scale": 2.7656,
+          "z_mean_norm": 47.4471,
+          "z_coord_std": 0.1561,
+          "expert_bias_span": 1.2812,
+          "expert_bias_mean_abs": 7.527344,
+          "upstream_h_moe_cos": 0.9769,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9873,
+          "passed": false,
+          "failed_checks": [
+            "upstream_h_moe_cos",
+            "active_experts",
+            "modal_pair_token_share",
+            "raw_logit_token_std_mean"
+          ]
+        },
+        {
+          "layer": 9,
+          "num_experts": 8,
+          "active_experts": 7,
+          "top2_counts": [
+            1162,
+            3684,
+            76,
+            178,
+            2027,
+            0,
+            1047,
+            18
+          ],
+          "modal_top2_pair": [
+            1,
+            4
+          ],
+          "modal_pair_token_share": 0.4607,
+          "distinct_top2_pairs_used": 8,
+          "normalized_bank_load_entropy": 0.666,
+          "raw_logit_token_std_mean": 0.0549,
+          "live_logit_token_std_mean": 0.0495,
+          "logit_scale": 2.7812,
+          "z_mean_norm": 32.395,
+          "z_coord_std": 0.3574,
+          "expert_bias_span": 1.9688,
+          "expert_bias_mean_abs": 7.066406,
+          "upstream_h_moe_cos": 0.983,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9907,
+          "passed": false,
+          "failed_checks": [
+            "upstream_h_moe_cos"
+          ]
+        },
+        {
+          "layer": 10,
+          "num_experts": 8,
+          "active_experts": 8,
+          "top2_counts": [
+            413,
+            458,
+            1705,
+            1183,
+            2117,
+            19,
+            163,
+            2134
+          ],
+          "modal_top2_pair": [
+            4,
+            7
+          ],
+          "modal_pair_token_share": 0.4441,
+          "distinct_top2_pairs_used": 12,
+          "normalized_bank_load_entropy": 0.8224,
+          "raw_logit_token_std_mean": 0.0547,
+          "live_logit_token_std_mean": 0.0636,
+          "logit_scale": 2.7812,
+          "z_mean_norm": 28.3635,
+          "z_coord_std": 0.3083,
+          "expert_bias_span": 1.5938,
+          "expert_bias_mean_abs": 7.085938,
+          "upstream_h_moe_cos": 0.9866,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9926,
+          "passed": false,
+          "failed_checks": [
+            "upstream_h_moe_cos"
+          ]
+        },
+        {
+          "layer": 11,
+          "num_experts": 8,
+          "active_experts": 3,
+          "top2_counts": [
+            5,
+            4091,
+            0,
+            0,
+            0,
+            0,
+            4096,
+            0
+          ],
+          "modal_top2_pair": [
+            1,
+            6
+          ],
+          "modal_pair_token_share": 0.9988,
+          "distinct_top2_pairs_used": 2,
+          "normalized_bank_load_entropy": 0.3356,
+          "raw_logit_token_std_mean": 0.0246,
+          "live_logit_token_std_mean": 0.0225,
+          "logit_scale": 2.7812,
+          "z_mean_norm": 37.2248,
+          "z_coord_std": 0.2485,
+          "expert_bias_span": 1.75,
+          "expert_bias_mean_abs": 7.382812,
+          "upstream_h_moe_cos": 0.9888,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9939,
+          "passed": false,
+          "failed_checks": [
+            "upstream_h_moe_cos",
+            "modal_pair_token_share",
+            "raw_logit_token_std_mean"
+          ]
+        }
+      ],
+      "checkpoint": "checkpoints/imf_nextgen_clutch_768d_wave11_sft.imf"
+    },
+    "1b_wave12_sft": {
+      "passed": false,
+      "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+      "eval_tokens": 4096,
+      "num_layers": 12,
+      "d_model": 1280,
+      "vocab_size": 4096,
+      "lm_head_tied": true,
+      "tok_embed_std": 0.992071,
+      "tok_embed_row_norm_mean": 35.4859,
+      "thresholds": {
+        "max_tok_embed_std": 0.25,
+        "max_upstream_h_moe_cos": 0.9,
+        "min_active_experts_exclusive": 2,
+        "max_modal_pair_share": 0.9,
+        "min_raw_logit_std": 0.03
+      },
+      "summary": {
+        "min_active_experts": 7,
+        "max_modal_pair_token_share": 0.2375,
+        "min_raw_logit_token_std_mean": 0.15,
+        "max_upstream_h_moe_cos": 0.9881,
+        "violation_count": 8
+      },
+      "violations": [
+        {
+          "scope": "global",
+          "layer": null,
+          "check": "tok_embed_std",
+          "observed": 0.992071,
+          "threshold": "<= 0.25",
+          "message": "tok_embed.weight std=0.9921 exceeds 0.2500 (indicates uninitialised N(0, 1) embedding scale)"
+        },
+        {
+          "scope": "layer",
+          "layer": 5,
+          "check": "upstream_h_moe_cos",
+          "observed": 0.930846,
+          "threshold": "< 0.9",
+          "message": "layers.5 upstream_h_moe_cos=0.9308 >= 0.9000 (norm-parked DC carrier representation entering router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 6,
+          "check": "upstream_h_moe_cos",
+          "observed": 0.95867,
+          "threshold": "< 0.9",
+          "message": "layers.6 upstream_h_moe_cos=0.9587 >= 0.9000 (norm-parked DC carrier representation entering router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 7,
+          "check": "upstream_h_moe_cos",
+          "observed": 0.970984,
+          "threshold": "< 0.9",
+          "message": "layers.7 upstream_h_moe_cos=0.9710 >= 0.9000 (norm-parked DC carrier representation entering router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 8,
+          "check": "upstream_h_moe_cos",
+          "observed": 0.977798,
+          "threshold": "< 0.9",
+          "message": "layers.8 upstream_h_moe_cos=0.9778 >= 0.9000 (norm-parked DC carrier representation entering router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 9,
+          "check": "upstream_h_moe_cos",
+          "observed": 0.982576,
+          "threshold": "< 0.9",
+          "message": "layers.9 upstream_h_moe_cos=0.9826 >= 0.9000 (norm-parked DC carrier representation entering router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 10,
+          "check": "upstream_h_moe_cos",
+          "observed": 0.985591,
+          "threshold": "< 0.9",
+          "message": "layers.10 upstream_h_moe_cos=0.9856 >= 0.9000 (norm-parked DC carrier representation entering router)"
+        },
+        {
+          "scope": "layer",
+          "layer": 11,
+          "check": "upstream_h_moe_cos",
+          "observed": 0.988068,
+          "threshold": "< 0.9",
+          "message": "layers.11 upstream_h_moe_cos=0.9881 >= 0.9000 (norm-parked DC carrier representation entering router)"
+        }
+      ],
+      "layers": [
+        {
+          "layer": 0,
+          "num_experts": 8,
+          "active_experts": 8,
+          "top2_counts": [
+            291,
+            1123,
+            1720,
+            1781,
+            934,
+            749,
+            1485,
+            109
+          ],
+          "modal_top2_pair": [
+            3,
+            6
+          ],
+          "modal_pair_token_share": 0.1626,
+          "distinct_top2_pairs_used": 23,
+          "normalized_bank_load_entropy": 0.9059,
+          "raw_logit_token_std_mean": 0.7688,
+          "live_logit_token_std_mean": 0.7678,
+          "logit_scale": 2.8281,
+          "z_mean_norm": 2.2449,
+          "z_coord_std": 1.2062,
+          "expert_bias_span": 1.8643,
+          "expert_bias_mean_abs": 1.304565,
+          "upstream_h_moe_cos": 0.2149,
+          "upstream_h_moe_mean_to_tok_ratio": 0.425,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "layer": 1,
+          "num_experts": 8,
+          "active_experts": 8,
+          "top2_counts": [
+            503,
+            1933,
+            1159,
+            438,
+            1189,
+            439,
+            1052,
+            1479
+          ],
+          "modal_top2_pair": [
+            2,
+            4
+          ],
+          "modal_pair_token_share": 0.2053,
+          "distinct_top2_pairs_used": 25,
+          "normalized_bank_load_entropy": 0.9401,
+          "raw_logit_token_std_mean": 0.7856,
+          "live_logit_token_std_mean": 0.7847,
+          "logit_scale": 2.7188,
+          "z_mean_norm": 2.0738,
+          "z_coord_std": 1.2696,
+          "expert_bias_span": 1.5898,
+          "expert_bias_mean_abs": 0.522705,
+          "upstream_h_moe_cos": 0.2302,
+          "upstream_h_moe_mean_to_tok_ratio": 0.4598,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "layer": 2,
+          "num_experts": 8,
+          "active_experts": 7,
+          "top2_counts": [
+            1727,
+            872,
+            693,
+            337,
+            1577,
+            1117,
+            1869,
+            0
+          ],
+          "modal_top2_pair": [
+            0,
+            4
+          ],
+          "modal_pair_token_share": 0.2129,
+          "distinct_top2_pairs_used": 21,
+          "normalized_bank_load_entropy": 0.8814,
+          "raw_logit_token_std_mean": 0.8035,
+          "live_logit_token_std_mean": 0.8024,
+          "logit_scale": 2.8906,
+          "z_mean_norm": 2.579,
+          "z_coord_std": 1.1289,
+          "expert_bias_span": 2.8359,
+          "expert_bias_mean_abs": 0.692871,
+          "upstream_h_moe_cos": 0.3389,
+          "upstream_h_moe_mean_to_tok_ratio": 0.6034,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "layer": 3,
+          "num_experts": 8,
+          "active_experts": 7,
+          "top2_counts": [
+            1760,
+            0,
+            1570,
+            606,
+            1410,
+            1112,
+            1224,
+            510
+          ],
+          "modal_top2_pair": [
+            2,
+            5
+          ],
+          "modal_pair_token_share": 0.1946,
+          "distinct_top2_pairs_used": 21,
+          "normalized_bank_load_entropy": 0.8995,
+          "raw_logit_token_std_mean": 0.8092,
+          "live_logit_token_std_mean": 0.8083,
+          "logit_scale": 2.875,
+          "z_mean_norm": 1.3779,
+          "z_coord_std": 0.7422,
+          "expert_bias_span": 2.8672,
+          "expert_bias_mean_abs": 0.575684,
+          "upstream_h_moe_cos": 0.7046,
+          "upstream_h_moe_mean_to_tok_ratio": 0.8614,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "layer": 4,
+          "num_experts": 8,
+          "active_experts": 8,
+          "top2_counts": [
+            1507,
+            2,
+            1047,
+            834,
+            887,
+            1830,
+            799,
+            1286
+          ],
+          "modal_top2_pair": [
+            0,
+            6
+          ],
+          "modal_pair_token_share": 0.1499,
+          "distinct_top2_pairs_used": 23,
+          "normalized_bank_load_entropy": 0.9148,
+          "raw_logit_token_std_mean": 0.6119,
+          "live_logit_token_std_mean": 0.6113,
+          "logit_scale": 2.6875,
+          "z_mean_norm": 1.9899,
+          "z_coord_std": 0.5592,
+          "expert_bias_span": 1.9023,
+          "expert_bias_mean_abs": 0.92041,
+          "upstream_h_moe_cos": 0.8713,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9455,
+          "passed": true,
+          "failed_checks": []
+        },
+        {
+          "layer": 5,
+          "num_experts": 8,
+          "active_experts": 7,
+          "top2_counts": [
+            1771,
+            0,
+            1972,
+            302,
+            986,
+            1171,
+            1783,
+            207
+          ],
+          "modal_top2_pair": [
+            0,
+            2
+          ],
+          "modal_pair_token_share": 0.1755,
+          "distinct_top2_pairs_used": 20,
+          "normalized_bank_load_entropy": 0.8432,
+          "raw_logit_token_std_mean": 0.5396,
+          "live_logit_token_std_mean": 0.5392,
+          "logit_scale": 2.875,
+          "z_mean_norm": 3.1773,
+          "z_coord_std": 0.437,
+          "expert_bias_span": 2.9023,
+          "expert_bias_mean_abs": 1.293457,
+          "upstream_h_moe_cos": 0.9308,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9724,
+          "passed": false,
+          "failed_checks": [
+            "upstream_h_moe_cos"
+          ]
+        },
+        {
+          "layer": 6,
+          "num_experts": 8,
+          "active_experts": 7,
+          "top2_counts": [
+            728,
+            1,
+            840,
+            1641,
+            1843,
+            1618,
+            1521,
+            0
+          ],
+          "modal_top2_pair": [
+            3,
+            4
+          ],
+          "modal_pair_token_share": 0.21,
+          "distinct_top2_pairs_used": 16,
+          "normalized_bank_load_entropy": 0.837,
+          "raw_logit_token_std_mean": 0.4238,
+          "live_logit_token_std_mean": 0.4241,
+          "logit_scale": 2.9062,
+          "z_mean_norm": 3.3961,
+          "z_coord_std": 0.3818,
+          "expert_bias_span": 2.9434,
+          "expert_bias_mean_abs": 1.499756,
+          "upstream_h_moe_cos": 0.9587,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9841,
+          "passed": false,
+          "failed_checks": [
+            "upstream_h_moe_cos"
+          ]
+        },
+        {
+          "layer": 7,
+          "num_experts": 8,
+          "active_experts": 7,
+          "top2_counts": [
+            565,
+            1405,
+            1161,
+            941,
+            1536,
+            1181,
+            1403,
+            0
+          ],
+          "modal_top2_pair": [
+            4,
+            6
+          ],
+          "modal_pair_token_share": 0.1538,
+          "distinct_top2_pairs_used": 21,
+          "normalized_bank_load_entropy": 0.9174,
+          "raw_logit_token_std_mean": 0.4835,
+          "live_logit_token_std_mean": 0.4839,
+          "logit_scale": 3.1875,
+          "z_mean_norm": 3.4344,
+          "z_coord_std": 0.3464,
+          "expert_bias_span": 2.7725,
+          "expert_bias_mean_abs": 2.110474,
+          "upstream_h_moe_cos": 0.971,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9888,
+          "passed": false,
+          "failed_checks": [
+            "upstream_h_moe_cos"
+          ]
+        },
+        {
+          "layer": 8,
+          "num_experts": 8,
+          "active_experts": 7,
+          "top2_counts": [
+            1613,
+            1538,
+            928,
+            1603,
+            0,
+            933,
+            410,
+            1167
+          ],
+          "modal_top2_pair": [
+            2,
+            3
+          ],
+          "modal_pair_token_share": 0.2158,
+          "distinct_top2_pairs_used": 21,
+          "normalized_bank_load_entropy": 0.9016,
+          "raw_logit_token_std_mean": 0.2374,
+          "live_logit_token_std_mean": 0.2404,
+          "logit_scale": 2.8906,
+          "z_mean_norm": 8.1486,
+          "z_coord_std": 0.3374,
+          "expert_bias_span": 2.96,
+          "expert_bias_mean_abs": 2.1427,
+          "upstream_h_moe_cos": 0.9778,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9914,
+          "passed": false,
+          "failed_checks": [
+            "upstream_h_moe_cos"
+          ]
+        },
+        {
+          "layer": 9,
+          "num_experts": 8,
+          "active_experts": 7,
+          "top2_counts": [
+            1728,
+            719,
+            1731,
+            639,
+            0,
+            1441,
+            552,
+            1382
+          ],
+          "modal_top2_pair": [
+            0,
+            5
+          ],
+          "modal_pair_token_share": 0.2297,
+          "distinct_top2_pairs_used": 17,
+          "normalized_bank_load_entropy": 0.893,
+          "raw_logit_token_std_mean": 0.15,
+          "live_logit_token_std_mean": 0.1518,
+          "logit_scale": 2.875,
+          "z_mean_norm": 9.8775,
+          "z_coord_std": 0.3425,
+          "expert_bias_span": 2.5195,
+          "expert_bias_mean_abs": 2.692871,
+          "upstream_h_moe_cos": 0.9826,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9932,
+          "passed": false,
+          "failed_checks": [
+            "upstream_h_moe_cos"
+          ]
+        },
+        {
+          "layer": 10,
+          "num_experts": 8,
+          "active_experts": 7,
+          "top2_counts": [
+            0,
+            623,
+            2056,
+            1497,
+            642,
+            219,
+            1635,
+            1520
+          ],
+          "modal_top2_pair": [
+            2,
+            6
+          ],
+          "modal_pair_token_share": 0.1997,
+          "distinct_top2_pairs_used": 18,
+          "normalized_bank_load_entropy": 0.8579,
+          "raw_logit_token_std_mean": 0.1634,
+          "live_logit_token_std_mean": 0.1666,
+          "logit_scale": 2.875,
+          "z_mean_norm": 10.6386,
+          "z_coord_std": 0.3018,
+          "expert_bias_span": 2.375,
+          "expert_bias_mean_abs": 6.097656,
+          "upstream_h_moe_cos": 0.9856,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9943,
+          "passed": false,
+          "failed_checks": [
+            "upstream_h_moe_cos"
+          ]
+        },
+        {
+          "layer": 11,
+          "num_experts": 8,
+          "active_experts": 8,
+          "top2_counts": [
+            1243,
+            1329,
+            652,
+            1469,
+            712,
+            1059,
+            1538,
+            190
+          ],
+          "modal_top2_pair": [
+            3,
+            5
+          ],
+          "modal_pair_token_share": 0.2375,
+          "distinct_top2_pairs_used": 22,
+          "normalized_bank_load_entropy": 0.9468,
+          "raw_logit_token_std_mean": 0.1752,
+          "live_logit_token_std_mean": 0.1717,
+          "logit_scale": 3.1562,
+          "z_mean_norm": 12.3412,
+          "z_coord_std": 0.3412,
+          "expert_bias_span": 4.6719,
+          "expert_bias_mean_abs": 4.660156,
+          "upstream_h_moe_cos": 0.9881,
+          "upstream_h_moe_mean_to_tok_ratio": 0.9953,
+          "passed": false,
+          "failed_checks": [
+            "upstream_h_moe_cos"
+          ]
+        }
+      ],
+      "checkpoint": "checkpoints/imf_nextgen_clutch_1b_wave12_sft.imf"
+    }
+  }
+}

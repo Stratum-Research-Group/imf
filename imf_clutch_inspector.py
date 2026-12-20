@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 from imf.clutch_inspector import (
+    audit_checkpoint_router_and_init_gate,
     inspect_checkpoint,
     train_and_save_paper741_vs_symplectic_tower,
     verify_mandatory_gates,
@@ -87,7 +88,39 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help="Also train and inspect a matched Paper-741 DissipativeClutch vs SymplecticCayleyClutch pair.",
     )
+    p.add_argument(
+        "--router-gate",
+        action="store_true",
+        help="Run standing pre-export MoPE router & embedding-init gate (exits non-zero on violation).",
+    )
+    p.add_argument(
+        "--router-gate-only",
+        action="store_true",
+        help="Run only --router-gate (skipping 256x256 Jacobian slice rendering) and exit 0 on pass / 2 on fail.",
+    )
     return p.parse_args()
+
+
+def _print_router_gate_table(rg: dict) -> None:
+    verdict = "PASS" if rg["passed"] else "FAIL"
+    print(
+        f"\n[IMF Router & Init Gate: {verdict}] ckpt={rg.get('checkpoint', '<in-memory>')} | "
+        f"tokens={rg['eval_tokens']} | tok_embed_std={rg['tok_embed_std']:.4f} "
+        f"(max {rg['thresholds']['max_tok_embed_std']:.2f}) | violations={rg['summary']['violation_count']}"
+    )
+    print(
+        f"  {'Layer':<6} {'Active':>7} {'ModalPair':>10} {'ModalShare':>11} "
+        f"{'RawLogitStd':>12} {'UpstrCos':>10} {'Status':>10}"
+    )
+    print("  " + "-" * 74)
+    for lyr in rg["layers"]:
+        st = "PASS" if lyr["passed"] else ("FAIL:" + ",".join(lyr["failed_checks"]))
+        act_str = f"{lyr['active_experts']}/{lyr['num_experts']}"
+        pair_str = str(lyr["modal_top2_pair"])
+        print(
+            f"  L{lyr['layer']:<5} {act_str:>7} {pair_str:>10} {lyr['modal_pair_token_share']:>11.4f} "
+            f"{lyr['raw_logit_token_std_mean']:>12.4f} {lyr['upstream_h_moe_cos']:>10.4f} {st:>10}"
+        )
 
 
 def _print_layer_table(report: dict) -> None:
@@ -124,6 +157,21 @@ def main() -> int:
     )
     if args.gates_only:
         return 0
+
+    router_gate_report = None
+    if args.router_gate or args.router_gate_only:
+        print(f"[Router Gate] Auditing {args.ckpt} across {args.probe_n} real held-out tokens...", flush=True)
+        router_gate_report = audit_checkpoint_router_and_init_gate(
+            ckpt_path=args.ckpt,
+            probe_n=args.probe_n,
+            raise_on_fail=False,
+        )
+        _print_router_gate_table(router_gate_report)
+        rg_path = out_dir / "router_gate_report.json"
+        rg_path.write_text(json.dumps(router_gate_report, indent=2) + "\n", encoding="utf-8")
+        print(f"  [WROTE] {rg_path}", flush=True)
+        if args.router_gate_only:
+            return 0 if bool(router_gate_report["passed"]) else 2
 
     planes = [p.strip() for p in args.planes.split(",") if p.strip()]
     layers = [l.strip() for l in args.layer.split(",") if l.strip()]
@@ -170,6 +218,7 @@ def main() -> int:
         json.dumps(
             {
                 "gates": gates,
+                "router_gate": router_gate_report,
                 "inspected_layers": all_reports,
                 "paper741_vs_symplectic": ab_summary,
             },
@@ -179,6 +228,8 @@ def main() -> int:
         encoding="utf-8",
     )
     print(f"\n[DONE] Artifacts written to: {out_dir} (manifest: {manifest_path})", flush=True)
+    if router_gate_report is not None and not bool(router_gate_report["passed"]):
+        return 2
     return 0
 
 
