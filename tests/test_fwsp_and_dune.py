@@ -2,7 +2,7 @@
 Tests for:
   1. Forward Weight-Space Programming (`imf/fwsp_protected_editor.py`, arXiv:2611.34612)
      - Streaming `O4` sufficient statistics parity with batch Gram & covariance
-     - `Q_keep` orthonormal subspace & idempotent `P_perp` (`SymplecticClutchSpec.lean::fwsp_nullspace_protected_weight_invariance`)
+     - `Q_keep` orthonormal subspace & idempotent `P_perp` (`OrthogonalClutchSpec.lean::fwsp_nullspace_protected_weight_invariance`)
      - `O1/O3` nullspace-protected ridge (`(W + Delta_W) @ Q_keep == W @ Q_keep` to `< 1e-12` while reducing target residual)
      - `Protected FisherGate` covariance-whitened nullspace readout separation (`Q_keep^T d == 0`)
   2. DUNE Evidence Graph (`imf/cognitive_state_store.py`, arXiv:2612.03740)

@@ -13,5 +13,5 @@ test-clutch:
 	mkdir -p build
 	nvcc -O3 -arch=sm_120 --shared -Xcompiler -fPIC csrc/fused_blackwell_symplectic_clutch.cu -o build/libfused_symplectic_clutch.so
 	nvcc -O3 -arch=sm_120 --shared -Xcompiler -fPIC csrc/fused_blackwell_leech24_full_shell.cu -o build/libfused_blackwell_leech24_full_shell.so
-	lake env lean lean/IMF/SymplecticClutchSpec.lean
+	lake env lean lean/IMF/OrthogonalClutchSpec.lean
 	uv run pytest tests/test_symplectic_clutch.py -v

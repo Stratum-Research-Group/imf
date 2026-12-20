@@ -6,7 +6,7 @@ Forward Weight-Space Programming (`FWSP`) Protected Subspace Solvers
 Implements deterministic, LLM-free, zero-backpropagation weight-space operators
 motivated by Lin Yao, *"Do We Really Need an LLM for Weight-Space Programming?
 A Unified Forward-Only Optimization Framework and Its Capability Boundaries"*
-(`arXiv:2611.34612`), formally certified by `SymplecticClutchSpec.lean::fwsp_nullspace_protected_weight_invariance`:
+(`arXiv:2611.34612`), formally certified by `OrthogonalClutchSpec.lean::fwsp_nullspace_protected_weight_invariance`:
 
 1. `StreamingSufficientStats` (`O4` Recursive Sufficient Statistics):
    - Accumulates running uncentered second-moment Gram matrices `G = X^T X` and

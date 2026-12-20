@@ -88,12 +88,16 @@ SRC_DIRS = [
 ]
 
 audit_targets = []
+root_decl_names = {}
+missing_roots = []
 for root in roots:
     rel = root.replace(".", "/") + ".lean"
     src = next((os.path.join(d, rel) for d in SRC_DIRS if os.path.exists(os.path.join(d, rel))), None)
     if src is None:
+        missing_roots.append(root)
         continue
     names = []
+    all_decls = set()
     ns_stack = []
     for ln in remove_comments_nested(open(src, encoding="utf-8").read()).splitlines():
         mm = re.match(r"\s*namespace\s+([A-Za-z0-9_.]+)", ln)
@@ -102,69 +106,144 @@ for root in roots:
         mm = re.match(r"\s*end\s+([A-Za-z0-9_.]+)\s*$", ln)
         if mm and ns_stack and ns_stack[-1] == mm.group(1):
             ns_stack.pop(); continue
-        mm = re.match(r"^\s*(?:theorem|lemma)\s+([A-Za-z0-9_.']+)", ln)
-        if mm:
-            names.append(".".join(ns_stack + [mm.group(1)]))
+        mm_thm = re.match(r"^\s*(?:theorem|lemma)\s+([A-Za-z0-9_.']+)", ln)
+        if mm_thm:
+            fq = ".".join(ns_stack + [mm_thm.group(1)])
+            names.append(fq)
+            all_decls.add(fq)
+            continue
+        mm_def = re.match(r"^\s*(?:noncomputable\s+)?(?:def|abbrev|structure|inductive|class)\s+([A-Za-z0-9_.']+)", ln)
+        if mm_def:
+            all_decls.add(".".join(ns_stack + [mm_def.group(1)]))
+    root_decl_names[root] = all_decls
     if names:
         audit_targets.append((root, names))
 
+if missing_roots:
+    print(f"[-] Missing source files for {len(missing_roots)} lakefile roots: {missing_roots}")
+    sys.exit(1)
 
-# Audit `#print axioms` output emitted by `lake build` + 1 batched `lean` check of `lean/IMF/` & `PvsNPComplexitySpec`
-for line in (build_res.stdout + "\n" + build_res.stderr).splitlines():
-    m = re.search(r"depends on axioms: \[(.*)\]", line)
-    if m:
-        axiom_checked += 1
-        used = {a.strip() for a in m.group(1).split(",") if a.strip()}
-        if not used <= ALLOWED_AXIOMS:
-            axiom_failures.append(("lake_build", f"disallowed axioms {sorted(used - ALLOWED_AXIOMS)}"))
-    elif "sorryAx" in line:
-        axiom_failures.append(("lake_build", "sorryAx"))
 
-# Also run batched `lake env lean` checks on non-colliding `lean/IMF/*`, `PvsNPComplexitySpec`, `KTheoryDBrane`, and `ThesisVol1-4`
-imf_batch = [
-    (r, names) for r, names in audit_targets
-    if (r.startswith("IMF.") or r in {"ComplexityFoundations", "PvsNPDecomposition", "KTheoryDBrane"})
-]
-thesis_batch = [
-    (r, names) for r, names in audit_targets
-    if (
-        not r.startswith("IMF.")
-        and not r.startswith("Pilot.")
-        and r not in {"ComplexityFoundations", "PvsNPDecomposition", "KTheoryDBrane"}
-        and any(os.path.exists(os.path.join(d, r + ".lean")) for d in SRC_DIRS[3:])
-    )
-]
-pilot_batch = [
-    (r, names) for r, names in audit_targets
-    if r.startswith("Pilot.")
-]
-for tag, batch_targets in [("IMF_batch", imf_batch), ("Thesis_batch", thesis_batch), ("Pilot_batch", pilot_batch)]:
-    if not batch_targets:
-        continue
+# Audit `#print axioms` output emitted by `lake build` + collision-free batched `lake env lean` across ALL roots
+build_combined = build_res.stdout + "\n" + build_res.stderr
+if "sorryAx" in build_combined:
+    axiom_failures.append(("lake_build", "sorryAx"))
+for m in re.finditer(r"depends on axioms:\s*\[([^\]]*)\]", build_combined, flags=re.DOTALL):
+    axiom_checked += 1
+    used = {a.strip() for a in m.group(1).split(",") if a.strip()}
+    if not used <= ALLOWED_AXIOMS:
+        axiom_failures.append(("lake_build", f"disallowed axioms {sorted(used - ALLOWED_AXIOMS)}"))
+for _ in re.finditer(r"does not depend on any axioms", build_combined):
+    axiom_checked += 1
+
+
+def _partition_non_colliding(targets):
+    """Greedy graph-coloring partition so no two modules in a batch declare the same top-level name."""
+    bins = []  # list of (claimed_names_set, [(root, names), ...])
+    for r, names in targets:
+        decls = root_decl_names.get(r, set(names))
+        placed = False
+        for claimed, grp in bins:
+            if claimed.isdisjoint(decls):
+                claimed.update(decls)
+                grp.append((r, names))
+                placed = True
+                break
+        if not placed:
+            bins.append((set(decls), [(r, names)]))
+    return [grp for _, grp in bins]
+
+
+def _run_axiom_batch(idx_and_grp):
+    idx, batch_targets = idx_and_grp
+    tag = f"batch_{idx}"
     imports = "\n".join(f"import {r}" for r, _ in batch_targets)
     prints = "\n".join(f"#print axioms {n}" for _, names in batch_targets for n in names)
-    tmp = os.path.join(tempfile.gettempdir(), f"_AxiomBatch_{tag}.lean")
+    tmp = os.path.join(tempfile.gettempdir(), f"_AxiomBatch_{os.getpid()}_{tag}.lean")
     with open(tmp, "w", encoding="utf-8") as tf:
         tf.write(imports + "\n" + prints + "\n")
     try:
-        r = subprocess.run(["lake", "env", "lean", tmp], capture_output=True, text=True, timeout=180)
-        for line in (r.stdout + "\n" + r.stderr).splitlines():
-            m = re.search(r"depends on axioms: \[(.*)\]", line)
-            if m:
-                axiom_checked += 1
-                used = {a.strip() for a in m.group(1).split(",") if a.strip()}
-                if not used <= ALLOWED_AXIOMS:
-                    axiom_failures.append((tag, f"disallowed axioms {sorted(used - ALLOWED_AXIOMS)}"))
-            elif "sorryAx" in line:
-                axiom_failures.append((tag, "sorryAx"))
+        expected_n = sum(len(names) for _, names in batch_targets)
+        r = subprocess.run(["lake", "env", "lean", tmp], capture_output=True, text=True, timeout=240)
+        if r.returncode != 0:
+            # If transitive imports still collide across two roots in this batch, binary-split the batch
+            if "environment already contains" in (r.stderr + r.stdout) and len(batch_targets) > 1:
+                mid = len(batch_targets) // 2
+                c_l, f_l = _run_axiom_batch((f"{idx}_L", batch_targets[:mid]))
+                c_r, f_r = _run_axiom_batch((f"{idx}_R", batch_targets[mid:]))
+                return c_l + c_r, f_l + f_r
+            return 0, [(tag, f"`lake env lean` exited with code {r.returncode}: {(r.stderr or r.stdout)[-400:]}")]
+        combined_out = r.stdout + "\n" + r.stderr
+        local_fails = []
+        if "sorryAx" in combined_out:
+            local_fails.append((tag, "sorryAx"))
+        batch_seen = 0
+        for m in re.finditer(r"depends on axioms:\s*\[([^\]]*)\]", combined_out, flags=re.DOTALL):
+            batch_seen += 1
+            used = {a.strip() for a in m.group(1).split(",") if a.strip()}
+            if not used <= ALLOWED_AXIOMS:
+                local_fails.append((tag, f"disallowed axioms {sorted(used - ALLOWED_AXIOMS)}"))
+        for _ in re.finditer(r"does not depend on any axioms", combined_out):
+            batch_seen += 1
+        if batch_seen != expected_n:
+            local_fails.append((tag, f"expected {expected_n} `#print axioms` responses, got {batch_seen}"))
+        return batch_seen, local_fails
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
+
+
+# Separate IMF/Thesis from Pilot first so `Pilot.KillingForm` (which defines `def killing_form` at root
+# namespace) never shares a batch with `ThesisVol1-4`'s `KillingForm` module
+imf_and_thesis = [
+    (r, names) for r, names in audit_targets
+    if (
+        r.startswith("IMF.")
+        or r in {"ComplexityFoundations", "PvsNPDecomposition", "KTheoryDBrane"}
+        or (not r.startswith("Pilot.") and any(os.path.exists(os.path.join(d, r + ".lean")) for d in SRC_DIRS[3:]))
+    )
+]
+pilot_only = [
+    (r, names) for r, names in audit_targets
+    if r.startswith("Pilot.")
+]
+non_colliding_batches = _partition_non_colliding(imf_and_thesis) + _partition_non_colliding(pilot_only)
+with ThreadPoolExecutor(max_workers=min(4, max(1, len(non_colliding_batches)))) as ex:
+    for checked_n, fails in ex.map(_run_axiom_batch, enumerate(non_colliding_batches)):
+        axiom_checked += checked_n
+        axiom_failures.extend(fails)
 print(f"[+] #print axioms checked: {axiom_checked} theorems; failures: {len(axiom_failures)}")
 if axiom_failures:
     for rt, msg in axiom_failures:
         print(f"[-] {rt}: {msg}")
     sys.exit(1)
+
+# Phase 1c: Strict AXIOMS.md manifest validation (no silent ignore of AXIOMS_PATH)
+if not os.path.exists(AXIOMS_PATH):
+    print(f"[-] Missing required {AXIOMS_PATH} manifest!")
+    sys.exit(1)
+axioms_md_text = open(AXIOMS_PATH, encoding="utf-8").read()
+if "sorryAx" in re.sub(r"\*\*Active Formal Stubs \(`sorryAx`\):\*\* strictly 0", "", axioms_md_text):
+    print(f"[-] Disallowed `sorryAx` entry detected in {AXIOMS_PATH}!")
+    sys.exit(1)
+axioms_rows_checked = 0
+for row_idx, ln in enumerate(axioms_md_text.splitlines(), start=1):
+    s = ln.strip()
+    if not s.startswith("|") or s.startswith("| :---") or "Foundational Axiom Dependencies" in s:
+        continue
+    cols = [c.strip() for c in s.strip("|").split("|")]
+    if len(cols) < 4:
+        continue
+    axioms_rows_checked += 1
+    ax_tokens = [t.strip(" `") for t in cols[2].split(",") if t.strip(" `") and t.strip(" `") != "none"]
+    bad_ax = [t for t in ax_tokens if t not in ALLOWED_AXIOMS]
+    if bad_ax or "PASS" not in cols[3]:
+        print(f"[-] {AXIOMS_PATH}:{row_idx} failed allowlist check: axioms={ax_tokens} status={cols[3]}")
+        sys.exit(1)
+if axioms_rows_checked == 0:
+    print(f"[-] {AXIOMS_PATH} contains 0 parsed manifest rows!")
+    sys.exit(1)
+print(f"[+] {AXIOMS_PATH} validated: {axioms_rows_checked} rows strictly within {sorted(ALLOWED_AXIOMS)}")
 
 # Comprehensive scan covering 100% of proof files
 lean_files = sorted(set(

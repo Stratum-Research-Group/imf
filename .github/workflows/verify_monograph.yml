@@ -39,8 +39,28 @@ jobs:
           echo "Pilot.LieRollingCacheStability verified: strictly 0 sorryAx"
           cd ..
           test -f AXIOMS.md
-          ! grep -i "sorryAx" AXIOMS.md
-          ! grep -E -v "propext|Classical.choice|Quot.sound|Module|Theorem|Axiom|PASS|STATUS|Status|Audit|Verified|Manifest|DECLARATION|Declaration" AXIOMS.md | grep -E "axiom\b" || true
+          python3 -c '
+import re, sys
+ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+txt = open("AXIOMS.md", encoding="utf-8").read()
+if "sorryAx" in re.sub(r"\*\*Active Formal Stubs \(`sorryAx`\):\*\* strictly 0", "", txt):
+    sys.exit("sorryAx found in AXIOMS.md")
+rows = 0
+for i, ln in enumerate(txt.splitlines(), 1):
+    s = ln.strip()
+    if not s.startswith("|") or s.startswith("| :---") or "Foundational Axiom Dependencies" in s:
+        continue
+    cols = [c.strip() for c in s.strip("|").split("|")]
+    if len(cols) < 4:
+        continue
+    rows += 1
+    axs = [t.strip(" `") for t in cols[2].split(",") if t.strip(" `") and t.strip(" `") != "none"]
+    bad = [a for a in axs if a not in ALLOWED]
+    if bad or "PASS" not in cols[3]:
+        sys.exit(f"AXIOMS.md:{i} disallowed={bad} status={cols[3]}")
+assert rows > 0, "No rows in AXIOMS.md"
+print(f"AXIOMS.md allowlist verified ({rows} rows, 0 disallowed axioms)")
+'
 
 
   benchmark-and-suite:

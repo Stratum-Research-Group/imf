@@ -5,7 +5,7 @@ imf/triton_leech24_linear.py
 ===============================================================================================
 Encodes every 24-weight block `w in R^24` into a single 64-bit word (`uint64`, `8 bytes` = `2.6667 bpw`
 including all scales — zero separate scale tensors!), formally certified by
-`SymplecticClutchSpec.lean::leech24_u64_two_shell_pack_roundtrip_and_bound` (Theorem 26):
+`OrthogonalClutchSpec.lean::u64_two_shell_pack_roundtrip_and_bound` (Theorem 26):
 
   - Bits `0..17`  (`18 bits`): Shell-1 minimal `Λ_24` root index `idx1 in [0, 196560)` (`< 2^18`)
   - Bits `18..35` (`18 bits`): Shell-2 residual `Λ_24` root index `idx2 in [0, 196560)` (`< 2^18`)

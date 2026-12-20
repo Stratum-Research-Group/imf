@@ -204,8 +204,10 @@ def main(root, commit, tree, outdir):
     H.append('<p class="sub">What each theorem in <code>lean/</code> states, what its name claims, and what its proof '
              'actually does. One entry per main theorem, every hypothesis its signature declares listed and '
              'classified against the named result.</p>')
+    n_ths_total = sum(len([d for d in v['decls'] if d['kind'] in ('theorem', 'lemma')]) for v in data.values())
     H.append('<div class="meta"><span>commit <code>%s</code></span><span>lean/ tree <code>%s</code></span>'
-             '<span>213 files</span><span>928 theorems</span><span>113 entries + 100 template files</span></div></header>' % (e(commit[:12]), e(tree[:12])))
+             '<span>%d files</span><span>%d theorems</span><span>%d entries + %d template files</span></div></header>'
+             % (e(commit[:12]), e(tree[:12]), len(data), n_ths_total, len(real), len(tmpl)))
     H.append('<div class="counts">')
     for k in ORDER:
         H.append('<div class="card"><div class="n">%d</div><div class="l">%s</div></div>' % (c.get(k,0), k))
@@ -219,12 +221,16 @@ def main(root, commit, tree, outdir):
              '<strong>unresolved</strong> rather than guessed into a category. The red line is the one from the '
              '<code>formal-economics</code> ledger: a silently weakened hypothesis is the defect, and an entry that hides it '
              'is worse than the omission.</p>')
-    H.append('<div class="note"><strong>The finding in one line.</strong> Of 192 top-level proof files, 100 carry the same '
+    top_level_files = [k for k in data if '/' not in k]
+    top_level_tmpls = [x for x in tmpl if '/' not in x['file']]
+    top_level_with_prints = sum(1 for k in top_level_files if data[k].get('print_axioms'))
+    H.append('<div class="note"><strong>The finding in one line.</strong> Of %d top-level proof files, %d carry the same '
              'five generic lemmas (commutator trace, transposition, skew symmetry, interval convexity, energy dissipation) '
-             'under 100 different theorem names, including Nielsen–Schreier, Schur–Zassenhaus, Tits, Whitehead, Serre '
+             'under %d different theorem names, including Nielsen–Schreier, Schur–Zassenhaus, Tits, Whitehead, Serre '
              'duality, Verlinde and Seiberg–Witten. The module header states the disclaimer; the file name does not. '
-             'The earlier Tier-A kernel check found three such files among the thirteen it examined; across all 192 the '
-             'same template accounts for 100.</div>')
+             'The earlier Tier-A kernel check found three such files among the thirteen it examined; across all %d the '
+             'same template accounts for %d.</div>'
+             % (len(top_level_files), len(top_level_tmpls), len(top_level_tmpls), len(top_level_files), len(top_level_tmpls)))
     # tools
     H.append('<div class="tools"><input id="q" type="search" placeholder="Search file, theorem or claim" aria-label="Search">')
     for k in ORDER:
@@ -246,11 +252,11 @@ def main(root, commit, tree, outdir):
                  % (x['status'], x['id'], e(x['file']), e(x['claimed']), len(x['hyps']), e(x['proof_kind'] + (': ' + x['proof_evidence'] if x['proof_evidence'] else '')),
                     x['id'], x['id'], e(x['file']), e(x['claimed']), x['status'], x['status'],
                     len(x['hyps']), e(x['proof_kind'] + (': ' + (x['proof_evidence'][:34] + '…' if len(x['proof_evidence'])>36 else x['proof_evidence']) if x['proof_evidence'] else ''))))
-    H.append('<tr data-status="TEMPLATE" data-id="IMF-LT" data-file="100 template files" data-claimed="see the template entry" data-n="0" data-proof="template">'
-             '<td data-label="#" class="id"><a href="#IMF-LT">IMF-LT</a></td><td data-label="File" class="f">100 template files</td>'
+    H.append('<tr data-status="TEMPLATE" data-id="IMF-LT" data-file="%d template files" data-claimed="see the template entry" data-n="0" data-proof="template">'
+             '<td data-label="#" class="id"><a href="#IMF-LT">IMF-LT</a></td><td data-label="File" class="f">%d template files</td>'
              '<td data-label="Claimed" class="claimed">the named result in each file title</td>'
              '<td data-label="Status"><span class="st st-TEMPLATE">TEMPLATE</span></td><td data-label="Hyps">—</td>'
-             '<td data-label="Proof" class="f">the shared five-lemma template</td></tr>')
+             '<td data-label="Proof" class="f">the shared five-lemma template</td></tr>' % (len(tmpl), len(tmpl)))
     H.append('</tbody></table>')
     # entries
     H.append('<h2>Entries</h2>')
@@ -299,14 +305,29 @@ def main(root, commit, tree, outdir):
     H.append('<p class="lede"><strong>Not verified here:</strong> this ledger reads source text and does not build. '
              'No <code>lake build</code> and no <code>#print axioms</code> output was produced for this run. The source has '
              '0 <code>sorry</code>, 0 <code>axiom</code> declarations and 0 <code>native_decide</code> on comment-stripped text, '
-             'and 186 of the 192 top-level files end with <code>#print axioms</code> lines naming their targets, but those are '
-             'requests to the kernel, not results. A build with Mathlib remains the check that closes it.</p>')
+             'and %d of the %d top-level files end with <code>#print axioms</code> lines naming their targets, but those are '
+             'requests to the kernel, not results. A build with Mathlib remains the check that closes it.</p>'
+             % (top_level_with_prints, len(top_level_files)))
     H.append('<footer>Generated from <code>lean/</code> at <code>%s</code> (tree <code>%s</code>). '
              'Counts: %d entries — %s. Hypothesis rows: %s.</footer>'
              % (e(commit[:12]), e(tree[:12]), len(entries), ', '.join('%s %d' % (k, c.get(k,0)) for k in ORDER),
                 ', '.join('%s %d' % (k, hc.get(k,0)) for k in ['FAITHFUL','LEAN-ONLY','ASSUMED','CIRCULAR','TEMPLATE','UNRESOLVED'])))
     H.append('</div><script>%s</script></body></html>' % JS)
     doc = ''.join(H)
+    assert len(entries) == len(real) + len(tmpl), (len(entries), len(real), len(tmpl))
+    assert sum(c.values()) == len(entries), (c, len(entries))
+    expected_meta = '<span>%d files</span><span>%d theorems</span><span>%d entries + %d template files</span>' % (
+        len(data), n_ths_total, len(real), len(tmpl)
+    )
+    assert expected_meta in doc, f"Missing expected meta counts in HTML: {expected_meta}"
+    assert doc.count('<details class="entry" id="IMF-L') == len(real) + 1, (
+        doc.count('<details class="entry" id="IMF-L'), len(real) + 1
+    )
+    assert doc.count('<tr data-status="') == len(real) + 1, (
+        doc.count('<tr data-status="'), len(real) + 1
+    )
+    for k in ORDER:
+        assert ('<div class="n">%d</div><div class="l">%s</div>' % (c.get(k, 0), k)) in doc, (k, c.get(k, 0))
     open(os.path.join(outdir, 'index.html'), 'w').write(doc)
     print('html bytes', len(doc))
     return entries

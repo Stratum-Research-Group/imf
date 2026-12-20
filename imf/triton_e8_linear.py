@@ -8,10 +8,10 @@ and tiled GEMM (M > 8).
 Supports:
   1. Coupled 8D Gosset E8 2-bit spinor coset quantization (`{-1.5, -0.5, +0.5, +1.5}`,
      `code - 1.5`, with Conway-Sloane even-sum parity projection `(sum_i c_i) % 2 == 0`
-     proved in `lean/IMF/SymplecticClutchSpec.lean::e8_8d_spinor_coset_parity_repair`).
+     proved in `lean/IMF/OrthogonalClutchSpec.lean::e8_8d_spinor_coset_parity_repair`).
   2. Symmetric 4-bit Gosset coset quantization (`{-7.5, -6.5, ..., +6.5, +7.5}`,
      `code - 7.5`, 2 nibbles/byte with coupled 8D parity projection, proved lossless in
-     `lean/IMF/SymplecticClutchSpec.lean::e8_u8_4bit_pack_unpack_roundtrip`) for
+     `lean/IMF/OrthogonalClutchSpec.lean::e8_u8_4bit_pack_unpack_roundtrip`) for
      quantization-sensitive output projections (`o_proj`, `w_down`).
 """
 

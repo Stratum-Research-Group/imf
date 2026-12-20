@@ -4,23 +4,23 @@ import Pilot.CayleyOrthogonal
 
 open Matrix
 
-namespace IMF.SymplecticClutch
+namespace IMF.OrthogonalClutch
 
 /-!
-# Symplectic Block Clutch Invariant (Closes K-489)
+# Orthogonal Skew-Cayley Block Clutch & Lattice/Projector Kernel Invariants (Closes K-489)
 
 Proves that coupling two dimensional layers `h₁ : Fin m → ℝ` and `h₂ : Fin n → ℝ`
 via skew-symmetric generators `Ω₁`, `Ω₂` and an arbitrary coupling matrix `C : Matrix (Fin n) (Fin m) ℝ`
-forms a skew-symmetric block generator:
+forms an `so(m + n)` skew-symmetric block generator:
 
   Ω_clutch = [[Ω₁, -Cᵀ], [C, Ω₂]]
 
 and that its rational Cayley transform `U = (1 + Ω_clutch)⁻¹ * (1 - Ω_clutch)`
-is orthogonal and conserves total coupled energy `(U *ᵥ z) ⬝ᵥ (U *ᵥ z) = z ⬝ᵥ z`.
+is orthogonal and conserves total Euclidean energy `(U *ᵥ z) ⬝ᵥ (U *ᵥ z) = z ⬝ᵥ z`.
 -/
 
 /-- The coupled block generator `[[Ω₁, -Cᵀ], [C, Ω₂]]` is skew-symmetric whenever `Ω₁` and `Ω₂` are. -/
-theorem symplectic_clutch_skew {m n : ℕ}
+theorem orthogonal_clutch_skew {m n : ℕ}
     (Ω₁ : Matrix (Fin m) (Fin m) ℝ) (hΩ₁ : Ω₁ᵀ = -Ω₁)
     (Ω₂ : Matrix (Fin n) (Fin n) ℝ) (hΩ₂ : Ω₂ᵀ = -Ω₂)
     (C : Matrix (Fin n) (Fin m) ℝ) :
@@ -28,8 +28,8 @@ theorem symplectic_clutch_skew {m n : ℕ}
   rw [Matrix.fromBlocks_transpose, Matrix.fromBlocks_neg]
   rw [hΩ₁, hΩ₂, Matrix.transpose_neg, Matrix.transpose_transpose, neg_neg]
 
-/-- The Cayley transform of the symplectic block clutch is orthogonal (`Uᵀ * U = 1`). -/
-theorem symplectic_clutch_cayley_orthogonal {m n : ℕ}
+/-- The Cayley transform of the skew-symmetric block clutch is orthogonal (`Uᵀ * U = 1`). -/
+theorem orthogonal_clutch_cayley_orthogonal {m n : ℕ}
     (Ω₁ : Matrix (Fin m) (Fin m) ℝ) (hΩ₁ : Ω₁ᵀ = -Ω₁)
     (Ω₂ : Matrix (Fin n) (Fin n) ℝ) (hΩ₂ : Ω₂ᵀ = -Ω₂)
     (C : Matrix (Fin n) (Fin m) ℝ) :
@@ -39,15 +39,15 @@ theorem symplectic_clutch_cayley_orthogonal {m n : ℕ}
     Uᵀ * U = 1 := by
   intro Ω U
   have hskew_sum : (Matrix.fromBlocks Ω₁ (-Cᵀ) C Ω₂)ᵀ = -Matrix.fromBlocks Ω₁ (-Cᵀ) C Ω₂ :=
-    symplectic_clutch_skew Ω₁ hΩ₁ Ω₂ hΩ₂ C
+    orthogonal_clutch_skew Ω₁ hΩ₁ Ω₂ hΩ₂ C
   have hskew : Ωᵀ = -Ω := by
     ext i j
     have hij := congr_fun (congr_fun hskew_sum (finSumFinEquiv.symm i)) (finSumFinEquiv.symm j)
     simpa [Ω, Matrix.reindex_apply, Matrix.transpose_apply] using hij
   exact cayley_orthogonal Ω hskew
 
-/-- The symplectic block clutch conserves total coupled energy `‖h₁‖² + ‖h₂‖²` identically. -/
-theorem symplectic_clutch_energy_conservation {m n : ℕ}
+/-- The orthogonal skew-Cayley block clutch conserves total coupled Euclidean energy `‖h₁‖² + ‖h₂‖²` identically. -/
+theorem orthogonal_clutch_energy_conservation {m n : ℕ}
     (Ω₁ : Matrix (Fin m) (Fin m) ℝ) (hΩ₁ : Ω₁ᵀ = -Ω₁)
     (Ω₂ : Matrix (Fin n) (Fin n) ℝ) (hΩ₂ : Ω₂ᵀ = -Ω₂)
     (C : Matrix (Fin n) (Fin m) ℝ)
@@ -57,7 +57,7 @@ theorem symplectic_clutch_energy_conservation {m n : ℕ}
     let U := (1 + Ω)⁻¹ * (1 - Ω)
     (U *ᵥ z) ⬝ᵥ (U *ᵥ z) = z ⬝ᵥ z := by
   intro Ω U
-  have hU : Uᵀ * U = 1 := symplectic_clutch_cayley_orthogonal Ω₁ hΩ₁ Ω₂ hΩ₂ C
+  have hU : Uᵀ * U = 1 := orthogonal_clutch_cayley_orthogonal Ω₁ hΩ₁ Ω₂ hΩ₂ C
   have h1 : (U *ᵥ z) ⬝ᵥ (U *ᵥ z) = (vecMul (U *ᵥ z) U) ⬝ᵥ z := by
     rw [dotProduct_mulVec]
   have h2 : vecMul (U *ᵥ z) U = (Uᵀ * U) *ᵥ z := by
@@ -86,10 +86,10 @@ theorem dissipative_strict_contraction {n : ℕ}
   have hsq : (1 - ε) ^ 2 < 1 := by nlinarith
   nlinarith
 
-/-- Skew-symmetric Padé-(2,2) / Neumann-3 algebraic error identity:
+/-- Skew-symmetric Neumann-3 polynomial Cayley truncation error identity:
     If `Aᵀ = -A`, then `P = 1 + 2 * (A + A^2 + A^3)` satisfies
-    `Pᵀ * P = 1 - 4 * A^4 - 4 * A^6` (unitary up to `O(A^4)`). -/
-theorem pade2_skew_unitarity_error {n : ℕ}
+    `Pᵀ * P = 1 - 4 * A^4 - 4 * A^6` (orthogonal up to `O(A^4)`). -/
+theorem neumann3_skew_unitarity_error {n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (hA : Aᵀ = -A) :
     let P := 1 + 2 * (A + A ^ 2 + A ^ 3)
     Pᵀ * P = 1 - 4 * A ^ 4 - 4 * A ^ 6 := by
@@ -179,11 +179,11 @@ theorem block_diagonal_clutch_energy_conservation {k m : ℕ}
     rw [← mulVec_transpose, mulVec_mulVec]
   rw [h1, h2, hU, one_mulVec]
 
-/-- Exact time-reversibility of the symplectic Cayley clutch:
+/-- Exact time-reversibility of the orthogonal skew-Cayley clutch:
     negating the skew-symmetric generator (`-A`, so `1 + (-A) = 1 - A` and `1 - (-A) = 1 + A`)
     yields the exact left inverse `U_rev = (1 - A)⁻¹ * (1 + A)` of `U_fwd = (1 + A)⁻¹ * (1 - A)`,
     recovering any coupled state `z` with zero drift (`U_rev *ᵥ (U_fwd *ᵥ z) = z`). -/
-theorem symplectic_clutch_time_reversal {n : ℕ}
+theorem orthogonal_clutch_time_reversal {n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (hA : Aᵀ = -A)
     (z : Fin n → ℝ) :
     let U_fwd := (1 + A)⁻¹ * (1 - A)
@@ -403,7 +403,7 @@ theorem spectral_participation_ratio_isotropy_bound {d : ℕ}
     integer vector `v i = if i ∈ octad then 2 * (-1 : ℤ) ^ (s i) else 0` has exact squared norm `32`
     (`∑ i, (v i)^2 = 32` — minimal norm `4` under `1 / √8` scaling) and satisfies the Leech
     even-coset congruence `(8 : ℤ) ∣ ∑ i, v i`. -/
-theorem leech24_octad_even_sign_norm_and_mod8
+theorem octad_even_sign_shape_norm_and_mod8
     (octad : Finset (Fin 24)) (hoct : octad.card = 8)
     (s : Fin 24 → ℕ) (heven : Even (∑ i ∈ octad, s i)) :
     let v : Fin 24 → ℤ := fun i => if i ∈ octad then 2 * (-1 : ℤ) ^ (s i) else 0
@@ -547,7 +547,7 @@ theorem dune_stale_closure_monotone_idempotent {V : Type*}
     satisfies the Leech odd-coset congruence `(8 : ℤ) ∣ (∑ i, v i - 4)`. Together with Theorem 19
     (`759 * 128 = 97,152` octad vectors) and `4 * C(24, 2) = 1,104` bihalf `(±4², 0²²)` vectors, this
     certifies all `196,560` minimal vectors decoded on Blackwell SM 12.0. -/
-theorem leech24_odd_coset_shape_norm_and_mod8
+theorem doubly_even_odd_coset_shape_norm_and_mod8
     (c : Fin 24 → ℕ) (hdoubly_even : 4 ∣ ∑ i : Fin 24, (c i % 2)) (m : Fin 24) :
     let v : Fin 24 → ℤ := fun i => if i = m then -3 * (-1 : ℤ) ^ (c m) else (-1 : ℤ) ^ (c i)
     (∑ i : Fin 24, (v i) ^ 2 = 32) ∧
@@ -625,7 +625,7 @@ theorem leech24_odd_coset_shape_norm_and_mod8
        the minimal `Λ₂₄` shell (`∑ j, (u b j)^2 = 32`), the concatenated `24k`-dimensional vector has exact
        squared norm `32 * k` (`∑ b, ∑ j, (u b j)^2 = 32 * k`), so normalizing by `1 / √(32k)` places every
        `196,560^k` product cell (`38,635,833,600` cells at `k = 2`, `48D`) identically on the unit sphere `S^{24k-1}`. -/
-theorem leech24_bihalf_shape_norm_and_direct_sum_kissing
+theorem bihalf_shape_norm_and_direct_sum_shell_additivity
     (i₁ i₂ : Fin 24) (hne : i₁ ≠ i₂) (s₁ s₂ : ℕ)
     {k : ℕ} (u : Fin k → Fin 24 → ℤ) (hshell : ∀ b : Fin k, ∑ j : Fin 24, (u b j) ^ 2 = 32) :
     let v : Fin 24 → ℤ := fun i =>
@@ -677,13 +677,13 @@ theorem leech24_bihalf_shape_norm_and_direct_sum_kissing
     ring
   exact ⟨hv_sq, hv_mod, hprod⟩
 
-/-- Symplectic Lie-Algebraic Generator Merge Closure & Exact Cayley Orthogonality
+/-- Affine `so(n)` Lie-Algebraic Generator Merge Closure & Exact Cayley Orthogonality
     (`scripts/run_wave5_prover_slerp_drafter.py::symplectic_slerp_state_dict`):
     for any two skew-symmetric generators `Ω₁, Ω₂ : Matrix (Fin n) (Fin n) ℝ` (`Ω₁ᵀ = -Ω₁`, `Ω₂ᵀ = -Ω₂`)
-    and any interpolation scalar `t : ℝ`, the merged generator `Ω_t = (1 - t) • Ω₁ + t • Ω₂` remains
+    and any interpolation scalar `t : ℝ`, the affine merged generator `Ω_t = (1 - t) • Ω₁ + t • Ω₂` remains
     strictly skew-symmetric (`Ω_tᵀ = -Ω_t` in `so(n)`), and its rational Cayley transform
     `U_t = (1 + Ω_t)⁻¹ * (1 - Ω_t)` is strictly orthogonal (`U_tᵀ * U_t = 1`). -/
-theorem symplectic_slerp_lie_generator_convex_skew_closure {n : ℕ}
+theorem orthogonal_lie_generator_affine_skew_closure {n : ℕ}
     (Ω₁ Ω₂ : Matrix (Fin n) (Fin n) ℝ)
     (hΩ₁ : Ω₁ᵀ = -Ω₁) (hΩ₂ : Ω₂ᵀ = -Ω₂) (t : ℝ) :
     let Ω_t : Matrix (Fin n) (Fin n) ℝ := (1 - t) • Ω₁ + t • Ω₂
@@ -749,7 +749,7 @@ theorem continual_fwsp_active_set_additivity_and_exact_unlearning {d r m : ℕ}
     FP16 primary scale bits `sc₁₆ < 2^16`, and 12-bit residual ratio `rat₁₂ < 2^12` (`18 + 18 + 16 + 12 = 64` bits)
     into `packed = idx₁ + 2^18 * idx₂ + 2^36 * sc₁₆ + 2^52 * rat₁₂` satisfies `packed < 2^64` (`UInt64`-safe)
     and recovers all four fields identically without collision. -/
-theorem leech24_u64_two_shell_pack_roundtrip_and_bound
+theorem u64_two_shell_pack_roundtrip_and_bound
     (idx₁ idx₂ sc₁₆ rat₁₂ : ℕ)
     (h₁ : idx₁ < 2 ^ 18) (h₂ : idx₂ < 2 ^ 18)
     (hs : sc₁₆ < 2 ^ 16) (hr : rat₁₂ < 2 ^ 12) :
@@ -773,7 +773,7 @@ theorem leech24_u64_two_shell_pack_roundtrip_and_bound
       1. `∑ i, r i * u₁ i = 0` and `∑ i, r i * u₂ i = 0` (exact orthogonality to `span(u₁, u₂)`), and
       2. for ALL competing scalar pairs `β₁, β₂ : ℝ`, `∑ i, (r i) ^ 2 ≤ ∑ i, (w i - (β₁ * u₁ i + β₂ * u₂ i)) ^ 2`
          (strictly minimal L2 quantization error over `span(u₁, u₂)`). -/
-theorem two_shell_omp_normal_equations_residual_orthogonality {n : ℕ}
+theorem two_shell_fixed_pair_least_squares_orthogonality {n : ℕ}
     (w u₁ u₂ : Fin n → ℝ)
     (hu₁ : ∑ i : Fin n, (u₁ i) ^ 2 = 1)
     (hu₂ : ∑ i : Fin n, (u₂ i) ^ 2 = 1)
@@ -824,17 +824,17 @@ theorem two_shell_omp_normal_equations_residual_orthogonality {n : ℕ}
     linarith
   exact ⟨hr1, hr2, hopt⟩
 
-#print axioms symplectic_clutch_skew
-#print axioms symplectic_clutch_cayley_orthogonal
-#print axioms symplectic_clutch_energy_conservation
+#print axioms orthogonal_clutch_skew
+#print axioms orthogonal_clutch_cayley_orthogonal
+#print axioms orthogonal_clutch_energy_conservation
 #print axioms amplifier_codec_roundtrip
 #print axioms dissipative_strict_contraction
-#print axioms pade2_skew_unitarity_error
+#print axioms neumann3_skew_unitarity_error
 #print axioms gated_clutch_convex_norm_bound
 #print axioms composed_isometry_norm_preservation
 #print axioms block_diagonal_clutch_skew
 #print axioms block_diagonal_clutch_energy_conservation
-#print axioms symplectic_clutch_time_reversal
+#print axioms orthogonal_clutch_time_reversal
 #print axioms speculative_rejection_mass_preservation
 #print axioms dual_svid_normal_equations_orthogonality
 #print axioms e8_u8_pack_unpack_roundtrip
@@ -842,14 +842,14 @@ theorem two_shell_omp_normal_equations_residual_orthogonality {n : ℕ}
 #print axioms e8_u8_4bit_pack_unpack_roundtrip
 #print axioms nilpotent_wy_exact_inverse
 #print axioms spectral_participation_ratio_isotropy_bound
-#print axioms leech24_octad_even_sign_norm_and_mod8
+#print axioms octad_even_sign_shape_norm_and_mod8
 #print axioms fwsp_nullspace_protected_weight_invariance
 #print axioms dune_stale_closure_monotone_idempotent
-#print axioms leech24_odd_coset_shape_norm_and_mod8
-#print axioms leech24_bihalf_shape_norm_and_direct_sum_kissing
-#print axioms symplectic_slerp_lie_generator_convex_skew_closure
+#print axioms doubly_even_odd_coset_shape_norm_and_mod8
+#print axioms bihalf_shape_norm_and_direct_sum_shell_additivity
+#print axioms orthogonal_lie_generator_affine_skew_closure
 #print axioms continual_fwsp_active_set_additivity_and_exact_unlearning
-#print axioms leech24_u64_two_shell_pack_roundtrip_and_bound
-#print axioms two_shell_omp_normal_equations_residual_orthogonality
+#print axioms u64_two_shell_pack_roundtrip_and_bound
+#print axioms two_shell_fixed_pair_least_squares_orthogonality
 
-end IMF.SymplecticClutch
+end IMF.OrthogonalClutch

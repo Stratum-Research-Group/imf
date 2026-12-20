@@ -848,7 +848,7 @@ def test_nilpotent_wy_4bit_swiglu_and_pal_solver():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
 
-    # 1. Exact nilpotent WY identity `(I + L) * sum_{m=0..C-1} (-L)^m == I` (`SymplecticClutchSpec.lean::nilpotent_wy_exact_inverse`)
+    # 1. Exact nilpotent WY identity `(I + L) * sum_{m=0..C-1} (-L)^m == I` (`OrthogonalClutchSpec.lean::nilpotent_wy_exact_inverse`)
     C = 16
     raw = torch.randn(C, C, dtype=torch.float64) * 0.5
     L = torch.tril(raw, diagonal=-1)
