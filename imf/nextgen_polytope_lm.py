@@ -651,6 +651,36 @@ class IMFNextGenPolytopeLM(nn.Module):
             self.inter_codecs = None
             self.inter_clutches = None
 
+        self._init_weights(num_layers=num_layers)
+
+    def _init_weights(self, num_layers: int) -> None:
+        """
+        Standard transformer initialization (N(0, 0.02) on embeddings and linears,
+        residual projections `o_proj` and expert `w_down` scaled by `1 / sqrt(2 * num_layers)`),
+        preventing tied-embedding logit saturation (`std ~ sqrt(d_model)`) at step 0.
+        """
+        base_std = 0.02
+        resid_std = base_std / math.sqrt(max(1, 2 * num_layers))
+
+        for module in self.modules():
+            if isinstance(module, nn.Linear):
+                nn.init.normal_(module.weight, mean=0.0, std=base_std)
+                if module.bias is not None:
+                    nn.init.zeros_(module.bias)
+            elif isinstance(module, nn.Embedding):
+                nn.init.normal_(module.weight, mean=0.0, std=base_std)
+
+        for blk in self.layers:
+            if hasattr(blk, "o_proj") and isinstance(blk.o_proj, nn.Linear):
+                nn.init.normal_(blk.o_proj.weight, mean=0.0, std=resid_std)
+            if hasattr(blk, "experts"):
+                for exp in blk.experts:
+                    if hasattr(exp, "w_down") and isinstance(exp.w_down, nn.Linear):
+                        nn.init.normal_(exp.w_down.weight, mean=0.0, std=resid_std)
+
+        # Preserve exact weight tying after initializing tok_embed and lm_head
+        self.lm_head.weight = self.tok_embed.weight
+
     def forward(
         self,
         input_ids: torch.Tensor,
