@@ -13,12 +13,12 @@ Arms (`--init-mode both` runs both back-to-back in ~95s; `--init-mode fixed` or 
       Pre-fix PyTorch default initialization (`nn.Linear.reset_parameters()` Kaiming uniform,
       followed by `tok_embed ~ N(0, 1)` tied to `lm_head.weight`), demonstrating the step-0
       self-token residual copy logit (`~696.4` vs target `~43.6`, mean CE `~652.8`) and the
-      monotone `L8 / L11` `h_moe` cosine climb into the `0.9759 / 0.9849` DC-carrier lock by step 100.
+      monotone `L8 / L11` `h_moe` cosine climb into the `0.9757 / 0.9852` DC-carrier lock by step 100.
   - `fixed`:
       Current `IMFNextGenPolytopeLM._init_weights` (`N(0, 0.02)` on embeddings and linears,
       `0.02 / sqrt(2 * num_layers)` on `o_proj` and expert `w_down`, preserving `lm_head` tie),
       demonstrating step-1 CE `~8.18` (`~ln 4096 = 8.32`), a brief early-unigram cosine peak at
-      step 20 (`0.9078 / 0.9221`), and immediate relaxation down to `0.4169 / 0.4377` by step 100.
+      step 20 (`0.9058 / 0.9201`), and immediate relaxation down to `0.4090 / 0.4255` by step 100.
 """
 
 from __future__ import annotations
