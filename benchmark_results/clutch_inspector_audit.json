@@ -1,0 +1,3949 @@
+{
+  "gates": {
+    "gate1_random_init": {
+      "passed": true,
+      "min_c1": 0.9999999999999951,
+      "median_c1": 0.9999999999999991,
+      "cv_c1": 6.091769920376506e-16,
+      "median_cond_c2": 1.000000000000002,
+      "frac_c1_below_1e_2": 0.0
+    },
+    "gate2_rank2_deficient": {
+      "passed": true,
+      "min_c1": 0.0,
+      "median_c1": 0.0,
+      "exact_zero_measure_fraction": 1.0,
+      "frac_c1_below_1e_2": 1.0
+    }
+  },
+  "381m_wave11_bf16": {
+    "clutch64_24_l0": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_768d_wave11_sft.imf",
+      "layer": "clutch64_24_l0",
+      "d_in": 64,
+      "d_out": 24,
+      "grid_size": 256,
+      "probe_count": 4096,
+      "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+      "planes": {
+        "pca": {
+          "layer": "clutch64_24_l0",
+          "stage_kind": "24d_mope",
+          "plane": "pca",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 3.968455,
+          "plane_sd_v": 2.472061,
+          "grid_spacing_du": 0.0933754,
+          "grid_spacing_dv": 0.05816613,
+          "jacobian_fd_step_h": 0.07577077,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.31526517250508745,
+          "p05_c1": 0.31526517250509684,
+          "median_c1": 0.3152651725050996,
+          "mean_c1": 0.3152651725050999,
+          "max_c1": 0.3152651725051161,
+          "std_c1": 2.4636776547159346e-15,
+          "cv_c1": 7.814620419818434e-15,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 7.832197406494478,
+          "median_cond_c2": 7.832197406494901,
+          "mean_cond_c2": 7.832197406494894,
+          "max_cond_c2": 7.832197406495263,
+          "min_log10_c1": -0.5013240033221327,
+          "median_log10_c1": -0.5013240033221159,
+          "max_log10_c1": -0.5013240033220931,
+          "min_log10_c2": 0.8938836251013649,
+          "median_log10_c2": 0.8938836251013883,
+          "max_log10_c2": 0.8938836251014084,
+          "c3_stats": {
+            "min": 0.2874380054009382,
+            "median": 0.8756446595887826,
+            "mean": 0.691054686379271,
+            "max": 0.999999993737421
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 0,
+          "num_experts": 8,
+          "active_experts_on_plane": 7,
+          "dead_experts_on_plane": 1,
+          "expert_top2_counts": [
+            26801,
+            0,
+            35726,
+            5988,
+            319,
+            6229,
+            53069,
+            2940
+          ],
+          "expert_top2_fractions": [
+            0.204475,
+            0.0,
+            0.272568,
+            0.045685,
+            0.002434,
+            0.047523,
+            0.404884,
+            0.02243
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              0,
+              0,
+              6814,
+              16638,
+              2519,
+              1620,
+              1170,
+              1966,
+              2907,
+              31902
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.103973,
+              0.253876,
+              0.038437,
+              0.024719,
+              0.017853,
+              0.029999,
+              0.044357,
+              0.486786
+            ]
+          }
+        },
+        "xy": {
+          "layer": "clutch64_24_l0",
+          "stage_kind": "24d_mope",
+          "plane": "xy",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 3.968455,
+          "plane_sd_v": 2.472061,
+          "grid_spacing_du": 0.0933754,
+          "grid_spacing_dv": 0.05816613,
+          "jacobian_fd_step_h": 0.07577077,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.31526517250509084,
+          "p05_c1": 0.315265172505097,
+          "median_c1": 0.3152651725050999,
+          "mean_c1": 0.31526517250509994,
+          "max_c1": 0.3152651725051111,
+          "std_c1": 2.0359872646192274e-15,
+          "cv_c1": 6.458015163683492e-15,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 7.832197406494552,
+          "median_cond_c2": 7.832197406494894,
+          "mean_cond_c2": 7.832197406494894,
+          "max_cond_c2": 7.832197406495171,
+          "min_log10_c1": -0.5013240033221279,
+          "median_log10_c1": -0.5013240033221155,
+          "max_log10_c1": -0.5013240033221,
+          "min_log10_c2": 0.893883625101369,
+          "median_log10_c2": 0.893883625101388,
+          "max_log10_c2": 0.8938836251014033,
+          "c3_stats": {
+            "min": 0.28743800540093734,
+            "median": 0.8756446595887861,
+            "mean": 0.6910546863792708,
+            "max": 0.9999999937374211
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 0,
+          "num_experts": 8,
+          "active_experts_on_plane": 7,
+          "dead_experts_on_plane": 1,
+          "expert_top2_counts": [
+            26801,
+            0,
+            35726,
+            5988,
+            319,
+            6229,
+            53069,
+            2940
+          ],
+          "expert_top2_fractions": [
+            0.204475,
+            0.0,
+            0.272568,
+            0.045685,
+            0.002434,
+            0.047523,
+            0.404884,
+            0.02243
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              0,
+              0,
+              6814,
+              16638,
+              2519,
+              1620,
+              1170,
+              1966,
+              2907,
+              31902
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.103973,
+              0.253876,
+              0.038437,
+              0.024719,
+              0.017853,
+              0.029999,
+              0.044357,
+              0.486786
+            ]
+          }
+        },
+        "xz": {
+          "layer": "clutch64_24_l0",
+          "stage_kind": "24d_mope",
+          "plane": "xz",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 3.968455,
+          "plane_sd_v": 1.600991,
+          "grid_spacing_du": 0.0933754,
+          "grid_spacing_dv": 0.03767038,
+          "jacobian_fd_step_h": 0.06552289,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.31526517250508634,
+          "p05_c1": 0.31526517250509656,
+          "median_c1": 0.3152651725050999,
+          "mean_c1": 0.3152651725051001,
+          "max_c1": 0.31526517250511027,
+          "std_c1": 2.563231483763982e-15,
+          "cv_c1": 8.13039849405667e-15,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 7.832197406494589,
+          "median_cond_c2": 7.832197406494879,
+          "mean_cond_c2": 7.832197406494872,
+          "max_cond_c2": 7.832197406495191,
+          "min_log10_c1": -0.5013240033221341,
+          "median_log10_c1": -0.5013240033221155,
+          "max_log10_c1": -0.5013240033221011,
+          "min_log10_c2": 0.8938836251013711,
+          "median_log10_c2": 0.8938836251013872,
+          "max_log10_c2": 0.8938836251014044,
+          "c3_stats": {
+            "min": 0.2674020195635544,
+            "median": 0.9269084801457755,
+            "mean": 0.7144338618013386,
+            "max": 0.9999999997249025
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 0,
+          "num_experts": 8,
+          "active_experts_on_plane": 7,
+          "dead_experts_on_plane": 1,
+          "expert_top2_counts": [
+            26003,
+            12035,
+            35276,
+            6425,
+            0,
+            3394,
+            47174,
+            765
+          ],
+          "expert_top2_fractions": [
+            0.198387,
+            0.09182,
+            0.269135,
+            0.049019,
+            0.0,
+            0.025894,
+            0.359909,
+            0.005836
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              0,
+              0,
+              6705,
+              13983,
+              3675,
+              1852,
+              1405,
+              1357,
+              1835,
+              34724
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.10231,
+              0.213364,
+              0.056076,
+              0.028259,
+              0.021439,
+              0.020706,
+              0.028,
+              0.529846
+            ]
+          }
+        },
+        "rand42": {
+          "layer": "clutch64_24_l0",
+          "stage_kind": "24d_mope",
+          "plane": "rand42",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 1.056594,
+          "plane_sd_v": 1.245373,
+          "grid_spacing_du": 0.02486103,
+          "grid_spacing_dv": 0.02930288,
+          "jacobian_fd_step_h": 0.02708196,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.3152651725050885,
+          "p05_c1": 0.3152651725050943,
+          "median_c1": 0.31526517250509944,
+          "mean_c1": 0.3152651725050992,
+          "max_c1": 0.31526517250510866,
+          "std_c1": 2.7216032607939306e-15,
+          "cv_c1": 8.632743157666457e-15,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 7.8321974064946405,
+          "median_cond_c2": 7.832197406494896,
+          "mean_cond_c2": 7.8321974064949025,
+          "max_cond_c2": 7.832197406495173,
+          "min_log10_c1": -0.5013240033221311,
+          "median_log10_c1": -0.5013240033221161,
+          "max_log10_c1": -0.5013240033221034,
+          "min_log10_c2": 0.8938836251013739,
+          "median_log10_c2": 0.8938836251013881,
+          "max_log10_c2": 0.8938836251014034,
+          "c3_stats": {
+            "min": 0.7003277576857555,
+            "median": 0.8706457506653398,
+            "mean": 0.8731580697509526,
+            "max": 0.9999999999999765
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 0,
+          "num_experts": 8,
+          "active_experts_on_plane": 6,
+          "dead_experts_on_plane": 2,
+          "expert_top2_counts": [
+            14679,
+            17913,
+            65536,
+            1308,
+            0,
+            0,
+            28346,
+            3290
+          ],
+          "expert_top2_fractions": [
+            0.111992,
+            0.136665,
+            0.5,
+            0.009979,
+            0.0,
+            0.0,
+            0.216263,
+            0.025101
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              10707,
+              34753,
+              20076
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.163376,
+              0.530289,
+              0.306335
+            ]
+          }
+        }
+      }
+    },
+    "clutch64_24": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_768d_wave11_sft.imf",
+      "layer": "clutch64_24",
+      "d_in": 64,
+      "d_out": 24,
+      "grid_size": 256,
+      "probe_count": 4096,
+      "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+      "planes": {
+        "pca": {
+          "layer": "clutch64_24",
+          "stage_kind": "24d_mope",
+          "plane": "pca",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 1.094639,
+          "plane_sd_v": 0.646581,
+          "grid_spacing_du": 0.02575622,
+          "grid_spacing_dv": 0.01521367,
+          "jacobian_fd_step_h": 0.02048494,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.027763184848621128,
+          "p05_c1": 0.027763184848642247,
+          "median_c1": 0.027763184848658504,
+          "mean_c1": 0.02776318484865928,
+          "max_c1": 0.027763184848707562,
+          "std_c1": 1.1128885646626958e-14,
+          "cv_c1": 4.0085046824749956e-13,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 42.909212377461444,
+          "median_cond_c2": 42.90921237753721,
+          "mean_cond_c2": 42.90921237753597,
+          "max_cond_c2": 42.90921237759488,
+          "min_log10_c1": -1.5565307153481545,
+          "median_log10_c1": -1.5565307153475698,
+          "max_log10_c1": -1.5565307153468024,
+          "min_log10_c2": 1.6325505428882614,
+          "median_log10_c2": 1.6325505428890283,
+          "max_log10_c2": 1.632550542889612,
+          "c3_stats": {
+            "min": 0.7059887071931054,
+            "median": 0.9609066807272342,
+            "mean": 0.9306729305392634,
+            "max": 0.9799459999348867
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 11,
+          "num_experts": 8,
+          "active_experts_on_plane": 4,
+          "dead_experts_on_plane": 4,
+          "expert_top2_counts": [
+            0,
+            54656,
+            0,
+            10880,
+            0,
+            4303,
+            61233,
+            0
+          ],
+          "expert_top2_fractions": [
+            0.0,
+            0.416992,
+            0.0,
+            0.083008,
+            0.0,
+            0.032829,
+            0.467171,
+            0.0
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4303,
+              10880,
+              50353
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.065659,
+              0.166016,
+              0.768326
+            ]
+          }
+        },
+        "xy": {
+          "layer": "clutch64_24",
+          "stage_kind": "24d_mope",
+          "plane": "xy",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 1.094639,
+          "plane_sd_v": 0.646581,
+          "grid_spacing_du": 0.02575622,
+          "grid_spacing_dv": 0.01521367,
+          "jacobian_fd_step_h": 0.02048494,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.027763184848621177,
+          "p05_c1": 0.027763184848642434,
+          "median_c1": 0.02776318484865884,
+          "mean_c1": 0.027763184848659472,
+          "max_c1": 0.02776318484870736,
+          "std_c1": 1.1059765491923876e-14,
+          "cv_c1": 3.9836083476056563e-13,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 42.9092123774625,
+          "median_cond_c2": 42.909212377536704,
+          "mean_cond_c2": 42.90921237753569,
+          "max_cond_c2": 42.909212377594365,
+          "min_log10_c1": -1.5565307153481538,
+          "median_log10_c1": -1.5565307153475645,
+          "max_log10_c1": -1.5565307153468055,
+          "min_log10_c2": 1.6325505428882723,
+          "median_log10_c2": 1.6325505428890232,
+          "max_log10_c2": 1.6325505428896068,
+          "c3_stats": {
+            "min": 0.705988707193105,
+            "median": 0.9609066807272343,
+            "mean": 0.9306729305392634,
+            "max": 0.9799459999348867
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 11,
+          "num_experts": 8,
+          "active_experts_on_plane": 4,
+          "dead_experts_on_plane": 4,
+          "expert_top2_counts": [
+            0,
+            54656,
+            0,
+            10880,
+            0,
+            4303,
+            61233,
+            0
+          ],
+          "expert_top2_fractions": [
+            0.0,
+            0.416992,
+            0.0,
+            0.083008,
+            0.0,
+            0.032829,
+            0.467171,
+            0.0
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4303,
+              10880,
+              50353
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.065659,
+              0.166016,
+              0.768326
+            ]
+          }
+        },
+        "xz": {
+          "layer": "clutch64_24",
+          "stage_kind": "24d_mope",
+          "plane": "xz",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 1.094639,
+          "plane_sd_v": 0.570414,
+          "grid_spacing_du": 0.02575622,
+          "grid_spacing_dv": 0.01342151,
+          "jacobian_fd_step_h": 0.01958886,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.027763184848626308,
+          "p05_c1": 0.02776318484864574,
+          "median_c1": 0.027763184848659146,
+          "mean_c1": 0.027763184848659226,
+          "max_c1": 0.027763184848692085,
+          "std_c1": 8.291158134807924e-15,
+          "cv_c1": 2.986385812724339e-13,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 42.90921237748491,
+          "median_cond_c2": 42.90921237753624,
+          "mean_cond_c2": 42.90921237753608,
+          "max_cond_c2": 42.90921237758714,
+          "min_log10_c1": -1.5565307153480734,
+          "median_log10_c1": -1.5565307153475598,
+          "max_log10_c1": -1.5565307153470445,
+          "min_log10_c2": 1.632550542888499,
+          "median_log10_c2": 1.6325505428890186,
+          "max_log10_c2": 1.6325505428895337,
+          "c3_stats": {
+            "min": 0.7067181783123934,
+            "median": 0.9608600812681151,
+            "mean": 0.9340980318811125,
+            "max": 0.9784469139845274
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 11,
+          "num_experts": 8,
+          "active_experts_on_plane": 4,
+          "dead_experts_on_plane": 4,
+          "expert_top2_counts": [
+            0,
+            54647,
+            0,
+            10889,
+            0,
+            3177,
+            62359,
+            0
+          ],
+          "expert_top2_fractions": [
+            0.0,
+            0.416924,
+            0.0,
+            0.083076,
+            0.0,
+            0.024239,
+            0.475761,
+            0.0
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3177,
+              10889,
+              51470
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.048477,
+              0.166153,
+              0.78537
+            ]
+          }
+        },
+        "rand42": {
+          "layer": "clutch64_24",
+          "stage_kind": "24d_mope",
+          "plane": "rand42",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 0.27919,
+          "plane_sd_v": 0.324176,
+          "grid_spacing_du": 0.00656917,
+          "grid_spacing_dv": 0.00762766,
+          "jacobian_fd_step_h": 0.00709842,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.0277631848485663,
+          "p05_c1": 0.027763184848621517,
+          "median_c1": 0.027763184848659472,
+          "mean_c1": 0.027763184848659354,
+          "max_c1": 0.027763184848746677,
+          "std_c1": 2.2923483123124977e-14,
+          "cv_c1": 8.256791592205215e-13,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 42.90921237740094,
+          "median_cond_c2": 42.90921237753565,
+          "mean_cond_c2": 42.90921237753588,
+          "max_cond_c2": 42.90921237768166,
+          "min_log10_c1": -1.5565307153490122,
+          "median_log10_c1": -1.5565307153475547,
+          "max_log10_c1": -1.5565307153461905,
+          "min_log10_c2": 1.632550542887649,
+          "median_log10_c2": 1.6325505428890126,
+          "max_log10_c2": 1.6325505428904903,
+          "c3_stats": {
+            "min": 0.964946998060616,
+            "median": 0.9666902814179702,
+            "mean": 0.9666849490491036,
+            "max": 0.9683832522591588
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 11,
+          "num_experts": 8,
+          "active_experts_on_plane": 2,
+          "dead_experts_on_plane": 6,
+          "expert_top2_counts": [
+            0,
+            65536,
+            0,
+            0,
+            0,
+            0,
+            65536,
+            0
+          ],
+          "expert_top2_fractions": [
+            0.0,
+            0.5,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.5,
+            0.0
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              65536
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "clutch24_8_blk0": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_768d_wave11_sft.imf",
+      "layer": "clutch24_8_blk0",
+      "d_in": 24,
+      "d_out": 8,
+      "grid_size": 256,
+      "probe_count": 4096,
+      "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+      "planes": {
+        "pca": {
+          "layer": "clutch24_8_blk0",
+          "stage_kind": "8d_e8",
+          "plane": "pca",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 9.41112,
+          "plane_sd_v": 8.456279,
+          "grid_spacing_du": 0.22143811,
+          "grid_spacing_dv": 0.19897128,
+          "jacobian_fd_step_h": 0.2102047,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.9998849127179578,
+          "p05_c1": 0.9998858742629511,
+          "median_c1": 0.9998921003040171,
+          "mean_c1": 0.9998922426733382,
+          "max_c1": 0.9999026447577516,
+          "std_c1": 4.241939834206271e-06,
+          "cv_c1": 4.242396983563857e-06,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0027202923353666,
+          "median_cond_c2": 1.002758086735236,
+          "mean_cond_c2": 1.002757657508468,
+          "max_cond_c2": 1.0027908918957298,
+          "min_log10_c1": -4.9984647881994935e-05,
+          "median_log10_c1": -4.686277084927043e-05,
+          "max_log10_c1": -4.228290275735712e-05,
+          "min_log10_c2": 0.001179803971120475,
+          "median_log10_c2": 0.0011961730324709392,
+          "max_log10_c2": 0.0012103807135931746,
+          "c3_stats": {
+            "min": 0.2610756506418781,
+            "median": 1.0897909389100024,
+            "mean": 1.0636141140513728,
+            "max": 1.31018014479347
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xy": {
+          "layer": "clutch24_8_blk0",
+          "stage_kind": "8d_e8",
+          "plane": "xy",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 0.547822,
+          "plane_sd_v": 0.44367,
+          "grid_spacing_du": 0.01288993,
+          "grid_spacing_dv": 0.01043929,
+          "jacobian_fd_step_h": 0.01166461,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.9998687179844216,
+          "p05_c1": 0.9998719048289081,
+          "median_c1": 0.9998927328499265,
+          "mean_c1": 0.9998941786121326,
+          "max_c1": 0.9999433666790786,
+          "std_c1": 1.581215625629747e-05,
+          "cv_c1": 1.581382969770358e-05,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0027099352194104,
+          "median_cond_c2": 1.0027619939297936,
+          "mean_cond_c2": 1.0027853863364415,
+          "max_cond_c2": 1.0030207634549158,
+          "min_log10_c1": -5.701879779210074e-05,
+          "median_log10_c1": -4.65880300936798e-05,
+          "max_log10_c1": -2.459623525784909e-05,
+          "min_log10_c2": 0.0011753181124289594,
+          "median_log10_c2": 0.0011978652349599406,
+          "max_log10_c2": 0.0013099234098096525,
+          "c3_stats": {
+            "min": 1.021320479722453,
+            "median": 1.0624150956867011,
+            "mean": 1.0631722366575844,
+            "max": 1.1147672731452711
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xz": {
+          "layer": "clutch24_8_blk0",
+          "stage_kind": "8d_e8",
+          "plane": "xz",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 0.547822,
+          "plane_sd_v": 0.459464,
+          "grid_spacing_du": 0.01288993,
+          "grid_spacing_dv": 0.01081091,
+          "jacobian_fd_step_h": 0.01185042,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.9998856175127541,
+          "p05_c1": 0.9998861771151821,
+          "median_c1": 0.9998924074298419,
+          "mean_c1": 0.9998945428975312,
+          "max_c1": 0.9999224627107263,
+          "std_c1": 7.527125929558127e-06,
+          "cv_c1": 7.527919802168081e-06,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0027284245379333,
+          "median_cond_c2": 1.0027584651009422,
+          "mean_cond_c2": 1.0027854603918778,
+          "max_cond_c2": 1.0030930566028455,
+          "min_log10_c1": -4.967852426802914e-05,
+          "median_log10_c1": -4.672937342526527e-05,
+          "max_log10_c1": -3.367532243679888e-05,
+          "min_log10_c2": 0.0011833261461536558,
+          "median_log10_c2": 0.001196336902610277,
+          "max_log10_c2": 0.0013412242412231025,
+          "c3_stats": {
+            "min": 1.0263122104920253,
+            "median": 1.062485726454041,
+            "mean": 1.0627027902339599,
+            "max": 1.1048111519105324
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "rand42": {
+          "layer": "clutch24_8_blk0",
+          "stage_kind": "8d_e8",
+          "plane": "rand42",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 2.771068,
+          "plane_sd_v": 4.373212,
+          "grid_spacing_du": 0.0652016,
+          "grid_spacing_dv": 0.10289911,
+          "jacobian_fd_step_h": 0.08405036,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.9998375436797328,
+          "p05_c1": 0.9998477575692577,
+          "median_c1": 0.9998970784259802,
+          "mean_c1": 0.999899623530623,
+          "max_c1": 1.0000148107256266,
+          "std_c1": 3.4737186999652894e-05,
+          "cv_c1": 3.4740674145867435e-05,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0025759914400922,
+          "median_cond_c2": 1.002773092160842,
+          "mean_cond_c2": 1.0029668762942707,
+          "max_cond_c2": 1.0050204219053178,
+          "min_log10_c1": -7.055961502527272e-05,
+          "median_log10_c1": -4.470057203170326e-05,
+          "max_log10_c1": 6.432168780185456e-06,
+          "min_log10_c2": 0.0011173004067678287,
+          "median_log10_c2": 0.0012026718329962729,
+          "max_log10_c2": 0.00217488666265602,
+          "c3_stats": {
+            "min": 0.473337049101095,
+            "median": 1.097341314124184,
+            "mean": 1.0688930360563766,
+            "max": 1.3184503832288574
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        }
+      }
+    },
+    "clutch8_4_blk0": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_768d_wave11_sft.imf",
+      "layer": "clutch8_4_blk0",
+      "d_in": 8,
+      "d_out": 4,
+      "grid_size": 256,
+      "probe_count": 4096,
+      "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+      "planes": {
+        "pca": {
+          "layer": "clutch8_4_blk0",
+          "stage_kind": "4d_sym_wedge",
+          "plane": "pca",
+          "grid_size": 256,
+          "d_in": 8,
+          "d_out": 4,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 9.408069,
+          "plane_sd_v": 8.452941,
+          "grid_spacing_du": 0.22136632,
+          "grid_spacing_dv": 0.19889273,
+          "jacobian_fd_step_h": 0.21012952,
+          "projection_note": "Image of 2-plane is a 2-surface in R^4; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 4x8 Jacobian.",
+          "min_c1": 0.9983089755178488,
+          "p05_c1": 0.9984972791404516,
+          "median_c1": 0.999293060789235,
+          "mean_c1": 0.9991996169133185,
+          "max_c1": 0.999686934838477,
+          "std_c1": 0.0003632431849110772,
+          "cv_c1": 0.0003635341514973668,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0004019631744874,
+          "median_cond_c2": 1.0008814683541964,
+          "mean_cond_c2": 1.000987373254399,
+          "max_cond_c2": 1.0020345995116238,
+          "min_log10_c1": -0.0007350242486636145,
+          "median_log10_c1": -0.0003071283716161728,
+          "max_log10_c1": -0.00013598375912514946,
+          "min_log10_c2": 0.0001745353125735937,
+          "median_log10_c2": 0.00038264822081615375,
+          "max_log10_c2": 0.0008827176565232574,
+          "c3_stats": {
+            "min": 0.9028598927930135,
+            "median": 0.9658058410983805,
+            "mean": 0.9609007279577328,
+            "max": 0.9955974168035473
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "sym2_over_total_energy_split",
+          "parseval_max_error": 7.275957614183426e-12,
+          "mean_wedge2_fraction": 0.03909927204226725
+        },
+        "xy": {
+          "layer": "clutch8_4_blk0",
+          "stage_kind": "4d_sym_wedge",
+          "plane": "xy",
+          "grid_size": 256,
+          "d_in": 8,
+          "d_out": 4,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 6.353624,
+          "plane_sd_v": 7.779213,
+          "grid_spacing_du": 0.14949704,
+          "grid_spacing_dv": 0.18304031,
+          "jacobian_fd_step_h": 0.16626868,
+          "projection_note": "Image of 2-plane is a 2-surface in R^4; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 4x8 Jacobian.",
+          "min_c1": 0.9989297806078854,
+          "p05_c1": 0.9990533535567576,
+          "median_c1": 0.9992885891551653,
+          "mean_c1": 0.9992825692755141,
+          "max_c1": 0.9995589659788646,
+          "std_c1": 0.00013031746884679157,
+          "cv_c1": 0.00013041102972632907,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.000554572032233,
+          "median_cond_c2": 1.0008878750021062,
+          "mean_cond_c2": 1.0008967496834373,
+          "max_cond_c2": 1.0013519668937227,
+          "min_log10_c1": -0.0004650392678530856,
+          "median_log10_c1": -0.00030907175581721595,
+          "max_log10_c1": -0.00019158089166227576,
+          "min_log10_c2": 0.00024078081443321155,
+          "median_log10_c2": 0.00038542813334109337,
+          "max_log10_c2": 0.0005867552141604793,
+          "c3_stats": {
+            "min": 0.9655947210552909,
+            "median": 0.9657638347409664,
+            "mean": 0.9657639894795642,
+            "max": 0.9659368123854775
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "sym2_over_total_energy_split",
+          "parseval_max_error": 5.4569682106375694e-12,
+          "mean_wedge2_fraction": 0.03423601052043585
+        },
+        "xz": {
+          "layer": "clutch8_4_blk0",
+          "stage_kind": "4d_sym_wedge",
+          "plane": "xz",
+          "grid_size": 256,
+          "d_in": 8,
+          "d_out": 4,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 6.353624,
+          "plane_sd_v": 6.565863,
+          "grid_spacing_du": 0.14949704,
+          "grid_spacing_dv": 0.1544909,
+          "jacobian_fd_step_h": 0.15199397,
+          "projection_note": "Image of 2-plane is a 2-surface in R^4; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 4x8 Jacobian.",
+          "min_c1": 0.9989405591580677,
+          "p05_c1": 0.9990688254380028,
+          "median_c1": 0.9992862599228416,
+          "mean_c1": 0.9992778663785652,
+          "max_c1": 0.9995077102034114,
+          "std_c1": 0.00011435971214503192,
+          "cv_c1": 0.00011444235481716156,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0005965102746701,
+          "median_cond_c2": 1.0008896896021873,
+          "mean_cond_c2": 1.0009039356236027,
+          "max_cond_c2": 1.0013808286930952,
+          "min_log10_c1": -0.0004603532131337646,
+          "median_log10_c1": -0.0003100840498983841,
+          "max_log10_c1": -0.00021385138490302632,
+          "min_log10_c2": 0.00025898388509072007,
+          "median_log10_c2": 0.00038621550434159244,
+          "max_log10_c2": 0.0005992726305964029,
+          "c3_stats": {
+            "min": 0.9656500096881965,
+            "median": 0.9657643030872726,
+            "mean": 0.9657644894453408,
+            "max": 0.965879839444672
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "sym2_over_total_energy_split",
+          "parseval_max_error": 5.4569682106375694e-12,
+          "mean_wedge2_fraction": 0.03423551055465934
+        },
+        "rand42": {
+          "layer": "clutch8_4_blk0",
+          "stage_kind": "4d_sym_wedge",
+          "plane": "rand42",
+          "grid_size": 256,
+          "d_in": 8,
+          "d_out": 4,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 6.478649,
+          "plane_sd_v": 6.491719,
+          "grid_spacing_du": 0.15243881,
+          "grid_spacing_dv": 0.15274632,
+          "jacobian_fd_step_h": 0.15259257,
+          "projection_note": "Image of 2-plane is a 2-surface in R^4; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 4x8 Jacobian.",
+          "min_c1": 0.9992492615611824,
+          "p05_c1": 0.9992642090297992,
+          "median_c1": 0.9992898324572801,
+          "mean_c1": 0.9992898100319891,
+          "max_c1": 0.9993279721639268,
+          "std_c1": 1.653661863851837e-05,
+          "cv_c1": 1.6548371125678747e-05,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.000830307714432,
+          "median_cond_c2": 1.0008818874345855,
+          "mean_cond_c2": 1.0008852009839904,
+          "max_cond_c2": 1.0009791675602657,
+          "min_log10_c1": -0.0003261640085852453,
+          "median_log10_c1": -0.00030853141249917167,
+          "max_log10_c1": -0.00029195609319425137,
+          "min_log10_c2": 0.0003604484377997552,
+          "median_log10_c2": 0.0003828300647889438,
+          "max_log10_c2": 0.00042503901001975217,
+          "c3_stats": {
+            "min": 0.9293193503357877,
+            "median": 0.965901242644928,
+            "mean": 0.9646671362391788,
+            "max": 0.9903085698731423
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "sym2_over_total_energy_split",
+          "parseval_max_error": 5.4569682106375694e-12,
+          "mean_wedge2_fraction": 0.035332863760821176
+        }
+      }
+    }
+  },
+  "381m_wave12_fwsp_leech24_2.67bpw": {
+    "clutch24_8_blk0": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_768d_wave12_fwsp_leech24.imf",
+      "layer": "clutch24_8_blk0",
+      "d_in": 24,
+      "d_out": 8,
+      "grid_size": 256,
+      "probe_count": 4096,
+      "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+      "planes": {
+        "pca": {
+          "layer": "clutch24_8_blk0",
+          "stage_kind": "8d_e8",
+          "plane": "pca",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 8.488417,
+          "plane_sd_v": 7.037218,
+          "grid_spacing_du": 0.19972746,
+          "grid_spacing_dv": 0.1655816,
+          "jacobian_fd_step_h": 0.18265453,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.999883784829705,
+          "p05_c1": 0.9998847069351575,
+          "median_c1": 0.999891290397241,
+          "mean_c1": 0.9998912820737806,
+          "max_c1": 0.9999013735898845,
+          "std_c1": 4.229469875324439e-06,
+          "cv_c1": 4.229929744514316e-06,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.002715468381805,
+          "median_cond_c2": 1.0027535824975797,
+          "mean_cond_c2": 1.0027540369847343,
+          "max_cond_c2": 1.0027972746895562,
+          "min_log10_c1": -5.0474540183032357e-05,
+          "median_log10_c1": -4.721454699197381e-05,
+          "max_log10_c1": -4.283501804983576e-05,
+          "min_log10_c2": 0.0011777146332779445,
+          "median_log10_c2": 0.0011942222429648743,
+          "max_log10_c2": 0.0012131450020788266,
+          "c3_stats": {
+            "min": 0.3191627636263819,
+            "median": 1.0879509270136336,
+            "mean": 1.0608890295444362,
+            "max": 1.3627953313440484
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xy": {
+          "layer": "clutch24_8_blk0",
+          "stage_kind": "8d_e8",
+          "plane": "xy",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 0.494673,
+          "plane_sd_v": 0.379483,
+          "grid_spacing_du": 0.01163937,
+          "grid_spacing_dv": 0.008929,
+          "jacobian_fd_step_h": 0.01028418,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.9998707342113821,
+          "p05_c1": 0.999873614801851,
+          "median_c1": 0.9998918109887709,
+          "mean_c1": 0.9998929020954395,
+          "max_c1": 0.9999336287722242,
+          "std_c1": 1.3508236816496475e-05,
+          "cv_c1": 1.3509683675309376e-05,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0027148831231323,
+          "median_cond_c2": 1.0027556242137665,
+          "mean_cond_c2": 1.0027696540666002,
+          "max_cond_c2": 1.002927649760919,
+          "min_log10_c1": -5.61430474614781e-05,
+          "median_log10_c1": -4.698843244125308e-05,
+          "max_log10_c1": -2.8825614586450863e-05,
+          "min_log10_c2": 0.001177461146925929,
+          "median_log10_c2": 0.001195106513224631,
+          "max_log10_c2": 0.0012696045628691715,
+          "c3_stats": {
+            "min": 0.8228857656872494,
+            "median": 0.8548984172961789,
+            "mean": 0.8552020767862789,
+            "max": 0.8887649684302248
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xz": {
+          "layer": "clutch24_8_blk0",
+          "stage_kind": "8d_e8",
+          "plane": "xz",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 0.494673,
+          "plane_sd_v": 0.398637,
+          "grid_spacing_du": 0.01163937,
+          "grid_spacing_dv": 0.00937969,
+          "jacobian_fd_step_h": 0.01050953,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.9998854888441038,
+          "p05_c1": 0.9998861353751382,
+          "median_c1": 0.9998915424444446,
+          "mean_c1": 0.999893134673483,
+          "max_c1": 0.9999150099562238,
+          "std_c1": 6.055770964452039e-06,
+          "cv_c1": 6.0564181855589625e-06,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0027295354511734,
+          "median_cond_c2": 1.0027535497277937,
+          "mean_cond_c2": 1.00276961459449,
+          "max_cond_c2": 1.0029453574250418,
+          "min_log10_c1": -4.97344107488741e-05,
+          "median_log10_c1": -4.710507239512404e-05,
+          "max_log10_c1": -3.691227563888174e-05,
+          "min_log10_c2": 0.001183807296593764,
+          "median_log10_c2": 0.001194208050308062,
+          "max_log10_c2": 0.0012772723870919148,
+          "c3_stats": {
+            "min": 0.8519374390953063,
+            "median": 0.8546207092288448,
+            "mean": 0.8551243746815882,
+            "max": 0.8618819769865196
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "rand42": {
+          "layer": "clutch24_8_blk0",
+          "stage_kind": "8d_e8",
+          "plane": "rand42",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 2.146699,
+          "plane_sd_v": 3.754648,
+          "grid_spacing_du": 0.05051057,
+          "grid_spacing_dv": 0.08834466,
+          "jacobian_fd_step_h": 0.06942761,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.9998380468091173,
+          "p05_c1": 0.9998481290486312,
+          "median_c1": 0.9998949639349393,
+          "mean_c1": 0.9998940876221094,
+          "max_c1": 0.9999842985354632,
+          "std_c1": 2.8432558588035088e-05,
+          "cv_c1": 2.843557026689873e-05,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0026173825936504,
+          "median_cond_c2": 1.0027613519149914,
+          "mean_cond_c2": 1.0028925265787636,
+          "max_cond_c2": 1.0042279543873631,
+          "min_log10_c1": -7.034107326139273e-05,
+          "median_log10_c1": -4.5618979317668323e-05,
+          "max_log10_c1": -6.819112941291961e-06,
+          "min_log10_c2": 0.0011352297993393933,
+          "median_log10_c2": 0.001197587179372578,
+          "max_log10_c2": 0.0018323065296649036,
+          "c3_stats": {
+            "min": 0.49631844863790214,
+            "median": 1.086653426341818,
+            "mean": 1.0616305859880288,
+            "max": 1.314814452159765
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        }
+      }
+    }
+  },
+  "1.054b_wave12_bf16": {
+    "clutch64_24_l0": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_1b_wave12_sft.imf",
+      "layer": "clutch64_24_l0",
+      "d_in": 64,
+      "d_out": 24,
+      "grid_size": 256,
+      "probe_count": 4096,
+      "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+      "planes": {
+        "pca": {
+          "layer": "clutch64_24_l0",
+          "stage_kind": "24d_mope",
+          "plane": "pca",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 11.066391,
+          "plane_sd_v": 6.693727,
+          "grid_spacing_du": 0.26038566,
+          "grid_spacing_dv": 0.15749945,
+          "jacobian_fd_step_h": 0.20894256,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.0882534890278366,
+          "p05_c1": 0.08825348902783768,
+          "median_c1": 0.0882534890278381,
+          "mean_c1": 0.08825348902783808,
+          "max_c1": 0.08825348902783987,
+          "std_c1": 2.3132093012792884e-16,
+          "cv_c1": 2.6210967144308883e-15,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 6.473872001117043,
+          "median_cond_c2": 6.473872001117171,
+          "mean_cond_c2": 6.47387200111717,
+          "max_cond_c2": 6.473872001117298,
+          "min_log10_c1": -1.054268116131824,
+          "median_log10_c1": -1.0542681161318166,
+          "max_log10_c1": -1.054268116131808,
+          "min_log10_c2": 0.8111641084496098,
+          "median_log10_c2": 0.8111641084496184,
+          "max_log10_c2": 0.8111641084496269,
+          "c3_stats": {
+            "min": 0.3164853381332323,
+            "median": 0.8454857165019322,
+            "mean": 0.7542802776298466,
+            "max": 0.9999999999497218
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 0,
+          "num_experts": 8,
+          "active_experts_on_plane": 6,
+          "dead_experts_on_plane": 2,
+          "expert_top2_counts": [
+            0,
+            6796,
+            15302,
+            41857,
+            32675,
+            3141,
+            31301,
+            0
+          ],
+          "expert_top2_fractions": [
+            0.0,
+            0.051849,
+            0.116745,
+            0.319344,
+            0.24929,
+            0.023964,
+            0.238808,
+            0.0
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              2342,
+              9844,
+              8143,
+              5289,
+              4942,
+              10593,
+              24383
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.0,
+              0.035736,
+              0.150208,
+              0.124252,
+              0.080704,
+              0.075409,
+              0.161636,
+              0.372055
+            ]
+          }
+        },
+        "xy": {
+          "layer": "clutch64_24_l0",
+          "stage_kind": "24d_mope",
+          "plane": "xy",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 11.066391,
+          "plane_sd_v": 6.693727,
+          "grid_spacing_du": 0.26038566,
+          "grid_spacing_dv": 0.15749945,
+          "jacobian_fd_step_h": 0.20894256,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.08825348902783675,
+          "p05_c1": 0.08825348902783756,
+          "median_c1": 0.08825348902783797,
+          "mean_c1": 0.08825348902783794,
+          "max_c1": 0.08825348902783885,
+          "std_c1": 1.976464206920908e-16,
+          "cv_c1": 2.239530956444644e-15,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 6.473872001117121,
+          "median_cond_c2": 6.473872001117179,
+          "mean_cond_c2": 6.473872001117181,
+          "max_cond_c2": 6.473872001117254,
+          "min_log10_c1": -1.0542681161318233,
+          "median_log10_c1": -1.0542681161318173,
+          "max_log10_c1": -1.054268116131813,
+          "min_log10_c2": 0.8111641084496151,
+          "median_log10_c2": 0.811164108449619,
+          "max_log10_c2": 0.8111641084496239,
+          "c3_stats": {
+            "min": 0.31648533813323154,
+            "median": 0.8454857165019294,
+            "mean": 0.7542802776298463,
+            "max": 0.9999999999497218
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 0,
+          "num_experts": 8,
+          "active_experts_on_plane": 6,
+          "dead_experts_on_plane": 2,
+          "expert_top2_counts": [
+            0,
+            6796,
+            15302,
+            41857,
+            32675,
+            3141,
+            31301,
+            0
+          ],
+          "expert_top2_fractions": [
+            0.0,
+            0.051849,
+            0.116745,
+            0.319344,
+            0.24929,
+            0.023964,
+            0.238808,
+            0.0
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              2342,
+              9844,
+              8143,
+              5289,
+              4942,
+              10593,
+              24383
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.0,
+              0.035736,
+              0.150208,
+              0.124252,
+              0.080704,
+              0.075409,
+              0.161636,
+              0.372055
+            ]
+          }
+        },
+        "xz": {
+          "layer": "clutch64_24_l0",
+          "stage_kind": "24d_mope",
+          "plane": "xz",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 11.066391,
+          "plane_sd_v": 4.825949,
+          "grid_spacing_du": 0.26038566,
+          "grid_spacing_dv": 0.11355175,
+          "jacobian_fd_step_h": 0.18696871,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.08825348902783713,
+          "p05_c1": 0.08825348902783774,
+          "median_c1": 0.08825348902783808,
+          "mean_c1": 0.08825348902783806,
+          "max_c1": 0.08825348902783879,
+          "std_c1": 1.7847057856191755e-16,
+          "cv_c1": 2.0222495510134683e-15,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 6.473872001117116,
+          "median_cond_c2": 6.473872001117171,
+          "mean_cond_c2": 6.473872001117175,
+          "max_cond_c2": 6.473872001117269,
+          "min_log10_c1": -1.0542681161318215,
+          "median_log10_c1": -1.0542681161318168,
+          "max_log10_c1": -1.0542681161318133,
+          "min_log10_c2": 0.8111641084496147,
+          "median_log10_c2": 0.8111641084496184,
+          "max_log10_c2": 0.8111641084496249,
+          "c3_stats": {
+            "min": 0.3717252129178246,
+            "median": 0.8820689396746254,
+            "mean": 0.7630760760249571,
+            "max": 0.999999999900586
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 0,
+          "num_experts": 8,
+          "active_experts_on_plane": 6,
+          "dead_experts_on_plane": 2,
+          "expert_top2_counts": [
+            0,
+            10795,
+            15993,
+            40969,
+            32580,
+            763,
+            29972,
+            0
+          ],
+          "expert_top2_fractions": [
+            0.0,
+            0.082359,
+            0.122017,
+            0.312569,
+            0.248566,
+            0.005821,
+            0.228668,
+            0.0
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              188,
+              15673,
+              7581,
+              3997,
+              2958,
+              2948,
+              32191
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.0,
+              0.002869,
+              0.239151,
+              0.115677,
+              0.060989,
+              0.045135,
+              0.044983,
+              0.491196
+            ]
+          }
+        },
+        "rand42": {
+          "layer": "clutch64_24_l0",
+          "stage_kind": "24d_mope",
+          "plane": "rand42",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 2.84056,
+          "plane_sd_v": 3.368472,
+          "grid_spacing_du": 0.06683672,
+          "grid_spacing_dv": 0.07925816,
+          "jacobian_fd_step_h": 0.07304744,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.08825348902783683,
+          "p05_c1": 0.08825348902783767,
+          "median_c1": 0.08825348902783808,
+          "mean_c1": 0.08825348902783808,
+          "max_c1": 0.08825348902783933,
+          "std_c1": 2.5162762827130677e-16,
+          "cv_c1": 2.85119184570635e-15,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 6.473872001117081,
+          "median_cond_c2": 6.473872001117171,
+          "mean_cond_c2": 6.47387200111717,
+          "max_cond_c2": 6.473872001117269,
+          "min_log10_c1": -1.0542681161318228,
+          "median_log10_c1": -1.0542681161318168,
+          "max_log10_c1": -1.0542681161318106,
+          "min_log10_c2": 0.8111641084496124,
+          "median_log10_c2": 0.8111641084496184,
+          "max_log10_c2": 0.8111641084496249,
+          "c3_stats": {
+            "min": 0.6392433823890291,
+            "median": 0.96845841231906,
+            "mean": 0.9300680692361887,
+            "max": 0.9999999999974074
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 0,
+          "num_experts": 8,
+          "active_experts_on_plane": 5,
+          "dead_experts_on_plane": 3,
+          "expert_top2_counts": [
+            0,
+            0,
+            20774,
+            42724,
+            23268,
+            8442,
+            35864,
+            0
+          ],
+          "expert_top2_fractions": [
+            0.0,
+            0.0,
+            0.158493,
+            0.325958,
+            0.177521,
+            0.064407,
+            0.273621,
+            0.0
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1711,
+              6297,
+              7661,
+              49867
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.026108,
+              0.096085,
+              0.116898,
+              0.76091
+            ]
+          }
+        }
+      }
+    },
+    "clutch64_24": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_1b_wave12_sft.imf",
+      "layer": "clutch64_24",
+      "d_in": 64,
+      "d_out": 24,
+      "grid_size": 256,
+      "probe_count": 4096,
+      "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+      "planes": {
+        "pca": {
+          "layer": "clutch64_24",
+          "stage_kind": "24d_mope",
+          "plane": "pca",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 1.845079,
+          "plane_sd_v": 0.765554,
+          "grid_spacing_du": 0.04341363,
+          "grid_spacing_dv": 0.01801303,
+          "jacobian_fd_step_h": 0.03071333,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.07426846047820586,
+          "p05_c1": 0.0742684604782112,
+          "median_c1": 0.07426846047821457,
+          "mean_c1": 0.07426846047821456,
+          "max_c1": 0.07426846047822343,
+          "std_c1": 2.037644162574963e-15,
+          "cv_c1": 2.7436197673340387e-14,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 14.17526719221258,
+          "median_cond_c2": 14.175267192214257,
+          "mean_cond_c2": 14.17526719221426,
+          "max_cond_c2": 14.17526719221594,
+          "min_log10_c1": -1.1291955785450156,
+          "median_log10_c1": -1.1291955785449646,
+          "max_log10_c1": -1.1291955785449128,
+          "min_log10_c2": 1.1515312537384816,
+          "median_log10_c2": 1.151531253738533,
+          "max_log10_c2": 1.1515312537385847,
+          "c3_stats": {
+            "min": 0.05366522270573135,
+            "median": 0.918418267851689,
+            "mean": 0.6042008489261916,
+            "max": 0.9995092974396824
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 11,
+          "num_experts": 8,
+          "active_experts_on_plane": 8,
+          "dead_experts_on_plane": 0,
+          "expert_top2_counts": [
+            7742,
+            11508,
+            12592,
+            30579,
+            12733,
+            22812,
+            28542,
+            4564
+          ],
+          "expert_top2_fractions": [
+            0.059067,
+            0.087799,
+            0.096069,
+            0.233299,
+            0.097145,
+            0.174042,
+            0.217758,
+            0.034821
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              22812,
+              0,
+              0,
+              0,
+              0,
+              1975,
+              2645,
+              3147,
+              453,
+              34504
+            ],
+            "fractions": [
+              0.348083,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.030136,
+              0.040359,
+              0.048019,
+              0.006912,
+              0.526489
+            ]
+          }
+        },
+        "xy": {
+          "layer": "clutch64_24",
+          "stage_kind": "24d_mope",
+          "plane": "xy",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 1.845079,
+          "plane_sd_v": 0.765554,
+          "grid_spacing_du": 0.04341363,
+          "grid_spacing_dv": 0.01801303,
+          "jacobian_fd_step_h": 0.03071333,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.07426846047820537,
+          "p05_c1": 0.07426846047821095,
+          "median_c1": 0.07426846047821448,
+          "mean_c1": 0.07426846047821445,
+          "max_c1": 0.07426846047822322,
+          "std_c1": 2.1071964659447523e-15,
+          "cv_c1": 2.837269619400374e-14,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 14.175267192212559,
+          "median_cond_c2": 14.17526719221427,
+          "mean_cond_c2": 14.175267192214275,
+          "max_cond_c2": 14.175267192216022,
+          "min_log10_c1": -1.1291955785450185,
+          "median_log10_c1": -1.1291955785449652,
+          "max_log10_c1": -1.1291955785449141,
+          "min_log10_c2": 1.151531253738481,
+          "median_log10_c2": 1.1515312537385334,
+          "max_log10_c2": 1.1515312537385871,
+          "c3_stats": {
+            "min": 0.05366522270573138,
+            "median": 0.9184182678516888,
+            "mean": 0.6042008489261916,
+            "max": 0.9995092974396824
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 11,
+          "num_experts": 8,
+          "active_experts_on_plane": 8,
+          "dead_experts_on_plane": 0,
+          "expert_top2_counts": [
+            7742,
+            11508,
+            12592,
+            30579,
+            12733,
+            22812,
+            28542,
+            4564
+          ],
+          "expert_top2_fractions": [
+            0.059067,
+            0.087799,
+            0.096069,
+            0.233299,
+            0.097145,
+            0.174042,
+            0.217758,
+            0.034821
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              22812,
+              0,
+              0,
+              0,
+              0,
+              1975,
+              2645,
+              3147,
+              453,
+              34504
+            ],
+            "fractions": [
+              0.348083,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.030136,
+              0.040359,
+              0.048019,
+              0.006912,
+              0.526489
+            ]
+          }
+        },
+        "xz": {
+          "layer": "clutch64_24",
+          "stage_kind": "24d_mope",
+          "plane": "xz",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 1.845079,
+          "plane_sd_v": 0.592384,
+          "grid_spacing_du": 0.04341363,
+          "grid_spacing_dv": 0.01393845,
+          "jacobian_fd_step_h": 0.02867604,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.07426846047820627,
+          "p05_c1": 0.07426846047821127,
+          "median_c1": 0.07426846047821511,
+          "mean_c1": 0.0742684604782151,
+          "max_c1": 0.0742684604782247,
+          "std_c1": 2.3270267011549993e-15,
+          "cv_c1": 3.1332636844378616e-14,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 14.175267192212416,
+          "median_cond_c2": 14.175267192214138,
+          "mean_cond_c2": 14.17526719221414,
+          "max_cond_c2": 14.175267192215845,
+          "min_log10_c1": -1.1291955785450132,
+          "median_log10_c1": -1.1291955785449614,
+          "max_log10_c1": -1.1291955785449053,
+          "min_log10_c2": 1.1515312537384765,
+          "median_log10_c2": 1.1515312537385294,
+          "max_log10_c2": 1.1515312537385818,
+          "c3_stats": {
+            "min": 0.053588326586088315,
+            "median": 0.9108531771728785,
+            "mean": 0.5896232476727699,
+            "max": 0.9999999999805798
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 11,
+          "num_experts": 8,
+          "active_experts_on_plane": 8,
+          "dead_experts_on_plane": 0,
+          "expert_top2_counts": [
+            8864,
+            18443,
+            6341,
+            29898,
+            11716,
+            25655,
+            25932,
+            4223
+          ],
+          "expert_top2_fractions": [
+            0.067627,
+            0.140709,
+            0.048378,
+            0.228104,
+            0.089386,
+            0.195732,
+            0.197845,
+            0.032219
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              23945,
+              1710,
+              0,
+              0,
+              0,
+              2139,
+              582,
+              2511,
+              790,
+              33859
+            ],
+            "fractions": [
+              0.365372,
+              0.026093,
+              0.0,
+              0.0,
+              0.0,
+              0.032639,
+              0.008881,
+              0.038315,
+              0.012054,
+              0.516647
+            ]
+          }
+        },
+        "rand42": {
+          "layer": "clutch64_24",
+          "stage_kind": "24d_mope",
+          "plane": "rand42",
+          "grid_size": 256,
+          "d_in": 64,
+          "d_out": 24,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 0.311963,
+          "plane_sd_v": 0.440276,
+          "grid_spacing_du": 0.00734032,
+          "grid_spacing_dv": 0.01035943,
+          "jacobian_fd_step_h": 0.00884987,
+          "projection_note": "Image of 2-plane is a 2-surface in R^24; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 24x64 Jacobian.",
+          "min_c1": 0.07426846047818857,
+          "p05_c1": 0.07426846047820339,
+          "median_c1": 0.0742684604782149,
+          "mean_c1": 0.0742684604782147,
+          "max_c1": 0.07426846047823811,
+          "std_c1": 6.679280501365544e-15,
+          "cv_c1": 8.993427975156142e-14,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 14.17526719220971,
+          "median_cond_c2": 14.175267192214188,
+          "mean_cond_c2": 14.175267192214221,
+          "max_cond_c2": 14.175267192219307,
+          "min_log10_c1": -1.1291955785451167,
+          "median_log10_c1": -1.1291955785449626,
+          "max_log10_c1": -1.1291955785448269,
+          "min_log10_c2": 1.1515312537383937,
+          "median_log10_c2": 1.151531253738531,
+          "max_log10_c2": 1.1515312537386877,
+          "c3_stats": {
+            "min": 0.07361985416217631,
+            "median": 0.9672614649002194,
+            "mean": 0.9404475505451718,
+            "max": 0.9990004259717582
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.0
+            ]
+          },
+          "c3_name": "top2_expert_routing_entropy_bits",
+          "moe_layer_index": 11,
+          "num_experts": 8,
+          "active_experts_on_plane": 5,
+          "dead_experts_on_plane": 3,
+          "expert_top2_counts": [
+            57767,
+            40142,
+            0,
+            5722,
+            0,
+            1445,
+            25996,
+            0
+          ],
+          "expert_top2_fractions": [
+            0.440727,
+            0.306259,
+            0.0,
+            0.043655,
+            0.0,
+            0.011024,
+            0.198334,
+            0.0
+          ],
+          "routing_entropy_histogram": {
+            "bin_edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "counts": [
+              1445,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4277,
+              59814
+            ],
+            "fractions": [
+              0.022049,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.065262,
+              0.912689
+            ]
+          }
+        }
+      }
+    },
+    "clutch24_8": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_1b_wave12_sft.imf",
+      "layer": "clutch24_8_blk0",
+      "d_in": 24,
+      "d_out": 8,
+      "grid_size": 256,
+      "probe_count": 4096,
+      "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+      "planes": {
+        "pca": {
+          "layer": "clutch24_8_blk0",
+          "stage_kind": "8d_e8",
+          "plane": "pca",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 6.355623,
+          "plane_sd_v": 3.151643,
+          "grid_spacing_du": 0.14954407,
+          "grid_spacing_dv": 0.0741563,
+          "jacobian_fd_step_h": 0.11185019,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.9995516156116657,
+          "p05_c1": 0.9995709548302061,
+          "median_c1": 0.9995945197800431,
+          "mean_c1": 0.999593548098062,
+          "max_c1": 0.999619106671388,
+          "std_c1": 1.2165773069150214e-05,
+          "cv_c1": 1.217071988139396e-05,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0037767983429313,
+          "median_cond_c2": 1.0037861441164293,
+          "mean_cond_c2": 1.0037871963255989,
+          "max_cond_c2": 1.0037992673423042,
+          "min_log10_c1": -0.0001947745358196883,
+          "median_log10_c1": -0.00017613353379396208,
+          "max_log10_c1": -0.00016545138247454376,
+          "min_log10_c2": 0.0016371530235742655,
+          "median_log10_c2": 0.001641196550951192,
+          "max_log10_c2": 0.001646874361269729,
+          "c3_stats": {
+            "min": 0.399429769943002,
+            "median": 1.0969298499398819,
+            "mean": 1.0733955357146485,
+            "max": 1.3261262523814852
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xy": {
+          "layer": "clutch24_8_blk0",
+          "stage_kind": "8d_e8",
+          "plane": "xy",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 0.184254,
+          "plane_sd_v": 0.202895,
+          "grid_spacing_du": 0.00433539,
+          "grid_spacing_dv": 0.004774,
+          "jacobian_fd_step_h": 0.00455469,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.9995841046445634,
+          "p05_c1": 0.9995871886075829,
+          "median_c1": 0.9995950226288574,
+          "mean_c1": 0.9995951690222473,
+          "max_c1": 0.9996064138859917,
+          "std_c1": 5.1377204650955715e-06,
+          "cv_c1": 5.139801215847237e-06,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0037795581257125,
+          "median_cond_c2": 1.003788637440624,
+          "mean_cond_c2": 1.0037885501699186,
+          "max_cond_c2": 1.003797185625337,
+          "min_log10_c1": -0.00018065862806205204,
+          "median_log10_c1": -0.0001759150607971263,
+          "max_log10_c1": -0.00017096592458195513,
+          "min_log10_c2": 0.0016383470706845865,
+          "median_log10_c2": 0.0016422753022378072,
+          "max_log10_c2": 0.0016459737039783444,
+          "c3_stats": {
+            "min": 1.132241670503521,
+            "median": 1.153357498027857,
+            "mean": 1.1535245123777425,
+            "max": 1.175885012180513
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xz": {
+          "layer": "clutch24_8_blk0",
+          "stage_kind": "8d_e8",
+          "plane": "xz",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 0.184254,
+          "plane_sd_v": 0.196314,
+          "grid_spacing_du": 0.00433539,
+          "grid_spacing_dv": 0.00461914,
+          "jacobian_fd_step_h": 0.00447726,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.9995876464657405,
+          "p05_c1": 0.9995899878548725,
+          "median_c1": 0.9995950380740458,
+          "mean_c1": 0.9995950741912613,
+          "max_c1": 0.99960226751476,
+          "std_c1": 3.0989067608442852e-06,
+          "cv_c1": 3.100162096488427e-06,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0037806549420514,
+          "median_cond_c2": 1.003788650429327,
+          "mean_cond_c2": 1.0037885708403704,
+          "max_cond_c2": 1.0037959942432793,
+          "min_log10_c1": -0.00017911979740154523,
+          "median_log10_c1": -0.00017590835031946572,
+          "max_log10_c1": -0.00017276738349177568,
+          "min_log10_c2": 0.0016388216181283236,
+          "median_log10_c2": 0.001642280921869018,
+          "max_log10_c2": 0.0016454582502911381,
+          "c3_stats": {
+            "min": 1.1498130373313324,
+            "median": 1.1534107567595004,
+            "mean": 1.153458737174117,
+            "max": 1.1576264652354962
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "rand42": {
+          "layer": "clutch24_8_blk0",
+          "stage_kind": "8d_e8",
+          "plane": "rand42",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "real_corpus_tokens:full_untruncated_36m_tokens_4k.pt",
+          "plane_sd_u": 1.126616,
+          "plane_sd_v": 1.965622,
+          "grid_spacing_du": 0.02650862,
+          "grid_spacing_dv": 0.04624994,
+          "jacobian_fd_step_h": 0.03637928,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.9994878144925987,
+          "p05_c1": 0.9995352893309999,
+          "median_c1": 0.9995904812969026,
+          "mean_c1": 0.9995921251572396,
+          "max_c1": 0.9996864174643565,
+          "std_c1": 3.906920980999385e-05,
+          "cv_c1": 3.908515166008147e-05,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0037850444267322,
+          "median_cond_c2": 1.003804907379578,
+          "mean_cond_c2": 1.0038133917629397,
+          "max_cond_c2": 1.0039713439968592,
+          "min_log10_c1": -0.00022249632413680727,
+          "median_log10_c1": -0.0001778881397380772,
+          "max_log10_c1": -0.00013620852227443688,
+          "min_log10_c2": 0.0016407207629243242,
+          "median_log10_c2": 0.0016493145206364231,
+          "max_log10_c2": 0.0017213170703108142,
+          "c3_stats": {
+            "min": 0.523481469848354,
+            "median": 1.085835873062854,
+            "mean": 1.0506362640907336,
+            "max": 1.301358176101049
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        }
+      }
+    }
+  },
+  "paper741_vs_symplectic_16step": {
+    "paper741_dissipative": {
+      "checkpoint": "/home/akarta/imf-clutch-inspector-run-01/paper741_vs_symplectic/paper741_dissipative_clutch24_8.pt",
+      "layer": "paper741_dissipative_clutch24_8",
+      "d_in": 24,
+      "d_out": 8,
+      "grid_size": 256,
+      "probe_count": 4096,
+      "probe_source": "two_hop_recall_activations:paper741_dissipative",
+      "planes": {
+        "pca": {
+          "layer": "paper741_dissipative_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "pca",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:paper741_dissipative",
+          "plane_sd_u": 2.243745,
+          "plane_sd_v": 2.083369,
+          "grid_spacing_du": 0.052794,
+          "grid_spacing_dv": 0.04902044,
+          "jacobian_fd_step_h": 0.05090722,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.08800307581859178,
+          "p05_c1": 0.09057754906894867,
+          "median_c1": 0.09952906088828237,
+          "mean_c1": 0.12329797055869554,
+          "max_c1": 0.33724530417746545,
+          "std_c1": 0.04871974837105329,
+          "cv_c1": 0.39513828289542235,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 3.518695695128448,
+          "median_cond_c2": 13.556994162221311,
+          "mean_cond_c2": 12.21924275436577,
+          "max_cond_c2": 15.546792131383222,
+          "min_log10_c1": -1.0555021484441798,
+          "median_log10_c1": -1.0020500937264207,
+          "max_log10_c1": -0.47205408875468774,
+          "min_log10_c2": 0.5463817096766163,
+          "median_log10_c2": 1.1321634090352783,
+          "max_log10_c2": 1.1916407918606826,
+          "c3_stats": {
+            "min": 0.4370718143009209,
+            "median": 1.0997247060837303,
+            "mean": 1.074088658802407,
+            "max": 1.330664041063349
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xy": {
+          "layer": "paper741_dissipative_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "xy",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:paper741_dissipative",
+          "plane_sd_u": 0.587054,
+          "plane_sd_v": 1.008994,
+          "grid_spacing_du": 0.01381304,
+          "grid_spacing_dv": 0.02374104,
+          "jacobian_fd_step_h": 0.01877704,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.08686765348049894,
+          "p05_c1": 0.08790715043673293,
+          "median_c1": 0.1080575305397867,
+          "mean_c1": 0.11966971978721509,
+          "max_c1": 0.19548666774509932,
+          "std_c1": 0.029607706803192087,
+          "cv_c1": 0.24741185034808802,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 6.424897575457725,
+          "median_cond_c2": 12.185792515175756,
+          "mean_cond_c2": 11.846905946130846,
+          "max_cond_c2": 15.736569096217396,
+          "min_log10_c1": -1.0611419097433143,
+          "median_log10_c1": -0.9663449617021258,
+          "max_log10_c1": -0.7088828562843518,
+          "min_log10_c2": 0.8078662086153033,
+          "median_log10_c2": 1.0858537792104763,
+          "max_log10_c2": 1.1969100529914645,
+          "c3_stats": {
+            "min": 0.9095397505297613,
+            "median": 1.1063227646286997,
+            "mean": 1.096439987453491,
+            "max": 1.2795188613674136
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xz": {
+          "layer": "paper741_dissipative_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "xz",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:paper741_dissipative",
+          "plane_sd_u": 0.587054,
+          "plane_sd_v": 0.777383,
+          "grid_spacing_du": 0.01381304,
+          "grid_spacing_dv": 0.01829136,
+          "jacobian_fd_step_h": 0.0160522,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.0880806894552599,
+          "p05_c1": 0.08881090360475974,
+          "median_c1": 0.11018068432359585,
+          "mean_c1": 0.15185157513612818,
+          "max_c1": 0.3494297138817543,
+          "std_c1": 0.07592568696328973,
+          "cv_c1": 0.49999933747954695,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 3.581943216139946,
+          "median_cond_c2": 12.037967334136422,
+          "mean_cond_c2": 10.802289575366373,
+          "max_cond_c2": 15.596596856249723,
+          "min_log10_c1": -1.0551192945648808,
+          "median_log10_c1": -0.957894534585328,
+          "max_log10_c1": -0.4566401673948919,
+          "min_log10_c2": 0.5541186967803063,
+          "median_log10_c2": 1.0805531604574254,
+          "max_log10_c2": 1.1930298465733913,
+          "c3_stats": {
+            "min": 0.7978235889247891,
+            "median": 1.0987880083016524,
+            "mean": 1.0917728809431364,
+            "max": 1.2729937921791454
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "rand42": {
+          "layer": "paper741_dissipative_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "rand42",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:paper741_dissipative",
+          "plane_sd_u": 0.751434,
+          "plane_sd_v": 1.031024,
+          "grid_spacing_du": 0.01768079,
+          "grid_spacing_dv": 0.02425938,
+          "jacobian_fd_step_h": 0.02097009,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.08263914254258392,
+          "p05_c1": 0.08415153803238909,
+          "median_c1": 0.13599720420471179,
+          "mean_c1": 0.15830749750863504,
+          "max_c1": 0.33557467973694793,
+          "std_c1": 0.07380043437412312,
+          "cv_c1": 0.4661840755211079,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 4.106136003883307,
+          "median_cond_c2": 9.610017497074274,
+          "mean_cond_c2": 10.409586305548798,
+          "max_cond_c2": 16.321282042185235,
+          "min_log10_c1": -1.0828141976713521,
+          "median_log10_c1": -0.8664700197987498,
+          "max_log10_c1": -0.47421081561858586,
+          "min_log10_c2": 0.6134333300218687,
+          "median_log10_c2": 0.9827241783864633,
+          "max_log10_c2": 1.212754269735138,
+          "c3_stats": {
+            "min": 0.8490365177115525,
+            "median": 1.1180243479721885,
+            "mean": 1.0896793201614743,
+            "max": 1.2980629565501847
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        }
+      }
+    },
+    "symplectic_cayley": {
+      "checkpoint": "/home/akarta/imf-clutch-inspector-run-01/paper741_vs_symplectic/symplectic_cayley_clutch24_8.pt",
+      "layer": "symplectic_cayley_clutch24_8",
+      "d_in": 24,
+      "d_out": 8,
+      "grid_size": 256,
+      "probe_count": 4096,
+      "probe_source": "two_hop_recall_activations:symplectic_cayley",
+      "planes": {
+        "pca": {
+          "layer": "symplectic_cayley_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "pca",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:symplectic_cayley",
+          "plane_sd_u": 2.050096,
+          "plane_sd_v": 1.992452,
+          "grid_spacing_du": 0.04823755,
+          "grid_spacing_dv": 0.04688121,
+          "jacobian_fd_step_h": 0.04755938,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.23838300120727363,
+          "p05_c1": 0.37525008863283044,
+          "median_c1": 0.8283822528620245,
+          "mean_c1": 0.7281775871872993,
+          "max_c1": 0.9675770764736807,
+          "std_c1": 0.1935171780546759,
+          "cv_c1": 0.26575547154941487,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0467917709436487,
+          "median_cond_c2": 2.08281166399226,
+          "mean_cond_c2": 2.4914619006937886,
+          "max_cond_c2": 8.08539468987218,
+          "min_log10_c1": -0.622724716822286,
+          "median_log10_c1": -0.08176921394309467,
+          "max_log10_c1": -0.01431442935409888,
+          "min_log10_c2": 0.019860299898477745,
+          "median_log10_c2": 0.3186500003926378,
+          "max_log10_c2": 0.9077012249164755,
+          "c3_stats": {
+            "min": 0.485582786055045,
+            "median": 1.0876695541694952,
+            "mean": 1.0575925679525149,
+            "max": 1.3209209698175375
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xy": {
+          "layer": "symplectic_cayley_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "xy",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:symplectic_cayley",
+          "plane_sd_u": 0.741429,
+          "plane_sd_v": 0.790453,
+          "grid_spacing_du": 0.0174454,
+          "grid_spacing_dv": 0.0185989,
+          "jacobian_fd_step_h": 0.01802215,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.34642229749960496,
+          "p05_c1": 0.3699509876115409,
+          "median_c1": 0.6926536922756946,
+          "mean_c1": 0.6841593963373327,
+          "max_c1": 0.9623717650092187,
+          "std_c1": 0.21736057421207092,
+          "cv_c1": 0.31770458079757014,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.1123274898859183,
+          "median_cond_c2": 1.6645652805577233,
+          "mean_cond_c2": 2.0016311064078964,
+          "max_cond_c2": 4.151557863317897,
+          "min_log10_c1": -0.4603941623550763,
+          "median_log10_c1": -0.1594838463944233,
+          "max_log10_c1": -0.01665712723156655,
+          "min_log10_c2": 0.046232670439505325,
+          "median_log10_c2": 0.22130083188248775,
+          "max_log10_c2": 0.618211095383331,
+          "c3_stats": {
+            "min": 0.7704433678714767,
+            "median": 1.0894434103568693,
+            "mean": 1.0805674955538775,
+            "max": 1.295477686483396
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xz": {
+          "layer": "symplectic_cayley_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "xz",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:symplectic_cayley",
+          "plane_sd_u": 0.741429,
+          "plane_sd_v": 0.627582,
+          "grid_spacing_du": 0.0174454,
+          "grid_spacing_dv": 0.01476664,
+          "jacobian_fd_step_h": 0.01610602,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.39624721481149816,
+          "p05_c1": 0.4219887837555575,
+          "median_c1": 0.6295978997424799,
+          "mean_c1": 0.6650704779761087,
+          "max_c1": 0.9673915717513883,
+          "std_c1": 0.17620959285285281,
+          "cv_c1": 0.2649487515805547,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0725991709565954,
+          "median_cond_c2": 1.9011661469767787,
+          "mean_cond_c2": 2.0111723222704496,
+          "max_cond_c2": 4.101032010177061,
+          "min_log10_c1": -0.402033777383021,
+          "median_log10_c1": -0.20093672948168564,
+          "max_log10_c1": -0.014397700654209405,
+          "min_log10_c2": 0.03043745694821746,
+          "median_log10_c2": 0.27902007241384513,
+          "max_log10_c2": 0.6128931591409369,
+          "c3_stats": {
+            "min": 0.9383932014893713,
+            "median": 1.1852995285690913,
+            "mean": 1.1643847171578652,
+            "max": 1.2833420615137674
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "rand42": {
+          "layer": "symplectic_cayley_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "rand42",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:symplectic_cayley",
+          "plane_sd_u": 0.734541,
+          "plane_sd_v": 0.968026,
+          "grid_spacing_du": 0.01728331,
+          "grid_spacing_dv": 0.02277709,
+          "jacobian_fd_step_h": 0.0200302,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.6882688009626149,
+          "p05_c1": 0.6966577415987119,
+          "median_c1": 0.7389646335890623,
+          "mean_c1": 0.778088555685397,
+          "max_c1": 0.9651472686624589,
+          "std_c1": 0.0823047427645529,
+          "cv_c1": 0.10577811762319636,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.0473532067766431,
+          "median_cond_c2": 1.5977586409200502,
+          "mean_cond_c2": 1.4943030309638252,
+          "max_cond_c2": 1.8592043252314212,
+          "min_log10_c1": -0.16224191645072925,
+          "median_log10_c1": -0.13137634618544325,
+          "max_log10_c1": -0.015406414026521912,
+          "min_log10_c2": 0.02009316676552675,
+          "median_log10_c2": 0.2035111749525418,
+          "max_log10_c2": 0.26932712104906753,
+          "c3_stats": {
+            "min": 0.631030683439908,
+            "median": 1.095305744962762,
+            "mean": 1.0580115099057792,
+            "max": 1.3123269409429423
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        }
+      }
+    }
+  },
+  "paper741_vs_symplectic_40step": {
+    "paper741_dissipative": {
+      "checkpoint": "/home/akarta/imf-clutch-inspector-run-01/paper741_vs_symplectic_40step/paper741_dissipative_clutch24_8.pt",
+      "layer": "paper741_dissipative_clutch24_8",
+      "d_in": 24,
+      "d_out": 8,
+      "grid_size": 256,
+      "probe_count": 4096,
+      "probe_source": "two_hop_recall_activations:paper741_dissipative",
+      "planes": {
+        "pca": {
+          "layer": "paper741_dissipative_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "pca",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:paper741_dissipative",
+          "plane_sd_u": 2.244315,
+          "plane_sd_v": 1.983619,
+          "grid_spacing_du": 0.05280741,
+          "grid_spacing_dv": 0.04667338,
+          "jacobian_fd_step_h": 0.04974039,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.02584118443077655,
+          "p05_c1": 0.026561579736327074,
+          "median_c1": 0.02899227201700387,
+          "mean_c1": 0.03057733512501567,
+          "max_c1": 0.0404408755970293,
+          "std_c1": 0.003880566088476947,
+          "cv_c1": 0.12690988513587673,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 46.53418738078247,
+          "median_cond_c2": 69.96525339640681,
+          "mean_cond_c2": 66.9863043231529,
+          "max_cond_c2": 78.93543887017991,
+          "min_log10_c1": -1.5876875843316867,
+          "median_log10_c1": -1.5377177492609624,
+          "max_log10_c1": -1.3931794499445,
+          "min_log10_c2": 1.6677721342986567,
+          "median_log10_c2": 1.8448824113756195,
+          "max_log10_c2": 1.8972720279279858,
+          "c3_stats": {
+            "min": 0.4044182500449476,
+            "median": 1.0812182137940776,
+            "mean": 1.058174337922157,
+            "max": 1.303361848620898
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xy": {
+          "layer": "paper741_dissipative_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "xy",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:paper741_dissipative",
+          "plane_sd_u": 0.607693,
+          "plane_sd_v": 0.834774,
+          "grid_spacing_du": 0.01429866,
+          "grid_spacing_dv": 0.01964174,
+          "jacobian_fd_step_h": 0.0169702,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.02299496104777044,
+          "p05_c1": 0.023843745670523105,
+          "median_c1": 0.029940058775717246,
+          "mean_c1": 0.03019990223803764,
+          "max_c1": 0.041369855916843425,
+          "std_c1": 0.003948218739891247,
+          "cv_c1": 0.13073614307659423,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 45.449338878675015,
+          "median_cond_c2": 65.37406108596477,
+          "mean_cond_c2": 66.92801057498531,
+          "max_cond_c2": 88.53579011261901,
+          "min_log10_c1": -1.6383673217608583,
+          "median_log10_c1": -1.5237473514231876,
+          "max_log10_c1": -1.38331599166501,
+          "min_log10_c2": 1.6575275702107568,
+          "median_log10_c2": 1.815405464503951,
+          "max_log10_c2": 1.9471188673793665,
+          "c3_stats": {
+            "min": 0.8154881738521129,
+            "median": 1.0870097493498403,
+            "mean": 1.0691541218060177,
+            "max": 1.276997320314714
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xz": {
+          "layer": "paper741_dissipative_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "xz",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:paper741_dissipative",
+          "plane_sd_u": 0.607693,
+          "plane_sd_v": 0.696002,
+          "grid_spacing_du": 0.01429866,
+          "grid_spacing_dv": 0.01637651,
+          "jacobian_fd_step_h": 0.01533759,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.02498191507700938,
+          "p05_c1": 0.025332135130051486,
+          "median_c1": 0.029847617669286723,
+          "mean_c1": 0.039678686209080494,
+          "max_c1": 0.0968154281176614,
+          "std_c1": 0.01916295793752251,
+          "cv_c1": 0.4829534384416451,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 16.57385200028074,
+          "median_cond_c2": 65.84903469276423,
+          "mean_cond_c2": 58.74064755910274,
+          "max_cond_c2": 86.08139876467827,
+          "min_log10_c1": -1.6023742723070378,
+          "median_log10_c1": -1.5250903269928744,
+          "max_log10_c1": -1.0140554297528872,
+          "min_log10_c2": 1.2194234564005029,
+          "median_log10_c2": 1.818549412835662,
+          "max_log10_c2": 1.9349093153721013,
+          "c3_stats": {
+            "min": 0.8339632714736768,
+            "median": 1.0982832469094514,
+            "mean": 1.0842458488901385,
+            "max": 1.2721942890898832
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "rand42": {
+          "layer": "paper741_dissipative_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "rand42",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:paper741_dissipative",
+          "plane_sd_u": 0.787869,
+          "plane_sd_v": 1.036888,
+          "grid_spacing_du": 0.0185381,
+          "grid_spacing_dv": 0.02439736,
+          "jacobian_fd_step_h": 0.02146773,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.022918139693217817,
+          "p05_c1": 0.023376550152868512,
+          "median_c1": 0.03449874197434853,
+          "mean_c1": 0.04450942219983807,
+          "max_c1": 0.09413440204608592,
+          "std_c1": 0.02208797795046522,
+          "cv_c1": 0.4962539808154503,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 16.566594657251834,
+          "median_cond_c2": 55.60323328424649,
+          "mean_cond_c2": 54.43706088584072,
+          "max_cond_c2": 87.71373208797684,
+          "min_log10_c1": -1.6398206377412734,
+          "median_log10_c1": -1.4621967416151356,
+          "max_log10_c1": -1.026251631744112,
+          "min_log10_c2": 1.2192332462857336,
+          "median_log10_c2": 1.7451000459398949,
+          "max_log10_c2": 1.9430675899815226,
+          "c3_stats": {
+            "min": 0.8844903079906151,
+            "median": 1.1325998100719152,
+            "mean": 1.1069522016517388,
+            "max": 1.2770582969721387
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        }
+      }
+    },
+    "symplectic_cayley": {
+      "checkpoint": "/home/akarta/imf-clutch-inspector-run-01/paper741_vs_symplectic_40step/symplectic_cayley_clutch24_8.pt",
+      "layer": "symplectic_cayley_clutch24_8",
+      "d_in": 24,
+      "d_out": 8,
+      "grid_size": 256,
+      "probe_count": 4096,
+      "probe_source": "two_hop_recall_activations:symplectic_cayley",
+      "planes": {
+        "pca": {
+          "layer": "symplectic_cayley_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "pca",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:symplectic_cayley",
+          "plane_sd_u": 1.936629,
+          "plane_sd_v": 1.815178,
+          "grid_spacing_du": 0.04556775,
+          "grid_spacing_dv": 0.04271008,
+          "jacobian_fd_step_h": 0.04413891,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.214436693491172,
+          "p05_c1": 0.3602273639404595,
+          "median_c1": 0.7578995670648381,
+          "mean_c1": 0.7083646891751676,
+          "max_c1": 0.974954274992815,
+          "std_c1": 0.18076616364551085,
+          "cv_c1": 0.2551879934275072,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.1780234032207073,
+          "median_cond_c2": 2.5331264316025943,
+          "mean_cond_c2": 2.7081215367074516,
+          "max_cond_c2": 5.824530161106067,
+          "min_log10_c1": -0.6687008980033878,
+          "median_log10_c1": -0.12038834101874607,
+          "max_log10_c1": -0.011015752079891389,
+          "min_log10_c2": 0.07115391845503083,
+          "median_log10_c2": 0.4036568640005073,
+          "max_log10_c2": 0.7652608985103079,
+          "c3_stats": {
+            "min": 0.3410474939780725,
+            "median": 1.0827166883379975,
+            "mean": 1.045735195222182,
+            "max": 1.3254189176957811
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xy": {
+          "layer": "symplectic_cayley_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "xy",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:symplectic_cayley",
+          "plane_sd_u": 0.645195,
+          "plane_sd_v": 0.753918,
+          "grid_spacing_du": 0.01518106,
+          "grid_spacing_dv": 0.01773926,
+          "jacobian_fd_step_h": 0.01646016,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.30657220503915333,
+          "p05_c1": 0.3190822320506599,
+          "median_c1": 0.3777757798714442,
+          "mean_c1": 0.4842208998817407,
+          "max_c1": 0.9033023430963552,
+          "std_c1": 0.182645905534178,
+          "cv_c1": 0.37719541964996733,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.2436731903472618,
+          "median_cond_c2": 3.6270523253599416,
+          "mean_cond_c2": 3.4932949250051966,
+          "max_cond_c2": 6.551941655011977,
+          "min_log10_c1": -0.5134672224278715,
+          "median_log10_c1": -0.42276588920489666,
+          "max_log10_c1": -0.044166863239848995,
+          "min_log10_c2": 0.09470627241635833,
+          "median_log10_c2": 0.5595538209341515,
+          "max_log10_c2": 0.8163700213806945,
+          "c3_stats": {
+            "min": 0.8197509354351518,
+            "median": 1.080497881210274,
+            "mean": 1.0558188807248148,
+            "max": 1.2710699195886421
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "xz": {
+          "layer": "symplectic_cayley_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "xz",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:symplectic_cayley",
+          "plane_sd_u": 0.645195,
+          "plane_sd_v": 0.570158,
+          "grid_spacing_du": 0.01518106,
+          "grid_spacing_dv": 0.01341548,
+          "jacobian_fd_step_h": 0.01429827,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.3306420480550292,
+          "p05_c1": 0.33843895797863965,
+          "median_c1": 0.3905761185876476,
+          "mean_c1": 0.4069857797621006,
+          "max_c1": 0.572082379154839,
+          "std_c1": 0.059690578425954814,
+          "cv_c1": 0.14666502220506655,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.9990904366331717,
+          "median_cond_c2": 3.586646710351586,
+          "mean_cond_c2": 3.6345436817216554,
+          "max_cond_c2": 5.663476774006111,
+          "min_log10_c1": -0.4806419176215724,
+          "median_log10_c1": -0.40829431476753164,
+          "max_log10_c1": -0.24254142883575483,
+          "min_log10_c2": 0.3008324415630047,
+          "median_log10_c2": 0.5546886001761739,
+          "max_log10_c2": 0.7530831238027862,
+          "c3_stats": {
+            "min": 0.8139763387452097,
+            "median": 1.0769661897879992,
+            "mean": 1.0612181898814823,
+            "max": 1.3642693253473106
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        },
+        "rand42": {
+          "layer": "symplectic_cayley_clutch24_8",
+          "stage_kind": "8d_e8",
+          "plane": "rand42",
+          "grid_size": 256,
+          "d_in": 24,
+          "d_out": 8,
+          "probe_count": 4096,
+          "probe_source": "two_hop_recall_activations:symplectic_cayley",
+          "plane_sd_u": 0.657098,
+          "plane_sd_v": 0.871156,
+          "grid_spacing_du": 0.01546112,
+          "grid_spacing_dv": 0.02049779,
+          "jacobian_fd_step_h": 0.01797946,
+          "projection_note": "Image of 2-plane is a 2-surface in R^8; rendered 3D coordinates are (y_0, y_1, y_2), while c1 and c2 are computed on the full 8x24 Jacobian.",
+          "min_c1": 0.2681682201217957,
+          "p05_c1": 0.3035652381831747,
+          "median_c1": 0.4927542728056614,
+          "mean_c1": 0.4966333868080556,
+          "max_c1": 0.7897077821042213,
+          "std_c1": 0.12561834907431568,
+          "cv_c1": 0.2529397990773143,
+          "collapse_threshold": 0.01,
+          "frac_c1_below_1e_2": 0.0,
+          "min_cond_c2": 1.765929791761479,
+          "median_cond_c2": 2.694009392290869,
+          "mean_cond_c2": 2.8853883379130787,
+          "max_cond_c2": 5.188020078780437,
+          "min_log10_c1": -0.5715926904796309,
+          "median_log10_c1": -0.3073696011475545,
+          "max_log10_c1": -0.10253358224998838,
+          "min_log10_c2": 0.24697343329778781,
+          "median_log10_c2": 0.4303991054968235,
+          "max_log10_c2": 0.7150016482305993,
+          "c3_stats": {
+            "min": 0.7116972127796065,
+            "median": 1.0736580206542459,
+            "mean": 1.0626298442912778,
+            "max": 1.2640337849985077
+          },
+          "rgb_normalization": {
+            "r_log10_c1_range": [
+              -3.0,
+              0.25
+            ],
+            "g_log10_c2_range": [
+              0.0,
+              2.0
+            ],
+            "b_c3_range": [
+              0.0,
+              1.4142
+            ]
+          },
+          "c3_name": "e8_residual_over_half_spacing",
+          "e8_half_spacing": 0.7071067811865476,
+          "e8_covering_ratio_theoretical_max": 1.4142135623730951,
+          "e8_even_parity_verified": true
+        }
+      }
+    }
+  }
+}
