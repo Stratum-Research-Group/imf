@@ -492,7 +492,9 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
         rel_err = ((avg - self.last_expert_counts) / (avg + 1e-6)).clamp(-1.0, 1.0)
         scale = float(self.logit_scale.abs().clamp(min=1.0, max=32.0).item())
         step = gamma * (scale / 2.8284271247461903) * rel_err
-        self.expert_bias.add_(step).clamp_(-8.0, 8.0)
+        self.expert_bias.add_(step)
+        self.expert_bias.sub_(self.expert_bias.mean())
+        self.expert_bias.clamp_(-8.0, 8.0)
         self.last_expert_counts.zero_()
 
 
@@ -640,7 +642,9 @@ class DebiasedLeech24VoronoiRouter(nn.Module):
         rel_err = ((avg - self.last_expert_counts) / (avg + 1e-6)).clamp(-1.0, 1.0)
         scale = float(self.logit_scale.abs().clamp(min=1.0, max=32.0).item())
         step = gamma * (scale / math.sqrt(float(self.r_dim))) * rel_err
-        self.expert_bias.add_(step).clamp_(-8.0, 8.0)
+        self.expert_bias.add_(step)
+        self.expert_bias.sub_(self.expert_bias.mean())
+        self.expert_bias.clamp_(-8.0, 8.0)
         self.last_expert_counts.zero_()
 
 
