@@ -2,6 +2,8 @@
 
 Toolchain: **Lean v4.33.1 / Mathlib v4.33.1**.
 
+Per-theorem faithfulness record for `lean/`: every hypothesis each main theorem's signature declares, classified against the result the theorem is named for, with the status of every declaration: [`lean-faithfulness-ledger/`](lean-faithfulness-ledger/) (Markdown and a static page).
+
 ## Current Verified State
 
 - **Full `lake build` coverage ([lakefile.lean](file:///home/akarta/Projects/0.WiP/IMF/lakefile.lean)):** **457** targets (`213` in `lean/` including `ComplexityFoundations.lean` and `PvsNPDecomposition.lean`, `156` in `lean_pilot/Pilot/`, `87` in `docs/thesis/`, `1` in `proofs/lean/IMF/`), passing `9174` jobs with `0` errors.
