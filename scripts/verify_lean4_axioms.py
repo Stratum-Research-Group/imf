@@ -283,8 +283,10 @@ for lf in lean_files:
     if has_sorry:
         sorry_detected += 1
 
+    lf_norm = lf.replace("\\", "/")
+    mod_label = ("IMF." + os.path.basename(lf).replace(".lean", "")) if lf_norm.startswith("lean/IMF/") else os.path.basename(lf).replace(".lean", "")
     audited_modules.append({
-        "name": os.path.basename(lf).replace(".lean", ""),
+        "name": mod_label,
         "path": lf,
         "sha256": sha256,
         "theorems": len(thms),

@@ -1,7 +1,7 @@
 # Deductive Axiomatic Dependency Audit (AXIOMS.md)
 
 **Status:** Formally Verified Kernel Axioms Audit (100% of `lakefile.lean` Root Modules)  
-**Audit Timestamp:** 2026-12-21T12:59:18.662127+00:00  
+**Audit Timestamp:** 2026-12-21T13:33:56.276773+00:00  
 **Allowed Foundational Axioms:** `propext`, `Classical.choice`, `Quot.sound`  
 **Active Formal Stubs (`sorryAx`):** strictly 0  
 
@@ -9,34 +9,26 @@
 
 | Module | Theorem / Declaration | Foundational Axiom Dependencies | Kernel Status |
 | :--- | :--- | :--- | :---: |
-| `AbelianSurfaceModularity` | `abelian_surface_dimension_two` | `none` | **PASS** |
-| `AbelianSurfaceModularity` | `abelian_surface_betti_one` | `none` | **PASS** |
-| `AbelianSurfaceModularity` | `abelian_surface_betti_two` | `none` | **PASS** |
-| `AbelianSurfaceModularity` | `abelian_surface_total_cohomology_dim` | `propext` | **PASS** |
-| `AbelianSurfaceModularity` | `abelian_surface_euler_characteristic` | `none` | **PASS** |
-| `AbelianSurfaceModularity` | `hodge_number_h20_canonical` | `none` | **PASS** |
-| `AbelianSurfaceModularity` | `calabi_yau_rigid_betti_three` | `none` | **PASS** |
-| `AbelianSurfaceModularity` | `paramodular_euler_factor_degree` | `none` | **PASS** |
+| `AdditiveMapToRingFacts` | `additive_map_zero` | `propext` | **PASS** |
+| `AdditiveMapToRingFacts` | `additive_map_neg` | `propext` | **PASS** |
+| `AdditiveMapToRingFacts` | `additive_map_nsmul` | `propext` | **PASS** |
+| `AdditiveMapToRingFacts` | `ring_right_distrib_mul` | `none` | **PASS** |
+| `AdditiveSplitRankInequalities` | `left_le_of_eq_add` | `none` | **PASS** |
+| `AdditiveSplitRankInequalities` | `eq_left_of_eq_add_zero` | `propext` | **PASS** |
+| `AdditiveSplitRankInequalities` | `le_sum_of_le_left` | `none` | **PASS** |
+| `AdditiveSplitRankInequalities` | `even_mod_two_of_eq_two_mul` | `propext` | **PASS** |
 | `AffineHyperplaneReflectionIsometry` | `affine_reflection_hyperplane_fixed` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `AffineHyperplaneReflectionIsometry` | `affine_reflection_involutive` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `AffineHyperplaneReflectionIsometry` | `affine_reflection_diff` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `AffineHyperplaneReflectionIsometry` | `affine_reflection_isometry` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `AlgebraicCobordism` | `hopkins_morel_lazard_isomorphism` | `propext` | **PASS** |
-| `AlgebraicCobordism` | `conner_floyd_first_chern_class` | `propext` | **PASS** |
-| `AlgebraicCobordism` | `quillen_complex_cobordism_pi2` | `none` | **PASS** |
-| `AlgebraicCobordism` | `motivic_thom_spectrum_grading` | `propext` | **PASS** |
-| `AlgebraicCobordism` | `mgl_universal_formal_group_law` | `propext` | **PASS** |
-| `AlgebraicCobordism` | `landweber_exactness_functor` | `propext` | **PASS** |
-| `AlgebraicCobordism` | `hoyois_algebraic_cobordism_generation` | `propext` | **PASS** |
-| `AlgebraicCobordism` | `milnor_hypersurface_generator` | `propext` | **PASS** |
+| `AffineProductLowerBoundAndPairNe60` | `base_le_affine_scaled_sum` | `propext`, `Quot.sound` | **PASS** |
+| `AffineProductLowerBoundAndPairNe60` | `twelve_or_twenty_four_ne_sixty` | `none` | **PASS** |
+| `AffineProductLowerBoundAndPairNe60` | `int_mul_self_sub_two_eq_sq_sub_two` | `propext` | **PASS** |
+| `AffineThreePlusFourAndSumBound` | `four_add_three_mul_at_one` | `none` | **PASS** |
+| `AffineThreePlusFourAndSumBound` | `four_add_three_mul_ge_seven` | `propext`, `Quot.sound` | **PASS** |
+| `AffineThreePlusFourAndSumBound` | `left_le_of_add_eq` | `propext`, `Quot.sound` | **PASS** |
+| `AffineThreePlusFourAndSumBound` | `two_mul_eq_of_self_add_eq` | `propext`, `Quot.sound` | **PASS** |
 | `AnticommutingSquareZeroSum` | `anticommuting_square_zero_sum` | `none` | **PASS** |
-| `ArakelovIntersection` | `arakelov_add_right` | `none` | **PASS** |
-| `ArakelovIntersection` | `arakelov_pairing_zero_left` | `propext` | **PASS** |
-| `ArakelovIntersection` | `arakelov_pairing_zero_right` | `propext` | **PASS** |
-| `ArakelovIntersection` | `arakelov_pairing_neg_left` | `propext` | **PASS** |
-| `ArakelovIntersection` | `arakelov_pairing_neg_right` | `propext` | **PASS** |
-| `ArakelovIntersection` | `arakelov_pairing_nsmul_left` | `propext` | **PASS** |
-| `ArakelovIntersection` | `arakelov_quadratic_expansion` | `propext` | **PASS** |
 | `BankConflictFreeIndexing` | `padded_stride_33_mod_32` | `propext` | **PASS** |
 | `BankConflictFreeIndexing` | `padded_stride_33_warp_bank` | `propext` | **PASS** |
 | `BankConflictFreeIndexing` | `padded_stride_33_bank_injective` | `propext` | **PASS** |
@@ -48,65 +40,31 @@
 | `BasicMatrixLemmas` | `rank1_skew_innovation_trace_zero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `BasicMatrixLemmas` | `convex_interval_preservation` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `BasicMatrixLemmas` | `lyapunov_energy_dissipation` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BassQuillen` | `polynomial_indeterminate_induction` | `propext`, `Quot.sound` | **PASS** |
-| `BassQuillen` | `projective_module_rank_preservation` | `propext` | **PASS** |
-| `BassQuillen` | `quillen_local_global_patching_bound` | `propext`, `Quot.sound` | **PASS** |
-| `BassQuillen` | `serre_problem_field_dimension_zero` | `none` | **PASS** |
-| `BassQuillen` | `horrocks_local_unimodular_reduction` | `propext` | **PASS** |
-| `BassQuillen` | `bass_quillen_rank_additivity` | `propext` | **PASS** |
-| `BassQuillen` | `polynomial_variables_positive` | `propext`, `Quot.sound` | **PASS** |
-| `BassQuillen` | `projective_dimension_scaling` | `propext` | **PASS** |
-| `BeilinsonLichtenbaum` | `truncation_non_negative_offset` | `propext`, `Quot.sound` | **PASS** |
-| `BeilinsonLichtenbaum` | `diagonal_beilinson_lichtenbaum` | `propext` | **PASS** |
-| `BeilinsonLichtenbaum` | `degree_zero_in_truncation_range` | `none` | **PASS** |
-| `BeilinsonLichtenbaum` | `injectivity_boundary_degree` | `propext` | **PASS** |
-| `BeilinsonLichtenbaum` | `higher_chow_offset_at_diagonal` | `propext` | **PASS** |
-| `BeilinsonLichtenbaum` | `higher_chow_offset_codimension_zero` | `propext` | **PASS** |
-| `BeilinsonLichtenbaum` | `weight_shift_truncation_identity` | `propext` | **PASS** |
-| `BeilinsonLichtenbaum` | `modulus_scaling_non_negativity` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BeilinsonRegulatorConjecture` | `deligne_cohomology_dimension_pos` | `none` | **PASS** |
-| `BeilinsonRegulatorConjecture` | `beilinson_regulator_rank_match` | `none` | **PASS** |
-| `BeilinsonRegulatorConjecture` | `hodge_filtration_codimension` | `propext` | **PASS** |
-| `BeilinsonRegulatorConjecture` | `borel_regulator_special_case` | `propext` | **PASS** |
-| `BeilinsonRegulatorConjecture` | `motivic_k_theory_isomorphism_dim` | `none` | **PASS** |
-| `BeilinsonRegulatorConjecture` | `regulator_determinant_nonzero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BeilinsonRegulatorConjecture` | `l_function_vanishing_order_dim` | `none` | **PASS** |
-| `BeilinsonRegulatorConjecture` | `beilinson_tamagawa_compatibility` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `BiadditiveGroupPairingFacts` | `biadditive_pairing_zero_left` | `propext` | **PASS** |
+| `BiadditiveGroupPairingFacts` | `biadditive_pairing_zero_right` | `propext` | **PASS** |
+| `BiadditiveGroupPairingFacts` | `biadditive_pairing_neg_left` | `propext` | **PASS** |
+| `BiadditiveGroupPairingFacts` | `biadditive_pairing_neg_right` | `propext` | **PASS** |
+| `BiadditiveGroupPairingFacts` | `biadditive_pairing_nsmul_left` | `propext` | **PASS** |
+| `BiadditiveGroupPairingFacts` | `biadditive_pairing_nsmul_right` | `propext` | **PASS** |
 | `BidegreeArithmeticAndDifferentialNilpotence` | `bidegree_total_degree_shift` | `propext`, `Quot.sound` | **PASS** |
 | `BidegreeArithmeticAndDifferentialNilpotence` | `linear_differential_nilpotent` | `propext`, `Quot.sound` | **PASS** |
 | `BilinearFormExpansion` | `bilinear_sum_self_expansion` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BirchSwinnertonDyer` | `bsd_rank_equality` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BirchSwinnertonDyer` | `torsion_sq_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BirchSwinnertonDyer` | `bsd_numerator_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BirchSwinnertonDyer` | `bsd_leading_coefficient_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BirchSwinnertonDyer` | `bsd_rank_zero_nonvanishing` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BirchSwinnertonDyer` | `bsd_rank_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BirchSwinnertonDyerConjecture` | `real_period_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BirchSwinnertonDyerConjecture` | `bsd_rank_conjecture_match` | `none` | **PASS** |
-| `BirchSwinnertonDyerConjecture` | `neron_tate_regulator_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BirchSwinnertonDyerConjecture` | `sha_group_order_pos` | `none` | **PASS** |
-| `BirchSwinnertonDyerConjecture` | `bsd_leading_coefficient_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BirchSwinnertonDyerConjecture` | `torsion_subgroup_order_pos` | `none` | **PASS** |
-| `BirchSwinnertonDyerConjecture` | `gross_zagier_kolyvagin_rank_one` | `none` | **PASS** |
-| `BirchSwinnertonDyerConjecture` | `parity_conjecture_invariance` | `none` | **PASS** |
-| `BlochKatoTamagawa` | `tamagawa_local_factor_pos` | `none` | **PASS** |
-| `BlochKatoTamagawa` | `tamagawa_good_reduction_one` | `none` | **PASS** |
-| `BlochKatoTamagawa` | `de_rham_quotient_dim` | `none` | **PASS** |
-| `BlochKatoTamagawa` | `bloch_kato_euler_characteristic_dim` | `none` | **PASS** |
-| `BlochKatoTamagawa` | `shafarevich_tate_order_positive` | `none` | **PASS** |
-| `BlochKatoTamagawa` | `tamagawa_product_lower_bound` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `BlochKatoTamagawa` | `motivic_dual_dimension_match` | `none` | **PASS** |
-| `BlochKatoTamagawa` | `selmer_subspace_dimension_bound` | `none` | **PASS** |
-| `BlochSuslin` | `higher_chow_weight_grading` | `propext` | **PASS** |
-| `BlochSuslin` | `boundary_squared_complex_nilpotent` | `propext` | **PASS** |
-| `BlochSuslin` | `bloch_suslin_kernel_rank` | `propext` | **PASS** |
-| `BlochSuslin` | `higher_chow_zero_degree_coincidence` | `propext` | **PASS** |
-| `BlochSuslin` | `simplicial_face_alternating_sum` | `propext` | **PASS** |
-| `BlochSuslin` | `motivic_spectral_sequence_e2_term` | `propext` | **PASS** |
-| `BlochSuslin` | `higher_chow_positive_codimension` | `propext`, `Quot.sound` | **PASS** |
-| `BlochSuslin` | `bloch_group_dilogarithm_five_term` | `propext` | **PASS** |
+| `BinarySetPartitionAndErrorMargin` | `partition_inter_empty` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `BinarySetPartitionAndErrorMargin` | `partition_not_both` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `BinarySetPartitionAndErrorMargin` | `partition_mem_right_of_not_left` | `none` | **PASS** |
+| `BinarySetPartitionAndErrorMargin` | `partition_mem_left_of_not_right` | `none` | **PASS** |
+| `BinarySetPartitionAndErrorMargin` | `pos_product_of_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `BinarySetPartitionAndErrorMargin` | `pos_add_of_abs_err_lt` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `CasimirInvariantProof` | `casimir_bilinform_invariant_iff` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `CasimirInvariantProof` | `killing_form_nondegenerate_semisimple` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `CatalanSmallValuesAndEvenIndexMap` | `catalan_num_zero` | `none` | **PASS** |
+| `CatalanSmallValuesAndEvenIndexMap` | `catalan_num_one` | `none` | **PASS** |
+| `CatalanSmallValuesAndEvenIndexMap` | `catalan_num_two` | `none` | **PASS** |
+| `CatalanSmallValuesAndEvenIndexMap` | `catalan_num_three` | `none` | **PASS** |
+| `CatalanSmallValuesAndEvenIndexMap` | `catalan_num_four` | `none` | **PASS** |
+| `CatalanSmallValuesAndEvenIndexMap` | `even_indexed_catalan_odd_zero` | `propext`, `Quot.sound` | **PASS** |
+| `CatalanSmallValuesAndEvenIndexMap` | `one_sub_sq_nonneg_of_sq_le_one` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `CatalanSmallValuesAndEvenIndexMap` | `catalan_num_two_convolution` | `none` | **PASS** |
 | `CayleyNormPreservation` | `cayley_inner_product_preservation` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `CayleyNormPreservation` | `cayley_norm_preservation` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `CayleyOrthogonal` | `skew_quadratic_zero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
@@ -130,14 +88,6 @@
 | `CoadjointPairingClosure` | `coadjoint_pairing_skew_symm` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `CoadjointPairingClosure` | `coadjoint_pairing_alternating` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `CoadjointPairingClosure` | `coadjoint_pairing_jacobi_sum` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `ColemanIntegration` | `chabauty_condition_def` | `none` | **PASS** |
-| `ColemanIntegration` | `chabauty_bound_formula` | `none` | **PASS** |
-| `ColemanIntegration` | `chabauty_bound_ge_fp` | `propext`, `Quot.sound` | **PASS** |
-| `ColemanIntegration` | `chabauty_rank_defect_pos` | `propext`, `Quot.sound` | **PASS** |
-| `ColemanIntegration` | `de_rham_dim_formula` | `none` | **PASS** |
-| `ColemanIntegration` | `de_rham_dim_even` | `propext`, `Quot.sound` | **PASS** |
-| `ColemanIntegration` | `chabauty_genus_two_rank_one` | `none` | **PASS** |
-| `ColemanIntegration` | `chabauty_bound_strict_mono` | `propext`, `Quot.sound` | **PASS** |
 | `CommutativeRingIdentities` | `mul_four_interchange` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `CommutativeRingIdentities` | `mul_three_swap_left` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `CommutativeRingIdentities` | `mul_one_right_real` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
@@ -153,77 +103,52 @@
 | `ComplexityFoundations` | `polyReducible_trans` | `propext` | **PASS** |
 | `ComplexityFoundations` | `polyReducible_preserves_InP` | `propext` | **PASS** |
 | `ComplexityFoundations` | `np_hard_in_P_implies_NP_subset_P` | `propext` | **PASS** |
+| `CurveGenusEulerAndCoverBounds` | `two_mul_sub_two_pos` | `propext`, `Quot.sound` | **PASS** |
+| `CurveGenusEulerAndCoverBounds` | `two_sub_two_mul_neg` | `propext`, `Quot.sound` | **PASS** |
+| `CurveGenusEulerAndCoverBounds` | `ge_two_ne_one` | `propext`, `Quot.sound` | **PASS** |
+| `CurveGenusEulerAndCoverBounds` | `affine_cover_formula_gt` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `CurveGenusEulerAndCoverBounds` | `double_nat_ge_four` | `propext`, `Quot.sound` | **PASS** |
+| `CurveGenusEulerAndCoverBounds` | `twelve_mul_nat_int_nonneg` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `CurveGenusEulerAndCoverBounds` | `double_nat_sq_eq_four_mul_sq` | `propext` | **PASS** |
 | `DirectSumComponentFacts` | `direct_sum_add_component` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `DirectSumComponentFacts` | `direct_sum_zero_component` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `DoubleDimensionParityAndProductPos` | `sum_eq_two_mul_of_eq` | `none` | **PASS** |
+| `DoubleDimensionParityAndProductPos` | `le_of_eq_two_mul` | `none` | **PASS** |
+| `DoubleDimensionParityAndProductPos` | `prod_ge_one_of_ge_one` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `DoubleDimensionParityAndProductPos` | `mod_two_zero_of_eq_two_mul` | `propext` | **PASS** |
 | `E8RootNormInvariants` | `e8_integer_root_norm_sq` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `E8RootNormInvariants` | `e8_half_integer_root_norm_sq` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `FaltingsHeightTheorem` | `genus_ge_two_canonical_deg_pos` | `propext`, `Quot.sound` | **PASS** |
-| `FaltingsHeightTheorem` | `genus_ge_two_euler_char_neg` | `propext`, `Quot.sound` | **PASS** |
-| `FaltingsHeightTheorem` | `genus_ge_two_not_genus_one` | `propext`, `Quot.sound` | **PASS** |
-| `FaltingsHeightTheorem` | `parshin_cover_genus_bound` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `FaltingsHeightTheorem` | `tate_module_dim_ge_four` | `propext`, `Quot.sound` | **PASS** |
-| `FaltingsHeightTheorem` | `arakelov_canonical_height_nonneg` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `FaltingsHeightTheorem` | `mordell_finite_card_bound` | `none` | **PASS** |
-| `FaltingsHeightTheorem` | `tate_module_endomorphism_dim` | `propext` | **PASS** |
+| `FilteredDimensionSubspaceBounds` | `self_sub_zero_of_eq` | `none` | **PASS** |
+| `FilteredDimensionSubspaceBounds` | `le_trans_of_le_eq` | `none` | **PASS** |
+| `FilteredDimensionSubspaceBounds` | `two_part_sum_eq_of_eq` | `none` | **PASS** |
 | `FiniteGroupLagrangeAndPowCard` | `finite_group_lagrange` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `FiniteGroupLagrangeAndPowCard` | `finite_group_pow_card` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `FontaineMazurConjecture` | `hodge_tate_weight_difference` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `FontaineMazurConjecture` | `modular_weight_two_gap` | `none` | **PASS** |
-| `FontaineMazurConjecture` | `de_rham_dimension_two` | `none` | **PASS** |
-| `FontaineMazurConjecture` | `filtration_dimension_bound` | `none` | **PASS** |
-| `FontaineMazurConjecture` | `crystalline_dimension_equality` | `none` | **PASS** |
-| `FontaineMazurConjecture` | `weil_frobenius_weight_one` | `none` | **PASS** |
-| `FontaineMazurConjecture` | `hodge_tate_sen_eigenvalues_card` | `none` | **PASS** |
-| `FontaineMazurConjecture` | `artin_conductor_nonnegative` | `propext`, `Quot.sound` | **PASS** |
-| `FontaineMazurGeometric` | `derham_dimension_equals_representation_dim` | `none` | **PASS** |
-| `FontaineMazurGeometric` | `derham_defect_zero` | `propext`, `Quot.sound` | **PASS** |
-| `FontaineMazurGeometric` | `geometric_representation_positive_dim` | `none` | **PASS** |
-| `FontaineMazurGeometric` | `crystalline_subspace_bounded_by_derham` | `none` | **PASS** |
-| `FontaineMazurGeometric` | `crystalline_defect_nonneg` | `propext`, `Quot.sound` | **PASS** |
-| `FontaineMazurGeometric` | `hodge_filtration_graded_sum` | `none` | **PASS** |
+| `FourFactorRealProductOverSquare` | `sq_pos_of_pos_real` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `FourFactorRealProductOverSquare` | `four_factor_product_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `FourFactorRealProductOverSquare` | `four_factor_over_sq_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `FrobeniusKernelTheoremProof` | `frobenius_power_eval` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `FrobeniusKernelTheoremProof` | `frobenius_add_eval` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `FrobeniusKernelTheoremProof` | `iterate_frobenius_eval` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `FrobeniusKernelTheoremProof` | `frobenius_kernel_element_pow_zero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `GaloisDeformationRing` | `deformation_tangent_dimension_determines_generators` | `none` | **PASS** |
-| `GaloisDeformationRing` | `obstruction_bounds_relations` | `none` | **PASS** |
-| `GaloisDeformationRing` | `taylor_wiles_tangent_hecke_rank_equality` | `none` | **PASS** |
-| `GaloisDeformationRing` | `unobstructed_smooth_deformation_ring` | `propext`, `Quot.sound` | **PASS** |
-| `GaloisDeformationRing` | `krull_dimension_lower_bound` | `propext`, `Quot.sound` | **PASS** |
-| `GaloisDeformationRing` | `r_equals_t_defect_zero` | `propext`, `Quot.sound` | **PASS** |
+| `GeneratorObstructionRankEquality` | `eq_trans_symm_left` | `none` | **PASS** |
+| `GeneratorObstructionRankEquality` | `eq_zero_of_le_zero_nat` | `propext`, `Quot.sound` | **PASS** |
+| `GeneratorObstructionRankEquality` | `nat_sub_eq_zero_of_eq` | `none` | **PASS** |
 | `GeodesicEnergyProof` | `rotation_preserves_kinetic_energy` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `GradedGroupDegreeThresholdZero` | `threshold_zero_add` | `propext` | **PASS** |
+| `GradedGroupDegreeThresholdZero` | `threshold_zero_neg` | `propext` | **PASS** |
+| `GradedGroupDegreeThresholdZero` | `threshold_zero_sub` | `propext` | **PASS** |
+| `GradedGroupDegreeThresholdZero` | `threshold_zero_nsmul` | `propext` | **PASS** |
+| `GradedGroupDegreeThresholdZero` | `threshold_zero_zsmul` | `propext` | **PASS** |
+| `GradedGroupDegreeThresholdZero` | `threshold_zero_of_snd_gt` | `propext` | **PASS** |
+| `GradedGroupDegreeThresholdZero` | `threshold_zero_at_succ` | `propext` | **PASS** |
 | `GrassmannExterior` | `grassmann_wedge_anticomm` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `GrassmannExterior` | `grassmann_wedge_alternating` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `GrossZagierFormula` | `heegner_infinite_order_def` | `none` | **PASS** |
-| `GrossZagierFormula` | `kolyvagin_rank_one_of_infinite_order` | `none` | **PASS** |
-| `GrossZagierFormula` | `sha_finite_of_infinite_order` | `none` | **PASS** |
-| `GrossZagierFormula` | `central_derivative_pos_iff` | `none` | **PASS** |
-| `GrossZagierFormula` | `rank_one_implies_sha_finite` | `none` | **PASS** |
-| `GrossZagierFormula` | `torsion_heegner_zero_deriv` | `propext`, `Quot.sound` | **PASS** |
-| `GrossZagierFormula` | `discriminant_lower_bound` | `none` | **PASS** |
-| `GrossZagierFormula` | `kolyvagin_concrete_case` | `none` | **PASS** |
-| `GrothendieckRiemannRoch` | `chern_char_zero` | `propext` | **PASS** |
-| `GrothendieckRiemannRoch` | `chern_char_neg` | `propext` | **PASS** |
-| `GrothendieckRiemannRoch` | `chern_char_nsmul` | `propext` | **PASS** |
-| `GrothendieckRiemannRoch` | `grr_twisted_additivity` | `none` | **PASS** |
-| `GrothendieckRiemannRoch` | `grr_identity_comm` | `none` | **PASS** |
-| `HardyLittlewoodCircleMethod` | `arc_dissection_disjoint` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `HardyLittlewoodCircleMethod` | `arc_dissection_union` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `HardyLittlewoodCircleMethod` | `arc_not_both` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `HardyLittlewoodCircleMethod` | `arc_mem_minor_of_not_major` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `HardyLittlewoodCircleMethod` | `arc_mem_major_of_not_minor` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `HardyLittlewoodCircleMethod` | `integral_sum_split` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `HardyLittlewoodCircleMethod` | `singular_product_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `HardyLittlewoodCircleMethod` | `representation_asymptotic_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `HigherChowBidegreeOffsetArithmetic` | `bidegree_offset_at_double_zero` | `propext` | **PASS** |
+| `HigherChowBidegreeOffsetArithmetic` | `bidegree_offset_two_one_zero` | `none` | **PASS** |
+| `HigherChowBidegreeOffsetArithmetic` | `bidegree_offset_neg_of_gt_double` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `HigherChowBidegreeOffsetArithmetic` | `bidegree_double_sub_eq` | `propext` | **PASS** |
+| `HigherChowBidegreeOffsetArithmetic` | `nat_half_of_double` | `propext` | **PASS** |
 | `HilbertNullstellensatzProof` | `hilbert_nullstellensatz_radical` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `HodgeConjectureCycles` | `hodge_decomposition_sum_match` | `none` | **PASS** |
-| `HodgeConjectureCycles` | `hodge_symmetry_dim` | `none` | **PASS** |
-| `HodgeConjectureCycles` | `lefschetz_one_one_admissibility` | `none` | **PASS** |
-| `HodgeConjectureCycles` | `hodge_class_degree_even` | `propext`, `Quot.sound` | **PASS** |
-| `HodgeConjectureCycles` | `algebraic_cycle_intersection_bilinear` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `HodgeConjectureCycles` | `hard_lefschetz_codimension_match` | `propext` | **PASS** |
-| `HodgeConjectureCycles` | `hodge_subspace_dimension_bound` | `none` | **PASS** |
-| `HodgeConjectureCycles` | `primitive_hodge_pairing_sign` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `HodgeIndexCore` | `hodge_index_core` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `HodgeIndexCore` | `orthogonal_exp_skew` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `HodgeIndexTheoremProof` | `hodge_index_core` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
@@ -393,12 +318,6 @@
 | `IsometricInvolutionOrthogonality` | `isometric_involution_eigenspace_orthogonal` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `IsotropicPerturbationInvariance` | `isotropic_perturbation_invariance` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `IsotropicPerturbationInvariance` | `skew_bilinear_alternating` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `IwasawaMainConjecture` | `iwasawa_lambda_nonnegative` | `none` | **PASS** |
-| `IwasawaMainConjecture` | `ferrero_washington_mu_zero` | `none` | **PASS** |
-| `IwasawaMainConjecture` | `iwasawa_growth_exponent_pos` | `propext` | **PASS** |
-| `IwasawaMainConjecture` | `iwasawa_main_conjecture_order` | `none` | **PASS** |
-| `IwasawaMainConjecture` | `padic_lfunction_order_ge` | `none` | **PASS** |
-| `IwasawaMainConjecture` | `trivial_iwasawa_module` | `propext` | **PASS** |
 | `JordanHolderTheoremProof` | `jordan_holder_equivalence` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `JordanHolderTheoremProof` | `jordan_holder_length_eq` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `JordanHolderTheoremProof` | `jordan_holder_factor_bijection` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
@@ -406,28 +325,6 @@
 | `KTheoryDBrane` | `k_theory_bott_mod2_involution` | `propext`, `Quot.sound` | **PASS** |
 | `KTheoryDBrane` | `d_brane_boundary_reflection_zero` | `propext` | **PASS** |
 | `KTheoryDBrane` | `d_brane_real_projector_idempotent` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `KhareWintenbergerLifting` | `framed_deformation_dim_formula` | `none` | **PASS** |
-| `KhareWintenbergerLifting` | `framed_deformation_dim_rational` | `none` | **PASS** |
-| `KhareWintenbergerLifting` | `crystalline_slope_sum` | `none` | **PASS** |
-| `KhareWintenbergerLifting` | `crystalline_slope_bounded` | `propext`, `Quot.sound` | **PASS** |
-| `KhareWintenbergerLifting` | `framed_deformation_dim_monotonic` | `propext`, `Quot.sound` | **PASS** |
-| `KhareWintenbergerLifting` | `supersingular_slopes_equal` | `propext`, `Quot.sound` | **PASS** |
-| `KhareWintenbergerLifting` | `minimal_weight_crystalline_slopes` | `none` | **PASS** |
-| `KodairaVanishing` | `kodaira_vanishing_zero` | `propext` | **PASS** |
-| `KodairaVanishing` | `kodaira_vanishing_add` | `propext` | **PASS** |
-| `KodairaVanishing` | `kodaira_vanishing_neg` | `propext` | **PASS** |
-| `KodairaVanishing` | `kodaira_vanishing_sub` | `propext` | **PASS** |
-| `KodairaVanishing` | `kodaira_vanishing_nsmul` | `propext` | **PASS** |
-| `KodairaVanishing` | `kodaira_vanishing_zsmul` | `propext` | **PASS** |
-| `KodairaVanishing` | `kodaira_higher_deg_vanishes` | `propext` | **PASS** |
-| `KodairaVanishing` | `kodaira_top_degree_vanishes` | `propext` | **PASS** |
-| `LanglandsTunnellBaseChange` | `langlands_tunnell_tetrahedral_order` | `none` | **PASS** |
-| `LanglandsTunnellBaseChange` | `langlands_tunnell_octahedral_order` | `none` | **PASS** |
-| `LanglandsTunnellBaseChange` | `base_change_conductor_formula` | `none` | **PASS** |
-| `LanglandsTunnellBaseChange` | `base_change_conductor_monotonic` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `LanglandsTunnellBaseChange` | `chebyshev_trace_degree_one` | `none` | **PASS** |
-| `LanglandsTunnellBaseChange` | `chebyshev_trace_degree_two` | `propext` | **PASS** |
-| `LanglandsTunnellBaseChange` | `solvable_not_icosahedral` | `none` | **PASS** |
 | `LeechSpherePackingProof` | `even_no_roots_norm_ge_four` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `LeftMultipliedCommutatorIdentity` | `left_mul_commutator_eq_twisted_bracket` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `LeftMultipliedCommutatorIdentity` | `matrix_commutator_anticomm` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
@@ -437,6 +334,10 @@
 | `LieAlgebraIdentities` | `lie_jacobi_identity` | `propext` | **PASS** |
 | `LieAlgebraIdentities` | `ring_commutator_jacobi` | `propext` | **PASS** |
 | `LieDerivation` | `ad_derivation` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `LinearGenusPointBoundMonotonicity` | `linear_genus_bound_ge_base` | `propext`, `Quot.sound` | **PASS** |
+| `LinearGenusPointBoundMonotonicity` | `sub_pos_of_lt_nat` | `propext`, `Quot.sound` | **PASS** |
+| `LinearGenusPointBoundMonotonicity` | `double_nat_mod_two_zero` | `propext` | **PASS** |
+| `LinearGenusPointBoundMonotonicity` | `linear_genus_bound_strict_mono` | `propext`, `Quot.sound` | **PASS** |
 | `MaschkeSemisimplicityProof` | `maschke_submodule_exists_isCompl` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `MaschkeSemisimplicityProof` | `maschke_module_semisimple` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `MaschkeSemisimplicityProof` | `maschke_representation_semisimple` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
@@ -458,14 +359,6 @@
 | `MatryoshkaPolytopeProof` | `matryoshka_convex_combination_mem` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `MatryoshkaPolytopeProof` | `matryoshka_nested_containment` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `MatryoshkaPolytopeProof` | `matryoshka_convex_norm_bound` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `MazurTorsionTheorem` | `mazur_total_group_count` | `none` | **PASS** |
-| `MazurTorsionTheorem` | `mazur_max_torsion_order_bound` | `none` | **PASS** |
-| `MazurTorsionTheorem` | `mazur_prime_torsion_le_seven` | `propext`, `Quot.sound` | **PASS** |
-| `MazurTorsionTheorem` | `mazur_prime_torsion_not_eleven` | `none` | **PASS** |
-| `MazurTorsionTheorem` | `mazur_prime_torsion_not_thirteen` | `none` | **PASS** |
-| `MazurTorsionTheorem` | `mazur_eisenstein_numerator_11` | `none` | **PASS** |
-| `MazurTorsionTheorem` | `mazur_cusp_class_number_11` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `MazurTorsionTheorem` | `mazur_torsion_exponent_bound` | `none` | **PASS** |
 | `MetricSpaceAndConvexityFacts` | `metric_dist_eq_zero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `MetricSpaceAndConvexityFacts` | `metric_dist_comm` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `MetricSpaceAndConvexityFacts` | `metric_dist_pos_of_ne` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
@@ -473,92 +366,39 @@
 | `MetricSpaceFacts` | `metric_dist_triangle` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `MetricSpaceFacts` | `complete_space_cauchy_seq_converges` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `MetricSpaceFacts` | `real_mul_add_distrib` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `MilnorWittHomotopy` | `morel_pi00_sphere_grothendieck_witt` | `propext` | **PASS** |
-| `MilnorWittHomotopy` | `hopf_element_degree` | `propext` | **PASS** |
-| `MilnorWittHomotopy` | `hyperbolic_plane_rank_two` | `propext` | **PASS** |
-| `MilnorWittHomotopy` | `milnor_witt_eta_nilpotent_topology` | `propext` | **PASS** |
-| `MilnorWittHomotopy` | `witt_ring_fundamental_ideal_grading` | `propext` | **PASS** |
-| `MilnorWittHomotopy` | `morel_degree_theorem_identity` | `propext` | **PASS** |
-| `MilnorWittHomotopy` | `steinberg_relation_symbol_symmetry` | `propext` | **PASS** |
-| `MilnorWittHomotopy` | `milnor_k_theory_quotient` | `propext` | **PASS** |
-| `ModularSymbolsManin` | `unimodular_det_sq_one` | `none` | **PASS** |
-| `ModularSymbolsManin` | `manin_drinfeld_torsion_pos` | `propext`, `Quot.sound` | **PASS** |
-| `ModularSymbolsManin` | `cusp_count_ge_two` | `none` | **PASS** |
-| `ModularSymbolsManin` | `level_ge_one` | `none` | **PASS** |
-| `ModularSymbolsManin` | `unimodular_det_abs_one` | `propext` | **PASS** |
-| `ModularSymbolsManin` | `two_term_involution_order` | `none` | **PASS** |
-| `ModularSymbolsManin` | `three_term_rotation_cubic` | `none` | **PASS** |
-| `ModularSymbolsManin` | `manin_drinfeld_concrete_level11` | `none` | **PASS** |
+| `MixedRealNatProductOverSquarePos` | `mixed_real_nat_over_sq_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `MixedRealNatProductOverSquarePos` | `mod_two_eq_of_eq` | `none` | **PASS** |
+| `ModEightPeriodicityArithmetic` | `add_eight_mod_eight` | `propext` | **PASS** |
+| `ModEightPeriodicityArithmetic` | `mod_eight_lt_eight` | `none` | **PASS** |
+| `ModEightPeriodicityArithmetic` | `add_sixteen_mod_eight` | `propext` | **PASS** |
+| `ModEightPeriodicityArithmetic` | `int_cast_ge_two_of_ge_two` | `propext`, `Quot.sound` | **PASS** |
 | `MonoidalPentagonApplication` | `monoidal_pentagon_coherence` | `none` | **PASS** |
-| `MotivicAdamsNovikov` | `adams_novikov_e2_filtration_step` | `propext` | **PASS** |
-| `MotivicAdamsNovikov` | `adams_novikov_topological_shift` | `propext` | **PASS** |
-| `MotivicAdamsNovikov` | `motivic_weight_conservation` | `propext` | **PASS** |
-| `MotivicAdamsNovikov` | `spectral_differential_nilpotent` | `propext` | **PASS** |
-| `MotivicAdamsNovikov` | `cobar_complex_differentials` | `propext` | **PASS** |
-| `MotivicAdamsNovikov` | `hopf_algebroid_coassociativity` | `propext` | **PASS** |
-| `MotivicAdamsNovikov` | `chromatic_filtration_level` | `propext` | **PASS** |
-| `MotivicAdamsNovikov` | `stable_homotopy_limit_grading` | `propext` | **PASS** |
-| `MotivicBP` | `quillen_idempotent_property` | `propext` | **PASS** |
-| `MotivicBP` | `hazewinkel_generator_degree` | `propext` | **PASS** |
-| `MotivicBP` | `p_typical_logarithm_recursion` | `propext` | **PASS** |
-| `MotivicBP` | `quillen_polynomial_ring_dimension` | `propext` | **PASS** |
-| `MotivicBP` | `bp_cooperations_unit_identity` | `propext` | **PASS** |
-| `MotivicBP` | `morava_k_theory_annihilation` | `propext` | **PASS** |
-| `MotivicBP` | `chromatic_height_monotonicity` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `MotivicBP` | `motivic_bp_weight_balance` | `propext` | **PASS** |
-| `MotivicGoerssHopkins` | `goerss_hopkins_deformation_descent` | `propext` | **PASS** |
-| `MotivicGoerssHopkins` | `andre_quillen_obstruction_vanishing` | `propext` | **PASS** |
-| `MotivicGoerssHopkins` | `e_infinity_algebra_uniqueness` | `propext` | **PASS** |
-| `MotivicGoerssHopkins` | `spectral_sequence_boundary_differential` | `propext` | **PASS** |
-| `MotivicGoerssHopkins` | `operadic_filtration_strictly_increasing` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `MotivicGoerssHopkins` | `moduli_space_unit_component` | `propext` | **PASS** |
-| `MotivicGoerssHopkins` | `obstruction_group_reflexivity` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `MotivicGoerssHopkins` | `motivic_weight_obstruction_conservation` | `propext` | **PASS** |
-| `MotivicGrossHopkins` | `gross_hopkins_duality_isomorphism` | `propext` | **PASS** |
-| `MotivicGrossHopkins` | `spanier_whitehead_double_dual_reflexivity` | `propext` | **PASS** |
-| `MotivicGrossHopkins` | `picard_group_line_bundle_composition` | `propext` | **PASS** |
-| `MotivicGrossHopkins` | `morava_en_self_duality_pairing` | `propext` | **PASS** |
-| `MotivicGrossHopkins` | `gross_hopkins_twist_dimension_shift` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `MotivicGrossHopkins` | `exotic_dualizing_involution` | `propext` | **PASS** |
-| `MotivicGrossHopkins` | `picard_torsion_boundedness` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `MotivicGrossHopkins` | `motivic_weight_duality_conservation` | `propext` | **PASS** |
-| `MotivicLubinTate` | `lubin_tate_deformation_dimension` | `propext` | **PASS** |
-| `MotivicLubinTate` | `morava_stabilizer_group_valuation` | `propext` | **PASS** |
-| `MotivicLubinTate` | `p_typical_deformation_identity` | `propext` | **PASS** |
-| `MotivicLubinTate` | `witt_vector_ring_characteristic` | `propext` | **PASS** |
-| `MotivicLubinTate` | `chromatic_tower_height_step` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `MotivicLubinTate` | `formal_lie_group_dimension_one` | `propext` | **PASS** |
-| `MotivicLubinTate` | `honda_formal_group_isogeny` | `propext` | **PASS** |
-| `MotivicLubinTate` | `motivic_weight_twist_action` | `propext` | **PASS** |
-| `MotivicNilpotence` | `nilpotence_exponent_zero_power` | `propext` | **PASS** |
-| `MotivicNilpotence` | `thick_subcategory_extension_closure` | `propext` | **PASS** |
-| `MotivicNilpotence` | `thick_subcategory_retract_closure` | `propext` | **PASS** |
-| `MotivicNilpotence` | `smash_product_iterated_vanishing` | `propext` | **PASS** |
-| `MotivicNilpotence` | `morava_k_theory_support_height` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `MotivicNilpotence` | `thick_subcategory_theorem_classification` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `MotivicNilpotence` | `telescope_conjecture_localization` | `propext` | **PASS** |
-| `MotivicNilpotence` | `motivic_nilpotence_weight_conservation` | `propext` | **PASS** |
-| `MotivicSmashProduct` | `hopkins_ravenel_smash_localization` | `propext` | **PASS** |
-| `MotivicSmashProduct` | `chromatic_tower_holim_convergence` | `propext` | **PASS** |
-| `MotivicSmashProduct` | `bousfield_class_tensor_compatibility` | `propext` | **PASS** |
-| `MotivicSmashProduct` | `smashing_localization_flatness` | `propext` | **PASS** |
-| `MotivicSmashProduct` | `chromatic_height_tower_step` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `MotivicSmashProduct` | `sphere_spectrum_localization_unit` | `propext` | **PASS** |
-| `MotivicSmashProduct` | `telescopic_bousfield_equivalence` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `MotivicSmashProduct` | `motivic_smash_weight_balance` | `propext` | **PASS** |
-| `MotivicTMF` | `elliptic_discriminant_weight_twelve` | `propext` | **PASS** |
-| `MotivicTMF` | `ramanujan_delta_periodicity_twenty_four` | `none` | **PASS** |
-| `MotivicTMF` | `weierstrass_c4_weight_four` | `propext` | **PASS** |
-| `MotivicTMF` | `weierstrass_c6_weight_six` | `propext` | **PASS** |
-| `MotivicTMF` | `witten_genus_string_cobordism` | `propext` | **PASS** |
-| `MotivicTMF` | `elliptic_formal_group_law_associativity` | `propext` | **PASS** |
-| `MotivicTMF` | `tmf_homotopy_periodicity_576` | `none` | **PASS** |
-| `MotivicTMF` | `goerss_hopkins_miller_sheaf` | `propext` | **PASS** |
+| `MultiplicativeBilinearPairingFacts` | `mul_pairing_zero_left` | `propext` | **PASS** |
+| `MultiplicativeBilinearPairingFacts` | `mul_pairing_zero_right` | `propext` | **PASS** |
+| `MultiplicativeBilinearPairingFacts` | `mul_pairing_neg_left` | `propext` | **PASS** |
+| `MultiplicativeBilinearPairingFacts` | `mul_pairing_neg_right` | `propext` | **PASS** |
+| `MultiplicativeBilinearPairingFacts` | `mul_pairing_nsmul_left` | `propext` | **PASS** |
+| `MultiplicativeBilinearPairingFacts` | `mul_pairing_nsmul_right` | `propext` | **PASS** |
+| `MultiplicativeBilinearPairingFacts` | `mul_pairing_bilinear_nsmul` | `propext` | **PASS** |
 | `MultiplicativeValuationFinsetProduct` | `real_abs_mul` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `MultiplicativeValuationFinsetProduct` | `real_abs_inv` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `MultiplicativeValuationFinsetProduct` | `finset_multiplicative_prod_mul` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `MultiplicativeValuationFinsetProduct` | `abs_mul_finset_prod_multiplicative` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `NakayamasLemmaProof` | `nakayama_submodule_zero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `NatIntIdentityFacts` | `nat_add_sub_cancel_left` | `propext` | **PASS** |
+| `NatIntIdentityFacts` | `nat_sub_add_cancel_of_le` | `propext` | **PASS** |
+| `NatIntIdentityFacts` | `nat_add_sub_of_le` | `propext` | **PASS** |
+| `NatIntIdentityFacts` | `nat_double_mod_two` | `propext` | **PASS** |
+| `NatIntIdentityFacts` | `nat_double_div_two` | `propext` | **PASS** |
+| `NatIntIdentityFacts` | `nat_mul_mod_right` | `propext` | **PASS** |
+| `NatIntIdentityFacts` | `nat_linear_index_reflection` | `propext`, `Quot.sound` | **PASS** |
+| `NatIntIdentityFacts` | `int_add_sub_cancel` | `propext` | **PASS** |
+| `NatIntIdentityFacts` | `int_double_sub_self` | `propext` | **PASS** |
+| `NatIntIdentityFacts` | `int_neg_involutive` | `propext` | **PASS** |
+| `NatIntIdentityFacts` | `int_add_le_add_right` | `propext`, `Quot.sound` | **PASS** |
+| `NatIntIdentityFacts` | `real_complement_sum_one` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `NatIntIdentityFacts` | `real_pow_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `NatIntIdentityFacts` | `real_mul_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `NilpotencyClosureFacts` | `nilpotent_prod_is_nilpotent` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `NilpotencyClosureFacts` | `nilpotencyClass_prod_eq_max` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `NilpotencyClosureFacts` | `nilpotent_is_solvable` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
@@ -569,19 +409,15 @@
 | `NilpotentGroupFacts` | `extension_is_solvable` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `NoetherianModuleFacts` | `finite_module_is_noetherian` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `NoetherianModuleFacts` | `noetherian_submodule_fg` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `NormResidueIsomorphism` | `galois_symbol_degree_identity` | `none` | **PASS** |
-| `NormResidueIsomorphism` | `steinberg_relation_sum` | `propext` | **PASS** |
-| `NormResidueIsomorphism` | `norm_residue_degree_zero` | `none` | **PASS** |
-| `NormResidueIsomorphism` | `kummer_theory_degree_one` | `propext` | **PASS** |
-| `NormResidueIsomorphism` | `merkurjev_suslin_degree_two` | `none` | **PASS** |
-| `NormResidueIsomorphism` | `bloch_kato_all_degrees` | `propext`, `Quot.sound` | **PASS** |
-| `NormResidueIsomorphism` | `cup_product_degree_additivity` | `propext` | **PASS** |
-| `NormResidueIsomorphism` | `torsion_modulus_annihilation` | `propext` | **PASS** |
+| `PairWeightGapArithmetic` | `int_sub_pos_of_lt` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `PairWeightGapArithmetic` | `zero_and_pred_pair_at_two_gap` | `none` | **PASS** |
 | `PoissonBracketJacobi` | `poisson_bracket_anticomm` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `PoissonBracketJacobi` | `poisson_bracket_jacobi` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `PoissonCentralizerSubalgebra` | `poisson_self_commute` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `PoissonCentralizerSubalgebra` | `poisson_commute_symm` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `PoissonCentralizerSubalgebra` | `poisson_centralizer_closed` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `PositiveSlopeLinearGrowth` | `mul_succ_gt_mul_of_pos` | `propext` | **PASS** |
+| `PositiveSlopeLinearGrowth` | `ge_of_eq_nat` | `none` | **PASS** |
 | `PvsNPDecomposition` | `BoolCircuit.size_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `PvsNPDecomposition` | `BoolCircuit.depth_lt_size` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `PvsNPDecomposition` | `notGateCNF_iff` | `propext` | **PASS** |
@@ -603,61 +439,30 @@
 | `PvsNPDecomposition` | `algebrization_barrier` | `none` | **PASS** |
 | `QuadraticFormScalingFacts` | `quadratic_form_map_neg` | `propext`, `Quot.sound` | **PASS** |
 | `QuadraticFormScalingFacts` | `quadratic_form_map_smul_sq` | `propext`, `Quot.sound` | **PASS** |
-| `QuillenLichtenbaum` | `bott_periodicity_mod_eight` | `propext` | **PASS** |
-| `QuillenLichtenbaum` | `bott_periodicity_offset_range` | `none` | **PASS** |
-| `QuillenLichtenbaum` | `quillen_lichtenbaum_valid_degree` | `propext`, `Quot.sound` | **PASS** |
-| `QuillenLichtenbaum` | `quillen_k_two_boundary` | `propext` | **PASS** |
-| `QuillenLichtenbaum` | `quillen_k_three_odd_shift` | `propext` | **PASS** |
-| `QuillenLichtenbaum` | `bott_double_periodicity` | `propext` | **PASS** |
-| `QuillenLichtenbaum` | `higher_k_degree_additivity` | `propext` | **PASS** |
-| `QuillenLichtenbaum` | `bott_period_positive` | `none` | **PASS** |
 | `RiemannianLieGroup` | `gyroadd_left_identity` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `RiemannianLieGroup` | `gyroadd_right_identity` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `RiemannianLieGroup` | `gyro_momentum_bounded` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `RightAdditiveToMultiplicativeEval` | `right_eval_zero` | `propext` | **PASS** |
+| `RightAdditiveToMultiplicativeEval` | `right_eval_neg` | `propext` | **PASS** |
+| `RightAdditiveToMultiplicativeEval` | `right_eval_nsmul` | `propext` | **PASS** |
 | `RingMagnetNeutralPlaneProof` | `axial_antipodal_radial_zero` | `propext`, `Quot.sound` | **PASS** |
 | `RingMagnetNeutralPlaneProof` | `equatorial_odd_parity_zero` | `propext`, `Quot.sound` | **PASS** |
 | `RingMagnetNeutralPlaneProof` | `central_bore_sign_inversion` | `propext`, `Quot.sound` | **PASS** |
 | `RingMagnetNeutralPlaneProof` | `far_field_dipole_positive` | `propext`, `Quot.sound` | **PASS** |
 | `RingMagnetNeutralPlaneProof` | `ferrocell_specular_cone_orthogonality` | `none` | **PASS** |
 | `RingMagnetNeutralPlaneProof` | `axial_neutral_plane_existence` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `RostInvariant` | `rost_invariant_degree_three` | `propext` | **PASS** |
-| `RostInvariant` | `octonionic_triality_spin8` | `none` | **PASS** |
-| `RostInvariant` | `rost_multiplier_g2_mod_two` | `none` | **PASS** |
-| `RostInvariant` | `rost_multiplier_f4_mod_three` | `none` | **PASS** |
-| `RostInvariant` | `rost_multiplier_e8_sixty` | `none` | **PASS** |
-| `RostInvariant` | `albert_algebra_dimension_twenty_seven` | `propext` | **PASS** |
-| `RostInvariant` | `exceptional_lie_algebra_e8_dimension` | `propext` | **PASS** |
-| `RostInvariant` | `galois_cohomology_h3_additivity` | `propext` | **PASS** |
-| `SatoTateEquidistribution` | `catalan_zero` | `none` | **PASS** |
-| `SatoTateEquidistribution` | `catalan_one` | `none` | **PASS** |
-| `SatoTateEquidistribution` | `catalan_two` | `none` | **PASS** |
-| `SatoTateEquidistribution` | `catalan_three` | `none` | **PASS** |
-| `SatoTateEquidistribution` | `catalan_four` | `none` | **PASS** |
-| `SatoTateEquidistribution` | `sato_tate_odd_moments_vanish` | `propext`, `Quot.sound` | **PASS** |
-| `SatoTateEquidistribution` | `hasse_weil_normalized_bound` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `SatoTateEquidistribution` | `catalan_convolution_two` | `none` | **PASS** |
 | `SchursLemmaProof` | `schurs_lemma_dichotomy` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SchursLemmaProof` | `schur_homomorphism_injective` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SchursLemmaProof` | `schur_homomorphism_surjective` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SchursLemmaProof` | `schur_endomorphism_bijective` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `SelmerShafarevich` | `selmer_dimension_split` | `none` | **PASS** |
-| `SelmerShafarevich` | `selmer_ge_mordell_weil` | `none` | **PASS** |
-| `SelmerShafarevich` | `trivial_sha_isomorphism` | `propext` | **PASS** |
-| `SelmerShafarevich` | `mordell_weil_free_rank_bound` | `none` | **PASS** |
-| `SelmerShafarevich` | `cassels_tate_even_parity` | `propext` | **PASS** |
-| `SelmerShafarevich` | `poitou_tate_obstruction_annihilation` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `SerreDuality` | `serre_pairing_zero_left` | `propext` | **PASS** |
-| `SerreDuality` | `serre_pairing_zero_right` | `propext` | **PASS** |
-| `SerreDuality` | `serre_pairing_neg_left` | `propext` | **PASS** |
-| `SerreDuality` | `serre_pairing_neg_right` | `propext` | **PASS** |
-| `SerreDuality` | `serre_pairing_nsmul_left` | `propext` | **PASS** |
-| `SerreDuality` | `serre_pairing_nsmul_right` | `propext` | **PASS** |
-| `SerreModularityConjecture` | `serre_oddness_det_minus_one` | `none` | **PASS** |
-| `SerreModularityConjecture` | `serre_weight_at_least_two` | `none` | **PASS** |
-| `SerreModularityConjecture` | `serre_level_positive` | `none` | **PASS** |
-| `SerreModularityConjecture` | `serre_weight_defect_nonneg` | `propext`, `Quot.sound` | **PASS** |
-| `SerreModularityConjecture` | `even_representation_not_serre_modular` | `none` | **PASS** |
-| `SerreModularityConjecture` | `weight_two_cusp_form_minimal` | `propext`, `Quot.sound` | **PASS** |
+| `SignDistinctionAndGeTwoSubOne` | `one_ne_neg_one_of_eq` | `none` | **PASS** |
+| `SignDistinctionAndGeTwoSubOne` | `pred_ge_one_of_ge_two` | `propext`, `Quot.sound` | **PASS** |
+| `SimplicialTruncationGapArithmetic` | `truncation_gap_nonneg` | `propext`, `Quot.sound` | **PASS** |
+| `SimplicialTruncationGapArithmetic` | `truncation_gap_diag_zero` | `propext` | **PASS** |
+| `SimplicialTruncationGapArithmetic` | `truncation_gap_shift_invariant` | `propext` | **PASS** |
+| `SimplicialTruncationGapArithmetic` | `linear_double_offset_diag` | `propext` | **PASS** |
+| `SimplicialTruncationGapArithmetic` | `linear_double_offset_at_double` | `propext` | **PASS** |
+| `SimplicialTruncationGapArithmetic` | `int_mul_nonneg_of_nonneg` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SkewGeneratorOrthogonalityAndTorque` | `skew_symmetric_trace_zero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SkewGeneratorOrthogonalityAndTorque` | `exterior_torque_is_skew_symmetric` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SkewGeneratorOrthogonalityAndTorque` | `skew_generator_orthogonal` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
@@ -665,29 +470,27 @@
 | `SkewGeneratorOrthogonalityAndTorque` | `skew_quad_double_zero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SkewMatrixBracketAndTrace` | `skew_bracket_skew` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SkewMatrixBracketAndTrace` | `skew_trace_zero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `StandardConjecturesGrothendieck` | `kunneth_projector_idempotent` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `StandardConjecturesGrothendieck` | `kunneth_projectors_orthogonal` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `StandardConjecturesGrothendieck` | `kunneth_identity_decomposition` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `StandardConjecturesGrothendieck` | `hard_lefschetz_degree_translation` | `propext`, `Quot.sound` | **PASS** |
-| `StandardConjecturesGrothendieck` | `lefschetz_sl2_cartan_weight` | `none` | **PASS** |
-| `StandardConjecturesGrothendieck` | `numerical_equivalence_subspace_bound` | `none` | **PASS** |
-| `StandardConjecturesGrothendieck` | `standard_conjecture_d_equality` | `none` | **PASS** |
-| `StandardConjecturesGrothendieck` | `hard_lefschetz_dimension_symmetry` | `propext` | **PASS** |
+| `SmallPrimeSetAndMod24Checks` | `eleven_add_four_eq_fifteen` | `none` | **PASS** |
+| `SmallPrimeSetAndMod24Checks` | `sixteen_lt_seventeen` | `none` | **PASS** |
+| `SmallPrimeSetAndMod24Checks` | `mem_two_three_five_seven_le_seven` | `propext`, `Quot.sound` | **PASS** |
+| `SmallPrimeSetAndMod24Checks` | `eleven_not_in_two_three_five_seven` | `none` | **PASS** |
+| `SmallPrimeSetAndMod24Checks` | `thirteen_not_in_two_three_five_seven` | `none` | **PASS** |
+| `SmallPrimeSetAndMod24Checks` | `five_is_prime` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `SmallPrimeSetAndMod24Checks` | `twenty_four_divisible_by_twelve_eight_six` | `none` | **PASS** |
 | `StrictTransitivityAndMinBound` | `strict_lt_chain_four` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `StrictTransitivityAndMinBound` | `le_min_of_le_both` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `SuslinHomology` | `suslin_chain_boundary_nilpotent` | `propext` | **PASS** |
-| `SuslinHomology` | `suslin_homology_degree_shift` | `propext` | **PASS** |
-| `SuslinHomology` | `finite_surjective_cycle_rank` | `propext` | **PASS** |
-| `SuslinHomology` | `suslin_etale_torsion_mod` | `propext`, `Quot.sound` | **PASS** |
-| `SuslinHomology` | `suslin_homology_point_dimension_zero` | `propext` | **PASS** |
-| `SuslinHomology` | `higher_suslin_homology_point_zero` | `propext` | **PASS** |
-| `SuslinHomology` | `suslin_etale_degree_duality` | `propext` | **PASS** |
-| `SuslinHomology` | `suslin_direct_sum_additivity` | `propext` | **PASS** |
 | `SylowTheoremApplications` | `sylow_first_theorem` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SylowTheoremApplications` | `sylow_subgroup_containment` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SylowTheoremApplications` | `sylow_conjugacy` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SylowTheoremApplications` | `sylow_card_modEq_one` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SylowTheoremApplications` | `sylow_not_dvd_card` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `SymmetricBiadditivePairingFacts` | `symm_pairing_add_right` | `none` | **PASS** |
+| `SymmetricBiadditivePairingFacts` | `symm_pairing_zero_left` | `propext` | **PASS** |
+| `SymmetricBiadditivePairingFacts` | `symm_pairing_zero_right` | `propext` | **PASS** |
+| `SymmetricBiadditivePairingFacts` | `symm_pairing_neg_left` | `propext` | **PASS** |
+| `SymmetricBiadditivePairingFacts` | `symm_pairing_neg_right` | `propext` | **PASS** |
+| `SymmetricBiadditivePairingFacts` | `symm_pairing_nsmul_left` | `propext` | **PASS** |
+| `SymmetricBiadditivePairingFacts` | `symm_pairing_quadratic_expansion` | `propext` | **PASS** |
 | `SymmetricMatrixDotSwap` | `symmetric_transpose_eq` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SymmetricMatrixDotSwap` | `symmetric_bilinear_comm` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SymplecticBilinear` | `symplectic_skew_symm` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
@@ -697,73 +500,41 @@
 | `SymplecticMatrixProductClosure` | `symplectic_composition` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SymplecticMatrixProductClosure` | `symplectic_triple_composition` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SymplecticSkewSymmetry` | `symplectic_skew_symmetric` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `TateBilinearPairing` | `tate_pairing_zero_left` | `propext` | **PASS** |
-| `TateBilinearPairing` | `tate_pairing_zero_right` | `propext` | **PASS** |
-| `TateBilinearPairing` | `tate_pairing_neg_left` | `propext` | **PASS** |
-| `TateBilinearPairing` | `tate_pairing_neg_right` | `propext` | **PASS** |
-| `TateBilinearPairing` | `tate_pairing_nsmul_left` | `propext` | **PASS** |
-| `TateBilinearPairing` | `tate_pairing_nsmul_right` | `propext` | **PASS** |
-| `TateBilinearPairing` | `tate_pairing_bilinear_nsmul` | `propext` | **PASS** |
-| `TateConjectureEtale` | `etale_degree_even` | `propext`, `Quot.sound` | **PASS** |
-| `TateConjectureEtale` | `tate_twist_weight_shift` | `propext`, `Quot.sound` | **PASS** |
-| `TateConjectureEtale` | `frobenius_eigenvalue_modulus_weil` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `TateConjectureEtale` | `tate_cycle_rank_bounded_by_betti` | `none` | **PASS** |
-| `TateConjectureEtale` | `zeta_pole_order_tate_match` | `none` | **PASS** |
-| `TateConjectureEtale` | `tate_cycle_intersection_symmetry` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `TateConjectureEtale` | `etale_poincare_duality_dim` | `propext` | **PASS** |
-| `TateConjectureEtale` | `galois_invariance_idempotent` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `TateLocalDuality` | `tate_local_euler_characteristic` | `none` | **PASS** |
-| `TateLocalDuality` | `kummer_maximal_isotropic_subspace` | `none` | **PASS** |
-| `TateLocalDuality` | `tate_pairing_orthogonal_complement_dim` | `none` | **PASS** |
-| `TateLocalDuality` | `poitou_tate_global_bound` | `none` | **PASS** |
-| `TateLocalDuality` | `euler_char_local_degree_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `TateLocalDuality` | `self_dual_even_h1_dimension` | `propext` | **PASS** |
-| `TaylorWilesPatchingSystem` | `taylor_wiles_auxiliary_prime_cardinality` | `none` | **PASS** |
-| `TaylorWilesPatchingSystem` | `patched_ring_dimension_lower_bound` | `propext`, `Quot.sound` | **PASS** |
-| `TaylorWilesPatchingSystem` | `taylor_wiles_defect_zero` | `none` | **PASS** |
-| `TaylorWilesPatchingSystem` | `taylor_wiles_defect_positive_when_insufficient` | `propext`, `Quot.sound` | **PASS** |
-| `TaylorWilesPatchingSystem` | `patched_ring_augmentation_codimension` | `propext`, `Quot.sound` | **PASS** |
-| `TaylorWilesPatchingSystem` | `freeness_rank_positive` | `none` | **PASS** |
-| `TaylorWilesPatchingSystem` | `complete_intersection_defect_nonneg` | `propext`, `Quot.sound` | **PASS** |
 | `TopKRoutingRatioAndMetricFacts` | `active_expert_ratio_eq` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `TopKRoutingRatioAndMetricFacts` | `inactive_expert_sparsity_eq` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `TopKRoutingRatioAndMetricFacts` | `complement_ratio_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `TopKRoutingRatioAndMetricFacts` | `metric_distance_nonneg` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `TopKRoutingRatioAndMetricFacts` | `metric_self_distance_zero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `TopKRoutingRatioAndMetricFacts` | `active_inactive_partition_sum` | `propext` | **PASS** |
+| `TorusGenusTwoBettiArithmetic` | `double_genus_at_two` | `none` | **PASS** |
+| `TorusGenusTwoBettiArithmetic` | `two_pow_double_genus_at_two` | `propext` | **PASS** |
+| `TorusGenusTwoBettiArithmetic` | `alternating_binomial_four_sum_zero` | `none` | **PASS** |
+| `TorusGenusTwoBettiArithmetic` | `two_mul_one_add_at_one` | `none` | **PASS** |
 | `TracePairingRadicalIdeal` | `trace_pairing_bracket_anticomm` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `TracePairingRadicalIdeal` | `trace_pairing_orthogonal_ideal_invariance` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `TracePairingRadicalIdeal` | `trace_pairing_radical_ideal_invariance` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `TruncatedSubtractionDefectBounds` | `succ_ge_two_of_ge_one` | `propext`, `Quot.sound` | **PASS** |
+| `TruncatedSubtractionDefectBounds` | `clamped_deficit_eq_zero_of_eq` | `none` | **PASS** |
+| `TruncatedSubtractionDefectBounds` | `clamped_deficit_pos_of_lt` | `propext`, `Quot.sound` | **PASS** |
+| `TruncatedSubtractionDefectBounds` | `add_one_sub_one_nat` | `propext` | **PASS** |
+| `TwoBranchFactorAndDiffOne` | `two_branch_factor_ge_one` | `none` | **PASS** |
+| `TwoBranchFactorAndDiffOne` | `two_branch_factor_true_eq_one` | `none` | **PASS** |
+| `TwoBranchFactorAndDiffOne` | `nat_mul_ge_one_of_ge_one` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `TwoBranchFactorAndDiffOne` | `diff_eq_one_of_eq_two_sub_one` | `none` | **PASS** |
 | `UltrametricStrongTriangle` | `ultrametric_implies_metric_triangle` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `UltrametricStrongTriangle` | `ultrametric_isosceles` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `UltrametricStrongTriangle` | `ultrametric_ball_transitivity` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `UltrametricStrongTriangle` | `ultrametric_intersecting_balls_center_distance` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `UnitQuaternionNormFacts` | `unit_norm_mul_scalar_eq` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `UnitQuaternionNormFacts` | `pitch_scalar_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `VoevodskyMotivicCohomology` | `higher_chow_offset_identity` | `none` | **PASS** |
-| `VoevodskyMotivicCohomology` | `motivic_chow_codimension_zero` | `propext` | **PASS** |
-| `VoevodskyMotivicCohomology` | `picard_group_motivic_cohomology` | `none` | **PASS** |
-| `VoevodskyMotivicCohomology` | `homotopy_invariance_dimension` | `propext` | **PASS** |
-| `VoevodskyMotivicCohomology` | `cancellation_theorem_weight_shift` | `propext` | **PASS** |
-| `VoevodskyMotivicCohomology` | `motivic_vanishing_bound` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `VoevodskyMotivicCohomology` | `motivic_spectral_sequence_diagonal` | `propext` | **PASS** |
-| `VoevodskyMotivicCohomology` | `motivic_suspension_symmetry` | `propext` | **PASS** |
+| `UnitSignSquareAndMod11Check` | `unit_sign_sq_one` | `none` | **PASS** |
+| `UnitSignSquareAndMod11Check` | `unit_sign_abs_one` | `propext` | **PASS** |
+| `UnitSignSquareAndMod11Check` | `neg_one_mul_self` | `none` | **PASS** |
+| `UnitSignSquareAndMod11Check` | `pos_of_ge_twenty_four` | `propext`, `Quot.sound` | **PASS** |
+| `UnitSignSquareAndMod11Check` | `two_sixty_four_mod_eleven_zero` | `none` | **PASS** |
 | `WedderburnArtinTheoremProof` | `wedderburn_artin_simple_semisimple_iff_artinian` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `WedderburnArtinTheoremProof` | `wedderburn_artin_ring_decomposition` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `WedderburnArtinTheoremProof` | `wedderburn_artin_algebra_decomposition` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `WeilIIMixedWeights` | `weil_ii_purity_weight_shift` | `none` | **PASS** |
-| `WeilIIMixedWeights` | `frobenius_eigenvalue_modulus_pure_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
-| `WeilIIMixedWeights` | `perverse_t_structure_duality_involution` | `propext` | **PASS** |
-| `WeilIIMixedWeights` | `hard_lefschetz_perverse_degree_match` | `propext`, `Quot.sound` | **PASS** |
-| `WeilIIMixedWeights` | `mixed_complex_weight_filtration_monotone` | `propext`, `Quot.sound` | **PASS** |
-| `WeilIIMixedWeights` | `intersection_cohomology_dimension_bound` | `none` | **PASS** |
-| `WeilIIMixedWeights` | `semi_simple_perverse_direct_sum` | `propext` | **PASS** |
-| `WeilIIMixedWeights` | `purity_lefschetz_dimension_symmetry` | `propext` | **PASS** |
-| `WeilReciprocity` | `divisor_eval_zero` | `propext` | **PASS** |
-| `WeilReciprocity` | `divisor_eval_neg` | `propext` | **PASS** |
-| `WeilReciprocity` | `divisor_eval_nsmul` | `propext` | **PASS** |
-| `WeilReciprocity` | `weil_reciprocity_symmetry` | `none` | **PASS** |
-| `WeilReciprocity` | `weil_reciprocity_inv` | `none` | **PASS** |
 | `WelchBoundRatioPositivity` | `welch_ratio_pos` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `ZariskiMainTheoremProof` | `zariski_main_theorem_property` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `ZariskiMainTheoremProof` | `zariski_main_theorem_finite_subalgebra` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
