@@ -56,12 +56,11 @@ theorem polytope_partition_conservation (P_target P_draft : Nat) (h : P_draft �
 
 /--
 Theorem: Speculative Rejection Residual Preservation.
-Any rejected mass (P_target - P_draft) is strictly non-negative and can be recovered
-via recovery sampling without negative probability density.
+Over `ℝ`, when `P_target ≥ P_draft`, the rejected residual `P_target - P_draft` is non-negative.
 -/
-theorem speculative_residual_nonneg (P_target P_draft : Nat) (_h : P_target ≥ P_draft) :
-    P_target - P_draft ≥ 0 := by
-  exact Nat.zero_le (P_target - P_draft)
+theorem speculative_residual_nonneg (P_target P_draft : ℝ) (h : P_target ≥ P_draft) :
+    P_target - P_draft ≥ 0 :=
+  sub_nonneg.mpr h
 
 /-- Real-valued speculative decoding conservation: accepted mass `min p_t p_d` plus
     residual `max (p_t - p_d) 0` equals target probability `p_t`. -/

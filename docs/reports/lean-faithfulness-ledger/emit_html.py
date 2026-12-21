@@ -172,7 +172,7 @@ def entry_html(x):
             ('reads the input field <code>%s</code>' % e(ev)) if pk == 'assumed-field' else 'multi-step tactic proof'
     o = ['<details class="entry" id="%s"><summary><span class="ttl">%s</span> <span class="nm">%s :: %s</span> '
          '<span class="st st-%s">%s</span></summary><div class="body">' % (x['id'], e(x['id']), e(x['file']), e(x['principal']), x['status'], x['status'])]
-    o.append('<dl class="kv"><dt>Claimed</dt><dd>%s</dd><dt>Statement</dt><dd><code>%s</code></dd>' % (e(x['claimed']), e(x['conclusion'])))
+    o.append('<dl class="kv"><dt>Claimed</dt><dd>%s</dd><dt>Statement</dt><dd><code>%s</code></dd><dt>Sig SHA-256</dt><dd><code>%s</code></dd>' % (e(x['claimed']), e(x['conclusion']), e(x['sig_hash'])))
     if x['n_reg'] > 1:
         o.append('<dt>Lean names</dt><dd>%s</dd>' % ', '.join('<code>%s</code>' % e(d['name']) for d in x['decls']))
     o.append('<dt>Proof</dt><dd>%s</dd><dt>Instances</dt><dd>%s</dd></dl>' % (proof, ', '.join('<code>%s</code>' % e(i) for i in inst) if inst else 'none'))

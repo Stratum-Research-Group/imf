@@ -13,6 +13,25 @@ def norm(s):
     s = re.sub(r'\s+',' ',s).strip()
     return s
 
+def compute_signature_hash(v):
+    """Deterministic SHA-256 (16-hex prefix) over every theorem/lemma/def/structure signature in a parsed file.
+    Any edit to file-level `variable`s, project `structure`/`inductive` definitions, theorem names, binders,
+    or conclusions changes this digest and invalidates the curated adjudication until re-read."""
+    clean, _ = strip_comments(v['src'])
+    parts = []
+    for var in v.get('variables', []):
+        parts.append('VAR:' + norm(var))
+    # Capture custom structure / inductive blocks up to the next top-level declaration
+    for m in re.finditer(r'^\s*(structure|inductive)\s+([^\n]+(?:\n(?!\s*(?:theorem|lemma|def|abbrev|structure|inductive|namespace|end|#print)\b)[^\n]*)*)', clean, re.M):
+        parts.append('TYPE:' + norm(m.group(0)))
+    for d in v.get('decls', []):
+        if d['kind'] in ('theorem', 'lemma', 'def', 'abbrev'):
+            b_str = ' '.join(norm(b['raw']) for b in d['binders'])
+            body_part = (' := ' + norm(d['body'])) if d['kind'] in ('def', 'abbrev') else ''
+            parts.append(f"{d['kind']} {d['name']} {b_str} : {norm(d['concl'])}{body_part}")
+    payload = '\n'.join(parts).encode('utf-8')
+    return hashlib.sha256(payload).hexdigest()[:16]
+
 GREEK = {'ℝ':'real','ℕ':'nat','ℤ':'int','ℚ':'rat','ℂ':'complex','ℂ':'complex'}
 def toks(s):
     for k,v in GREEK.items(): s = s.replace(k, ' '+v+' ')
@@ -130,6 +149,9 @@ def _discover_lean_files(roots):
             (os.path.join(repo_root, 'lean'), 'lean'),
             (os.path.join(repo_root, 'docs', 'thesis'), 'docs/thesis'),
         ]
+        cand_proofs = os.path.join(repo_root, 'proofs', 'lean', 'IMF')
+        if os.path.isdir(cand_proofs):
+            scan_Specs.append((cand_proofs, 'proofs/lean/IMF'))
     elif len(roots) == 1:
         r0 = os.path.abspath(roots[0])
         base = os.path.basename(r0.rstrip(os.sep))
@@ -158,12 +180,29 @@ def _discover_lean_files(roots):
                 data[key] = parse_file(full)
     return data
 
-def _lookup_claim(f):
+def _lookup_claim(f, sig_hash):
+    rec = None
     if f in CLAIMS:
-        return CLAIMS[f]
-    if f.startswith('lean/') and f[len('lean/'):] in CLAIMS:
-        return CLAIMS[f[len('lean/'):]]
-    return ('U', '', 'no adjudication recorded')
+        rec = CLAIMS[f]
+    elif f.startswith('lean/') and f[len('lean/'):] in CLAIMS:
+        rec = CLAIMS[f[len('lean/'):]]
+    if rec is None:
+        return ('U', '', 'no adjudication recorded', None)
+    if len(rec) == 4:
+        status, claimed, reason, expected_hash = rec
+    else:
+        status, claimed, reason = rec
+        expected_hash = None
+    if not expected_hash:
+        return ('U', claimed, 'missing statement signature hash in curated.py; re-read signature and stamp hash', expected_hash)
+    if expected_hash != sig_hash:
+        return (
+            'U',
+            claimed,
+            f'STALE_SIGNATURE: statement signature hash moved ({expected_hash} -> {sig_hash}); re-read modified declaration(s) before restoring {status}',
+            expected_hash,
+        )
+    return (status, claimed, reason, expected_hash)
 
 def build(root):
     data = _discover_lean_files(root)
@@ -184,7 +223,8 @@ def build(root):
         tset = [x for x in ths if x['name'].split('.')[-1] in targets]
         reg = tset if (tset and len(ths) > 8) else ths
         head = re.sub(r'\s+',' ', re.sub(r'[/*!`#>-]','', v['headline'])).strip()
-        status, claimed, reason = _lookup_claim(f)
+        sig_hash = compute_signature_hash(v)
+        status, claimed, reason, expected_sig_hash = _lookup_claim(f, sig_hash)
         if is_tmpl:
             status = 'T'
             claimed = claimed or 'the named result in the file title'
@@ -230,7 +270,8 @@ def build(root):
                 d['status'] = {'F':'FAITHFUL','W':'WRAPPER','O':'OVERCLAIM','T':'TEMPLATE','U':'UNRESOLVED'}[status]
         entries.append({'id': 'IMF-L%03d' % i, 'file': f, 'headline': head,
                         'claimed': claimed, 'status': {'F':'FAITHFUL','W':'WRAPPER','O':'OVERCLAIM','T':'TEMPLATE','U':'UNRESOLVED'}[status],
-                        'reason': reason, 'principal': principal['name'], 'principal_line': principal['line'],
+                        'reason': reason, 'sig_hash': sig_hash, 'expected_sig_hash': expected_sig_hash,
+                        'principal': principal['name'], 'principal_line': principal['line'],
                         'conclusion': norm(principal['concl']), 'hyps': rows,
                         'decls': decls, 'n_reg': len(reg), 'template': is_tmpl,
                         'proof_kind': next((d['kind'] for d in decls if d['name']==principal['name']), ''),

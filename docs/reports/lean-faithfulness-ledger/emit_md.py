@@ -14,6 +14,7 @@ def entry_md(x):
     L.append('**Claimed:** %s  ' % x['claimed'])
     L.append('**Type:** Theorem  ')
     L.append('**Statement:** `%s`  ' % x['conclusion'])
+    L.append('**Signature SHA-256:** `%s`  ' % x['sig_hash'])
     if x['n_reg'] > 1:
         L.append('**Lean names:** %s  ' % ', '.join('`%s`' % d['name'] for d in x['decls']))
     L.append('**Proof:** %s  ' % (('applies `%s`' % x['proof_evidence']) if x['proof_kind']=='mathlib' else

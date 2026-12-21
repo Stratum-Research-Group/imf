@@ -1,7 +1,7 @@
 # Formal Deductive Epistemology: Lean 4 Lake Build & Proof Audit
 
 **Monograph:** The Sacred Sanctum: Foundations of Sovereign Intelligence  
-**Audit Timestamp:** 2026-12-21T13:37:10.059189+00:00  
+**Audit Timestamp:** 2026-12-21T16:46:52.437884+00:00  
 **Lake Build Output:** `root lake exit=0 (covers lean, ThesisVol1-4, ProofsIMF)`  
 **Total Declarations:** 636  
 **Audited Files:** 131  
@@ -104,9 +104,9 @@
 | `HomologicalComplexDifferentialFacts` | 3 | `a1a9a5f83616...03ce` | FORMAL_SPEC_OK |
 | `IMF.Architecture70BSpec` | 20 | `6a6b3522cc1c...dc62` | FORMAL_SPEC_OK |
 | `IMF.CognitiveFlowSpec` | 7 | `98638864b748...83d4` | FORMAL_SPEC_OK |
-| `IMF.ContractionMappingBound` | 18 | `58822b3f045a...18e4` | FORMAL_SPEC_OK |
+| `IMF.ContractionMappingBound` | 18 | `fab40e555f05...1949` | FORMAL_SPEC_OK |
 | `IMF.ETHUncrossingSpec` | 15 | `bec029aa953b...0e9e` | FORMAL_SPEC_OK |
-| `IMF.EmaConvexityBound` | 5 | `0232c46b626e...63ae` | FORMAL_SPEC_OK |
+| `IMF.EmaConvexityBound` | 5 | `ddd16683b23c...534f` | FORMAL_SPEC_OK |
 | `IMF.GossetAndHoneycombSpec` | 11 | `4e19aaf52e82...b601` | FORMAL_SPEC_OK |
 | `IMF.HardwareFusedDequantSpec` | 7 | `b18cf3522f2d...fb8b` | FORMAL_SPEC_OK |
 | `IMF.IMFFileFormatSpec` | 7 | `73dc1e597dde...9cfd` | FORMAL_SPEC_OK |
@@ -116,9 +116,9 @@
 | `IMF.OrthogonalClutchSpec` | 28 | `034ffbf7cc40...74d0` | FORMAL_SPEC_OK |
 | `IMF.Polydecakon14DSpec` | 10 | `140a0f3c9b3b...09df` | FORMAL_SPEC_OK |
 | `IMF.PolydokonSpec` | 13 | `d8ebc2de7b95...449e` | FORMAL_SPEC_OK |
-| `IMF.PolytopeOrderFacts` | 7 | `b01855aa7d69...36d4` | FORMAL_SPEC_OK |
+| `IMF.PolytopeOrderFacts` | 7 | `a72ea0be9060...2e1d` | FORMAL_SPEC_OK |
 | `IMF.RussianDollCrossPolytopeSpec` | 12 | `b2072ac85d9e...00bf` | FORMAL_SPEC_OK |
-| `IMF.SpeculativeAcceptanceSpec` | 6 | `fd16c71afd94...4004` | FORMAL_SPEC_OK |
+| `IMF.SpeculativeAcceptanceSpec` | 6 | `1c2dfe3a5e62...6202` | FORMAL_SPEC_OK |
 | `IMF.SystemInvariantArithmetic` | 5 | `144c4a5c4d03...cca3` | FORMAL_SPEC_OK |
 | `IdealPowerMonotonicity` | 3 | `fec32b3eb253...740e` | FORMAL_SPEC_OK |
 | `InnerProductIsometryFacts` | 3 | `79e1ddefbbf1...4bdf` | FORMAL_SPEC_OK |

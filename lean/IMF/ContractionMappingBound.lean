@@ -6,8 +6,8 @@ import Mathlib
 
 namespace IMF.AETHER
 
-/-- Scalar contraction step: if `|x'| ≤ ρ * |x|` with `0 ≤ ρ ≤ 1`, then `|x'| ≤ |x|`. -/
-theorem scalar_contraction_step_bound (ρ x x' : ℝ) (_hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
+/-- Scalar contraction step: if `|x'| ≤ ρ * |x|` with `ρ ≤ 1`, then `|x'| ≤ |x|`. -/
+theorem scalar_contraction_step_bound (ρ x x' : ℝ) (hρ1 : ρ ≤ 1)
     (hstep : |x'| ≤ ρ * |x|) :
     |x'| ≤ |x| := by
   have hx : 0 ≤ |x| := abs_nonneg x

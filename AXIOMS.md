@@ -285,7 +285,7 @@
 | `IMF.SpeculativeAcceptanceSpec` | `speculative_monotone_dominance` | `propext` | **PASS** |
 | `IMF.SpeculativeAcceptanceSpec` | `speculative_mass_bounded` | `none` | **PASS** |
 | `IMF.SpeculativeAcceptanceSpec` | `polytope_partition_conservation` | `propext` | **PASS** |
-| `IMF.SpeculativeAcceptanceSpec` | `speculative_residual_nonneg` | `none` | **PASS** |
+| `IMF.SpeculativeAcceptanceSpec` | `speculative_residual_nonneg` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `IMF.SpeculativeAcceptanceSpec` | `speculative_real_mass_conservation` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `IMF.SystemInvariantArithmetic` | `unit_int_mul_one` | `propext` | **PASS** |
 | `IMF.SystemInvariantArithmetic` | `majority_quorum_sum_gt_total` | `propext`, `Quot.sound` | **PASS** |

@@ -21,26 +21,38 @@ def _git_rev(cwd, spec):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('roots', nargs='*', default=[os.path.join(REPO_DEFAULT, 'lean'), os.path.join(REPO_DEFAULT, 'docs', 'thesis')])
+    ap.add_argument('roots', nargs='*', default=[
+        os.path.join(REPO_DEFAULT, 'lean'),
+        os.path.join(REPO_DEFAULT, 'docs', 'thesis'),
+        os.path.join(REPO_DEFAULT, 'proofs', 'lean', 'IMF'),
+    ])
     ap.add_argument('--out', default=os.path.dirname(os.path.abspath(__file__)))
     ap.add_argument('--commit', default=None)
     ap.add_argument('--tree', default=None)
     ap.add_argument('--thesis-tree', default=None)
+    ap.add_argument('--proofs-tree', default=None)
     a = ap.parse_args()
     roots = a.roots
-    # Backwards-compatibility: if invoked with just `lean` inside the repo, also include `docs/thesis`
-    # unless `--lean-only` style single custom external directory has no sibling `docs/thesis`.
+    # Backwards-compatibility: if invoked with just `lean` inside the repo, also include `docs/thesis` and `proofs/lean/IMF`
     if len(roots) == 1:
         r0 = os.path.abspath(roots[0])
         if os.path.basename(r0) == 'lean':
-            cand_thesis = os.path.join(os.path.dirname(r0), 'docs', 'thesis')
+            repo_parent = os.path.dirname(r0)
+            cand_thesis = os.path.join(repo_parent, 'docs', 'thesis')
+            cand_proofs = os.path.join(repo_parent, 'proofs', 'lean', 'IMF')
             if os.path.isdir(cand_thesis):
-                roots = [r0, cand_thesis]
+                roots = [r0, cand_thesis] + ([cand_proofs] if os.path.isdir(cand_proofs) else [])
     git_dir = os.path.abspath(roots[0])
     commit = a.commit or _git_rev(git_dir, 'HEAD')
     lean_tree = a.tree or _git_rev(git_dir, 'HEAD:lean')
     thesis_tree = a.thesis_tree or (_git_rev(git_dir, 'HEAD:docs/thesis') if len(roots) > 1 or os.path.isdir(os.path.join(git_dir, 'docs', 'thesis')) else None)
-    tree_label = f"lean={lean_tree}, docs/thesis={thesis_tree}" if (thesis_tree and thesis_tree != 'unknown') else lean_tree
+    proofs_tree = a.proofs_tree or (_git_rev(git_dir, 'HEAD:proofs/lean/IMF') if len(roots) > 2 or os.path.isdir(os.path.join(git_dir, 'proofs', 'lean', 'IMF')) else None)
+    parts = [f"lean={lean_tree}"]
+    if thesis_tree and thesis_tree != 'unknown':
+        parts.append(f"docs/thesis={thesis_tree}")
+    if proofs_tree and proofs_tree != 'unknown':
+        parts.append(f"proofs/lean/IMF={proofs_tree}")
+    tree_label = ', '.join(parts) if len(parts) > 1 else lean_tree
     os.makedirs(a.out, exist_ok=True)
     emit_md.main(roots, commit, tree_label, a.out)
     emit_html.main(roots, commit, tree_label, a.out)

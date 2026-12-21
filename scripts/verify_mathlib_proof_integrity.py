@@ -33,12 +33,67 @@ MATHLIB_REQUIRED_IMPORTS = [
     "Mathlib.Geometry"
 ]
 
+def strip_comments_and_strings(text: str) -> str:
+    """Strip nested `/- ... -/` block comments, `--` line comments, and string literals preserving line numbers."""
+    out = []
+    i, n = 0, len(text)
+    while i < n:
+        if text.startswith("/-", i):
+            depth, j = 0, i
+            while j < n:
+                if text.startswith("/-", j):
+                    depth += 1
+                    j += 2
+                elif text.startswith("-/", j):
+                    depth -= 1
+                    j += 2
+                    if depth == 0:
+                        break
+                else:
+                    j += 1
+            out.append("\n" * text[i:j].count("\n"))
+            i = j
+        elif text.startswith("--", i):
+            j = text.find("\n", i)
+            if j == -1:
+                j = n
+            out.append(" " * (j - i))
+            i = j
+        elif text[i] == '"':
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == '"':
+                    j += 1
+                    break
+                j += 1
+            out.append(" " * (j - i))
+            i = j
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
 def strip_comments(text: str) -> str:
-    # remove multiline comments /- ... -/
-    text = re.sub(r'/-[\s\S]*?-\/', '', text)
-    # remove single line comments -- ...
-    text = re.sub(r'--.*$', '', text, flags=re.MULTILINE)
-    return text
+    return strip_comments_and_strings(text)
+
+
+FLOAT_TYPE_RE = re.compile(r"\b(?:Float|Float32|Float64)\b")
+# Decimal float literal like `0.000001` or `1.6e9`, excluding `.1` / `.2` tuple projections after identifiers/closing brackets
+DECIMAL_FLOAT_RE = re.compile(r"(?<![A-Za-z0-9_.)\]\}])[0-9]+\.[0-9]+(?:[eE][+-]?[0-9]+)?\b")
+
+
+def find_float_violations(code: str) -> list[tuple[int, str]]:
+    """Return `(lineno, snippet)` for any IEEE float type or decimal float literal in stripped Lean code."""
+    hits: list[tuple[int, str]] = []
+    for lineno, line in enumerate(code.splitlines(), 1):
+        m = FLOAT_TYPE_RE.search(line) or DECIMAL_FLOAT_RE.search(line)
+        if m:
+            hits.append((lineno, m.group(0)))
+    return hits
 
 def classify_lean_file(filepath: Path, verbose: bool = True) -> tuple[bool, str]:
     """Verify a Lean file and classify it as 'mathlib', 'keep_core', or 'fail'."""
@@ -56,6 +111,14 @@ def classify_lean_file(filepath: Path, verbose: bool = True) -> tuple[bool, str]
     if axioms:
         if verbose:
             print(f"[FAIL] {filepath}: Declares unproven custom axioms: {axioms}. State as theorem hypotheses instead.")
+        return False, "fail"
+
+    # 2b. Reject IEEE Float types or decimal float literals in Lean statements/definitions
+    float_hits = find_float_violations(code)
+    if float_hits:
+        if verbose:
+            loc_str = ", ".join(f"line {ln} ({tok!r})" for ln, tok in float_hits[:5])
+            print(f"[FAIL] {filepath}: Contains IEEE Float or decimal float literal(s) ({loc_str}); state over exact ℚ/ℝ/ℤ instead.")
         return False, "fail"
 
     # 3. Check for Mathlib imports

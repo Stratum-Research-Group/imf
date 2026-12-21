@@ -20,7 +20,7 @@ theorem ema_real_convex_bound (β m g B : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 
     _ = B := by ring
 
 /-- If `m ≤ 255`, then `min m g ≤ 255`. -/
-theorem nat_min_le_255 (m g : Nat) (h_m : m ≤ 255) (_h_g : g ≤ 255) :
+theorem nat_min_le_255 (m g : Nat) (h_m : m ≤ 255) :
     min m g ≤ 255 := Nat.le_trans (Nat.min_le_left m g) h_m
 
 /-- If `q ≤ 255`, then `q < 256`. -/

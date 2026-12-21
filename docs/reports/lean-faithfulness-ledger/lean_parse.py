@@ -137,17 +137,25 @@ def parse_file(path):
         if d['kind'] not in ('theorem', 'lemma', 'def', 'abbrev', 'instance'):
             continue
         chunk = d['chunk']
-        # split signature from body at top-level ':=' or 'by' or 'where'
-        depth = 0; cut = None; mode = None
+        # split signature from body at top-level ':=' (skipping `let ... :=` inside return types) or 'where'
+        depth = 0; pending_lets = 0; cut = None; mode = None
         i = 0
         while i < len(chunk):
             ch = chunk[i]
             if ch in '({[⦃': depth += 1
             elif ch in ')}]⦄': depth -= 1
             elif depth == 0:
+                if chunk.startswith('let', i) and (i == 0 or not (chunk[i-1].isalnum() or chunk[i-1] == '_')) and (i + 3 < len(chunk) and chunk[i+3] in ' \n\t'):
+                    pending_lets += 1
+                    i += 3
+                    continue
                 if chunk.startswith(':=', i):
+                    if pending_lets > 0:
+                        pending_lets -= 1
+                        i += 2
+                        continue
                     cut = i; mode = ':='; break
-                if chunk.startswith('where', i) and (i == 0 or chunk[i-1] in ' \n\t'):
+                if chunk.startswith('where', i) and (i == 0 or chunk[i-1] in ' \n\t') and (i + 5 == len(chunk) or chunk[i+5] in ' \n\t'):
                     cut = i; mode = 'where'; break
             i += 1
         sig = chunk[:cut] if cut is not None else chunk

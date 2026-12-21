@@ -258,12 +258,14 @@ class MCTSLeanProver:
         max_depth: int = 4,
         timeout_sec: float = 2.0,
         mathlib_timeout_sec: float = 60.0,
+        max_kernel_verify_sec: float = 15.0,
         project_root: Optional[Path] = None,
         use_persistent_server: bool = True,
     ):
         self.max_depth = max_depth
         self.timeout_sec = timeout_sec
         self.mathlib_timeout_sec = mathlib_timeout_sec
+        self.max_kernel_verify_sec = max_kernel_verify_sec
         self.project_root = Path(project_root) if project_root else Path(__file__).resolve().parent.parent
         self.use_persistent_server = use_persistent_server
         self._servers: Dict[bool, PersistentLeanServer] = {}
@@ -325,6 +327,34 @@ class MCTSLeanProver:
             return False, "TIMEOUT"
         finally:
             Path(f_path).unlink(missing_ok=True)
+
+    def verify_certificate(self, proof_code: str) -> Tuple[bool, float, str]:
+        """Measure standalone kernel replay time of a closed proof certificate independently of MCTS search time."""
+        t_verify_start = time.perf_counter()
+        ok, msg = self.verify_lean(proof_code)
+        kernel_dt = time.perf_counter() - t_verify_start
+        return ok, kernel_dt, msg
+
+    def _finalize_search_result(
+        self,
+        proof_code: str,
+        tactics: List[str],
+        iterations: int,
+        search_dt: float,
+    ) -> Dict[str, Any]:
+        ok_cert, kernel_dt, cert_msg = self.verify_certificate(proof_code)
+        slow_cert = kernel_dt > self.max_kernel_verify_sec
+        return {
+            "success": bool(ok_cert),
+            "proof_code": proof_code if ok_cert else "",
+            "tactics": tactics if ok_cert else [],
+            "iterations": iterations,
+            "search_time_sec": search_dt,
+            "kernel_verify_time_sec": kernel_dt,
+            "certificate_fast": bool(ok_cert and not slow_cert),
+            "time_sec": search_dt + kernel_dt,
+            **({"verify_error": cert_msg} if not ok_cert else {}),
+        }
 
     @staticmethod
     def _parse_try_this(output: str) -> Optional[str]:
@@ -404,14 +434,13 @@ class MCTSLeanProver:
             ok, err = self.verify_lean(node.state_code + "\n")
             if ok:
                 node.is_closed = True
-                dt = time.perf_counter() - t0
-                return {
-                    "success": True,
-                    "proof_code": node.state_code + "\n",
-                    "tactics": node.tactic_path(),
-                    "iterations": iterations,
-                    "time_sec": dt,
-                }
+                search_dt = time.perf_counter() - t0
+                return self._finalize_search_result(
+                    proof_code=node.state_code + "\n",
+                    tactics=node.tactic_path(),
+                    iterations=iterations,
+                    search_dt=search_dt,
+                )
 
             # Partial reward if Lean reports progress (e.g., unsolved goals rather than syntax error)
             reward = 0.25 if "unsolved goals" in err else 0.0
@@ -421,13 +450,16 @@ class MCTSLeanProver:
                 cur.value += reward
                 cur = cur.parent
 
-        dt = time.perf_counter() - t0
+        search_dt = time.perf_counter() - t0
         return {
             "success": False,
             "proof_code": "",
             "tactics": [],
             "iterations": iterations,
-            "time_sec": dt,
+            "search_time_sec": search_dt,
+            "kernel_verify_time_sec": 0.0,
+            "certificate_fast": False,
+            "time_sec": search_dt,
         }
 
     def search_proof(
@@ -453,27 +485,25 @@ class MCTSLeanProver:
         # 1. Single-invocation batched `first | (tac; done) | ...`
         winning_tac = self._batched_first_tactic(decl_prefix, tactics_to_try)
         if winning_tac is not None:
-            dt = time.perf_counter() - t0
-            return {
-                "success": True,
-                "proof_code": f"{decl_prefix}\n  {winning_tac}\n",
-                "tactics": [winning_tac],
-                "iterations": 1,
-                "time_sec": dt,
-            }
+            search_dt = time.perf_counter() - t0
+            return self._finalize_search_result(
+                proof_code=f"{decl_prefix}\n  {winning_tac}\n",
+                tactics=[winning_tac],
+                iterations=1,
+                search_dt=search_dt,
+            )
 
         # 2. Mathlib premise search (`exact?` / `apply?`)
         if is_mathlib:
             suggested = self.suggest_mathlib_tactic(f"{decl_prefix}\n  __HOLE__\n")
             if suggested is not None:
-                dt = time.perf_counter() - t0
-                return {
-                    "success": True,
-                    "proof_code": f"{decl_prefix}\n  {suggested}\n",
-                    "tactics": [suggested],
-                    "iterations": 2,
-                    "time_sec": dt,
-                }
+                search_dt = time.perf_counter() - t0
+                return self._finalize_search_result(
+                    proof_code=f"{decl_prefix}\n  {suggested}\n",
+                    tactics=[suggested],
+                    iterations=2,
+                    search_dt=search_dt,
+                )
 
         # 3. UCB1 MCTS multi-step search
         return self._ucb1_mcts_search(decl_prefix, tactics_to_try, max_iterations=max_iterations, t0=t0)
@@ -552,18 +582,28 @@ class MCTSLeanProver:
         return ok_final, current, used
 
     def auto_prove_file(self, filepath: Path, write_back: bool = False) -> Dict[str, Any]:
-        """Run `repair_sorry_in_source` on a `.lean` file on disk."""
+        """Run `repair_sorry_in_source` on a `.lean` file on disk, keeping search and certificate clocks separate."""
         src = filepath.read_text(encoding="utf-8")
-        ok, repaired, used = self.repair_sorry_in_source(src)
-        if ok and write_back and repaired != src:
+        t_search_start = time.perf_counter()
+        ok_search, repaired, used = self.repair_sorry_in_source(src)
+        search_dt = time.perf_counter() - t_search_start
+
+        if ok_search:
+            ok_cert, kernel_dt, _ = self.verify_certificate(repaired)
+        else:
+            ok_cert, kernel_dt = False, 0.0
+
+        if ok_cert and write_back and repaired != src:
             filepath.write_text(repaired, encoding="utf-8")
         return {
             "file": str(filepath),
-            "success": ok,
+            "success": bool(ok_cert),
             "tactics_used": used,
             "modified": repaired != src,
+            "search_time_sec": search_dt,
+            "kernel_verify_time_sec": kernel_dt,
+            "certificate_fast": bool(ok_cert and kernel_dt <= self.max_kernel_verify_sec),
         }
-
 
 if __name__ == "__main__":
     prover = MCTSLeanProver()
@@ -571,7 +611,11 @@ if __name__ == "__main__":
     print(f"Searching proof for: {target}")
     result = prover.search_proof(target)
     if result["success"]:
-        print(f"[✓] PROOF FOUND in {result['time_sec']:.3f}s ({result['iterations']} iterations):")
+        print(
+            f"[✓] PROOF FOUND (search={result['search_time_sec']:.3f}s, "
+            f"kernel_verify={result['kernel_verify_time_sec']:.3f}s, "
+            f"iterations={result['iterations']}):"
+        )
         print(result["proof_code"])
     else:
         print("[✗] Proof search exhausted.")
