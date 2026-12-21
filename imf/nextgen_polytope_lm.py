@@ -491,7 +491,7 @@ class NextGenPolytopeBlock(nn.Module):
 
             out_flat = fused_leech24_sparse_moe_topk(h_flat, topk_idx, topk_weights.to(h_flat.dtype), l24_tbl)
             out = x_mid + out_flat.view(B, S, D)
-        elif torch.cuda.is_current_stream_capturing():
+        elif h_flat.is_cuda and torch.cuda.is_current_stream_capturing():
             # Static control-flow MoE dispatch (zero `.tolist()` / `.item()` D2H syncs) for float CUDA Graph capture
             out_flat = torch.zeros_like(h_flat)
             for e_id in range(self.num_experts):

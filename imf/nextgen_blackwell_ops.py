@@ -323,7 +323,7 @@ class CayleyStiefelOrthogonal8x8(nn.Module):
                     self._cached_eval_R = R_out
                 return R_out
 
-        if torch.cuda.is_current_stream_capturing():
+        if omega.is_cuda and torch.cuda.is_current_stream_capturing():
             # Stream-capture-safe 6th-order Neumann series `(I - Ω)(I + Ω)^(-1) = I + 2(-Ω + Ω² - Ω³ + Ω⁴ - Ω⁵ + Ω⁶)`
             I8 = self.eye8.to(device=omega.device, dtype=torch.float32).unsqueeze(0)
             om = omega.float()
@@ -474,7 +474,7 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
         topk_weights = torch.softmax(sel_logits, dim=-1)
 
         with torch.no_grad():
-            if self.training and not torch.cuda.is_current_stream_capturing():
+            if self.training and not (raw_logits.is_cuda and torch.cuda.is_current_stream_capturing()):
                 counts = torch.bincount(topk_idx.reshape(-1), minlength=self.num_experts).float()
                 self.last_expert_counts.add_(counts)
 
@@ -626,7 +626,7 @@ class DebiasedLeech24VoronoiRouter(nn.Module):
         topk_weights = torch.softmax(sel_logits, dim=-1)
 
         with torch.no_grad():
-            if self.training and not torch.cuda.is_current_stream_capturing():
+            if self.training and not (raw_logits.is_cuda and torch.cuda.is_current_stream_capturing()):
                 counts = torch.bincount(topk_idx.reshape(-1), minlength=self.num_experts).float()
                 self.last_expert_counts.add_(counts)
 

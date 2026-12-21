@@ -3,6 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "training"))
@@ -63,6 +64,13 @@ def test_mor_pt_imf_weft_roundtrip_all_flags(tmp_path):
     assert torch.allclose(y_orig, y_imf, atol=1e-5, rtol=1e-5)
 
     # 2. .pt -> .weft -> reconstructed & factorized .imf -> IMFMultiHeadLM
+    from imf.weft_to_imf_converter import _load_weft_format_module
+
+    try:
+        _load_weft_format_module()
+    except ImportError:
+        pytest.skip("WEFT framework not found or IMF_WEFT_PATH not configured")
+
     ns, nd = convert_mor_pt_to_weft(pt_path, weft_path, rank=64, num_paths=3, min_2d_dim=32)
     assert ns > 0 and nd > 0
     m_weft, cfg_weft = load_mor_from_weft(weft_path)
