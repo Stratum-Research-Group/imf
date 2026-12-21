@@ -1,23 +1,33 @@
 # Lean Verification Report
 
-Toolchain: **Lean v4.33.1 / Mathlib v4.33.1**.
+Toolchain: **Lean v4.33.1 / Mathlib v4.33.1** (rev `0df444a360`).
 
-Per-theorem faithfulness record for `lean/`: every hypothesis each main theorem's signature declares, classified against the result the theorem is named for, with the status of every declaration: [`lean-faithfulness-ledger/`](lean-faithfulness-ledger/) (Markdown and a static page).
+Per-theorem faithfulness record across all `131` Lake root modules (`lean/`, `docs/thesis/`, and `proofs/lean/IMF/`): every hypothesis each principal theorem's signature declares is classified against the result the theorem is named for, with a 16-hex SHA-256 signature digest (`sig_sha256`) and per-declaration status in [`lean-faithfulness-ledger/`](lean-faithfulness-ledger/) ([`IMF-LEAN-FAITHFULNESS-LEDGER.md`](lean-faithfulness-ledger/IMF-LEAN-FAITHFULNESS-LEDGER.md) and [`index.html`](lean-faithfulness-ledger/index.html)).
 
 ## Current Verified State
 
-- **Full `lake build` coverage ([lakefile.lean](file:///home/akarta/Projects/0.WiP/IMF/lakefile.lean)):** **457** targets (`213` in `lean/` including `ComplexityFoundations.lean` and `PvsNPDecomposition.lean`, `156` in `lean_pilot/Pilot/`, `87` in `docs/thesis/`, `1` in `proofs/lean/IMF/`), passing `9174` jobs with `0` errors.
-- **Mathlib Integrity Audit (`scripts/verify_mathlib_proof_integrity.py --all --strict`):** **457 / 457** Certified Mathlib (`0` `keep-core`, `0` Remaining Scaffolds, `0` `sorry`/`admit`, `0` custom `axiom`s).
-- **Kernel Axiom Audit (`scripts/verify_lean4_axioms.py`):** `#print axioms` verified across `1386` theorems with `0` failures using only standard CIC axioms `[propext, Classical.choice, Quot.sound]`; detailed per-file SHA-256 inventory is generated in [LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.md](file:///home/akarta/Projects/0.WiP/IMF/docs/thesis/proofs/LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.md).
-- **Automated Theorem Proving (ATP) Pipeline:** `imf/mcts_lean_prover.py` (`PersistentLeanServer` LSP with `didChange` URI reuse & crash recovery, `done`-guarded `first | ...` batching, `exact?`/`apply?`/`simp?`/`aesop?` lookup, UCB1 MCTS + 2-step hole repair) is wired into `scripts/verify_mathlib_proof_integrity.py --auto-prove`, `scripts/run_megagym_pipeline.py` Stage 7 (`--strict --auto-prove`, full 8-stage non-`--fast` pass in `480.79s`), and `imf/lean_tactic_search.py`.
-- **P vs NP & Uncrossing Formalizations:** [PvsNPDecomposition.lean](file:///home/akarta/Projects/0.WiP/IMF/lean/PvsNPDecomposition.lean) formalizes `BoolCircuit` (with `xor`), `CNF`/`SAT`, recursive Tseitin soundness & completeness (`compileCircuit_sound`, `compileCircuit_complete`, `compileCircuit_clauses_le`, `circuit_sat_iff_cnf_sat`, `cook_levin_circuit_to_cnf`), `P/poly` lower-bound separation, and all three classical barriers (`relativization_barrier`, `natural_proofs_barrier`, `algebrization_barrier`); [ETHUncrossingSpec.lean](file:///home/akarta/Projects/0.WiP/IMF/lean/IMF/ETHUncrossingSpec.lean) formalizes `singlet_swap_uncrossing_exact` matching `TensorSAT` across all 16 Boolean inputs.
+- **Full `lake build` coverage ([`lakefile.lean`](../../lakefile.lean)):** **`131`** root modules (`48` top-level `lean/`, `18` `lean/IMF/`, `23` `ThesisVol1`, `9` `ThesisVol2`, `30` `ThesisVol3`, `2` `ThesisVol4`, and `1` `ProofsIMF`; legacy `lean_pilot/` retired), compiling `8,842` jobs with `0` errors.
+- **Mathlib & Exact-Arithmetic Integrity Audit ([`scripts/verify_mathlib_proof_integrity.py`](../../scripts/verify_mathlib_proof_integrity.py) `--all --strict`):** **`131 / 131`** Certified Mathlib (`0` `keep-core`, `0` Remaining Scaffolds, `0` `sorry`/`admit`, `0` custom `axiom`s, `0` IEEE `Float` types or decimal float literals).
+- **Kernel Axiom Audit ([`scripts/verify_lean4_axioms.py`](../../scripts/verify_lean4_axioms.py)):** `#print axioms` verified across **`971`** theorem checks (`0` failures) using only standard CIC axioms `[propext, Classical.choice, Quot.sound]`, with 1-for-1 `(module, theorem)` sync against all **`529`** public theorem rows in [`AXIOMS.md`](../../AXIOMS.md) (`0` stale, `0` omitted) and [`LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.md`](../thesis/proofs/LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.md).
+- **Signature-Hashed Faithfulness Ledger ([`build_ledger.py`](lean-faithfulness-ledger/build_ledger.py)):**
+  - **Entries (`131` files, `534` theorems/lemmas including `5` private helpers in `PvsNPDecomposition.lean`):** `FAITHFUL 118, WRAPPER 13, OVERCLAIM 0, TEMPLATE 0, UNRESOLVED 0` (any unreviewed signature edit triggers `STALE_SIGNATURE` and exits non-zero in CI).
+  - **Registered declarations (`534`):** `FAITHFUL 118, PROVED 143, WRAPPER 98, COMPUTED 144, OVERCLAIM 0, TEMPLATE 0, UNRESOLVED 0`.
+  - **Hypothesis rows (`412` principal-theorem binders):** `CIRCULAR 0, FAITHFUL 109, LEAN-ONLY 150, ASSUMED 6, TEMPLATE 0, UNRESOLVED 147` (explicitly flagging the `147` signature binders whose conditions are not spelled out in the short `claimed` summary).
+- **Negative-Control Mutation Gates ([`scripts/lean_mutation_check.py`](../../scripts/lean_mutation_check.py), [`benchmark_results/lean_mutation_audit.json`](../../benchmark_results/lean_mutation_audit.json)):**
+  - **Hypothesis-drop hard gate (`drop_hyp`):** **`444` tested, `0` decorative survivors**.
+  - **Premise non-vacuity hard gate (`vacuity`):** **`295` tested, `0` contradictory-premise survivors**.
+  - **Bound-tightening advisory detector (`tighten_bound`, report-only, never a gate):** `92` tested, `3` strict-capable inequality proofs reported.
+- **Automated Theorem Proving (ATP) Pipeline ([`imf/mcts_lean_prover.py`](../../imf/mcts_lean_prover.py)):** `PersistentLeanServer` LSP with `didChange` URI reuse, `done`-guarded `first | ...` batching, `exact?`/`apply?`/`simp?`/`aesop?` lookup, and UCB1 MCTS, recording `search_time_sec` separately from standalone certificate replay `kernel_verify_time_sec`.
+- **P vs NP & Uncrossing Formalizations:** [`PvsNPDecomposition.lean`](../../lean/PvsNPDecomposition.lean) formalizes `BoolCircuit` (with `xor`), `CNF`/`SAT`, recursive Tseitin soundness & completeness (`compileCircuit_sound`, `compileCircuit_complete`, `compileCircuit_clauses_le`, `circuit_sat_iff_cnf_sat`, `cook_levin_circuit_to_cnf`), `P/poly` lower-bound separation, and the classical barriers (`relativization_barrier`, `natural_proofs_barrier`, `algebrization_barrier`); [`ETHUncrossingSpec.lean`](../../lean/IMF/ETHUncrossingSpec.lean) formalizes Householder reflection involutivity and norm preservation on `ℤ` and `ℝ`.
 
 ## Target Group Breakdown
 
-| Target Group | Library Name(s) | Files | Mathlib Certified | `sorry` / `admit` |
-|:--|:--|--:|--:|--:|
-| `lean/` + `lean/IMF/` | `IMF` + 4 standalone | 213 | 213 | 0 |
-| `lean_pilot/Pilot/` | `Pilot` | 156 | 156 | 0 |
-| `docs/thesis/volume_*/proofs/` | `ThesisVol1`–`ThesisVol4` | 87 | 87 | 0 |
-| `proofs/lean/IMF/` | `ProofsIMF` | 1 | 1 | 0 |
-| **Total** | **10 `lean_lib` targets** | **457** | **457** | **0** |
+| Target Group | `lean_lib` Target | Files | Mathlib Certified | `FAITHFUL` / `WRAPPER` | `sorry` / `admit` |
+|:--|:--|--:|--:|:--:|--:|
+| `lean/*.lean` + `lean/IMF/*.lean` | `IMF` | 66 | 66 | 54 / 12 | 0 |
+| `docs/thesis/volume_1_dimensional_spaces/proofs/` | `ThesisVol1` | 23 | 23 | 23 / 0 | 0 |
+| `docs/thesis/volume_2_higher_dimensional_spaces/proofs/` | `ThesisVol2` | 9 | 9 | 8 / 1 | 0 |
+| `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/` | `ThesisVol3` | 30 | 30 | 30 / 0 | 0 |
+| `docs/thesis/volume_4_memory_in_silicon/proofs/` | `ThesisVol4` | 2 | 2 | 2 / 0 | 0 |
+| `proofs/lean/IMF/` | `ProofsIMF` | 1 | 1 | 1 / 0 | 0 |
+| **Total** | **6 `lean_lib` targets** | **131** | **131** | **118 / 13** | **0** |
