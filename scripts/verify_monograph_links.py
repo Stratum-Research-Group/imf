@@ -8,9 +8,14 @@
      "83 modules" / `lean_pilot/Pilot/` strings). Pass `--write-ch7` to regenerate Section 4
      and synchronize the module counts in Chapter 7 and `v03.md`.
   3. Every module row in `docs/thesis/proofs/LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.md`
-     corresponds 1-for-1 to a live `lakefile.lean` root module on disk (0 stale retired modules)."""
+     corresponds 1-for-1 to a live `lakefile.lean` root module on disk (0 stale retired modules).
+  4. All 21 rows in `docs/thesis/CHECKSUMS.sha256` and `docs/thesis/CHECKSUMS.sha512` match
+     without any file exclusions (checked directly on disk, or against the committed git index
+     blob `--index-checksums` when a developer has unstaged local working-tree edits)."""
 import argparse
+import hashlib
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -366,9 +371,54 @@ def check_kernel_axiom_report(missing: list[tuple[str, str]]) -> int:
     return len(report_mods)
 
 
+def check_thesis_checksums(missing: list[tuple[str, str]], use_git_index: bool = False) -> int:
+    """Verify every single row in CHECKSUMS.sha256 and CHECKSUMS.sha512 with zero file exclusions."""
+    checked_rows = 0
+    for fname, alg in (("CHECKSUMS.sha256", "sha256"), ("CHECKSUMS.sha512", "sha512")):
+        cpath = THESIS_DIR / fname
+        if not cpath.is_file():
+            missing.append((fname, "<checksum file missing>"))
+            continue
+        blob_bytes = (
+            subprocess.check_output(["git", "show", f":docs/thesis/{fname}"], cwd=REPO_ROOT)
+            if use_git_index
+            else cpath.read_bytes()
+        )
+        for lineno, ln in enumerate(blob_bytes.decode("utf-8").splitlines(), 1):
+            if not ln.strip():
+                continue
+            parts = ln.split("  ", 1)
+            if len(parts) != 2:
+                missing.append((fname, f"<malformed row at line {lineno}>"))
+                continue
+            want, rel = parts[0].strip(), parts[1].strip()
+            checked_rows += 1
+            if use_git_index:
+                try:
+                    data = subprocess.check_output(["git", "show", f":docs/thesis/{rel}"], cwd=REPO_ROOT)
+                except subprocess.CalledProcessError:
+                    missing.append((fname, f"{rel} (missing from git index)"))
+                    continue
+            else:
+                target = THESIS_DIR / rel
+                if not target.is_file():
+                    missing.append((fname, f"{rel} (file missing on disk)"))
+                    continue
+                data = target.read_bytes()
+            got = hashlib.new(alg, data).hexdigest()
+            if got != want:
+                missing.append((fname, f"{rel} ({alg} mismatch: expected {want[:12]}..., got {got[:12]}...)"))
+    return checked_rows
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Verify monograph Lean cross-references and Vol 3 Ch 7 root parity.")
     ap.add_argument("--write-ch7", action="store_true", help="Regenerate Vol 3 Ch 7 Section 4 and counts from lakefile.lean.")
+    ap.add_argument(
+        "--index-checksums",
+        action="store_true",
+        help="Verify all 21 CHECKSUMS.sha256/.sha512 rows against git index blobs (:docs/thesis/...) with zero exclusions.",
+    )
     args = ap.parse_args()
 
     if args.write_ch7:
@@ -391,15 +441,17 @@ def main() -> int:
 
     ch7_checked = check_ch7_taxonomy_tables(missing)
     report_checked = check_kernel_axiom_report(missing)
+    checksum_rows = check_thesis_checksums(missing, use_git_index=args.index_checksums)
 
     if missing:
         for doc_rel, ref in missing:
-            print(f"[FAIL] {doc_rel}: missing or stale referenced Lean module {ref}")
+            print(f"[FAIL] {doc_rel}: missing or stale referenced Lean module / digest {ref}")
         return 1
 
     print(
-        f"[PASS] Monograph cross-reference check: {checked} .lean reference(s), "
-        f"{ch7_checked} Ch 7 live-root stem(s) (2 x {ch7_checked // 2}), and {report_checked} axiom-report module(s) "
+        f"[PASS] Monograph cross-reference & checksum check: {checked} .lean reference(s), "
+        f"{ch7_checked} Ch 7 live-root stem(s) (2 x {ch7_checked // 2}), {report_checked} axiom-report module(s), "
+        f"and {checksum_rows} checksum row(s) (2 x {checksum_rows // 2}, 0 exclusions) "
         f"verified against {len(REDIRECTS)} PROOF_PATH_REDIRECTS.md entries across {len(TARGETS)} files."
     )
     return 0

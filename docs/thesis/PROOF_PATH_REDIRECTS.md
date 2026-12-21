@@ -2,6 +2,9 @@
 
 Published monograph volumes (`v01.md`, `v02.md`, `WORKED_EXAMPLES_VOL1.md`, `WORKED_EXAMPLES_VOL2.md`, their compiled/LaTeX mirrors, and published PDFs) are frozen and pinned in [`CHECKSUMS.sha256`](CHECKSUMS.sha256) / [`CHECKSUMS.sha512`](CHECKSUMS.sha512). Where subsequent repository cleanups retired `lean_pilot/Pilot/`, collapsed duplicate/template files, or renamed proof modules so that every filename states what its Lean 4 kernel declarations actually prove, the table below maps each frozen manuscript reference to its live target in the repository.
 
+> [!NOTE]
+> **Deliberate Freeze Trade-Off (`v01` and `v02`):** Freezing the published Volume I and Volume II texts and PDFs rather than rewriting them in place is a deliberate archival decision so their published SHA-256/SHA-512 digests remain immutable. The accepted consequence is that `v01.md` and `v02.md` still cite 15 modules by their pre-rename filenames (`ExteriorDerivativeNilpotent`, `HodgeStarDuality`, `LieRollingCacheStability`, `MarsdenWeinsteinReduction`, `NoetherSymplecticConservation`, `SymplecticPhaseVolumeProof`, and `YangMillsCurvature` in Volume I; `AdelicProductFormula`, `BruhatTitsInvariance`, `CoxeterReflectionInvariance`, `GroupInvariants`, `OrthoplexVolumeConservationProof`, `PolytopeSparsity`, `SpinningManifoldConservation`, and `WelchOrthogonalityBound` in Volume II), which resolve exclusively through this redirect table.
+
 [`scripts/verify_monograph_links.py`](../../scripts/verify_monograph_links.py) loads this table directly and verifies on every CI run that every live target exists on disk (retired overclaims with no surviving proof, such as `Pilot/ChromaticTower.lean`, are intentionally omitted so any surviving citation fails closed).
 
 | Frozen Manuscript Reference | Live Repository Target | Disposition |
