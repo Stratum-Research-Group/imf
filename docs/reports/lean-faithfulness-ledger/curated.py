@@ -5,7 +5,7 @@
 #         U = UNRESOLVED
 # claimed: the result the file name asserts.
 CLAIMS = {
-"BasicMatrixLemmas.lean": ("F", "five elementary matrix and scalar lemmas (commutator trace, transpose involution, skew sum, unit-interval convexity, scalar subtraction)", "all five declarations prove the exact matrix trace, transpose, skew-symmetry, unit-interval convex combination and scalar subtraction facts stated in the module name and docstring"),
+"BasicMatrixLemmas.lean": ("F", "seven elementary matrix and scalar lemmas (commutator trace, transpose involution, skew sum, orthogonal Frobenius conjugation, rank-1 skew outer-product trace, unit-interval convexity, scalar subtraction)", "all seven declarations prove the exact matrix trace, transpose, skew-symmetry, orthogonal Frobenius norm preservation, rank-1 skew outer-product trace cancellation, unit-interval convex combination and scalar subtraction facts stated in the module name and docstring"),
 "BidegreeArithmeticAndDifferentialNilpotence.lean": ("F", "bidegree total-degree shift arithmetic and linear differential nilpotence", "proves (p+r + (q-r+1)) - (p+q) = 1 and d(d(x)) = 0 from d ∘ₗ d = 0 on an arbitrary module"),
 "BilinearFormExpansion.lean": ("F", "quadratic sum expansion for a symmetric additive bilinear pairing", "expands B(u+v, u+v) = B(u, u) + 2*B(u, v) + B(v, v) from symmetry and left/right additivity"),
 "CasimirInvariantProof.lean": ("W", "Casimir invariant bilinear form criterion", "faithful: lieInvariant iff the form lies in maxTrivSubmodule, and a nondegenerate Killing form implies semisimple, both applied from Mathlib"),

@@ -3,11 +3,11 @@ import Mathlib
 open Matrix
 
 /-!
-# Pilot Formalization: Lie Algebra Properties of Skew-Symmetric Matrices
+# Skew-Symmetric Matrix Commutator Closure and Trace Zero
 
-Here we prove substantive algebraic invariants in Lean 4 + Mathlib:
-1. The space of real skew-symmetric matrices is closed under the Lie bracket: [A, B] = A*B - B*A is skew-symmetric.
-2. Trace of any skew-symmetric matrix is zero.
+Proves that for real skew-symmetric matrices (`Aᵀ = -A`, `Bᵀ = -B`):
+1. `skew_bracket_skew`: `(A * B - B * A)ᵀ = -(A * B - B * A)`.
+2. `skew_trace_zero`: `Matrix.trace A = 0`.
 -/
 
 theorem skew_bracket_skew {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)

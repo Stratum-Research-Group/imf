@@ -1,7 +1,7 @@
 """
 tests/test_algebraic_invariants.py
 Property-based invariant testing verifying algebraic theorems certified in Lean 4
-Module 83 (Pilot.LieRollingCacheStability) using high-precision double-precision (Float64) arithmetic.
+Module 83 (IMF.BasicMatrixLemmas, formerly Pilot.LieRollingCacheStability) using high-precision double-precision (Float64) arithmetic.
 Includes automatic pure-NumPy execution fallback when PyTorch is not installed.
 Tests:
 1. Theorem 1 (Lie Commutator Trace Zero): Tr([A, B]) = 0.

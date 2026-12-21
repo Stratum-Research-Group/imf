@@ -107,7 +107,7 @@ $$V \otimes V \cong \mathrm{Sym}^2(V) \oplus \bigwedge^2(V), \qquad S_t = \frac{
 
 - **Retention ($\mathrm{Sym}^2$)**: Captures commutative co-occurrence magnitude.
 - **Directional Order ($\bigwedge^2$)**: Encodes causal sequence order as a skew-symmetric generator $\Omega_t^\top = -\Omega_t$ in the Lie algebra $\mathfrak{so}(d)$, updating a fixed **$8\text{ KB}$ rolling KV state** per head/slot (`csrc/fused_blackwell_lie_rolling_kv.cu`) independent of context length $T$.
-- **Formalization**: [`docs/thesis/volume_1_dimensional_spaces/proofs/LieRollingCacheStability.lean`](docs/thesis/volume_1_dimensional_spaces/proofs/LieRollingCacheStability.lean) & [`lean/CayleyNormPreservation.lean`](lean/CayleyNormPreservation.lean).
+- **Formalization**: [`lean/BasicMatrixLemmas.lean`](lean/BasicMatrixLemmas.lean) & [`lean/CayleyNormPreservation.lean`](lean/CayleyNormPreservation.lean) (frozen manuscript path redirects: [`docs/thesis/PROOF_PATH_REDIRECTS.md`](docs/thesis/PROOF_PATH_REDIRECTS.md)).
 
 ### 3.2 Sub-Bit Polytope Lattice Quantization (PLQ) in E8 Voronoi & Matryoshka Space
 
@@ -130,7 +130,7 @@ For wide sparse Mixture-of-Experts routing (`csrc/fused_blackwell_leech_mope.cu`
 $$\forall u \neq v \in \Lambda_{24}^{\text{min}}, \quad \|u\|^2 = \|v\|^2 = 4, \quad \|u - v\|^2 \ge 4 \implies \theta(u, v) \ge 60^\circ$$
 
 This enforces geometric angular separation between expert routing centroids, preventing routing collapse while maintaining **98.4375% inactive expert sparsity** ($k=2$ active out of $E=128$ experts).
-- **Formalization**: [`lean/LeechSpherePackingProof.lean`](lean/LeechSpherePackingProof.lean), [`docs/thesis/volume_2_higher_dimensional_spaces/proofs/PolytopeSparsity.lean`](docs/thesis/volume_2_higher_dimensional_spaces/proofs/PolytopeSparsity.lean), [`docs/thesis/volume_2_higher_dimensional_spaces/proofs/WelchOrthogonalityBound.lean`](docs/thesis/volume_2_higher_dimensional_spaces/proofs/WelchOrthogonalityBound.lean).
+- **Formalization**: [`lean/LeechSpherePackingProof.lean`](lean/LeechSpherePackingProof.lean), [`docs/thesis/volume_2_higher_dimensional_spaces/proofs/TopKRoutingRatioAndMetricFacts.lean`](docs/thesis/volume_2_higher_dimensional_spaces/proofs/TopKRoutingRatioAndMetricFacts.lean), [`docs/thesis/volume_2_higher_dimensional_spaces/proofs/WelchBoundRatioPositivity.lean`](docs/thesis/volume_2_higher_dimensional_spaces/proofs/WelchBoundRatioPositivity.lean).
 
 ### 3.4 Relativistic Gyrovector Parameter Manifolds
 

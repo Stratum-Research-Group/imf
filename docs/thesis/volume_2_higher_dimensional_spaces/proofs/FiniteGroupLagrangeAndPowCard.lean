@@ -1,11 +1,7 @@
 import Mathlib
 
 /-!
-# Pilot Formalization: Group Subgroup & Lagrange Invariants
-
-Proves:
-1. Lagrange's theorem on finite groups: the cardinality of a subgroup divides the group order.
-2. In a finite group G, g ^ |G| = 1 for any element g ∈ G.
+# Finite Group Lagrange Subgroup Divisibility and `g ^ |G| = 1`
 -/
 
 theorem finite_group_lagrange {G : Type*} [Group G] [Fintype G] (H : Subgroup G) :

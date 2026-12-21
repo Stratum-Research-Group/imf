@@ -65,7 +65,7 @@ flowchart LR
    $$M_{t+1} = (1 - \eta) U_t M_t U_t^\top + v_t k_t^\top$$
    We derive the Lyapunov dissipation condition ensuring $\|M_t\|_F$ remains strictly bounded.
 3. **Formal Verification in Lean 4:**
-   - **Deep Mathlib Modules:** Core theorems (e.g., [LieRollingCacheStability.lean](file:///home/akarta/Projects/0.WiP/IMF/docs/thesis/volume_1_dimensional_spaces/proofs/LieRollingCacheStability.lean)) define actual real-valued matrices, prove matrix transposes, and deduce Lyapunov stability with `0 sorry`.
+   - **Deep Mathlib Modules:** Core theorems (e.g., [`lean/BasicMatrixLemmas.lean`](../lean/BasicMatrixLemmas.lean)) define actual real-valued matrices, prove matrix transposes and orthogonal Frobenius trace invariance with `0 sorry`.
    - **Scaffold Modules:** High-level conjectures (e.g., [MotivicAnalyticRingsProof.lean](file:///home/akarta/Projects/0.WiP/IMF/lean/MotivicAnalyticRingsProof.lean)) record theoretical interfaces and signatures as structured records with boolean invariants.
 4. **Partition Sealing:** When 1,000,000 steps are completed, the prover fleet seals a **Block** ($1\text{ Block} = 1,000,000\text{ steps}$).
 

@@ -3,7 +3,7 @@ import Mathlib
 open Matrix
 
 /-!
-# Pilot Formalization: Symmetry and Bilinear Orthogonality Invariants
+# Symmetric Matrix Transpose Symmetry and Dot-Product Swap
 -/
 
 theorem symmetric_transpose_eq {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (hA : Aᵀ = A) :

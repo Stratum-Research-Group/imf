@@ -87,6 +87,7 @@ SRC_DIRS = [
 ]
 
 audit_targets = []
+expected_manifest_pairs = []
 root_decl_names = {}
 missing_roots = []
 for root in roots:
@@ -109,6 +110,7 @@ for root in roots:
         if mm_thm:
             fq = ".".join(ns_stack + [mm_thm.group(1)])
             names.append(fq)
+            expected_manifest_pairs.append((root, mm_thm.group(1)))
             all_decls.add(fq)
             continue
         mm_def = re.match(r"^\s*(?:noncomputable\s+)?(?:def|abbrev|structure|inductive|class)\s+([A-Za-z0-9_.']+)", ln)
@@ -212,6 +214,8 @@ axioms_md_text = open(AXIOMS_PATH, encoding="utf-8").read()
 if "sorryAx" in re.sub(r"\*\*Active Formal Stubs \(`sorryAx`\):\*\* strictly 0", "", axioms_md_text):
     print(f"[-] Disallowed `sorryAx` entry detected in {AXIOMS_PATH}!")
     sys.exit(1)
+expected_pair_set = set(expected_manifest_pairs)
+seen_manifest_pairs = []
 axioms_rows_checked = 0
 for row_idx, ln in enumerate(axioms_md_text.splitlines(), start=1):
     s = ln.strip()
@@ -221,6 +225,9 @@ for row_idx, ln in enumerate(axioms_md_text.splitlines(), start=1):
     if len(cols) < 4:
         continue
     axioms_rows_checked += 1
+    mod_tok = cols[0].strip(" `")
+    thm_tok = cols[1].strip(" `")
+    seen_manifest_pairs.append((mod_tok, thm_tok))
     ax_tokens = [t.strip(" `") for t in cols[2].split(",") if t.strip(" `") and t.strip(" `") != "none"]
     bad_ax = [t for t in ax_tokens if t not in ALLOWED_AXIOMS]
     if bad_ax or "PASS" not in cols[3]:
@@ -229,7 +236,20 @@ for row_idx, ln in enumerate(axioms_md_text.splitlines(), start=1):
 if axioms_rows_checked == 0:
     print(f"[-] {AXIOMS_PATH} contains 0 parsed manifest rows!")
     sys.exit(1)
-print(f"[+] {AXIOMS_PATH} validated: {axioms_rows_checked} rows strictly within {sorted(ALLOWED_AXIOMS)}")
+seen_pair_set = set(seen_manifest_pairs)
+stale_pairs = sorted(seen_pair_set - expected_pair_set)
+missing_pairs = sorted(expected_pair_set - seen_pair_set)
+if stale_pairs or missing_pairs or len(seen_manifest_pairs) != len(expected_manifest_pairs):
+    print(
+        f"[-] {AXIOMS_PATH} out of sync with lakefile roots: "
+        f"rows={len(seen_manifest_pairs)} expected={len(expected_manifest_pairs)} "
+        f"stale={stale_pairs[:5]} missing={missing_pairs[:5]}"
+    )
+    sys.exit(1)
+print(
+    f"[+] {AXIOMS_PATH} validated: {axioms_rows_checked} rows across {len(audit_targets)} roots "
+    f"strictly within {sorted(ALLOWED_AXIOMS)} (0 stale, 0 omitted)"
+)
 
 # Comprehensive scan covering 100% of proof files
 lean_files = sorted(set(

@@ -11,47 +11,44 @@ require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "v
 lean_lib «ThesisVol1» where
   srcDir := "docs/thesis/volume_1_dimensional_spaces/proofs"
   roots := #[
-    `CartanKillingSemisimplicity,
-    `CasimirInvariant,
+    `AnticommutingSquareZeroSum,
     `CayleyOrthogonal,
-    `ExteriorDerivativeNilpotent,
+    `CoadjointPairingClosure,
+    `CommutingMatrixBracketZero,
     `GrassmannExterior,
     `HodgeIndexCore,
-    `HodgeStarDuality,
-    `KKSFormInvariance,
-    `KillingForm,
-    `LieAlgebraInvariants,
+    `IdempotentMatrixComplement,
+    `IsometricInvolutionOrthogonality,
+    `IsotropicPerturbationInvariance,
+    `LeftMultipliedCommutatorIdentity,
     `LieDerivation,
-    `LieJacobiBCH,
-    `LieRollingCacheStability,
-    `MarsdenWeinsteinReduction,
-    `NoetherSymplecticConservation,
-    `OrthogonalProjector,
-    `PadeExponential,
+    `MatrixCommutatorJacobi,
+    `MatrixExpNegCancel,
+    `MatrixSelfPowerCommutatorZero,
+    `MatrixTracePairingInvariance,
     `PoissonBracketJacobi,
-    `SolvableLieGroup,
-    `SpectralSymmetric,
+    `PoissonCentralizerSubalgebra,
+    `SkewMatrixBracketAndTrace,
+    `SymmetricMatrixDotSwap,
     `SymplecticBilinear,
-    `SymplecticGradientCommutation,
     `SymplecticInvariance,
-    `TraceIdempotent,
-    `YangMillsCurvature,
-    `YoshidaSymplecticConservation
+    `SymplecticMatrixProductClosure,
+    `TracePairingRadicalIdeal
   ]
 
 @[default_target]
 lean_lib «ThesisVol2» where
   srcDir := "docs/thesis/volume_2_higher_dimensional_spaces/proofs"
   roots := #[
-    `AdelicProductFormula,
-    `BruhatTitsInvariance,
-    `CoxeterReflectionInvariance,
+    `AffineHyperplaneReflectionIsometry,
     `E8RootNormInvariants,
-    `GroupInvariants,
-    `PolytopeSparsity,
-    `SpinningManifoldConservation,
+    `FiniteGroupLagrangeAndPowCard,
+    `HyperplaneReflectionIsometry,
+    `MultiplicativeValuationFinsetProduct,
+    `SkewGeneratorOrthogonalityAndTorque,
+    `TopKRoutingRatioAndMetricFacts,
     `UltrametricStrongTriangle,
-    `WelchOrthogonalityBound
+    `WelchBoundRatioPositivity
   ]
 
 @[default_target]
@@ -115,7 +112,7 @@ lean_lib «ThesisVol4» where
   srcDir := "docs/thesis/volume_4_memory_in_silicon/proofs"
   roots := #[
     `BankConflictFreeIndexing,
-    `MemoryHierarchyInvariants
+    `StrictTransitivityAndMinBound
   ]
 
 @[default_target]

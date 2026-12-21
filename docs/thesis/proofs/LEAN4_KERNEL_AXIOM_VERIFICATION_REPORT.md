@@ -1,59 +1,56 @@
 # Formal Deductive Epistemology: Lean 4 Lake Build & Proof Audit
 
 **Monograph:** The Sacred Sanctum: Foundations of Sovereign Intelligence  
-**Audit Timestamp:** 2026-12-21T11:20:59.672167+00:00  
+**Audit Timestamp:** 2026-12-21T12:54:54.027260+00:00  
 **Lake Build Output:** `root lake exit=0 (covers lean, ThesisVol1-4, ProofsIMF)`  
-**Total Declarations:** 914  
-**Audited Files:** 154  
+**Total Declarations:** 902  
+**Audited Files:** 151  
 
 ```
 +----------------------------------------------------------------------------------------------------+
 | LEAN 4 VERIFICATION AUDIT SUMMARY                                                                  |
 +----------------------------------------------------------------------------------------------------+
 | Lake Build:                                   exit-code-checked (root lake exit=0 (covers lean, ThesisVol1-4, ProofsIMF))
-| Formal Proof Modules Audited:                 154  Modules                                        |
-| Total Theorems Formalized:                    914  Theorems                                       |
+| Formal Proof Modules Audited:                 151  Modules                                        |
+| Total Theorems Formalized:                    902  Theorems                                       |
 | Active Formal Stubs (sorry):                  0                                                   |
 +----------------------------------------------------------------------------------------------------+
 ```
 
 | Module Name | Formal Declarations | SHA-256 Digest | Status |
 | :--- | :---: | :--- | :---: |
-| `CartanKillingSemisimplicity` | 3 | `283e41ec0b0d...6a5a` | FORMAL_SPEC_OK |
-| `CasimirInvariant` | 2 | `3929300b8319...6cd4` | FORMAL_SPEC_OK |
+| `AnticommutingSquareZeroSum` | 1 | `fa7a03a0eb6c...213d` | FORMAL_SPEC_OK |
 | `CayleyOrthogonal` | 3 | `6e639b46f5e2...9277` | FORMAL_SPEC_OK |
-| `ExteriorDerivativeNilpotent` | 1 | `85bbbdbd4282...3375` | FORMAL_SPEC_OK |
+| `CoadjointPairingClosure` | 4 | `d22bd493c17b...798d` | FORMAL_SPEC_OK |
+| `CommutingMatrixBracketZero` | 2 | `451938fa5318...9654` | FORMAL_SPEC_OK |
 | `GrassmannExterior` | 3 | `f2094daf662b...e7d6` | FORMAL_SPEC_OK |
 | `HodgeIndexCore` | 2 | `0205e3f0de0e...47cf` | FORMAL_SPEC_OK |
-| `HodgeStarDuality` | 3 | `9a9cd7e9cb70...8925` | FORMAL_SPEC_OK |
-| `KKSFormInvariance` | 4 | `afd9f3280e4e...6bfe` | FORMAL_SPEC_OK |
-| `KillingForm` | 3 | `1af497f46b08...202a` | FORMAL_SPEC_OK |
-| `LieAlgebraInvariants` | 2 | `915bb5eeb4f2...5fa0` | FORMAL_SPEC_OK |
+| `IdempotentMatrixComplement` | 4 | `304709d5ac01...b89a` | FORMAL_SPEC_OK |
+| `IsometricInvolutionOrthogonality` | 3 | `d2ac012eaba9...ac67` | FORMAL_SPEC_OK |
+| `IsotropicPerturbationInvariance` | 2 | `06d5481ab53c...1500` | FORMAL_SPEC_OK |
+| `LeftMultipliedCommutatorIdentity` | 3 | `5c0e5df2e865...ee2a` | FORMAL_SPEC_OK |
 | `LieDerivation` | 2 | `ce0310ef6c27...a987` | FORMAL_SPEC_OK |
-| `LieJacobiBCH` | 3 | `23c6d1ba6a27...b16e` | FORMAL_SPEC_OK |
-| `LieRollingCacheStability` | 8 | `39de7187189d...2fac` | FORMAL_SPEC_OK |
-| `MarsdenWeinsteinReduction` | 7 | `b7a66b56f1e5...c972` | FORMAL_SPEC_OK |
-| `NoetherSymplecticConservation` | 4 | `edfd4f45851f...11c8` | FORMAL_SPEC_OK |
-| `OrthogonalProjector` | 2 | `8e696f00df96...ffc6` | FORMAL_SPEC_OK |
-| `PadeExponential` | 1 | `981c604d06d2...cd73` | FORMAL_SPEC_OK |
+| `MatrixCommutatorJacobi` | 3 | `34f03cdeab78...bb83` | FORMAL_SPEC_OK |
+| `MatrixExpNegCancel` | 1 | `ef9e4c1372ed...d492` | FORMAL_SPEC_OK |
+| `MatrixSelfPowerCommutatorZero` | 2 | `ff5061073507...77d3` | FORMAL_SPEC_OK |
+| `MatrixTracePairingInvariance` | 3 | `0ea7c1c72e81...fb37` | FORMAL_SPEC_OK |
 | `PoissonBracketJacobi` | 3 | `18950e0f58da...1229` | FORMAL_SPEC_OK |
-| `SolvableLieGroup` | 1 | `cd67105a65fd...24b9` | FORMAL_SPEC_OK |
-| `SpectralSymmetric` | 2 | `a8dbcbc9b7a2...8d63` | FORMAL_SPEC_OK |
+| `PoissonCentralizerSubalgebra` | 3 | `ade2b68b9d8a...8305` | FORMAL_SPEC_OK |
+| `SkewMatrixBracketAndTrace` | 2 | `a775c17dc513...f703` | FORMAL_SPEC_OK |
+| `SymmetricMatrixDotSwap` | 2 | `bccc95b3f52a...69e8` | FORMAL_SPEC_OK |
 | `SymplecticBilinear` | 3 | `f79b5fbb0fa5...865f` | FORMAL_SPEC_OK |
-| `SymplecticGradientCommutation` | 3 | `282578031a00...ee4b` | FORMAL_SPEC_OK |
 | `SymplecticInvariance` | 2 | `f4b3e2c41f11...3f2d` | FORMAL_SPEC_OK |
-| `TraceIdempotent` | 2 | `94e9fa022a1c...41e8` | FORMAL_SPEC_OK |
-| `YangMillsCurvature` | 2 | `3136238bac7f...257a` | FORMAL_SPEC_OK |
-| `YoshidaSymplecticConservation` | 3 | `56b689bb7e72...6276` | FORMAL_SPEC_OK |
-| `AdelicProductFormula` | 4 | `775decf339b2...7b95` | FORMAL_SPEC_OK |
-| `BruhatTitsInvariance` | 4 | `782c85d57e37...343f` | FORMAL_SPEC_OK |
-| `CoxeterReflectionInvariance` | 4 | `ea9ef1966d2a...273a` | FORMAL_SPEC_OK |
-| `E8RootNormInvariants` | 2 | `d1e7d443a248...bf25` | FORMAL_SPEC_OK |
-| `GroupInvariants` | 2 | `2bfb8879a25e...fae9` | FORMAL_SPEC_OK |
-| `PolytopeSparsity` | 8 | `fbfc2b6bf68c...319a` | FORMAL_SPEC_OK |
-| `SpinningManifoldConservation` | 5 | `9d7db8299077...4e68` | FORMAL_SPEC_OK |
+| `SymplecticMatrixProductClosure` | 3 | `4090c68d8be9...32d2` | FORMAL_SPEC_OK |
+| `TracePairingRadicalIdeal` | 3 | `220f674f6b43...8767` | FORMAL_SPEC_OK |
+| `AffineHyperplaneReflectionIsometry` | 4 | `4ea5995fdf1d...6b89` | FORMAL_SPEC_OK |
+| `E8RootNormInvariants` | 2 | `ceca3ace28ef...e86f` | FORMAL_SPEC_OK |
+| `FiniteGroupLagrangeAndPowCard` | 2 | `3418b498048f...8eab` | FORMAL_SPEC_OK |
+| `HyperplaneReflectionIsometry` | 4 | `3def109b1f03...8ed6` | FORMAL_SPEC_OK |
+| `MultiplicativeValuationFinsetProduct` | 4 | `a0bf6cf3c86c...fd8b` | FORMAL_SPEC_OK |
+| `SkewGeneratorOrthogonalityAndTorque` | 5 | `351f4e4ce72b...6f69` | FORMAL_SPEC_OK |
+| `TopKRoutingRatioAndMetricFacts` | 6 | `fde8aac8be70...4943` | FORMAL_SPEC_OK |
 | `UltrametricStrongTriangle` | 4 | `98659778d97a...27a0` | FORMAL_SPEC_OK |
-| `WelchOrthogonalityBound` | 1 | `f8ac4ab2540e...5a3c` | FORMAL_SPEC_OK |
+| `WelchBoundRatioPositivity` | 1 | `67b784315193...94bd` | FORMAL_SPEC_OK |
 | `AbelianSurfaceModularity` | 12 | `bc76bcd57d33...5128` | FORMAL_SPEC_OK |
 | `AlgebraicCobordism` | 8 | `dde198569796...950d` | FORMAL_SPEC_OK |
 | `ArakelovIntersection` | 7 | `467b0a6177dd...9517` | FORMAL_SPEC_OK |
@@ -104,9 +101,9 @@
 | `VoevodskyMotivicCohomology` | 10 | `aa8783d28343...bba0` | FORMAL_SPEC_OK |
 | `WeilIIMixedWeights` | 10 | `83e3436fc525...d5f3` | FORMAL_SPEC_OK |
 | `WeilReciprocity` | 5 | `fffce804b704...a401` | FORMAL_SPEC_OK |
-| `BankConflictFreeIndexing` | 1 | `bd78f70e6e58...77a1` | FORMAL_SPEC_OK |
-| `MemoryHierarchyInvariants` | 2 | `2e346ccf0e70...9427` | FORMAL_SPEC_OK |
-| `BasicMatrixLemmas` | 5 | `71863965712e...a3af` | FORMAL_SPEC_OK |
+| `BankConflictFreeIndexing` | 4 | `af40a2c7c857...26fb` | FORMAL_SPEC_OK |
+| `StrictTransitivityAndMinBound` | 2 | `91f886dabc43...be37` | FORMAL_SPEC_OK |
+| `BasicMatrixLemmas` | 7 | `872f0fde99df...96e1` | FORMAL_SPEC_OK |
 | `BidegreeArithmeticAndDifferentialNilpotence` | 2 | `924f56f84f16...d62e` | FORMAL_SPEC_OK |
 | `BilinearFormExpansion` | 1 | `58f08582e49d...3078` | FORMAL_SPEC_OK |
 | `CasimirInvariantProof` | 2 | `7f9111db3fde...1049` | FORMAL_SPEC_OK |

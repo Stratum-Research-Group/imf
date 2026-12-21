@@ -4,27 +4,7 @@ import SymplecticInvariance
 open Matrix
 
 /-!
-# Pilot Formalization: Yoshida Symplectic Splitting & Multi-Stage Geometric Conservation
-
-In geometric numerical integration of continuous-time Hamiltonian systems (Yoshida 1990),
-high-order integrators (such as 4th-order Forest-Ruth and 6th-order Yoshida schemes)
-are constructed as compositions of elementary symplectic flows:
-  Phi_h = phi_{c_k h} o phi_{d_k h} o ... o phi_{c_1 h} o phi_{d_1 h}
-
-A linear transformation M is symplectic with respect to structure matrix J if:
-  Mᵀ * J * M = J
-
-Theorems proved:
-1. symplectic_composition:
-   If M1 and M2 are symplectic matrices, their product (M1 * M2) is strictly symplectic:
-   (M1 * M2)ᵀ * J * (M1 * M2) = J
-
-2. symplectic_triple_composition:
-   (M1 * M2 * M3)ᵀ * J * (M1 * M2 * M3) = J
-
-This machine certification guarantees that any symmetric composition of symplectic sub-steps
-(including the 6th-order Yoshida integrator) preserves canonical phase space volume and
-symplectic invariants without artificial numerical energy dissipation.
+# Multiplicative Closure of `J`-Preserving (`Mᵀ * J * M = J`) Matrices
 -/
 
 def is_symplectic {n : ℕ} (J M : Matrix (Fin n) (Fin n) ℝ) : Prop :=

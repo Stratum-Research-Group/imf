@@ -3,7 +3,7 @@ import Mathlib
 open Matrix
 
 /-!
-# Pilot Formalization: Pade Matrix Exponential Commutativity
+# Matrix Exponential Cancellation `exp(A) * exp(-A) = 1`
 -/
 
 theorem matrix_exp_neg_cancel {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Verify that all Lean 4 proof paths and bare module filenames referenced in
-monograph Markdown files (v01-v03 and volume_{1,2,3} chapters) resolve on disk."""
+monograph Markdown files (v01-v03 and volume_{1,2,3} chapters) resolve on disk,
+using the reader-visible redirect table in docs/thesis/PROOF_PATH_REDIRECTS.md."""
 import re
 import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 THESIS_DIR = REPO_ROOT / "docs" / "thesis"
+REDIRECT_DOC = THESIS_DIR / "PROOF_PATH_REDIRECTS.md"
 
 VOLUMES = sorted(THESIS_DIR.glob("The_Sacred_Sanctum-Foundations_of_Sovereign_Intelligence_v*.md"))
 CHAPTERS = sorted(
@@ -15,36 +17,37 @@ CHAPTERS = sorted(
 )
 TARGETS = VOLUMES + CHAPTERS
 
-# Redirects for frozen checksum-pinned v01/v02 manuscripts and pre-cleanup `lean_pilot/Pilot/`
-# paths whose byte-identical modules live under `docs/thesis/volume_{1,2,3}_*/proofs/` or
-# `lean/BasicMatrixLemmas.lean`. (Deleted overclaims with no surviving module, such as
-# `Pilot/ChromaticTower.lean`, are intentionally excluded so any citation fails closed.)
-REDIRECTS = {
-    # Frozen template collapse redirects (v01, v02)
-    "lean/SymplecticPhaseVolumeProof.lean": "lean/BasicMatrixLemmas.lean",
-    "lean/OrthoplexVolumeConservationProof.lean": "lean/BasicMatrixLemmas.lean",
-    # Eight surviving `lean_pilot/Pilot/*` and `Pilot/*` modules -> ThesisVol1-3
-    "lean_pilot/Pilot/HodgeStarDuality.lean": "docs/thesis/volume_1_dimensional_spaces/proofs/HodgeStarDuality.lean",
-    "Pilot/HodgeStarDuality.lean": "docs/thesis/volume_1_dimensional_spaces/proofs/HodgeStarDuality.lean",
-    "lean_pilot/Pilot/LieRollingCacheStability.lean": "docs/thesis/volume_1_dimensional_spaces/proofs/LieRollingCacheStability.lean",
-    "Pilot/LieRollingCacheStability.lean": "docs/thesis/volume_1_dimensional_spaces/proofs/LieRollingCacheStability.lean",
-    # ASCII box-width truncation of LieRollingCacheStability.lean in Vol 1 Ch 7 line 29
-    "lean_pilot/Pilot/LieRollingCache.lean": "docs/thesis/volume_1_dimensional_spaces/proofs/LieRollingCacheStability.lean",
-    "lean_pilot/Pilot/PolytopeSparsity.lean": "docs/thesis/volume_2_higher_dimensional_spaces/proofs/PolytopeSparsity.lean",
-    "Pilot/PolytopeSparsity.lean": "docs/thesis/volume_2_higher_dimensional_spaces/proofs/PolytopeSparsity.lean",
-    "lean_pilot/Pilot/VoevodskyMotivicCohomology.lean": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/VoevodskyMotivicCohomology.lean",
-    "Pilot/VoevodskyMotivicCohomology.lean": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/VoevodskyMotivicCohomology.lean",
-    "lean_pilot/Pilot/MotivicBP.lean": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MotivicBP.lean",
-    "Pilot/MotivicBP.lean": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MotivicBP.lean",
-    "lean_pilot/Pilot/MotivicNilpotence.lean": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MotivicNilpotence.lean",
-    "Pilot/MotivicNilpotence.lean": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MotivicNilpotence.lean",
-    "lean_pilot/Pilot/MotivicGrossHopkins.lean": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MotivicGrossHopkins.lean",
-    "Pilot/MotivicGrossHopkins.lean": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MotivicGrossHopkins.lean",
-    "lean_pilot/Pilot/MotivicGoerssHopkins.lean": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MotivicGoerssHopkins.lean",
-    "Pilot/MotivicGoerssHopkins.lean": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MotivicGoerssHopkins.lean",
-    "lean_pilot/Pilot/MotivicSmashProduct.lean": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MotivicSmashProduct.lean",
-    "Pilot/MotivicSmashProduct.lean": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MotivicSmashProduct.lean",
-}
+ROW_RE = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|")
+
+
+def load_redirects(doc_path: Path) -> dict[str, str]:
+    if not doc_path.is_file():
+        print(f"[FAIL] Missing reader-visible redirect table: {doc_path}")
+        sys.exit(1)
+    redirects: dict[str, str] = {}
+    bad_targets: list[tuple[str, str]] = []
+    for lineno, line in enumerate(doc_path.read_text(encoding="utf-8").splitlines(), 1):
+        m = ROW_RE.match(line.strip())
+        if not m:
+            continue
+        src, dst = m.group(1).strip(), m.group(2).strip()
+        if src in redirects and redirects[src] != dst:
+            print(f"[FAIL] {doc_path.name}:{lineno}: conflicting redirect for {src}")
+            sys.exit(1)
+        redirects[src] = dst
+        if not (REPO_ROOT / dst).is_file():
+            bad_targets.append((src, dst))
+    if not redirects:
+        print(f"[FAIL] {doc_path} parsed 0 redirect entries")
+        sys.exit(1)
+    if bad_targets:
+        for src, dst in bad_targets:
+            print(f"[FAIL] {doc_path.name}: redirect {src} -> {dst} points to non-existent file")
+        sys.exit(1)
+    return redirects
+
+
+REDIRECTS = load_redirects(REDIRECT_DOC)
 
 # Index bare `<Module>.lean` filenames across `lean/`, `docs/thesis/volume_*/proofs/`, and `proofs/lean/IMF/`
 BARE_INDEX: dict[str, Path] = {}
@@ -82,11 +85,13 @@ def resolve_lean_ref(doc_path: Path, raw_ref: str) -> Path | None:
         cand = THESIS_DIR / norm
         return cand if cand.exists() else None
     if norm.startswith("proofs/"):
-        # Relative to the volume directory or discoverable by stem under thesis proofs
         cand_local = doc_path.parent / norm
         if cand_local.exists():
             return cand_local
         stem_name = Path(norm).name
+        redirected_bare = REDIRECTS.get(stem_name)
+        if redirected_bare and (REPO_ROOT / redirected_bare).exists():
+            return REPO_ROOT / redirected_bare
         for vdir in sorted(THESIS_DIR.glob("volume_*/proofs")):
             if (vdir / stem_name).exists():
                 return vdir / stem_name
@@ -101,25 +106,32 @@ def resolve_lean_ref(doc_path: Path, raw_ref: str) -> Path | None:
     return cand if cand.exists() else None
 
 
-missing = []
-checked = 0
+def main() -> int:
+    missing = []
+    checked = 0
 
-for doc in TARGETS:
-    text = doc.read_text(encoding="utf-8", errors="ignore")
-    for raw in LEAN_REF_RE.findall(text):
-        if "*" in raw:
-            continue
-        checked += 1
-        resolved = resolve_lean_ref(doc, raw)
-        if resolved is None:
-            missing.append((str(doc.relative_to(THESIS_DIR)), raw))
+    for doc in TARGETS:
+        text = doc.read_text(encoding="utf-8", errors="ignore")
+        for raw in LEAN_REF_RE.findall(text):
+            if "*" in raw:
+                continue
+            checked += 1
+            resolved = resolve_lean_ref(doc, raw)
+            if resolved is None:
+                missing.append((str(doc.relative_to(THESIS_DIR)), raw))
 
-if missing:
-    for doc_rel, ref in missing:
-        print(f"[FAIL] {doc_rel}: missing referenced Lean file {ref}")
-    sys.exit(1)
+    if missing:
+        for doc_rel, ref in missing:
+            print(f"[FAIL] {doc_rel}: missing referenced Lean file {ref}")
+        return 1
 
-print(
-    f"[PASS] Monograph cross-reference check: {checked} Lean reference(s) "
-    f"(lean/, volume_*/proofs/, Pilot/ redirects, and bare .lean names) verified across {len(TARGETS)} files."
-)
+    print(
+        f"[PASS] Monograph cross-reference check: {checked} Lean reference(s) "
+        f"(lean/, volume_*/proofs/, {len(REDIRECTS)} PROOF_PATH_REDIRECTS.md entries, and bare .lean names) "
+        f"verified across {len(TARGETS)} files."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
