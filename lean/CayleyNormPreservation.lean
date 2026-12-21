@@ -1,5 +1,5 @@
 import Mathlib
-import Pilot.CayleyOrthogonal
+import CayleyOrthogonal
 
 open Matrix
 

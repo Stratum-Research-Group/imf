@@ -1,5 +1,5 @@
 import Mathlib
-import Pilot.LieJacobiBCH
+import LieJacobiBCH
 
 /-!
 NOTE ON SCOPE. This file formalizes a targeted mathematical model inspired by the

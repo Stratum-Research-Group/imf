@@ -205,9 +205,10 @@ def main(root, commit, tree, outdir):
              'actually does. One entry per main theorem, every hypothesis its signature declares listed and '
              'classified against the named result.</p>')
     n_ths_total = sum(len([d for d in v['decls'] if d['kind'] in ('theorem', 'lemma')]) for v in data.values())
+    meta_entries = ('%d entries + %d template files' % (len(real), len(tmpl))) if tmpl else ('%d entries' % len(real))
     H.append('<div class="meta"><span>commit <code>%s</code></span><span>lean/ tree <code>%s</code></span>'
-             '<span>%d files</span><span>%d theorems</span><span>%d entries + %d template files</span></div></header>'
-             % (e(commit[:12]), e(tree[:12]), len(data), n_ths_total, len(real), len(tmpl)))
+             '<span>%d files</span><span>%d theorems</span><span>%s</span></div></header>'
+             % (e(commit[:12]), e(tree[:12]), len(data), n_ths_total, meta_entries))
     H.append('<div class="counts">')
     for k in ORDER:
         H.append('<div class="card"><div class="n">%d</div><div class="l">%s</div></div>' % (c.get(k,0), k))
@@ -224,13 +225,14 @@ def main(root, commit, tree, outdir):
     top_level_files = [k for k in data if '/' not in k]
     top_level_tmpls = [x for x in tmpl if '/' not in x['file']]
     top_level_with_prints = sum(1 for k in top_level_files if data[k].get('print_axioms'))
-    H.append('<div class="note"><strong>The finding in one line.</strong> Of %d top-level proof files, %d carry the same '
-             'five generic lemmas (commutator trace, transposition, skew symmetry, interval convexity, energy dissipation) '
-             'under %d different theorem names, including Nielsen–Schreier, Schur–Zassenhaus, Tits, Whitehead, Serre '
-             'duality, Verlinde and Seiberg–Witten. The module header states the disclaimer; the file name does not. '
-             'The earlier Tier-A kernel check found three such files among the thirteen it examined; across all %d the '
-             'same template accounts for %d.</div>'
-             % (len(top_level_files), len(top_level_tmpls), len(top_level_tmpls), len(top_level_files), len(top_level_tmpls)))
+    if tmpl:
+        H.append('<div class="note"><strong>The finding in one line.</strong> Of %d top-level proof files, %d carry the same '
+                 'five generic lemmas (commutator trace, transposition, skew symmetry, interval convexity, energy dissipation) '
+                 'under %d different theorem names, including Nielsen–Schreier, Schur–Zassenhaus, Tits, Whitehead, Serre '
+                 'duality, Verlinde and Seiberg–Witten. The module header states the disclaimer; the file name does not. '
+                 'The earlier Tier-A kernel check found three such files among the thirteen it examined; across all %d the '
+                 'same template accounts for %d.</div>'
+                 % (len(top_level_files), len(top_level_tmpls), len(top_level_tmpls), len(top_level_files), len(top_level_tmpls)))
     # tools
     H.append('<div class="tools"><input id="q" type="search" placeholder="Search file, theorem or claim" aria-label="Search">')
     for k in ORDER:
@@ -252,11 +254,12 @@ def main(root, commit, tree, outdir):
                  % (x['status'], x['id'], e(x['file']), e(x['claimed']), len(x['hyps']), e(x['proof_kind'] + (': ' + x['proof_evidence'] if x['proof_evidence'] else '')),
                     x['id'], x['id'], e(x['file']), e(x['claimed']), x['status'], x['status'],
                     len(x['hyps']), e(x['proof_kind'] + (': ' + (x['proof_evidence'][:34] + '…' if len(x['proof_evidence'])>36 else x['proof_evidence']) if x['proof_evidence'] else ''))))
-    H.append('<tr data-status="TEMPLATE" data-id="IMF-LT" data-file="%d template files" data-claimed="see the template entry" data-n="0" data-proof="template">'
-             '<td data-label="#" class="id"><a href="#IMF-LT">IMF-LT</a></td><td data-label="File" class="f">%d template files</td>'
-             '<td data-label="Claimed" class="claimed">the named result in each file title</td>'
-             '<td data-label="Status"><span class="st st-TEMPLATE">TEMPLATE</span></td><td data-label="Hyps">—</td>'
-             '<td data-label="Proof" class="f">the shared five-lemma template</td></tr>' % (len(tmpl), len(tmpl)))
+    if tmpl:
+        H.append('<tr data-status="TEMPLATE" data-id="IMF-LT" data-file="%d template files" data-claimed="see the template entry" data-n="0" data-proof="template">'
+                 '<td data-label="#" class="id"><a href="#IMF-LT">IMF-LT</a></td><td data-label="File" class="f">%d template files</td>'
+                 '<td data-label="Claimed" class="claimed">the named result in each file title</td>'
+                 '<td data-label="Status"><span class="st st-TEMPLATE">TEMPLATE</span></td><td data-label="Hyps">—</td>'
+                 '<td data-label="Proof" class="f">the shared five-lemma template</td></tr>' % (len(tmpl), len(tmpl)))
     H.append('</tbody></table>')
     # entries
     H.append('<h2>Entries</h2>')
@@ -265,24 +268,25 @@ def main(root, commit, tree, outdir):
              'headline claim is not carried can still show a faithful lemma beside it.</p>')
     for x in real:
         H.append(entry_html(x))
-    H.append('<details class="entry" id="IMF-LT"><summary><span class="ttl">IMF-LT</span> <span class="nm">the shared template (%d files)</span> '
-             '<span class="st st-TEMPLATE">TEMPLATE</span></summary><div class="body">' % len(tmpl))
-    H.append('<dl class="kv"><dt>Claimed</dt><dd>the named result in each file title</dd>'
-             '<dt>Statement</dt><dd><code>Matrix.trace (A*B - B*A) = 0</code>, <code>Aᵀᵀ = A</code>, '
-             '<code>Ω + Ωᵀ = 0</code>, <code>|t*x + (1-t)*y| ≤ 1</code>, <code>E - η ≤ E</code></dd>'
-             '<dt>Proof</dt><dd>each lemma applies one Mathlib identity; the module header carries the disclaimer</dd></dl>')
-    H.append('<p class="reason">The header of every one of these files says, in the module docstring: '
-             '&ldquo;It does NOT claim to prove the named open mathematical conjecture or theorem in full generality.&rdquo; '
-             'That is honest, and it is also why the file name cannot be read as a claim. The five lemmas are true, '
-             'Mathlib-backed and free of <code>sorry</code>; none of them mentions the object in the file name.</p>')
-    H.append(hyp_table({'hyps': [{'claim': '— (no signature for the named result) —', 'lean': '—', 'status': 'TEMPLATE',
-                                  'reason': 'the file carries the shared template; no declaration in it mentions the named result'}],
-                        'conclusion': 'Matrix.trace (A * B - B * A) = 0  |  Aᵀᵀ = A  |  Ω + Ωᵀ = 0  |  |t*x + (1-t)*y| ≤ 1  |  E - η ≤ E',
-                        'status': 'TEMPLATE', 'reason': 'five generic lemmas; the name\'s subject appears in none of them'}))
-    H.append('<div class="tmpllist">')
-    for x in tmpl:
-        H.append('<div>%s · %s</div>' % (x['id'], e(x['file'])))
-    H.append('</div></div></details>')
+    if tmpl:
+        H.append('<details class="entry" id="IMF-LT"><summary><span class="ttl">IMF-LT</span> <span class="nm">the shared template (%d files)</span> '
+                 '<span class="st st-TEMPLATE">TEMPLATE</span></summary><div class="body">' % len(tmpl))
+        H.append('<dl class="kv"><dt>Claimed</dt><dd>the named result in each file title</dd>'
+                 '<dt>Statement</dt><dd><code>Matrix.trace (A*B - B*A) = 0</code>, <code>Aᵀᵀ = A</code>, '
+                 '<code>Ω + Ωᵀ = 0</code>, <code>|t*x + (1-t)*y| ≤ 1</code>, <code>E - η ≤ E</code></dd>'
+                 '<dt>Proof</dt><dd>each lemma applies one Mathlib identity; the module header carries the disclaimer</dd></dl>')
+        H.append('<p class="reason">The header of every one of these files says, in the module docstring: '
+                 '&ldquo;It does NOT claim to prove the named open mathematical conjecture or theorem in full generality.&rdquo; '
+                 'That is honest, and it is also why the file name cannot be read as a claim. The five lemmas are true, '
+                 'Mathlib-backed and free of <code>sorry</code>; none of them mentions the object in the file name.</p>')
+        H.append(hyp_table({'hyps': [{'claim': '— (no signature for the named result) —', 'lean': '—', 'status': 'TEMPLATE',
+                                      'reason': 'the file carries the shared template; no declaration in it mentions the named result'}],
+                            'conclusion': 'Matrix.trace (A * B - B * A) = 0  |  Aᵀᵀ = A  |  Ω + Ωᵀ = 0  |  |t*x + (1-t)*y| ≤ 1  |  E - η ≤ E',
+                            'status': 'TEMPLATE', 'reason': 'five generic lemmas; the name\'s subject appears in none of them'}))
+        H.append('<div class="tmpllist">')
+        for x in tmpl:
+            H.append('<div>%s · %s</div>' % (x['id'], e(x['file'])))
+        H.append('</div></div></details>')
     # method
     H.append('<h2>Method</h2>')
     H.append('<p class="lede">Every status comes from <code>build_ledger.py</code> run over the source at the commit above. '
@@ -316,15 +320,16 @@ def main(root, commit, tree, outdir):
     doc = ''.join(H)
     assert len(entries) == len(real) + len(tmpl), (len(entries), len(real), len(tmpl))
     assert sum(c.values()) == len(entries), (c, len(entries))
-    expected_meta = '<span>%d files</span><span>%d theorems</span><span>%d entries + %d template files</span>' % (
-        len(data), n_ths_total, len(real), len(tmpl)
+    expected_meta = '<span>%d files</span><span>%d theorems</span><span>%s</span>' % (
+        len(data), n_ths_total, meta_entries
     )
     assert expected_meta in doc, f"Missing expected meta counts in HTML: {expected_meta}"
-    assert doc.count('<details class="entry" id="IMF-L') == len(real) + 1, (
-        doc.count('<details class="entry" id="IMF-L'), len(real) + 1
+    extra_tmpl_row = 1 if tmpl else 0
+    assert doc.count('<details class="entry" id="IMF-L') == len(real) + extra_tmpl_row, (
+        doc.count('<details class="entry" id="IMF-L'), len(real) + extra_tmpl_row
     )
-    assert doc.count('<tr data-status="') == len(real) + 1, (
-        doc.count('<tr data-status="'), len(real) + 1
+    assert doc.count('<tr data-status="') == len(real) + extra_tmpl_row, (
+        doc.count('<tr data-status="'), len(real) + extra_tmpl_row
     )
     for k in ORDER:
         assert ('<div class="n">%d</div><div class="l">%s</div>' % (c.get(k, 0), k)) in doc, (k, c.get(k, 0))

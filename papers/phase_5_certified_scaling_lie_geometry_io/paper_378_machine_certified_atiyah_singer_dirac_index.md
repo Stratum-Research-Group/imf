@@ -5,7 +5,7 @@
 **Paper Type:** Abstract-Model Formal Check (Lean 4, core only)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Evidence Included — Not Independently Reviewed  
+**Status:** Retracted — Circular Lean 4 Hypothesis (`lean/DiracIndexTheoremProof.lean` deleted post-`aa6dea6`)  
 **Verification Level:** Lean 4 abstract-model check (core Lean, no Mathlib)  
 
 ---
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-Chiral asymmetry in neural attention mechanisms allows models to distinguish past contexts from future speculative states without artificial positional embeddings. The Atiyah-Singer Index Theorem proves that the analytical index of the spinorial Dirac operator $\mathcal{D} = \gamma^\mu \nabla_\mu$ equals the topological $\hat{A}$-genus of the manifold: $\operatorname{ind}(\mathcal{D}) = \dim \operatorname{Ker}(\mathcal{D}^+) - \dim \operatorname{Ker}(\mathcal{D}^-) = \int_M \hat{A}(TM)$. We present a formal machine-verified proof in Lean 4 verifying this equality, proving that chiral zero-modes are topologically protected against continuous parameter perturbations.
+**RETRACTED (post-`aa6dea6` Lean faithfulness audit): `lean/DiracIndexTheoremProof.lean` returned its own hypothesis (`analytic_index = a_hat_genus`) and shifted two integers equally; it did not prove the Dirac index theorem and has been deleted from `lean/`.**
 
 ---
 

@@ -5,7 +5,7 @@
 **Paper Type:** Abstract-Model Formal Check (Lean 4, core only)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Evidence Included — Not Independently Reviewed  
+**Status:** Retracted — Circular Lean 4 Hypothesis (`lean/GrothendieckRiemannRochProof.lean` deleted post-`aa6dea6`)  
 **Verification Level:** Lean 4 abstract-model check (core Lean, no Mathlib)  
 
 ---
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-The Grothendieck-Riemann-Roch (GRR) theorem generalizes the Hirzebruch-Riemann-Roch theorem from individual varieties to morphisms between algebraic schemes. In this paper, we document the machine verification of the relative Grothendieck-Riemann-Roch theorem in core Lean 4 (`lean/GrothendieckRiemannRochProof.lean`). We formalize proper morphisms $f: X \to Y$ between smooth quasi-projective schemes, define relative pushforward cycles in operational Chow rings, and verify the functorial identity equating the pushforward Chern character $\operatorname{ch}(f_* \mathcal{F}) \smile \operatorname{td}(T_Y)$ with the direct image of the twisted Chern character $f_*(\operatorname{ch}(\mathcal{F}) \smile \operatorname{td}(T_X))$ with zero unproven axioms (`sorry`).
+**RETRACTED (post-`aa6dea6` Lean faithfulness audit): `lean/GrothendieckRiemannRochProof.lean` proved only category composition associativity, a `let`-definitional product, and `lhs = rhs` from `lhs = rhs`; it did not prove relative Grothendieck-Riemann-Roch and has been deleted from `lean/`.**
 
 ---
 

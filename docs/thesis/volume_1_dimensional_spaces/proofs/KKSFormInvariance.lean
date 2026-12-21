@@ -1,5 +1,5 @@
 import Mathlib
-import Pilot.LieJacobiBCH
+import LieJacobiBCH
 
 open Matrix
 

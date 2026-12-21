@@ -1,6 +1,6 @@
 import Mathlib
-import Pilot.LieJacobiBCH
-import Pilot.KillingForm
+import LieJacobiBCH
+import KillingForm
 
 open Matrix
 

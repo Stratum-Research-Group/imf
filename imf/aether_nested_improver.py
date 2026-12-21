@@ -14,7 +14,7 @@ from typing import Dict, Any, List
 
 
 class AETHERNestedHypercubeImprover:
-    def __init__(self, target_lean_file: str = "lean/IMF/NestedAutonomousEvolution.lean"):
+    def __init__(self, target_lean_file: str = "lean/IMF/ContractionMappingBound.lean"):
         self.target_file = target_lean_file
         self.generation_count = 0
         self.verified_count = 0

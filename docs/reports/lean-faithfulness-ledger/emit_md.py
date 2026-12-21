@@ -87,30 +87,32 @@ def main(root, commit, tree, outdir):
     for x in real:
         L.append('| %s | `%s` | %s | %s | %s | %s |' % (x['id'], x['file'], esc(x['claimed']), x['status'],
                  '—' if x['template'] else len(x['hyps']), esc(x['proof_kind'] + (': ' + x['proof_evidence'] if x['proof_evidence'] else ''))))
-    L.append('| IMF-LT | %d template files | see the template entry | TEMPLATE | — | — |' % len(tmpl))
+    if tmpl:
+        L.append('| IMF-LT | %d template files | see the template entry | TEMPLATE | — | — |' % len(tmpl))
     L.append('')
     L.append('## Entries')
     L.append('')
     for x in real:
         L.append(entry_md(x))
-    L.append('### IMF-LT — the shared template (%d files)' % len(tmpl))
-    L.append('')
-    L.append('One entry covers every file whose declarations are the same five lemmas: `commutator_trace_zero`, '
-             '`matrix_transposition_involution`, `skew_symmetric_anticomm`, `convex_interval_preservation`, '
-             '`lyapunov_energy_dissipation`. Each file is named for a different result and carries the same content. '
-             'The module header states the disclaimer openly: "It does NOT claim to prove the named open '
-             'mathematical conjecture or theorem in full generality."')
-    L.append('')
-    L.append('| Claimed hypothesis | Lean hypothesis | Status | Reason |')
-    L.append('|---|---|---|---|')
-    L.append('| — (no signature for the named result) — | — | TEMPLATE | the file carries the shared template; no declaration in it mentions the named result |')
-    L.append('| — (conclusion) — | `Matrix.trace (A * B - B * A) = 0`, `Aᵀᵀ = A`, `Ω + Ωᵀ = 0`, `\\|t*x + (1-t)*y\\| ≤ 1`, `E - η ≤ E` | TEMPLATE | five generic lemmas; the name\'s subject appears in none of them |')
-    L.append('')
-    L.append('| # | File | Claimed result |')
-    L.append('|---|---|---|')
-    for x in tmpl:
-        L.append('| %s | `%s` | %s |' % (x['id'], x['file'], esc(x['claimed'])))
-    L.append('')
+    if tmpl:
+        L.append('### IMF-LT — the shared template (%d files)' % len(tmpl))
+        L.append('')
+        L.append('One entry covers every file whose declarations are the same five lemmas: `commutator_trace_zero`, '
+                 '`matrix_transposition_involution`, `skew_symmetric_anticomm`, `convex_interval_preservation`, '
+                 '`lyapunov_energy_dissipation`. Each file is named for a different result and carries the same content. '
+                 'The module header states the disclaimer openly: "It does NOT claim to prove the named open '
+                 'mathematical conjecture or theorem in full generality."')
+        L.append('')
+        L.append('| Claimed hypothesis | Lean hypothesis | Status | Reason |')
+        L.append('|---|---|---|---|')
+        L.append('| — (no signature for the named result) — | — | TEMPLATE | the file carries the shared template; no declaration in it mentions the named result |')
+        L.append('| — (conclusion) — | `Matrix.trace (A * B - B * A) = 0`, `Aᵀᵀ = A`, `Ω + Ωᵀ = 0`, `\\|t*x + (1-t)*y\\| ≤ 1`, `E - η ≤ E` | TEMPLATE | five generic lemmas; the name\'s subject appears in none of them |')
+        L.append('')
+        L.append('| # | File | Claimed result |')
+        L.append('|---|---|---|')
+        for x in tmpl:
+            L.append('| %s | `%s` | %s |' % (x['id'], x['file'], esc(x['claimed'])))
+        L.append('')
     L.append('## Method')
     L.append('')
     L.append('Every status is computed by `build_ledger.py` from the source at the commit above. The rules fire in order and the first that fires decides; the entry prints which one fired through its Proof line and its reason.')

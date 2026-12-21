@@ -5,7 +5,7 @@
 **Paper Type:** Abstract-Model Formal Check (Lean 4, core only)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Evidence Included — Not Independently Reviewed  
+**Status:** Retracted — Circular Lean 4 Hypothesis (`lean/HurewiczTheoremProof.lean` deleted post-`aa6dea6`)  
 **Verification Level:** Lean 4 abstract-model check (core Lean, no Mathlib)  
 
 ---
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-The Hurewicz Theorem is one of the most celebrated bridges in algebraic topology, establishing that for an $(n-1)$-connected space, the first non-vanishing higher homotopy group is canonically isomorphic to the first non-vanishing homology group. In this paper, we document the formal machine verification of the Hurewicz Homomorphism Theorem in core Lean 4 (`lean/HurewiczTheoremProof.lean`). We formalize $(n-1)$-connected topological spaces, certify the vanishing of lower homotopy groups $\pi_k(X) = 0$ for $k < n$, prove the Hurewicz isomorphism $h_*: \pi_n(X) \cong H_n(X, \mathbb{Z})$ for $n \ge 2$, and formalize the abelianization isomorphism for $n = 1$ with zero unproven assumptions (`sorry`).
+**RETRACTED (post-`aa6dea6` Lean faithfulness audit): `lean/HurewiczTheoremProof.lean` returned `k < n` from `k < n`, `True` by `trivial`, and `pi_n = h_n` from `pi_n = h_n`; it did not prove the Hurewicz theorem and has been deleted from `lean/`.**
 
 ---
 

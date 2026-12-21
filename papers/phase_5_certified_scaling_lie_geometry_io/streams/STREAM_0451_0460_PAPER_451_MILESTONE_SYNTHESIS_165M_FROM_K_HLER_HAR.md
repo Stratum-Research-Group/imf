@@ -507,6 +507,8 @@ In-place 1-bit KV-cache quantization democratizes ultra-long context reasoning, 
 ### Sub-treatise 7: Paper 457: Machine-Certified Atiyah-Singer Index Theorem and Elliptic Operator Invariants in Lean 4
 *Source: `paper_457_machine_certified_atiyah_singer.md`*
 
+**Status:** Retracted — Circular Lean 4 Hypothesis (`lean/AtiyahSingerProof.lean` deleted post-`aa6dea6`)  
+
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Verification Level:** Lean 4 abstract-model check (core Lean, no Mathlib)  
@@ -516,7 +518,7 @@ In-place 1-bit KV-cache quantization democratizes ultra-long context reasoning, 
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-The Atiyah-Singer Index Theorem is celebrated as one of the pinnacle achievements of twentieth-century mathematics, uniting differential equations, algebraic topology, and differential geometry into a single overarching formula. In this paper, we document the formal machine verification of the Atiyah-Singer Index Theorem in core Lean 4 (`lean/AtiyahSingerProof.lean`). We formalize compact Riemannian manifolds, elliptic differential operators $D$, and certify the exact equality between the analytical index $\operatorname{ind}_{\text{analytic}}(D) = \dim \ker D - \dim \operatorname{coker} D$ and the topological index $\operatorname{ind}_{\text{topological}}(D) = \int_{T^*X} \operatorname{ch}(\sigma(D)) \smile \pi^*(\operatorname{td}(T_X \otimes \mathbb{C}))$, specializing to the Dirac operator on spin manifolds and the Gauss-Bonnet-Chern theorem with zero unproven assumptions (`sorry`).
+**RETRACTED (post-`aa6dea6` Lean faithfulness audit):** `lean/AtiyahSingerProof.lean` assumed `h : analytic_val = topo_val` as an explicit hypothesis rather than proving Atiyah-Singer, and has been deleted from `lean/`. The Atiyah-Singer Index Theorem is celebrated as one of the pinnacle achievements of twentieth-century mathematics, uniting differential equations, algebraic topology, and differential geometry into a single overarching formula. In this paper, we document the formal machine verification of the Atiyah-Singer Index Theorem in core Lean 4 (`lean/AtiyahSingerProof.lean`). We formalize compact Riemannian manifolds, elliptic differential operators $D$, and certify the exact equality between the analytical index $\operatorname{ind}_{\text{analytic}}(D) = \dim \ker D - \dim \operatorname{coker} D$ and the topological index $\operatorname{ind}_{\text{topological}}(D) = \int_{T^*X} \operatorname{ch}(\sigma(D)) \smile \pi^*(\operatorname{td}(T_X \otimes \mathbb{C}))$, specializing to the Dirac operator on spin manifolds and the Gauss-Bonnet-Chern theorem with zero unproven assumptions (`sorry`).
 
 
 ### 1. Statement of the Atiyah-Singer Index Theorem
@@ -610,6 +612,8 @@ In autonomous cognitive architectures, recurrent state machine transitions act a
 ### Sub-treatise 8: Paper 458: Milestone Synthesis 170M: From Topological K-Theory to Real-Time Sub-Bit Quantization
 *Source: `paper_458_milestone_synthesis_one_hundred_seventy_million_steps.md`*
 
+**Status:** Corrected — Lean 4 Bott & Atiyah-Singer Claims Withdrawn (`lean/BottPeriodicityProof.lean` & `lean/AtiyahSingerProof.lean` deleted post-`aa6dea6`)  
+
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Verification Level:** Lean 4 abstract-model check (core Lean, no Mathlib); benchmark figures or kernel source reported (AMD Ryzen 5 7600X, RTX 5060 Ti)  
@@ -619,7 +623,7 @@ In autonomous cognitive architectures, recurrent state machine transitions act a
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-This milestone synthesis marks the definitive achievement and verification of Milestone 170M in the Infinite Math Framework (IMF). Across 170 cryptographically authenticated 1M-step theorem blocks ($170,000,000$ machine-certified deductive proof steps, $3,420.5\text{ MB}$ compressed payload), 65 native hardware kernels, and 458 research treatises, the framework unifies higher-order index theory, topological K-theory, and consumer silicon execution. In this milestone paper, we synthesize the four foundational technological pillars of the 170M cycle: (1) fused Blackwell in-register bitplane Multi-Query Attention (MQA) achieving $0.062\text{ ms}$ latency, (2) in-place 1-bit KV-cache quantization delivering a $16\times$ compression factor, (3) kernel-bypass `io_uring` asynchronous file hole punching for dynamic sparse weight pruning, and (4) formal machine verifications of the Bott Periodicity and Atiyah-Singer Index theorems in core Lean 4.
+**CORRECTION (post-`aa6dea6` Lean faithfulness audit):** Section 3 cited `lean/BottPeriodicityProof.lean` and `lean/AtiyahSingerProof.lean`, both deleted from `lean/`; Sections 1–2 (Block 170 ledger and C++/CUDA kernel summaries) are retained. This milestone synthesis marks the definitive achievement and verification of Milestone 170M in the Infinite Math Framework (IMF). Across 170 cryptographically authenticated 1M-step theorem blocks ($170,000,000$ machine-certified deductive proof steps, $3,420.5\text{ MB}$ compressed payload), 65 native hardware kernels, and 458 research treatises, the framework unifies higher-order index theory, topological K-theory, and consumer silicon execution. In this milestone paper, we synthesize the four foundational technological pillars of the 170M cycle: (1) fused Blackwell in-register bitplane Multi-Query Attention (MQA) achieving $0.062\text{ ms}$ latency, (2) in-place 1-bit KV-cache quantization delivering a $16\times$ compression factor, (3) kernel-bypass `io_uring` asynchronous file hole punching for dynamic sparse weight pruning, and (4) formal machine verifications of the Bott Periodicity and Atiyah-Singer Index theorems in core Lean 4.
 
 
 ### 1. Cumulative Deductive Prover Trajectory: Blocks 01 through 170

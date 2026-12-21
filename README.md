@@ -57,7 +57,7 @@ The research program rests on **four coupled pillars**:
 1. **Continuous Lie-Algebraic Memory Splitting ($\mathrm{Sym}^2 \oplus \bigwedge^2$)**: Replaces growing $O(T)$ sequence KV caches with constant-footprint $O(1)$ orthogonal state-space rotors ($8\text{ KB}$ per head/slot). Incoming key-value outer products are decomposed into a symmetric retention operator and an antisymmetric $\mathfrak{so}(d)$ Lie-algebraic generator evolved via the rational Cayley transform, preserving directional ordering (addressing the Reversal Curse) and Euclidean norm stability without matrix exponential blowup.
 2. **Sub-Bit Polytope Lattice Quantization (PLQ) & Leech MoPE**: Compresses dense weight tensors into **0.58 to 1.58 effective bits per weight** by vector-quantizing 8D blocks onto Gosset $E_8$ lattice Voronoi cells and 4,096 nested Matryoshka cross-polytope ($\beta_8$) shells, while routing sparse experts over minimal vectors of the 24-dimensional Leech lattice ($\Lambda_{24}$, kissing number $\tau_{24} = 196{,}560$, minimum angle $60^\circ$).
 3. **Closed-Loop Cognitive Architecture (GWT / IIT + 5-Phase Flow)**: Grounds agentic execution in two coupled, inspectable state machines—a **6-Stage Global Workspace Theory (GWT) & Integrated Information Theory (IIT) Closed Loop** ([`imf/cognitive_closed_loop.py`](imf/cognitive_closed_loop.py), persisted to append-only SQLite WAL in [`imf/cognitive_state_store.py`](imf/cognitive_state_store.py) and executed via real multi-phase model & sandbox deliberation in [`imf/council_orchestrator.py`](imf/council_orchestrator.py)) and a **Lean 4–verified 5-Phase Cognitive Flow State Machine** ([`lean/IMF/CognitiveFlowSpec.lean`](lean/IMF/CognitiveFlowSpec.lean), [`imf/cognitive_engine.py`](imf/cognitive_engine.py)).
-4. **Machine-Verified Deductive Epistemology (Lean 4 + Mathlib `v4.33.1`)**: Enforces strict epistemic hygiene across **454+ Lean 4 files** (`0 sorry`, `0` custom axioms; standard Calculus of Inductive Constructions axioms `propext`, `Classical.choice`, `Quot.sound` only per [`AXIOMS.md`](AXIOMS.md)), paired with executable Python numerical verifiers across all four volumes of *The Sacred Sanctum* monograph series and explicit separation between measured silicon benchmarks and analytical/scaffold projections ([`docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`](docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md)).
+4. **Machine-Verified Deductive Epistemology (Lean 4 + Mathlib `v4.33.1`)**: Enforces strict epistemic hygiene across **154 Lean 4 modules** (`66` name-faithful modules under `lean/`, `87` across Monograph Volumes I–IV, and `1` under `proofs/lean/IMF/`; `0 sorry`, `0` custom axioms; standard Calculus of Inductive Constructions axioms `propext`, `Classical.choice`, `Quot.sound` only per [`AXIOMS.md`](AXIOMS.md) and [`IMF-LEAN-FAITHFULNESS-LEDGER.md`](docs/reports/lean-faithfulness-ledger/IMF-LEAN-FAITHFULNESS-LEDGER.md)), paired with executable Python numerical verifiers across all four volumes of *The Sacred Sanctum* monograph series and explicit separation between measured silicon benchmarks and analytical/scaffold projections ([`docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`](docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md)).
 
 ---
 
@@ -86,7 +86,7 @@ flowchart TD
     end
 
     subgraph VER["4. Formal & Empirical Epistemic Verification Layer"]
-        LEAN["Lean 4 v4.33.1 + Mathlib: 454+ Files (PROVED / MODEL / STATED / NOTES)"]
+        LEAN["Lean 4 v4.33.1 + Mathlib: 154 Modules (FAITHFUL / WRAPPER)"]
         GYM["MegaGym Pipeline & Systemd Verifier: 102 Parquet Partitions (6.50B Logged Steps)"]
         MONO["The Sacred Sanctum Monograph (Volumes I–IV) + Executable Worked Examples"]
     end
@@ -121,7 +121,7 @@ with $240$ minimal norm-squared-$2$ roots ($112$ integer roots $(\pm 1, \pm 1, 0
 - **PLQ-0.75**: $0.78125\text{ bits/weight}$ ($6\text{b}/8\text{D} + \text{FP16 scale}/512$)
 - **PLQ-0.58**: $0.595625\text{ bits/weight}$ ($0.58\text{b base} + \text{FP16 scale}/1024$)
 
-- **Formalization**: [`lean/MatryoshkaPolytopeProof.lean`](lean/MatryoshkaPolytopeProof.lean), [`lean/UnbiasedQuantizationProof.lean`](lean/UnbiasedQuantizationProof.lean), [`docs/thesis/volume_2_higher_dimensional_spaces/proofs/E8RootNormInvariants.lean`](docs/thesis/volume_2_higher_dimensional_spaces/proofs/E8RootNormInvariants.lean).
+- **Formalization**: [`lean/MatryoshkaPolytopeProof.lean`](lean/MatryoshkaPolytopeProof.lean), [`lean/IMF/HardwareFusedDequantSpec.lean`](lean/IMF/HardwareFusedDequantSpec.lean), [`docs/thesis/volume_2_higher_dimensional_spaces/proofs/E8RootNormInvariants.lean`](docs/thesis/volume_2_higher_dimensional_spaces/proofs/E8RootNormInvariants.lean).
 
 ### 3.3 24-Dimensional Leech Lattice (Lambda_24) Mixture-of-Polytope-Experts (MoPE)
 
@@ -139,7 +139,7 @@ Hierarchical representations and optimizer momentum updates on negatively curved
 $$u \oplus_\kappa v = \frac{(1 + 2\kappa \langle u, v \rangle + \kappa \|v\|^2)u + (1 - \kappa \|u\|^2)v}{1 + 2\kappa \langle u, v \rangle + \kappa^2 \|u\|^2 \|v\|^2}$$
 
 strictly contracting trajectories inside the open ball without post-hoc norm clipping.
-- **Formalization**: [`lean/RiemannianLieGroup.lean`](lean/RiemannianLieGroup.lean), [`lean/GyrovectorCurvatureProof.lean`](lean/GyrovectorCurvatureProof.lean).
+- **Formalization**: [`lean/RiemannianLieGroup.lean`](lean/RiemannianLieGroup.lean).
 
 ### 3.5 Symplectic SO(8) / SO(4)^8 Cayley Geodesic Flows & Lyapunov Stability
 
@@ -148,7 +148,7 @@ Discrete-time state transitions evolve on orthogonal Lie groups via the rational
 $$R(\Omega) = (I - \Omega)(I + \Omega)^{-1} \in \mathrm{SO}(d), \qquad \Omega^\top = -\Omega \implies R^\top R = I$$
 
 Solved in $O(d)$ via rank-2 Sherman–Morrison–Woodbury (SMW) updates, undamped transitions conserve energy $\|R h_t\|^2 = \|h_t\|^2$ to machine precision, while damped updates $(1 - \eta) R h_t + u_t$ ($\eta \in (0,1)$) satisfy a strict discrete Lyapunov contraction bound $\|h_t\| \le \|u\|_{\max}/\eta$.
-- **Formalization**: [`docs/thesis/volume_1_dimensional_spaces/proofs/CayleyOrthogonal.lean`](docs/thesis/volume_1_dimensional_spaces/proofs/CayleyOrthogonal.lean), [`lean/SymplecticGeodesicProof.lean`](lean/SymplecticGeodesicProof.lean), [`lean/GeodesicEnergyProof.lean`](lean/GeodesicEnergyProof.lean), [`lean/SymplecticPhaseVolumeProof.lean`](lean/SymplecticPhaseVolumeProof.lean).
+- **Formalization**: [`docs/thesis/volume_1_dimensional_spaces/proofs/CayleyOrthogonal.lean`](docs/thesis/volume_1_dimensional_spaces/proofs/CayleyOrthogonal.lean), [`lean/CayleyNormPreservation.lean`](lean/CayleyNormPreservation.lean), [`lean/SymplecticSkewSymmetry.lean`](lean/SymplecticSkewSymmetry.lean), [`lean/GeodesicEnergyProof.lean`](lean/GeodesicEnergyProof.lean), [`lean/BasicMatrixLemmas.lean`](lean/BasicMatrixLemmas.lean).
 
 ### 3.6 Inter-Dimensional Symplectic Cayley Clutch & Impedance-Matched Amplifier Codec
 
@@ -212,20 +212,19 @@ All 21 core monograph distribution artifacts in `docs/thesis/` are cryptographic
 
 ---
 
-## 6. Formal Verification — Lean 4, Mathlib & The 4-State Epistemic Taxonomy
+## 6. Formal Verification — Lean 4, Mathlib & The Faithfulness Ledger
 
-All formal proofs compile against **Lean 4 (`v4.33.1`)** and **Mathlib (`v4.33.1`, rev `0df444a360`)** from both root [`lakefile.lean`](lakefile.lean) and [`lean_pilot/lakefile.toml`](lean_pilot/lakefile.toml). Across **454+ Lean 4 files** (`211` under `lean/`, `156` under `lean_pilot/Pilot/`, and `87` across Monograph Volumes I–IV), `scripts/verify_lean4_axioms.py` and `scripts/verify_mathlib_proof_integrity.py --all --strict` enforce:
+All formal proofs compile against **Lean 4 (`v4.33.1`)** and **Mathlib (`v4.33.1`, rev `0df444a360`)** from root [`lakefile.lean`](lakefile.lean). Across **154 Lean 4 modules** (`66` under `lean/`, `87` across Monograph Volumes I–IV, and `1` under `proofs/lean/IMF/`), [`scripts/verify_lean4_axioms.py`](scripts/verify_lean4_axioms.py), [`scripts/verify_mathlib_proof_integrity.py`](scripts/verify_mathlib_proof_integrity.py), and [`docs/reports/lean-faithfulness-ledger/IMF-LEAN-FAITHFULNESS-LEDGER.md`](docs/reports/lean-faithfulness-ledger/IMF-LEAN-FAITHFULNESS-LEDGER.md) enforce:
 - **Zero `sorry` / `admit`** in executable code.
 - **Zero custom `axiom` declarations**—every proved theorem depends exclusively on Lean's standard foundational axioms (`propext`, `Classical.choice`, `Quot.sound`) per [`AXIOMS.md`](AXIOMS.md).
+- **Strict Name Faithfulness (`0 OVERCLAIM`, `0 TEMPLATE`, `0 UNRESOLVED` in `lean/`)**—every file name and theorem declaration in `lean/` states only what its Lean signature and proof actually establish:
 
-To prevent semantic overclaiming on classical or open mathematics, every module in `lean/` follows a strict **Four-State Epistemic Classification**:
+| Ledger Status | Count in `lean/` | Meaning & Naming Discipline | Representative Modules in `lean/` |
+| :--- | :---: | :--- | :--- |
+| **`FAITHFUL`** | **54** | Statement carries the result named by the file/declaration, and the proof establishes it (`0 sorry`, CIC axioms only). | `CayleyNormPreservation.lean`, `HodgeIndexTheoremProof.lean`, `LeechSpherePackingProof.lean`, `PvsNPDecomposition.lean`, `RiemannianLieGroup.lean`, `RingMagnetNeutralPlaneProof.lean`, `LegendreSlopeInvolution.lean`, `MatrixTraceFacts.lean`, `InnerProductSpaceFacts.lean`, `SymplecticSkewSymmetry.lean`, `BasicMatrixLemmas.lean`, `lean/IMF/OrthogonalClutchSpec.lean`, `lean/IMF/CognitiveFlowSpec.lean`, `lean/IMF/IMFFileFormatSpec.lean`, `lean/IMF/MatrixNormFacts.lean` |
+| **`WRAPPER`** | **12** | Statement carries the named classical theorem and applies the matching Mathlib theorem directly. | `CasimirInvariantProof.lean`, `ChevalleyWarningTheoremProof.lean`, `CliffordRepresentationTheoremProof.lean`, `FrobeniusKernelTheoremProof.lean`, `HilbertNullstellensatzProof.lean`, `JordanHolderTheoremProof.lean`, `MaschkeSemisimplicityProof.lean`, `MatryoshkaPolytopeProof.lean`, `NakayamasLemmaProof.lean`, `SchursLemmaProof.lean`, `WedderburnArtinTheoremProof.lean`, `ZariskiMainTheoremProof.lean` |
 
-| State | Meaning & Naming Discipline | Representative Modules in `lean/` |
-| :--- | :--- | :--- |
-| **`PROVED`** | Proves the named mathematical theorem in full generality using Mathlib types and terms (`0 sorry`, CIC axioms only). | `ChevalleyWarningTheoremProof.lean`, `HilbertNullstellensatzProof.lean`, `NakayamasLemmaProof.lean`, `KrullsIntersectionTheoremProof.lean`, `ArtinReesLemmaProof.lean`, `MaschkeSemisimplicityProof.lean`, `SchursLemmaProof.lean`, `WedderburnArtinTheoremProof.lean`, `NielsenSchreierTheoremProof.lean`, `SchurZassenhausProof.lean` |
-| **`MODEL`** | Proves non-trivial algebraic, geometric, or dynamical bounds on an explicit concrete mathematical model (`0 sorry`, CIC axioms only). | `CayleyNormPreservation.lean`, `RiemannianLieGroup.lean`, `MatryoshkaPolytopeProof.lean`, `UnbiasedQuantizationProof.lean`, `LeechSpherePackingProof.lean`, `GyrovectorCurvatureProof.lean`, `OrthoplexVolumeConservationProof.lean`, `SymplecticPhaseVolumeProof.lean` |
-| **`STATED`** | States open conjectures (e.g., Birch–Swinnerton-Dyer, Tate, Hodge, Novikov, Baum–Connes) or frontier literature results via Mathlib's `proof_wanted` macro—type-checked, adding **zero axioms** and claiming **no proof**. | `MotivicBirchSwinnertonDyerProof.lean`, `MotivicTateConjectureProof.lean`, `MotivicBaumConnesProof.lean`, `BlochKatoConjectureProof.lean` |
-| **`NOTES` / `keep-core`** | Architectural domain specifications (`NOTES`) and pure Lean 4 core state-machine specs (`9` `-- imf:keep-core` files under `lean/IMF/`). | `lean/IMF/CognitiveFlowSpec.lean`, `lean/IMF/OrthogonalClutchSpec.lean`, `lean/IMF/IMFFileFormatSpec.lean`, `lean/IMF/RiemannianAdamW.lean` |
+> **Historical Archive Note:** [`proofs/archives/imf_lean_mathlib_proofs_complete.zip`](proofs/archives/imf_lean_mathlib_proofs_complete.zip) and [`docs/thesis/proofs/imf_lean_mathlib_proofs_complete.zip`](docs/thesis/proofs/imf_lean_mathlib_proofs_complete.zip) are frozen historical snapshots predating the `lean/` faithfulness audit and `lean_pilot/` removal, and are superseded by the live `66`-module `lean/` tree and [`IMF-LEAN-FAITHFULNESS-LEDGER.md`](docs/reports/lean-faithfulness-ledger/IMF-LEAN-FAITHFULNESS-LEDGER.md).
 
 ---
 
@@ -375,8 +374,7 @@ cd tools/metis-vscode && ./.build/electron/imf-mss-void .
 │   └── visualizers/           # Interactive 3D WebGL polytope & spectral visualizers
 ├── hardware/                  # SystemVerilog RTL coprocessor modules (imf_lie_polytope_router.sv)
 ├── imf/                       # 636 Python modules: Lie SSMs, Triton kernels, PLQ, GWT/IIT loop, Council, Sandbox
-├── lean/                      # 211 Lean 4 formal modules (PROVED, MODEL, STATED, NOTES, keep-core)
-├── lean_pilot/                # 156 Mathlib-certified pilot formalization modules
+├── lean/                      # 66 name-faithful Lean 4 + Mathlib modules (54 FAITHFUL, 12 WRAPPER)
 ├── papers/                    # 1,528 research treatises across Phases 1–6
 ├── scripts/                   # Pipeline orchestrators, API server, Lean/Mathlib linters & verifiers
 ├── tests/                     # 90 PyTest invariant, parity, quantization & forensic regression suites

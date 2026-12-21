@@ -111,14 +111,9 @@ jobs:
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Check Lean Pilot Files (Zero Sorry, Zero Custom Axioms)
+      - name: Verify Lean 4 Kernel Axioms (Zero Sorry, Zero Custom Axioms)
         run: |
-          cd lean_pilot
           lake exe cache get
-          lake build 2>&1 | tee pilot_build.log
-          ! grep -i "declaration uses 'sorry'" pilot_build.log
-          ! grep -i "sorryAx" pilot_build.log
-          cd ..
           python3 scripts/verify_lean4_axioms.py
 
       - name: Run Pytest Test Suites

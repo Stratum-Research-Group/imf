@@ -32,14 +32,11 @@ jobs:
 
       - name: "Check Module Axioms via #print axioms & AXIOMS.md allowlist"
         run: |
-          cd lean_pilot
-          lake exe cache get || true
-          lake clean Pilot.LieRollingCacheStability || true
-          lake build Pilot.LieRollingCacheStability 2>&1 | tee module83_build.log
-          grep -E "Built Pilot.LieRollingCacheStability|Replayed Pilot.LieRollingCacheStability" module83_build.log
+          rm -f .lake/build/lib/lean/LieRollingCacheStability.olean*
+          lake build LieRollingCacheStability 2>&1 | tee module83_build.log
+          grep -E "Built LieRollingCacheStability|Replayed LieRollingCacheStability" module83_build.log
           ! grep -i "sorryAx" module83_build.log
-          echo "Pilot.LieRollingCacheStability verified: strictly 0 sorryAx"
-          cd ..
+          echo "LieRollingCacheStability verified: strictly 0 sorryAx"
           test -f AXIOMS.md
           python3 - <<'PY'
           import re, sys

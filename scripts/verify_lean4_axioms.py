@@ -4,8 +4,8 @@ scripts/verify_lean4_axioms.py
 Automated Lean 4 Lake Build and Axiomatic Syntax Verifier.
 Audits all formal proof modules across the entire repository:
 - `lean/`
-- `lean_pilot/Pilot/`
 - `docs/thesis/volume_*/proofs/`
+- `proofs/lean/IMF/`
 """
 import os
 import sys
@@ -21,13 +21,13 @@ REPORT_PATH = os.path.join(PROOFS_DIR, "LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.m
 AXIOMS_PATH = "AXIOMS.md"
 os.makedirs(PROOFS_DIR, exist_ok=True)
 
-print("[*] Phase 1: Running Lean 4 Lake Build (root: lean, Pilot, ThesisVol1-4)...")
+print("[*] Phase 1: Running Lean 4 Lake Build (root: lean, ThesisVol1-4, ProofsIMF)...")
 build_res = subprocess.run(["lake", "build"], capture_output=True, text=True)
 if build_res.returncode != 0:
     print(f"[-] Root lake build failed with exit code {build_res.returncode}:\n{build_res.stderr}")
     sys.exit(1)
 
-lake_output = f"root lake exit={build_res.returncode} (covers lean, Pilot, ThesisVol1-4)"
+lake_output = f"root lake exit={build_res.returncode} (covers lean, ThesisVol1-4, ProofsIMF)"
 print(f"[+] Lake build result: {lake_output}")
 
 
@@ -79,7 +79,6 @@ from concurrent.futures import ThreadPoolExecutor
 
 SRC_DIRS = [
     "lean",
-    "lean_pilot",
     "proofs/lean/IMF",
     "docs/thesis/volume_1_dimensional_spaces/proofs",
     "docs/thesis/volume_2_higher_dimensional_spaces/proofs",
@@ -193,21 +192,8 @@ def _run_axiom_batch(idx_and_grp):
             os.remove(tmp)
 
 
-# Separate IMF/Thesis from Pilot first so `Pilot.KillingForm` (which defines `def killing_form` at root
-# namespace) never shares a batch with `ThesisVol1-4`'s `KillingForm` module
-imf_and_thesis = [
-    (r, names) for r, names in audit_targets
-    if (
-        r.startswith("IMF.")
-        or r in {"ComplexityFoundations", "PvsNPDecomposition", "KTheoryDBrane"}
-        or (not r.startswith("Pilot.") and any(os.path.exists(os.path.join(d, r + ".lean")) for d in SRC_DIRS[3:]))
-    )
-]
-pilot_only = [
-    (r, names) for r, names in audit_targets
-    if r.startswith("Pilot.")
-]
-non_colliding_batches = _partition_non_colliding(imf_and_thesis) + _partition_non_colliding(pilot_only)
+# Audit 100% of lakefile root modules with theorems (no Pilot-era subset filter)
+non_colliding_batches = _partition_non_colliding(audit_targets)
 with ThreadPoolExecutor(max_workers=min(4, max(1, len(non_colliding_batches)))) as ex:
     for checked_n, fails in ex.map(_run_axiom_batch, enumerate(non_colliding_batches)):
         axiom_checked += checked_n
@@ -247,15 +233,13 @@ print(f"[+] {AXIOMS_PATH} validated: {axioms_rows_checked} rows strictly within 
 
 # Comprehensive scan covering 100% of proof files
 lean_files = sorted(set(
-    glob.glob("lean/*.lean") + 
-    glob.glob("lean/**/*.lean", recursive=True) + 
-    glob.glob("lean_pilot/Pilot/**/*.lean", recursive=True) +
-    glob.glob("lean_pilot/Pilot/*.lean") +
+    glob.glob("lean/*.lean") +
+    glob.glob("lean/**/*.lean", recursive=True) +
     glob.glob("docs/thesis/volume_*/proofs/*.lean") +
     glob.glob("proofs/lean/IMF/*.lean")
 ))
 
-print(f"[*] Phase 2: Scanning {len(lean_files)} proof modules across repo, pilot, and thesis...")
+print(f"[*] Phase 2: Scanning {len(lean_files)} proof modules across lean, thesis, and proofs...")
 
 audited_modules = []
 total_theorems = 0

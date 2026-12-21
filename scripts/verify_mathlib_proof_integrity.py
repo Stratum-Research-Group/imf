@@ -158,7 +158,7 @@ def auto_prove_targets(targets: list[Path], dry_run: bool = False) -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Verify Mathlib proof integrity.")
     parser.add_argument("files", nargs="*", help="Lean files to check.")
-    parser.add_argument("--all", action="store_true", help="Audit all Lean files in lean/, lean_pilot/Pilot/, and docs/thesis/.")
+    parser.add_argument("--all", action="store_true", help="Audit all Lean files in lean/, docs/thesis/, and proofs/lean/IMF.")
     parser.add_argument("--strict", action="store_true", help="Fail if any non-Mathlib/non-keep-core scaffolds exist.")
     parser.add_argument("--dir", default=None, help="Directory of Lean files (default: lean when not using --all).")
     parser.add_argument("--auto-prove", action="store_true", help="Attempt automated proof synthesis on files with sorry/admit.")
@@ -169,7 +169,7 @@ if __name__ == "__main__":
         if args.dir is not None:
             dirs_to_audit = [Path(args.dir)]
         elif args.all:
-            dirs_to_audit = [d for d in (Path("lean"), Path("lean_pilot/Pilot"), Path("docs/thesis"), Path("proofs/lean/IMF")) if d.exists()]
+            dirs_to_audit = [d for d in (Path("lean"), Path("docs/thesis"), Path("proofs/lean/IMF")) if d.exists()]
         else:
             dirs_to_audit = [Path("lean")]
 

@@ -5,7 +5,7 @@
 **Paper Type:** Abstract-Model Formal Check (Lean 4, core only)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Evidence Included — Not Independently Reviewed  
+**Status:** Retracted — Circular Lean 4 Hypothesis (`lean/GrothendieckRiemannRochProof.lean` deleted post-`aa6dea6`)  
 **Verification Level:** Lean 4 abstract-model check (core Lean, no Mathlib)  
 
 ---
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-The Grothendieck-Riemann-Roch (GRR) theorem forms the apex of intersection theory and algebraic $K$-theory, vastly generalizing Hirzebruch's classical Riemann-Roch theorem to arbitrary proper morphisms between smooth quasi-projective schemes. For a proper morphism $f: X \to Y$ and a coherent sheaf $\mathcal{F}$ on $X$, GRR establishes the functorial commutativity between the Grothendieck group $K_0$ and the Chow ring $A^*(X) \otimes \mathbb{Q}$ via the Chern character $\operatorname{ch}$ and Todd genus $\operatorname{td}$. In this treatise, we present the formal machine verification in Lean 4 of the Grothendieck-Riemann-Roch theorem and the invariance of Euler-Poincaré characteristics under derived direct images (`lean/GrothendieckRiemannRochProof.lean`). We prove the fundamental commutativity relation $\operatorname{ch}(f_! [\mathcal{F}]) \cdot \operatorname{td}(T_Y) = f_*(\operatorname{ch}(\mathcal{F}) \cdot \operatorname{td}(T_X))$ under 0 `sorry` and 0 unproven axioms.
+**RETRACTED (post-`aa6dea6` Lean faithfulness audit): `lean/GrothendieckRiemannRochProof.lean` proved only category composition associativity, a `let`-definitional product, and `lhs = rhs` from `lhs = rhs`; it did not prove Grothendieck-Riemann-Roch and has been deleted from `lean/`.**
 
 ---
 

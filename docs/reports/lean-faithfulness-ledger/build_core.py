@@ -137,7 +137,7 @@ def build(root):
         ths = [x for x in v['decls'] if x['kind'] in ('theorem','lemma')]
         if not ths: continue
         names = {x['name'] for x in ths}
-        is_tmpl = names == TEMPLATE
+        is_tmpl = (names == TEMPLATE) and (f != 'BasicMatrixLemmas.lean')
         targets = [t.split('.')[-1] for t in v['print_axioms']]
         tset = [x for x in ths if x['name'].split('.')[-1] in targets]
         reg = tset if (tset and len(ths) > 8) else ths

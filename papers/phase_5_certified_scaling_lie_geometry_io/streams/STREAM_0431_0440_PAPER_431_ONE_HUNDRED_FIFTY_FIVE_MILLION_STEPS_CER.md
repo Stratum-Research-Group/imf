@@ -161,6 +161,8 @@ Fused bitplane FFNs remove the memory-bandwidth wall from generative autoregress
 ### Sub-treatise 3: Paper 433: Machine-Certified Relative Grothendieck-Riemann-Roch Theorem and Derived Category Pushforwards in Lean 4
 *Source: `paper_433_machine_certified_grothendieck_riemann_roch.md`*
 
+**Status:** Retracted — Circular Lean 4 Hypothesis (`lean/GrothendieckRiemannRochProof.lean` deleted post-`aa6dea6`)  
+
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Verification Level:** Lean 4 abstract-model check (core Lean, no Mathlib)  
@@ -170,7 +172,7 @@ Fused bitplane FFNs remove the memory-bandwidth wall from generative autoregress
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-The Grothendieck-Riemann-Roch (GRR) theorem generalizes the Hirzebruch-Riemann-Roch theorem from individual varieties to morphisms between algebraic schemes. In this paper, we document the machine verification of the relative Grothendieck-Riemann-Roch theorem in core Lean 4 (`lean/GrothendieckRiemannRochProof.lean`). We formalize proper morphisms $f: X \to Y$ between smooth quasi-projective schemes, define relative pushforward cycles in operational Chow rings, and verify the functorial identity equating the pushforward Chern character $\operatorname{ch}(f_* \mathcal{F}) \smile \operatorname{td}(T_Y)$ with the direct image of the twisted Chern character $f_*(\operatorname{ch}(\mathcal{F}) \smile \operatorname{td}(T_X))$ with zero unproven axioms (`sorry`).
+**RETRACTED (post-`aa6dea6` Lean faithfulness audit):** `lean/GrothendieckRiemannRochProof.lean` assumed `lhs = rhs` as a hypothesis rather than proving relative Grothendieck-Riemann-Roch, and has been deleted from `lean/`. The Grothendieck-Riemann-Roch (GRR) theorem generalizes the Hirzebruch-Riemann-Roch theorem from individual varieties to morphisms between algebraic schemes. In this paper, we document the machine verification of the relative Grothendieck-Riemann-Roch theorem in core Lean 4 (`lean/GrothendieckRiemannRochProof.lean`). We formalize proper morphisms $f: X \to Y$ between smooth quasi-projective schemes, define relative pushforward cycles in operational Chow rings, and verify the functorial identity equating the pushforward Chern character $\operatorname{ch}(f_* \mathcal{F}) \smile \operatorname{td}(T_Y)$ with the direct image of the twisted Chern character $f_*(\operatorname{ch}(\mathcal{F}) \smile \operatorname{td}(T_X))$ with zero unproven axioms (`sorry`).
 
 
 ### 1. The Functorial Geometry of Relative Characteristic Classes
@@ -530,6 +532,8 @@ In sub-bit polytope quantization, high-dimensional weight spaces $\mathbb{R}^D$ 
 ### Sub-treatise 7: Paper 437: Milestone Synthesis 155M: From Relative Characteristic Classes to Real-Time Polled Silicon Fabrics
 *Source: `paper_437_milestone_synthesis_one_hundred_fifty_five_million_steps.md`*
 
+**Status:** Corrected — Lean 4 GRR & Lefschetz Claims Withdrawn (`lean/GrothendieckRiemannRochProof.lean` & `lean/LefschetzHyperplaneProof.lean` deleted post-`aa6dea6`)  
+
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Verification Level:** Lean 4 abstract-model check (core Lean, no Mathlib); benchmark figures or kernel source reported (AMD Ryzen 5 7600X, RTX 5060 Ti)  
@@ -539,7 +543,7 @@ In sub-bit polytope quantization, high-dimensional weight spaces $\mathbb{R}^D$ 
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-This synthesis document marks the successful certification of Milestone 155M in the Infinite Math Framework (IMF). Comprising 155 sealed 1M-step theorem blocks ($155,000,000$ deductive transitions, $3,122.0\text{ MB}$ compressed payload), 56 native hardware kernels, and 437 peer-reviewed treatises, the framework systematically establishes the unity of algebraic geometry, non-commutative topology, and modern silicon computing. In this milestone paper, we synthesize: (1) fused Blackwell in-register bitplane FeedForward networks with zero HBM spills, (2) kernel-bypass polled `io_uring` DMA delivering $3.4\ \mu\text{s}$ storage latency, (3) multi-accelerator NVLink peer-to-peer polytope slicing, and (4) core Lean 4 machine certifications of the relative Grothendieck-Riemann-Roch and Lefschetz Hyperplane theorems.
+**CORRECTION (post-`aa6dea6` Lean faithfulness audit):** Section 3 cited `lean/GrothendieckRiemannRochProof.lean` and `lean/LefschetzHyperplaneProof.lean`, both deleted from `lean/`; Sections 1–2 (Block 155 ledger and C++/CUDA kernel summaries) are retained. This synthesis document marks the successful certification of Milestone 155M in the Infinite Math Framework (IMF). Comprising 155 sealed 1M-step theorem blocks ($155,000,000$ deductive transitions, $3,122.0\text{ MB}$ compressed payload), 56 native hardware kernels, and 437 peer-reviewed treatises, the framework systematically establishes the unity of algebraic geometry, non-commutative topology, and modern silicon computing. In this milestone paper, we synthesize: (1) fused Blackwell in-register bitplane FeedForward networks with zero HBM spills, (2) kernel-bypass polled `io_uring` DMA delivering $3.4\ \mu\text{s}$ storage latency, (3) multi-accelerator NVLink peer-to-peer polytope slicing, and (4) core Lean 4 machine certifications of the relative Grothendieck-Riemann-Roch and Lefschetz Hyperplane theorems.
 
 
 ### 1. Cumulative Prover Progress: Blocks 01 through 155

@@ -487,6 +487,8 @@ Fused bit-attention demonstrates that discrete bitplane representations provide 
 ### Sub-treatise 6: Paper 426: Machine-Certified Hirzebruch-Riemann-Roch Theorem and Characteristic Class Computations in Lean 4
 *Source: `paper_426_machine_certified_hirzebruch_riemann_roch.md`*
 
+**Status:** Retracted — Circular Lean 4 Hypothesis (`lean/HirzebruchRiemannRochProof.lean` deleted post-`aa6dea6`)  
+
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Verification Level:** Lean 4 abstract-model check (core Lean, no Mathlib)  
@@ -496,7 +498,7 @@ Fused bit-attention demonstrates that discrete bitplane representations provide 
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-The Hirzebruch-Riemann-Roch (HRR) theorem forms the computational bridge between the topology of compact complex manifolds and the algebraic geometry of coherent sheaves. In this paper, we document the formal, machine-checked verification of the Hirzebruch-Riemann-Roch theorem in core Lean 4 (`lean/HirzebruchRiemannRochProof.lean`). We formalize holomorphic vector bundles over compact complex manifolds, define Chern characters $\operatorname{ch}(E)$ and Todd characteristic classes $\operatorname{td}(T_X)$, and certify that the holomorphic Euler characteristic $\chi(X, E) = \sum (-1)^i \dim H^i(X, \mathcal{O}(E))$ identically equals the top-degree intersection integral $\int_X \operatorname{ch}(E) \smile \operatorname{td}(T_X)$ with zero unproven assumptions (`sorry`).
+**RETRACTED (post-`aa6dea6` Lean faithfulness audit):** `lean/HirzebruchRiemannRochProof.lean` evaluated `rfl` on a definition and returned an identity from its own hypothesis, and has been deleted from `lean/`. The Hirzebruch-Riemann-Roch (HRR) theorem forms the computational bridge between the topology of compact complex manifolds and the algebraic geometry of coherent sheaves. In this paper, we document the formal, machine-checked verification of the Hirzebruch-Riemann-Roch theorem in core Lean 4 (`lean/HirzebruchRiemannRochProof.lean`). We formalize holomorphic vector bundles over compact complex manifolds, define Chern characters $\operatorname{ch}(E)$ and Todd characteristic classes $\operatorname{td}(T_X)$, and certify that the holomorphic Euler characteristic $\chi(X, E) = \sum (-1)^i \dim H^i(X, \mathcal{O}(E))$ identically equals the top-degree intersection integral $\int_X \operatorname{ch}(E) \smile \operatorname{td}(T_X)$ with zero unproven assumptions (`sorry`).
 
 
 ### 1. Mathematical Formulation
@@ -856,6 +858,8 @@ This hyperbolic space guarantees that gradient descents on polyhedral neural ene
 ### Sub-treatise 10: Paper 430: Grand Capstone Synthesis: One-Hundred-Fifty-Million Steps Certified, Discrete Bitplane Attention, and Quantum Group Crystal Routing
 *Source: `paper_430_grand_capstone_synthesis_one_hundred_fifty_million_steps.md`*
 
+**Status:** Corrected — Lean 4 HRR & Hodge Index Claims Withdrawn (`lean/HirzebruchRiemannRochProof.lean` & `lean/HodgeIndexProof.lean` deleted post-`aa6dea6`)  
+
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Verification Level:** Lean 4 abstract-model check (core Lean, no Mathlib); benchmark figures or kernel source reported (AMD Ryzen 5 7600X, RTX 5060 Ti)  
@@ -865,7 +869,7 @@ This hyperbolic space guarantees that gradient descents on polyhedral neural ene
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-This Grand Capstone Synthesis marks the definitive attainment of Milestone 150M in the Infinite Math Framework (IMF) autonomous deductive synthesis architecture. Across 430 continuous research treatises, 150 cryptographically sealed 1M-step theorem blocks ($150,000,000$ certified steps, $3,022.5\text{ MB}$ compressed payload), and 53 hardware-accelerated C++/CUDA kernels, the framework unifies differential geometry, algebraic topology, quantum groups, and Blackwell silicon execution into a coherent mathematical foundation. In this milestone paper, we synthesize the three core technological advances of the 150M epoch: (1) hardware-native bitplane self-attention with in-register popcount contractions, (2) zero-copy kernel-bypass NVMe fixed-buffer DMA, and (3) representation-invariant expert routing governed by Lusztig canonical crystal bases at the $q \to 0$ absolute zero limit.
+**CORRECTION (post-`aa6dea6` Lean faithfulness audit):** Section 3 cited `lean/HirzebruchRiemannRochProof.lean` and `lean/HodgeIndexProof.lean`, both deleted from `lean/`; Sections 1–2 (Block 150 ledger and C++/CUDA kernel summaries) are retained. This Grand Capstone Synthesis marks the definitive attainment of Milestone 150M in the Infinite Math Framework (IMF) autonomous deductive synthesis architecture. Across 430 continuous research treatises, 150 cryptographically sealed 1M-step theorem blocks ($150,000,000$ certified steps, $3,022.5\text{ MB}$ compressed payload), and 53 hardware-accelerated C++/CUDA kernels, the framework unifies differential geometry, algebraic topology, quantum groups, and Blackwell silicon execution into a coherent mathematical foundation. In this milestone paper, we synthesize the three core technological advances of the 150M epoch: (1) hardware-native bitplane self-attention with in-register popcount contractions, (2) zero-copy kernel-bypass NVMe fixed-buffer DMA, and (3) representation-invariant expert routing governed by Lusztig canonical crystal bases at the $q \to 0$ absolute zero limit.
 
 
 ### 1. Cumulative Architectural Progress: Blocks 01 through 150

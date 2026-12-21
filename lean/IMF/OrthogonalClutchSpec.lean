@@ -1,6 +1,6 @@
 -- imf:keep-core
 import Mathlib
-import Pilot.CayleyOrthogonal
+import CayleyOrthogonal
 
 open Matrix
 

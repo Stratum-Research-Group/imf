@@ -5,7 +5,7 @@
 **Paper Type:** Abstract-Model Formal Check (Lean 4, core only)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Evidence Included — Not Independently Reviewed  
+**Status:** Retracted — Circular Lean 4 Hypothesis (`lean/HirzebruchRiemannRochProof.lean` deleted post-`aa6dea6`)  
 **Verification Level:** Lean 4 abstract-model check (core Lean, no Mathlib)  
 
 ---
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-The Hirzebruch-Riemann-Roch (HRR) theorem forms the computational bridge between the topology of compact complex manifolds and the algebraic geometry of coherent sheaves. In this paper, we document the formal, machine-checked verification of the Hirzebruch-Riemann-Roch theorem in core Lean 4 (`lean/HirzebruchRiemannRochProof.lean`). We formalize holomorphic vector bundles over compact complex manifolds, define Chern characters $\operatorname{ch}(E)$ and Todd characteristic classes $\operatorname{td}(T_X)$, and certify that the holomorphic Euler characteristic $\chi(X, E) = \sum (-1)^i \dim H^i(X, \mathcal{O}(E))$ identically equals the top-degree intersection integral $\int_X \operatorname{ch}(E) \smile \operatorname{td}(T_X)$ with zero unproven assumptions (`sorry`).
+**RETRACTED (post-`aa6dea6` Lean faithfulness audit): `lean/HirzebruchRiemannRochProof.lean` proved `chi = deg + 1 - g` by `rfl` on a definition and returned an identity from its own hypothesis; it did not prove Hirzebruch-Riemann-Roch and has been deleted from `lean/`.**
 
 ---
 

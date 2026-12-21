@@ -73,8 +73,8 @@ def test_phase6_papers_clean_markdown_and_honesty():
 
 def test_automate_megagym_dry_run_and_lean_models():
     for lf in [
-        "lean/MotivicRiemannHilbertIrregularProof.lean",
-        "lean/MotivicFourierLaplaceDeligneProof.lean",
+        "lean/MatrixTraceFacts.lean",
+        "lean/LegendreSlopeInvolution.lean",
     ]:
         assert Path(lf).exists()
         txt = Path(lf).read_text(encoding="utf-8")
@@ -86,12 +86,12 @@ def test_automate_megagym_dry_run_and_lean_models():
             "scripts/automate_megagym_epoch.py",
             "--start", "5601",
             "--end", "5650",
-            "--domain", "Irregular Riemann-Hilbert",
+            "--domain", "Matrix Trace & Legendre Involution",
             "--stream-range", "2011_2020",
             "--paper-id", "2011",
             "--paper-slug", "DRY_RUN_TEST",
             "--paper-title", "Dry Run Test",
-            "--lean-file", "lean/MotivicRiemannHilbertIrregularProof.lean",
+            "--lean-file", "lean/LegendreSlopeInvolution.lean",
             "--dry-run",
         ],
         capture_output=True,

@@ -5,7 +5,7 @@
 **Paper Type:** Abstract-Model Formal Check (Lean 4, core only)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Evidence Included — Not Independently Reviewed  
+**Status:** Retracted — Circular Lean 4 Hypothesis (`lean/AtiyahSingerProof.lean` deleted post-`aa6dea6`)  
 **Verification Level:** Lean 4 abstract-model check (core Lean, no Mathlib)  
 
 ---
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-The Atiyah-Singer Index Theorem is celebrated as one of the pinnacle achievements of twentieth-century mathematics, uniting differential equations, algebraic topology, and differential geometry into a single overarching formula. In this paper, we document the formal machine verification of the Atiyah-Singer Index Theorem in core Lean 4 (`lean/AtiyahSingerProof.lean`). We formalize compact Riemannian manifolds, elliptic differential operators $D$, and certify the exact equality between the analytical index $\operatorname{ind}_{\text{analytic}}(D) = \dim \ker D - \dim \operatorname{coker} D$ and the topological index $\operatorname{ind}_{\text{topological}}(D) = \int_{T^*X} \operatorname{ch}(\sigma(D)) \smile \pi^*(\operatorname{td}(T_X \otimes \mathbb{C}))$, specializing to the Dirac operator on spin manifolds and the Gauss-Bonnet-Chern theorem with zero unproven assumptions (`sorry`).
+**RETRACTED (post-`aa6dea6` Lean faithfulness audit): `lean/AtiyahSingerProof.lean` assumed its conclusion (`h : analytic_val = topo_val`) as an explicit hypothesis rather than proving the Atiyah-Singer index theorem, and has been deleted from `lean/`.**
 
 ---
 

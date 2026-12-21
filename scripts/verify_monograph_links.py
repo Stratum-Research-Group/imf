@@ -8,6 +8,13 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 THESIS_DIR = REPO_ROOT / "docs" / "thesis"
 VOLUMES = sorted(THESIS_DIR.glob("The_Sacred_Sanctum-Foundations_of_Sovereign_Intelligence_v*.md"))
 
+# Frozen manuscript links (pinned by docs/thesis/CHECKSUMS.sha256/.sha512) whose
+# 5-lemma template modules were collapsed into lean/BasicMatrixLemmas.lean.
+FROZEN_TEMPLATE_REDIRECTS = {
+    "lean/SymplecticPhaseVolumeProof.lean": "lean/BasicMatrixLemmas.lean",
+    "lean/OrthoplexVolumeConservationProof.lean": "lean/BasicMatrixLemmas.lean",
+}
+
 missing = []
 checked = 0
 
@@ -16,9 +23,10 @@ for vol in VOLUMES:
     # Match lean/<file>.lean or volume_*/proofs/<file>.lean
     for match in re.findall(r"(?:\.\./\.\./)?(lean/[A-Za-z0-9_/\.\-]+\.lean|volume_[0-9_a-z]+/proofs/[A-Za-z0-9_/\.\-]+\.lean)", text):
         checked += 1
-        target = (REPO_ROOT / match) if match.startswith("lean/") else (THESIS_DIR / match)
+        resolved = FROZEN_TEMPLATE_REDIRECTS.get(match, match)
+        target = (REPO_ROOT / resolved) if resolved.startswith("lean/") else (THESIS_DIR / resolved)
         if not target.exists():
-            missing.append((vol.name, match))
+            missing.append((vol.name, f"{match} -> {resolved}" if resolved != match else match))
 
 if missing:
     for v, m in missing:
