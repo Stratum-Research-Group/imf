@@ -199,16 +199,16 @@ def main(root, commit, tree, outdir):
     H.append('<meta name="viewport" content="width=device-width,initial-scale=1">')
     H.append('<title>IMF Lean faithfulness ledger</title>')
     H.append('<style>%s</style></head><body><div class="wrap">' % CSS)
-    H.append('<header class="top"><div class="kicker">Stratum Research Group · imf · lean/</div>')
+    H.append('<header class="top"><div class="kicker">Stratum Research Group · imf · lean/ + docs/thesis/</div>')
     H.append('<h1>IMF Lean faithfulness ledger</h1>')
-    H.append('<p class="sub">What each theorem in <code>lean/</code> states, what its name claims, and what its proof '
+    H.append('<p class="sub">What each theorem in <code>lean/</code> and <code>docs/thesis/</code> states, what its name claims, and what its proof '
              'actually does. One entry per main theorem, every hypothesis its signature declares listed and '
              'classified against the named result.</p>')
     n_ths_total = sum(len([d for d in v['decls'] if d['kind'] in ('theorem', 'lemma')]) for v in data.values())
     meta_entries = ('%d entries + %d template files' % (len(real), len(tmpl))) if tmpl else ('%d entries' % len(real))
-    H.append('<div class="meta"><span>commit <code>%s</code></span><span>lean/ tree <code>%s</code></span>'
+    H.append('<div class="meta"><span>commit <code>%s</code></span><span>trees <code>%s</code></span>'
              '<span>%d files</span><span>%d theorems</span><span>%s</span></div></header>'
-             % (e(commit[:12]), e(tree[:12]), len(data), n_ths_total, meta_entries))
+             % (e(commit[:12]), e(tree), len(data), n_ths_total, meta_entries))
     H.append('<div class="counts">')
     for k in ORDER:
         H.append('<div class="card"><div class="n">%d</div><div class="l">%s</div></div>' % (c.get(k,0), k))
@@ -312,9 +312,9 @@ def main(root, commit, tree, outdir):
              'and %d of the %d top-level files end with <code>#print axioms</code> lines naming their targets, but those are '
              'requests to the kernel, not results. A build with Mathlib remains the check that closes it.</p>'
              % (top_level_with_prints, len(top_level_files)))
-    H.append('<footer>Generated from <code>lean/</code> at <code>%s</code> (tree <code>%s</code>). '
+    H.append('<footer>Generated from <code>lean/</code> and <code>docs/thesis/</code> at <code>%s</code> (trees <code>%s</code>). '
              'Counts: %d entries — %s. Hypothesis rows: %s.</footer>'
-             % (e(commit[:12]), e(tree[:12]), len(entries), ', '.join('%s %d' % (k, c.get(k,0)) for k in ORDER),
+             % (e(commit[:12]), e(tree), len(entries), ', '.join('%s %d' % (k, c.get(k,0)) for k in ORDER),
                 ', '.join('%s %d' % (k, hc.get(k,0)) for k in ['FAITHFUL','LEAN-ONLY','ASSUMED','CIRCULAR','TEMPLATE','UNRESOLVED'])))
     H.append('</div><script>%s</script></body></html>' % JS)
     doc = ''.join(H)

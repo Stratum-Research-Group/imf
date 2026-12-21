@@ -4,10 +4,10 @@ Two files are the deliverable and the rest is how they are made:
 
 - `index.html` — the page. Static, self-contained, no build step and no network: open it from disk or serve it. Sortable and filterable status table, one entry per theorem with its hypothesis table, colour-coded statuses, phone-first layout.
 - `IMF-LEAN-FAITHFULNESS-LEDGER.md` — the same record as a Markdown file, in the entry format of the `formal-economics` faithfulness ledger (`ledger/book-reference/_format.md`): one entry per main theorem, every hypothesis its Lean signature declares in a row with a status, one status table as the index.
-- `build_ledger.py` — regenerates both from a `lean/` directory. The rest of the `.py` files are its modules; `curated.py` holds the per-file adjudications and is meant to be edited when a claim is re-read.
+- `build_ledger.py` — regenerates both across `lean/` and `docs/thesis/`. The rest of the `.py` files are its modules; `curated.py` holds the per-file adjudications and fails closed on any `UNRESOLVED` entry.
 
 ```
-python3 build_ledger.py /path/to/imf/lean --out .
+python3 build_ledger.py --out .
 ```
 
 ## What it records

@@ -116,15 +116,57 @@ def binder_status(b, concl, claim_toks, struct_names, body, claim_text=''):
         return 'UNRESOLVED', 'the file states no claim in words; only the declaration name'
     return 'UNRESOLVED', 'the claim as written does not state this condition'
 
-def build(root):
-    files = []
-    for dp, _, fns in os.walk(root):
-        for fn in sorted(fns):
-            if fn.endswith('.lean'):
-                files.append(os.path.join(dp, fn))
+def _discover_lean_files(roots):
+    """Discover .lean files across one or more root directories or repo root.
+    Returns dict mapping stable display path -> parsed file dict."""
+    if isinstance(roots, (str, os.PathLike)):
+        roots = [str(roots)]
+    else:
+        roots = [str(r) for r in roots]
+    # If a single root is the repo root (contains both lean/ and docs/thesis/), expand automatically
+    if len(roots) == 1 and os.path.isdir(os.path.join(roots[0], 'lean')) and os.path.isdir(os.path.join(roots[0], 'docs', 'thesis')):
+        repo_root = os.path.abspath(roots[0])
+        scan_Specs = [
+            (os.path.join(repo_root, 'lean'), 'lean'),
+            (os.path.join(repo_root, 'docs', 'thesis'), 'docs/thesis'),
+        ]
+    elif len(roots) == 1:
+        r0 = os.path.abspath(roots[0])
+        base = os.path.basename(r0.rstrip(os.sep))
+        prefix = '' if base == 'lean' else base
+        scan_Specs = [(r0, prefix)]
+    else:
+        common = os.path.commonpath([os.path.abspath(r) for r in roots])
+        scan_Specs = []
+        for r in roots:
+            ra = os.path.abspath(r)
+            rel_prefix = os.path.relpath(ra, common).replace(os.sep, '/')
+            scan_Specs.append((ra, rel_prefix))
     data = {}
-    for f in sorted(files):
-        data[os.path.relpath(f, root)] = parse_file(f)
+    for dir_abs, prefix in scan_Specs:
+        if not os.path.isdir(dir_abs):
+            continue
+        for dp, _, fns in os.walk(dir_abs):
+            if '/.lake/' in (dp.replace(os.sep, '/') + '/'):
+                continue
+            for fn in sorted(fns):
+                if not fn.endswith('.lean'):
+                    continue
+                full = os.path.join(dp, fn)
+                rel = os.path.relpath(full, dir_abs).replace(os.sep, '/')
+                key = f"{prefix}/{rel}" if prefix else rel
+                data[key] = parse_file(full)
+    return data
+
+def _lookup_claim(f):
+    if f in CLAIMS:
+        return CLAIMS[f]
+    if f.startswith('lean/') and f[len('lean/'):] in CLAIMS:
+        return CLAIMS[f[len('lean/'):]]
+    return ('U', '', 'no adjudication recorded')
+
+def build(root):
+    data = _discover_lean_files(root)
     struct_names = set()
     repo_names = set()
     for v in data.values():
@@ -137,12 +179,12 @@ def build(root):
         ths = [x for x in v['decls'] if x['kind'] in ('theorem','lemma')]
         if not ths: continue
         names = {x['name'] for x in ths}
-        is_tmpl = (names == TEMPLATE) and (f != 'BasicMatrixLemmas.lean')
+        is_tmpl = (names == TEMPLATE) and (os.path.basename(f) != 'BasicMatrixLemmas.lean')
         targets = [t.split('.')[-1] for t in v['print_axioms']]
         tset = [x for x in ths if x['name'].split('.')[-1] in targets]
         reg = tset if (tset and len(ths) > 8) else ths
         head = re.sub(r'\s+',' ', re.sub(r'[/*!`#>-]','', v['headline'])).strip()
-        status, claimed, reason = CLAIMS.get(f, ('U','', 'no adjudication recorded'))
+        status, claimed, reason = _lookup_claim(f)
         if is_tmpl:
             status = 'T'
             claimed = claimed or 'the named result in the file title'
