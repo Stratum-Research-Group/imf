@@ -155,6 +155,65 @@ theorem offset_proof_cert_length  : layout_offset "proof_cert_length"  header_v2
 theorem offset_payload_crc        : layout_offset "payload_crc"        header_v2_layout = some 80 := rfl
 theorem offset_reserved           : layout_offset "reserved"           header_v2_layout = some 84 := rfl
 
+private def hexDigit (n : Nat) : Char :=
+  if n < 10 then Char.ofNat ('0'.toNat + n)
+  else Char.ofNat ('a'.toNat + (n - 10))
+
+private def byteToHex (b : Nat) : String :=
+  String.ofList [hexDigit ((b % 256) / 16), hexDigit (b % 16)]
+
+private def natToBEHex (n bytes : Nat) : String :=
+  (List.range bytes).reverse.foldl (fun acc i => acc ++ byteToHex ((n >>> (8 * i)) % 256)) ""
+
+private def natToLEHex (n bytes : Nat) : String :=
+  (List.range bytes).foldl (fun acc i => acc ++ byteToHex ((n >>> (8 * i)) % 256)) ""
+
+/-- Renders the 128-byte v2 header in `csrc/imf_reader.hpp` field order:
+    `magic` as 8 raw bytes (`"IMFMOD\x02\x00"`), integer fields little-endian, `reserved` as 44 zero bytes. -/
+def header_v2_hex (h : IMFHeaderV2) : String :=
+  natToBEHex h.magic 8 ++
+  natToLEHex h.version 4 ++
+  natToLEHex h.header_size 4 ++
+  natToLEHex h.json_meta_offset 8 ++
+  natToLEHex h.json_meta_length 8 ++
+  natToLEHex h.tensor_data_offset 8 ++
+  natToLEHex h.tensor_data_length 8 ++
+  natToLEHex h.total_file_size 8 ++
+  natToLEHex h.tensor_count 4 ++
+  natToLEHex h.flags 4 ++
+  natToLEHex h.proof_cert_offset 8 ++
+  natToLEHex h.proof_cert_length 8 ++
+  natToLEHex h.payload_crc 4 ++
+  String.ofList (List.replicate 88 '0')
+
+def example_v2_minimal : IMFHeaderV2 :=
+  { magic := IMF_V2_MAGIC, version := 2, header_size := 128
+  , json_meta_offset := 128, json_meta_length := 256
+  , tensor_data_offset := 4096, tensor_data_length := 8192
+  , total_file_size := 12288, tensor_count := 4, flags := 1
+  , proof_cert_offset := 0, proof_cert_length := 0
+  , payload_crc := 0, reserved := 0 }
+
+def example_v2_proof_cert : IMFHeaderV2 :=
+  { magic := IMF_V2_MAGIC, version := 2, header_size := 128
+  , json_meta_offset := 128, json_meta_length := 512
+  , tensor_data_offset := 4096, tensor_data_length := 16384
+  , total_file_size := 20480, tensor_count := 8, flags := 1
+  , proof_cert_offset := 20480, proof_cert_length := 1024
+  , payload_crc := 0, reserved := 0 }
+
+def example_v2_payload_crc : IMFHeaderV2 :=
+  { magic := IMF_V2_MAGIC, version := 2, header_size := 128
+  , json_meta_offset := 128, json_meta_length := 1024
+  , tensor_data_offset := 4096, tensor_data_length := 65536
+  , total_file_size := 69632, tensor_count := 16, flags := 1
+  , proof_cert_offset := 0, proof_cert_length := 0
+  , payload_crc := 0xDEADBEEF, reserved := 0 }
+
+#eval header_v2_hex example_v2_minimal
+#eval header_v2_hex example_v2_proof_cert
+#eval header_v2_hex example_v2_payload_crc
+
 theorem header_v2_byte_size_eq_layout :
     header_v2_byte_size = (header_v2_layout.foldl (fun acc (_, _, w) => acc + w) 0) := by
   rfl
