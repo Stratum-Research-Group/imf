@@ -644,7 +644,7 @@ The measurements in this volume were made on one deliberately ordinary machine: 
 This volume establishes five things, each with committed evidence:
 
 1. **The Memory Wall Is the Only Wall That Matters.** On this workstation, the arithmetic units can outrun the memory system by two orders of magnitude. The measured cache and memory hierarchy of the host CPU spans 54.8 GB/s at L1 to 32.4 GB/s at DDR5, and the measured device ceilings span 381.85 GB/s of GDDR7 device-to-device aggregate bandwidth down to 14.22 GB/s of pinned PCIe host-to-device throughput. Bandwidth, not arithmetic, sets the speed of structured memory.
-2. **Two Roads to the GPU, Each Mapped.** The Triton 3.9 JIT path carries 18 core kernel families across 30 shape permutations each, with 27 of 30 passing and the remaining 3 guarded by explicit out-of-memory guards. The native CUDA path compiles all 177 of 177 kernel sources into `.so` binaries (`149` `sm_120`, `27` `sm_75`, `1` `sm_89`), and all 22 of 22 swept `.so` kernel targets in `benchmarks/sweep_cuda_so_shapes.py` (with `15` targets passing `14/15` permutations, `4` passing `13/15`, `2` passing `11/15`, and `fused_blackwell_lie_rolling_kv` passing `1/15`) plus all 40 motivic/sparse CUDA kernels and 4 Leech/PLQ Torch extensions in `benchmarks/sweep_outstanding_all_permutations.py` compile, load, and execute across permutations.
+2. **Two Roads to the GPU, Each Mapped.** The Triton 3.9 JIT path carries 18 core kernel families across 30 shape permutations each, with 27 of 30 passing and the remaining 3 guarded by explicit out-of-memory guards. The native CUDA path compiles all 179 of 179 kernel sources into `.so` binaries (`{'sm_120': 179}`, `276` entry points, `3` tensor-core SASS binaries), and all 22 of 22 swept `.so` kernel targets in `benchmarks/sweep_cuda_so_shapes.py` (with `15` targets passing `14/15` permutations, `4` passing `13/15`, `2` passing `11/15`, and `fused_blackwell_lie_rolling_kv` passing `1/15`) plus all 40 motivic/sparse CUDA kernels and 4 Leech/PLQ Torch extensions in `benchmarks/sweep_outstanding_all_permutations.py` compile, load, and execute across permutations.
 3. **The Host Is a Processor, Not a Waiting Room.** The AVX-512 units of the Zen 4 CPU run sub-bit matrix-vector products at 15.18 billion bit-operations per second while streaming at 0.95 GB/s, and in a controlled same-workload comparison the host outperformed the GPU path (10.56 GOPS, 273.1 us median) because the workload fit in cache and the GPU paid launch latency. The right processor for a memory-bound kernel is the one closest to the data.
 4. **Storage Is the Third Memory.** The `io_uring` shared-ring pipeline with direct I/O, registered buffers, and an SQPOLL kernel thread reads a 4 GiB pattern file at a verified 2.33 GB/s with zero corrupted blocks, while honest counter-measurements show where POSIX still wins: a 32 MiB chunked read favors `read()` at 6.74 GB/s against io_uring's 4.67 GB/s. This volume reports both directions.
 5. **A Benchmark Is a Claim, and Claims Need Receipts.** The repository carries a forensic benchmark battery - 199 audited Triton files, 160 CUDA kernel sources, 214 catalogued entry points, 88 SM 12.0 cubins - with an integrity report and a measurement taxonomy that separates MEASURED_HARDWARE from HOST_SIMULATION and ANALYTICAL_EXTRAPOLATION. Chapter 7 is the methodology chapter, and it governs every number in the book.
@@ -1385,12 +1385,12 @@ A claim about a compiled artifact should be checkable against the artifact. The 
 
 | Quantity | Count | Meaning |
 |---|---|---|
-| Kernel sources catalogued | 177 | `.cu` files with entry points |
-| Source entry points | 248 | `__global__` / launcher functions across sources |
-| Compiled shared objects | 177 | `.so` binaries present and loadable |
-| Sources without binaries | 0 | All 177 `.cu` sources compiled |
-| SM 12.0 cubins | 149 | Binaries carrying native Blackwell machine code |
-| sm_75 / sm_89 cubins | 27 / 1 | Binaries compiled for Turing / Ada (legacy targets) |
+| Kernel sources catalogued | 179 | `.cu` files with entry points |
+| Source entry points | 276 | `__global__` / launcher functions across sources |
+| Compiled shared objects | 179 | `.so` binaries present and loadable |
+| Sources without binaries | 0 | All 179 `.cu` sources compiled |
+| SM 12.0 cubins | 179 | Binaries carrying native Blackwell machine code |
+| sm_75 / sm_89 cubins | 0 / 0 | All legacy targets rebuilt for SM 12.0 |
 | Binaries with tensor-core SASS | **3** | `fused_blackwell_plq_gemm`, `fused_blackwell_fp4_plq`, `fused_blackwell_tc_gemm` |
 
 Each of the 160 entries records the source entry points, whether the source uses warp shuffles or MMA intrinsics, the binary's exported symbols, its cubin architectures, and a SASS opcode census. The entry for the NVMe DMA kernel of Chapter 6, verbatim from the report:
@@ -1412,11 +1412,11 @@ Each of the 160 entries records the source entry points, whether the source uses
 
 Three honest conclusions fall out of the census, and this volume carries all three forward.
 
-**The SM 12.0 port is a majority, not a totality.** Per `benchmark_results/cuda_kernel_integrity_report.json`, 149 of 177 binaries carry native Blackwell (`sm_120`) cubins; 28 are legacy-architecture builds (27 `sm_75` Turing, 1 `sm_89` Ada) that run on the 5060 Ti only through PTX JIT or not at all in native form. Recompiling the legacy fleet for SM 12.0 is mechanical future work, and the census names it.
+**All 179 `.so` binaries now carry native SM 12.0 cubins.** Per `benchmark_results/cuda_kernel_integrity_report.json` after rebuilding with `scripts/build_csrc_all.py`, all 179 of 179 binaries carry native Blackwell (`sm_120`) cubins (`{'sm_120': 179}`, `0` legacy `sm_75`/`sm_89` binaries).
 
 **The tensor-core path is a beachhead.** Three binaries contain tensor-core instructions. The architecture's names and some of its commit messages invoke tensor cores more broadly than the binaries currently justify; the census is the corrective, and it is committed in the same repository as the claims it corrects, which is where a corrective belongs. Chapter 8's atlas inherits this ledger and carries it per kernel.
 
-**All 177 CUDA kernel sources now have compiled `.so` binaries** — including the Leech $\Lambda_{24}$ and PLQ dequant/GEMV quartet (compiled with `torch/extension.h` for SM 12.0 and benchmarked across 5 tensor shape permutations in `outstanding_compiled_permutations.json`), `fused_blackwell_mope_sparse.cu`, and the 39 motivic/arithmetic-geometry Blackwell kernels (`40/40` benchmarked across 8 sample permutations). Of the 91 `io_uring`-named C++ engines, 60 have no runnable symbol (31 runnable engines benchmarked). Meanwhile, the full 22-target CUDA shape-sweep fleet in `benchmarks/sweep_cuda_so_shapes.py` is compiled to SM 12.0 `.so` binaries and benchmarked across valid shapes (`15` targets passed `14/15` permutations, `4` passed `13/15`, `2` passed `11/15`, and `fused_blackwell_lie_rolling_kv` passed `1/15`).
+**All 179 CUDA kernel sources now have compiled SM 12.0 `.so` binaries** — including the Leech $\Lambda_{24}$ and PLQ dequant/GEMV quartet (compiled with `torch/extension.h` for SM 12.0 and benchmarked across 5 tensor shape permutations in `outstanding_compiled_permutations.json`), `fused_blackwell_mope_sparse.cu`, and the 39 motivic/arithmetic-geometry Blackwell kernels (`40/40` benchmarked across 8 sample permutations). Of the 91 `io_uring`-named C++ engines, 60 have no runnable symbol (31 runnable engines benchmarked). Meanwhile, the full 22-target CUDA shape-sweep fleet in `benchmarks/sweep_cuda_so_shapes.py` is compiled to SM 12.0 `.so` binaries and benchmarked across valid shapes (`15` targets passed `14/15` permutations, `4` passed `13/15`, `2` passed `11/15`, and `fused_blackwell_lie_rolling_kv` passed `1/15`).
 
 ---
 
@@ -1486,11 +1486,11 @@ The pattern matters more than any single row: defects were found by the reposito
 
 ## 7. Verification and Reproducibility
 
-1. **Integrity census:** `benchmarks/test_all_cuda_kernels.py` -> `benchmark_results/cuda_kernel_integrity_report.json`. 177 `.cu` sources, 248 entry points, 177 compiled `.so` binaries (`0` unbuilt), arch distribution `{sm_120: 149, sm_75: 27, sm_89: 1}`, tensor-core SASS in 3 binaries.
+1. **Integrity census:** `benchmarks/test_all_cuda_kernels.py` -> `benchmark_results/cuda_kernel_integrity_report.json`. 179 `.cu` sources, 276 entry points, 179 compiled `.so` binaries (`0` unbuilt), arch distribution `{'sm_120': 179}`, tensor-core SASS in 3 binaries.
 2. **Shape sweep:** `benchmarks/sweep_cuda_so_shapes.py` -> `benchmark_results/cuda_so_shape_permutations.json`. 22/22 targets compiled and `BENCHMARKED` (`15` targets passed `14/15` permutations, `4` passed `13/15`, `2` passed `11/15`, and `fused_blackwell_lie_rolling_kv` passed `1/15`) via real `extern "C"` launchers, with `OOM_GUARDED` and alignment guards verified per shape.
 3. **Forensic suite:** `benchmarks/forensic_csrc_so_suite.py` -> `benchmark_results/forensic_csrc_so_kernels.json`, commit `d35ba310`. 16 kernels, CUDA-event timed (GPU us with std), PyTorch references, max-abs-diff or pytest verification per row.
 4. **Specimen source:** `csrc/fused_blackwell_lie_rolling_kv.cu` (350 lines): three kernels (single-token, chunked, block-diagonal SO(4)), `extern "C"` launchers, loadable as `csrc/fused_blackwell_lie_rolling_kv.so` via `ctypes.CDLL`.
-5. **Compilation of the legacy fleet** (27 `sm_75`, 1 `sm_89`) to SM 12.0 remains the committed port frontier; all 177 `.cu` sources and all 22 shape-sweep `.so` targets are compiled.
+5. **Full SM 12.0 rebuild:** all 179 `.cu` sources and all 22 shape-sweep `.so` targets are compiled for `sm_120` via `scripts/build_csrc_all.py` (`0` legacy `sm_75`/`sm_89` binaries remaining).
 
 ---
 

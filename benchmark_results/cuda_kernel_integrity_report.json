@@ -1,13 +1,11 @@
 {
-  "total_cu_kernels": 177,
-  "total_entry_points_cataloged": 248,
-  "compiled_so_count": 177,
-  "sm120_cubin_count": 149,
+  "total_cu_kernels": 179,
+  "total_entry_points_cataloged": 276,
+  "compiled_so_count": 179,
+  "sm120_cubin_count": 179,
   "tensor_core_sass_count": 3,
   "arch_distribution": {
-    "sm_120": 149,
-    "sm_75": 27,
-    "sm_89": 1
+    "sm_120": 179
   },
   "kernels": [
     {
@@ -75,14 +73,14 @@
           "fused_blackwell_adelic_product_formula"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 150,
-        "int_ops": 79,
-        "sass_instructions_total": 368
+        "simt_fp_ops": 84,
+        "int_ops": 52,
+        "sass_instructions_total": 264
       }
     },
     {
@@ -123,14 +121,14 @@
           "fused_blackwell_arakelov_intersection"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 58,
+        "simt_fp_ops": 57,
         "int_ops": 18,
-        "sass_instructions_total": 112
+        "sass_instructions_total": 128
       }
     },
     {
@@ -1054,14 +1052,14 @@
           "launch_fused_blackwell_bit_linear_residual"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 10,
-        "int_ops": 72,
-        "sass_instructions_total": 120
+        "simt_fp_ops": 24,
+        "int_ops": 117,
+        "sass_instructions_total": 256
       }
     },
     {
@@ -1799,14 +1797,14 @@
           "fused_bruhat_tits_walk_cpu"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 81,
-        "int_ops": 158,
-        "sass_instructions_total": 392
+        "simt_fp_ops": 88,
+        "int_ops": 126,
+        "sass_instructions_total": 416
       }
     },
     {
@@ -1848,13 +1846,13 @@
           "fused_blackwell_bsd_lfunction_euler_product"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 94,
-        "int_ops": 78,
+        "simt_fp_ops": 102,
+        "int_ops": 62,
         "sass_instructions_total": 312
       }
     },
@@ -1898,14 +1896,14 @@
           "launch_fused_blackwell_chunked_linear_attn"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 111,
-        "int_ops": 253,
-        "sass_instructions_total": 608
+        "simt_fp_ops": 223,
+        "int_ops": 188,
+        "sass_instructions_total": 840
       }
     },
     {
@@ -1923,14 +1921,14 @@
           "launch_fused_blackwell_chunked_ssm"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 95,
-        "int_ops": 189,
-        "sass_instructions_total": 384
+        "simt_fp_ops": 55,
+        "int_ops": 86,
+        "sass_instructions_total": 248
       }
     },
     {
@@ -1973,14 +1971,14 @@
           "launch_fused_blackwell_cross_entropy"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 89,
-        "int_ops": 233,
-        "sass_instructions_total": 488
+        "simt_fp_ops": 106,
+        "int_ops": 171,
+        "sass_instructions_total": 520
       }
     },
     {
@@ -2194,14 +2192,14 @@
         "so_path": "csrc/fused_blackwell_fp4_gemv.so",
         "exported_symbols": [],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 12,
-        "int_ops": 20,
-        "sass_instructions_total": 64
+        "simt_fp_ops": 44,
+        "int_ops": 101,
+        "sass_instructions_total": 232
       }
     },
     {
@@ -2363,14 +2361,14 @@
           "launch_fused_blackwell_gqa_dequant"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 259,
-        "int_ops": 517,
-        "sass_instructions_total": 1224
+        "simt_fp_ops": 161,
+        "int_ops": 268,
+        "sass_instructions_total": 816
       }
     },
     {
@@ -2412,14 +2410,14 @@
           "fused_blackwell_grr_todd_chern"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 13,
-        "int_ops": 12,
-        "sass_instructions_total": 48
+        "simt_fp_ops": 14,
+        "int_ops": 10,
+        "sass_instructions_total": 64
       }
     },
     {
@@ -2436,14 +2434,14 @@
           "fused_blackwell_hardy_littlewood_circle_method"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 126,
-        "int_ops": 265,
-        "sass_instructions_total": 624
+        "simt_fp_ops": 114,
+        "int_ops": 156,
+        "sass_instructions_total": 552
       }
     },
     {
@@ -2485,14 +2483,14 @@
           "fused_blackwell_hyperbolic_coxeter_billiards_forward"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 93,
-        "int_ops": 138,
-        "sass_instructions_total": 368
+        "simt_fp_ops": 97,
+        "int_ops": 113,
+        "sass_instructions_total": 384
       }
     },
     {
@@ -2509,14 +2507,14 @@
           "fused_blackwell_iwasawa_polynomial_quotient"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 162,
-        "int_ops": 337,
-        "sass_instructions_total": 1112
+        "simt_fp_ops": 170,
+        "int_ops": 259,
+        "sass_instructions_total": 1120
       }
     },
     {
@@ -2557,14 +2555,14 @@
           "fused_blackwell_kodaira_vanishing_filter"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 70,
-        "int_ops": 71,
-        "sass_instructions_total": 264
+        "simt_fp_ops": 72,
+        "int_ops": 37,
+        "sass_instructions_total": 272
       }
     },
     {
@@ -2592,6 +2590,43 @@
       }
     },
     {
+      "kernel": "fused_blackwell_leech24_full_shell.cu",
+      "source_entries": [
+        "launch_leech24_full_shell_snap",
+        "launch_leech24_full_shell_snap_indexed",
+        "launch_leech24_u64_linear",
+        "launch_leech24_u64_linear_stream",
+        "launch_leech24_u64_sparse_moe_topk",
+        "leech24_full_shell_snap_indexed_kernel",
+        "leech24_full_shell_snap_kernel",
+        "leech24_u64_grouped_moe_down_weighted_kernel",
+        "leech24_u64_grouped_moe_gate_up_swiglu_kernel",
+        "leech24_u64_warp_linear_kernel"
+      ],
+      "warp_shuffle": true,
+      "syncthreads": true,
+      "source_mma_intrinsics": false,
+      "binary": {
+        "so_path": "csrc/fused_blackwell_leech24_full_shell.so",
+        "exported_symbols": [
+          "launch_leech24_full_shell_snap",
+          "launch_leech24_full_shell_snap_indexed",
+          "launch_leech24_u64_linear",
+          "launch_leech24_u64_linear_stream",
+          "launch_leech24_u64_sparse_moe_topk"
+        ],
+        "cubin_archs": [
+          "sm_120"
+        ],
+        "has_sm120": true,
+        "has_ptx": true,
+        "tensor_core_ops": 0,
+        "simt_fp_ops": 805,
+        "int_ops": 823,
+        "sass_instructions_total": 4064
+      }
+    },
+    {
       "kernel": "fused_blackwell_leech_mope.cu",
       "source_entries": [
         "fused_blackwell_leech_mope_kernel"
@@ -2603,14 +2638,14 @@
         "so_path": "csrc/fused_blackwell_leech_mope.so",
         "exported_symbols": [],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 312,
-        "int_ops": 10,
-        "sass_instructions_total": 472
+        "simt_fp_ops": 314,
+        "int_ops": 12,
+        "sass_instructions_total": 480
       }
     },
     {
@@ -2755,14 +2790,14 @@
           "launch_fused_blackwell_mope_router"
         ],
         "cubin_archs": [
-          "sm_89"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 310,
-        "int_ops": 364,
-        "sass_instructions_total": 1168
+        "simt_fp_ops": 301,
+        "int_ops": 329,
+        "sass_instructions_total": 1192
       }
     },
     {
@@ -3149,14 +3184,14 @@
           "fused_blackwell_selmer_group_exact_sequence"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 30,
-        "int_ops": 56,
-        "sass_instructions_total": 144
+        "simt_fp_ops": 95,
+        "int_ops": 40,
+        "sass_instructions_total": 296
       }
     },
     {
@@ -3173,14 +3208,14 @@
           "fused_blackwell_serre_duality_trace"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 126,
-        "int_ops": 189,
-        "sass_instructions_total": 560
+        "simt_fp_ops": 131,
+        "int_ops": 98,
+        "sass_instructions_total": 520
       }
     },
     {
@@ -3222,14 +3257,14 @@
           "launch_fused_blackwell_sliding_window_attn"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 257,
-        "int_ops": 643,
-        "sass_instructions_total": 1304
+        "simt_fp_ops": 358,
+        "int_ops": 421,
+        "sass_instructions_total": 1576
       }
     },
     {
@@ -3271,14 +3306,14 @@
           "fused_blackwell_spinning_polytope_torque_forward"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 77,
-        "int_ops": 177,
-        "sass_instructions_total": 432
+        "simt_fp_ops": 116,
+        "int_ops": 134,
+        "sass_instructions_total": 496
       }
     },
     {
@@ -3371,14 +3406,63 @@
           "launch_fused_blackwell_swiglu_mlp"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 80,
-        "int_ops": 137,
-        "sass_instructions_total": 352
+        "simt_fp_ops": 82,
+        "int_ops": 90,
+        "sass_instructions_total": 336
+      }
+    },
+    {
+      "kernel": "fused_blackwell_symplectic_clutch.cu",
+      "source_entries": [
+        "fused_blackwell_symplectic_clutch_bf16",
+        "fused_blackwell_symplectic_clutch_bwd_f32",
+        "fused_blackwell_symplectic_clutch_f32",
+        "fused_blackwell_symplectic_clutch_per_block_bf16",
+        "fused_blackwell_symplectic_clutch_per_block_bwd_bf16",
+        "fused_blackwell_symplectic_clutch_per_block_bwd_f32",
+        "fused_blackwell_symplectic_clutch_per_block_f32",
+        "fused_blackwell_symplectic_clutch_transposed_bf16",
+        "fused_blackwell_symplectic_clutch_transposed_f32",
+        "launch_fused_symplectic_clutch_bf16",
+        "launch_fused_symplectic_clutch_bwd_f32",
+        "launch_fused_symplectic_clutch_f32",
+        "launch_fused_symplectic_clutch_per_block_bf16",
+        "launch_fused_symplectic_clutch_per_block_bwd_bf16",
+        "launch_fused_symplectic_clutch_per_block_bwd_f32",
+        "launch_fused_symplectic_clutch_per_block_f32",
+        "launch_fused_symplectic_clutch_transposed_bf16",
+        "launch_fused_symplectic_clutch_transposed_f32"
+      ],
+      "warp_shuffle": true,
+      "syncthreads": true,
+      "source_mma_intrinsics": false,
+      "binary": {
+        "so_path": "csrc/fused_blackwell_symplectic_clutch.so",
+        "exported_symbols": [
+          "launch_fused_symplectic_clutch_bf16",
+          "launch_fused_symplectic_clutch_bwd_f32",
+          "launch_fused_symplectic_clutch_f32",
+          "launch_fused_symplectic_clutch_per_block_bf16",
+          "launch_fused_symplectic_clutch_per_block_bwd_bf16",
+          "launch_fused_symplectic_clutch_per_block_bwd_f32",
+          "launch_fused_symplectic_clutch_per_block_f32",
+          "launch_fused_symplectic_clutch_transposed_bf16",
+          "launch_fused_symplectic_clutch_transposed_f32"
+        ],
+        "cubin_archs": [
+          "sm_120"
+        ],
+        "has_sm120": true,
+        "has_ptx": true,
+        "tensor_core_ops": 0,
+        "simt_fp_ops": 589,
+        "int_ops": 1600,
+        "sass_instructions_total": 4112
       }
     },
     {
@@ -3395,14 +3479,14 @@
           "fused_blackwell_tate_duality_pairing"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 124,
-        "int_ops": 141,
-        "sass_instructions_total": 496
+        "simt_fp_ops": 129,
+        "int_ops": 63,
+        "sass_instructions_total": 464
       }
     },
     {
@@ -3444,14 +3528,14 @@
           "fused_blackwell_tate_pairing_curve"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 123,
-        "int_ops": 59,
-        "sass_instructions_total": 376
+        "simt_fp_ops": 128,
+        "int_ops": 58,
+        "sass_instructions_total": 360
       }
     },
     {
@@ -3564,14 +3648,14 @@
           "fused_blackwell_padic_tree_routing_forward"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 64,
-        "int_ops": 242,
-        "sass_instructions_total": 504
+        "simt_fp_ops": 72,
+        "int_ops": 222,
+        "sass_instructions_total": 720
       }
     },
     {
@@ -3663,13 +3747,13 @@
           "fused_blackwell_weil_reciprocity_divisor"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 34,
-        "int_ops": 72,
+        "simt_fp_ops": 35,
+        "int_ops": 57,
         "sass_instructions_total": 192
       }
     },
@@ -3688,14 +3772,14 @@
           "launch_fused_cayley_inverter"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 792,
-        "int_ops": 88,
-        "sass_instructions_total": 2608
+        "simt_fp_ops": 129,
+        "int_ops": 83,
+        "sass_instructions_total": 672
       }
     },
     {
@@ -3845,14 +3929,14 @@
           "launch_fused_flash_cayley_attention"
         ],
         "cubin_archs": [
-          "sm_75"
+          "sm_120"
         ],
-        "has_sm120": false,
+        "has_sm120": true,
         "has_ptx": true,
         "tensor_core_ops": 0,
-        "simt_fp_ops": 158,
-        "int_ops": 70,
-        "sass_instructions_total": 480
+        "simt_fp_ops": 160,
+        "int_ops": 67,
+        "sass_instructions_total": 496
       }
     },
     {
@@ -3959,7 +4043,7 @@
       "binary": {
         "so_path": "csrc/fused_leech24_gemv.so",
         "exported_symbols": [
-          "PyInit_TORCH_EXTENSION_NAME"
+          "PyInit_fused_leech24_gemv"
         ],
         "cubin_archs": [
           "sm_120"
@@ -4191,7 +4275,7 @@
       "binary": {
         "so_path": "csrc/fused_plq_dequant.so",
         "exported_symbols": [
-          "PyInit_TORCH_EXTENSION_NAME"
+          "PyInit_fused_plq_dequant"
         ],
         "cubin_archs": [
           "sm_120"
@@ -4215,7 +4299,7 @@
       "binary": {
         "so_path": "csrc/fused_plq_gemv.so",
         "exported_symbols": [
-          "PyInit_TORCH_EXTENSION_NAME"
+          "PyInit_fused_plq_gemv"
         ],
         "cubin_archs": [
           "sm_120"
