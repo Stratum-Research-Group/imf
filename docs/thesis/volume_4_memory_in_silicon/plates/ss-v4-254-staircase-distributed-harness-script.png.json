@@ -11,7 +11,7 @@
  "description": "A stepped solid rising in stages, each tread narrower than the last: the Distributed Training Harness Run on One CPU.",
  "anchor": "",
  "chapter_words": 982,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "3fd6cf96a5f4fac3db71c2287e71fac5a692234de481b4a828260bc5ee0b0fb0",
  "path": "ss-v4-254-staircase-distributed-harness-script.png"
 }

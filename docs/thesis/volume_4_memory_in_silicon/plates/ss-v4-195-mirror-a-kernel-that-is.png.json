@@ -11,7 +11,7 @@
  "description": "A shape and its mirrored outline, the gap between them measured: check 4: the bit-level residual kernel (k-101).",
  "anchor": "Check 4: the bit-level residual kernel (K-101)",
  "chapter_words": 1330,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "eecda23ac13a238b3b0eae018eb100aaedf0885f422d623ea378e88f96642d49",
  "path": "ss-v4-195-mirror-a-kernel-that-is.png"
 }

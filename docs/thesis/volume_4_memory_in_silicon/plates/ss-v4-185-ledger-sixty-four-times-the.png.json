@@ -11,7 +11,7 @@
  "description": "A ruled ledger of rows, one row ruled heavier than the rest: claims.",
  "anchor": "Claims",
  "chapter_words": 1227,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "dfa5ffecb7a2078895d1e1cf81e6eeb8974c326b5939bebfa55a879402392d1b",
  "path": "ss-v4-185-ledger-sixty-four-times-the.png"
 }

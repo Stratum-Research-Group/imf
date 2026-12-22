@@ -11,7 +11,7 @@
  "description": "A lattice of Voronoi cells with one cell opened to show its interior: the Hyper-Lattice Chamber Store: Retrieval That Works, a Seed That Does Not Persist.",
  "anchor": "",
  "chapter_words": 1038,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
  "path": "ss-v4-263-lattice-hyper-lattice-chamber-store.png"
 }

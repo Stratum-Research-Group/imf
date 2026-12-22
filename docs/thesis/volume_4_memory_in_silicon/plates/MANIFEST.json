@@ -12,7 +12,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: the Measured Hierarchy of the Reference Workstation.",
   "anchor": "The Measured Hierarchy of the Reference Workstation",
   "chapter_words": 5005,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-154-bars-memory-wall.png"
  },
@@ -29,7 +29,7 @@
   "description": "A wall of stacked cells seen edge-on, one lane stalled at its face: . What the Memory Wall Buys and What It Charges: The Economics of One Token.",
   "anchor": "The Measured Hierarchy of the Reference Workstation",
   "chapter_words": 5005,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "953046b17a7711bf41019b74027b4d4769b49ab65963e0bfe4b95b964acf1717",
   "path": "ss-v4-155-wall-memory-wall.png"
  },
@@ -46,7 +46,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: the Decode Step as a Shopping Trip.",
   "anchor": "The Measured Hierarchy of the Reference Workstation",
   "chapter_words": 5005,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "66490581a6d53240b0c0888709f90d7da26bc8ff626e43acddf4fdff5bddf1f3",
   "path": "ss-v4-156-lattice-memory-wall.png"
  },
@@ -63,7 +63,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: the Verification Harness.",
   "anchor": "The Verification Harness",
   "chapter_words": 4411,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-157-bars-triton-path.png"
  },
@@ -80,7 +80,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: . A Second Specimen: The E8 Lattice Quantizer.",
   "anchor": "The Verification Harness",
   "chapter_words": 4411,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-158-lattice-triton-path.png"
  },
@@ -97,7 +97,7 @@
   "description": "Parallel bands crossing the plate, one of them interrupted: . The Shape of a Triton Kernel: Tiles, Masks, and Programs.",
   "anchor": "The Verification Harness",
   "chapter_words": 4411,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "1f46b3cebe0a5988819d035e623d23d9f85bd038325061d2e7628bb3448eca2e",
   "path": "ss-v4-159-band-triton-path.png"
  },
@@ -114,7 +114,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: . The Shape Sweep on the Cuda Path: 22/22 Compiled and Benchmarked.",
   "anchor": ". The Shape Sweep on the CUDA Path: 22/22 Compiled and Benchmarked",
   "chapter_words": 3866,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-160-bars-cuda-path.png"
  },
@@ -131,7 +131,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: . The Shape Sweep on the Cuda Path: 22/22 Compiled and Benchmarked.",
   "anchor": ". The Shape Sweep on the CUDA Path: 22/22 Compiled and Benchmarked",
   "chapter_words": 3866,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-161-lattice-cuda-path.png"
  },
@@ -148,7 +148,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: . Avx-512 on Zen 4: A Bit Engine in a General-Purpose CPU.",
   "anchor": ". AVX-512 on Zen 4: A Bit Engine in a General-Purpose CPU",
   "chapter_words": 2810,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-162-lattice-host-simd-path.png"
  },
@@ -165,7 +165,7 @@
   "description": "A ruled ledger of rows, one row ruled heavier than the rest: . Bitboards: Turning Dot Products into Population Counts.",
   "anchor": ". AVX-512 on Zen 4: A Bit Engine in a General-Purpose CPU",
   "chapter_words": 2810,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dfa5ffecb7a2078895d1e1cf81e6eeb8974c326b5939bebfa55a879402392d1b",
   "path": "ss-v4-163-ledger-host-simd-path.png"
  },
@@ -182,7 +182,7 @@
   "description": "A stack of thin isometric plates, offset layer by layer: . Integration Checklist: The Rolling Cache as a Serving Component.",
   "anchor": ". Integration Checklist: The Rolling Cache as a Serving Component",
   "chapter_words": 2927,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dcfaa2654cc66392f1cd5944d55efb4de8101c2e5c1eede31dd3102be40d4251",
   "path": "ss-v4-164-stack-kv-rolling-geometry.png"
  },
@@ -199,7 +199,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: . The Isometry Measurement: A Thousand Rotations in Silicon.",
   "anchor": ". Integration Checklist: The Rolling Cache as a Serving Component",
   "chapter_words": 2927,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-165-bars-kv-rolling-geometry.png"
  },
@@ -216,7 +216,7 @@
   "description": "A ring of slots with one window marked and a band cutting beneath it: . The io_uring Architecture: Rings Instead of Tollbooths.",
   "anchor": ". The io_uring Architecture: Rings Instead of Tollbooths",
   "chapter_words": 3081,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "b5bf764b66b6eedea2fdd28c83352e92df3e6fa33d14ffff470226937436606b",
   "path": "ss-v4-166-ring-disk-third-memory.png"
  },
@@ -233,7 +233,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: . The Committed Tier Ladder: NVMe to Vram, Measured.",
   "anchor": ". The io_uring Architecture: Rings Instead of Tollbooths",
   "chapter_words": 3081,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-167-bars-disk-third-memory.png"
  },
@@ -250,7 +250,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: wHY A Battery, NOT A Benchmark.",
   "anchor": "WHY A BATTERY, NOT A BENCHMARK",
   "chapter_words": 4178,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-168-bars-benchmark-battery.png"
  },
@@ -267,7 +267,7 @@
   "description": "A ruled ledger of rows, one row ruled heavier than the rest: tHE Census: Counting What THE Battery Actually Drives.",
   "anchor": "WHY A BATTERY, NOT A BENCHMARK",
   "chapter_words": 4178,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dfa5ffecb7a2078895d1e1cf81e6eeb8974c326b5939bebfa55a879402392d1b",
   "path": "ss-v4-169-ledger-benchmark-battery.png"
  },
@@ -284,7 +284,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: what THE Sweeps Actually Measure.",
   "anchor": "WHAT THE SWEEPS ACTUALLY MEASURE",
   "chapter_words": 3211,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-170-bars-shape-atlas.png"
  },
@@ -301,7 +301,7 @@
   "description": "A ruled ledger of rows, one row ruled heavier than the rest: tHE Cuda Atlas: A Census With A Clock.",
   "anchor": "WHAT THE SWEEPS ACTUALLY MEASURE",
   "chapter_words": 3211,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dfa5ffecb7a2078895d1e1cf81e6eeb8974c326b5939bebfa55a879402392d1b",
   "path": "ss-v4-171-ledger-shape-atlas.png"
  },
@@ -318,7 +318,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: tHE Open Measurement Register.",
   "anchor": "THE OPEN MEASUREMENT REGISTER",
   "chapter_words": 2219,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-172-bars-closing-the-silicon-ledger.png"
  },
@@ -335,7 +335,7 @@
   "description": "A ruled ledger of rows, one row ruled heavier than the rest: why a census.",
   "anchor": "Why a census",
   "chapter_words": 1216,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dfa5ffecb7a2078895d1e1cf81e6eeb8974c326b5939bebfa55a879402392d1b",
   "path": "ss-v4-173-ledger-the-kernel-census.png"
  },
@@ -352,7 +352,7 @@
   "description": "Parallel bands crossing the plate, one of them interrupted: rMSNorm: a block reduction in warp clothing.",
   "anchor": "RMSNorm: a block reduction in warp clothing",
   "chapter_words": 1136,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "21a236ec0d4315902467de1bacf24ac2321f5367a701c02934cf149ae4d1da2d",
   "path": "ss-v4-174-band-the-working-set.png"
  },
@@ -369,7 +369,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: decoding and Grouped Attention.",
   "anchor": "",
   "chapter_words": 1047,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-175-lattice-decoding-and-grouped-attention.png"
  },
@@ -386,7 +386,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: sliding-window attention: parameter table.",
   "anchor": "Sliding-window attention: parameter table",
   "chapter_words": 990,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-176-attention-sliding-attention-and-the.png"
  },
@@ -403,7 +403,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: the Kernels That Keep Their Promises.",
   "anchor": "",
   "chapter_words": 907,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-177-attention-the-kernels-that-keep.png"
  },
@@ -420,7 +420,7 @@
   "description": "A ring of slots with one window marked and a band cutting beneath it: the io_uring Fleet, a First Census.",
   "anchor": "",
   "chapter_words": 928,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "b5bf764b66b6eedea2fdd28c83352e92df3e6fa33d14ffff470226937436606b",
   "path": "ss-v4-178-ring-the-io-uring-fleet.png"
  },
@@ -437,7 +437,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: unused Parameters, by Script.",
   "anchor": "",
   "chapter_words": 1058,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-179-bars-unused-parameters-by-script.png"
  },
@@ -454,7 +454,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: three More Kernels, One Sign Convention.",
   "anchor": "",
   "chapter_words": 1077,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-180-lattice-three-more-kernels.png"
  },
@@ -471,7 +471,7 @@
   "description": "A shell cut open to show its nested layers, one seam left open: a result file that is honest, and one that is.",
   "anchor": "A result file that is honest, and one that is",
   "chapter_words": 1014,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dcfaa2654cc66392f1cd5944d55efb4de8101c2e5c1eede31dd3102be40d4251",
   "path": "ss-v4-181-shell-a-bandwidth-denominator.png"
  },
@@ -488,8 +488,8 @@
   "description": "A chain of equal links, one link doubled: check 1: the coefficients and the order (passes).",
   "anchor": "Check 1: the coefficients and the order (passes)",
   "chapter_words": 904,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
-  "output_sha256": "94659f6409f137af8d9c44d4278068c8e9af0cceb757cbd0a45d070385d007cc",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
+  "output_sha256": "cf0e64677248c65f649d7fef5245074757039be7e46a2608794d8406f69ce029",
   "path": "ss-v4-182-chain-a-sixth-order-integrator.png"
  },
  {
@@ -505,7 +505,7 @@
   "description": "A ruled ledger of rows, one row ruled heavier than the rest: claims.",
   "anchor": "Claims",
   "chapter_words": 928,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dfa5ffecb7a2078895d1e1cf81e6eeb8974c326b5939bebfa55a879402392d1b",
   "path": "ss-v4-183-ledger-a-schur-form-that.png"
  },
@@ -522,7 +522,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: a Scan That Outruns Its Memory.",
   "anchor": "",
   "chapter_words": 941,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-184-lattice-a-scan-that-outruns.png"
  },
@@ -539,7 +539,7 @@
   "description": "A ruled ledger of rows, one row ruled heavier than the rest: claims.",
   "anchor": "Claims",
   "chapter_words": 1227,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dfa5ffecb7a2078895d1e1cf81e6eeb8974c326b5939bebfa55a879402392d1b",
   "path": "ss-v4-185-ledger-sixty-four-times-the.png"
  },
@@ -556,7 +556,7 @@
   "description": "Parallel bands crossing the plate, one of them interrupted: the Error That Belongs to Another Row.",
   "anchor": "",
   "chapter_words": 989,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "21a236ec0d4315902467de1bacf24ac2321f5367a701c02934cf149ae4d1da2d",
   "path": "ss-v4-186-band-the-error-that-belongs.png"
  },
@@ -573,7 +573,7 @@
   "description": "A ruled ledger of rows, one row ruled heavier than the rest: claims.",
   "anchor": "Claims",
   "chapter_words": 1341,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dfa5ffecb7a2078895d1e1cf81e6eeb8974c326b5939bebfa55a879402392d1b",
   "path": "ss-v4-187-ledger-a-latency-the-arithmetic.png"
  },
@@ -590,7 +590,7 @@
   "description": "A ring of slots with one window marked and a band cutting beneath it: half the Peak on a Twelve-Operation Loop.",
   "anchor": "",
   "chapter_words": 1105,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "b5bf764b66b6eedea2fdd28c83352e92df3e6fa33d14ffff470226937436606b",
   "path": "ss-v4-188-ring-half-the-peak-on.png"
  },
@@ -607,7 +607,7 @@
   "description": "Parallel bands crossing the plate, one of them interrupted: check 2: the warp reduction against the block size (k-77).",
   "anchor": "Check 2: the warp reduction against the block size (K-77)",
   "chapter_words": 1344,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "21a236ec0d4315902467de1bacf24ac2321f5367a701c02934cf149ae4d1da2d",
   "path": "ss-v4-189-band-a-reduction-that-fits.png"
  },
@@ -624,8 +624,8 @@
   "description": "A band with a single half twist, drawn as one continuous line: check 3: the time loop (k-81).",
   "anchor": "Check 3: the time loop (K-81)",
   "chapter_words": 1470,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
-  "output_sha256": "94659f6409f137af8d9c44d4278068c8e9af0cceb757cbd0a45d070385d007cc",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
+  "output_sha256": "cf0e64677248c65f649d7fef5245074757039be7e46a2608794d8406f69ce029",
   "path": "ss-v4-190-knot-a-loop-that-cannot.png"
  },
  {
@@ -641,7 +641,7 @@
   "description": "A tower of narrowing ellipses, one per level: at the end levels. The clamp at 6 can never act. Whether a.",
   "anchor": "at the end levels. The clamp at 6 can never act. Whether a",
   "chapter_words": 1313,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "25080a56e7f13e76790278b49ca5998e7bfa9b97448c1c29751119446d9e8d35",
   "path": "ss-v4-191-tower-two-levels-of-four.png"
  },
@@ -658,7 +658,7 @@
   "description": "Parallel bands crossing the plate, one of them interrupted: check 3: the reduction covers one warp (k-91).",
   "anchor": "Check 3: the reduction covers one warp (K-91)",
   "chapter_words": 1130,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "21a236ec0d4315902467de1bacf24ac2321f5367a701c02934cf149ae4d1da2d",
   "path": "ss-v4-192-band-a-loss-computed-by.png"
  },
@@ -675,7 +675,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: check 1: the codewords are not normalized (k-93).",
   "anchor": "Check 1: the codewords are not normalized (K-93)",
   "chapter_words": 1077,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-193-lattice-the-cosine-that-was.png"
  },
@@ -692,7 +692,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: gB, Int4 4.10 GB, 1-bit 1.02 GB, with dequantization bandwidths of.",
   "anchor": "GB, INT4 4.10 GB, 1-bit 1.02 GB, with dequantization bandwidths of",
   "chapter_words": 1111,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-194-lattice-sixteen-times-without-a.png"
  },
@@ -709,7 +709,7 @@
   "description": "A shape and its mirrored outline, the gap between them measured: check 4: the bit-level residual kernel (k-101).",
   "anchor": "Check 4: the bit-level residual kernel (K-101)",
   "chapter_words": 1330,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "eecda23ac13a238b3b0eae018eb100aaedf0885f422d623ea378e88f96642d49",
   "path": "ss-v4-195-mirror-a-kernel-that-is.png"
  },
@@ -726,7 +726,7 @@
   "description": "Parallel bands crossing the plate, one of them interrupted: check 1: the reduction covers one warp, the block has several.",
   "anchor": "Check 1: the reduction covers one warp, the block has several",
   "chapter_words": 1079,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "21a236ec0d4315902467de1bacf24ac2321f5367a701c02934cf149ae4d1da2d",
   "path": "ss-v4-196-band-one-warp-of-eight.png"
  },
@@ -743,7 +743,7 @@
   "description": "A ruled ledger of rows, one row ruled heavier than the rest: claims.",
   "anchor": "Claims",
   "chapter_words": 1152,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dfa5ffecb7a2078895d1e1cf81e6eeb8974c326b5939bebfa55a879402392d1b",
   "path": "ss-v4-197-ledger-the-variance-that-was.png"
  },
@@ -760,7 +760,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: the Speedup That Was a Slowdown.",
   "anchor": "",
   "chapter_words": 969,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-198-lattice-the-speedup-that-was.png"
  },
@@ -777,7 +777,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: check 1: the transpose network loses bits (k-115).",
   "anchor": "Check 1: the transpose network loses bits (K-115)",
   "chapter_words": 1075,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-199-lattice-a-transpose-that-does.png"
  },
@@ -794,7 +794,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: check 4: the benchmark (k-127).",
   "anchor": "Check 4: the benchmark (K-127)",
   "chapter_words": 956,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-200-bars-a-slerp-that-is.png"
  },
@@ -811,7 +811,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: check 1: the bonus token is a draft token (k-131).",
   "anchor": "Check 1: the bonus token is a draft token (K-131)",
   "chapter_words": 927,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-201-attention-a-contract-that-emits.png"
  },
@@ -828,7 +828,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: finding K-161: the gather-scatter benchmark cannot say what it measured.",
   "anchor": "Finding K-161: the gather-scatter benchmark cannot say what it measured",
   "chapter_words": 1006,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-202-bars-one-readv-and-a.png"
  },
@@ -845,7 +845,7 @@
   "description": "A ring of slots with one window marked and a band cutting beneath it: finding K-164: the \"io_uring\" arm of the comparison is a pread.",
   "anchor": "Finding K-164: the \"io_uring\" arm of the comparison is a pread",
   "chapter_words": 913,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "b5bf764b66b6eedea2fdd28c83352e92df3e6fa33d14ffff470226937436606b",
   "path": "ss-v4-203-ring-the-ring-that-was.png"
  },
@@ -862,7 +862,7 @@
   "description": "A shell cut open to show its nested layers, one seam left open: the Autonomous Distillers and the Million-Dimensional Slice of 331,776.",
   "anchor": "",
   "chapter_words": 916,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dcfaa2654cc66392f1cd5944d55efb4de8101c2e5c1eede31dd3102be40d4251",
   "path": "ss-v4-204-shell-autonomous-distillers.png"
  },
@@ -879,7 +879,7 @@
   "description": "A shell cut open to show its nested layers, one seam left open: a Pipeline That Repairs What It Then Verifies.",
   "anchor": "",
   "chapter_words": 1152,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dcfaa2654cc66392f1cd5944d55efb4de8101c2e5c1eede31dd3102be40d4251",
   "path": "ss-v4-205-shell-megagym-pipeline.png"
  },
@@ -896,7 +896,7 @@
   "description": "A stack of thin isometric plates, offset layer by layer: a Swapper That Swaps One Buffer.",
   "anchor": "",
   "chapter_words": 959,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dcfaa2654cc66392f1cd5944d55efb4de8101c2e5c1eede31dd3102be40d4251",
   "path": "ss-v4-206-stack-vram-swapper.png"
  },
@@ -913,7 +913,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: an Acceptance Rate With No Model Behind It.",
   "anchor": "",
   "chapter_words": 1103,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-207-attention-speculative-acceptance.png"
  },
@@ -930,7 +930,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: a Quantizer That Reports Its Own Damage.",
   "anchor": "",
   "chapter_words": 1143,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-208-lattice-real-model-quantization.png"
  },
@@ -947,7 +947,7 @@
   "description": "A ring of slots with one window marked and a band cutting beneath it: self-Improvement on Four Fixed Strings.",
   "anchor": "",
   "chapter_words": 1095,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "b5bf764b66b6eedea2fdd28c83352e92df3e6fa33d14ffff470226937436606b",
   "path": "ss-v4-209-ring-autonomous-rsi-engine.png"
  },
@@ -964,7 +964,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: four Regimes on Synthetic Blocks.",
   "anchor": "",
   "chapter_words": 1036,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-210-lattice-matryoshka-scaling.png"
  },
@@ -981,7 +981,7 @@
   "description": "A routing graph of nodes and slots with the live edges drawn solid: a Release Suite That Points Where the Files Were.",
   "anchor": "",
   "chapter_words": 1031,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "66399c312694ebe94b5b97eb2d7582aa1d9c7f17107c57469e66258ba3d46602",
   "path": "ss-v4-211-graph-release-verification-suite.png"
  },
@@ -998,7 +998,7 @@
   "description": "A proof as a layered graph: one root, widening, then closing: a Verifier Named for Axioms That Counts Sorries.",
   "anchor": "",
   "chapter_words": 1092,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "66399c312694ebe94b5b97eb2d7582aa1d9c7f17107c57469e66258ba3d46602",
   "path": "ss-v4-212-tree-lean-axiom-verifier.png"
  },
@@ -1015,7 +1015,7 @@
   "description": "A proof as a layered graph: one root, widening, then closing: a Linter That Checks Imports.",
   "anchor": "",
   "chapter_words": 1119,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "66399c312694ebe94b5b97eb2d7582aa1d9c7f17107c57469e66258ba3d46602",
   "path": "ss-v4-213-tree-mathlib-integrity-linter.png"
  },
@@ -1032,7 +1032,7 @@
   "description": "A proof as a layered graph: one root, widening, then closing: verifiable Rewards for a Fixed Answer Key.",
   "anchor": "",
   "chapter_words": 1063,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "66399c312694ebe94b5b97eb2d7582aa1d9c7f17107c57469e66258ba3d46602",
   "path": "ss-v4-214-tree-rlvr-curriculum-step.png"
  },
@@ -1049,7 +1049,7 @@
   "description": "A proof as a layered graph: one root, widening, then closing: certificates Written Into the Converter.",
   "anchor": "",
   "chapter_words": 1028,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "66399c312694ebe94b5b97eb2d7582aa1d9c7f17107c57469e66258ba3d46602",
   "path": "ss-v4-215-tree-checkpoint-certificates.png"
  },
@@ -1066,7 +1066,7 @@
   "description": "A proof as a layered graph: one root, widening, then closing: one Template, One Hundred Theorems.",
   "anchor": "",
   "chapter_words": 1128,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "66399c312694ebe94b5b97eb2d7582aa1d9c7f17107c57469e66258ba3d46602",
   "path": "ss-v4-216-tree-mathlib-upgrade-engine.png"
  },
@@ -1083,7 +1083,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: twenty Million Tokens, Checked.",
   "anchor": "",
   "chapter_words": 1035,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-217-attention-frontier-corpus-builder.png"
  },
@@ -1100,7 +1100,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: a Conclusion Without a Baseline.",
   "anchor": "",
   "chapter_words": 941,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-218-attention-symbolic-reasoning-benchmark.png"
  },
@@ -1117,8 +1117,8 @@
   "description": "A chain of equal links, one link doubled: memorising Sixty-Four Chains.",
   "anchor": "",
   "chapter_words": 1011,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
-  "output_sha256": "94659f6409f137af8d9c44d4278068c8e9af0cceb757cbd0a45d070385d007cc",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
+  "output_sha256": "cf0e64677248c65f649d7fef5245074757039be7e46a2608794d8406f69ce029",
   "path": "ss-v4-219-chain-spo-multihop-benchmark.png"
  },
  {
@@ -1134,7 +1134,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: the Only Cell That Passed.",
   "anchor": "",
   "chapter_words": 1125,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-220-lattice-niah-matrix.png"
  },
@@ -1151,7 +1151,7 @@
   "description": "A stepped solid rising in stages, each tread narrower than the last: the Missing Sixty Steps.",
   "anchor": "",
   "chapter_words": 957,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "3fd6cf96a5f4fac3db71c2287e71fac5a692234de481b4a828260bc5ee0b0fb0",
   "path": "ss-v4-221-staircase-spo-stress-three-hop.png"
  },
@@ -1168,7 +1168,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: decay at 0.4875 and a Probe That Is Not the Needle.",
   "anchor": "",
   "chapter_words": 1094,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-222-bars-lra-retrieval-readout.png"
  },
@@ -1185,7 +1185,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: the Product of One Hundred Numbers.",
   "anchor": "",
   "chapter_words": 1084,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-223-bars-arity-scaling-collapse.png"
  },
@@ -1202,7 +1202,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: a Frontier With No Quality Axis.",
   "anchor": "",
   "chapter_words": 1066,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-224-bars-dimension-scaling-random-labels.png"
  },
@@ -1219,7 +1219,7 @@
   "description": "A tower of narrowing ellipses, one per level: the Printed Thirty Percent.",
   "anchor": "",
   "chapter_words": 945,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "25080a56e7f13e76790278b49ca5998e7bfa9b97448c1c29751119446d9e8d35",
   "path": "ss-v4-225-tower-hyperbolic-tree-depth.png"
  },
@@ -1236,7 +1236,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: an Ablation That Cannot Start.",
   "anchor": "",
   "chapter_words": 937,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-226-bars-topk-ablation-static.png"
  },
@@ -1253,7 +1253,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: fifteen Small Kernels at a New Commit.",
   "anchor": "",
   "chapter_words": 1549,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-227-lattice-fifteen-new-kernels.png"
  },
@@ -1270,7 +1270,7 @@
   "description": "A shell cut open to show its nested layers, one seam left open: the Strict Loader That Is Strict Only When Asked.",
   "anchor": "",
   "chapter_words": 948,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dcfaa2654cc66392f1cd5944d55efb4de8101c2e5c1eede31dd3102be40d4251",
   "path": "ss-v4-228-shell-strict-checkpoint-loader.png"
  },
@@ -1287,7 +1287,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: the Honest Generative Evaluation, Read Closely.",
   "anchor": "",
   "chapter_words": 1014,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-229-bars-honest-generative-eval.png"
  },
@@ -1304,7 +1304,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: seven Polytopes, One Training Batch.",
   "anchor": "",
   "chapter_words": 1137,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-230-bars-polytope-connector-benchmark.png"
  },
@@ -1321,7 +1321,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: keep It or Toss It, Decided by a Coin and a Threshold.",
   "anchor": "",
   "chapter_words": 1132,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-231-lattice-joint-reconstruction-ablation.png"
  },
@@ -1338,7 +1338,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: one Hundred Percent of a Norm That Nothing Wrote To.",
   "anchor": "",
   "chapter_words": 1100,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-232-bars-long-context-ssm-stress.png"
  },
@@ -1355,7 +1355,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: the Parity Check Compares Two Different Targets.",
   "anchor": "",
   "chapter_words": 1182,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-233-attention-speculative-parity-check.png"
  },
@@ -1372,7 +1372,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: resilience Measured Against Itself.",
   "anchor": "",
   "chapter_words": 1123,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-234-bars-quantization-resilience.png"
  },
@@ -1389,7 +1389,7 @@
   "description": "A shell cut open to show its nested layers, one seam left open: scoring the Questions the Model Was Given.",
   "anchor": "",
   "chapter_words": 1074,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dcfaa2654cc66392f1cd5944d55efb4de8101c2e5c1eede31dd3102be40d4251",
   "path": "ss-v4-235-shell-mbpp-gsm8k-overlap.png"
  },
@@ -1406,7 +1406,7 @@
   "description": "A stack of thin isometric plates, offset layer by layer: the Cut Layer That Was Never Consulted.",
   "anchor": "",
   "chapter_words": 1145,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dcfaa2654cc66392f1cd5944d55efb4de8101c2e5c1eede31dd3102be40d4251",
   "path": "ss-v4-236-stack-eth-cut-deduction.png"
  },
@@ -1423,7 +1423,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: pass@1 Without Generation.",
   "anchor": "",
   "chapter_words": 1136,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-237-attention-flagship-execution-benchmark.png"
  },
@@ -1440,7 +1440,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: two Decoders, Two Targets, One Throughput Table.",
   "anchor": "",
   "chapter_words": 1149,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-238-attention-tree-speculative-throughput.png"
  },
@@ -1457,7 +1457,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: twelve Strings and Four Domains.",
   "anchor": "",
   "chapter_words": 1129,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-239-attention-multidomain-eval-twelve-strings.png"
  },
@@ -1474,7 +1474,7 @@
   "description": "A proof as a layered graph: one root, widening, then closing: a Verification Rate Needs a Verifier.",
   "anchor": "",
   "chapter_words": 1295,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "66399c312694ebe94b5b97eb2d7582aa1d9c7f17107c57469e66258ba3d46602",
   "path": "ss-v4-240-tree-rsi-lean-benchmark.png"
  },
@@ -1491,7 +1491,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: what the Scale Script Counts, and What It Does Not Measure Here.",
   "anchor": "",
   "chapter_words": 1238,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-241-bars-scale-verification-script.png"
  },
@@ -1508,7 +1508,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: the Next-Generation Polytope Ablation, and the Clutch Equations as Written.",
   "anchor": "",
   "chapter_words": 2225,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-242-bars-nextgen-polytope-ablation.png"
  },
@@ -1525,7 +1525,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: one Million Tokens for a 1.14 Billion Parameter Model.",
   "anchor": "",
   "chapter_words": 1189,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-243-attention-training-stage-budgets.png"
  },
@@ -1542,7 +1542,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: a 565m Model Under a 1.1b Docstring, and an 8-Bit Optimizer That Fails Its Own Test in a CPU Port.",
   "anchor": "",
   "chapter_words": 1165,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-244-lattice-flagship-script-and-8bit.png"
  },
@@ -1559,7 +1559,7 @@
   "description": "A proof as a layered graph: one root, widening, then closing: a Verifiable-Reward Loop in Which Failing Code Scores Positive.",
   "anchor": "",
   "chapter_words": 1230,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "66399c312694ebe94b5b97eb2d7582aa1d9c7f17107c57469e66258ba3d46602",
   "path": "ss-v4-245-tree-verifiable-grpo-script.png"
  },
@@ -1576,7 +1576,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: execution-Grounded \"rl\" That Contains No Rollout and No Reward.",
   "anchor": "",
   "chapter_words": 998,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-246-attention-execution-grounded-rl-script.png"
  },
@@ -1593,7 +1593,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: distilling a Drafter From a Corpus of Thirty-Eight Texts.",
   "anchor": "",
   "chapter_words": 972,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-247-attention-distillation-drafter-script.png"
  },
@@ -1610,7 +1610,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: an Instruction-Tuning Script and Its Edge Cases.",
   "anchor": "",
   "chapter_words": 951,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-248-attention-instruction-tuning-script.png"
  },
@@ -1627,7 +1627,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: the Small MoPE Reasoning Run, Executed.",
   "anchor": "",
   "chapter_words": 928,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-249-attention-mope-reasoning-script.png"
  },
@@ -1644,7 +1644,7 @@
   "description": "A stepped solid rising in stages, each tread narrower than the last: the Scaled TinyStories Script: Size, Schedule and Checkpoint.",
   "anchor": "",
   "chapter_words": 971,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "3fd6cf96a5f4fac3db71c2287e71fac5a692234de481b4a828260bc5ee0b0fb0",
   "path": "ss-v4-250-staircase-scaled-tinystories-script.png"
  },
@@ -1661,7 +1661,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: one Script, Three Sizes: The \"250m\" Scaling Engine.",
   "anchor": "",
   "chapter_words": 946,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-251-bars-scaling-250m-script.png"
  },
@@ -1678,7 +1678,7 @@
   "description": "A stepped solid rising in stages, each tread narrower than the last: the \"118-Domain\" Pretraining Script and Its Thirty-Eight Texts.",
   "anchor": "",
   "chapter_words": 985,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "3fd6cf96a5f4fac3db71c2287e71fac5a692234de481b4a828260bc5ee0b0fb0",
   "path": "ss-v4-252-staircase-omni118-pretraining-script.png"
  },
@@ -1695,7 +1695,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: which Tensors the \"Lie-Riemannian\" Optimiser Actually Rotates.",
   "anchor": "",
   "chapter_words": 1329,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-253-bars-lie-riemannian-235m-script.png"
  },
@@ -1712,7 +1712,7 @@
   "description": "A stepped solid rising in stages, each tread narrower than the last: the Distributed Training Harness Run on One CPU.",
   "anchor": "",
   "chapter_words": 982,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "3fd6cf96a5f4fac3db71c2287e71fac5a692234de481b4a828260bc5ee0b0fb0",
   "path": "ss-v4-254-staircase-distributed-harness-script.png"
  },
@@ -1729,7 +1729,7 @@
   "description": "A ruled ledger of rows, one row ruled heavier than the rest: counting the Domains: the Synthesizer Family Behind the Flagship Scripts.",
   "anchor": "",
   "chapter_words": 967,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dfa5ffecb7a2078895d1e1cf81e6eeb8974c326b5939bebfa55a879402392d1b",
   "path": "ss-v4-255-ledger-domain-synthesizers-and-100.png"
  },
@@ -1746,7 +1746,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: the TinyStories OmniLM Script: Validation That Can Throw Away a Run.",
   "anchor": "",
   "chapter_words": 929,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-256-bars-omni-lm-pretraining-script.png"
  },
@@ -1763,7 +1763,7 @@
   "description": "A stepped solid rising in stages, each tread narrower than the last: the Transformer-versus-IMF Corpus Script: A Comparison That Cannot Start From the Repository.",
   "anchor": "",
   "chapter_words": 999,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "3fd6cf96a5f4fac3db71c2287e71fac5a692234de481b4a828260bc5ee0b0fb0",
   "path": "ss-v4-257-staircase-imf-corpus-comparison-script.png"
  },
@@ -1780,7 +1780,7 @@
   "description": "A shell cut open to show its nested layers, one seam left open: the Forensic Triton Suite: What 14 Kernels Out of 196 Do and Do Not Say.",
   "anchor": "",
   "chapter_words": 1075,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dcfaa2654cc66392f1cd5944d55efb4de8101c2e5c1eede31dd3102be40d4251",
   "path": "ss-v4-258-shell-forensic-triton-suite.png"
  },
@@ -1797,7 +1797,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: the Forensic Engines Section: A Constant That Looks Like a Measurement.",
   "anchor": "",
   "chapter_words": 1124,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-259-bars-forensic-engines-section.png"
  },
@@ -1814,7 +1814,7 @@
   "description": "A row of keys and a single query reaching across it, one weight dominant: the Symbolic GSM Fine-Tuning Script: Scoring the First Token of the Answer.",
   "anchor": "",
   "chapter_words": 1008,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-260-attention-gsm-symbolic-finetune-script.png"
  },
@@ -1831,7 +1831,7 @@
   "description": "A bench of instruments in a row, one gauge reading past its mark: the Savg Adjoint: Exact Gradients, Not Low Memory.",
   "anchor": "",
   "chapter_words": 917,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
   "path": "ss-v4-261-bars-savg-adjoint-exact-not.png"
  },
@@ -1848,7 +1848,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: the Domain-Team Orchestrator: A Dead Branch, a Canned Reply, and Its Replacement.",
   "anchor": "",
   "chapter_words": 982,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-262-lattice-domain-team-orchestrator.png"
  },
@@ -1865,7 +1865,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: the Hyper-Lattice Chamber Store: Retrieval That Works, a Seed That Does Not Persist.",
   "anchor": "",
   "chapter_words": 1038,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-263-lattice-hyper-lattice-chamber-store.png"
  },
@@ -1882,7 +1882,7 @@
   "description": "A ruled ledger of rows, one row ruled heavier than the rest: the Consolidated Milestones Ledger: A Stale Header and 1.4 Billion Steps of Manifest for 5.6 Billion Claimed.",
   "anchor": "",
   "chapter_words": 1186,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dfa5ffecb7a2078895d1e1cf81e6eeb8974c326b5939bebfa55a879402392d1b",
   "path": "ss-v4-264-ledger-the-consolidated-milestones-ledger.png"
  },
@@ -1899,7 +1899,7 @@
   "description": "A proof as a layered graph: one root, widening, then closing: the Multi-Step Unsolved Proof Engine: Ten Identities, Zero Chained, and a Summary That Prints \"Verified\" After 0 of 10.",
   "anchor": "",
   "chapter_words": 919,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "66399c312694ebe94b5b97eb2d7582aa1d9c7f17107c57469e66258ba3d46602",
   "path": "ss-v4-265-tree-the-multi-step-unsolved.png"
  },
@@ -1916,7 +1916,7 @@
   "description": "A proof as a layered graph: one root, widening, then closing: the 32-Billion-Step Runner: One Million Distinct Theorems per Block, Four Templates, and an Honest Failure Path.",
   "anchor": "",
   "chapter_words": 1272,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "66399c312694ebe94b5b97eb2d7582aa1d9c7f17107c57469e66258ba3d46602",
   "path": "ss-v4-266-tree-the-megagym-32b-runner.png"
  },
@@ -1933,7 +1933,7 @@
   "description": "A proof as a layered graph: one root, widening, then closing: the 20x Million-Step Orchestrator: Twenty Million Steps, Ten Statements.",
   "anchor": "",
   "chapter_words": 1111,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "66399c312694ebe94b5b97eb2d7582aa1d9c7f17107c57469e66258ba3d46602",
   "path": "ss-v4-267-tree-the-20x-million-step.png"
  },
@@ -1950,7 +1950,7 @@
   "description": "A stepped solid rising in stages, each tread narrower than the last: the One-Million-Step Gym and Its Sealed Streams: What the Digests Prove.",
   "anchor": "",
   "chapter_words": 1041,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "3fd6cf96a5f4fac3db71c2287e71fac5a692234de481b4a828260bc5ee0b0fb0",
   "path": "ss-v4-268-staircase-the-one-million-step.png"
  },
@@ -1967,7 +1967,7 @@
   "description": "A stepped solid rising in stages, each tread narrower than the last: the Two-Thousand-Step Frontier Gym: Fifteen Collatz Statements in Five Hundred Steps, a Goldbach Without Primes.",
   "anchor": "",
   "chapter_words": 1137,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "3fd6cf96a5f4fac3db71c2287e71fac5a692234de481b4a828260bc5ee0b0fb0",
   "path": "ss-v4-269-staircase-the-two-thousand-step.png"
  },
@@ -1984,7 +1984,7 @@
   "description": "A stepped solid rising in stages, each tread narrower than the last: the Century Gyms and the Streams That Reproduce: A Sequential Writer Earns a Byte-for-Byte Check.",
   "anchor": "",
   "chapter_words": 1171,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "3fd6cf96a5f4fac3db71c2287e71fac5a692234de481b4a828260bc5ee0b0fb0",
   "path": "ss-v4-270-staircase-the-century-gyms-and.png"
  },
@@ -2001,7 +2001,7 @@
   "description": "A shell cut open to show its nested layers, one seam left open: the Century Sealer and Packager: An Audit That Reads the Flags the Generator Wrote.",
   "anchor": "",
   "chapter_words": 1078,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "dcfaa2654cc66392f1cd5944d55efb4de8101c2e5c1eede31dd3102be40d4251",
   "path": "ss-v4-271-shell-the-century-sealer-and.png"
  },
@@ -2018,7 +2018,7 @@
   "description": "A lattice of Voronoi cells with one cell opened to show its interior: the Unified Precision Engine: A Sound Int4 and Int8 Round Trip, and the Interfaces the Docstring Promises Beyond Them.",
   "anchor": "",
   "chapter_words": 1147,
-  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
   "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
   "path": "ss-v4-272-lattice-the-unified-precision-engine.png"
  }

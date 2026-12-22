@@ -11,7 +11,7 @@
  "description": "Parallel bands crossing the plate, one of them interrupted: check 2: the warp reduction against the block size (k-77).",
  "anchor": "Check 2: the warp reduction against the block size (K-77)",
  "chapter_words": 1344,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "21a236ec0d4315902467de1bacf24ac2321f5367a701c02934cf149ae4d1da2d",
  "path": "ss-v4-189-band-a-reduction-that-fits.png"
 }

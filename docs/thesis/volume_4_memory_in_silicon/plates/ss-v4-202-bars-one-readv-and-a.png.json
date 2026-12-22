@@ -11,7 +11,7 @@
  "description": "A bench of instruments in a row, one gauge reading past its mark: finding K-161: the gather-scatter benchmark cannot say what it measured.",
  "anchor": "Finding K-161: the gather-scatter benchmark cannot say what it measured",
  "chapter_words": 1006,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
  "path": "ss-v4-202-bars-one-readv-and-a.png"
 }

@@ -11,7 +11,7 @@
  "description": "A lattice of Voronoi cells with one cell opened to show its interior: the Decode Step as a Shopping Trip.",
  "anchor": "The Measured Hierarchy of the Reference Workstation",
  "chapter_words": 5005,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "66490581a6d53240b0c0888709f90d7da26bc8ff626e43acddf4fdff5bddf1f3",
  "path": "ss-v4-156-lattice-memory-wall.png"
 }

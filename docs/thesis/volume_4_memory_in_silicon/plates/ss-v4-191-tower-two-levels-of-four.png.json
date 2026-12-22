@@ -11,7 +11,7 @@
  "description": "A tower of narrowing ellipses, one per level: at the end levels. The clamp at 6 can never act. Whether a.",
  "anchor": "at the end levels. The clamp at 6 can never act. Whether a",
  "chapter_words": 1313,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "25080a56e7f13e76790278b49ca5998e7bfa9b97448c1c29751119446d9e8d35",
  "path": "ss-v4-191-tower-two-levels-of-four.png"
 }
