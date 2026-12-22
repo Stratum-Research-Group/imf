@@ -8,7 +8,7 @@
  "motif": "graph",
  "ground": "paper",
  "filename": "ss-v4-211-graph-release-verification-suite",
- "description": "A routing graph of nodes and slots with the live edges drawn solid: a Release Suite That Points Where the Files Were.",
+ "description": "A routing graph of nodes and slots with the live edges drawn solid. Section: \"a Release Suite That Points Where the Files Were\".",
  "anchor": "",
  "chapter_words": 1031,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

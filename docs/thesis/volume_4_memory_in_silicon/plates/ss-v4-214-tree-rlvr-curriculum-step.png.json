@@ -8,7 +8,7 @@
  "motif": "tree",
  "ground": "paper",
  "filename": "ss-v4-214-tree-rlvr-curriculum-step",
- "description": "A proof as a layered graph: one root, widening, then closing: verifiable Rewards for a Fixed Answer Key.",
+ "description": "A proof as a layered graph: one root, widening, then closing. Section: \"verifiable Rewards for a Fixed Answer Key\".",
  "anchor": "",
  "chapter_words": 1063,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

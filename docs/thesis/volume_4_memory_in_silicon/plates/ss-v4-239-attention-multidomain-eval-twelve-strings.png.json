@@ -8,7 +8,7 @@
  "motif": "attention",
  "ground": "paper",
  "filename": "ss-v4-239-attention-multidomain-eval-twelve-strings",
- "description": "A row of keys and a single query reaching across it, one weight dominant: twelve Strings and Four Domains.",
+ "description": "A row of keys and a single query reaching across it, one weight dominant. Section: \"twelve Strings and Four Domains\".",
  "anchor": "",
  "chapter_words": 1129,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

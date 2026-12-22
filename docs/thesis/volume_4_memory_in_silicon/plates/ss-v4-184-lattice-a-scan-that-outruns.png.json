@@ -8,7 +8,7 @@
  "motif": "lattice",
  "ground": "paper",
  "filename": "ss-v4-184-lattice-a-scan-that-outruns",
- "description": "A lattice of Voronoi cells with one cell opened to show its interior: a Scan That Outruns Its Memory.",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior. Section: \"a Scan That Outruns Its Memory\".",
  "anchor": "",
  "chapter_words": 941,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

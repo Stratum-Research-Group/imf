@@ -8,7 +8,7 @@
  "motif": "attention",
  "ground": "paper",
  "filename": "ss-v4-238-attention-tree-speculative-throughput",
- "description": "A row of keys and a single query reaching across it, one weight dominant: two Decoders, Two Targets, One Throughput Table.",
+ "description": "A row of keys and a single query reaching across it, one weight dominant. Section: \"two Decoders, Two Targets, One Throughput Table\".",
  "anchor": "",
  "chapter_words": 1149,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

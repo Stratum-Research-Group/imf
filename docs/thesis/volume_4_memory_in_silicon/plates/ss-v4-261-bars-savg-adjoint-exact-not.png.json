@@ -8,7 +8,7 @@
  "motif": "bars",
  "ground": "paper",
  "filename": "ss-v4-261-bars-savg-adjoint-exact-not",
- "description": "A bench of instruments in a row, one gauge reading past its mark: the Savg Adjoint: Exact Gradients, Not Low Memory.",
+ "description": "A bench of instruments in a row, one gauge reading past its mark. Section: \"the Savg Adjoint: Exact Gradients, Not Low Memory\".",
  "anchor": "",
  "chapter_words": 917,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

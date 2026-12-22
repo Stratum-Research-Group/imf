@@ -8,7 +8,7 @@
  "motif": "attention",
  "ground": "paper",
  "filename": "ss-v4-201-attention-a-contract-that-emits",
- "description": "A row of keys and a single query reaching across it, one weight dominant: check 1: the bonus token is a draft token (k-131).",
+ "description": "A row of keys and a single query reaching across it, one weight dominant. Section: \"check 1: the bonus token is a draft token (k-131)\".",
  "anchor": "Check 1: the bonus token is a draft token (K-131)",
  "chapter_words": 927,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

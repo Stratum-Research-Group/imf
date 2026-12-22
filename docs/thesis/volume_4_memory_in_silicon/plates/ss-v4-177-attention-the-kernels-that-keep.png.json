@@ -8,7 +8,7 @@
  "motif": "attention",
  "ground": "paper",
  "filename": "ss-v4-177-attention-the-kernels-that-keep",
- "description": "A row of keys and a single query reaching across it, one weight dominant: the Kernels That Keep Their Promises.",
+ "description": "A row of keys and a single query reaching across it, one weight dominant. Section: \"the Kernels That Keep Their Promises\".",
  "anchor": "",
  "chapter_words": 907,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

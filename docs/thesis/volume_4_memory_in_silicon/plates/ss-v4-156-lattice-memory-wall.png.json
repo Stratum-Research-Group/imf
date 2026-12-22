@@ -8,7 +8,7 @@
  "motif": "lattice",
  "ground": "dark",
  "filename": "ss-v4-156-lattice-memory-wall",
- "description": "A lattice of Voronoi cells with one cell opened to show its interior: the Decode Step as a Shopping Trip.",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior. Section: \"the Decode Step as a Shopping Trip\".",
  "anchor": "The Measured Hierarchy of the Reference Workstation",
  "chapter_words": 5005,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

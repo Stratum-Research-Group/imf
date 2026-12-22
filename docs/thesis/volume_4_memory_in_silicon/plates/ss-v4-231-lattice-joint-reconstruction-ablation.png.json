@@ -8,7 +8,7 @@
  "motif": "lattice",
  "ground": "paper",
  "filename": "ss-v4-231-lattice-joint-reconstruction-ablation",
- "description": "A lattice of Voronoi cells with one cell opened to show its interior: keep It or Toss It, Decided by a Coin and a Threshold.",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior. Section: \"keep It or Toss It, Decided by a Coin and a Threshold\".",
  "anchor": "",
  "chapter_words": 1132,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

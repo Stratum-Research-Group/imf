@@ -8,7 +8,7 @@
  "motif": "stack",
  "ground": "paper",
  "filename": "ss-v4-206-stack-vram-swapper",
- "description": "A stack of thin isometric plates, offset layer by layer: a Swapper That Swaps One Buffer.",
+ "description": "A stack of thin isometric plates, offset layer by layer. Section: \"a Swapper That Swaps One Buffer\".",
  "anchor": "",
  "chapter_words": 959,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

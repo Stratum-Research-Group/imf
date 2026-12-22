@@ -8,7 +8,7 @@
  "motif": "staircase",
  "ground": "paper",
  "filename": "ss-v4-254-staircase-distributed-harness-script",
- "description": "A stepped solid rising in stages, each tread narrower than the last: the Distributed Training Harness Run on One CPU.",
+ "description": "A stepped solid rising in stages, each tread narrower than the last. Section: \"the Distributed Training Harness Run on One CPU\".",
  "anchor": "",
  "chapter_words": 982,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

@@ -8,7 +8,7 @@
  "motif": "lattice",
  "ground": "paper",
  "filename": "ss-v4-272-lattice-the-unified-precision-engine",
- "description": "A lattice of Voronoi cells with one cell opened to show its interior: the Unified Precision Engine: A Sound Int4 and Int8 Round Trip, and the Interfaces the Docstring Promises Beyond Them.",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior. Section: \"the Unified Precision Engine: A Sound Int4 and Int8 Round Trip, and the Interfaces the Docstring Promises Beyond Them\".",
  "anchor": "",
  "chapter_words": 1147,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

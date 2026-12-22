@@ -8,7 +8,7 @@
  "motif": "chain",
  "ground": "paper",
  "filename": "ss-v4-219-chain-spo-multihop-benchmark",
- "description": "A chain of equal links, one link doubled: memorising Sixty-Four Chains.",
+ "description": "A chain of equal links, one link doubled. Section: \"memorising Sixty-Four Chains\".",
  "anchor": "",
  "chapter_words": 1011,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

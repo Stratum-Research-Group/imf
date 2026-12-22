@@ -8,7 +8,7 @@
  "motif": "attention",
  "ground": "paper",
  "filename": "ss-v4-246-attention-execution-grounded-rl-script",
- "description": "A row of keys and a single query reaching across it, one weight dominant: execution-Grounded \"rl\" That Contains No Rollout and No Reward.",
+ "description": "A row of keys and a single query reaching across it, one weight dominant. Section: \"execution-Grounded \"rl\" That Contains No Rollout and No Reward\".",
  "anchor": "",
  "chapter_words": 998,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

@@ -8,7 +8,7 @@
  "motif": "chain",
  "ground": "paper",
  "filename": "ss-v4-182-chain-a-sixth-order-integrator",
- "description": "A chain of equal links, one link doubled: check 1: the coefficients and the order (passes).",
+ "description": "A chain of equal links, one link doubled. Section: \"check 1: the coefficients and the order (passes)\".",
  "anchor": "Check 1: the coefficients and the order (passes)",
  "chapter_words": 904,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

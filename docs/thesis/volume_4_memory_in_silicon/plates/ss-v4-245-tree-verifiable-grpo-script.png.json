@@ -8,7 +8,7 @@
  "motif": "tree",
  "ground": "paper",
  "filename": "ss-v4-245-tree-verifiable-grpo-script",
- "description": "A proof as a layered graph: one root, widening, then closing: a Verifiable-Reward Loop in Which Failing Code Scores Positive.",
+ "description": "A proof as a layered graph: one root, widening, then closing. Section: \"a Verifiable-Reward Loop in Which Failing Code Scores Positive\".",
  "anchor": "",
  "chapter_words": 1230,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

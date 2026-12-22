@@ -8,7 +8,7 @@
  "motif": "tree",
  "ground": "paper",
  "filename": "ss-v4-265-tree-the-multi-step-unsolved",
- "description": "A proof as a layered graph: one root, widening, then closing: the Multi-Step Unsolved Proof Engine: Ten Identities, Zero Chained, and a Summary That Prints \"Verified\" After 0 of 10.",
+ "description": "A proof as a layered graph: one root, widening, then closing. Section: \"the Multi-Step Unsolved Proof Engine: Ten Identities, Zero Chained, and a Summary That Prints \"Verified\" After 0 of 10\".",
  "anchor": "",
  "chapter_words": 919,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

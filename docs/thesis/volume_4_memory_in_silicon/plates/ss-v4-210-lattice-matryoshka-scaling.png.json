@@ -8,7 +8,7 @@
  "motif": "lattice",
  "ground": "paper",
  "filename": "ss-v4-210-lattice-matryoshka-scaling",
- "description": "A lattice of Voronoi cells with one cell opened to show its interior: four Regimes on Synthetic Blocks.",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior. Section: \"four Regimes on Synthetic Blocks\".",
  "anchor": "",
  "chapter_words": 1036,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

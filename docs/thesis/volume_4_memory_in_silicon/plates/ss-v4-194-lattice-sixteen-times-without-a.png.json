@@ -8,7 +8,7 @@
  "motif": "lattice",
  "ground": "paper",
  "filename": "ss-v4-194-lattice-sixteen-times-without-a",
- "description": "A lattice of Voronoi cells with one cell opened to show its interior: gB, Int4 4.10 GB, 1-bit 1.02 GB, with dequantization bandwidths of.",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior. Section: \"gB, Int4 4.10 GB, 1-bit 1.02 GB, with dequantization bandwidths of\".",
  "anchor": "GB, INT4 4.10 GB, 1-bit 1.02 GB, with dequantization bandwidths of",
  "chapter_words": 1111,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

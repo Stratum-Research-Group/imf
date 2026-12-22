@@ -8,7 +8,7 @@
  "motif": "attention",
  "ground": "paper",
  "filename": "ss-v4-218-attention-symbolic-reasoning-benchmark",
- "description": "A row of keys and a single query reaching across it, one weight dominant: a Conclusion Without a Baseline.",
+ "description": "A row of keys and a single query reaching across it, one weight dominant. Section: \"a Conclusion Without a Baseline\".",
  "anchor": "",
  "chapter_words": 941,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

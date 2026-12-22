@@ -8,7 +8,7 @@
  "motif": "attention",
  "ground": "paper",
  "filename": "ss-v4-207-attention-speculative-acceptance",
- "description": "A row of keys and a single query reaching across it, one weight dominant: an Acceptance Rate With No Model Behind It.",
+ "description": "A row of keys and a single query reaching across it, one weight dominant. Section: \"an Acceptance Rate With No Model Behind It\".",
  "anchor": "",
  "chapter_words": 1103,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

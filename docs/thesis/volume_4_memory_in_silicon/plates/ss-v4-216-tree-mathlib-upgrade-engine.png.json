@@ -8,7 +8,7 @@
  "motif": "tree",
  "ground": "paper",
  "filename": "ss-v4-216-tree-mathlib-upgrade-engine",
- "description": "A proof as a layered graph: one root, widening, then closing: one Template, One Hundred Theorems.",
+ "description": "A proof as a layered graph: one root, widening, then closing. Section: \"one Template, One Hundred Theorems\".",
  "anchor": "",
  "chapter_words": 1128,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

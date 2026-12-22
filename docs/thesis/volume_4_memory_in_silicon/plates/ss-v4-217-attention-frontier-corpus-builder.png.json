@@ -8,7 +8,7 @@
  "motif": "attention",
  "ground": "paper",
  "filename": "ss-v4-217-attention-frontier-corpus-builder",
- "description": "A row of keys and a single query reaching across it, one weight dominant: twenty Million Tokens, Checked.",
+ "description": "A row of keys and a single query reaching across it, one weight dominant. Section: \"twenty Million Tokens, Checked\".",
  "anchor": "",
  "chapter_words": 1035,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

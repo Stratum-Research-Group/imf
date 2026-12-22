@@ -8,7 +8,7 @@
  "motif": "lattice",
  "ground": "paper",
  "filename": "ss-v4-198-lattice-the-speedup-that-was",
- "description": "A lattice of Voronoi cells with one cell opened to show its interior: the Speedup That Was a Slowdown.",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior. Section: \"the Speedup That Was a Slowdown\".",
  "anchor": "",
  "chapter_words": 969,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

@@ -8,7 +8,7 @@
  "motif": "tree",
  "ground": "paper",
  "filename": "ss-v4-215-tree-checkpoint-certificates",
- "description": "A proof as a layered graph: one root, widening, then closing: certificates Written Into the Converter.",
+ "description": "A proof as a layered graph: one root, widening, then closing. Section: \"certificates Written Into the Converter\".",
  "anchor": "",
  "chapter_words": 1028,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

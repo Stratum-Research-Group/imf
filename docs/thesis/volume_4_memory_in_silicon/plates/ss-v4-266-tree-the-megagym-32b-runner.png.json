@@ -8,7 +8,7 @@
  "motif": "tree",
  "ground": "paper",
  "filename": "ss-v4-266-tree-the-megagym-32b-runner",
- "description": "A proof as a layered graph: one root, widening, then closing: the 32-Billion-Step Runner: One Million Distinct Theorems per Block, Four Templates, and an Honest Failure Path.",
+ "description": "A proof as a layered graph: one root, widening, then closing. Section: \"the 32-Billion-Step Runner: One Million Distinct Theorems per Block, Four Templates, and an Honest Failure Path\".",
  "anchor": "",
  "chapter_words": 1272,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
