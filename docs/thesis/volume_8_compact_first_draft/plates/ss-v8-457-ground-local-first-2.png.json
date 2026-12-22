@@ -11,7 +11,7 @@
  "description": "A wide band split into segments with tick marks.",
  "anchor": "The sweep: who talks, and to whom",
  "chapter_words": 939,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "101fe9cd5b9a1129615265584f16df70fb83b78bbcdce6f5ef795db69ea3fc58",
  "path": "ss-v8-457-ground-local-first-2.png"
 }

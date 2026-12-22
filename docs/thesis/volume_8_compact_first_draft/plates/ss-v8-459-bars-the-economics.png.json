@@ -11,7 +11,7 @@
  "description": "A bench of instruments in a row, one gauge reading past its mark: the energy benchmark that reads no meter.",
  "anchor": "The energy benchmark that reads no meter",
  "chapter_words": 883,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "ed75c0ee26fd88dfab70730671b8f23e46936a9dabeb7f7bb131f3ec86f2189f",
  "path": "ss-v8-459-bars-the-economics.png"
 }

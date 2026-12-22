@@ -11,7 +11,7 @@
  "description": "A ruled ledger of rows, one row ruled heavier than the rest: the claim as committed.",
  "anchor": "The claim as committed",
  "chapter_words": 1549,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "d9b66d525360848fa32918147c962bc5db384e4f94f2827293290b92ef9818c8",
  "path": "ss-v8-435-ledger-the-sovereignty-claim.png"
 }

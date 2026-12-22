@@ -11,7 +11,7 @@
  "description": "A routing graph of nodes and slots with the live edges drawn solid: the engineered gate: IMF's isolation sandbox, read and tested.",
  "anchor": "The engineered gate: IMF's isolation sandbox, read and tested",
  "chapter_words": 1053,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "769f5c8a23810bf2d22819e33522ee51fc9ae05a6e8267aba31127d12969f011",
  "path": "ss-v8-465-graph-self-modification.png"
 }
