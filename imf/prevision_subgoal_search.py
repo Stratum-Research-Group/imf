@@ -193,14 +193,14 @@ class PreVisionSubgoalBestFirstProver:
         rollout_proofs: List[List[str]] = []
         rollout_probs: List[List[float]] = []
 
-        g_raw, g_conf = self.rollout_fn(root_prompts, 64, 0.0)
+        g_raw, g_conf = self.rollout_fn(root_prompts, 192, 0.0)
         g_tactics = [self.extract_tactic(x) for x in g_raw]
         g_cal = [platt_calibrate_prob(c, self.platt_a, self.platt_b) for c in g_conf]
         rollout_proofs.append(g_tactics)
         rollout_probs.append(g_cal)
 
         for r in range(1, n_rollouts):
-            s_raw, s_conf = self.rollout_fn(root_prompts, 64, 0.30 + 0.18 * r)
+            s_raw, s_conf = self.rollout_fn(root_prompts, 192, 0.30 + 0.18 * r)
             rollout_proofs.append([self.extract_tactic(x) for x in s_raw])
             rollout_probs.append([platt_calibrate_prob(c, self.platt_a, self.platt_b) for c in s_conf])
 
@@ -296,7 +296,7 @@ class PreVisionSubgoalBestFirstProver:
                     sg_meta.append((idx, op_txt, g_txt))
                     sg_prompts.append(self._format_subgoal_prompt(bench_items[idx]["statement"], op_txt, g_txt))
 
-            sg_gens, sg_confs = self.rollout_fn(sg_prompts, 48, 0.0) if sg_prompts else ([], [])
+            sg_gens, sg_confs = self.rollout_fn(sg_prompts, 128, 0.0) if sg_prompts else ([], [])
 
             # Build global & per-theorem PreVision priority queues (heapq min-heap on -priority)
             per_thm_heaps: Dict[int, List[PreVisionSubgoalNode]] = {}
@@ -385,7 +385,7 @@ class PreVisionSubgoalBestFirstProver:
                     for op2, g2 in pairs:
                         p2_meta.append((idx, op2, g2))
                         p2_prompts.append(self._format_subgoal_prompt(bench_items[idx]["statement"], op2, g2))
-                p2_gens, p2_confs = self.rollout_fn(p2_prompts, 44, 0.0) if p2_prompts else ([], [])
+                p2_gens, p2_confs = self.rollout_fn(p2_prompts, 112, 0.0) if p2_prompts else ([], [])
 
                 p2_heaps: Dict[int, List[PreVisionSubgoalNode]] = {}
                 for k_i, (idx, op2, g2) in enumerate(p2_meta):

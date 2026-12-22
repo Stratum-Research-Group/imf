@@ -394,6 +394,8 @@ class IMFReader:
         return list(self.tensor_index.keys())
 
     def read_tensor(self, name: str, device: str = "cpu", verify: Optional[bool] = None) -> torch.Tensor:
+        import numpy as np
+
         meta = self.tensor_index[name]
         start = self.data_offset + meta["offset"]
         end = start + meta["length"]
@@ -401,29 +403,31 @@ class IMFReader:
         if end > self.file_size:
             raise ValueError(f"Tensor {name} offset ({end}) exceeds container size ({self.file_size})")
 
-        raw = self.mmap[start:end]
+        mv = memoryview(self.mmap)[start:end]
 
         do_verify = self.verify_checksums if verify is None else verify
         if do_verify and "checksum" in meta:
-            computed = zlib.crc32(raw)
+            computed = zlib.crc32(mv)
             if computed != meta["checksum"]:
                 raise ValueError(f"CRC32 mismatch on tensor {name}: expected {meta['checksum']}, got {computed}")
 
         if meta["dtype"] == "torch.bfloat16":
-            t = torch.frombuffer(bytearray(raw), dtype=torch.int16).view(torch.bfloat16).reshape(meta["shape"])
+            arr = np.frombuffer(mv, dtype=np.int16).copy()
+            t = torch.from_numpy(arr).view(torch.bfloat16).reshape(meta["shape"])
         else:
-            dtype_map = {
-                "torch.float32": torch.float32,
-                "torch.float16": torch.float16,
-                "torch.int8": torch.int8,
-                "torch.uint8": torch.uint8,
-                "torch.int16": torch.int16,
-                "torch.int32": torch.int32,
-                "torch.int64": torch.int64,
-                "torch.bool": torch.bool,
+            np_dtype_map = {
+                "torch.float32": np.float32,
+                "torch.float16": np.float16,
+                "torch.int8": np.int8,
+                "torch.uint8": np.uint8,
+                "torch.int16": np.int16,
+                "torch.int32": np.int32,
+                "torch.int64": np.int64,
+                "torch.bool": np.bool_,
             }
-            dt = dtype_map.get(meta["dtype"], torch.float32)
-            t = torch.frombuffer(bytearray(raw), dtype=dt).reshape(meta["shape"])
+            np_dt = np_dtype_map.get(meta["dtype"], np.float32)
+            arr = np.frombuffer(mv, dtype=np_dt).copy()
+            t = torch.from_numpy(arr).reshape(meta["shape"])
         return t.to(device)
 
     def close(self):

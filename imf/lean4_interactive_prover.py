@@ -27,11 +27,23 @@ Bridges `IMFNextGenPolytopeLM` (`381M` / `1.054B` BF16 or Mixed-E8) with live
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
+import heapq
+import math
+import os
 import re
 import subprocess
+import time
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 import torch
+import torch.nn.functional as F
+
+from imf.prevision_outcome import (
+    OutcomePrediction,
+    evaluate_outcome_prediction,
+    summarize_outcome_calibration,
+)
 
 ALLOWED_CIC_AXIOMS: Set[str] = {"propext", "Classical.choice", "choice", "Quot.sound"}
 
@@ -66,7 +78,13 @@ def lean4_to_ascii(text: str) -> str:
 
 def ascii_to_lean4(text: str) -> str:
     """Exact inverse of `lean4_to_ascii`: restores all Mathlib Unicode operators, binders, and types."""
-    out = re.sub(r"__u([0-9a-fA-F]{4,6})_", lambda m: chr(int(m.group(1), 16)), text)
+    def _safe_hex_chr(m: re.Match) -> str:
+        cp = int(m.group(1), 16)
+        if 0 <= cp <= 0x10FFFF and not (0xD800 <= cp <= 0xDFFF):
+            return chr(cp)
+        return m.group(0)
+
+    out = re.sub(r"__u([0-9a-fA-F]{4,6})_", _safe_hex_chr, text)
     for uni, asc in reversed(LEAN4_UNICODE_TABLE):
         out = out.replace(asc, uni)
     return out.replace("__du_", "__")
@@ -618,30 +636,28 @@ def select_structural_openers(statement: str) -> List[str]:
 def _probe_subgoals_lean4(
     bench_items: Sequence[dict],
     openers_by_idx: Dict[int, List[str]],
-    timeout_s: float = 90.0,
+    timeout_s: float = 110.0,
     _parallel_root: bool = True,
 ) -> Dict[int, List[Tuple[str, str]]]:
     """
-    Runs 1st-ply structural openers in bounded `<= 20`-theorem chunks across 4 parallel Lean 4 workers
-    and captures intermediate `unsolved goals` compiler states `(opener, unsolved_goal_state)`.
+    Runs 1st-ply structural openers in bounded `<= 4`-theorem chunks across parallel Lean 4 workers
+    with recursive `TimeoutExpired` bisection, capturing `(opener, unsolved_goal_state)`.
     """
     from concurrent.futures import ThreadPoolExecutor
 
     if not openers_by_idx:
         return {}
     keys = sorted(openers_by_idx.keys())
-    if len(keys) > 20 and _parallel_root:
-        import os
+    if len(keys) > 4 and _parallel_root:
         max_w = max(1, int(os.environ.get("IMF_LEAN_WORKERS", "3")))
-        chunks = [{k: openers_by_idx[k] for k in keys[i : i + 20]} for i in range(0, len(keys), 20)]
+        chunks = [{k: openers_by_idx[k] for k in keys[i : i + 4]} for i in range(0, len(keys), 4)]
         merged: Dict[int, List[Tuple[str, str]]] = {}
         with ThreadPoolExecutor(max_workers=min(max_w, len(chunks))) as pool:
             for fut in [pool.submit(_probe_subgoals_lean4, bench_items, ch, timeout_s, False) for ch in chunks]:
                 merged.update(fut.result())
         return merged
     src_lines = ["import Mathlib", "noncomputable section", "open Classical BigOperators Finset"]
-    meta: List[Tuple[int, str, int]] = []  # (bench_idx, opener, start_line_1idx)
-    cur_ln = 4
+    meta_ids: List[Tuple[str, int, str]] = []  # (thm_id, bench_idx, opener)
     for idx, ops in sorted(openers_by_idx.items()):
         item = bench_items[idx]
         opens_clean = [op for op in item.get("opens", []) if "_root_.Balanced" not in op]
@@ -654,20 +670,38 @@ def _probe_subgoals_lean4(
                 item["statement"],
             )
             block = f"section sec_{thm_id}\n{opens_s}\n{st_ren} := by\n  {op}\n  done\nend sec_{thm_id}"
-            s_ln = cur_ln
             src_lines.append(block)
-            cur_ln += block.count("\n") + 2
-            meta.append((idx, op, s_ln))
+            meta_ids.append((thm_id, idx, op))
     src_lines.append("end")
+    full_subg_src = "\n\n".join(src_lines)
+    sec_start_by_id: Dict[str, int] = {}
+    sec_end_by_id: Dict[str, int] = {}
+    for ln_no, ln_txt in enumerate(full_subg_src.splitlines(), start=1):
+        s_str = ln_txt.strip()
+        if s_str.startswith("section sec_"):
+            sec_start_by_id[s_str[len("section sec_") :]] = ln_no
+        elif s_str.startswith("end sec_"):
+            sec_end_by_id[s_str[len("end sec_") :]] = ln_no
+    meta: List[Tuple[int, str, int, int]] = [
+        (idx, op, sec_start_by_id[tid], sec_end_by_id.get(tid, 10**9))
+        for tid, idx, op in meta_ids
+        if tid in sec_start_by_id
+    ]
     try:
         res = subprocess.run(
             ["lake", "env", "lean", "--stdin"],
-            input="\n\n".join(src_lines),
+            input=full_subg_src,
             capture_output=True,
             text=True,
             timeout=timeout_s,
         )
     except subprocess.TimeoutExpired:
+        if len(keys) > 1:
+            mid_k = len(keys) // 2
+            out_b: Dict[int, List[Tuple[str, str]]] = {}
+            for sk in (keys[:mid_k], keys[mid_k:]):
+                out_b.update(_probe_subgoals_lean4(bench_items, {k: openers_by_idx[k] for k in sk}, timeout_s, False))
+            return out_b
         return {}
 
     subgoals_by_idx: Dict[int, List[Tuple[str, str]]] = {}
@@ -681,11 +715,8 @@ def _probe_subgoals_lean4(
         if "unsolved goals" not in err_body:
             continue
         goal_txt = err_body.split("unsolved goals", 1)[1].strip()[:420]
-        for k_m in range(len(meta)):
-            s_ln = meta[k_m][2]
-            e_ln = meta[k_m + 1][2] if k_m + 1 < len(meta) else 10**9
-            if s_ln <= err_ln < e_ln:
-                b_idx, op_txt, _ = meta[k_m]
+        for b_idx, op_txt, s_ln, e_ln in meta:
+            if s_ln <= err_ln <= e_ln:
                 subgoals_by_idx.setdefault(b_idx, []).append((op_txt, goal_txt))
                 break
     return subgoals_by_idx
@@ -726,10 +757,16 @@ def sanitize_proof_candidate(raw: str) -> str:
     for stop_tok in ("\ntheorem ", "\nlemma ", "\n#print ", "\n/--", "\nend ", "\nsection ", "\n###", "\ndef "):
         if stop_tok in txt:
             txt = txt.split(stop_tok, 1)[0].strip()
+    # Strip trailing partial `### END` marker fragments (`\n#`, `\n##`) cut off at 16-token boundary
+    txt = re.sub(r"\n\s*#{1,3}\s*$", "", txt).strip()
     # Strip unclosed block comments or odd double-quotes that could leak past `end sec_...`
     if "/-" in txt and "-/" not in txt:
         txt = txt.split("/-", 1)[0].strip()
-    lines = [ln.rstrip() for ln in txt.splitlines() if ln.strip() and ln.count('"') % 2 == 0]
+    lines = [
+        ln.rstrip()
+        for ln in txt.splitlines()
+        if ln.strip() and not ln.lstrip().startswith("#") and ln.count('"') % 2 == 0
+    ]
     while len(lines) > 1:
         joined = "\n".join(lines)
         if (
@@ -750,12 +787,31 @@ def sanitize_proof_candidate(raw: str) -> str:
         or joined_chk.count("{") != joined_chk.count("}")
         or joined_chk.count("⟨") != joined_chk.count("⟩")
     ):
-        return "by simp"
+        # Single-line rollout truncated mid-delimiter: trim at last `;` or `<;>` if balanced prefix exists
+        trimmed = ""
+        for sep in ("<;>", ";"):
+            if sep in joined_chk:
+                cand_p = joined_chk.rsplit(sep, 1)[0].strip()
+                if (
+                    cand_p
+                    and cand_p.count("(") == cand_p.count(")")
+                    and cand_p.count("[") == cand_p.count("]")
+                    and cand_p.count("{") == cand_p.count("}")
+                    and cand_p.count("⟨") == cand_p.count("⟩")
+                ):
+                    trimmed = cand_p
+                    break
+        if not trimmed:
+            return "by simp"
+        txt = trimmed
 
     valid_tactic_starts = (
         "simp", "ring", "omega", "linarith", "nlinarith", "norm_num", "aesop", "decide",
         "exact ", "apply ", "refine ", "rw ", "intro", "ext", "positivity", "have ",
-        "rcases ", "obtain ", "cases ", "induction ", "constructor", "split_ifs", "funext", "congr", "rfl", " trivial", "tauto", "abel", "field_simp", "push_neg", "contrapose",
+        "rcases ", "obtain ", "cases ", "induction ", "constructor", "split_ifs", "funext",
+        "congr", "rfl", "trivial", "tauto", "abel", "field_simp", "push_neg", "contrapose",
+        "simpa", "gcongr", "dsimp", "change ", "calc", "let ", "suffices ", "symm", "exfalso",
+        "classical", "filter_upwards", "conv", "all_goals ", "first ", "solve_by_elim", "mono",
     )
     if not (txt == "by" or txt.startswith(("by ", "by\n", "by\t"))):
         if txt.startswith(valid_tactic_starts):
@@ -797,21 +853,26 @@ def _verify_candidate_grid_lean4(
     """
     from concurrent.futures import ThreadPoolExecutor
 
+    def _cand_weight(c_list: Sequence[str]) -> int:
+        return sum(4 if "first |" in c else 1 for c in c_list)
+
     all_keys = sorted(candidates_by_idx.keys())
-    total_cands = sum(len(candidates_by_idx[k]) for k in all_keys)
-    if total_cands > 110 and len(all_keys) > 1:
+    total_weight = sum(_cand_weight(candidates_by_idx[k]) for k in all_keys)
+    # Cap single `lake env lean --stdin` invocation at `<= 16` weight units (`<= 4` heavy `first |` combinator
+    # proofs or `<= 16` plain tactic proofs) so `nlinarith`/`aesop` elaboration never times out under host load!
+    if total_weight > 16 and len(all_keys) > 1:
         if _parallel_root:
             chunks: List[Dict[int, List[str]]] = []
             cur_d: Dict[int, List[str]] = {}
-            cur_n = 0
+            cur_w = 0
             for k in all_keys:
-                kc = len(candidates_by_idx[k])
-                if cur_d and cur_n + kc > 110:
+                kw = _cand_weight(candidates_by_idx[k])
+                if cur_d and cur_w + kw > 16:
                     chunks.append(cur_d)
                     cur_d = {}
-                    cur_n = 0
+                    cur_w = 0
                 cur_d[k] = candidates_by_idx[k]
-                cur_n += kc
+                cur_w += kw
             if cur_d:
                 chunks.append(cur_d)
             import os
@@ -847,9 +908,13 @@ def _verify_candidate_grid_lean4(
             verified_all.update(v_h)
             diag_all.update(d_h)
         return verified_all, diag_all
-    src_lines = ["import Mathlib", "noncomputable section", "open Classical BigOperators Finset"]
-    meta_map: List[Tuple[str, int, str, int]] = []  # (thm_id, bench_idx, proof_txt, start_line_1idx)
-    cur_line = 4
+    src_lines = [
+        "import Mathlib",
+        "set_option linter.unreachableTactic false",
+        "noncomputable section",
+        "open Classical BigOperators Finset",
+    ]
+    raw_meta: List[Tuple[str, int, str]] = []  # (thm_id, bench_idx, proof_txt)
 
     for idx, prf_list in sorted(candidates_by_idx.items()):
         seen_p: Set[str] = set()
@@ -868,16 +933,26 @@ def _verify_candidate_grid_lean4(
                 item["statement"],
             )
             block = f"section sec_{thm_id}\n{opens_s}\n{st_ren} :=\n{prf}\n#print axioms {thm_id}\nend sec_{thm_id}"
-            start_ln = cur_line
             src_lines.append(block)
-            cur_line += block.count("\n") + 2
-            meta_map.append((thm_id, idx, prf, start_ln))
+            raw_meta.append((thm_id, idx, prf))
 
-    if not meta_map:
+    if not raw_meta:
         return {}, {}
 
     src_lines.append("end")
     full_src = "\n\n".join(src_lines)
+    v_sec_start: Dict[str, int] = {}
+    v_sec_end: Dict[str, int] = {}
+    for ln_no, ln_txt in enumerate(full_src.splitlines(), start=1):
+        s_str = ln_txt.strip()
+        if s_str.startswith("section sec_"):
+            v_sec_start[s_str[len("section sec_") :]] = ln_no
+        elif s_str.startswith("end sec_"):
+            v_sec_end[s_str[len("end sec_") :]] = ln_no
+    meta_map: List[Tuple[str, int, str, int, int]] = [
+        (tid, idx, prf, v_sec_start.get(tid, 1), v_sec_end.get(tid, 10**9))
+        for tid, idx, prf in raw_meta
+    ]
     try:
         res = subprocess.run(
             ["lake", "env", "lean", "--stdin"],
@@ -887,17 +962,50 @@ def _verify_candidate_grid_lean4(
             timeout=timeout_s,
         )
     except subprocess.TimeoutExpired:
+        if len(all_keys) > 1 and tag_prefix.count("_to") < 5:
+            mid_t = len(all_keys) // 2
+            v_to: Dict[int, str] = {}
+            d_to: Dict[int, str] = {}
+            for hi_t, sk_t in enumerate((all_keys[:mid_t], all_keys[mid_t:])):
+                vt_i, dt_i = _verify_candidate_grid_lean4(
+                    bench_items,
+                    {k: candidates_by_idx[k] for k in sk_t},
+                    tag_prefix=f"{tag_prefix}_to{hi_t}",
+                    timeout_s=max(90.0, timeout_s),
+                    _parallel_root=False,
+                )
+                v_to.update(vt_i)
+                d_to.update(dt_i)
+            return v_to, d_to
+        if len(all_keys) == 1:
+            only_k = all_keys[0]
+            only_cands = candidates_by_idx[only_k]
+            if len(only_cands) > 1 and tag_prefix.count("_toc") < 4:
+                mid_c = len(only_cands) // 2
+                v_tc: Dict[int, str] = {}
+                d_tc: Dict[int, str] = {}
+                for hi_c, sc_list in enumerate((only_cands[:mid_c], only_cands[mid_c:])):
+                    v_ci, d_ci = _verify_candidate_grid_lean4(
+                        bench_items,
+                        {only_k: sc_list},
+                        tag_prefix=f"{tag_prefix}_toc{hi_c}",
+                        timeout_s=max(90.0, timeout_s),
+                        _parallel_root=False,
+                    )
+                    v_tc.update(v_ci)
+                    d_tc.update(d_ci)
+                return v_tc, d_tc
         return {}, {}
 
     clean_ids = parse_print_axioms_clean(res.stdout)
     verified: Dict[int, str] = {}
-    for thm_id, idx, prf, _ in meta_map:
+    for thm_id, idx, prf, _, _ in meta_map:
         if thm_id in clean_ids and idx not in verified:
             verified[idx] = prf
 
     # If a syntax error cut off `#print axioms` on part of the batch, re-verify any unprinted candidates once!
     unprinted_by_idx: Dict[int, List[str]] = {}
-    for thm_id, idx, prf, _ in meta_map:
+    for thm_id, idx, prf, _, _ in meta_map:
         if idx in verified:
             continue
         if (
@@ -949,13 +1057,11 @@ def _verify_candidate_grid_lean4(
             continue
         err_ln = int(m_ln.group(1))
         err_body = m_ln.group(2).strip()[:320]
-        # Map line number back to candidate `(thm_id, idx)`
+        # Map line number back to exact `section sec_<id> .. end sec_<id>` span
         owner_idx: Optional[int] = None
-        for k_m in range(len(meta_map)):
-            s_ln = meta_map[k_m][3]
-            e_ln = meta_map[k_m + 1][3] if k_m + 1 < len(meta_map) else 10**9
-            if s_ln <= err_ln < e_ln:
-                owner_idx = meta_map[k_m][1]
+        for _, idx_m, _, s_ln, e_ln in meta_map:
+            if s_ln <= err_ln <= e_ln:
+                owner_idx = idx_m
                 break
         if owner_idx is not None and owner_idx not in verified and owner_idx not in diagnostics:
             diagnostics[owner_idx] = err_body
@@ -963,25 +1069,115 @@ def _verify_candidate_grid_lean4(
     return verified, diagnostics
 
 
-def _salvage_prefix_closers(model_proofs: Sequence[str]) -> List[str]:
+def _build_combinator_batched_decision_proof() -> str:
+    """
+    Packs `PORTFOLIO_DECISION_PROOFS` into a single valid Lean 4 `first | (tac) <;> fail | ...` block
+    (`~10x` fewer elaborations with 100% identical complete-proof semantics, since `tac <;> fail`
+    succeeds iff `tac` leaves zero unsolved goals and is untouched by `;`-to-newline sanitization).
+    """
+    branches = " | ".join(
+        f"({p[3:].strip()}) <;> fail" for p in PORTFOLIO_DECISION_PROOFS if p.startswith("by ")
+    )
+    return f"by\n  first | {branches}"
+
+
+def _build_combinator_batched_closer() -> str:
+    """Packs `CLOSER_TACTICS` into a single valid Lean 4 `first | (cl <;> fail) | ...` combinator."""
+    return "first | " + " | ".join(f"({cl} <;> fail)" for cl in CLOSER_TACTICS)
+
+
+def _extract_neural_tactic_prefixes(model_proofs: Sequence[str], max_prefixes: int = 3) -> List[str]:
+    """Extracts 1-line, 2-line, and 3-line tactic prefixes strictly from neural rollouts (zero portfolio openers)."""
+    prefixes: List[str] = []
+    seen: Set[str] = set()
+    for raw_p in model_proofs:
+        prf = sanitize_proof_candidate(raw_p)
+        lines = [ln.strip() for ln in prf.splitlines() if ln.strip()]
+        if not lines:
+            continue
+        if lines[0] == "by" and len(lines) >= 2:
+            body = lines[1:]
+        elif lines[0].startswith("by ") and len(lines[0]) > 3:
+            body = [lines[0][3:].strip()] + lines[1:]
+        else:
+            continue
+        # Ignore trivial fallback `"simp"` if `sanitize_proof_candidate` collapsed an empty generation
+        if len(body) == 1 and body[0] == "simp" and "simp" not in raw_p:
+            continue
+        for k in (1, 2, 3):
+            if len(body) >= k:
+                op = "\n  ".join(body[:k])
+                if op not in seen and "sorry" not in op and len(op) <= 220:
+                    seen.add(op)
+                    prefixes.append(op)
+                    if len(prefixes) >= max_prefixes:
+                        return prefixes
+    return prefixes
+
+
+def _salvage_prefix_closers(model_proofs: Sequence[str], batched: bool = True) -> List[str]:
     """Builds candidate proofs by taking valid tactic prefixes of model rollouts and appending standard closers."""
     repaired: List[str] = []
+    cl_comb = _build_combinator_batched_closer()
     for raw_p in model_proofs:
         prf = sanitize_proof_candidate(raw_p)
         lines = prf.splitlines()
         if len(lines) >= 2 and lines[0].strip() == "by":
             for cut in range(1, min(len(lines), 4)):
                 prefix = "\n".join(lines[: cut + 1])
-                for closer in CLOSER_TACTICS:
-                    repaired.append(f"{prefix}\n  {closer}")
+                if batched:
+                    repaired.append(f"{prefix}\n  all_goals {cl_comb}")
+                else:
+                    for closer in CLOSER_TACTICS:
+                        repaired.append(f"{prefix}\n  {closer}")
     return repaired
+
+
+@dataclass(order=True)
+class _NeuralSubgoalCandidateNode:
+    """Priority-queue subgoal node scored by PreVision token-logprob confidence and turnstile conciseness."""
+
+    neg_priority: float
+    bench_idx: int = field(compare=False)
+    opener_tactic: str = field(compare=False)
+    unsolved_goals: str = field(compare=False)
+    proposed_closer: str = field(compare=False)
+    confidence: float = field(compare=False)
+
+
+def _summarize_prevision_critic(confs: Sequence[float], verified_indices: Set[int], threshold: float = 0.50) -> Dict[str, object]:
+    records = []
+    for idx, c in enumerate(confs):
+        p_c = max(1e-4, min(1.0 - 1e-4, float(c)))
+        pred_pass = p_c >= threshold
+        conf_p = p_c if pred_pass else (1.0 - p_c)
+        pred = OutcomePrediction(predicted_pass=pred_pass, confidence=conf_p, rationale=f"conf={p_c:.4f}")
+        records.append(evaluate_outcome_prediction(pred, actual_pass=(idx in verified_indices)))
+    s = summarize_outcome_calibration(records)
+    return {
+        "accuracy": round(float(s["accuracy"]), 4),
+        "mean_brier": round(float(s["mean_brier"]), 4),
+        "count": int(s["count"]),
+    }
 
 
 class CompilerGuidedLean4Prover:
     """
     Closed-loop Lean 4 prover coupling `IMFNextGenPolytopeLM` with `lake env lean` compiler feedback.
-    Supports both pure neural rollouts (`include_portfolio=False`) and neural + Mathlib tactic
-    portfolio + diagnostic-conditioned repair (`include_portfolio=True`).
+
+    Supports three strictly separable attribution arms:
+      1. `portfolio_only=True` (Arm P, `0` neural tokens):
+         Static Mathlib decision portfolio + concept/premise tactic synthesis + structural 2-ply closers.
+      2. `include_portfolio=False, portfolio_only=False` (Arm N, Pure Neural Policy + Premise-RAG + Neural Subgoal Search):
+         Direct neural rollouts + upstream `.lake/packages/mathlib` premise-RAG prompts (`0%` holdout access) +
+         neural compiler-diagnostic repair + PreVision-ranked neural 2-ply `unsolved goals` subgoal tree search
+         (strictly ZERO `PORTFOLIO_DECISION_PROOFS`, ZERO `MATHLIB_CONCEPT_PREMISES`, ZERO brute-force `CLOSER_TACTICS`!).
+      3. `include_portfolio=True, portfolio_only=False` (Arm H, Hybrid Neural + Portfolio Closed-Loop):
+         Combines Arm N's neural premise-RAG, diagnostic repair, and PreVision subgoal search with Arm P's
+         combinator-batched decision tactics and prefix-salvage closers.
+
+    Tracks separate wall-clocks (`neural_search_time_sec` vs. `lean_kernel_verify_time_sec`) so proof search
+    compute is never conflated with standalone Lean 4 kernel certificate verification time.
     """
 
     def __init__(self, model, tokenizer, device: torch.device):
@@ -989,36 +1185,148 @@ class CompilerGuidedLean4Prover:
         self.tok = tokenizer
         self.device = device
 
+    def _batch_generate_with_confidence(
+        self,
+        prompts: List[str],
+        max_new: int = 224,
+        temp: float = 0.0,
+        rep_pen: float = 1.08,
+        chunk_size: int = 25,
+        rng_seed: Optional[int] = None,
+    ) -> Tuple[List[str], List[float]]:
+        """
+        Batched KV-cached decoding returning `(completions, token_confidences)` where
+        `confidence = exp(-mean_token_nll)` in `(0, 1]` feeds the `PreVision` Brier outcome critic.
+        Globally sorts prompts by token length BEFORE chunking so `(max_l - min_l)` within every
+        sub-batch stays minimal (`~3x` faster on variable-length Mathlib theorem prompts!).
+        """
+        from imf.nextgen_polytope_lm import apply_repetition_penalty_inplace
+
+        if not prompts or self.model is None:
+            return [], []
+        self.model.eval()
+        use_bridge = bool(getattr(self.model, "lean4_ascii_bridge", False))
+        enc_prompts = [lean4_to_ascii(p) for p in prompts] if use_bridge else prompts
+        full_prs = [p if "### Instruction:" in p else f"### Instruction:\n{p}\n### Response:\n" for p in enc_prompts]
+        all_encs = [self.tok.encode(p) for p in full_prs]
+        glob_order = sorted(range(len(prompts)), key=lambda i: len(all_encs[i]))
+
+        sorted_outs: List[str] = []
+        sorted_confs: List[float] = []
+        eff_seed = rng_seed if rng_seed is not None else getattr(self, "_active_rng_seed", None)
+        gen_rng: Optional[torch.Generator] = None
+        if eff_seed is not None and temp > 0.0:
+            gen_rng = torch.Generator(device=self.device).manual_seed(int(eff_seed))
+
+        for s in range(0, len(glob_order), chunk_size):
+            sub_idxs = glob_order[s : s + chunk_size]
+            B = len(sub_idxs)
+            encs_s = [all_encs[i] for i in sub_idxs]
+            lens = [len(e) for e in encs_s]
+            lens_t = torch.tensor(lens, dtype=torch.long, device=self.device)
+            min_l = min(lens)
+            max_l = max(lens)
+            total_cap = max_l + max_new
+
+            buf = torch.zeros((B, total_cap), dtype=torch.long, device=self.device)
+            for b_i, e in enumerate(encs_s):
+                buf[b_i, : len(e)] = torch.tensor(e, dtype=torch.long, device=self.device)
+
+            logp_sum = torch.zeros(B, dtype=torch.float32, device=self.device)
+            tok_cnt = torch.zeros(B, dtype=torch.float32, device=self.device)
+            done = [False] * B
+            done_t_gpu = torch.zeros(B, dtype=torch.bool, device=self.device)
+            out_lens = [max_new] * B
+
+            with torch.inference_mode(), torch.amp.autocast(
+                "cuda", dtype=torch.bfloat16, enabled=(self.device.type == "cuda")
+            ):
+                st = None
+                if min_l > 1:
+                    _, st = self.model.forward_cached(buf[:, : min_l - 1], state=None)
+                for pos in range(min_l - 1, total_cap - 1):
+                    lg, st = self.model.forward_cached(buf[:, pos : pos + 1], state=st)
+                    row = lg[:, -1, :].float()
+                    log_probs_raw = F.log_softmax(row, dim=-1)
+                    if rep_pen > 1.0 and pos + 1 > min_l:
+                        row = row.clone()
+                        step_cols = torch.arange(min_l, pos + 1, device=self.device).unsqueeze(0)
+                        valid_seen = (step_cols >= lens_t.unsqueeze(1)) & (~done_t_gpu.unsqueeze(1))
+                        seen_slice = torch.where(
+                            valid_seen,
+                            buf[:, min_l : pos + 1],
+                            torch.full((B, pos + 1 - min_l), -1, dtype=torch.long, device=self.device),
+                        )
+                        apply_repetition_penalty_inplace(row, seen_slice, rep_pen)
+                    if temp <= 0.0:
+                        nxt_vec = row.argmax(dim=-1)
+                    else:
+                        nxt_vec = torch.multinomial(
+                            torch.softmax(row / temp, dim=-1), num_samples=1, generator=gen_rng
+                        ).squeeze(-1)
+
+                    active_mask = pos + 1 >= lens_t
+                    live_gen = active_mask & (~done_t_gpu)
+                    picked_lp = log_probs_raw.gather(-1, nxt_vec.unsqueeze(-1)).squeeze(-1)
+                    logp_sum = torch.where(live_gen, logp_sum + picked_lp, logp_sum)
+                    tok_cnt = torch.where(live_gen, tok_cnt + 1.0, tok_cnt)
+                    buf[:, pos + 1] = torch.where(active_mask, nxt_vec, buf[:, pos + 1])
+
+                    if (pos - min_l + 2) % 16 == 0 or pos == total_cap - 2:
+                        buf_cpu = buf[:, : pos + 2].tolist()
+                        changed_done = False
+                        for b_i in range(B):
+                            if done[b_i] or pos + 1 < lens[b_i]:
+                                continue
+                            gen_cnt = pos + 2 - lens[b_i]
+                            dec = self.tok.decode(buf_cpu[b_i][lens[b_i] : pos + 2])
+                            dec_clean = ascii_to_lean4(dec) if use_bridge else dec
+                            has_next_decl = any(
+                                st_tok in dec_clean
+                                for st_tok in ("\ntheorem ", "\nlemma ", "\n#print ", "\n/--", "\ndef ", "\nend ")
+                            )
+                            if "### END" in dec or "### Instruction:" in dec or has_next_decl or gen_cnt >= max_new:
+                                done[b_i] = True
+                                changed_done = True
+                                out_lens[b_i] = min(gen_cnt, max_new)
+                        if changed_done:
+                            done_t_gpu = torch.tensor(done, dtype=torch.bool, device=self.device)
+                        if all(done):
+                            break
+
+            buf_final = buf.tolist()
+            mean_lp = (logp_sum / tok_cnt.clamp(min=1.0)).clamp(min=-20.0, max=0.0).exp().tolist()
+            for rank_i in range(B):
+                txt = self.tok.decode(buf_final[rank_i][lens[rank_i] : lens[rank_i] + out_lens[rank_i]])
+                for stop_m in ("### END", "### Instruction:"):
+                    if stop_m in txt:
+                        txt = txt.split(stop_m)[0]
+                sorted_outs.append(txt.strip())
+                sorted_confs.append(float(mean_lp[rank_i]))
+
+        raw_outs = [""] * len(prompts)
+        raw_confs = [0.5] * len(prompts)
+        for rank_i, orig_i in enumerate(glob_order):
+            raw_outs[orig_i] = sorted_outs[rank_i]
+            raw_confs[orig_i] = sorted_confs[rank_i]
+
+        if self.device.type == "cuda":
+            torch.cuda.empty_cache()
+        outs = [ascii_to_lean4(o) for o in raw_outs] if use_bridge else raw_outs
+        return outs, raw_confs
+
     def _batch_generate(
         self,
         prompts: List[str],
-        max_new: int = 88,
+        max_new: int = 224,
         temp: float = 0.0,
         rep_pen: float = 1.08,
         chunk_size: int = 20,
     ) -> List[str]:
-        from scripts.eval_wave2_humaneval_gsm8k_1b import gen_batch
-
-        if not prompts:
-            return []
-        use_bridge = bool(getattr(self.model, "lean4_ascii_bridge", False))
-        enc_prompts = [lean4_to_ascii(p) for p in prompts] if use_bridge else prompts
-        raw_outs: List[str] = []
-        for s in range(0, len(enc_prompts), chunk_size):
-            raw_outs.extend(
-                gen_batch(
-                    self.model,
-                    self.tok,
-                    enc_prompts[s : s + chunk_size],
-                    self.device,
-                    max_new=max_new,
-                    temp=temp,
-                    rep_pen=rep_pen,
-                )
-            )
-        if self.device.type == "cuda":
-            torch.cuda.empty_cache()
-        return [ascii_to_lean4(o) for o in raw_outs] if use_bridge else raw_outs
+        outs, _ = self._batch_generate_with_confidence(
+            prompts, max_new=max_new, temp=temp, rep_pen=rep_pen, chunk_size=chunk_size
+        )
+        return outs
 
     def prove_benchmark(
         self,
@@ -1026,126 +1334,313 @@ class CompilerGuidedLean4Prover:
         n_model_rollouts: int = 4,
         repair_rounds: int = 1,
         include_portfolio: bool = True,
+        portfolio_only: bool = False,
+        max_new_tokens: int = 224,
+        subgoal_max_new_tokens: int = 144,
+        enable_premise_rag: bool = True,
+        enable_subgoal_search: bool = True,
         dune_store=None,
+        seed: int = 20260401,
     ) -> Dict[str, object]:
+        from imf.mathlib_premise_index import get_upstream_mathlib_index
+
         total = len(bench_items)
-        base_prompts = [f"Prove the following Lean 4 theorem:\n{it['statement']} :=" for it in bench_items]
+        neural_search_sec = 0.0
+        kernel_verify_sec = 0.0
+        neural_tokens_calls = 0
 
-        # 1. Model rollouts (greedy + diverse temperatures)
-        model_rollouts: List[List[str]] = [
-            self._batch_generate(base_prompts, max_new=88, temp=0.0, rep_pen=1.08)
-        ]
-        for r_i in range(1, n_model_rollouts):
-            model_rollouts.append(
-                self._batch_generate(base_prompts, max_new=88, temp=0.32 + 0.18 * r_i, rep_pen=1.10)
+        def _timed_verify(grid: Dict[int, List[str]], tag: str) -> Tuple[Dict[int, str], Dict[int, str]]:
+            nonlocal kernel_verify_sec
+            if not grid:
+                return {}, {}
+            tv0 = time.perf_counter()
+            v, d = _verify_candidate_grid_lean4(bench_items, grid, tag_prefix=tag)
+            kernel_verify_sec += time.perf_counter() - tv0
+            return v, d
+
+        def _timed_probe_subgoals(op_map: Dict[int, List[str]]) -> Dict[int, List[Tuple[str, str]]]:
+            nonlocal kernel_verify_sec
+            if not op_map:
+                return {}
+            tv0 = time.perf_counter()
+            sg = _probe_subgoals_lean4(bench_items, op_map)
+            kernel_verify_sec += time.perf_counter() - tv0
+            return sg
+
+        gen_call_idx = 0
+
+        def _timed_gen(prompts: List[str], max_new: int, temp: float, rep_pen: float) -> Tuple[List[str], List[float]]:
+            nonlocal neural_search_sec, neural_tokens_calls, gen_call_idx
+            if not prompts or portfolio_only or self.model is None:
+                return [], []
+            gen_call_idx += 1
+            self._active_rng_seed = (int(seed) + gen_call_idx * 1009) if seed is not None else None
+            ts0 = time.perf_counter()
+            outs, confs = self._batch_generate_with_confidence(
+                prompts, max_new=max_new, temp=temp, rep_pen=rep_pen
             )
+            neural_search_sec += time.perf_counter() - ts0
+            neural_tokens_calls += len(prompts)
+            return outs, confs
 
-        # Evaluate pure model greedy `pass@1` & `pass@4` first
+        # --- Arm P (`portfolio_only=True`, strictly 0 neural tokens!) ---
+        if portfolio_only:
+            batched_dec = _build_combinator_batched_decision_proof()
+            solved, p_diags = _timed_verify({i: [batched_dec] for i in range(total)}, "p_dec")
+            tested_p: Dict[int, Set[str]] = {i: {sanitize_proof_candidate(batched_dec)} for i in range(total)}
+
+            rem1 = [i for i in range(total) if i not in solved]
+            ret_grid: Dict[int, List[str]] = {}
+            for idx in rem1:
+                c_ret = retrieve_mathlib_concept_tactics(bench_items[idx]["statement"] + "\n" + p_diags.get(idx, ""))
+                fresh_r = [sanitize_proof_candidate(c) for c in c_ret if sanitize_proof_candidate(c) not in tested_p[idx]]
+                for fr in fresh_r:
+                    tested_p[idx].add(fr)
+                if fresh_r:
+                    ret_grid[idx] = fresh_r
+            v_r1, _ = _timed_verify(ret_grid, "p_ret")
+            solved.update(v_r1)
+
+            rem2 = [i for i in range(total) if i not in solved]
+            if rem2 and enable_subgoal_search:
+                op_map = {idx: select_structural_openers(bench_items[idx]["statement"]) for idx in rem2}
+                sg_map = _timed_probe_subgoals(op_map)
+                cl_comb = _build_combinator_batched_closer()
+                p2_grid: Dict[int, List[str]] = {}
+                for idx, op_goals in sorted(sg_map.items()):
+                    c2 = p2_grid.setdefault(idx, [])
+                    for op_txt, g_txt in op_goals[:2]:
+                        c2.append(f"by\n  {op_txt} <;> {cl_comb}")
+                        c2.append(f"by\n  {op_txt}\n  all_goals simp_all\n  all_goals {cl_comb}")
+                        for rt in retrieve_mathlib_concept_tactics(bench_items[idx]["statement"] + "\n" + g_txt):
+                            srt = sanitize_proof_candidate(rt)
+                            if srt not in tested_p[idx]:
+                                tested_p[idx].add(srt)
+                                c2.append(srt)
+                v_p2, _ = _timed_verify(p2_grid, "p_ply2")
+                solved.update(v_p2)
+
+            return {
+                "mode": "portfolio_only",
+                "neural_prompt_calls": 0,
+                "leanbench_total": total,
+                "neural_greedy_pass_at_1": 0.0,
+                "neural_greedy_count": f"0/{total}",
+                f"neural_pass_at_{n_model_rollouts}": 0.0,
+                f"neural_pass_at_{n_model_rollouts}_count": f"0/{total}",
+                "compiler_guided_closed_loop_pass": round(len(solved) / max(1, total), 4),
+                "compiler_guided_closed_loop_count": f"{len(solved)}/{total}",
+                "neural_search_time_sec": 0.0,
+                "lean_kernel_verify_time_sec": round(kernel_verify_sec, 4),
+                "ply2_subgoal_nodes_registered": 0,
+                "solved_theorem_ids": [bench_items[i]["id"] for i in sorted(solved.keys())],
+                "verified_proofs_by_id": {bench_items[i]["id"]: solved[i] for i in sorted(solved.keys())},
+            }
+
+        # --- Arms N (`include_portfolio=False`) & H (`include_portfolio=True`) ---
+        up_idx = get_upstream_mathlib_index() if enable_premise_rag else None
+        ts_rag0 = time.perf_counter()
+        stmt_premises: List[List[str]] = [
+            (up_idx.retrieve_premises(it["statement"], top_k=8) if up_idx is not None else [])
+            for it in bench_items
+        ]
+        neural_search_sec += time.perf_counter() - ts_rag0
+
+        base_prompts = [f"Prove the following Lean 4 theorem:\n{it['statement']} :=" for it in bench_items]
+        rag_prompts = [
+            (
+                f"Prove the following Lean 4 theorem using upstream Mathlib lemmas ({', '.join(stmt_premises[i])}):\n"
+                f"{bench_items[i]['statement']} :="
+                if stmt_premises[i]
+                else base_prompts[i]
+            )
+            for i in range(total)
+        ]
+
+        # 1. Ply-0 Neural Rollouts (rollout 0 = greedy direct; rollouts 1..k-1 alternate premise-RAG and direct)
+        g_outs, g_confs = _timed_gen(base_prompts, max_new=max_new_tokens, temp=0.0, rep_pen=1.06)
+        model_rollouts: List[List[str]] = [g_outs]
+        model_confs: List[List[float]] = [g_confs]
+
+        for r_i in range(1, n_model_rollouts):
+            use_rag_r = enable_premise_rag and (r_i % 2 == 1)
+            pr_r = rag_prompts if use_rag_r else base_prompts
+            # Rollout 1 runs low-temp/near-greedy on premise-RAG prompt so exact retrieved Mathlib spellings stay sharp!
+            t_r = 0.15 if (r_i == 1 and use_rag_r) else (0.30 + 0.16 * r_i)
+            o_r, c_r = _timed_gen(pr_r, max_new=max_new_tokens, temp=t_r, rep_pen=1.08)
+            model_rollouts.append(o_r)
+            model_confs.append(c_r)
+
+        # Evaluate pure unassisted greedy `pass@1` & PreVision-ranked `pass@k` first
         greedy_grid = {i: [model_rollouts[0][i]] for i in range(total)}
-        greedy_ver, greedy_diags = _verify_candidate_grid_lean4(bench_items, greedy_grid, tag_prefix="m_g0")
+        greedy_ver, greedy_diags = _timed_verify(greedy_grid, "m_g0")
+        prevision_cal = _summarize_prevision_critic(g_confs, set(greedy_ver.keys()))
 
         model_ver: Dict[int, str] = dict(greedy_ver)
         model_diags: Dict[int, str] = dict(greedy_diags)
         if n_model_rollouts > 1:
-            rem_m_grid = {
-                i: [model_rollouts[r][i] for r in range(1, n_model_rollouts)]
-                for i in range(total)
-                if i not in greedy_ver
-            }
+            rem_m_grid: Dict[int, List[str]] = {}
+            for i in range(total):
+                if i in greedy_ver:
+                    continue
+                # Rank remaining rollouts best-first by PreVision token-logprob confidence
+                ranked_i = sorted(
+                    [(model_confs[r][i], model_rollouts[r][i]) for r in range(1, n_model_rollouts)],
+                    key=lambda kv: kv[0],
+                    reverse=True,
+                )
+                rem_m_grid[i] = [pair[1] for pair in ranked_i]
             if rem_m_grid:
-                mv_more, md_more = _verify_candidate_grid_lean4(bench_items, rem_m_grid, tag_prefix="m_k4")
+                mv_more, md_more = _timed_verify(rem_m_grid, "m_k4")
                 model_ver.update(mv_more)
-                model_diags.update(md_more)
-        solved: Dict[int, str] = dict(model_ver)
+                for k_d, v_d in md_more.items():
+                    if k_d not in model_diags:
+                        model_diags[k_d] = v_d
+
+        solved = dict(model_ver)
         tested_per_idx: Dict[int, Set[str]] = {
             i: {sanitize_proof_candidate(model_rollouts[r][i]) for r in range(n_model_rollouts)} for i in range(total)
         }
+        all_neural_attempts: Dict[int, List[str]] = {
+            i: [model_rollouts[r][i] for r in range(n_model_rollouts)] for i in range(total)
+        }
 
-        # 2. Retrieval-Augmented Subgoal Search + Prefix-Salvage + Diagnostic Repair Rounds
+        # 2. Pure Neural Compiler-Diagnostic Repair Rounds (executed identically in Arm N and Arm H so neural
+        #    rollouts, PreVision rankings, and RNG sequences are 100% invariant to `include_portfolio`!)
         for rnd in range(repair_rounds):
             open_idxs = [i for i in range(total) if i not in solved]
             if not open_idxs:
                 break
 
-            repair_prompts = []
-            retrieved_per_open: List[List[str]] = []
+            repair_prompts: List[str] = []
             for idx in open_idxs:
                 diag = model_diags.get(idx, "unsolved goals")
                 stmt_s = bench_items[idx]["statement"]
-                ret_cands = retrieve_mathlib_concept_tactics(stmt_s + "\n" + diag) if include_portfolio else []
-                retrieved_per_open.append(ret_cands)
-                from imf.mathlib_premise_index import get_upstream_mathlib_index
 
-                up_lemmas = get_upstream_mathlib_index().retrieve_premises(stmt_s + "\n" + diag, top_k=6) if include_portfolio else []
-                prev_attempt = sanitize_proof_candidate(model_rollouts[0][idx])
+                ts_r = time.perf_counter()
+                up_lemmas = (
+                    up_idx.retrieve_premises(stmt_s + "\n" + diag, top_k=8)
+                    if (up_idx is not None and enable_premise_rag)
+                    else []
+                )
+                neural_search_sec += time.perf_counter() - ts_r
+
+                best_prev_idx = max(
+                    range(len(all_neural_attempts[idx])),
+                    key=lambda r: model_confs[min(r, len(model_confs) - 1)][idx],
+                )
+                prev_attempt = sanitize_proof_candidate(all_neural_attempts[idx][best_prev_idx])
                 lemma_hint = ("\nUpstream Mathlib lemmas: " + ", ".join(up_lemmas)) if up_lemmas else ""
-                hint_block = (lemma_hint + ("\nRelevant Mathlib patterns:\n" + "\n".join(ret_cands[:2]) if ret_cands else ""))
                 repair_prompts.append(
-                    f"Repair this Lean 4 tactic proof using the compiler diagnostic.{hint_block}\n"
+                    f"Repair this Lean 4 tactic proof using the compiler diagnostic.{lemma_hint}\n"
                     f"Theorem:\n{stmt_s} :=\n"
                     f"Previous attempt:\n{prev_attempt}\n"
-                    f"Compiler diagnostic:\n{diag}\n"
+                    f"Compiler diagnostic:\n{diag[:260]}\n"
                     f"Corrected proof (starting with `by`):"
                 )
-            rep_g0 = self._batch_generate(repair_prompts, max_new=88, temp=0.0, rep_pen=1.08)
-            rep_s1 = self._batch_generate(repair_prompts, max_new=88, temp=0.45, rep_pen=1.10)
 
-            round_grid: Dict[int, List[str]] = {}
+            rep_g0, _ = _timed_gen(repair_prompts, max_new=max_new_tokens, temp=0.0, rep_pen=1.06)
+            rep_s1, _ = _timed_gen(repair_prompts, max_new=max_new_tokens, temp=0.42, rep_pen=1.09)
+
+            round_grid_neural: Dict[int, List[str]] = {}
             for pos_i, idx in enumerate(open_idxs):
-                cands_i: List[str] = []
-                if include_portfolio:
-                    cands_i.extend(retrieved_per_open[pos_i])
-                    if rnd == 0:
-                        cands_i.extend(PORTFOLIO_DECISION_PROOFS)
-                cands_i.extend([rep_g0[pos_i], rep_s1[pos_i]])
-                cands_i.extend(_salvage_prefix_closers([model_rollouts[r][idx] for r in range(n_model_rollouts)]))
-                fresh_i = [c for c in cands_i if sanitize_proof_candidate(c) not in tested_per_idx[idx]]
-                for c in fresh_i:
-                    tested_per_idx[idx].add(sanitize_proof_candidate(c))
-                if fresh_i:
-                    round_grid[idx] = fresh_i
+                all_neural_attempts[idx].extend([rep_g0[pos_i], rep_s1[pos_i]])
+                n_fresh: List[str] = []
+                for c in (rep_g0[pos_i], rep_s1[pos_i]):
+                    sc = sanitize_proof_candidate(c)
+                    if sc not in tested_per_idx[idx]:
+                        tested_per_idx[idx].add(sc)
+                        n_fresh.append(sc)
+                if n_fresh:
+                    round_grid_neural[idx] = n_fresh
 
-            ver_r, diag_r = _verify_candidate_grid_lean4(bench_items, round_grid, tag_prefix=f"rep_{rnd}")
+            ver_r, diag_r = _timed_verify(round_grid_neural, f"rep_{rnd}")
             solved.update(ver_r)
             model_diags.update(diag_r)
 
-        # 3. 2-Ply Compiler-State Subgoal Decomposition Tree Search (`unsolved goals` extraction -> 2nd-ply closure)
+        # 3. Pure Neural 2-Ply `unsolved goals` Subgoal Tree Search Ranked by PreVision Confidence
+        #    (probes ONLY neural tactic prefixes and closes ONLY with neural subgoal generations in BOTH Arm N & Arm H)
         rem_idxs = [i for i in range(total) if i not in solved]
         subgoal_nodes_registered = 0
-        if rem_idxs and include_portfolio:
-            openers_map = {idx: select_structural_openers(bench_items[idx]["statement"]) for idx in rem_idxs}
-            subgoals_map = _probe_subgoals_lean4(bench_items, openers_map)
+        subgoal_nodes_scored = 0
+        subgoals_map: Dict[int, List[Tuple[str, str]]] = {}
+        if rem_idxs and enable_subgoal_search:
+            openers_map: Dict[int, List[str]] = {}
+            for idx in rem_idxs:
+                n_ops = _extract_neural_tactic_prefixes(all_neural_attempts[idx], max_prefixes=3)
+                if n_ops:
+                    openers_map[idx] = n_ops[:3]
+            subgoals_map = _timed_probe_subgoals(openers_map)
+
             if subgoals_map:
                 ply2_prompts: List[str] = []
-                ply2_owners: List[Tuple[int, str, str]] = []  # (bench_idx, opener, goal_state)
+                ply2_owners: List[Tuple[int, str, str]] = []
                 for idx, op_goals in sorted(subgoals_map.items()):
-                    for op_txt, g_txt in op_goals[:2]:
+                    stmt_s = bench_items[idx]["statement"]
+                    for op_txt, g_txt in op_goals[:3]:
+                        ts_sg = time.perf_counter()
+                        sg_lemmas = (
+                            up_idx.retrieve_premises(stmt_s + "\n" + g_txt, top_k=6)
+                            if (up_idx is not None and enable_premise_rag)
+                            else []
+                        )
+                        neural_search_sec += time.perf_counter() - ts_sg
+                        lm_line = (f"Upstream Mathlib lemmas: {', '.join(sg_lemmas)}\n") if sg_lemmas else ""
                         ply2_owners.append((idx, op_txt, g_txt))
                         ply2_prompts.append(
                             f"Close the remaining Lean 4 subgoal(s) after `{op_txt}`:\n"
-                            f"Unsolved goal state:\n{g_txt}\n"
+                            f"{lm_line}"
+                            f"Theorem:\n{stmt_s} :=\n"
+                            f"Unsolved goal state:\n{g_txt[:300]}\n"
                             f"Closing tactic(s):"
                         )
-                ply2_gens = self._batch_generate(ply2_prompts, max_new=64, temp=0.0, rep_pen=1.08) if ply2_prompts else []
-                ply2_grid: Dict[int, List[str]] = {}
-                for p_i, (idx, op_txt, g_txt) in enumerate(ply2_owners):
-                    cands_p2 = ply2_grid.setdefault(idx, [])
-                    # Model's subgoal continuation
-                    gen_body = sanitize_proof_candidate(ply2_gens[p_i])
-                    if gen_body.startswith("by"):
-                        gen_body = gen_body[2:].strip()
-                    if gen_body:
-                        cands_p2.append(f"by\n  {op_txt}\n  {gen_body}")
-                    # Combinatorial `<;>` all-subgoal closers + genuinely new subgoal-triggered Mathlib retrieval
-                    for cl in CLOSER_TACTICS:
-                        cands_p2.append(f"by\n  {op_txt} <;> {cl}")
-                        cands_p2.append(f"by\n  {op_txt}\n  all_goals simp_all\n  all_goals {cl}")
-                    for ret_t in retrieve_mathlib_concept_tactics(bench_items[idx]["statement"] + "\n" + g_txt):
-                        if sanitize_proof_candidate(ret_t) not in tested_per_idx[idx]:
-                            cands_p2.append(ret_t)
-                            tested_per_idx[idx].add(sanitize_proof_candidate(ret_t))
 
-                ver_p2, _ = _verify_candidate_grid_lean4(bench_items, ply2_grid, tag_prefix="ply2")
+                ply2_g0, ply2_c0 = _timed_gen(ply2_prompts, max_new=subgoal_max_new_tokens, temp=0.0, rep_pen=1.06)
+                ply2_s1, ply2_c1 = _timed_gen(ply2_prompts, max_new=subgoal_max_new_tokens, temp=0.38, rep_pen=1.08)
+
+                heaps_by_idx: Dict[int, List[_NeuralSubgoalCandidateNode]] = {}
+                for p_i, (idx, op_txt, g_txt) in enumerate(ply2_owners):
+                    n_goals = max(1, g_txt.count("⊢"))
+                    for gen_txt, conf_v in ((ply2_g0[p_i], ply2_c0[p_i]), (ply2_s1[p_i], ply2_c1[p_i])):
+                        prio = float(conf_v) / (1.0 + 0.15 * (n_goals - 1))
+                        heapq.heappush(
+                            heaps_by_idx.setdefault(idx, []),
+                            _NeuralSubgoalCandidateNode(
+                                neg_priority=-prio,
+                                bench_idx=idx,
+                                opener_tactic=op_txt,
+                                unsolved_goals=g_txt,
+                                proposed_closer=gen_txt,
+                                confidence=float(conf_v),
+                            ),
+                        )
+                        subgoal_nodes_scored += 1
+
+                ply2_grid: Dict[int, List[str]] = {}
+                for idx, heap_i in sorted(heaps_by_idx.items()):
+                    if idx in solved:
+                        continue
+                    cands_p2: List[str] = []
+                    popped = 0
+                    while heap_i and popped < 4:
+                        nd = heapq.heappop(heap_i)
+                        popped += 1
+                        gen_body = sanitize_proof_candidate(nd.proposed_closer)
+                        if gen_body.startswith("by"):
+                            gen_body = gen_body[2:].strip()
+                        if gen_body:
+                            body_indented = "\n  ".join(ln.strip() for ln in gen_body.splitlines() if ln.strip())
+                            cands_p2.append(f"by\n  {nd.opener_tactic}\n  {body_indented}")
+                    fresh_p2: List[str] = []
+                    for c2 in cands_p2:
+                        sc2 = sanitize_proof_candidate(c2)
+                        if sc2 not in tested_per_idx[idx]:
+                            tested_per_idx[idx].add(sc2)
+                            fresh_p2.append(sc2)
+                    if fresh_p2:
+                        ply2_grid[idx] = fresh_p2
+
+                ver_p2, _ = _timed_verify(ply2_grid, "ply2")
                 solved.update(ver_p2)
                 if dune_store is not None:
                     for idx in sorted(ver_p2.keys()):
@@ -1163,6 +1658,93 @@ class CompilerGuidedLean4Prover:
                             )
                             subgoal_nodes_registered += 1
 
+        # 4. Hybrid Portfolio + Neural-Prefix-Salvage Phase (ONLY when `include_portfolio=True`, Arm H):
+        #    Executes Arm P's exact syntax-clean portfolio passes on remaining unsolved theorems, followed by
+        #    isolated hybrid neural-prefix salvage (`_salvage_prefix_closers` & neural-opener + `CLOSER_TACTICS`).
+        if include_portfolio:
+            rem_h0 = [i for i in range(total) if i not in solved]
+            if rem_h0:
+                batched_dec = _build_combinator_batched_decision_proof()
+                dec_grid: Dict[int, List[str]] = {}
+                for idx in rem_h0:
+                    s_dec = sanitize_proof_candidate(batched_dec)
+                    dec_grid[idx] = [s_dec]
+                    tested_per_idx[idx].add(s_dec)
+                v_hdec, p_diags_h = _timed_verify(dec_grid, "h_pdec")
+                solved.update(v_hdec)
+
+                rem_h1 = [i for i in rem_h0 if i not in solved]
+                if rem_h1:
+                    ret_h_grid: Dict[int, List[str]] = {}
+                    for idx in rem_h1:
+                        c_ret = retrieve_mathlib_concept_tactics(
+                            bench_items[idx]["statement"] + "\n" + p_diags_h.get(idx, "")
+                        )
+                        c_ret.extend(
+                            retrieve_mathlib_concept_tactics(
+                                bench_items[idx]["statement"] + "\n" + model_diags.get(idx, "")
+                            )
+                        )
+                        fresh_rh: List[str] = []
+                        for cr in c_ret:
+                            scr = sanitize_proof_candidate(cr)
+                            if scr not in tested_per_idx[idx]:
+                                tested_per_idx[idx].add(scr)
+                                fresh_rh.append(scr)
+                        if fresh_rh:
+                            ret_h_grid[idx] = fresh_rh
+                    if ret_h_grid:
+                        v_hret, _ = _timed_verify(ret_h_grid, "h_pret")
+                        solved.update(v_hret)
+
+                rem_h2 = [i for i in rem_h0 if i not in solved]
+                cl_comb = _build_combinator_batched_closer()
+                if rem_h2 and enable_subgoal_search:
+                    s_op_map = {idx: select_structural_openers(bench_items[idx]["statement"]) for idx in rem_h2}
+                    s_sg_map = _timed_probe_subgoals(s_op_map)
+                    sp2_grid: Dict[int, List[str]] = {}
+                    for idx, op_goals in sorted(s_sg_map.items()):
+                        c2_s: List[str] = []
+                        for op_txt, g_txt in op_goals[:2]:
+                            c2_s.append(f"by\n  {op_txt} <;> {cl_comb}")
+                            c2_s.append(f"by\n  {op_txt}\n  all_goals simp_all\n  all_goals {cl_comb}")
+                            c2_s.extend(retrieve_mathlib_concept_tactics(bench_items[idx]["statement"] + "\n" + g_txt))
+                        fresh_sp2: List[str] = []
+                        for raw_s2 in c2_s:
+                            sc_s2 = sanitize_proof_candidate(raw_s2)
+                            if sc_s2 not in tested_per_idx[idx]:
+                                tested_per_idx[idx].add(sc_s2)
+                                fresh_sp2.append(sc_s2)
+                        if fresh_sp2:
+                            sp2_grid[idx] = fresh_sp2
+                    if sp2_grid:
+                        v_hsp2, _ = _timed_verify(sp2_grid, "h_pply2")
+                        solved.update(v_hsp2)
+
+                # Hybrid Neural-Prefix Salvage + Neural-Subgoal Portfolio Closers on remaining open theorems
+                rem_h3 = [i for i in rem_h0 if i not in solved]
+                if rem_h3:
+                    salv_grid: Dict[int, List[str]] = {}
+                    for idx in rem_h3:
+                        raw_salv = list(_salvage_prefix_closers(all_neural_attempts[idx], batched=True))
+                        for op_txt, g_txt in subgoals_map.get(idx, [])[:3]:
+                            raw_salv.append(f"by\n  {op_txt} <;> {cl_comb}")
+                            raw_salv.append(f"by\n  {op_txt}\n  all_goals simp_all\n  all_goals {cl_comb}")
+                            raw_salv.extend(
+                                retrieve_mathlib_concept_tactics(bench_items[idx]["statement"] + "\n" + g_txt)
+                            )
+                        fresh_sv: List[str] = []
+                        for sv_c in raw_salv:
+                            sc_sv = sanitize_proof_candidate(sv_c)
+                            if sc_sv not in tested_per_idx[idx]:
+                                tested_per_idx[idx].add(sc_sv)
+                                fresh_sv.append(sc_sv)
+                        if fresh_sv:
+                            salv_grid[idx] = fresh_sv
+                    if salv_grid:
+                        v_hsalv, _ = _timed_verify(salv_grid, "h_salv")
+                        solved.update(v_hsalv)
+
         # Optional DUNE Evidence Graph registration of kernel-certified theorem proofs
         if dune_store is not None:
             for idx, prf_ok in sorted(solved.items()):
@@ -1172,14 +1754,15 @@ class CompilerGuidedLean4Prover:
                 dune_store.upsert_fact(stmt_id, bench_items[idx]["statement"])
                 deps = [stmt_id]
                 sg_id = f"derived:lean_subgoal:{tid}"
-                if include_portfolio and idx in rem_idxs and subgoal_nodes_registered > 0:
-                    # Link to extracted intermediate subgoal node if present in DUNE
+                if idx in rem_idxs and subgoal_nodes_registered > 0:
                     valid_ids = {m["node_id"] for m in dune_store.get_valid_memories(kind="DERIVED")}
                     if sg_id in valid_ids:
                         deps.append(sg_id)
                 dune_store.record_derived_memory(prf_id, prf_ok, depends_on=deps, relation="PROVED_BY_LEAN4_KERNEL")
 
         return {
+            "mode": "hybrid_neural_portfolio" if include_portfolio else "neural_only",
+            "neural_prompt_calls": neural_tokens_calls,
             "leanbench_total": total,
             "neural_greedy_pass_at_1": round(len(greedy_ver) / max(1, total), 4),
             "neural_greedy_count": f"{len(greedy_ver)}/{total}",
@@ -1187,6 +1770,10 @@ class CompilerGuidedLean4Prover:
             f"neural_pass_at_{n_model_rollouts}_count": f"{len(model_ver)}/{total}",
             "compiler_guided_closed_loop_pass": round(len(solved) / max(1, total), 4),
             "compiler_guided_closed_loop_count": f"{len(solved)}/{total}",
+            "neural_search_time_sec": round(neural_search_sec, 4),
+            "lean_kernel_verify_time_sec": round(kernel_verify_sec, 4),
+            "prevision_ply0_calibration": prevision_cal,
+            "subgoal_nodes_scored": subgoal_nodes_scored,
             "ply2_subgoal_nodes_registered": subgoal_nodes_registered,
             "solved_theorem_ids": [bench_items[i]["id"] for i in sorted(solved.keys())],
             "verified_proofs_by_id": {bench_items[i]["id"]: solved[i] for i in sorted(solved.keys())},

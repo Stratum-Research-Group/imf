@@ -178,16 +178,18 @@ def apply_repetition_penalty_inplace(
     seen_ids: torch.Tensor,
     penalty: float,
 ) -> torch.Tensor:
-    """Applies standard Ctrl/HuggingFace repetition penalty (`scores / p` if > 0 else `scores * p`)."""
+    """
+    Applies standard Ctrl/HuggingFace repetition penalty (`scores / p` if > 0 else `scores * p`)
+    completely vectorized on GPU across batch dimension `B` (zero `.unique()` CPU/GPU stream syncs!).
+    """
     if penalty <= 1.0 or seen_ids.numel() == 0:
         return logits_2d
-    for b in range(logits_2d.size(0)):
-        uniq = seen_ids[b].unique()
-        uniq = uniq[(uniq >= 0) & (uniq < logits_2d.size(-1))]
-        if uniq.numel() == 0:
-            continue
-        sc = logits_2d[b, uniq]
-        logits_2d[b, uniq] = torch.where(sc < 0, sc * penalty, sc / penalty)
+    valid = (seen_ids >= 0) & (seen_ids < logits_2d.size(-1))
+    safe_ids = torch.where(valid, seen_ids, torch.zeros_like(seen_ids))
+    seen_mask = torch.zeros_like(logits_2d, dtype=torch.bool)
+    seen_mask.scatter_(1, safe_ids, valid)
+    penalized = torch.where(logits_2d < 0, logits_2d * penalty, logits_2d / penalty)
+    logits_2d.copy_(torch.where(seen_mask, penalized, logits_2d))
     return logits_2d
 
 
@@ -503,6 +505,16 @@ class NextGenPolytopeBlock(nn.Module):
             e0, e1 = flat_idx.tolist()
             y_moe = self.experts[e0](h_flat) * flat_w[0] + self.experts[e1](h_flat) * flat_w[1]
             out = x_mid + y_moe.view(B, S, D)
+        elif h_flat.is_cuda and not self.training:
+            # Zero-CPU-sync batched eval MoE dispatch (eliminates 12 x `bincount().tolist()` D2H stalls per token!)
+            out_flat = torch.zeros_like(h_flat)
+            tw_dt = topk_weights.to(h_flat.dtype)
+            z_tw = torch.zeros_like(tw_dt)
+            for e_id in range(self.num_experts):
+                y_e = self.experts[e_id](h_flat)
+                w_e = torch.where(topk_idx == e_id, tw_dt, z_tw).sum(dim=-1, keepdim=True)
+                out_flat = out_flat + y_e * w_e
+            out = x_mid + out_flat.view(B, S, D)
         else:
             out_flat = torch.zeros_like(h_flat)
             order = torch.argsort(flat_idx)
@@ -551,6 +563,7 @@ class IMFNextGenPolytopeLM(nn.Module):
         use_leech24_router: bool = False,
         leech_num_subspaces: int = 1,
         rope_base: float = 10000.0,
+        _skip_init: bool = False,
     ):
         super().__init__()
         self.vocab_size = vocab_size
@@ -651,7 +664,8 @@ class IMFNextGenPolytopeLM(nn.Module):
             self.inter_codecs = None
             self.inter_clutches = None
 
-        self._init_weights(num_layers=num_layers)
+        if not _skip_init:
+            self._init_weights(num_layers=num_layers)
 
     def _init_weights(self, num_layers: int) -> None:
         """
@@ -1543,6 +1557,7 @@ class IMFNextGenPolytopeLM(nn.Module):
             per_block_weights=per_block,
             use_leech24_router=has_leech24,
             rope_base=rope_base,
+            _skip_init=True,
         )
 
         e8_2b_bases = {k[:-10] for k in names if k.endswith(".e8_packed")}

@@ -172,6 +172,7 @@ def gen_batch(
         buf[b_i, : len(e)] = torch.tensor(e, dtype=torch.long, device=device)
 
     done = [False] * B
+    done_t_gpu = torch.zeros(B, dtype=torch.bool, device=device)
     out_lens = [max_new] * B
 
     with torch.inference_mode(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(device.type == "cuda")):
@@ -181,11 +182,16 @@ def gen_batch(
         for pos in range(min_l - 1, total_cap - 1):
             lg, st = model.forward_cached(buf[:, pos : pos + 1], state=st)
             row = lg[:, -1, :].float()
-            if rep_pen > 1.0:
+            if rep_pen > 1.0 and pos + 1 > min_l:
                 row = row.clone()
-                for b_i in range(B):
-                    if pos + 1 > lens[b_i] and not done[b_i]:
-                        apply_repetition_penalty_inplace(row[b_i : b_i + 1], buf[b_i : b_i + 1, lens[b_i] : pos + 1], rep_pen)
+                step_cols = torch.arange(min_l, pos + 1, device=device).unsqueeze(0)
+                valid_seen = (step_cols >= lens_t.unsqueeze(1)) & (~done_t_gpu.unsqueeze(1))
+                seen_slice = torch.where(
+                    valid_seen,
+                    buf[:, min_l : pos + 1],
+                    torch.full((B, pos + 1 - min_l), -1, dtype=torch.long, device=device),
+                )
+                apply_repetition_penalty_inplace(row, seen_slice, rep_pen)
             if temp <= 0.0:
                 nxt_vec = row.argmax(dim=-1)
             else:
@@ -197,6 +203,7 @@ def gen_batch(
 
             if (pos - min_l + 2) % 16 == 0 or pos == total_cap - 2:
                 buf_cpu = buf[:, : pos + 2].tolist()
+                changed_done = False
                 for b_i in range(B):
                     if done[b_i] or pos + 1 < lens[b_i]:
                         continue
@@ -204,7 +211,10 @@ def gen_batch(
                     dec = tok.decode(buf_cpu[b_i][lens[b_i] : pos + 2])
                     if "### END" in dec or "### Instruction:" in dec or gen_cnt >= max_new:
                         done[b_i] = True
+                        changed_done = True
                         out_lens[b_i] = min(gen_cnt, max_new)
+                if changed_done:
+                    done_t_gpu = torch.tensor(done, dtype=torch.bool, device=device)
                 if all(done):
                     break
 
