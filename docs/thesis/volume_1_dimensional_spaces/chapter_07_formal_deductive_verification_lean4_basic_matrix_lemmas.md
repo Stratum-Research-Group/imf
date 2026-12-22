@@ -7,6 +7,7 @@
 
 ---
 
+
 ## 1. Introduction: The Epistemic Crisis in Machine Learning
 
 Modern deep learning operates in an epistemic vacuum. State-of-the-art transformer models and state-space architectures are evaluated almost exclusively through empirical loss curves, heuristic validation sets, and statistical benchmarks. While empirical metrics indicate average-case capability, they cannot provide structural guarantees. In mission-critical systems, empirical evaluation leaves catastrophic blind spots: numerical divergence, gradient explosion, unbounded memory leak, and subtle dimensional corruption during long-context autoregressive rollouts.
@@ -40,6 +41,7 @@ The discipline that matters is not the number of theorems but the match between 
 
 ---
 
+
 ## 2. What This Chapter Verifies, and What Was Retired
 
 Two facts have to be stated before the mathematics.
@@ -61,6 +63,7 @@ Five of these are statements about matrices and are the ones that carry this cha
 Two of the eight pilot statements were deliberately not migrated: the constant-memory identity and the discrete-Lyapunov monotonicity. Written over `ℤ`, both are arithmetic tautologies that say nothing about a cache or a dynamical system. Their architectural content, a state buffer fixed at 32 × 32 entries and an energy that does not grow across a long rollout, is an empirical property of the kernel and is measured in Chapter 5 rather than certified in Lean.
 
 ---
+
 
 ## 3. The Surviving Module in Full
 
@@ -156,7 +159,9 @@ end IMF.BasicMatrixLemmas
 
 ---
 
+
 ## 4. What Each Lemma Certifies
+
 
 ### 4.1 `commutator_trace_zero`: the Lie bracket carries no trace
 
@@ -166,13 +171,16 @@ $$\operatorname{Tr}([A, B]) = \operatorname{Tr}(AB) - \operatorname{Tr}(BA) = 0$
 
 The proof rewrites with `Matrix.trace_sub` and `Matrix.trace_mul_comm`, then closes with `sub_self`. In the architecture this is the formal counterpart of the claim that a commutator update does not change the trace of the state matrix, and so does not expand phase-space volume in the sense of Liouville. It says nothing about the norm, the spectrum, or the numerical behaviour of the kernel.
 
+
 ### 4.2 `matrix_transposition_involution`: transposition is an involution
 
 `Aᵀᵀ = A` is `Matrix.transpose_transpose` applied directly. It is included because the state recurrence uses transposes on both sides of the update, and the lemma fixes that these cancel exactly rather than up to floating-point error inside the formal model.
 
+
 ### 4.3 `skew_symmetric_anticomm`: `𝔰𝔬(n)` generators sum to zero with their transpose
 
 Given `Ωᵀ = -Ω`, the lemma concludes `Ω + Ωᵀ = 0`. The proof is `rw [hΩ, add_neg_cancel]`: the skew-symmetry hypothesis is the whole content. This is the honest form of the pilot-tree statement `a + (-a) = 0`, which asserted the same identity for a single integer and therefore held for reasons that had nothing to do with skew-symmetry.
+
 
 ### 4.4 `orthogonal_frobenius_norm_sq_preserved`: orthogonal conjugation preserves the squared Frobenius norm
 
@@ -182,15 +190,18 @@ $$\operatorname{Tr}\left((UMU^\top)(UMU^\top)^\top\right) = \operatorname{Tr}(M 
 
 The proof transports the transpose through the product, reassociates to expose `Uᵀ U`, replaces it with the identity, and then uses `Matrix.trace_mul_comm` and `Uᵀ U = 1` a second time on the right. The mathematical content is that the rotation step of the recurrence, `M ← U M Uᵀ`, is an isometry of the Frobenius inner product, so it cannot change the energy functional that Chapter 4 uses as its Lyapunov candidate. The pilot-tree version of this theorem was `E - E = 0`, which is true for every integer `E` and says nothing about `U`.
 
+
 ### 4.5 `rank1_skew_innovation_trace_zero`: the innovation term has zero trace
 
 The recurrence adds a rank-1 skew term `vᵀk - kᵀv`. The lemma proves its trace vanishes for row vectors `v, k : Matrix (Fin 1) m ℝ`, by showing `(vᵀk)ᵀ = kᵀv` and invoking `Matrix.trace_transpose`. Combined with 4.4, the trace of the state is invariant under a full update step, and the norm is invariant under the rotation half of it.
+
 
 ### 4.6 The two scalar lemmas
 
 `convex_interval_preservation` states that a convex combination of two numbers in `[-1, 1]` stays in `[-1, 1]`, proved from the triangle inequality and monotonicity of multiplication by non-negative scalars. `lyapunov_energy_dissipation` states that subtracting a non-negative `η` from `E` does not increase `E`. Both are honest scalar facts about `ℝ`; neither is a theorem about matrices, and neither should be read as one. `lyapunov_energy_dissipation` is what remains of the pilot-tree dissipation theorems: the step `E_{t+1} = E_t - η ≤ E_t` is valid arithmetic once the dissipation inequality is assumed, and the assumption itself is where the modelling content lives.
 
 ---
+
 
 ## 5. Axiomatic Audit
 
@@ -209,6 +220,7 @@ The repository records the kernel's axiom dependencies per declaration in `AXIOM
 The three axioms listed are the standard foundational axioms of Lean 4 and Mathlib. `sorryAx` appears nowhere in the module, and CI fails the build if it appears. The ledger row for the module in `docs/thesis/proofs/LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.md` records 7 declarations and the disposition `FORMAL_SPEC_OK`, which is the repository's label for a specification that matches what the file states, not a claim that the file states the architectural theorem.
 
 ---
+
 
 ## 6. Scope: What These Lemmas Do Not Certify
 
@@ -241,6 +253,11 @@ The honest boundary of this chapter is worth stating explicitly, because the bou
 Three things follow. First, the matrix identities are exact statements about the algebraic model, and the model is the recurrence of Chapter 4, not the compiled kernel. Second, the fixed 32 × 32 footprint and the long-horizon energy behaviour are measured properties, reported in Chapter 5, and no Lean theorem in the repository currently states them. Third, a claim of the form "the kernel is verified" is not supported by this module. What is supported is narrower and still worth having: the algebraic identities on which the recurrence rests are kernel-checked, and the numerical claims are separately measured and separately labelled.
 
 ---
+
+
+![Lean 4 Proof Dependency DAG](../visualizers/lean_theorem_graph.svg)
+
+*Figure 7.1: Directed acyclic graph of the seven declarations in `IMF.BasicMatrixLemmas` and their Mathlib dependencies.*
 
 ## 7. Conclusion to Volume I: The Triad of Geometry, Silicon, and Measured Proof
 

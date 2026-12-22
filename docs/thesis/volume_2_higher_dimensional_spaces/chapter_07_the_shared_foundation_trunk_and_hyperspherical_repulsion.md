@@ -8,6 +8,8 @@
 
 ---
 
+
+
 ## Abstract
 
 In ultra-sparse Mixture-of-Experts architectures operating at the $98.4375\%$ activation sparsity horizon ($E = 128$, top-$k = 2$), standard gradient-based optimization suffers from severe pathological instabilities: **gradient starvation** and **expert mode collapse**. Because each micro-expert is inactive for $98.4375\%$ of tokens, inactive experts receive exactly zero gradient updates, causing parameter atrophy and entrenching a vicious "rich-get-richer" routing monopoly where a handful of early-activated experts consume all tokens. In this chapter, we develop the dual architectural and mathematical mechanisms designed in IMF to unconditionally eliminate mode collapse and guarantee uniform expert vitality:
@@ -17,12 +19,16 @@ We present formal mathematical proofs, verify the self-equilibrium of the repuls
 
 ---
 
+
+
 ## 1. The Pathology of Gradient Starvation in Ultra-Sparse MoEs
 
 In an MoE layer with $E$ experts and top-$k$ routing, the output for token $x_t$ is:
 $$y_t = \sum_{e=1}^E \mathbb{I}[e \in \operatorname{TopK}(x_t)] \cdot w_e(x_t) \cdot \operatorname{Expert}_e(x_t)$$
 Let $\mathcal{L}$ denote the loss function. The gradient of the loss with respect to the parameters $\theta_e$ of expert $e$ is:
 $$\frac{\partial \mathcal{L}}{\partial \theta_e} = \sum_{t=1}^T \mathbb{I}[e \in \operatorname{TopK}(x_t)] \cdot w_e(x_t) \cdot \frac{\partial \operatorname{Expert}_e(x_t)}{\partial \theta_e} \frac{\partial \mathcal{L}}{\partial y_t}$$
+
+
 
 ### 1.1 The Probability of Gradient Inactivity
 
@@ -45,6 +51,8 @@ $$P(\text{Starvation}) = (0.984375)^{256} \approx \mathbf{0.0173} = \mathbf{1.73
 Across 128 micro-experts, the expected number of completely starved experts per micro-batch is:
 $$\mathbb{E}[N_{\text{starved}}] = 128 \times 0.0173 \approx \mathbf{2.22 \text{ experts}}$$
 
+
+
 ### 1.2 The Vicious Rich-Get-Richer Cycle (Representation Collapse)
 
 When an expert fails to receive gradient updates:
@@ -55,6 +63,8 @@ When an expert fails to receive gradient updates:
 4. Eventually, the neglected expert suffers **terminal atrophy** ("dead expert"), while a small subset of 4 to 8 dominant experts monopolize all tokens, reducing effective parameter capacity to that of a tiny model.
 
 ---
+
+
 
 ## 2. The Shared Foundation Trunk Architecture
 
@@ -87,6 +97,8 @@ $$y = \operatorname{SharedTrunk}(x) + \sum_{e \in \operatorname{Top2}(x)} w_e(x)
 +-------------------------------------------------------------------------------+
 ```
 
+
+
 ### 2.1 Role of the Shared Trunk: Syntactic and Structural Glue
 
 Human language and formal mathematical reasoning share universal syntactic invariants regardless of domain:
@@ -97,6 +109,8 @@ Human language and formal mathematical reasoning share universal syntactic invar
 In coarse MoE models, individual experts are forced to learn redundant copies of these universal syntactic patterns. In `FineGrainedPolytopeMoPE`:
 - The **Shared Foundation Trunk** captures $100\%$ of common syntactic and grammatical glue.
 - The **Micro-Experts** are completely freed from learning basic grammar, allowing them to specialize exclusively in domain-specific representations (e.g., Lean 4 tactic chains, CUDA memory coalescing, algebraic geometry).
+
+
 
 ### 2.2 Proof of Gradient Conservation and Non-Zero Propagation
 
@@ -120,11 +134,14 @@ The superposition identity above is a linearity argument, and it is not formaliz
 
 ---
 
+
 ## 3. The Pairwise Hyperspherical Repulsive Potential
 
 While the shared trunk ensures non-zero backbone gradients, it does not prevent the micro-expert centroids themselves from collapsing toward each other in routing space. If two centroids $c_i, c_j \in \mathbb{S}^7$ become colinear ($c_i \approx c_j$), they become redundant, halving the model's effective domain resolution.
 
 To guarantee that all 128 micro-experts remain widely dispersed across the unit hypersphere $\mathbb{S}^7$, IMF introduces the **Pairwise Hyperspherical Repulsive Potential**.
+
+
 
 ### 3.1 Mathematical Formulation of the Repulsive Loss
 
@@ -160,6 +177,8 @@ where $\lambda_{\text{rep}} = 0.05$ is the repulsive regularization weight.
                         <--- ZERO PENALTY ---> | <--- REPULSIVE FORCE --->
 ```
 
+
+
 ### 3.2 Connection to the Thomson Problem and Tammes Hard-Sphere Packing
 
 The optimization of $\mathcal{L}_{\text{rep}}$ is intimately connected to two classical problems in discrete geometry:
@@ -170,6 +189,8 @@ In dimension $d = 8$, the 128 micro-expert centroids are repelled toward an equi
 $$\mathbb{E}_{i \ne j}[S_{ij}] \approx 0 \implies \theta_{ij} \approx 90^\circ$$
 Because $\theta \approx 90^\circ > 75.5^\circ$, the equilibrium repulsive loss vanishes identically:
 $$\mathcal{L}_{\text{rep}}(\text{Equilibrium}) = 0$$
+
+
 
 ### 3.3 Formal Verification of Repulsive Self-Equilibrium
 
@@ -187,6 +208,7 @@ theorem metric_self_distance_zero {α : Type*} [PseudoMetricSpace α] (x : α) :
 The repulsive self-cancellation quoted in earlier printings (`r - r = 0` over the integers) is arithmetic, not geometry, and was not migrated. The equilibrium identity above is argued from isotropic symmetry, and it is labelled as an argument rather than as a kernel-checked theorem.
 
 ---
+
 
 ## 4. PyTorch Implementation and Gradient Dynamics
 
@@ -208,6 +230,8 @@ def compute_repulsive_loss(self) -> torch.Tensor:
     return self.repulsive_weight * torch.mean(excess_sim ** 2)
 ```
 
+
+
 ### 4.1 Gradient Vector Field on $\mathbb{S}^{d-1}$
 
 The gradient of $\mathcal{L}_{\text{rep}}$ with respect to centroid $\hat{c}_i$ acts as a physical repulsive force directed away from neighboring centroids:
@@ -215,6 +239,8 @@ $$\nabla_{\hat{c}_i} \mathcal{L}_{\text{rep}} = \frac{2 \lambda_{\text{rep}}}{E(
 Notice that the term $\hat{c}_j - S_{ij} \hat{c}_i$ is the projection of $\hat{c}_j$ onto the tangent space $T_{\hat{c}_i} \mathbb{S}^{d-1}$. The gradient is strictly tangential, ensuring that the repulsive updates preserve spherical geometry without collapsing vector magnitudes.
 
 ---
+
+
 
 ## 5. Empirical Ablation: Mode Collapse Prevention over 500M Tokens
 
@@ -225,6 +251,8 @@ We compare four experimental configurations:
 2. **MoE + Shared Trunk Only**: 128 micro-experts, top-2 routing, 15% shared trunk, NO repulsive loss.
 3. **MoE + Repulsion Only**: 128 micro-experts, top-2 routing, NO shared trunk, repulsive loss ($\lambda = 0.05$).
 4. **Full IMF Polytope MoPE**: 128 micro-experts, top-2 routing, 15% shared trunk, repulsive loss ($\lambda = 0.05$).
+
+
 
 ### 5.1 Training Telemetry and Expert Vitality
 
@@ -254,6 +282,8 @@ Token Share (%)
                        Micro-Expert Index
 ```
 
+
+
 ### 5.2 Analysis of Empirical Findings
 
 1. **Catastrophic Collapse in Baseline**: Without the shared trunk or repulsive loss, $89$ out of $128$ micro-experts ($69.5\%$) suffered complete parameter death. A single expert processed $34.2\%$ of all tokens, completely defeating the purpose of the 128-expert architecture.
@@ -263,6 +293,8 @@ Token Share (%)
 
 ---
 
+
+
 ## 6. Conclusion
 
 The dual mechanisms of the **Shared Foundation Trunk** and the **Pairwise Hyperspherical Repulsive Potential** solve the fundamental optimization dilemmas of ultra-sparse Mixture-of-Experts architectures. The shared trunk guarantees non-zero gradient backpropagation across all tokens, while the repulsive potential acts as a geometric force field preventing centroid coalescence. Together, they eliminate mode collapse and ensure that all 128 micro-experts remain active, specialized, and balanced throughout pre-training.
@@ -270,6 +302,8 @@ The dual mechanisms of the **Shared Foundation Trunk** and the **Pairwise Hypers
 In Chapter 8, we explore the dynamic control mechanisms that regulate token allocation during inference: **Dynamic Shannon Entropy Tracking and Adaptive Temperature Annealing**.
 
 ---
+
+
 
 ## References
 

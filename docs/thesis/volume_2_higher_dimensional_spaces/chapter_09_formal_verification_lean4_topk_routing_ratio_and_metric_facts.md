@@ -10,6 +10,7 @@
 
 ---
 
+
 ## Abstract
 
 In mission-critical deep learning and foundational artificial intelligence systems, empirical validation via loss curves and benchmark test sets is insufficient to guarantee architectural stability under adversarial distribution shifts and extreme numerical regimes. This chapter states, precisely and without inflation, what the IMF repository verifies formally about the fine-grained polytope Mixture-of-Experts (MoPE) routing layer, and what it does not.
@@ -19,6 +20,7 @@ The surviving module is `TopKRoutingRatioAndMetricFacts.lean`, which proves six 
 The earlier pilot-tree module stated eight results as integer ring identities (`k + (E - k) = E` over $\mathbb{Z}$, `r - r = 0`, `x * 1 = x`, `l - 0 = l` and similar). Those statements were true and their proofs were complete, but they were statements about integers. Three of the eight threads survive here in a form that says something about the architecture: the partition sum, the ratio arithmetic, and the distance facts. The other five, including the gradient-conservation and repulsion-equilibrium statements, are not formalized in the live repository, and this chapter no longer presents them as if they were.
 
 ---
+
 
 ## 1. Introduction: The Need for Machine-Checked Routing Arithmetic
 
@@ -54,6 +56,7 @@ The discipline this chapter applies is the one that a formal methods group owes 
 
 ---
 
+
 ## 2. What Was Retired, and What Survives
 
 **Retired.** The pilot-tree module `lean_pilot/Pilot/PolytopeSparsity` declared eight theorems over the integers: `polytope_expert_partition_sum` (`k + (E - k) = E`), `polytope_sparsity_strictly_positive` (`k < E → 0 < E - k`), `shared_trunk_gradient_conservation` (`(g_shared + g_sparse) - g_sparse = g_shared`), `hyperspherical_repulsive_cancellation` (`r - r = 0`), `polytope_centroid_distance_reflexive` (`d ≤ d`), `micro_expert_dimension_associativity` (`(a * b) * c = a * (b * c)`), `matryoshka_orthant_projection_scaling` (`x * 1 = x`), and `load_balance_potential_neutral` (`l - 0 = l`). Each was closed by `ring` or `linarith` in one line. Each was true. None of them mentioned experts, gradients, centroids, buffers, or loss functions.
@@ -72,6 +75,7 @@ The discipline this chapter applies is the one that a formal methods group owes 
 **Not migrated.** Five of the eight retired threads have no counterpart in the live module: gradient superposition balance, repulsive self-cancellation, tensor-dimension associativity, orthant projection scaling, and load-balance neutrality. As integer identities they were tautologies of arithmetic, and migrating them would have reproduced the naming problem in a new file. Where this chapter needs those arguments, it makes them in prose and labels them as arguments rather than as kernel-checked theorems.
 
 ---
+
 
 ## 3. The Surviving Module in Full
 
@@ -123,7 +127,9 @@ theorem active_inactive_partition_sum (E k : ℕ) (h_le : k ≤ E) :
 
 ---
 
+
 ## 4. What Each Theorem Establishes
+
 
 ### 4.1 `active_expert_ratio_eq`: the active capacity ratio is exactly one sixty-fourth
 
@@ -133,19 +139,23 @@ $$\frac{k}{E} = \frac{2}{128} = \frac{1}{64} = 0.015625$$
 
 The theorem states this over $\mathbb{Q}$, with $k$ and $E$ as hypotheses rather than as opaque numerals, and closes with `norm_num` after substitution. Because the carrier is $\mathbb{Q}$, the statement is exact: there is no floating-point reading of $1/64$ that could drift.
 
+
 ### 4.2 `inactive_expert_sparsity_eq`: the complement is exactly 98.4375 percent
 
 $$1 - \frac{k}{E} = 1 - \frac{1}{64} = \frac{63}{64} = 0.984375 = 98.4375\%$$
 
 This is the number the chapter is usually cited for, and it is now the statement of a theorem rather than the conclusion of a paragraph. The earlier module proved only that the inactive count was positive, which is a strictly weaker fact.
 
+
 ### 4.3 `complement_ratio_pos`: the complement is positive for any admissible pair
 
 For rationals with $0 < E$ and $k < E$, the complement ratio satisfies $0 < 1 - k/E$. The proof derives $k/E < 1$ from `div_lt_one` and closes with `linarith`. This generalizes 4.2: the sparsity of the routing layer is positive whenever the dispatch count is below capacity, at any $E$, not only at $E = 128$.
 
+
 ### 4.4 `metric_distance_nonneg` and 4.5 `metric_self_distance_zero`: the distance facts the ranking code assumes
 
 Both theorems are one-line applications of Mathlib's `dist_nonneg` and `dist_self` in an arbitrary `PseudoMetricSpace`. Their value is not depth but placement: centroid ranking in the routing code assumes a distance function that is non-negative and zero on identical points, and these lemmas fix that assumption as a checked consequence of the typeclass rather than as an unstated convention. What is not proved, and is not claimed, is that the routing code's own similarity measure satisfies the metric axioms. Establishing that would require formalizing the measure.
+
 
 ### 4.6 `active_inactive_partition_sum`: the capacity partition holds for naturals with a side condition
 
@@ -153,7 +163,10 @@ For $k \le E$ in $\mathbb{N}$, the active and inactive capacities sum to $E$. Th
 
 ---
 
-## 5. Axiomatic Audit
+
+## 4. Axiomatic Audit and `#print axioms` Verification
+
+### 4.1 Audit Summary
 
 The repository records per-declaration axiom dependencies in `AXIOMS.md` and re-runs `#print axioms` over every root module in CI. For this module the ledger records:
 
@@ -170,7 +183,8 @@ No declaration carries `sorryAx`. The kernel axiom report lists the module with 
 
 ---
 
-## 6. Bridging Formal Proofs to GPU Execution, and Where the Bridge Stops
+
+## 5. Bridging Formal Lean 4 Proofs to Physical GPU Execution
 
 The chain from the checked arithmetic to the hardware is short, and it is worth drawing it with its gaps visible:
 
@@ -200,13 +214,15 @@ The formal layer certifies the arithmetic constants and the distance conventions
 
 <div class="conclusion-references-block" style="page-break-inside: avoid; break-inside: avoid;">
 
-## 7. Conclusion of Volume II
+
+## 6. Conclusion of Volume II
 
 With this chapter, the ninth treatise of **Volume II: The Sacred Sanctum of Higher-Dimensional Spaces** closes the volume. From the exceptional holonomy groups $G_2$ and $\operatorname{Spin}(7)$ born of the non-associative octonions $\mathbb{O}$ (Chapter 1), to the counter-intuitive measure concentration and hyperspherical orthogonality of high dimensions (Chapter 2); from Maryna Viazovska's breakthrough in 8-dimensional $E_8$ sphere packing (Chapter 3) to the 24-dimensional Leech lattice $\Lambda_{24}$ and the Conway groups (Chapter 4); from sub-bit Polytope Lattice Quantization compressing models to $0.58\text{--}1.58$ bits (Chapter 5) to the Fine-Grained Polytope MoPE achieving $98.4375\%$ activation sparsity (Chapter 6); and from the stabilizing forces of the Shared Foundation Trunk and Hyperspherical Repulsion (Chapter 7) and Dynamic Shannon Entropy Annealing (Chapter 8) to the formal verification of the routing arithmetic in Lean 4 (Chapter 9), Volume II establishes the higher-dimensional geometry $4 < d \le 24$ as the architectural sanctum of foundational intelligence.
 
 In **Volume III: Transfinite, Non-Archimedean, and Ultra-Dimensional Geometries**, we venture beyond Euclidean boundaries into the infinite: exploring Fréchet manifolds, loop groups and affine Kac-Moody algebras, motivic homotopy theory, and the chromatic tower.
 
 ---
+
 
 ## References
 
@@ -218,3 +234,10 @@ In **Volume III: Transfinite, Non-Archimedean, and Ultra-Dimensional Geometries*
 6. Stratum Research Group. (2026). *IMF Formally Verified Grand Corpus Manifest*, `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
 </div>
+
+---
+
+## Appendix U: Empirical Visualizations (Volume II)
+![Hyperspherical Inner-Product Concentration](figures/vol2_ch2_concentration.svg)
+
+![Polytope Lattice Quantization: Bits per Weight](figures/vol2_ch5_plq_bpw.svg)

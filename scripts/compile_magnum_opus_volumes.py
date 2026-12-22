@@ -86,7 +86,7 @@ Volume II transforms higher-dimensional geometry from an abstract branch of pure
         "alias_compiled": os.path.join(REPO_ROOT, "docs", "thesis", "compiled", "The_Sacred_Sanctum-Foundations_of_Sovereign_Intelligence_v03.md"),
         "main_title": "THE SACRED SANCTUM: FOUNDATIONS OF SOVEREIGN INTELLIGENCE",
         "volume_title": "Volume III: The Sacred Sanctum of Transfinite and Infinite-Dimensional Spaces (d -> inf)",
-        "subtitle": "Ultra-Dimensional Chromatic Topoi, Affine Kac-Moody Algebras, and Machine-Certified Deductive Epistemics",
+        "subtitle": "Ultra-Dimensional Chromatic Topoi, Affine Kac-Moody Algebras, and Formally Verified Deductive Epistemics",
         "prologue": r"""# Volume III Prologue: The Transfinite Epistemic Horizon
 
 > *"Mathematics is the art of giving the same name to different things... In the infinite, all paths converge."*  
@@ -108,7 +108,7 @@ Volume III is an eternal monument to sovereign artificial intelligence: an epist
     },
 ]
 
-def build_table_of_contents(chapter_files):
+def build_table_of_contents(chapter_files, vol_code=None):
     toc_lines = ["\n## Table of Contents\n", "| Chapter | Title | Focus & Core Foundations |", "|---|---|---|"]
     for idx, ch_path in enumerate(chapter_files, 1):
         with open(ch_path, "r", encoding="utf-8") as f:
@@ -132,6 +132,13 @@ def build_table_of_contents(chapter_files):
         anchor = ch_title.lower().replace(" ", "-").replace(":", "").replace("(", "").replace(")", "").replace("$", "").replace(",", "").replace(".", "").replace("—", "").replace("'", "")
         toc_lines.append(f"| **{idx}** | [{ch_title}](#{anchor}) | {focus} |")
     
+    pack = {"v01": ("WORKED_EXAMPLES_VOL1.md", "Volume I Numerical Worked Examples Pack", "19 concrete worked examples with step-by-step arithmetic and float64 residuals across Chapters 1–7."),
+            "v02": ("WORKED_EXAMPLES_VOL2.md", "Volume II Numerical Worked Examples Pack", "17 concrete worked examples with step-by-step arithmetic and float64 residuals."),
+            "v03": ("WORKED_EXAMPLES_VOL3.md", "Volume III Numerical Worked Examples Pack", "Worked examples with step-by-step arithmetic and float64 residuals.")}
+    if vol_code in pack:
+        f, title, desc = pack[vol_code]
+        if os.path.exists(os.path.join(REPO_ROOT, "docs", "thesis", f)):
+            toc_lines.append(f"| **Pack** | [{title}]({f}) | {desc} |")
     toc_lines.append("\n---\n")
     return "\n".join(toc_lines)
 
@@ -165,13 +172,15 @@ def compile_volume(vol):
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
 **Hardware Baseline:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti 16GB GDDR7 (Blackwell SM 12.0)  
 
+> **Editorial note (22 December 2026).** The Lean 4 listings in this volume were written against the pilot tree `lean_pilot/Pilot/`, which was collapsed into 66 name-faithful modules at commit `c9679598` (21 December 2026). The listings are reproduced as a record of what the chapters argued from at the time of writing. They are not current repository source. Where a reference has a live target, it has been rewritten to point at the surviving module, and the mapping is recorded in [`PROOF_PATH_REDIRECTS.md`](PROOF_PATH_REDIRECTS.md). Where no target survives, the listing is retained as history and the surrounding prose says so.
+
 ---
 
 {vol['prologue']}
 
 ---
 
-{build_table_of_contents(chapter_files)}
+{build_table_of_contents(chapter_files, vol['vol_code'])}
 """
     content_parts.append(header)
 
