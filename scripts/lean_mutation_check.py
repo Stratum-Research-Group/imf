@@ -429,7 +429,7 @@ def run_standalone_unit(u: dict[str, Any], timeout_sec: float = 120.0) -> dict[s
 
     try:
         res = subprocess.run(
-            ["lake", "env", "lean", str(tmp_path)],
+            ["lake", "env", "lean", "-DmaxErrors=10000", str(tmp_path)],
             cwd=REPO_ROOT,
             capture_output=True,
             text=True,
@@ -539,7 +539,7 @@ def run_batch(units: list[dict[str, Any]], timeout_sec: float = 240.0) -> list[d
     combined_out = ""
     try:
         res = subprocess.run(
-            ["lake", "env", "lean", str(tmp_path)],
+            ["lake", "env", "lean", "-DmaxErrors=10000", str(tmp_path)],
             cwd=REPO_ROOT,
             capture_output=True,
             text=True,

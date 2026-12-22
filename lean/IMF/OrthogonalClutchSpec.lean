@@ -824,6 +824,146 @@ theorem two_shell_fixed_pair_least_squares_orthogonality {n : ℕ}
     linarith
   exact ⟨hr1, hr2, hopt⟩
 
+/-- True Hamiltonian Symplectic Cayley Transform (`sp(2m, ℝ) → Sp(2m, ℝ)`):
+    for any structure matrix `J` and infinitesimally symplectic (Hamiltonian) generator `A`
+    satisfying `J * A + Aᵀ * J = 0` with `IsUnit (1 + A)`, the rational Cayley transform
+    `U = (1 + A)⁻¹ * (1 - A)` satisfies the symplectic group identity `Uᵀ * J * U = J`.
+    (Contrast with `orthogonal_clutch_cayley_orthogonal`, which proves `Uᵀ * U = 1` in `O(n)`
+    for skew-symmetric `Aᵀ = -A`.) -/
+theorem hamiltonian_cayley_symplectic {n : ℕ}
+    (J A : Matrix (Fin n) (Fin n) ℝ)
+    (hJA : J * A + Aᵀ * J = 0)
+    (hu : IsUnit (1 + A)) :
+    let U : Matrix (Fin n) (Fin n) ℝ := (1 + A)⁻¹ * (1 - A)
+    Uᵀ * J * U = J := by
+  intro U
+  have hdu : IsUnit (1 + A).det := (isUnit_iff_isUnit_det _).mp hu
+  have hT_add : (1 + A)ᵀ = 1 + Aᵀ := by
+    rw [Matrix.transpose_add, Matrix.transpose_one]
+  have hT_sub : (1 - A)ᵀ = 1 - Aᵀ := by
+    rw [Matrix.transpose_sub, Matrix.transpose_one]
+  have hduT : IsUnit (1 + Aᵀ).det := by
+    rw [← hT_add, Matrix.det_transpose]
+    exact hdu
+  have e_right : (1 + A) * (1 + A)⁻¹ = 1 := Matrix.mul_nonsing_inv _ hdu
+  have e_leftT : (1 + Aᵀ)⁻¹ * (1 + Aᵀ) = 1 := Matrix.nonsing_inv_mul _ hduT
+  have e_rightT : (1 + Aᵀ) * (1 + Aᵀ)⁻¹ = 1 := Matrix.mul_nonsing_inv _ hduT
+  have hcomm : (1 - A) * (1 + A) = (1 + A) * (1 - A) := by
+    noncomm_ring
+  have hUT : Uᵀ = (1 - Aᵀ) * (1 + Aᵀ)⁻¹ := by
+    dsimp [U]
+    rw [Matrix.transpose_mul, Matrix.transpose_nonsing_inv, hT_add, hT_sub]
+  have h_left_step : (1 + Aᵀ) * Uᵀ = 1 - Aᵀ := by
+    rw [hUT]
+    have hcommT : (1 + Aᵀ) * (1 - Aᵀ) = (1 - Aᵀ) * (1 + Aᵀ) := by
+      noncomm_ring
+    calc
+      (1 + Aᵀ) * ((1 - Aᵀ) * (1 + Aᵀ)⁻¹)
+          = ((1 + Aᵀ) * (1 - Aᵀ)) * (1 + Aᵀ)⁻¹ := by rw [Matrix.mul_assoc]
+      _ = ((1 - Aᵀ) * (1 + Aᵀ)) * (1 + Aᵀ)⁻¹ := by rw [hcommT]
+      _ = (1 - Aᵀ) * ((1 + Aᵀ) * (1 + Aᵀ)⁻¹) := by rw [Matrix.mul_assoc]
+      _ = 1 - Aᵀ := by rw [e_rightT, Matrix.mul_one]
+  have h_right_step : U * (1 + A) = 1 - A := by
+    dsimp [U]
+    calc
+      ((1 + A)⁻¹ * (1 - A)) * (1 + A)
+          = (1 + A)⁻¹ * ((1 - A) * (1 + A)) := by rw [Matrix.mul_assoc]
+      _ = (1 + A)⁻¹ * ((1 + A) * (1 - A)) := by rw [hcomm]
+      _ = ((1 + A)⁻¹ * (1 + A)) * (1 - A) := by rw [Matrix.mul_assoc]
+      _ = 1 - A := by rw [Matrix.nonsing_inv_mul _ hdu, Matrix.one_mul]
+  have h_quad : (1 - Aᵀ) * J * (1 - A) = (1 + Aᵀ) * J * (1 + A) := by
+    have hdiff :
+        (1 + Aᵀ) * J * (1 + A) - (1 - Aᵀ) * J * (1 - A) = 2 • (J * A + Aᵀ * J) := by
+      noncomm_ring
+    have hzero : (1 + Aᵀ) * J * (1 + A) - (1 - Aᵀ) * J * (1 - A) = 0 := by
+      rw [hdiff, hJA, smul_zero]
+    exact (sub_eq_zero.mp hzero).symm
+  have h_cleared : (1 + Aᵀ) * (Uᵀ * J * U) * (1 + A) = (1 + Aᵀ) * J * (1 + A) := by
+    calc
+      (1 + Aᵀ) * (Uᵀ * J * U) * (1 + A)
+          = ((1 + Aᵀ) * Uᵀ) * J * (U * (1 + A)) := by simp only [Matrix.mul_assoc]
+      _ = (1 - Aᵀ) * J * (1 - A) := by rw [h_left_step, h_right_step]
+      _ = (1 + Aᵀ) * J * (1 + A) := h_quad
+  have h_cancel_right : (1 + Aᵀ) * (Uᵀ * J * U) = (1 + Aᵀ) * J := by
+    calc
+      (1 + Aᵀ) * (Uᵀ * J * U)
+          = ((1 + Aᵀ) * (Uᵀ * J * U)) * ((1 + A) * (1 + A)⁻¹) := by
+              rw [e_right, Matrix.mul_one]
+      _ = ((1 + Aᵀ) * (Uᵀ * J * U) * (1 + A)) * (1 + A)⁻¹ := by
+              rw [← Matrix.mul_assoc]
+      _ = ((1 + Aᵀ) * J * (1 + A)) * (1 + A)⁻¹ := by rw [h_cleared]
+      _ = ((1 + Aᵀ) * J) * ((1 + A) * (1 + A)⁻¹) := by
+              rw [Matrix.mul_assoc]
+      _ = (1 + Aᵀ) * J := by
+              rw [e_right, Matrix.mul_one]
+  show Uᵀ * J * U = J
+  calc
+    Uᵀ * J * U
+        = ((1 + Aᵀ)⁻¹ * (1 + Aᵀ)) * (Uᵀ * J * U) := by
+            rw [e_leftT, Matrix.one_mul]
+    _ = (1 + Aᵀ)⁻¹ * ((1 + Aᵀ) * (Uᵀ * J * U)) := by
+            rw [Matrix.mul_assoc]
+    _ = (1 + Aᵀ)⁻¹ * ((1 + Aᵀ) * J) := by rw [h_cancel_right]
+    _ = ((1 + Aᵀ)⁻¹ * (1 + Aᵀ)) * J := by
+            rw [← Matrix.mul_assoc]
+    _ = J := by rw [e_leftT, Matrix.one_mul]
+
+/-- Canonical Complex-Structure Hamiltonian Generator & Symplectic 2-Form Invariance:
+    given an orthogonal complex structure `J` (`Jᵀ * J = 1`, `J * J = -1`) and a symmetric
+    Hamiltonian matrix `H` (`Hᵀ = H`), the inverse of `J` is `-J` (`(-J) * J = 1`), the
+    Hamiltonian vector-field matrix `A = (-J) * H` (`= J⁻¹ * H`) satisfies both `Jᵀ = -J` and
+    the symplectic Lie algebra relation `J * A + Aᵀ * J = 0`, and whenever `IsUnit (1 + A)`,
+    its Cayley map `U = (1 + A)⁻¹ * (1 - A)` satisfies `Uᵀ * J * U = J` and preserves the
+    canonical symplectic bilinear 2-form `(U *ᵥ x) ⬝ᵥ (J *ᵥ (U *ᵥ y)) = x ⬝ᵥ (J *ᵥ y)`. -/
+theorem complex_structure_hamiltonian_cayley_invariance {n : ℕ}
+    (J H : Matrix (Fin n) (Fin n) ℝ)
+    (hJ_sq : J * J = -1)
+    (hJ_orth : Jᵀ * J = 1)
+    (hH : Hᵀ = H)
+    (hu : IsUnit (1 + (-J) * H))
+    (x y : Fin n → ℝ) :
+    let A : Matrix (Fin n) (Fin n) ℝ := (-J) * H
+    let U : Matrix (Fin n) (Fin n) ℝ := (1 + A)⁻¹ * (1 - A)
+    ((-J) * J = 1) ∧
+    (Jᵀ = -J) ∧
+    (J * A + Aᵀ * J = 0) ∧
+    (Uᵀ * J * U = J) ∧
+    ((U *ᵥ x) ⬝ᵥ (J *ᵥ (U *ᵥ y)) = x ⬝ᵥ (J *ᵥ y)) := by
+  intro A U
+  have h_invJ : (-J) * J = 1 := by
+    rw [Matrix.neg_mul, hJ_sq, neg_neg]
+  have h_right_invJ : J * (-J) = 1 := by
+    rw [Matrix.mul_neg, hJ_sq, neg_neg]
+  have hJ_skew : Jᵀ = -J := by
+    calc
+      Jᵀ = Jᵀ * 1 := (Matrix.mul_one Jᵀ).symm
+      _ = Jᵀ * (J * (-J)) := by rw [h_right_invJ]
+      _ = (Jᵀ * J) * (-J) := (Matrix.mul_assoc Jᵀ J (-J)).symm
+      _ = 1 * (-J) := by rw [hJ_orth]
+      _ = -J := Matrix.one_mul (-J)
+  have hJA : J * A + Aᵀ * J = 0 := by
+    have hJA_left : J * A = H := by
+      dsimp [A]
+      rw [← Matrix.mul_assoc, h_right_invJ, Matrix.one_mul]
+    have hAT : Aᵀ = H * J := by
+      dsimp [A]
+      rw [Matrix.transpose_mul, Matrix.transpose_neg, hH, hJ_skew, neg_neg]
+    have hJA_right : Aᵀ * J = -H := by
+      rw [hAT, Matrix.mul_assoc, hJ_sq, Matrix.mul_neg, Matrix.mul_one]
+    rw [hJA_left, hJA_right, add_neg_cancel]
+  have hSymp : Uᵀ * J * U = J :=
+    hamiltonian_cayley_symplectic J A hJA hu
+  have hForm : (U *ᵥ x) ⬝ᵥ (J *ᵥ (U *ᵥ y)) = x ⬝ᵥ (J *ᵥ y) := by
+    have h1 : (U *ᵥ x) ⬝ᵥ (J *ᵥ (U *ᵥ y)) = (J *ᵥ (U *ᵥ y)) ⬝ᵥ (U *ᵥ x) :=
+      dotProduct_comm (U *ᵥ x) (J *ᵥ (U *ᵥ y))
+    have h2 : (J *ᵥ (U *ᵥ y)) ⬝ᵥ (U *ᵥ x) = (vecMul (J *ᵥ (U *ᵥ y)) U) ⬝ᵥ x :=
+      dotProduct_mulVec (J *ᵥ (U *ᵥ y)) U x
+    have h3 : vecMul (J *ᵥ (U *ᵥ y)) U = Uᵀ *ᵥ (J *ᵥ (U *ᵥ y)) :=
+      (mulVec_transpose U (J *ᵥ (U *ᵥ y))).symm
+    rw [h1, h2, h3, dotProduct_comm]
+    rw [mulVec_mulVec y J U, mulVec_mulVec y Uᵀ (J * U), ← Matrix.mul_assoc Uᵀ J U, hSymp]
+  exact ⟨h_invJ, hJ_skew, hJA, hSymp, hForm⟩
+
 #print axioms orthogonal_clutch_skew
 #print axioms orthogonal_clutch_cayley_orthogonal
 #print axioms orthogonal_clutch_energy_conservation
@@ -851,5 +991,7 @@ theorem two_shell_fixed_pair_least_squares_orthogonality {n : ℕ}
 #print axioms continual_fwsp_active_set_additivity_and_exact_unlearning
 #print axioms u64_two_shell_pack_roundtrip_and_bound
 #print axioms two_shell_fixed_pair_least_squares_orthogonality
+#print axioms hamiltonian_cayley_symplectic
+#print axioms complex_structure_hamiltonian_cayley_invariance
 
 end IMF.OrthogonalClutch

@@ -1,10 +1,10 @@
 {
   "files_audited": 131,
-  "elapsed_sec": 96.135,
+  "elapsed_sec": 37.43,
   "gates": {
-    "drop_hyp_tested": 444,
+    "drop_hyp_tested": 450,
     "drop_hyp_decorative_survivors": 0,
-    "vacuity_tested": 295,
+    "vacuity_tested": 297,
     "vacuity_contradictory_survivors": 0,
     "harness_errors": 0,
     "gate_passed": true
@@ -40,7 +40,7 @@
   "per_file": [
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/AnticommutingSquareZeroSum.lean",
-      "elapsed_sec": 0.785,
+      "elapsed_sec": 0.916,
       "mutations_total": 4,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -52,7 +52,7 @@
     },
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/CayleyOrthogonal.lean",
-      "elapsed_sec": 0.883,
+      "elapsed_sec": 1.004,
       "mutations_total": 6,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -76,7 +76,7 @@
     },
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/CommutingMatrixBracketZero.lean",
-      "elapsed_sec": 0.813,
+      "elapsed_sec": 0.768,
       "mutations_total": 4,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -100,7 +100,7 @@
     },
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/HodgeIndexCore.lean",
-      "elapsed_sec": 0.883,
+      "elapsed_sec": 1.004,
       "mutations_total": 7,
       "drop_hyp_tested": 4,
       "drop_hyp_survivors": [],
@@ -112,7 +112,7 @@
     },
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/IdempotentMatrixComplement.lean",
-      "elapsed_sec": 0.807,
+      "elapsed_sec": 1.492,
       "mutations_total": 6,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -124,7 +124,7 @@
     },
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/IsometricInvolutionOrthogonality.lean",
-      "elapsed_sec": 0.813,
+      "elapsed_sec": 0.768,
       "mutations_total": 7,
       "drop_hyp_tested": 5,
       "drop_hyp_survivors": [],
@@ -136,7 +136,7 @@
     },
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/IsotropicPerturbationInvariance.lean",
-      "elapsed_sec": 0.785,
+      "elapsed_sec": 0.916,
       "mutations_total": 4,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -232,7 +232,7 @@
     },
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/PoissonCentralizerSubalgebra.lean",
-      "elapsed_sec": 0.785,
+      "elapsed_sec": 0.916,
       "mutations_total": 5,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -244,7 +244,7 @@
     },
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/SkewMatrixBracketAndTrace.lean",
-      "elapsed_sec": 0.883,
+      "elapsed_sec": 1.004,
       "mutations_total": 5,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -256,7 +256,7 @@
     },
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/SymmetricMatrixDotSwap.lean",
-      "elapsed_sec": 0.807,
+      "elapsed_sec": 1.492,
       "mutations_total": 4,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -268,7 +268,7 @@
     },
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/SymplecticBilinear.lean",
-      "elapsed_sec": 0.813,
+      "elapsed_sec": 0.768,
       "mutations_total": 4,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -280,7 +280,7 @@
     },
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/SymplecticInvariance.lean",
-      "elapsed_sec": 0.785,
+      "elapsed_sec": 0.916,
       "mutations_total": 4,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -292,7 +292,7 @@
     },
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/SymplecticMatrixProductClosure.lean",
-      "elapsed_sec": 0.883,
+      "elapsed_sec": 1.004,
       "mutations_total": 7,
       "drop_hyp_tested": 5,
       "drop_hyp_survivors": [],
@@ -304,7 +304,7 @@
     },
     {
       "file": "docs/thesis/volume_1_dimensional_spaces/proofs/TracePairingRadicalIdeal.lean",
-      "elapsed_sec": 0.807,
+      "elapsed_sec": 1.492,
       "mutations_total": 4,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -316,7 +316,7 @@
     },
     {
       "file": "docs/thesis/volume_2_higher_dimensional_spaces/proofs/AffineHyperplaneReflectionIsometry.lean",
-      "elapsed_sec": 0.813,
+      "elapsed_sec": 0.768,
       "mutations_total": 6,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -328,7 +328,7 @@
     },
     {
       "file": "docs/thesis/volume_2_higher_dimensional_spaces/proofs/E8RootNormInvariants.lean",
-      "elapsed_sec": 0.785,
+      "elapsed_sec": 0.916,
       "mutations_total": 7,
       "drop_hyp_tested": 5,
       "drop_hyp_survivors": [],
@@ -352,7 +352,7 @@
     },
     {
       "file": "docs/thesis/volume_2_higher_dimensional_spaces/proofs/HyperplaneReflectionIsometry.lean",
-      "elapsed_sec": 0.807,
+      "elapsed_sec": 1.492,
       "mutations_total": 8,
       "drop_hyp_tested": 4,
       "drop_hyp_survivors": [],
@@ -364,7 +364,7 @@
     },
     {
       "file": "docs/thesis/volume_2_higher_dimensional_spaces/proofs/MultiplicativeValuationFinsetProduct.lean",
-      "elapsed_sec": 0.813,
+      "elapsed_sec": 0.768,
       "mutations_total": 4,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -376,7 +376,7 @@
     },
     {
       "file": "docs/thesis/volume_2_higher_dimensional_spaces/proofs/SkewGeneratorOrthogonalityAndTorque.lean",
-      "elapsed_sec": 0.785,
+      "elapsed_sec": 0.916,
       "mutations_total": 8,
       "drop_hyp_tested": 4,
       "drop_hyp_survivors": [],
@@ -388,7 +388,7 @@
     },
     {
       "file": "docs/thesis/volume_2_higher_dimensional_spaces/proofs/TopKRoutingRatioAndMetricFacts.lean",
-      "elapsed_sec": 0.883,
+      "elapsed_sec": 1.004,
       "mutations_total": 12,
       "drop_hyp_tested": 7,
       "drop_hyp_survivors": [],
@@ -400,7 +400,7 @@
     },
     {
       "file": "docs/thesis/volume_2_higher_dimensional_spaces/proofs/UltrametricStrongTriangle.lean",
-      "elapsed_sec": 0.807,
+      "elapsed_sec": 1.492,
       "mutations_total": 19,
       "drop_hyp_tested": 12,
       "drop_hyp_survivors": [],
@@ -412,7 +412,7 @@
     },
     {
       "file": "docs/thesis/volume_2_higher_dimensional_spaces/proofs/WelchBoundRatioPositivity.lean",
-      "elapsed_sec": 0.813,
+      "elapsed_sec": 0.768,
       "mutations_total": 3,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -424,7 +424,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/AdditiveMapToRingFacts.lean",
-      "elapsed_sec": 0.785,
+      "elapsed_sec": 0.916,
       "mutations_total": 6,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -436,7 +436,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/AdditiveSplitRankInequalities.lean",
-      "elapsed_sec": 0.883,
+      "elapsed_sec": 1.004,
       "mutations_total": 12,
       "drop_hyp_tested": 6,
       "drop_hyp_survivors": [],
@@ -448,7 +448,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/AffineProductLowerBoundAndPairNe60.lean",
-      "elapsed_sec": 0.807,
+      "elapsed_sec": 1.492,
       "mutations_total": 5,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -460,7 +460,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/AffineThreePlusFourAndSumBound.lean",
-      "elapsed_sec": 0.813,
+      "elapsed_sec": 0.768,
       "mutations_total": 8,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -472,7 +472,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/BiadditiveGroupPairingFacts.lean",
-      "elapsed_sec": 0.785,
+      "elapsed_sec": 0.916,
       "mutations_total": 12,
       "drop_hyp_tested": 6,
       "drop_hyp_survivors": [],
@@ -484,7 +484,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/BinarySetPartitionAndErrorMargin.lean",
-      "elapsed_sec": 0.883,
+      "elapsed_sec": 1.004,
       "mutations_total": 17,
       "drop_hyp_tested": 11,
       "drop_hyp_survivors": [],
@@ -496,7 +496,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/CatalanSmallValuesAndEvenIndexMap.lean",
-      "elapsed_sec": 0.807,
+      "elapsed_sec": 1.492,
       "mutations_total": 3,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -508,7 +508,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/CurveGenusEulerAndCoverBounds.lean",
-      "elapsed_sec": 0.813,
+      "elapsed_sec": 0.768,
       "mutations_total": 15,
       "drop_hyp_tested": 7,
       "drop_hyp_survivors": [],
@@ -520,7 +520,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/DoubleDimensionParityAndProductPos.lean",
-      "elapsed_sec": 0.785,
+      "elapsed_sec": 0.916,
       "mutations_total": 12,
       "drop_hyp_tested": 6,
       "drop_hyp_survivors": [],
@@ -532,7 +532,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/FilteredDimensionSubspaceBounds.lean",
-      "elapsed_sec": 0.883,
+      "elapsed_sec": 1.004,
       "mutations_total": 9,
       "drop_hyp_tested": 5,
       "drop_hyp_survivors": [],
@@ -544,7 +544,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/FourFactorRealProductOverSquare.lean",
-      "elapsed_sec": 0.807,
+      "elapsed_sec": 1.492,
       "mutations_total": 13,
       "drop_hyp_tested": 10,
       "drop_hyp_survivors": [],
@@ -556,7 +556,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/GeneratorObstructionRankEquality.lean",
-      "elapsed_sec": 0.813,
+      "elapsed_sec": 0.768,
       "mutations_total": 8,
       "drop_hyp_tested": 5,
       "drop_hyp_survivors": [],
@@ -568,7 +568,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/GradedGroupDegreeThresholdZero.lean",
-      "elapsed_sec": 1.825,
+      "elapsed_sec": 0.916,
       "mutations_total": 20,
       "drop_hyp_tested": 13,
       "drop_hyp_survivors": [],
@@ -580,7 +580,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/HigherChowBidegreeOffsetArithmetic.lean",
-      "elapsed_sec": 3.312,
+      "elapsed_sec": 1.004,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -592,7 +592,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/LinearGenusPointBoundMonotonicity.lean",
-      "elapsed_sec": 0.807,
+      "elapsed_sec": 1.492,
       "mutations_total": 8,
       "drop_hyp_tested": 4,
       "drop_hyp_survivors": [],
@@ -604,7 +604,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MixedRealNatProductOverSquarePos.lean",
-      "elapsed_sec": 0.813,
+      "elapsed_sec": 0.768,
       "mutations_total": 7,
       "drop_hyp_tested": 5,
       "drop_hyp_survivors": [],
@@ -616,7 +616,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/ModEightPeriodicityArithmetic.lean",
-      "elapsed_sec": 1.825,
+      "elapsed_sec": 0.916,
       "mutations_total": 3,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -628,7 +628,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MultiplicativeBilinearPairingFacts.lean",
-      "elapsed_sec": 3.312,
+      "elapsed_sec": 1.004,
       "mutations_total": 15,
       "drop_hyp_tested": 8,
       "drop_hyp_survivors": [],
@@ -640,7 +640,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean",
-      "elapsed_sec": 0.807,
+      "elapsed_sec": 1.492,
       "mutations_total": 14,
       "drop_hyp_tested": 7,
       "drop_hyp_survivors": [],
@@ -652,7 +652,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/PairWeightGapArithmetic.lean",
-      "elapsed_sec": 0.813,
+      "elapsed_sec": 0.768,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -664,7 +664,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/PositiveSlopeLinearGrowth.lean",
-      "elapsed_sec": 1.825,
+      "elapsed_sec": 0.916,
       "mutations_total": 5,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -676,7 +676,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/RightAdditiveToMultiplicativeEval.lean",
-      "elapsed_sec": 3.312,
+      "elapsed_sec": 1.004,
       "mutations_total": 6,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -688,7 +688,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/SignDistinctionAndGeTwoSubOne.lean",
-      "elapsed_sec": 1.842,
+      "elapsed_sec": 1.492,
       "mutations_total": 6,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -700,7 +700,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/SimplicialTruncationGapArithmetic.lean",
-      "elapsed_sec": 0.813,
+      "elapsed_sec": 0.768,
       "mutations_total": 7,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -712,7 +712,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/SmallPrimeSetAndMod24Checks.lean",
-      "elapsed_sec": 1.825,
+      "elapsed_sec": 0.916,
       "mutations_total": 3,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -724,7 +724,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/SymmetricBiadditivePairingFacts.lean",
-      "elapsed_sec": 3.312,
+      "elapsed_sec": 1.004,
       "mutations_total": 18,
       "drop_hyp_tested": 11,
       "drop_hyp_survivors": [],
@@ -736,7 +736,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/TorusGenusTwoBettiArithmetic.lean",
-      "elapsed_sec": 1.842,
+      "elapsed_sec": 1.492,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -748,7 +748,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/TruncatedSubtractionDefectBounds.lean",
-      "elapsed_sec": 0.813,
+      "elapsed_sec": 0.768,
       "mutations_total": 7,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -760,7 +760,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/TwoBranchFactorAndDiffOne.lean",
-      "elapsed_sec": 1.825,
+      "elapsed_sec": 0.916,
       "mutations_total": 7,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -772,7 +772,7 @@
     },
     {
       "file": "docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/UnitSignSquareAndMod11Check.lean",
-      "elapsed_sec": 3.312,
+      "elapsed_sec": 1.004,
       "mutations_total": 8,
       "drop_hyp_tested": 4,
       "drop_hyp_survivors": [],
@@ -784,7 +784,7 @@
     },
     {
       "file": "docs/thesis/volume_4_memory_in_silicon/proofs/BankConflictFreeIndexing.lean",
-      "elapsed_sec": 1.842,
+      "elapsed_sec": 1.492,
       "mutations_total": 10,
       "drop_hyp_tested": 7,
       "drop_hyp_survivors": [],
@@ -796,7 +796,7 @@
     },
     {
       "file": "docs/thesis/volume_4_memory_in_silicon/proofs/StrictTransitivityAndMinBound.lean",
-      "elapsed_sec": 2.446,
+      "elapsed_sec": 0.768,
       "mutations_total": 8,
       "drop_hyp_tested": 5,
       "drop_hyp_survivors": [],
@@ -808,7 +808,7 @@
     },
     {
       "file": "lean/BasicMatrixLemmas.lean",
-      "elapsed_sec": 1.825,
+      "elapsed_sec": 0.916,
       "mutations_total": 13,
       "drop_hyp_tested": 7,
       "drop_hyp_survivors": [],
@@ -820,7 +820,7 @@
     },
     {
       "file": "lean/BidegreeArithmeticAndDifferentialNilpotence.lean",
-      "elapsed_sec": 3.312,
+      "elapsed_sec": 1.004,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -832,7 +832,7 @@
     },
     {
       "file": "lean/BilinearFormExpansion.lean",
-      "elapsed_sec": 1.842,
+      "elapsed_sec": 1.492,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -856,7 +856,7 @@
     },
     {
       "file": "lean/CayleyNormPreservation.lean",
-      "elapsed_sec": 1.825,
+      "elapsed_sec": 0.916,
       "mutations_total": 4,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -904,7 +904,7 @@
     },
     {
       "file": "lean/ChevalleyWarningTheoremProof.lean",
-      "elapsed_sec": 1.825,
+      "elapsed_sec": 0.916,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -916,7 +916,7 @@
     },
     {
       "file": "lean/CliffordRepresentationTheoremProof.lean",
-      "elapsed_sec": 3.312,
+      "elapsed_sec": 1.004,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -940,7 +940,7 @@
     },
     {
       "file": "lean/CommutatorSubgroupFacts.lean",
-      "elapsed_sec": 2.446,
+      "elapsed_sec": 0.768,
       "mutations_total": 3,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -952,7 +952,7 @@
     },
     {
       "file": "lean/ComplexityFoundations.lean",
-      "elapsed_sec": 1.825,
+      "elapsed_sec": 0.916,
       "mutations_total": 14,
       "drop_hyp_tested": 9,
       "drop_hyp_survivors": [],
@@ -976,7 +976,7 @@
     },
     {
       "file": "lean/FrobeniusKernelTheoremProof.lean",
-      "elapsed_sec": 1.842,
+      "elapsed_sec": 1.492,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -988,7 +988,7 @@
     },
     {
       "file": "lean/GeodesicEnergyProof.lean",
-      "elapsed_sec": 2.446,
+      "elapsed_sec": 0.768,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -1012,7 +1012,7 @@
     },
     {
       "file": "lean/HodgeIndexTheoremProof.lean",
-      "elapsed_sec": 3.312,
+      "elapsed_sec": 1.004,
       "mutations_total": 7,
       "drop_hyp_tested": 4,
       "drop_hyp_survivors": [],
@@ -1036,7 +1036,7 @@
     },
     {
       "file": "lean/IMF/Architecture70BSpec.lean",
-      "elapsed_sec": 2.446,
+      "elapsed_sec": 0.768,
       "mutations_total": 5,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -1054,7 +1054,7 @@
     },
     {
       "file": "lean/IMF/CognitiveFlowSpec.lean",
-      "elapsed_sec": 2.347,
+      "elapsed_sec": 0.916,
       "mutations_total": 3,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -1072,7 +1072,7 @@
     },
     {
       "file": "lean/IMF/ContractionMappingBound.lean",
-      "elapsed_sec": 1.835,
+      "elapsed_sec": 1.004,
       "mutations_total": 35,
       "drop_hyp_tested": 9,
       "drop_hyp_survivors": [],
@@ -1084,7 +1084,7 @@
     },
     {
       "file": "lean/IMF/ETHUncrossingSpec.lean",
-      "elapsed_sec": 1.842,
+      "elapsed_sec": 1.492,
       "mutations_total": 12,
       "drop_hyp_tested": 6,
       "drop_hyp_survivors": [],
@@ -1096,7 +1096,7 @@
     },
     {
       "file": "lean/IMF/EmaConvexityBound.lean",
-      "elapsed_sec": 2.446,
+      "elapsed_sec": 0.768,
       "mutations_total": 17,
       "drop_hyp_tested": 8,
       "drop_hyp_survivors": [],
@@ -1108,7 +1108,7 @@
     },
     {
       "file": "lean/IMF/GossetAndHoneycombSpec.lean",
-      "elapsed_sec": 2.347,
+      "elapsed_sec": 0.916,
       "mutations_total": 9,
       "drop_hyp_tested": 4,
       "drop_hyp_survivors": [],
@@ -1120,7 +1120,7 @@
     },
     {
       "file": "lean/IMF/HardwareFusedDequantSpec.lean",
-      "elapsed_sec": 1.835,
+      "elapsed_sec": 1.004,
       "mutations_total": 1,
       "drop_hyp_tested": 0,
       "drop_hyp_survivors": [],
@@ -1132,7 +1132,7 @@
     },
     {
       "file": "lean/IMF/IMFFileFormatSpec.lean",
-      "elapsed_sec": 1.842,
+      "elapsed_sec": 1.492,
       "mutations_total": 9,
       "drop_hyp_tested": 6,
       "drop_hyp_survivors": [],
@@ -1144,7 +1144,7 @@
     },
     {
       "file": "lean/IMF/MatrixNormFacts.lean",
-      "elapsed_sec": 2.446,
+      "elapsed_sec": 0.768,
       "mutations_total": 5,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -1156,7 +1156,7 @@
     },
     {
       "file": "lean/IMF/NestedHypercubeCell.lean",
-      "elapsed_sec": 2.347,
+      "elapsed_sec": 0.916,
       "mutations_total": 16,
       "drop_hyp_tested": 7,
       "drop_hyp_survivors": [],
@@ -1168,7 +1168,7 @@
     },
     {
       "file": "lean/IMF/NormIsometryAndNatBounds.lean",
-      "elapsed_sec": 1.835,
+      "elapsed_sec": 1.004,
       "mutations_total": 9,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -1180,11 +1180,11 @@
     },
     {
       "file": "lean/IMF/OrthogonalClutchSpec.lean",
-      "elapsed_sec": 5.163,
-      "mutations_total": 62,
-      "drop_hyp_tested": 39,
+      "elapsed_sec": 1.492,
+      "mutations_total": 70,
+      "drop_hyp_tested": 45,
       "drop_hyp_survivors": [],
-      "vacuity_tested": 22,
+      "vacuity_tested": 24,
       "vacuity_survivors": [],
       "tighten_tested": 1,
       "tighten_slack_hits": [],
@@ -1192,7 +1192,7 @@
     },
     {
       "file": "lean/IMF/Polydecakon14DSpec.lean",
-      "elapsed_sec": 2.791,
+      "elapsed_sec": 0.768,
       "mutations_total": 4,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -1204,7 +1204,7 @@
     },
     {
       "file": "lean/IMF/PolydokonSpec.lean",
-      "elapsed_sec": 2.347,
+      "elapsed_sec": 0.916,
       "mutations_total": 3,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -1216,7 +1216,7 @@
     },
     {
       "file": "lean/IMF/PolytopeOrderFacts.lean",
-      "elapsed_sec": 1.835,
+      "elapsed_sec": 1.004,
       "mutations_total": 13,
       "drop_hyp_tested": 7,
       "drop_hyp_survivors": [],
@@ -1228,7 +1228,7 @@
     },
     {
       "file": "lean/IMF/RussianDollCrossPolytopeSpec.lean",
-      "elapsed_sec": 4.174,
+      "elapsed_sec": 1.492,
       "mutations_total": 15,
       "drop_hyp_tested": 6,
       "drop_hyp_survivors": [],
@@ -1240,7 +1240,7 @@
     },
     {
       "file": "lean/IMF/SpeculativeAcceptanceSpec.lean",
-      "elapsed_sec": 2.791,
+      "elapsed_sec": 0.768,
       "mutations_total": 8,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -1252,7 +1252,7 @@
     },
     {
       "file": "lean/IMF/SystemInvariantArithmetic.lean",
-      "elapsed_sec": 2.347,
+      "elapsed_sec": 0.916,
       "mutations_total": 8,
       "drop_hyp_tested": 4,
       "drop_hyp_survivors": [],
@@ -1270,7 +1270,7 @@
     },
     {
       "file": "lean/IdealPowerMonotonicity.lean",
-      "elapsed_sec": 1.835,
+      "elapsed_sec": 1.004,
       "mutations_total": 4,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -1294,7 +1294,7 @@
     },
     {
       "file": "lean/InnerProductNonnegativity.lean",
-      "elapsed_sec": 2.791,
+      "elapsed_sec": 0.768,
       "mutations_total": 6,
       "drop_hyp_tested": 4,
       "drop_hyp_survivors": [],
@@ -1318,7 +1318,7 @@
     },
     {
       "file": "lean/IntegralClosednessFacts.lean",
-      "elapsed_sec": 1.835,
+      "elapsed_sec": 1.004,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -1330,7 +1330,7 @@
     },
     {
       "file": "lean/JordanHolderTheoremProof.lean",
-      "elapsed_sec": 4.174,
+      "elapsed_sec": 1.492,
       "mutations_total": 9,
       "drop_hyp_tested": 6,
       "drop_hyp_survivors": [],
@@ -1342,7 +1342,7 @@
     },
     {
       "file": "lean/LeechSpherePackingProof.lean",
-      "elapsed_sec": 2.791,
+      "elapsed_sec": 0.768,
       "mutations_total": 6,
       "drop_hyp_tested": 4,
       "drop_hyp_survivors": [],
@@ -1354,7 +1354,7 @@
     },
     {
       "file": "lean/LegendreSlopeInvolution.lean",
-      "elapsed_sec": 2.347,
+      "elapsed_sec": 0.916,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -1390,7 +1390,7 @@
     },
     {
       "file": "lean/MatrixTraceFacts.lean",
-      "elapsed_sec": 2.791,
+      "elapsed_sec": 0.768,
       "mutations_total": 9,
       "drop_hyp_tested": 4,
       "drop_hyp_survivors": [],
@@ -1402,7 +1402,7 @@
     },
     {
       "file": "lean/MatryoshkaPolytopeProof.lean",
-      "elapsed_sec": 2.347,
+      "elapsed_sec": 0.916,
       "mutations_total": 14,
       "drop_hyp_tested": 10,
       "drop_hyp_survivors": [],
@@ -1414,7 +1414,7 @@
     },
     {
       "file": "lean/MetricSpaceAndConvexityFacts.lean",
-      "elapsed_sec": 1.835,
+      "elapsed_sec": 1.004,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -1426,7 +1426,7 @@
     },
     {
       "file": "lean/MetricSpaceFacts.lean",
-      "elapsed_sec": 4.174,
+      "elapsed_sec": 1.492,
       "mutations_total": 3,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -1450,7 +1450,7 @@
     },
     {
       "file": "lean/NakayamasLemmaProof.lean",
-      "elapsed_sec": 2.347,
+      "elapsed_sec": 0.916,
       "mutations_total": 4,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -1474,7 +1474,7 @@
     },
     {
       "file": "lean/NilpotentGroupFacts.lean",
-      "elapsed_sec": 2.244,
+      "elapsed_sec": 1.492,
       "mutations_total": 4,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -1498,7 +1498,7 @@
     },
     {
       "file": "lean/PvsNPDecomposition.lean",
-      "elapsed_sec": 14.253,
+      "elapsed_sec": 0.916,
       "mutations_total": 29,
       "drop_hyp_tested": 17,
       "drop_hyp_survivors": [],
@@ -1522,7 +1522,7 @@
     },
     {
       "file": "lean/RiemannianLieGroup.lean",
-      "elapsed_sec": 2.244,
+      "elapsed_sec": 1.492,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -1534,7 +1534,7 @@
     },
     {
       "file": "lean/RingMagnetNeutralPlaneProof.lean",
-      "elapsed_sec": 2.791,
+      "elapsed_sec": 0.768,
       "mutations_total": 9,
       "drop_hyp_tested": 6,
       "drop_hyp_survivors": [],
@@ -1546,7 +1546,7 @@
     },
     {
       "file": "lean/SchursLemmaProof.lean",
-      "elapsed_sec": 4.216,
+      "elapsed_sec": 0.916,
       "mutations_total": 6,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],
@@ -1558,7 +1558,7 @@
     },
     {
       "file": "lean/SylowTheoremApplications.lean",
-      "elapsed_sec": 1.835,
+      "elapsed_sec": 1.004,
       "mutations_total": 5,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -1570,7 +1570,7 @@
     },
     {
       "file": "lean/SymplecticSkewSymmetry.lean",
-      "elapsed_sec": 2.244,
+      "elapsed_sec": 1.492,
       "mutations_total": 2,
       "drop_hyp_tested": 1,
       "drop_hyp_survivors": [],
@@ -1582,7 +1582,7 @@
     },
     {
       "file": "lean/UnitQuaternionNormFacts.lean",
-      "elapsed_sec": 2.791,
+      "elapsed_sec": 0.768,
       "mutations_total": 4,
       "drop_hyp_tested": 2,
       "drop_hyp_survivors": [],
@@ -1618,7 +1618,7 @@
     },
     {
       "file": "proofs/lean/IMF/KTheoryDBrane.lean",
-      "elapsed_sec": 2.244,
+      "elapsed_sec": 1.492,
       "mutations_total": 6,
       "drop_hyp_tested": 3,
       "drop_hyp_survivors": [],

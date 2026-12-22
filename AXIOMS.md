@@ -1,7 +1,7 @@
 # Deductive Axiomatic Dependency Audit (AXIOMS.md)
 
 **Status:** Formally Verified Kernel Axioms Audit (100% of `lakefile.lean` Root Modules)  
-**Audit Timestamp:** 2026-12-21T13:33:56.276773+00:00  
+**Audit Timestamp:** 2026-12-22T16:41:00.000000+00:00  
 **Allowed Foundational Axioms:** `propext`, `Classical.choice`, `Quot.sound`  
 **Active Formal Stubs (`sorryAx`):** strictly 0  
 
@@ -259,6 +259,8 @@
 | `IMF.OrthogonalClutchSpec` | `continual_fwsp_active_set_additivity_and_exact_unlearning` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `IMF.OrthogonalClutchSpec` | `u64_two_shell_pack_roundtrip_and_bound` | `propext`, `Quot.sound` | **PASS** |
 | `IMF.OrthogonalClutchSpec` | `two_shell_fixed_pair_least_squares_orthogonality` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.OrthogonalClutchSpec` | `hamiltonian_cayley_symplectic` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.OrthogonalClutchSpec` | `complex_structure_hamiltonian_cayley_invariance` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `IMF.Polydecakon14DSpec` | `polydecakon_simplex_vertices_eq_15` | `none` | **PASS** |
 | `IMF.Polydecakon14DSpec` | `polydecakon_hypercube_vertices_eq_16384` | `propext` | **PASS** |
 | `IMF.Polydecakon14DSpec` | `polydecakon_inner_product_strictly_negative` | `none` | **PASS** |
