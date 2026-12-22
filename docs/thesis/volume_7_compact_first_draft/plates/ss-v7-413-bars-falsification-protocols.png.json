@@ -1,0 +1,17 @@
+{
+ "number": 413,
+ "volume": 7,
+ "chapter": 6,
+ "chapter_title": "FALSIFICATION PROTOCOLS",
+ "chapter_path": "volume_7_compact_first_draft/Sacred_Sanctum_Vol7_ch06_falsification_protocols.txt",
+ "tag": "C",
+ "motif": "bars",
+ "ground": "dark",
+ "filename": "ss-v7-413-bars-falsification-protocols",
+ "description": "A bench of instruments in a row, one gauge reading past its mark: the forensic battery, read closely.",
+ "anchor": "The run record",
+ "chapter_words": 1545,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "45c97efc451727232503bae695402dcb1ab1e828d43b450ae011ac2812664502",
+ "path": "ss-v7-413-bars-falsification-protocols.png"
+}
