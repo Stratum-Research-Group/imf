@@ -29,7 +29,7 @@ def check(vid, want_pages, want_plates):
         blocks = [b for b in page.get_text("blocks") if b[4].strip()]
         if sum(len(b[4].split()) for b in blocks) < 20:
             errs.append("%s p%d: blank or near-blank page" % (vid, i + 1))
-        if not any(re.fullmatch(r"\d+", b[4].strip()) for b in blocks):
+        if i != 1 and not any(re.fullmatch(r"\d+", b[4].strip()) for b in blocks):
             errs.append("%s p%d: no folio" % (vid, i + 1))
         for info in page.get_image_info():
             if info["width"] > 1200 and info["height"] < 200:

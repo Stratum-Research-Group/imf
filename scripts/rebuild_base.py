@@ -132,7 +132,7 @@ def build_body(vol):
     chrome_bin = shutil.which("google-chrome") or shutil.which("chromium") or "google-chrome"
     cmd = [chrome_bin, "--headless", "--disable-gpu", "--no-sandbox",
            "--run-all-compositor-stages-before-draw", "--force-device-scale-factor=2",
-           "--virtual-time-budget=15000", "--no-pdf-header-footer",
+           "--virtual-time-budget=45000", "--no-pdf-header-footer",
            "--print-to-pdf=" + raw, html_path]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if not os.path.exists(raw):
