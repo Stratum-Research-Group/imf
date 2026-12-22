@@ -1,0 +1,17 @@
+{
+ "number": 333,
+ "volume": 6,
+ "chapter": 2,
+ "chapter_title": "THE HYPERCUBE CELL",
+ "chapter_path": "volume_6_compact_first_draft/Sacred_Sanctum_Vol6_ch02_hypercube_cell.txt",
+ "tag": "C",
+ "motif": "cube",
+ "ground": "paper",
+ "filename": "ss-v6-333-cube-hypercube-cell",
+ "description": "A cube drawn in wireframe with one cell resolved solid: tHE Design: Encoder, Cells, Decoder.",
+ "anchor": "THE DESIGN: ENCODER, CELLS, DECODER",
+ "chapter_words": 1783,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "a92e75183d1219b7415e01f175c9646b41ab3cb0c7e57e8d973acee6014049ca",
+ "path": "ss-v6-333-cube-hypercube-cell.png"
+}

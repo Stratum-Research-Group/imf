@@ -1,0 +1,17 @@
+{
+ "number": 334,
+ "volume": 6,
+ "chapter": 2,
+ "chapter_title": "THE HYPERCUBE CELL",
+ "chapter_path": "volume_6_compact_first_draft/Sacred_Sanctum_Vol6_ch02_hypercube_cell.txt",
+ "tag": "C",
+ "motif": "lattice",
+ "ground": "paper",
+ "filename": "ss-v6-334-lattice-hypercube-cell",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior: tHE Design: Encoder, Cells, Decoder.",
+ "anchor": "THE DESIGN: ENCODER, CELLS, DECODER",
+ "chapter_words": 1783,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "a225af4cfd13187cd696f0baf465e3c33383e6597e6faefa9e89f3e82d7f9616",
+ "path": "ss-v6-334-lattice-hypercube-cell.png"
+}

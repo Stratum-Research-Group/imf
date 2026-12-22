@@ -1,0 +1,17 @@
+{
+ "number": 353,
+ "volume": 6,
+ "chapter": 5,
+ "chapter_title": "THE FLAGSHIP RECIPE",
+ "chapter_path": "volume_6_compact_first_draft/Sacred_Sanctum_Vol6_ch05_flagship_recipe.txt",
+ "tag": "C",
+ "motif": "ledger",
+ "ground": "dark",
+ "filename": "ss-v6-353-ledger-flagship-recipe",
+ "description": "A ruled ledger of rows, one row ruled heavier than the rest: million parameters, saved under a 565m filename.",
+ "anchor": "million parameters, saved under a 565m filename.",
+ "chapter_words": 1401,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "4b4bf078578f29f305f3806af32fd3749823d1ec1779f094f34df00dc5a5c5f1",
+ "path": "ss-v6-353-ledger-flagship-recipe.png"
+}

@@ -1,0 +1,17 @@
+{
+ "number": 335,
+ "volume": 6,
+ "chapter": 2,
+ "chapter_title": "THE HYPERCUBE CELL",
+ "chapter_path": "volume_6_compact_first_draft/Sacred_Sanctum_Vol6_ch02_hypercube_cell.txt",
+ "tag": "C",
+ "motif": "attention",
+ "ground": "dark",
+ "filename": "ss-v6-335-attention-hypercube-cell",
+ "description": "A row of keys and a single query reaching across it, one weight dominant: tHE Design: Encoder, Cells, Decoder.",
+ "anchor": "THE DESIGN: ENCODER, CELLS, DECODER",
+ "chapter_words": 1783,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "226459e4158ddb18fab1fb69ab19e2f9975e894306b08ad291a87813cc5d5919",
+ "path": "ss-v6-335-attention-hypercube-cell.png"
+}
