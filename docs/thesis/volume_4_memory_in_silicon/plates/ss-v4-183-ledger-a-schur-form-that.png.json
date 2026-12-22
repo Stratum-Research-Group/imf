@@ -1,0 +1,17 @@
+{
+ "number": 183,
+ "volume": 4,
+ "chapter": 46,
+ "chapter_title": "A Schur Form That Is Not One",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch46_a_schur_form_that_is_not_one.txt",
+ "tag": "C",
+ "motif": "ledger",
+ "ground": "paper",
+ "filename": "ss-v4-183-ledger-a-schur-form-that",
+ "description": "A ruled ledger of rows, one row ruled heavier than the rest: claims.",
+ "anchor": "Claims",
+ "chapter_words": 928,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "dfa5ffecb7a2078895d1e1cf81e6eeb8974c326b5939bebfa55a879402392d1b",
+ "path": "ss-v4-183-ledger-a-schur-form-that.png"
+}

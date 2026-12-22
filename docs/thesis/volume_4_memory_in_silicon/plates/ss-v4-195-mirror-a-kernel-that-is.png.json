@@ -1,0 +1,17 @@
+{
+ "number": 195,
+ "volume": 4,
+ "chapter": 59,
+ "chapter_title": "A Kernel That Is Right and a Test That Is Loose",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch59_a_kernel_that_is_right_and_a_test_that_is_loose.txt",
+ "tag": "C",
+ "motif": "mirror",
+ "ground": "paper",
+ "filename": "ss-v4-195-mirror-a-kernel-that-is",
+ "description": "A shape and its mirrored outline, the gap between them measured: check 4: the bit-level residual kernel (k-101).",
+ "anchor": "Check 4: the bit-level residual kernel (K-101)",
+ "chapter_words": 1330,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "eecda23ac13a238b3b0eae018eb100aaedf0885f422d623ea378e88f96642d49",
+ "path": "ss-v4-195-mirror-a-kernel-that-is.png"
+}

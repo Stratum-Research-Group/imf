@@ -1,0 +1,17 @@
+{
+ "number": 225,
+ "volume": 4,
+ "chapter": 135,
+ "chapter_title": "The Printed Thirty Percent",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch135_hyperbolic_tree_depth.txt",
+ "tag": "C",
+ "motif": "tower",
+ "ground": "paper",
+ "filename": "ss-v4-225-tower-hyperbolic-tree-depth",
+ "description": "A tower of narrowing ellipses, one per level: the Printed Thirty Percent.",
+ "anchor": "",
+ "chapter_words": 945,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "25080a56e7f13e76790278b49ca5998e7bfa9b97448c1c29751119446d9e8d35",
+ "path": "ss-v4-225-tower-hyperbolic-tree-depth.png"
+}

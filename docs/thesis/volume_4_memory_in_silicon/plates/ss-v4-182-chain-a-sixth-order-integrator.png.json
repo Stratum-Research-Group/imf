@@ -1,0 +1,17 @@
+{
+ "number": 182,
+ "volume": 4,
+ "chapter": 30,
+ "chapter_title": "A Sixth-Order Integrator, and What \"Zero Drift\" Means",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch30_a_sixth_order_integrator.txt",
+ "tag": "C",
+ "motif": "chain",
+ "ground": "paper",
+ "filename": "ss-v4-182-chain-a-sixth-order-integrator",
+ "description": "A chain of equal links, one link doubled: check 1: the coefficients and the order (passes).",
+ "anchor": "Check 1: the coefficients and the order (passes)",
+ "chapter_words": 904,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "94659f6409f137af8d9c44d4278068c8e9af0cceb757cbd0a45d070385d007cc",
+ "path": "ss-v4-182-chain-a-sixth-order-integrator.png"
+}

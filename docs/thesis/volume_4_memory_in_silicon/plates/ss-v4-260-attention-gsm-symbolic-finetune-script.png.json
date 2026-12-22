@@ -1,0 +1,17 @@
+{
+ "number": 260,
+ "volume": 4,
+ "chapter": 174,
+ "chapter_title": "The Symbolic GSM Fine-Tuning Script: Scoring the First Token of the Answer",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch174_gsm_symbolic_finetune_script.txt",
+ "tag": "C",
+ "motif": "attention",
+ "ground": "paper",
+ "filename": "ss-v4-260-attention-gsm-symbolic-finetune-script",
+ "description": "A row of keys and a single query reaching across it, one weight dominant: the Symbolic GSM Fine-Tuning Script: Scoring the First Token of the Answer.",
+ "anchor": "",
+ "chapter_words": 1008,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
+ "path": "ss-v4-260-attention-gsm-symbolic-finetune-script.png"
+}

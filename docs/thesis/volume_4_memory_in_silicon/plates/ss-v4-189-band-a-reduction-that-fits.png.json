@@ -1,0 +1,17 @@
+{
+ "number": 189,
+ "volume": 4,
+ "chapter": 53,
+ "chapter_title": "A Reduction That Fits One Head Size",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch53_a_reduction_that_fits_one_head_size.txt",
+ "tag": "C",
+ "motif": "band",
+ "ground": "paper",
+ "filename": "ss-v4-189-band-a-reduction-that-fits",
+ "description": "Parallel bands crossing the plate, one of them interrupted: check 2: the warp reduction against the block size (k-77).",
+ "anchor": "Check 2: the warp reduction against the block size (K-77)",
+ "chapter_words": 1344,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "21a236ec0d4315902467de1bacf24ac2321f5367a701c02934cf149ae4d1da2d",
+ "path": "ss-v4-189-band-a-reduction-that-fits.png"
+}

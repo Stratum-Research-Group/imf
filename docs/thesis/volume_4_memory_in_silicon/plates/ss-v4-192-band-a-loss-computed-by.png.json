@@ -1,0 +1,17 @@
+{
+ "number": 192,
+ "volume": 4,
+ "chapter": 56,
+ "chapter_title": "A Loss Computed by One Warp",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch56_a_loss_computed_by_one_warp.txt",
+ "tag": "C",
+ "motif": "band",
+ "ground": "paper",
+ "filename": "ss-v4-192-band-a-loss-computed-by",
+ "description": "Parallel bands crossing the plate, one of them interrupted: check 3: the reduction covers one warp (k-91).",
+ "anchor": "Check 3: the reduction covers one warp (K-91)",
+ "chapter_words": 1130,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "21a236ec0d4315902467de1bacf24ac2321f5367a701c02934cf149ae4d1da2d",
+ "path": "ss-v4-192-band-a-loss-computed-by.png"
+}

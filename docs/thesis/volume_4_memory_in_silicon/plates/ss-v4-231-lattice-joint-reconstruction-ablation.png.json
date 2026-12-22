@@ -1,0 +1,17 @@
+{
+ "number": 231,
+ "volume": 4,
+ "chapter": 141,
+ "chapter_title": "Keep It or Toss It, Decided by a Coin and a Threshold",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch141_joint_reconstruction_ablation.txt",
+ "tag": "C",
+ "motif": "lattice",
+ "ground": "paper",
+ "filename": "ss-v4-231-lattice-joint-reconstruction-ablation",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior: keep It or Toss It, Decided by a Coin and a Threshold.",
+ "anchor": "",
+ "chapter_words": 1132,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
+ "path": "ss-v4-231-lattice-joint-reconstruction-ablation.png"
+}

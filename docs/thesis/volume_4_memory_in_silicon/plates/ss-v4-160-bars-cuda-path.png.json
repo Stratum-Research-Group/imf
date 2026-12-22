@@ -1,0 +1,17 @@
+{
+ "number": 160,
+ "volume": 4,
+ "chapter": 3,
+ "chapter_title": "The CUDA Path",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch03_cuda_path.txt",
+ "tag": "C",
+ "motif": "bars",
+ "ground": "paper",
+ "filename": "ss-v4-160-bars-cuda-path",
+ "description": "A bench of instruments in a row, one gauge reading past its mark: . The Shape Sweep on the Cuda Path: 22/22 Compiled and Benchmarked.",
+ "anchor": ". The Shape Sweep on the CUDA Path: 22/22 Compiled and Benchmarked",
+ "chapter_words": 3866,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
+ "path": "ss-v4-160-bars-cuda-path.png"
+}

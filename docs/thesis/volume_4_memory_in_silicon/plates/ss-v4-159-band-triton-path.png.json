@@ -1,0 +1,17 @@
+{
+ "number": 159,
+ "volume": 4,
+ "chapter": 2,
+ "chapter_title": "The Triton Path",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch02_triton_path.txt",
+ "tag": "C",
+ "motif": "band",
+ "ground": "dark",
+ "filename": "ss-v4-159-band-triton-path",
+ "description": "Parallel bands crossing the plate, one of them interrupted: . The Shape of a Triton Kernel: Tiles, Masks, and Programs.",
+ "anchor": "The Verification Harness",
+ "chapter_words": 4411,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "1f46b3cebe0a5988819d035e623d23d9f85bd038325061d2e7628bb3448eca2e",
+ "path": "ss-v4-159-band-triton-path.png"
+}

@@ -1,0 +1,17 @@
+{
+ "number": 215,
+ "volume": 4,
+ "chapter": 116,
+ "chapter_title": "Certificates Written Into the Converter",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch116_checkpoint_certificates.txt",
+ "tag": "C",
+ "motif": "tree",
+ "ground": "paper",
+ "filename": "ss-v4-215-tree-checkpoint-certificates",
+ "description": "A proof as a layered graph: one root, widening, then closing: certificates Written Into the Converter.",
+ "anchor": "",
+ "chapter_words": 1028,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "66399c312694ebe94b5b97eb2d7582aa1d9c7f17107c57469e66258ba3d46602",
+ "path": "ss-v4-215-tree-checkpoint-certificates.png"
+}

@@ -2,15 +2,16 @@
  "number": 164,
  "volume": 4,
  "chapter": 5,
+ "chapter_title": "The KV Cache as a Rolling Geometry",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch05_kv_rolling_geometry.txt",
  "tag": "C",
- "description": "A stack of thin isometric plates, offset layer by layer: the KV Cache as a Rolling Geometry.",
  "motif": "stack",
  "ground": "paper",
  "filename": "ss-v4-164-stack-kv-rolling-geometry",
- "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch05_kv_rolling_geometry.txt",
- "chapter_title": "The KV Cache as a Rolling Geometry",
- "chapter_words": 3013,
+ "description": "A stack of thin isometric plates, offset layer by layer: . Integration Checklist: The Rolling Cache as a Serving Component.",
+ "anchor": ". Integration Checklist: The Rolling Cache as a Serving Component",
+ "chapter_words": 2927,
  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "eb99e0113b2420982990cde9d43db737143753acfdc7d7ea483eedc6902a7a55",
- "path": "/downloads/plates-vol4/ss-v4-164-stack-kv-rolling-geometry.png"
+ "output_sha256": "dcfaa2654cc66392f1cd5944d55efb4de8101c2e5c1eede31dd3102be40d4251",
+ "path": "ss-v4-164-stack-kv-rolling-geometry.png"
 }

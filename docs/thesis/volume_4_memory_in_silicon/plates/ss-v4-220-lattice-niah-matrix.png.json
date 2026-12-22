@@ -1,0 +1,17 @@
+{
+ "number": 220,
+ "volume": 4,
+ "chapter": 129,
+ "chapter_title": "The Only Cell That Passed",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch129_niah_matrix.txt",
+ "tag": "C",
+ "motif": "lattice",
+ "ground": "paper",
+ "filename": "ss-v4-220-lattice-niah-matrix",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior: the Only Cell That Passed.",
+ "anchor": "",
+ "chapter_words": 1125,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "2bee93d566502ae90348695a62db9c1668594e6905ec0e0a514ee5d46e51c230",
+ "path": "ss-v4-220-lattice-niah-matrix.png"
+}

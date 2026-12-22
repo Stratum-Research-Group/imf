@@ -1,0 +1,17 @@
+{
+ "number": 200,
+ "volume": 4,
+ "chapter": 68,
+ "chapter_title": "A Slerp That Is Correct and a Benchmark That Is Flat",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch68_a_slerp_that_is_correct_and_a_benchmark_that_is_flat.txt",
+ "tag": "C",
+ "motif": "bars",
+ "ground": "paper",
+ "filename": "ss-v4-200-bars-a-slerp-that-is",
+ "description": "A bench of instruments in a row, one gauge reading past its mark: check 4: the benchmark (k-127).",
+ "anchor": "Check 4: the benchmark (K-127)",
+ "chapter_words": 956,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
+ "path": "ss-v4-200-bars-a-slerp-that-is.png"
+}

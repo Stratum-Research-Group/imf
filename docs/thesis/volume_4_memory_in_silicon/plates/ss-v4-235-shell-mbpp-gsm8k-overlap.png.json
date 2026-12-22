@@ -1,0 +1,17 @@
+{
+ "number": 235,
+ "volume": 4,
+ "chapter": 145,
+ "chapter_title": "Scoring the Questions the Model Was Given",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch145_mbpp_gsm8k_overlap.txt",
+ "tag": "C",
+ "motif": "shell",
+ "ground": "paper",
+ "filename": "ss-v4-235-shell-mbpp-gsm8k-overlap",
+ "description": "A shell cut open to show its nested layers, one seam left open: scoring the Questions the Model Was Given.",
+ "anchor": "",
+ "chapter_words": 1074,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "dcfaa2654cc66392f1cd5944d55efb4de8101c2e5c1eede31dd3102be40d4251",
+ "path": "ss-v4-235-shell-mbpp-gsm8k-overlap.png"
+}

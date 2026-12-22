@@ -1,0 +1,17 @@
+{
+ "number": 251,
+ "volume": 4,
+ "chapter": 162,
+ "chapter_title": "One Script, Three Sizes: The \"250M\" Scaling Engine",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch162_scaling_250m_script.txt",
+ "tag": "C",
+ "motif": "bars",
+ "ground": "paper",
+ "filename": "ss-v4-251-bars-scaling-250m-script",
+ "description": "A bench of instruments in a row, one gauge reading past its mark: one Script, Three Sizes: The \"250m\" Scaling Engine.",
+ "anchor": "",
+ "chapter_words": 946,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "6c63e90bbdadc5cea8b362aae56fac6f4bd49de2a2842f6b22a8eac3d8a1b6ef",
+ "path": "ss-v4-251-bars-scaling-250m-script.png"
+}

@@ -1,0 +1,17 @@
+{
+ "number": 155,
+ "volume": 4,
+ "chapter": 1,
+ "chapter_title": "The Memory Wall",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch01_memory_wall.txt",
+ "tag": "C",
+ "motif": "wall",
+ "ground": "paper",
+ "filename": "ss-v4-155-wall-memory-wall",
+ "description": "A wall of stacked cells seen edge-on, one lane stalled at its face: . What the Memory Wall Buys and What It Charges: The Economics of One Token.",
+ "anchor": "The Measured Hierarchy of the Reference Workstation",
+ "chapter_words": 5005,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "953046b17a7711bf41019b74027b4d4769b49ab65963e0bfe4b95b964acf1717",
+ "path": "ss-v4-155-wall-memory-wall.png"
+}
