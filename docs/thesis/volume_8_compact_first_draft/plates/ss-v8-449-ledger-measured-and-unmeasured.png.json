@@ -8,7 +8,7 @@
  "motif": "ledger",
  "ground": "dark",
  "filename": "ss-v8-449-ledger-measured-and-unmeasured",
- "description": "A ruled ledger of rows, one row ruled heavier than the rest: the claims on the table.",
+ "description": "A ruled ledger of rows, one row ruled heavier than the rest. Section: \"the claims on the table\".",
  "anchor": "Two generators that measure nothing",
  "chapter_words": 956,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

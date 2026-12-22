@@ -8,7 +8,7 @@
  "motif": "graph",
  "ground": "dark",
  "filename": "ss-v8-473-graph-the-limits",
- "description": "A routing graph of nodes and slots with the live edges drawn solid: the assurance limits: gates that do not yet gate.",
+ "description": "A routing graph of nodes and slots with the live edges drawn solid. Section: \"the assurance limits: gates that do not yet gate\".",
  "anchor": "The evidence limits: what has never been measured",
  "chapter_words": 865,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
