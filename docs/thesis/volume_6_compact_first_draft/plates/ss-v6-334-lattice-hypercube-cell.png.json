@@ -8,7 +8,7 @@
  "motif": "lattice",
  "ground": "paper",
  "filename": "ss-v6-334-lattice-hypercube-cell",
- "description": "A lattice of Voronoi cells with one cell opened to show its interior. Section: \"tHE Design: Encoder, Cells, Decoder\".",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior. Section: \"THE Design: Encoder, Cells, Decoder\".",
  "anchor": "THE DESIGN: ENCODER, CELLS, DECODER",
  "chapter_words": 1783,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
