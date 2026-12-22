@@ -5,13 +5,13 @@
  "chapter_title": "THE HYPERCUBE CELL",
  "chapter_path": "volume_6_compact_first_draft/Sacred_Sanctum_Vol6_ch02_hypercube_cell.txt",
  "tag": "A",
- "motif": "bars",
+ "motif": "wave",
  "ground": "dark",
  "filename": "ss-v6-338-ground-hypercube-cell-3",
  "description": "Two squares overlapping with a sliver between them.",
  "anchor": "THE DESIGN: ENCODER, CELLS, DECODER",
  "chapter_words": 1783,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "226459e4158ddb18fab1fb69ab19e2f9975e894306b08ad291a87813cc5d5919",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
+ "output_sha256": "422b60746da53e364c40d0bb86f655f0382f42c86521c208cc21beeb30343ace",
  "path": "ss-v6-338-ground-hypercube-cell-3.png"
 }

@@ -11,7 +11,7 @@
  "description": "A wall of stacked cells seen edge-on, one lane stalled at its face: tHE Three Real Walls.",
  "anchor": "",
  "chapter_words": 1420,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "0800d7bbac3234fd187f614dcb00e2f2f572a1ef9dc25d83a71a9061ca7f2f55",
  "path": "ss-v6-371-wall-trillion-entry-scaling.png"
 }
