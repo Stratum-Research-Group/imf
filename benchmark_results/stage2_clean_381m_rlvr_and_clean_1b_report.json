@@ -1,0 +1,891 @@
+{
+  "part2a_clean_381m_python_rlvr": {
+    "bf16": {
+      "status": "loaded_existing",
+      "source_checkpoint": "checkpoints/imf_nextgen_clutch_768d_clean_star_r3.imf",
+      "checkpoint": "checkpoints/imf_nextgen_clutch_768d_clean_rlvr.imf",
+      "python_rlvr_audit": {
+        "verified_mbpp_train_problems": 932,
+        "mbpp_humaneval_stub_single_doctest": 932,
+        "mbpp_humaneval_stub_multi_doctest": 932,
+        "mbpp_direct_signature_pairs": 932,
+        "mbpp_counterexample_repair_pairs": 932,
+        "verified_standalone_algo_and_codealpaca_fns": 4366,
+        "on_policy_rlvr_round1": {
+          "tag": "round1_seed381m",
+          "problems": 320,
+          "solved": 76,
+          "solve_rate": 0.2375,
+          "harvested_rlvr_pairs": 105
+        },
+        "total_verified_python_pairs": 8409,
+        "humaneval_164_fn_overlap": 0,
+        "humaneval_164_prompt_overlap": 0,
+        "mbpp_25_holdout_overlap": 0
+      },
+      "val_lm_ppl": 3.6347,
+      "val_sft_ppl": 1.8047,
+      "effective_rank": 364.25,
+      "router_gate_summary": {
+        "min_active_experts": 8,
+        "max_modal_pair_token_share": 0.2451,
+        "min_raw_logit_token_std_mean": 0.5909,
+        "max_upstream_h_moe_cos": 0.508,
+        "violation_count": 0
+      },
+      "tok_embed_std": 0.050689,
+      "humaneval_164": {
+        "humaneval_total": 164,
+        "humaneval_ast_valid_at_1": 0.8232,
+        "humaneval_pass_at_1": 0.0244,
+        "humaneval_pass_at_1_count": "4/164",
+        "humaneval_pass_at_4": 0.0427,
+        "humaneval_pass_at_4_count": "7/164"
+      }
+    },
+    "leech24_2_67bpw": {
+      "raw_gptq": {
+        "path": "checkpoints/imf_nextgen_clutch_768d_clean_rlvr_leech24.imf",
+        "disk_mb": 150.86,
+        "status": "loaded_existing"
+      },
+      "fwsp": {
+        "path": "checkpoints/imf_nextgen_clutch_768d_clean_rlvr_fwsp_leech24.imf",
+        "disk_mb": 156.86,
+        "status": "loaded_existing"
+      },
+      "reloaded_router_gate_passed": true,
+      "reloaded_router_gate_summary": {
+        "min_active_experts": 8,
+        "max_modal_pair_token_share": 0.2405,
+        "min_raw_logit_token_std_mean": 0.6005,
+        "max_upstream_h_moe_cos": 0.5326,
+        "violation_count": 0
+      },
+      "reloaded_tok_embed_std": 0.050689
+    }
+  },
+  "elapsed_wall_sec": 20420.6,
+  "part2b_clean_1b_pretrain": {
+    "status": "loaded_existing",
+    "checkpoint": "checkpoints/imf_nextgen_clutch_1b_clean_pretrain.imf",
+    "val_lm_ce": 1.0932,
+    "val_lm_ppl": 2.9837,
+    "router_gate_summary": {
+      "min_active_experts": 8,
+      "max_modal_pair_token_share": 0.1816,
+      "min_raw_logit_token_std_mean": 0.6107,
+      "max_upstream_h_moe_cos": 0.2864,
+      "violation_count": 0
+    },
+    "tok_embed_std": 0.036484
+  },
+  "part2b_clean_1b_sft_and_leech24": {
+    "sft": {
+      "status": "loaded_existing",
+      "checkpoint": "checkpoints/imf_nextgen_clutch_1b_clean_sft.imf",
+      "val_lm_ppl": 4.166,
+      "val_sft_ppl": 2.3992,
+      "effective_rank": 332.5,
+      "router_gate_summary": {
+        "min_active_experts": 8,
+        "max_modal_pair_token_share": 0.1821,
+        "min_raw_logit_token_std_mean": 0.5964,
+        "max_upstream_h_moe_cos": 0.3085,
+        "violation_count": 0
+      },
+      "tok_embed_std": 0.036817
+    },
+    "leech24_2_67bpw": {
+      "raw_gptq": {
+        "path": "checkpoints/imf_nextgen_clutch_1b_clean_leech24.imf",
+        "disk_mb": 414.48,
+        "status": "loaded_existing"
+      },
+      "fwsp": {
+        "path": "checkpoints/imf_nextgen_clutch_1b_clean_fwsp_leech24.imf",
+        "disk_mb": 424.48,
+        "status": "loaded_existing"
+      },
+      "reloaded_router_gate_passed": true,
+      "reloaded_router_gate_summary": {
+        "min_active_experts": 8,
+        "max_modal_pair_token_share": 0.1848,
+        "min_raw_logit_token_std_mean": 0.5855,
+        "max_upstream_h_moe_cos": 0.346,
+        "violation_count": 0
+      },
+      "reloaded_tok_embed_std": 0.036817
+    }
+  },
+  "part2c_head_to_head_evaluations": {
+    "clean_381m_rlvr_bf16": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_768d_clean_rlvr.imf",
+      "disk_mb": 741.86,
+      "nominal_bpw": 16.0,
+      "vram_and_speed": {
+        "model_vram_mib": 726.75,
+        "kv_decode_tok_s": 39.71
+      },
+      "router_and_init_gate": {
+        "passed": true,
+        "tok_embed_std": 0.050689,
+        "summary": {
+          "min_active_experts": 8,
+          "max_modal_pair_token_share": 0.2451,
+          "min_raw_logit_token_std_mean": 0.5909,
+          "max_upstream_h_moe_cos": 0.508,
+          "violation_count": 0
+        },
+        "per_layer_active_experts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "violations": []
+      },
+      "val_lm_ppl_t512": 3.6347,
+      "val_sft_ppl": 1.8047,
+      "effective_rank": 364.25,
+      "humaneval_164": {
+        "humaneval_total": 164,
+        "humaneval_ast_valid_at_1": 0.8232,
+        "humaneval_pass_at_1": 0.0244,
+        "humaneval_pass_at_1_count": "4/164",
+        "humaneval_pass_at_4": 0.0366,
+        "humaneval_pass_at_4_count": "6/164"
+      },
+      "python_15": {
+        "ast_valid_rate": 1.0,
+        "pass_at_1": 0.6,
+        "passed": "9/15"
+      },
+      "mbpp_25": {
+        "mbpp_25_pass_at_1": 0.08,
+        "mbpp_25_pass_at_1_count": "2/25",
+        "mbpp_25_pass_at_4": 0.12,
+        "mbpp_25_pass_at_4_count": "3/25"
+      },
+      "gsm8k_20_pal": {
+        "gsm8k_20_pal_exec_rate_at_1": 1.0,
+        "gsm8k_20_greedy_pass_at_1": 0.0,
+        "gsm8k_20_greedy_hits": "0/20",
+        "gsm8k_20_pal_sc4_acc": 0.0,
+        "gsm8k_20_pal_sc4_hits": "0/20"
+      },
+      "leanbench_100_arm_n_neural_only": {
+        "greedy_pass_at_1_count": "6/100",
+        "pass_at_4_count": "8/100",
+        "neural_closed_loop_count": "8/100",
+        "net_ids_over_arm_p": [],
+        "union_with_arm_p_count": 27,
+        "neural_search_time_sec": 702.9265,
+        "lean_kernel_verify_time_sec": 389.5053
+      },
+      "leanbench_100_arm_h_hybrid": {
+        "closed_loop_count": "28/100",
+        "delta_vs_arm_p_27": 1,
+        "net_ids_over_arm_p": [
+          "LeanBench100-093"
+        ],
+        "neural_search_time_sec": 737.1352,
+        "lean_kernel_verify_time_sec": 1260.2276
+      },
+      "eval_wall_sec": 3597.76
+    },
+    "clean_381m_rlvr_fwsp_leech24_2_67bpw": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_768d_clean_rlvr_fwsp_leech24.imf",
+      "disk_mb": 156.86,
+      "nominal_bpw": 2.67,
+      "vram_and_speed": {
+        "model_vram_mib": 147.75,
+        "kv_decode_tok_s": 26.97
+      },
+      "router_and_init_gate": {
+        "passed": true,
+        "tok_embed_std": 0.050689,
+        "summary": {
+          "min_active_experts": 8,
+          "max_modal_pair_token_share": 0.2405,
+          "min_raw_logit_token_std_mean": 0.6005,
+          "max_upstream_h_moe_cos": 0.5326,
+          "violation_count": 0
+        },
+        "per_layer_active_experts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "violations": []
+      },
+      "val_lm_ppl_t512": 4.8983,
+      "val_sft_ppl": 2.0174,
+      "effective_rank": 355.48,
+      "humaneval_164": {
+        "humaneval_total": 164,
+        "humaneval_ast_valid_at_1": 0.7744,
+        "humaneval_pass_at_1": 0.0122,
+        "humaneval_pass_at_1_count": "2/164",
+        "humaneval_pass_at_4": 0.0122,
+        "humaneval_pass_at_4_count": "2/164"
+      },
+      "python_15": {
+        "ast_valid_rate": 0.9333,
+        "pass_at_1": 0.3333,
+        "passed": "5/15"
+      },
+      "mbpp_25": {
+        "mbpp_25_pass_at_1": 0.0,
+        "mbpp_25_pass_at_1_count": "0/25",
+        "mbpp_25_pass_at_4": 0.04,
+        "mbpp_25_pass_at_4_count": "1/25"
+      },
+      "gsm8k_20_pal": {
+        "gsm8k_20_pal_exec_rate_at_1": 1.0,
+        "gsm8k_20_greedy_pass_at_1": 0.05,
+        "gsm8k_20_greedy_hits": "1/20",
+        "gsm8k_20_pal_sc4_acc": 0.0,
+        "gsm8k_20_pal_sc4_hits": "0/20"
+      },
+      "leanbench_100_arm_n_neural_only": {
+        "greedy_pass_at_1_count": "4/100",
+        "pass_at_4_count": "7/100",
+        "neural_closed_loop_count": "8/100",
+        "net_ids_over_arm_p": [],
+        "union_with_arm_p_count": 27,
+        "neural_search_time_sec": 1324.5438,
+        "lean_kernel_verify_time_sec": 247.4521
+      },
+      "leanbench_100_arm_h_hybrid": null,
+      "eval_wall_sec": 2510.26
+    },
+    "clean_1b_bf16": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_1b_clean_sft.imf",
+      "disk_mb": 2046.35,
+      "nominal_bpw": 16.0,
+      "vram_and_speed": {
+        "model_vram_mib": 2011.25,
+        "kv_decode_tok_s": 37.41
+      },
+      "router_and_init_gate": {
+        "passed": true,
+        "tok_embed_std": 0.036817,
+        "summary": {
+          "min_active_experts": 8,
+          "max_modal_pair_token_share": 0.1821,
+          "min_raw_logit_token_std_mean": 0.5964,
+          "max_upstream_h_moe_cos": 0.3085,
+          "violation_count": 0
+        },
+        "per_layer_active_experts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "violations": []
+      },
+      "val_lm_ppl_t512": 4.166,
+      "val_sft_ppl": 2.3992,
+      "effective_rank": 332.5,
+      "humaneval_164": {
+        "humaneval_total": 164,
+        "humaneval_ast_valid_at_1": 0.811,
+        "humaneval_pass_at_1": 0.0183,
+        "humaneval_pass_at_1_count": "3/164",
+        "humaneval_pass_at_4": 0.0183,
+        "humaneval_pass_at_4_count": "3/164"
+      },
+      "python_15": {
+        "ast_valid_rate": 1.0,
+        "pass_at_1": 0.2667,
+        "passed": "4/15"
+      },
+      "mbpp_25": {
+        "mbpp_25_pass_at_1": 0.04,
+        "mbpp_25_pass_at_1_count": "1/25",
+        "mbpp_25_pass_at_4": 0.04,
+        "mbpp_25_pass_at_4_count": "1/25"
+      },
+      "gsm8k_20_pal": {
+        "gsm8k_20_pal_exec_rate_at_1": 1.0,
+        "gsm8k_20_greedy_pass_at_1": 0.0,
+        "gsm8k_20_greedy_hits": "0/20",
+        "gsm8k_20_pal_sc4_acc": 0.0,
+        "gsm8k_20_pal_sc4_hits": "0/20"
+      },
+      "leanbench_100_arm_n_neural_only": {
+        "greedy_pass_at_1_count": "6/100",
+        "pass_at_4_count": "8/100",
+        "neural_closed_loop_count": "9/100",
+        "net_ids_over_arm_p": [],
+        "union_with_arm_p_count": 27,
+        "neural_search_time_sec": 499.56,
+        "lean_kernel_verify_time_sec": 237.6388
+      },
+      "leanbench_100_arm_h_hybrid": {
+        "closed_loop_count": "28/100",
+        "delta_vs_arm_p_27": 1,
+        "net_ids_over_arm_p": [
+          "LeanBench100-053"
+        ],
+        "neural_search_time_sec": 615.1073,
+        "lean_kernel_verify_time_sec": 1028.4228
+      },
+      "eval_wall_sec": 2789.82
+    },
+    "clean_1b_fwsp_leech24_2_67bpw": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_1b_clean_fwsp_leech24.imf",
+      "disk_mb": 424.48,
+      "nominal_bpw": 2.67,
+      "vram_and_speed": {
+        "model_vram_mib": 399.37,
+        "kv_decode_tok_s": 27.99
+      },
+      "router_and_init_gate": {
+        "passed": true,
+        "tok_embed_std": 0.036817,
+        "summary": {
+          "min_active_experts": 8,
+          "max_modal_pair_token_share": 0.1848,
+          "min_raw_logit_token_std_mean": 0.5855,
+          "max_upstream_h_moe_cos": 0.346,
+          "violation_count": 0
+        },
+        "per_layer_active_experts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "violations": []
+      },
+      "val_lm_ppl_t512": 5.7586,
+      "val_sft_ppl": 2.6789,
+      "effective_rank": 320.24,
+      "humaneval_164": {
+        "humaneval_total": 164,
+        "humaneval_ast_valid_at_1": 0.7317,
+        "humaneval_pass_at_1": 0.0122,
+        "humaneval_pass_at_1_count": "2/164",
+        "humaneval_pass_at_4": 0.0122,
+        "humaneval_pass_at_4_count": "2/164"
+      },
+      "python_15": {
+        "ast_valid_rate": 0.8667,
+        "pass_at_1": 0.3333,
+        "passed": "5/15"
+      },
+      "mbpp_25": {
+        "mbpp_25_pass_at_1": 0.04,
+        "mbpp_25_pass_at_1_count": "1/25",
+        "mbpp_25_pass_at_4": 0.04,
+        "mbpp_25_pass_at_4_count": "1/25"
+      },
+      "gsm8k_20_pal": {
+        "gsm8k_20_pal_exec_rate_at_1": 1.0,
+        "gsm8k_20_greedy_pass_at_1": 0.0,
+        "gsm8k_20_greedy_hits": "0/20",
+        "gsm8k_20_pal_sc4_acc": 0.0,
+        "gsm8k_20_pal_sc4_hits": "0/20"
+      },
+      "leanbench_100_arm_n_neural_only": {
+        "greedy_pass_at_1_count": "3/100",
+        "pass_at_4_count": "5/100",
+        "neural_closed_loop_count": "7/100",
+        "net_ids_over_arm_p": [],
+        "union_with_arm_p_count": 27,
+        "neural_search_time_sec": 3450.1965,
+        "lean_kernel_verify_time_sec": 272.4834
+      },
+      "leanbench_100_arm_h_hybrid": null,
+      "eval_wall_sec": 6184.99
+    },
+    "legacy_381m_wave11_bf16": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_768d_wave11_sft.imf",
+      "disk_mb": 741.86,
+      "nominal_bpw": 16.0,
+      "vram_and_speed": {
+        "model_vram_mib": 726.75,
+        "kv_decode_tok_s": 30.33
+      },
+      "router_and_init_gate": {
+        "passed": false,
+        "tok_embed_std": 0.985684,
+        "summary": {
+          "min_active_experts": 2,
+          "max_modal_pair_token_share": 1.0,
+          "min_raw_logit_token_std_mean": 0.0092,
+          "max_upstream_h_moe_cos": 0.9888,
+          "violation_count": 12
+        },
+        "per_layer_active_experts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          2,
+          7,
+          8,
+          3
+        ],
+        "violations": [
+          {
+            "scope": "global",
+            "layer": null,
+            "check": "tok_embed_std",
+            "observed": 0.985684,
+            "threshold": "<= 0.25",
+            "message": "tok_embed.weight std=0.9857 exceeds 0.2500 (indicates uninitialised N(0, 1) embedding scale)"
+          },
+          {
+            "scope": "layer",
+            "layer": 6,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.943781,
+            "threshold": "< 0.9",
+            "message": "layers.6 upstream_h_moe_cos=0.9438 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 7,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.966758,
+            "threshold": "< 0.9",
+            "message": "layers.7 upstream_h_moe_cos=0.9668 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 8,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.976919,
+            "threshold": "< 0.9",
+            "message": "layers.8 upstream_h_moe_cos=0.9769 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 8,
+            "check": "active_experts",
+            "observed": 2,
+            "threshold": "> 2",
+            "message": "layers.8 active_experts=2/8 <= 2 (dead-expert collapse)"
+          },
+          {
+            "scope": "layer",
+            "layer": 8,
+            "check": "modal_pair_token_share",
+            "observed": 1.0,
+            "threshold": "< 0.9",
+            "message": "layers.8 modal_pair_token_share=1.0000 >= 0.9000 on pair [0, 6] (constant-function lockstep router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 8,
+            "check": "raw_logit_token_std_mean",
+            "observed": 0.009167,
+            "threshold": ">= 0.03",
+            "message": "layers.8 raw_logit_token_std_mean=0.0092 < 0.0300 (router logits carry insufficient token-dependent variation)"
+          },
+          {
+            "scope": "layer",
+            "layer": 9,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.983048,
+            "threshold": "< 0.9",
+            "message": "layers.9 upstream_h_moe_cos=0.9830 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 10,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.986563,
+            "threshold": "< 0.9",
+            "message": "layers.10 upstream_h_moe_cos=0.9866 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 11,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.988844,
+            "threshold": "< 0.9",
+            "message": "layers.11 upstream_h_moe_cos=0.9888 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 11,
+            "check": "modal_pair_token_share",
+            "observed": 0.998779,
+            "threshold": "< 0.9",
+            "message": "layers.11 modal_pair_token_share=0.9988 >= 0.9000 on pair [1, 6] (constant-function lockstep router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 11,
+            "check": "raw_logit_token_std_mean",
+            "observed": 0.024568,
+            "threshold": ">= 0.03",
+            "message": "layers.11 raw_logit_token_std_mean=0.0246 < 0.0300 (router logits carry insufficient token-dependent variation)"
+          }
+        ]
+      },
+      "val_lm_ppl_t512": 4.3549,
+      "val_sft_ppl": 1.8605,
+      "effective_rank": 176.57,
+      "humaneval_164": {
+        "humaneval_total": 164,
+        "humaneval_ast_valid_at_1": 0.7134,
+        "humaneval_pass_at_1": 0.0183,
+        "humaneval_pass_at_1_count": "3/164",
+        "humaneval_pass_at_4": 0.0183,
+        "humaneval_pass_at_4_count": "3/164"
+      },
+      "python_15": {
+        "ast_valid_rate": 0.9333,
+        "pass_at_1": 0.4667,
+        "passed": "7/15"
+      },
+      "mbpp_25": {
+        "mbpp_25_pass_at_1": 0.0,
+        "mbpp_25_pass_at_1_count": "0/25",
+        "mbpp_25_pass_at_4": 0.0,
+        "mbpp_25_pass_at_4_count": "0/25"
+      },
+      "gsm8k_20_pal": {
+        "gsm8k_20_pal_exec_rate_at_1": 1.0,
+        "gsm8k_20_greedy_pass_at_1": 0.0,
+        "gsm8k_20_greedy_hits": "0/20",
+        "gsm8k_20_pal_sc4_acc": 0.0,
+        "gsm8k_20_pal_sc4_hits": "0/20"
+      },
+      "leanbench_100_arm_n_neural_only": {
+        "greedy_pass_at_1_count": "6/100",
+        "pass_at_4_count": "9/100",
+        "neural_closed_loop_count": "10/100",
+        "net_ids_over_arm_p": [],
+        "union_with_arm_p_count": 27,
+        "neural_search_time_sec": 438.4689,
+        "lean_kernel_verify_time_sec": 257.1591
+      },
+      "leanbench_100_arm_h_hybrid": null,
+      "eval_wall_sec": 1041.14
+    },
+    "legacy_1b_wave12_bf16": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_1b_wave12_sft.imf",
+      "disk_mb": 2046.35,
+      "nominal_bpw": 16.0,
+      "vram_and_speed": {
+        "model_vram_mib": 2011.25,
+        "kv_decode_tok_s": 34.09
+      },
+      "router_and_init_gate": {
+        "passed": false,
+        "tok_embed_std": 0.992071,
+        "summary": {
+          "min_active_experts": 7,
+          "max_modal_pair_token_share": 0.2371,
+          "min_raw_logit_token_std_mean": 0.1501,
+          "max_upstream_h_moe_cos": 0.9881,
+          "violation_count": 8
+        },
+        "per_layer_active_experts": [
+          8,
+          8,
+          7,
+          7,
+          8,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          8
+        ],
+        "violations": [
+          {
+            "scope": "global",
+            "layer": null,
+            "check": "tok_embed_std",
+            "observed": 0.992071,
+            "threshold": "<= 0.25",
+            "message": "tok_embed.weight std=0.9921 exceeds 0.2500 (indicates uninitialised N(0, 1) embedding scale)"
+          },
+          {
+            "scope": "layer",
+            "layer": 5,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.930846,
+            "threshold": "< 0.9",
+            "message": "layers.5 upstream_h_moe_cos=0.9308 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 6,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.958675,
+            "threshold": "< 0.9",
+            "message": "layers.6 upstream_h_moe_cos=0.9587 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 7,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.970982,
+            "threshold": "< 0.9",
+            "message": "layers.7 upstream_h_moe_cos=0.9710 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 8,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.977779,
+            "threshold": "< 0.9",
+            "message": "layers.8 upstream_h_moe_cos=0.9778 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 9,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.982571,
+            "threshold": "< 0.9",
+            "message": "layers.9 upstream_h_moe_cos=0.9826 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 10,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.985583,
+            "threshold": "< 0.9",
+            "message": "layers.10 upstream_h_moe_cos=0.9856 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 11,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.988058,
+            "threshold": "< 0.9",
+            "message": "layers.11 upstream_h_moe_cos=0.9881 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          }
+        ]
+      },
+      "val_lm_ppl_t512": 7.0104,
+      "val_sft_ppl": 2.8916,
+      "effective_rank": 75.81,
+      "humaneval_164": {
+        "humaneval_total": 164,
+        "humaneval_ast_valid_at_1": 0.6098,
+        "humaneval_pass_at_1": 0.0183,
+        "humaneval_pass_at_1_count": "3/164",
+        "humaneval_pass_at_4": 0.0183,
+        "humaneval_pass_at_4_count": "3/164"
+      },
+      "python_15": {
+        "ast_valid_rate": 0.7333,
+        "pass_at_1": 0.2,
+        "passed": "3/15"
+      },
+      "mbpp_25": {
+        "mbpp_25_pass_at_1": 0.0,
+        "mbpp_25_pass_at_1_count": "0/25",
+        "mbpp_25_pass_at_4": 0.04,
+        "mbpp_25_pass_at_4_count": "1/25"
+      },
+      "gsm8k_20_pal": {
+        "gsm8k_20_pal_exec_rate_at_1": 0.95,
+        "gsm8k_20_greedy_pass_at_1": 0.0,
+        "gsm8k_20_greedy_hits": "0/20",
+        "gsm8k_20_pal_sc4_acc": 0.0,
+        "gsm8k_20_pal_sc4_hits": "0/20"
+      },
+      "leanbench_100_arm_n_neural_only": {
+        "greedy_pass_at_1_count": "3/100",
+        "pass_at_4_count": "4/100",
+        "neural_closed_loop_count": "6/100",
+        "net_ids_over_arm_p": [],
+        "union_with_arm_p_count": 27,
+        "neural_search_time_sec": 429.1385,
+        "lean_kernel_verify_time_sec": 236.2434
+      },
+      "leanbench_100_arm_h_hybrid": null,
+      "eval_wall_sec": 1033.87
+    },
+    "legacy_1b_wave12_fwsp_leech24_2_67bpw": {
+      "checkpoint": "checkpoints/imf_nextgen_clutch_1b_wave12_fwsp_leech24.imf",
+      "disk_mb": 424.48,
+      "nominal_bpw": 2.67,
+      "vram_and_speed": {
+        "model_vram_mib": 399.37,
+        "kv_decode_tok_s": 33.45
+      },
+      "router_and_init_gate": {
+        "passed": false,
+        "tok_embed_std": 0.992071,
+        "summary": {
+          "min_active_experts": 7,
+          "max_modal_pair_token_share": 0.2385,
+          "min_raw_logit_token_std_mean": 0.1455,
+          "max_upstream_h_moe_cos": 0.9893,
+          "violation_count": 8
+        },
+        "per_layer_active_experts": [
+          8,
+          8,
+          7,
+          7,
+          8,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          8
+        ],
+        "violations": [
+          {
+            "scope": "global",
+            "layer": null,
+            "check": "tok_embed_std",
+            "observed": 0.992071,
+            "threshold": "<= 0.25",
+            "message": "tok_embed.weight std=0.9921 exceeds 0.2500 (indicates uninitialised N(0, 1) embedding scale)"
+          },
+          {
+            "scope": "layer",
+            "layer": 5,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.940346,
+            "threshold": "< 0.9",
+            "message": "layers.5 upstream_h_moe_cos=0.9403 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 6,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.964205,
+            "threshold": "< 0.9",
+            "message": "layers.6 upstream_h_moe_cos=0.9642 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 7,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.974696,
+            "threshold": "< 0.9",
+            "message": "layers.7 upstream_h_moe_cos=0.9747 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 8,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.9805,
+            "threshold": "< 0.9",
+            "message": "layers.8 upstream_h_moe_cos=0.9805 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 9,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.984608,
+            "threshold": "< 0.9",
+            "message": "layers.9 upstream_h_moe_cos=0.9846 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 10,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.987143,
+            "threshold": "< 0.9",
+            "message": "layers.10 upstream_h_moe_cos=0.9871 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          },
+          {
+            "scope": "layer",
+            "layer": 11,
+            "check": "upstream_h_moe_cos",
+            "observed": 0.989296,
+            "threshold": "< 0.9",
+            "message": "layers.11 upstream_h_moe_cos=0.9893 >= 0.9000 (norm-parked DC carrier representation entering router)"
+          }
+        ]
+      },
+      "val_lm_ppl_t512": 8.4371,
+      "val_sft_ppl": 3.2095,
+      "effective_rank": 60.83,
+      "humaneval_164": {
+        "humaneval_total": 164,
+        "humaneval_ast_valid_at_1": 0.4756,
+        "humaneval_pass_at_1": 0.0061,
+        "humaneval_pass_at_1_count": "1/164",
+        "humaneval_pass_at_4": 0.0061,
+        "humaneval_pass_at_4_count": "1/164"
+      },
+      "python_15": {
+        "ast_valid_rate": 0.6667,
+        "pass_at_1": 0.1333,
+        "passed": "2/15"
+      },
+      "mbpp_25": {
+        "mbpp_25_pass_at_1": 0.0,
+        "mbpp_25_pass_at_1_count": "0/25",
+        "mbpp_25_pass_at_4": 0.0,
+        "mbpp_25_pass_at_4_count": "0/25"
+      },
+      "gsm8k_20_pal": {
+        "gsm8k_20_pal_exec_rate_at_1": 1.0,
+        "gsm8k_20_greedy_pass_at_1": 0.05,
+        "gsm8k_20_greedy_hits": "1/20",
+        "gsm8k_20_pal_sc4_acc": 0.0,
+        "gsm8k_20_pal_sc4_hits": "0/20"
+      },
+      "leanbench_100_arm_n_neural_only": {
+        "greedy_pass_at_1_count": "3/100",
+        "pass_at_4_count": "7/100",
+        "neural_closed_loop_count": "8/100",
+        "net_ids_over_arm_p": [],
+        "union_with_arm_p_count": 27,
+        "neural_search_time_sec": 3644.3056,
+        "lean_kernel_verify_time_sec": 212.1858
+      },
+      "leanbench_100_arm_h_hybrid": null,
+      "eval_wall_sec": 6228.01
+    }
+  }
+}

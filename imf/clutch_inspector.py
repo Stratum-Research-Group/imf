@@ -1857,7 +1857,8 @@ def audit_router_and_init_gate(
             hd_in = blk.router.proj.register_forward_hook(lambda _m, inp, _o: cap.__setitem__("h_in", inp[0].detach()))
             try:
                 anti = -0.1 * prev if getattr(model, "use_nextgen_geometry", True) else None
-                x_next, bm = blk(x, anti)
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=(dev.type == "cuda")):
+                    x_next, bm = blk(x, anti)
             finally:
                 hd_pre.remove()
                 hd_in.remove()
