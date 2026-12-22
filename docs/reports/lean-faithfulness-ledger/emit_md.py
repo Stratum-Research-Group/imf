@@ -49,12 +49,15 @@ def entry_md(x):
     L.append('')
     return '\n'.join(L)
 
+def _canon_decl_status(st):
+    return 'OVERCLAIM' if str(st).startswith('OVERCLAIM') else st
+
 def main(root, commit, tree, outdir):
     entries, data = build(root)
     tmpl = [x for x in entries if x['template']]
     real = [x for x in entries if not x['template']]
     c = collections.Counter(x['status'] for x in entries)
-    tc = collections.Counter(d['status'] for x in entries for d in x['decls'])
+    tc = collections.Counter(_canon_decl_status(d['status']) for x in entries for d in x['decls'])
     hc = collections.Counter(r['status'] for x in entries for r in x['hyps'])
     L = []
     L.append('# IMF Lean faithfulness ledger')
@@ -144,6 +147,8 @@ def main(root, commit, tree, outdir):
     assert len(emitted_idx_rows) == len(real) + len(tmpl), (len(emitted_idx_rows), len(entries))
     for k in ORDER:
         assert ('%s %d' % (k, c.get(k, 0))) in md, (k, c.get(k, 0))
+    assert sum(tc.values()) == sum(len(x['decls']) for x in entries), (tc, sum(len(x['decls']) for x in entries))
+    assert tc.get('OVERCLAIM', 0) == sum(1 for x in entries for d in x['decls'] if d['status'].startswith('OVERCLAIM'))
     assert c.get('UNRESOLVED', 0) == 0, f"Unresolved entries in faithfulness ledger: {[x['file'] for x in entries if x['status'] == 'UNRESOLVED']}"
     open(os.path.join(outdir, 'IMF-LEAN-FAITHFULNESS-LEDGER.md'), 'w').write(md)
     print('md bytes', len(md), 'entries', len(entries), 'real', len(real))

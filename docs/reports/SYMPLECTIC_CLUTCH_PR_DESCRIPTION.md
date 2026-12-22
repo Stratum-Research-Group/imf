@@ -32,8 +32,8 @@ This branch delivers the complete **Waves 1–12** architecture, formal proofs, 
 ## Verification Checklist
 
 - [x] `make test-clutch` (`nvcc` SM 12.0 `.so` builds + **29/29** Lean 4 theorems + **25/25** `tests/test_symplectic_clutch.py`)
-- [x] `uv run python scripts/verify_lean4_axioms.py` (`root lake build exit=0`, **975** `#print axioms` checks, `0` failures, `531` `AXIOMS.md` rows across `131` roots & `LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.md` synced)
+- [x] `uv run python scripts/verify_lean4_axioms.py` (`root lake build exit=0`, **980** `#print axioms` checks, `0` failures, `531` `AXIOMS.md` rows across `131` roots & `LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.md` synced)
 - [x] `uv run python scripts/verify_mathlib_proof_integrity.py --all --strict` (**131/131** certified Mathlib modules, `0` scaffolds, `0` IEEE `Float` literals)
-- [x] `uv run python scripts/lean_mutation_check.py` (**450** `drop_hyp` + **297** `vacuity` negative controls across `131` roots, `0` survivors)
+- [x] `uv run python scripts/lean_mutation_check.py` (**458** `drop_hyp` + **299** `vacuity` negative controls across `131` roots, `0` survivors)
 - [x] `uv run pytest tests/test_fwsp_and_dune.py tests/test_spectral_diagnostics.py tests/test_joint_recon_predictor.py tests/test_cell_correctness.py tests/test_virtualized_leech_cell.py tests/test_benchmark_forensic_regressions.py tests/test_nextgen_init_scale.py -v` (**57/57** passed; **82/82** combined pytest green)
 - [x] Zero benchmark overlap verified across `HumanEval` (`0/164`), `MBPP-25` (`0/25`), `GSM8K-20` (`0/20`), `LeanBench-30` (`0/30`), and `LeanBench-100` (`0/100`)

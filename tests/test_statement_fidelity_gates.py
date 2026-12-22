@@ -45,6 +45,18 @@ def test_ledger_covers_131_roots_and_rejects_weakened_signature():
     assert status == "U"
     assert "STALE_SIGNATURE" in reason
 
+    # A subordinate declaration that reads an input structure's `.h_*` field (`OVERCLAIM (assumed)`)
+    # must escalate the file entry itself to `OVERCLAIM` (never hide behind a `FAITHFUL` principal theorem)
+    # and must tally under `OVERCLAIM` in the summary declaration counts.
+    oc_entries = [e for e in entries if e["status"] == "OVERCLAIM"]
+    assert oc_entries == []
+    assert sum(1 for e in entries for d in e["decls"] if str(d["status"]).startswith("OVERCLAIM")) == 0
+
+    import emit_md
+    assert emit_md._canon_decl_status("OVERCLAIM (assumed)") == "OVERCLAIM"
+    assert emit_md._canon_decl_status("OVERCLAIM (circular)") == "OVERCLAIM"
+    assert emit_md._canon_decl_status("PROVED") == "PROVED"
+
 
 def test_float_lint_gate_rejects_floats_and_allows_tuple_projections(tmp_path):
     vmpi = _load_module("verify_mathlib_proof_integrity", "scripts/verify_mathlib_proof_integrity.py")

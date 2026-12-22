@@ -164,6 +164,9 @@ def hyp_table(x):
     out.append('</tbody></table>')
     return ''.join(out)
 
+def _css_status(st):
+    return 'OVERCLAIM' if str(st).startswith('OVERCLAIM') else st
+
 def entry_html(x):
     inst = [r['lean'] for r in x['hyps'] if r['lean'].startswith('[')]
     pk = x['proof_kind']; ev = x['proof_evidence']
@@ -181,7 +184,7 @@ def entry_html(x):
         o.append('<table class="decl"><thead><tr><th>Declaration</th><th>Line</th><th>Conclusion</th><th>Hyps</th><th>Proof</th><th>Status</th></tr></thead><tbody>')
         for d in x['decls']:
             o.append('<tr><td class="mono">%s</td><td class="id">%d</td><td class="mono">%s</td><td>%d</td><td class="mono">%s</td><td><span class="st st-%s">%s</span></td></tr>'
-                     % (e(d['name']), d['line'], e(d['concl'][:140]), d['n_hyp'], e(d['kind'] + (': ' + d['evidence'] if d['evidence'] else '')), d['status'], e(d['status'])))
+                     % (e(d['name']), d['line'], e(d['concl'][:140]), d['n_hyp'], e(d['kind'] + (': ' + d['evidence'] if d['evidence'] else '')), _css_status(d['status']), e(d['status'])))
         o.append('</tbody></table>')
     o.append('</div></details>')
     return ''.join(o)
@@ -191,7 +194,7 @@ def main(root, commit, tree, outdir):
     tmpl = [x for x in entries if x['template']]
     real = [x for x in entries if not x['template']]
     c = collections.Counter(x['status'] for x in entries)
-    tc = collections.Counter(d['status'] for x in entries for d in x['decls'])
+    tc = collections.Counter(_css_status(d['status']) for x in entries for d in x['decls'])
     hc = collections.Counter(r['status'] for x in entries for r in x['hyps'])
     ORDER = ['FAITHFUL','WRAPPER','OVERCLAIM','TEMPLATE','UNRESOLVED']
     H = []

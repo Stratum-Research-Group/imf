@@ -265,11 +265,20 @@ def build(root):
             decls.append({'name': x['name'], 'line': x['line'], 'kind': kind, 'evidence': ev,
                           'concl': norm(x['concl']), 'n_hyp': len(x['binders']), 'status': st})
         # principal theorem takes the adjudicated status
+        mapped_status = {'F':'FAITHFUL','W':'WRAPPER','O':'OVERCLAIM','T':'TEMPLATE','U':'UNRESOLVED'}[status]
         for d in decls:
             if d['name'] == principal['name']:
-                d['status'] = {'F':'FAITHFUL','W':'WRAPPER','O':'OVERCLAIM','T':'TEMPLATE','U':'UNRESOLVED'}[status]
+                if not d['status'].startswith('OVERCLAIM'):
+                    d['status'] = mapped_status
+        # Red-line guard: if ANY registered declaration in the file is an OVERCLAIM (e.g. `OVERCLAIM (assumed)`
+        # from reading a `.h_*` input field), the file entry itself cannot be stamped FAITHFUL or WRAPPER.
+        overclaim_decls = [d for d in decls if d['status'].startswith('OVERCLAIM')]
+        if overclaim_decls and mapped_status in ('FAITHFUL', 'WRAPPER'):
+            mapped_status = 'OVERCLAIM'
+            oc_names = ', '.join(f"{d['name']} ({d['status']})" for d in overclaim_decls)
+            reason = f"escalated from {status} to OVERCLAIM because subordinate declaration(s) overclaim: {oc_names}; {reason}"
         entries.append({'id': 'IMF-L%03d' % i, 'file': f, 'headline': head,
-                        'claimed': claimed, 'status': {'F':'FAITHFUL','W':'WRAPPER','O':'OVERCLAIM','T':'TEMPLATE','U':'UNRESOLVED'}[status],
+                        'claimed': claimed, 'status': mapped_status,
                         'reason': reason, 'sig_hash': sig_hash, 'expected_sig_hash': expected_sig_hash,
                         'principal': principal['name'], 'principal_line': principal['line'],
                         'conclusion': norm(principal['concl']), 'hyps': rows,

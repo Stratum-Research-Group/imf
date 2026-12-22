@@ -1,7 +1,7 @@
 # Deductive Axiomatic Dependency Audit (AXIOMS.md)
 
 **Status:** Formally Verified Kernel Axioms Audit (100% of `lakefile.lean` Root Modules)  
-**Audit Timestamp:** 2026-12-22T16:41:00.000000+00:00  
+**Audit Timestamp:** 2026-12-22T19:29:00.000000+00:00  
 **Allowed Foundational Axioms:** `propext`, `Classical.choice`, `Quot.sound`  
 **Active Formal Stubs (`sorryAx`):** strictly 0  
 
@@ -447,11 +447,11 @@
 | `RightAdditiveToMultiplicativeEval` | `right_eval_zero` | `propext` | **PASS** |
 | `RightAdditiveToMultiplicativeEval` | `right_eval_neg` | `propext` | **PASS** |
 | `RightAdditiveToMultiplicativeEval` | `right_eval_nsmul` | `propext` | **PASS** |
-| `RingMagnetNeutralPlaneProof` | `axial_antipodal_radial_zero` | `propext`, `Quot.sound` | **PASS** |
-| `RingMagnetNeutralPlaneProof` | `equatorial_odd_parity_zero` | `propext`, `Quot.sound` | **PASS** |
-| `RingMagnetNeutralPlaneProof` | `central_bore_sign_inversion` | `propext`, `Quot.sound` | **PASS** |
-| `RingMagnetNeutralPlaneProof` | `far_field_dipole_positive` | `propext`, `Quot.sound` | **PASS** |
-| `RingMagnetNeutralPlaneProof` | `ferrocell_specular_cone_orthogonality` | `none` | **PASS** |
+| `RingMagnetNeutralPlaneProof` | `axial_antipodal_radial_zero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `RingMagnetNeutralPlaneProof` | `equatorial_odd_parity_zero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `RingMagnetNeutralPlaneProof` | `central_bore_sign_inversion` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `RingMagnetNeutralPlaneProof` | `far_field_dipole_positive` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `RingMagnetNeutralPlaneProof` | `ferrocell_specular_cone_orthogonality` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `RingMagnetNeutralPlaneProof` | `axial_neutral_plane_existence` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SchursLemmaProof` | `schurs_lemma_dichotomy` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `SchursLemmaProof` | `schur_homomorphism_injective` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |

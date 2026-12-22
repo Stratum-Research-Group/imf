@@ -4,7 +4,7 @@
 **Date:** 2026-12-01  
 **Experimental Demonstrations Analyzed:** Axially magnetized N52 ring neodymium magnets imaged under green micro-encapsulated magnetic viewing film and Ferrocell magneto-optic plates (including the classic demonstrations popularized in `youtube.com/watch?v=cLj7XCcCDeY` and `youtube.com/watch?v=7hzhikmbEO8`)  
 **Executable Physics Solver:** `imf/physics/ring_magnet_magneto_optics.py`  
-**Formal Lean 4 Structural Symmetry Model:** `lean/RingMagnetNeutralPlaneProof.lean` (`-- imf:keep-core`, `import Init`, `0 sorry`, `0 custom axioms`)  
+**Formal Lean 4 Biot-Savart & Symmetry Proofs:** `lean/RingMagnetNeutralPlaneProof.lean` (`import Mathlib`, `0 sorry`, `0 custom axioms`)  
 **Regression Test Coverage:** `tests/test_security_and_physics_fixes.py::test_item8_f01_f02_kernels_and_ring_magnet_magneto_optics`
 
 ---
@@ -78,12 +78,14 @@ Under reflection $z \mapsto -z$, the radial flux flips sign: $B_r(r, -z) = -B_r(
 
 ---
 
-## 5. Machine-Checked Lean 4 Structural Symmetry Proofs (`lean/RingMagnetNeutralPlaneProof.lean`)
-Verified with `lean -j 1 lean/RingMagnetNeutralPlaneProof.lean` and audited under `scripts/verify_mathlib_proof_integrity.py --all --strict` (`0 sorry`, `import Init`):
-- `axial_antipodal_radial_zero`: Exact antipodal cancellation $b_r + (-b_r) = 0$ on the $r = 0$ bore axis.
+## 5. Machine-Checked Lean 4 Biot-Savart & Symmetry Proofs (`lean/RingMagnetNeutralPlaneProof.lean`)
+Verified with `lake build RingMagnetNeutralPlaneProof` and audited under `scripts/verify_mathlib_proof_integrity.py --all --strict` (`0 sorry`, `import Mathlib`):
+- `axial_antipodal_radial_zero`: Exact antipodal cancellation $b_r + (-b_r) = 0$ on the $r = 0$ bore axis over $\mathbb{R}$.
 - `equatorial_odd_parity_zero`: Odd $z$-parity $B_r(r, 0) = -B_r(r, 0) \implies B_r(r, 0) = 0$ on the equatorial plane.
-- `central_bore_sign_inversion` & `far_field_dipole_positive`: Opposite signs of $B_z(0, 0) < 0$ (bore dominance) and far-field dipole $R_{\text{out}}^2 - R_{\text{in}}^2 > 0$, forcing the axial saddle crossings $\pm z_{\text{null}}$.
-- `ferrocell_specular_cone_orthogonality`: Proves that needle-chain diffraction vanishes along misaligned transfer directions and peaks sharply on the cone $\hat{q} \cdot \hat{\mathbf{B}} = 0$.
+- `central_bore_sign_inversion`: Proves directly from `0 < R₁ < R₂`, `0 < L`, `0 < B_rem` (no assumed field struct) that the closed-form Biot-Savart bore field $B_z(0, 0) = B_{\text{rem}} \left(L/\sqrt{L^2 + R_2^2} - L/\sqrt{L^2 + R_1^2}\right) < 0$.
+- `far_field_dipole_positive`: Proves directly from `0 ≤ R₁ < R₂`, `0 < L`, `0 < M₀` that the far-field axial magnetic dipole moment $M_0 (2L) (R_2^2 - R_1^2) > 0$.
+- `ferrocell_specular_cone_orthogonality`: Proves that the scattering exponent $-\kappa (q \cdot B)^2$ vanishes (`= 0`) on the orthogonal cone $q \cdot B = 0$ and is strictly negative (`< 0`) off-cone for $\kappa > 0$.
+- `axial_neutral_plane_existence`: Proves via `intermediate_value_Icc` that any continuous $B_z : \mathbb{R} \to \mathbb{R}$ with $B_z(0) < 0 < B_z(L)$ on $[0, L]$ crosses $B_z(z_{\text{null}}) = 0$.
 
 ---
 
