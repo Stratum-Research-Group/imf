@@ -5,13 +5,13 @@
  "chapter_title": "1.1 What the system is",
  "chapter_path": "volume_9_compact_first_draft/Sacred_Sanctum_Vol9_ch01_tensorsat_in_the_field.txt",
  "tag": "A",
- "motif": "field",
+ "motif": "chain",
  "ground": "paper",
  "filename": "ss-v9-486-ground-tensorsat-in-the-field",
  "description": "A ruled field of hairlines, one line doubled.",
  "anchor": "What the benchmarks claim, labeled",
  "chapter_words": 922,
  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "f0f720e81caeb2d1ffa988ca12e5bc66fc29b920945afd0446e3913c3de86971",
+ "output_sha256": "a45fb34c87b6423135e62cd47d5e088b0b0096b2f7a2b990bf08cc701ebb6045",
  "path": "ss-v9-486-ground-tensorsat-in-the-field.png"
 }
