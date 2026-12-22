@@ -11,7 +11,7 @@
  "description": "A cube drawn in wireframe with one cell resolved solid: mean fidelity at 0.58 bpw toward the target requires direction codes designed for.",
  "anchor": "mean fidelity at 0.58 bpw toward the target requires direction codes designed for",
  "chapter_words": 2447,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "26438a2cafaf6129c44005d6df84366ef96d4978f45c54123c4f2d0f4c7d29b4",
  "path": "ss-v5-286-cube-matryoshka-cross-polytope.png"
 }

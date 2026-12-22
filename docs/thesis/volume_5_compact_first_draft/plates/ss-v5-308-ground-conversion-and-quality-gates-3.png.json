@@ -5,13 +5,13 @@
  "chapter_title": "CONVERSION AND QUALITY GATES",
  "chapter_path": "volume_5_compact_first_draft/Sacred_Sanctum_Vol5_ch06_conversion_and_quality_gates.txt",
  "tag": "A",
- "motif": "stack",
+ "motif": "chain",
  "ground": "dark",
  "filename": "ss-v5-308-ground-conversion-and-quality-gates-3",
  "description": "A wide proof tree, eight nodes across its widest layer.",
  "anchor": "THE TWO QUESTIONS OF A GATE",
  "chapter_words": 2235,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "6a8f7631afa8bb4fe7f1a13114dcb88fb7cc3b0b69af49c04058dc99745844dd",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
+ "output_sha256": "274906daf3045a29d39e29bd7fdde57151b8634d7a7d2647c6eddd941d483dfd",
  "path": "ss-v5-308-ground-conversion-and-quality-gates-3.png"
 }
