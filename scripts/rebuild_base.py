@@ -117,13 +117,14 @@ def build_body(vol):
     css = repaired_css(load_css())
     doc = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"/><title>%s</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css"/>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"
+<link rel="stylesheet" href="file://__KATEX_DIR__/katex.min.css"/>
+<script defer src="file://__KATEX_DIR__/katex.min.js"></script>
+<script defer src="file://__KATEX_DIR__/contrib/auto-render.min.js"
  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
 <style>%s</style></head><body><div class="content-wrapper">
 %s
 </div></body></html>""" % (vol["title"], css, html_body)
+    doc = doc.replace("__KATEX_DIR__", os.path.join(REPO, "scripts", "vendor", "katex"))
 
     html_path = "/tmp/build/%s.html" % vol["vid"]
     open(html_path, "w", encoding="utf-8").write(doc)
