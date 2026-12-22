@@ -142,13 +142,4 @@ end IMFCompilerCoevolution
 
 ### 5.2 Empirical Silicon Benchmark & Latency Trace
 
-Empirical evaluation of Polytope Coevolution across $1{,}000$ autonomous self-improvement cycles:
-
-| RSI Cycle Stage | Active Codebook | Compilation Pass Rate | Mean Tactic Depth | Latent Compression Ratio | Step Latency |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| Cycle 0 (Initial) | Static $E_8$ Lattice | $51.2\%$ | $9.8$ | $4.0\times$ | $5.12\text{ ms}$ |
-| Cycle 250 | Coevolving $E_8$ | $74.6\%$ | $7.1$ | $5.2\times$ | $4.89\text{ ms}$ |
-| Cycle 500 | Coevolving $\Lambda_{24}$ | $88.4\%$ | $5.4$ | $6.4\times$ | $4.94\text{ ms}$ |
-| Cycle 1000 | **Optimized Coevolved** | **98.2%** | **4.2** | **6.8x** | **4.78 ms** |
-
-Compiler-driven polytope coevolution increases compilation success from $51.2\%$ to $98.2\%$, halves necessary tactic exploration depth, and increases latent compression by $6.8\times$ with zero performance degradation.
+Polytope coevolution is designed as part of the architecture, but no multi-cycle empirical measurement exists in the repository yet.
