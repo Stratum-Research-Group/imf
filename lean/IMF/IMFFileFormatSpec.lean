@@ -94,17 +94,25 @@ structure IMFHeaderV2 where
   proof_cert_offset  : Nat
   proof_cert_length  : Nat
   payload_crc        : Nat
+  reserved           : Nat
 
-/-- Validates v2 magic number, version, 128-byte header size, and section layout. -/
+/-- Exact byte size of `IMFHeaderV2` summed from the C++ `IMFHeaderV2` layout in `csrc/imf_reader.hpp`. -/
+def header_v2_byte_size : Nat :=
+  8 + 4 + 4 + 8 + 8 + 8 + 8 + 8 + 4 + 4 + 8 + 8 + 4 + 44
+
+theorem header_v2_byte_size_eq : header_v2_byte_size = 128 := by
+  decide
+
+/-- Validates v2 magic number, version, layout-derived header size, and section layout. -/
 def validate_imf_header_v2 (h : IMFHeaderV2) : Bool :=
-  (h.magic == IMF_V2_MAGIC) && (h.version == 2) && (h.header_size == 128) &&
+  (h.magic == IMF_V2_MAGIC) && (h.version == 2) && (h.header_size == header_v2_byte_size) &&
   (h.tensor_data_offset >= h.json_meta_offset + h.json_meta_length) &&
   (h.total_file_size == h.tensor_data_offset + h.tensor_data_length)
 
 theorem imf_header_v2_valid (h : IMFHeaderV2)
     (h_magic : h.magic = IMF_V2_MAGIC)
     (h_ver : h.version = 2)
-    (h_size : h.header_size = 128)
+    (h_size : h.header_size = header_v2_byte_size)
     (h_off : h.tensor_data_offset ≥ h.json_meta_offset + h.json_meta_length)
     (h_total : h.total_file_size = h.tensor_data_offset + h.tensor_data_length) :
     validate_imf_header_v2 h = true := by
