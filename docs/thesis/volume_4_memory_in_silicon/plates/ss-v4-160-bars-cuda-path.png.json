@@ -8,7 +8,7 @@
  "motif": "bars",
  "ground": "paper",
  "filename": "ss-v4-160-bars-cuda-path",
- "description": "A bench of instruments in a row, one gauge reading past its mark. Section: \"the Shape Sweep on the Cuda Path: 22/22 Compiled and Benchmarked\".",
+ "description": "A bench of instruments in a row, one gauge reading past its mark. Section: \"the Shape Sweep on the CUDA Path: 22/22 Compiled and Benchmarked\".",
  "anchor": "The Shape Sweep on the CUDA Path: 22/22 Compiled and Benchmarked",
  "chapter_words": 3866,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
