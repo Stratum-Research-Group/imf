@@ -11,14 +11,51 @@ namespace IMF
 /-- Magic bytes for the IMF container: "IMF\x01" -/
 def IMF_MAGIC : Nat := 0x494D4601
 
-/-- Container Compression & Representation Encoding. -/
+/-- Magic bytes for the IMF v2 container: "IMFMOD\x02\x00" -/
+def IMF_V2_MAGIC : Nat := 0x494D464D4F440200
+
+/-- Container Compression & Representation Encoding (aligned with `imf_container.py:35-44`). -/
 inductive IMFEncoding
-  | RawPackedBit   : IMFEncoding  -- 1-bit binary factor (U_b, V_b in ±1)
-  | Int4Lattice    : IMFEncoding  -- 4-bit packed signed nibbles [-8, 7]
-  | KroneckerLowRank : IMFEncoding -- Rank-1 row/col marginal factors (16MB format)
-  | PolytopeGauge  : IMFEncoding  -- Lie SO(d) rotators & Barycentric Simplicial Coordinates
-  | DenseFloat16   : IMFEncoding  -- Float16 fallback scales (h, l, g)
+  | RawBit        : IMFEncoding  -- 1: 1-bit binary factor (±1 packed 8 or 32 per word)
+  | PlqE8         : IMFEncoding  -- 2: 8D Gosset Polytope Lattice Indices (240 roots)
+  | PlqLeech24    : IMFEncoding  -- 3: 24D Leech Lattice Indices (Lambda_24 sphere packing)
+  | LittleBit2    : IMFEncoding  -- 4: Factorized Dual-SVID: (U_pack, V_pack, h, l, g)
+  | Fp4E2m1       : IMFEncoding  -- 5: 4-bit floating point (Blackwell native NV_FP4)
+  | Int4Lattice   : IMFEncoding  -- 6: 4-bit packed signed integer [-8, 7]
+  | Float16Scales : IMFEncoding  -- 7: 16-bit float scales (h, l, g)
+  | BFloat16      : IMFEncoding  -- 8: 16-bit brain float
+  | Float32       : IMFEncoding  -- 9: 32-bit continuous float
+  | Int8Block     : IMFEncoding  -- 10: 8-bit signed integer with block scales
 deriving DecidableEq, Repr
+
+def IMFEncoding.toTag : IMFEncoding → Nat
+  | .RawBit        => 1
+  | .PlqE8         => 2
+  | .PlqLeech24    => 3
+  | .LittleBit2    => 4
+  | .Fp4E2m1       => 5
+  | .Int4Lattice   => 6
+  | .Float16Scales => 7
+  | .BFloat16      => 8
+  | .Float32       => 9
+  | .Int8Block     => 10
+
+def IMFEncoding.fromTag : Nat → Option IMFEncoding
+  | 1  => some .RawBit
+  | 2  => some .PlqE8
+  | 3  => some .PlqLeech24
+  | 4  => some .LittleBit2
+  | 5  => some .Fp4E2m1
+  | 6  => some .Int4Lattice
+  | 7  => some .Float16Scales
+  | 8  => some .BFloat16
+  | 9  => some .Float32
+  | 10 => some .Int8Block
+  | _  => none
+
+theorem imf_encoding_roundtrip (e : IMFEncoding) :
+    IMFEncoding.fromTag (IMFEncoding.toTag e) = some e := by
+  cases e <;> rfl
 
 /-- Container Header structure (64 bytes aligned). -/
 structure IMFHeader where
@@ -41,6 +78,39 @@ theorem imf_header_magic_correct (h : IMFHeader) (h_magic : h.magic = IMF_MAGIC)
   dsimp [validate_imf_header]
   rw [h_magic, h_ver]
   simp [IMF_MAGIC, h_dim, h_layers]
+
+/-- Container v2 Header structure (128 bytes aligned, matching `imf_container.py` and `csrc/imf_reader.hpp`). -/
+structure IMFHeaderV2 where
+  magic              : Nat
+  version            : Nat
+  header_size        : Nat
+  json_meta_offset   : Nat
+  json_meta_length   : Nat
+  tensor_data_offset : Nat
+  tensor_data_length : Nat
+  total_file_size    : Nat
+  tensor_count       : Nat
+  flags              : Nat
+  proof_cert_offset  : Nat
+  proof_cert_length  : Nat
+  payload_crc        : Nat
+
+/-- Validates v2 magic number, version, 128-byte header size, and section layout. -/
+def validate_imf_header_v2 (h : IMFHeaderV2) : Bool :=
+  (h.magic == IMF_V2_MAGIC) && (h.version == 2) && (h.header_size == 128) &&
+  (h.tensor_data_offset >= h.json_meta_offset + h.json_meta_length) &&
+  (h.total_file_size == h.tensor_data_offset + h.tensor_data_length)
+
+theorem imf_header_v2_valid (h : IMFHeaderV2)
+    (h_magic : h.magic = IMF_V2_MAGIC)
+    (h_ver : h.version = 2)
+    (h_size : h.header_size = 128)
+    (h_off : h.tensor_data_offset ≥ h.json_meta_offset + h.json_meta_length)
+    (h_total : h.total_file_size = h.tensor_data_offset + h.tensor_data_length) :
+    validate_imf_header_v2 h = true := by
+  dsimp [validate_imf_header_v2]
+  rw [h_magic, h_ver, h_size, h_total]
+  simp [IMF_V2_MAGIC, h_off]
 
 /-- Dual-Path LittleBit / Polytope Layer Size Accounting:
     Computes exact byte footprint for a 2-path factorized linear layer:
