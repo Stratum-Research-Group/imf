@@ -100,7 +100,67 @@ structure IMFHeaderV2 where
 def header_v2_byte_size : Nat :=
   8 + 4 + 4 + 8 + 8 + 8 + 8 + 8 + 4 + 4 + 8 + 8 + 4 + 44
 
+/-- Byte-level layout of `IMFHeaderV2`: `(field_name, offset, width)` matching `csrc/imf_reader.hpp`. -/
+def header_v2_layout : List (String × Nat × Nat) :=
+  [ ("magic",              0,  8)
+  , ("version",            8,  4)
+  , ("header_size",        12, 4)
+  , ("json_meta_offset",   16, 8)
+  , ("json_meta_length",   24, 8)
+  , ("tensor_data_offset", 32, 8)
+  , ("tensor_data_length", 40, 8)
+  , ("total_file_size",    48, 8)
+  , ("tensor_count",       56, 4)
+  , ("flags",              60, 4)
+  , ("proof_cert_offset",  64, 8)
+  , ("proof_cert_length",  72, 8)
+  , ("payload_crc",        80, 4)
+  , ("reserved",           84, 44)
+  ]
+
+def layout_contiguous : List (String × Nat × Nat) → Bool
+  | [] => true
+  | [_] => true
+  | (_, off1, w1) :: (n2, off2, w2) :: rest =>
+    (off2 == off1 + w1) && layout_contiguous ((n2, off2, w2) :: rest)
+
+theorem header_v2_layout_contiguous :
+    layout_contiguous header_v2_layout = true := by
+  decide
+
+def layout_end (l : List (String × Nat × Nat)) : Nat :=
+  match l.getLast? with
+  | some (_, off, w) => off + w
+  | none => 0
+
+theorem header_v2_layout_end_eq :
+    layout_end header_v2_layout = 128 := by
+  decide
+
+def layout_offset (name : String) (l : List (String × Nat × Nat)) : Option Nat :=
+  (l.find? (fun (n, _, _) => n == name)).map (fun (_, off, _) => off)
+
+theorem offset_magic              : layout_offset "magic"              header_v2_layout = some 0  := rfl
+theorem offset_version            : layout_offset "version"            header_v2_layout = some 8  := rfl
+theorem offset_header_size        : layout_offset "header_size"        header_v2_layout = some 12 := rfl
+theorem offset_json_meta_offset   : layout_offset "json_meta_offset"   header_v2_layout = some 16 := rfl
+theorem offset_json_meta_length   : layout_offset "json_meta_length"   header_v2_layout = some 24 := rfl
+theorem offset_tensor_data_offset : layout_offset "tensor_data_offset" header_v2_layout = some 32 := rfl
+theorem offset_tensor_data_length : layout_offset "tensor_data_length" header_v2_layout = some 40 := rfl
+theorem offset_total_file_size    : layout_offset "total_file_size"    header_v2_layout = some 48 := rfl
+theorem offset_tensor_count       : layout_offset "tensor_count"       header_v2_layout = some 56 := rfl
+theorem offset_flags              : layout_offset "flags"              header_v2_layout = some 60 := rfl
+theorem offset_proof_cert_offset  : layout_offset "proof_cert_offset"  header_v2_layout = some 64 := rfl
+theorem offset_proof_cert_length  : layout_offset "proof_cert_length"  header_v2_layout = some 72 := rfl
+theorem offset_payload_crc        : layout_offset "payload_crc"        header_v2_layout = some 80 := rfl
+theorem offset_reserved           : layout_offset "reserved"           header_v2_layout = some 84 := rfl
+
+theorem header_v2_byte_size_eq_layout :
+    header_v2_byte_size = (header_v2_layout.foldl (fun acc (_, _, w) => acc + w) 0) := by
+  rfl
+
 theorem header_v2_byte_size_eq : header_v2_byte_size = 128 := by
+  rw [header_v2_byte_size_eq_layout]
   decide
 
 /-- Validates v2 magic number, version, layout-derived header size, and section layout. -/
