@@ -438,7 +438,10 @@ def export_model_to_leech24_imf(
             isinstance(md, nn.Linear)
             and mn.startswith("layers.")
             and md.weight.numel() >= 4096
-            and "router" not in mn
+            and not any(
+                tag in mn
+                for tag in ("router", "gamma_head", "beta_head", "write_head", "decay_head", "skew_proj")
+            )
         ):
             target_modules[mn] = md
             quant_names.add(f"{mn}.weight")
@@ -565,6 +568,9 @@ def load_leech24_imf_checkpoint(ckpt_path: str | Path, device: str | torch.devic
         ) and not any(k == "symplectic_clutch.u_coupling" for k in norm_names)
         per_block = any(k == "symplectic_clutch.a_high_b" for k in norm_names)
         has_leech24 = bool(cfg.get("use_leech24_router", False)) or ("layers.0.router.leech_unit_roots" in norm_names)
+        has_hybrid = bool(cfg.get("hybrid_recurrent_schedule", False)) or any(
+            ".savg." in k or ".local_attn." in k for k in norm_names
+        )
 
         model = IMFNextGenPolytopeLM(
             vocab_size=vocab_size,
@@ -579,6 +585,10 @@ def load_leech24_imf_checkpoint(ckpt_path: str | Path, device: str | torch.devic
             per_block_weights=bool(cfg.get("per_block_weights", per_block)),
             use_leech24_router=bool(cfg.get("use_leech24_router", has_leech24)),
             rope_base=float(cfg.get("rope_base", 50000.0)),
+            hybrid_recurrent_schedule=has_hybrid,
+            local_attn_every_n=int(cfg.get("local_attn_every_n", 4)),
+            local_window_size=int(cfg.get("local_window_size", 64)),
+            _skip_init=True,
         )
 
         # Replace quantized Linear modules with `Leech24PackedLinear` BEFORE moving to GPU so dense weights never hit VRAM!

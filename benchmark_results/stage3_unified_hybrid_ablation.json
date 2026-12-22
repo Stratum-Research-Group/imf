@@ -1,0 +1,203 @@
+{
+  "architecture_summary": {
+    "unified_schedule": "3x (4-tap ShortConv + MultiHeadSAVGLayer[wy_chunked,erase,per_token_gamma] + InputDependentCayleyLieChannel[SO(8)]) : 1x SlidingWindowLocalAttention[W=64]",
+    "shared_components": [
+      "BlackwellDualVortexRMSNorm",
+      "DebiasedE8ProductVoronoiRouter (zero-mean expert_bias)",
+      "NextGenPolytopeExpert (top_k=2 sparse MoPE)",
+      "BlockDiagonalSymplecticClutch",
+      "Two-Shell Leech24 2.67 bpw uint64 (.imf v2)"
+    ]
+  },
+  "lm_and_length_extrapolation_384d_8l": {
+    "pure_rope_nextgen": {
+      "mean_val_ppl_T512": 6.5461,
+      "mean_val_ppl_T2048_extrap_4x": 7.8247,
+      "mean_val_ppl_T8192_extrap_16x": 10.341,
+      "mean_extrap_ratio_T8192_over_T512": 1.5797,
+      "runs": [
+        {
+          "seed": 202631,
+          "param_count": 65406541,
+          "step2_train_ce": 8.2595,
+          "train_tok_s": 18752.1,
+          "router_gate_passed": true,
+          "router_gate_summary": {
+            "min_active_experts": 8,
+            "max_modal_pair_token_share": 0.1572,
+            "min_raw_logit_token_std_mean": 0.7504,
+            "max_upstream_h_moe_cos": 0.3662,
+            "violation_count": 0
+          },
+          "val_ppl_T512": 6.3697,
+          "val_ppl_T2048_extrap_4x": 7.3054,
+          "val_ppl_T8192_extrap_16x": 9.5441,
+          "extrap_ratio_T8192_over_T512": 1.4984,
+          "fwd_activation_vram_mib": {
+            "T=512_B4": 242.57,
+            "T=2048_B2": 343.85,
+            "T=8192_B1": 564.14
+          },
+          "streaming_cache": {
+            "cache_state_kib_b1": {
+              "T=512": 8448.0,
+              "T=2048": 29184.0,
+              "T=8192": 112128.0
+            },
+            "growth_ratio_8192_over_512": 13.2727,
+            "decode_tok_s_at_T2048": 56.39
+          }
+        },
+        {
+          "seed": 202632,
+          "param_count": 65406541,
+          "step2_train_ce": 8.2403,
+          "train_tok_s": 17778.8,
+          "router_gate_passed": true,
+          "router_gate_summary": {
+            "min_active_experts": 8,
+            "max_modal_pair_token_share": 0.1543,
+            "min_raw_logit_token_std_mean": 0.7204,
+            "max_upstream_h_moe_cos": 0.3398,
+            "violation_count": 0
+          },
+          "val_ppl_T512": 6.7224,
+          "val_ppl_T2048_extrap_4x": 8.3441,
+          "val_ppl_T8192_extrap_16x": 11.138,
+          "extrap_ratio_T8192_over_T512": 1.6568,
+          "fwd_activation_vram_mib": {
+            "T=512_B4": 242.57,
+            "T=2048_B2": 343.85,
+            "T=8192_B1": 564.14
+          },
+          "streaming_cache": {
+            "cache_state_kib_b1": {
+              "T=512": 8448.0,
+              "T=2048": 29184.0,
+              "T=8192": 112128.0
+            },
+            "growth_ratio_8192_over_512": 13.2727,
+            "decode_tok_s_at_T2048": 65.35
+          }
+        }
+      ]
+    },
+    "unified_hybrid_3to1_nextgen": {
+      "mean_val_ppl_T512": 5.2293,
+      "mean_val_ppl_T2048_extrap_4x": 5.32,
+      "mean_val_ppl_T8192_extrap_16x": 4.8735,
+      "mean_extrap_ratio_T8192_over_T512": 0.932,
+      "runs": [
+        {
+          "seed": 202631,
+          "param_count": 66932243,
+          "step2_train_ce": 8.3758,
+          "train_tok_s": 10101.4,
+          "router_gate_passed": true,
+          "router_gate_summary": {
+            "min_active_experts": 8,
+            "max_modal_pair_token_share": 0.1353,
+            "min_raw_logit_token_std_mean": 0.7902,
+            "max_upstream_h_moe_cos": 0.1604,
+            "violation_count": 0
+          },
+          "val_ppl_T512": 5.1621,
+          "val_ppl_T2048_extrap_4x": 5.2912,
+          "val_ppl_T8192_extrap_16x": 4.8668,
+          "extrap_ratio_T8192_over_T512": 0.9428,
+          "fwd_activation_vram_mib": {
+            "T=512_B4": 311.02,
+            "T=2048_B2": 498.8,
+            "T=8192_B1": 868.17
+          },
+          "streaming_cache": {
+            "cache_state_kib_b1": {
+              "T=512": 1593.02,
+              "T=2048": 1593.02,
+              "T=8192": 1593.02
+            },
+            "growth_ratio_8192_over_512": 1.0,
+            "decode_tok_s_at_T2048": 30.33
+          },
+          "leech24_2_67bpw_export": {
+            "path": "checkpoints/imf_nextgen_unified_hybrid_384d_leech24.imf",
+            "disk_mb": 30.66,
+            "quantized_linear_layers": 250,
+            "gptq_calibrated": true,
+            "model_vram_mib": 28.34,
+            "reloaded_router_gate_passed": true,
+            "reloaded_min_active_experts": 8,
+            "val_ppl_T512": 7.017,
+            "val_ppl_T8192": 7.9907
+          }
+        },
+        {
+          "seed": 202632,
+          "param_count": 66932243,
+          "step2_train_ce": 8.3784,
+          "train_tok_s": 9956.9,
+          "router_gate_passed": true,
+          "router_gate_summary": {
+            "min_active_experts": 8,
+            "max_modal_pair_token_share": 0.124,
+            "min_raw_logit_token_std_mean": 0.7753,
+            "max_upstream_h_moe_cos": 0.151,
+            "violation_count": 0
+          },
+          "val_ppl_T512": 5.2965,
+          "val_ppl_T2048_extrap_4x": 5.3487,
+          "val_ppl_T8192_extrap_16x": 4.8803,
+          "extrap_ratio_T8192_over_T512": 0.9214,
+          "fwd_activation_vram_mib": {
+            "T=512_B4": 311.02,
+            "T=2048_B2": 498.8,
+            "T=8192_B1": 868.17
+          },
+          "streaming_cache": {
+            "cache_state_kib_b1": {
+              "T=512": 1593.02,
+              "T=2048": 1593.02,
+              "T=8192": 1593.02
+            },
+            "growth_ratio_8192_over_512": 1.0,
+            "decode_tok_s_at_T2048": 30.27
+          }
+        }
+      ]
+    }
+  },
+  "beyond_window_overwrite_mqar_T98_vs_W16": {
+    "local_window_only_W16": {
+      "overall_acc": 0.1367,
+      "overwritten_key_acc": 0.1383,
+      "chance_acc": 0.0625
+    },
+    "unified_hybrid_3to1_W16": {
+      "overall_acc": 0.2246,
+      "overwritten_key_acc": 0.2253,
+      "chance_acc": 0.0625
+    },
+    "pure_rope_full_kv": {
+      "overall_acc": 0.1211,
+      "overwritten_key_acc": 0.1225,
+      "chance_acc": 0.0625
+    }
+  },
+  "nonabelian_s5_state_tracking_T64_to_T256": {
+    "pure_rope_nextgen": {
+      "T64_per_token_acc": 0.1248,
+      "T64_final_tok_acc": 0.0039,
+      "T256_4x_generalization_all_acc": 0.0364,
+      "T256_4x_generalization_beyond_train_64_256_acc": 0.0077,
+      "chance_acc": 0.0083
+    },
+    "unified_hybrid_3to1_nextgen": {
+      "T64_per_token_acc": 0.2503,
+      "T64_final_tok_acc": 0.0117,
+      "T256_4x_generalization_all_acc": 0.0681,
+      "T256_4x_generalization_beyond_train_64_256_acc": 0.0087,
+      "chance_acc": 0.0083
+    }
+  },
+  "total_elapsed_sec": 1806.3
+}

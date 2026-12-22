@@ -256,6 +256,8 @@ class NextGenPolytopeBlock(nn.Module):
         leech_num_subspaces: int = 1,
         use_sym2: bool = False,
         rope_base: float = 10000.0,
+        mixer_mode: str = "full_rope",
+        local_window_size: int = 64,
     ):
         super().__init__()
         self.d_model = d_model
@@ -264,6 +266,8 @@ class NextGenPolytopeBlock(nn.Module):
         self.num_experts = num_experts
         self.top_k = min(top_k, num_experts)
         self.rope_base = rope_base
+        self.mixer_mode = mixer_mode
+        self.local_window_size = int(local_window_size)
         d_ff = d_ff_expert or (2 * d_model)
         self.sym2 = Sym2AssociativeMemory(d_model, num_heads=num_heads) if use_sym2 else None
         if self.sym2 is not None:
@@ -272,9 +276,45 @@ class NextGenPolytopeBlock(nn.Module):
         self.norm1 = BlackwellDualVortexRMSNorm(d_model)
         self.norm2 = BlackwellDualVortexRMSNorm(d_model)
 
-        self.qkv = nn.Linear(d_model, 3 * d_model, bias=False)
-        self.o_proj = nn.Linear(d_model, d_model, bias=False)
-        self.cayley = CayleyStiefelOrthogonal8x8(d_model) if use_cayley else None
+        if mixer_mode == "wy_savg_cayley":
+            from imf.cayley_lie_channel import InputDependentCayleyLieChannel
+            from multihead_savg import MultiHeadSAVGLayer
+
+            # Keep SAVG head dimension <= 64 so chunkwise WY SRAM Tensor-Core scan runs spill-free
+            savg_heads = num_heads
+            if d_model // savg_heads > 64 and (d_model % 64 == 0):
+                savg_heads = d_model // 64
+            self.short_conv = nn.Conv1d(d_model, d_model, kernel_size=4, groups=d_model, bias=False)
+            nn.init.zeros_(self.short_conv.weight)
+            self.short_conv.weight.data[:, 0, -1] = 1.0
+            self.savg = MultiHeadSAVGLayer(
+                d_model=d_model,
+                num_heads=savg_heads,
+                per_token_gamma=True,
+                erase=True,
+                qk_norm=True,
+                wy_chunked=True,
+                decoupled_write=True,
+            )
+            cay_heads = min(4, num_heads) if num_heads >= 1 else 4
+            self.cayley_lie = InputDependentCayleyLieChannel(d_model=d_model, num_heads=cay_heads, d_head=8)
+            self.cayley = None
+        elif mixer_mode == "local_window":
+            from imf.sliding_window_local_attn import SlidingWindowLocalAttention
+
+            self.local_attn = SlidingWindowLocalAttention(
+                d_model=d_model,
+                window_size=self.local_window_size,
+                num_heads=num_heads,
+                qk_norm=True,
+            )
+            self.cayley = None
+        elif mixer_mode == "full_rope":
+            self.qkv = nn.Linear(d_model, 3 * d_model, bias=False)
+            self.o_proj = nn.Linear(d_model, d_model, bias=False)
+            self.cayley = CayleyStiefelOrthogonal8x8(d_model) if use_cayley else None
+        else:
+            raise ValueError(f"Unsupported mixer_mode={mixer_mode!r}")
 
         self.use_leech24_router = use_leech24_router
         self.use_debiased_e8 = use_debiased_e8 or use_leech24_router
@@ -324,56 +364,63 @@ class NextGenPolytopeBlock(nn.Module):
     ) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
         B, T, D = x.shape
         h = self.norm1(x, x_antipodal)
-        qkv = self.qkv(h).view(B, T, 3, self.num_heads, self.head_dim)
-        q, k, v = qkv[:, :, 0], qkv[:, :, 1], qkv[:, :, 2]  # [B, T, H, hd]
-
-        q = q.transpose(1, 2)  # [B, H, T, hd]
-        k = k.transpose(1, 2)
-        v = v.transpose(1, 2)
-
-        q = _apply_rope_offset(q, 0, rope_base=self.rope_base)
-        k = _apply_rope_offset(k, 0, rope_base=self.rope_base)
-
-        if self.cayley is not None:
-            q_flat = self.cayley(q.transpose(1, 2).reshape(B, T, D))
-            q = q_flat.view(B, T, self.num_heads, self.head_dim).transpose(1, 2)
-
-        if molt_kv is not None:
-            molt_kv.push(k, v)
-            k_attn, v_attn = molt_kv.read_fused()
-            n_bank = len(molt_kv._bank)
-            causal_t = torch.tril(torch.ones(T, T, device=q.device, dtype=torch.bool))
-            attn_mask = causal_t.repeat(1, n_bank)
-            attn_out = F.scaled_dot_product_attention(q, k_attn, v_attn, attn_mask=attn_mask)
-        elif use_lie_rolling:
-            # Chunked O(T) Lie-rolling associative scan (chunk_size=16) without T-step Python loop
-            chunk_size = 16
-            pad_t = (chunk_size - (T % chunk_size)) % chunk_size
-            qf, kf, vf = q.float(), k.float(), v.float()
-            if pad_t > 0:
-                qf = F.pad(qf, (0, 0, 0, pad_t))
-                kf = F.pad(kf, (0, 0, 0, pad_t))
-                vf = F.pad(vf, (0, 0, 0, pad_t))
-            T_pad = qf.shape[2]
-            n_c = T_pad // chunk_size
-            qc = qf.view(B, self.num_heads, n_c, chunk_size, self.head_dim)
-            kc = kf.view(B, self.num_heads, n_c, chunk_size, self.head_dim)
-            vc = vf.view(B, self.num_heads, n_c, chunk_size, self.head_dim)
-            causal_c = torch.tril(torch.ones(chunk_size, chunk_size, device=q.device), diagonal=0)
-            state = torch.zeros(B, self.num_heads, self.head_dim, self.head_dim, device=q.device, dtype=torch.float32)
-            out_chunks = []
-            decay = 0.95
-            for c_idx in range(n_c):
-                q_i, k_i, v_i = qc[:, :, c_idx], kc[:, :, c_idx], vc[:, :, c_idx]
-                intra = torch.matmul(torch.matmul(q_i, k_i.transpose(-1, -2)) * causal_c, v_i)
-                inter = torch.matmul(q_i, state)
-                out_chunks.append((intra + inter) / math.sqrt(self.head_dim))
-                state = (decay ** chunk_size) * state + torch.matmul(k_i.transpose(-1, -2), v_i) / chunk_size
-            attn_out = torch.cat(out_chunks, dim=2)[:, :, :T, :].to(x.dtype)
+        if self.mixer_mode == "wy_savg_cayley":
+            h_conv = self.short_conv(F.pad(h.transpose(1, 2), (3, 0))).transpose(1, 2)
+            mixer_out = self.savg(h_conv) + self.cayley_lie(h_conv)
+            x_mid = x + mixer_out
+        elif self.mixer_mode == "local_window":
+            x_mid = x + self.local_attn(h)
         else:
-            attn_out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
-        attn_out = attn_out.transpose(1, 2).contiguous().view(B, T, D)
-        x_mid = x + self.o_proj(attn_out)
+            qkv = self.qkv(h).view(B, T, 3, self.num_heads, self.head_dim)
+            q, k, v = qkv[:, :, 0], qkv[:, :, 1], qkv[:, :, 2]  # [B, T, H, hd]
+
+            q = q.transpose(1, 2)  # [B, H, T, hd]
+            k = k.transpose(1, 2)
+            v = v.transpose(1, 2)
+
+            q = _apply_rope_offset(q, 0, rope_base=self.rope_base)
+            k = _apply_rope_offset(k, 0, rope_base=self.rope_base)
+
+            if self.cayley is not None:
+                q_flat = self.cayley(q.transpose(1, 2).reshape(B, T, D))
+                q = q_flat.view(B, T, self.num_heads, self.head_dim).transpose(1, 2)
+
+            if molt_kv is not None:
+                molt_kv.push(k, v)
+                k_attn, v_attn = molt_kv.read_fused()
+                n_bank = len(molt_kv._bank)
+                causal_t = torch.tril(torch.ones(T, T, device=q.device, dtype=torch.bool))
+                attn_mask = causal_t.repeat(1, n_bank)
+                attn_out = F.scaled_dot_product_attention(q, k_attn, v_attn, attn_mask=attn_mask)
+            elif use_lie_rolling:
+                # Chunked O(T) Lie-rolling associative scan (chunk_size=16) without T-step Python loop
+                chunk_size = 16
+                pad_t = (chunk_size - (T % chunk_size)) % chunk_size
+                qf, kf, vf = q.float(), k.float(), v.float()
+                if pad_t > 0:
+                    qf = F.pad(qf, (0, 0, 0, pad_t))
+                    kf = F.pad(kf, (0, 0, 0, pad_t))
+                    vf = F.pad(vf, (0, 0, 0, pad_t))
+                T_pad = qf.shape[2]
+                n_c = T_pad // chunk_size
+                qc = qf.view(B, self.num_heads, n_c, chunk_size, self.head_dim)
+                kc = kf.view(B, self.num_heads, n_c, chunk_size, self.head_dim)
+                vc = vf.view(B, self.num_heads, n_c, chunk_size, self.head_dim)
+                causal_c = torch.tril(torch.ones(chunk_size, chunk_size, device=q.device), diagonal=0)
+                state = torch.zeros(B, self.num_heads, self.head_dim, self.head_dim, device=q.device, dtype=torch.float32)
+                out_chunks = []
+                decay = 0.95
+                for c_idx in range(n_c):
+                    q_i, k_i, v_i = qc[:, :, c_idx], kc[:, :, c_idx], vc[:, :, c_idx]
+                    intra = torch.matmul(torch.matmul(q_i, k_i.transpose(-1, -2)) * causal_c, v_i)
+                    inter = torch.matmul(q_i, state)
+                    out_chunks.append((intra + inter) / math.sqrt(self.head_dim))
+                    state = (decay ** chunk_size) * state + torch.matmul(k_i.transpose(-1, -2), v_i) / chunk_size
+                attn_out = torch.cat(out_chunks, dim=2)[:, :, :T, :].to(x.dtype)
+            else:
+                attn_out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+            attn_out = attn_out.transpose(1, 2).contiguous().view(B, T, D)
+            x_mid = x + self.o_proj(attn_out)
 
         # Dual-vortex antipodal residual RMSNorm using -0.1*x shift
         h_moe = self.norm2(x_mid, -0.1 * x)
@@ -419,54 +466,83 @@ class NextGenPolytopeBlock(nn.Module):
         self,
         x: torch.Tensor,
         x_antipodal: Optional[torch.Tensor] = None,
-        past_kv: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
+        past_kv: Optional[Any] = None,
         pos_offset: int = 0,
-    ) -> Tuple[torch.Tensor, Tuple[torch.Tensor, torch.Tensor]]:
+    ) -> Tuple[torch.Tensor, Any]:
         B, S, D = x.shape
         h = self.norm1(x, x_antipodal)
-        qkv = self.qkv(h).view(B, S, 3, self.num_heads, self.head_dim)
-        q, k, v = qkv[:, :, 0].transpose(1, 2), qkv[:, :, 1].transpose(1, 2), qkv[:, :, 2].transpose(1, 2)
-
-        q = _apply_rope_offset(q, pos_offset, rope_base=self.rope_base)
-        k = _apply_rope_offset(k, pos_offset, rope_base=self.rope_base)
-        if self.cayley is not None:
-            q_flat = self.cayley(q.transpose(1, 2).reshape(B, S, D))
-            q = q_flat.view(B, S, self.num_heads, self.head_dim).transpose(1, 2)
-
-        if past_kv is not None:
-            k_buf, v_buf = past_kv
-            end_pos = pos_offset + S
-            if end_pos > k_buf.size(2):
-                grow = max(end_pos - k_buf.size(2), 256)
-                pad_k = torch.empty((B, self.num_heads, grow, self.head_dim), device=k.device, dtype=k.dtype)
-                pad_v = torch.empty((B, self.num_heads, grow, self.head_dim), device=v.device, dtype=v.dtype)
-                k_buf = torch.cat([k_buf, pad_k], dim=2)
-                v_buf = torch.cat([v_buf, pad_v], dim=2)
-            k_buf[:, :, pos_offset:end_pos, :] = k
-            v_buf[:, :, pos_offset:end_pos, :] = v
-            k_full = k_buf[:, :, :end_pos, :]
-            v_full = v_buf[:, :, :end_pos, :]
+        if self.mixer_mode == "wy_savg_cayley":
+            if past_kv is None:
+                conv_buf = torch.zeros((B, D, 3), device=x.device, dtype=torch.float32)
+                savg_st = self.savg.init_state(B, x.device, dtype=torch.float32)
+                cay_st = self.cayley_lie.init_state(B, x.device, dtype=torch.float32)
+            else:
+                conv_buf, savg_st, cay_st = past_kv
+            h_cat = torch.cat([conv_buf.to(h.dtype), h.transpose(1, 2)], dim=-1)
+            h_conv = self.short_conv(h_cat).transpose(1, 2)
+            next_conv_buf = h_cat[:, :, -3:].detach().float().clone()
+            ys: List[torch.Tensor] = []
+            for t in range(S):
+                ht = h_conv[:, t, :]
+                y_s, savg_st = self.savg.step(ht, savg_st)
+                y_c, cay_st = self.cayley_lie.step(ht, cay_st)
+                ys.append(y_s + y_c)
+            mixer_out = torch.stack(ys, dim=1)
+            x_mid = x + mixer_out
+            next_state: Any = (next_conv_buf, savg_st, cay_st)
+        elif self.mixer_mode == "local_window":
+            loc_st = self.local_attn.init_state(B, x.device, dtype=torch.float32) if past_kv is None else past_kv
+            ys_loc: List[torch.Tensor] = []
+            for t in range(S):
+                y_l, loc_st = self.local_attn.step(h[:, t, :], loc_st)
+                ys_loc.append(y_l)
+            x_mid = x + torch.stack(ys_loc, dim=1)
+            next_state = loc_st
         else:
-            cap = max(S + 128, 256)
-            k_buf = torch.empty((B, self.num_heads, cap, self.head_dim), device=k.device, dtype=k.dtype)
-            v_buf = torch.empty((B, self.num_heads, cap, self.head_dim), device=v.device, dtype=v.dtype)
-            k_buf[:, :, :S, :] = k
-            v_buf[:, :, :S, :] = v
-            k_full = k_buf[:, :, :S, :]
-            v_full = v_buf[:, :, :S, :]
+            qkv = self.qkv(h).view(B, S, 3, self.num_heads, self.head_dim)
+            q, k, v = qkv[:, :, 0].transpose(1, 2), qkv[:, :, 1].transpose(1, 2), qkv[:, :, 2].transpose(1, 2)
 
-        if S == 1:
-            attn_out = F.scaled_dot_product_attention(q, k_full, v_full, is_causal=False)
-        elif pos_offset == 0:
-            attn_out = F.scaled_dot_product_attention(q, k_full, v_full, is_causal=True)
-        else:
-            prefix_mask = torch.ones((S, pos_offset), device=q.device, dtype=torch.bool)
-            causal_mask = torch.tril(torch.ones((S, S), device=q.device, dtype=torch.bool))
-            attn_mask = torch.cat([prefix_mask, causal_mask], dim=1)
-            attn_out = F.scaled_dot_product_attention(q, k_full, v_full, attn_mask=attn_mask)
+            q = _apply_rope_offset(q, pos_offset, rope_base=self.rope_base)
+            k = _apply_rope_offset(k, pos_offset, rope_base=self.rope_base)
+            if self.cayley is not None:
+                q_flat = self.cayley(q.transpose(1, 2).reshape(B, S, D))
+                q = q_flat.view(B, S, self.num_heads, self.head_dim).transpose(1, 2)
 
-        attn_out = attn_out.transpose(1, 2).contiguous().view(B, S, D)
-        x_mid = x + self.o_proj(attn_out)
+            if past_kv is not None:
+                k_buf, v_buf = past_kv
+                end_pos = pos_offset + S
+                if end_pos > k_buf.size(2):
+                    grow = max(end_pos - k_buf.size(2), 256)
+                    pad_k = torch.empty((B, self.num_heads, grow, self.head_dim), device=k.device, dtype=k.dtype)
+                    pad_v = torch.empty((B, self.num_heads, grow, self.head_dim), device=v.device, dtype=v.dtype)
+                    k_buf = torch.cat([k_buf, pad_k], dim=2)
+                    v_buf = torch.cat([v_buf, pad_v], dim=2)
+                k_buf[:, :, pos_offset:end_pos, :] = k
+                v_buf[:, :, pos_offset:end_pos, :] = v
+                k_full = k_buf[:, :, :end_pos, :]
+                v_full = v_buf[:, :, :end_pos, :]
+            else:
+                cap = max(S + 128, 256)
+                k_buf = torch.empty((B, self.num_heads, cap, self.head_dim), device=k.device, dtype=k.dtype)
+                v_buf = torch.empty((B, self.num_heads, cap, self.head_dim), device=v.device, dtype=v.dtype)
+                k_buf[:, :, :S, :] = k
+                v_buf[:, :, :S, :] = v
+                k_full = k_buf[:, :, :S, :]
+                v_full = v_buf[:, :, :S, :]
+
+            if S == 1:
+                attn_out = F.scaled_dot_product_attention(q, k_full, v_full, is_causal=False)
+            elif pos_offset == 0:
+                attn_out = F.scaled_dot_product_attention(q, k_full, v_full, is_causal=True)
+            else:
+                prefix_mask = torch.ones((S, pos_offset), device=q.device, dtype=torch.bool)
+                causal_mask = torch.tril(torch.ones((S, S), device=q.device, dtype=torch.bool))
+                attn_mask = torch.cat([prefix_mask, causal_mask], dim=1)
+                attn_out = F.scaled_dot_product_attention(q, k_full, v_full, attn_mask=attn_mask)
+
+            attn_out = attn_out.transpose(1, 2).contiguous().view(B, S, D)
+            x_mid = x + self.o_proj(attn_out)
+            next_state = (k_buf, v_buf)
         h_moe = self.norm2(x_mid, -0.1 * x)
 
         if self.use_debiased_e8:
@@ -533,7 +609,7 @@ class NextGenPolytopeBlock(nn.Module):
             out = x_mid + out_flat.view(B, S, D)
         if self.sym2 is not None:
             out = self.sym2(out)
-        return out, (k_buf, v_buf)
+        return out, next_state
 
 
 class IMFNextGenPolytopeLM(nn.Module):
@@ -563,6 +639,9 @@ class IMFNextGenPolytopeLM(nn.Module):
         use_leech24_router: bool = False,
         leech_num_subspaces: int = 1,
         rope_base: float = 10000.0,
+        hybrid_recurrent_schedule: bool = False,
+        local_attn_every_n: int = 4,
+        local_window_size: int = 64,
         _skip_init: bool = False,
     ):
         super().__init__()
@@ -570,6 +649,9 @@ class IMFNextGenPolytopeLM(nn.Module):
         self.d_model = d_model
         self.max_seq_len = max_seq_len
         self.rope_base = rope_base
+        self.hybrid_recurrent_schedule = bool(hybrid_recurrent_schedule)
+        self.local_attn_every_n = int(local_attn_every_n)
+        self.local_window_size = int(local_window_size)
         self.use_nextgen_geometry = use_nextgen_geometry
         self.use_leech24_router = use_leech24_router
         self.jepa_weight = jepa_weight
@@ -582,6 +664,15 @@ class IMFNextGenPolytopeLM(nn.Module):
         self.gradient_checkpointing = False
         self.spectral_monitor: Optional[Any] = None
         self._cuda_graph_step_cache: Dict[Tuple[int, int], Dict[str, Any]] = {}
+
+        def _layer_mixer_mode(layer_idx: int) -> str:
+            if not self.hybrid_recurrent_schedule:
+                return "full_rope"
+            is_local = self.local_attn_every_n > 0 and (
+                ((layer_idx + 1) % self.local_attn_every_n == 0)
+                or (num_layers < self.local_attn_every_n and layer_idx == num_layers - 1)
+            )
+            return "local_window" if is_local else "wy_savg_cayley"
 
         self.tok_embed = nn.Embedding(vocab_size, d_model)
         self.layers = nn.ModuleList([
@@ -596,8 +687,10 @@ class IMFNextGenPolytopeLM(nn.Module):
                 leech_num_subspaces=leech_num_subspaces,
                 use_sym2=use_sym2_memory,
                 rope_base=rope_base,
+                mixer_mode=_layer_mixer_mode(l_i),
+                local_window_size=self.local_window_size,
             )
-            for _ in range(num_layers)
+            for l_i in range(num_layers)
         ])
         self.norm_f = BlackwellDualVortexRMSNorm(d_model)
         self.lm_head = nn.Linear(d_model, vocab_size, bias=False)
@@ -676,8 +769,21 @@ class IMFNextGenPolytopeLM(nn.Module):
         base_std = 0.02
         resid_std = base_std / math.sqrt(max(1, 2 * num_layers))
 
+        # Preserve bespoke long-horizon decay & SO(8) skew-generator initializations on recurrent blocks
+        preserved_linears = set()
+        for blk in self.layers:
+            savg_m = getattr(blk, "savg", None)
+            if savg_m is not None and getattr(savg_m, "gamma_head", None) is not None:
+                preserved_linears.add(savg_m.gamma_head)
+            cay_m = getattr(blk, "cayley_lie", None)
+            if cay_m is not None:
+                preserved_linears.add(cay_m.decay_head)
+                preserved_linears.add(cay_m.skew_proj)
+
         for module in self.modules():
             if isinstance(module, nn.Linear):
+                if module in preserved_linears:
+                    continue
                 nn.init.normal_(module.weight, mean=0.0, std=base_std)
                 if module.bias is not None:
                     nn.init.zeros_(module.bias)
@@ -687,6 +793,15 @@ class IMFNextGenPolytopeLM(nn.Module):
         for blk in self.layers:
             if hasattr(blk, "o_proj") and isinstance(blk.o_proj, nn.Linear):
                 nn.init.normal_(blk.o_proj.weight, mean=0.0, std=resid_std)
+            if hasattr(blk, "savg") and isinstance(getattr(blk.savg, "out_proj", None), nn.Linear):
+                nn.init.normal_(blk.savg.out_proj.weight, mean=0.0, std=resid_std)
+            if hasattr(blk, "cayley_lie") and isinstance(getattr(blk.cayley_lie, "out_proj", None), nn.Linear):
+                nn.init.normal_(blk.cayley_lie.out_proj.weight, mean=0.0, std=resid_std)
+            if hasattr(blk, "local_attn") and isinstance(getattr(blk.local_attn, "out_proj", None), nn.Linear):
+                nn.init.normal_(blk.local_attn.out_proj.weight, mean=0.0, std=resid_std)
+            if hasattr(blk, "short_conv") and isinstance(blk.short_conv, nn.Conv1d):
+                nn.init.zeros_(blk.short_conv.weight)
+                blk.short_conv.weight.data[:, 0, -1] = 1.0
             if hasattr(blk, "experts"):
                 for exp in blk.experts:
                     if hasattr(exp, "w_down") and isinstance(exp.w_down, nn.Linear):
@@ -863,11 +978,11 @@ class IMFNextGenPolytopeLM(nn.Module):
         B, S = input_ids.shape
         x = self.tok_embed(input_ids)
         prev_x = torch.zeros_like(x)
-        old_kvs: Optional[List[Tuple[torch.Tensor, torch.Tensor]]] = (
+        old_kvs: Optional[List[Any]] = (
             state["kvs"] if state is not None else None  # type: ignore[assignment]
         )
-        pos_offset = 0 if state is None else int(state.get("cur_len", old_kvs[0][0].size(2)))  # type: ignore[arg-type,index]
-        new_kvs: List[Tuple[torch.Tensor, torch.Tensor]] = []
+        pos_offset = 0 if state is None else int(state.get("cur_len", 0))  # type: ignore[arg-type]
+        new_kvs: List[Any] = []
 
         for l_idx, blk in enumerate(self.layers):
             pkv = old_kvs[l_idx] if old_kvs is not None else None
@@ -883,10 +998,15 @@ class IMFNextGenPolytopeLM(nn.Module):
 
         old_hist = state.get("clutch_hist") if state is not None else None
         if isinstance(old_hist, torch.Tensor):
-            old_hist = old_hist[:, :pos_offset, :]
+            if not self.hybrid_recurrent_schedule:
+                old_hist = old_hist[:, :pos_offset, :]
             clutch_hist = torch.cat([old_hist, x], dim=1)
         else:
             clutch_hist = x
+        if self.hybrid_recurrent_schedule:
+            w_cap = max(16, (self.clutch_codec.window_size + 8) if self.clutch_codec is not None else 16)
+            if clutch_hist.size(1) > w_cap:
+                clutch_hist = clutch_hist[:, -w_cap:, :]
 
         if self.symplectic_clutch is not None and self.clutch_codec is not None:
             W = self.clutch_codec.window_size
@@ -1543,6 +1663,9 @@ class IMFNextGenPolytopeLM(nn.Module):
         ) and not any(k == "symplectic_clutch.u_coupling" for k in norm_names)
         per_block = any(k == "symplectic_clutch.a_high_b" for k in norm_names)
         has_leech24 = bool(cfg.get("use_leech24_router", False)) or ("layers.0.router.leech_unit_roots" in norm_names)
+        has_hybrid = bool(cfg.get("hybrid_recurrent_schedule", False)) or any(
+            ".savg." in k or ".local_attn." in k for k in norm_names
+        )
 
         model = cls(
             vocab_size=vocab_size,
@@ -1557,6 +1680,9 @@ class IMFNextGenPolytopeLM(nn.Module):
             per_block_weights=per_block,
             use_leech24_router=has_leech24,
             rope_base=rope_base,
+            hybrid_recurrent_schedule=has_hybrid,
+            local_attn_every_n=int(cfg.get("local_attn_every_n", 4)),
+            local_window_size=int(cfg.get("local_window_size", 64)),
             _skip_init=True,
         )
 
@@ -1644,7 +1770,18 @@ class IMFNextGenPolytopeLM(nn.Module):
             seen.add(id(p))
             if "raw_omega" in name or "a_high" in name or "a_low" in name:
                 cayley_params.append(p)
-            elif p.ndim == 2 and id(p) != tied_id and "tok_embed" not in name and "lm_head" not in name and p.size(0) >= 16 and p.size(1) >= 16:
+            elif (
+                p.ndim == 2
+                and id(p) != tied_id
+                and "tok_embed" not in name
+                and "lm_head" not in name
+                and not any(
+                    tag in name
+                    for tag in ("router", "gamma_head", "beta_head", "write_head", "decay_head", "skew_proj")
+                )
+                and p.size(0) >= 16
+                and p.size(1) >= 16
+            ):
                 muon_params.append(p)
             else:
                 adamw_params.append(p)
