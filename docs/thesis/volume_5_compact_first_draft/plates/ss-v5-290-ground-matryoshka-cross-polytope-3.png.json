@@ -5,13 +5,13 @@
  "chapter_title": "THE MATRYOSHKA CROSS-POLYTOPE",
  "chapter_path": "volume_5_compact_first_draft/Sacred_Sanctum_Vol5_ch03_matryoshka_cross_polytope.txt",
  "tag": "A",
- "motif": "field",
+ "motif": "mirror",
  "ground": "dark",
  "filename": "ss-v5-290-ground-matryoshka-cross-polytope-3",
  "description": "A wide proof tree, eight nodes across its widest layer.",
  "anchor": "mean fidelity at 0.58 bpw toward the target requires direction codes designed for",
  "chapter_words": 2447,
  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "0c95f7974fdb24c1c3a3bfdd0bba63a8cdb90cefbf1aec38bb59cdc434ae6a83",
+ "output_sha256": "bf26ee4d7c0264ca3b0d45136b2eaef91df2d0df2921a2acb5ca61c84be82d55",
  "path": "ss-v5-290-ground-matryoshka-cross-polytope-3.png"
 }

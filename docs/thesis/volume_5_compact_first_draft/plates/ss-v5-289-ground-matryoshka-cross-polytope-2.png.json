@@ -5,13 +5,13 @@
  "chapter_title": "THE MATRYOSHKA CROSS-POLYTOPE",
  "chapter_path": "volume_5_compact_first_draft/Sacred_Sanctum_Vol5_ch03_matryoshka_cross_polytope.txt",
  "tag": "A",
- "motif": "field",
+ "motif": "bars",
  "ground": "paper",
  "filename": "ss-v5-289-ground-matryoshka-cross-polytope-2",
  "description": "A projected four-cube, sixteen vertices joined.",
  "anchor": "mean fidelity at 0.58 bpw toward the target requires direction codes designed for",
  "chapter_words": 2447,
  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "723d1c033c2642f38ace9cccf135642bd3656cefb8e8d4006acb9e22903e0935",
+ "output_sha256": "838b87dc3188cb8afeaf5ae009ee0baf06c4560d6414fa6cdaf684ee302c4510",
  "path": "ss-v5-289-ground-matryoshka-cross-polytope-2.png"
 }
