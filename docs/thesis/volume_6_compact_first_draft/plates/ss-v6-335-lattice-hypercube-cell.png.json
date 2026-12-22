@@ -1,0 +1,14 @@
+{
+ "number": 335,
+ "volume": 6,
+ "chapter": 2,
+ "chapter_title": "THE HYPERCUBE CELL",
+ "tag": "C",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior: tHE HYPERCUBE CELL.",
+ "ground": "paper",
+ "motif": "lattice",
+ "filename": "ss-v6-335-lattice-hypercube-cell",
+ "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+ "output_sha256": "e49b7ec0f2a918079a3a28b46594d5ebb24272f6fb9e1e53ef4ce1f43ae58c9e",
+ "path": "/downloads/plates-vol5-9/ss-v6-335-lattice-hypercube-cell.png"
+}

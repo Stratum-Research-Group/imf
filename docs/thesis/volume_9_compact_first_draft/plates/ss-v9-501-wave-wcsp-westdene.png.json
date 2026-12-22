@@ -1,0 +1,14 @@
+{
+ "number": 501,
+ "volume": 9,
+ "chapter": 3,
+ "chapter_title": "WCSP: Westdene Crime Mapping",
+ "tag": "C",
+ "description": "One wave repeated at three increasing scales: wCSP: Westdene Crime Mapping.",
+ "ground": "dark",
+ "motif": "wave",
+ "filename": "ss-v9-501-wave-wcsp-westdene",
+ "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+ "output_sha256": "956aecc85d83da7f2df52f850e8873fd8be36bd7dfc72febaf2f83b87c9613b0",
+ "path": "/downloads/plates-vol5-9/ss-v9-501-wave-wcsp-westdene.png"
+}

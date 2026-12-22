@@ -1,0 +1,14 @@
+{
+ "number": 489,
+ "volume": 9,
+ "chapter": 1,
+ "chapter_title": "TensorSAT in the Field: The Uncrossing Engine",
+ "tag": "C",
+ "description": "A cube drawn in wireframe with one cell resolved solid: tensorSAT in the Field: The Uncrossing Engine.",
+ "ground": "dark",
+ "motif": "box",
+ "filename": "ss-v9-489-box-tensorsat-in-the-field",
+ "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+ "output_sha256": "a4c3b49f66170a67808f553f7876bceff2c2392ad83ed1b2c79405ec371fa1cf",
+ "path": "/downloads/plates-vol5-9/ss-v9-489-box-tensorsat-in-the-field.png"
+}

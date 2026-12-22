@@ -1,0 +1,14 @@
+{
+ "number": 512,
+ "volume": 9,
+ "chapter": 5,
+ "chapter_title": "Home Fleet Serving: The Machine as Infrastructure",
+ "tag": "C",
+ "description": "A convex hull drawn as a wire cage with its vertices marked: home Fleet Serving: The Machine as Infrastructure.",
+ "ground": "paper",
+ "motif": "hull",
+ "filename": "ss-v9-512-hull-home-fleet-serving",
+ "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+ "output_sha256": "018fcf2170ae052b8e2e029f1af8f555bf79aef34f375b23c7d24b0e5bb22f63",
+ "path": "/downloads/plates-vol5-9/ss-v9-512-hull-home-fleet-serving.png"
+}

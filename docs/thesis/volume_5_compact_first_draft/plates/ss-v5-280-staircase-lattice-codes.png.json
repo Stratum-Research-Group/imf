@@ -1,0 +1,14 @@
+{
+ "number": 280,
+ "volume": 5,
+ "chapter": 2,
+ "chapter_title": "LATTICE CODES",
+ "tag": "C",
+ "description": "A stepped solid rising in stages, each tread narrower than the last: lATTICE CODES.",
+ "ground": "paper",
+ "motif": "staircase",
+ "filename": "ss-v5-280-staircase-lattice-codes",
+ "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+ "output_sha256": "6498d99ee0b1f46153f772175097685e02fa58d7a4a0e846911d0864837293de",
+ "path": "/downloads/plates-vol5-9/ss-v5-280-staircase-lattice-codes.png"
+}

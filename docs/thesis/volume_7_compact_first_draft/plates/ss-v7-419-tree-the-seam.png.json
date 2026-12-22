@@ -1,0 +1,14 @@
+{
+ "number": 419,
+ "volume": 7,
+ "chapter": 7,
+ "chapter_title": "THE SEAM BETWEEN PROOF AND KERNEL",
+ "tag": "C",
+ "description": "A proof as a layered graph: one root, widening, then closing: tHE SEAM BETWEEN PROOF AND KERNEL.",
+ "ground": "paper",
+ "motif": "tree",
+ "filename": "ss-v7-419-tree-the-seam",
+ "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+ "output_sha256": "1bcfb11d552eef7493c918ec51bd84c58a33437e5b9c1b7d43d1c361fd7124ae",
+ "path": "/downloads/plates-vol5-9/ss-v7-419-tree-the-seam.png"
+}

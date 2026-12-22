@@ -1,0 +1,14 @@
+{
+ "number": 511,
+ "volume": 9,
+ "chapter": 5,
+ "chapter_title": "Home Fleet Serving: The Machine as Infrastructure",
+ "tag": "C",
+ "description": "A machine on a bench, its lid open, one cable running off the plate: home Fleet Serving: The Machine as Infrastructure.",
+ "ground": "paper",
+ "motif": "deploy",
+ "filename": "ss-v9-511-deploy-home-fleet-serving",
+ "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+ "output_sha256": "43490e98518096bd97d559ac98a4316179823b15241debfec29560106fb9285a",
+ "path": "/downloads/plates-vol5-9/ss-v9-511-deploy-home-fleet-serving.png"
+}

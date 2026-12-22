@@ -1,0 +1,14 @@
+{
+ "number": 286,
+ "volume": 5,
+ "chapter": 3,
+ "chapter_title": "THE MATRYOSHKA CROSS-POLYTOPE",
+ "tag": "C",
+ "description": "A band with a single half twist, drawn as one continuous line: tHE MATRYOSHKA CROSS-POLYTOPE.",
+ "ground": "paper",
+ "motif": "knot",
+ "filename": "ss-v5-286-knot-matryoshka-cross-polytope",
+ "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+ "output_sha256": "a52cd16e1e086c673c129b321fc5e0b7e16a96352e1968add0d1a7edf3acd48d",
+ "path": "/downloads/plates-vol5-9/ss-v5-286-knot-matryoshka-cross-polytope.png"
+}

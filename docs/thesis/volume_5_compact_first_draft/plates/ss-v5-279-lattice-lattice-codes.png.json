@@ -1,0 +1,14 @@
+{
+ "number": 279,
+ "volume": 5,
+ "chapter": 2,
+ "chapter_title": "LATTICE CODES",
+ "tag": "C",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior: lATTICE CODES.",
+ "ground": "paper",
+ "motif": "lattice",
+ "filename": "ss-v5-279-lattice-lattice-codes",
+ "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+ "output_sha256": "088c660b0a97650577fdd68548a6f1af5009cec4b8cf6f16c4f5743ef7d6b399",
+ "path": "/downloads/plates-vol5-9/ss-v5-279-lattice-lattice-codes.png"
+}

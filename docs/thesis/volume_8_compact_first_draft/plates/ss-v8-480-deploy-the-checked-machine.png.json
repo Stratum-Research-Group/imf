@@ -1,0 +1,14 @@
+{
+ "number": 480,
+ "volume": 8,
+ "chapter": 8,
+ "chapter_title": "The Checked Machine",
+ "tag": "C",
+ "description": "A machine on a bench, its lid open, one cable running off the plate: the Checked Machine.",
+ "ground": "paper",
+ "motif": "deploy",
+ "filename": "ss-v8-480-deploy-the-checked-machine",
+ "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+ "output_sha256": "e264e8b87e2807ccfcb1637c37f98de35b046da80e73997a7d39a5b1c44ab9f7",
+ "path": "/downloads/plates-vol5-9/ss-v8-480-deploy-the-checked-machine.png"
+}
