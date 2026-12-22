@@ -9,7 +9,7 @@
   "ground": "paper",
   "motif": "model",
   "filename": "ss-v5-273-model-weights-are-the-bill",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "11287b85de065a0575ed645f1adecf82293cbc30bd684c1dce0991fbfed7c8c4",
   "path": "/downloads/plates-vol5-9/ss-v5-273-model-weights-are-the-bill.png"
  },
@@ -23,7 +23,7 @@
   "ground": "paper",
   "motif": "cost",
   "filename": "ss-v5-274-cost-weights-are-the-bill",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "ff19284ae446df4d348ac6a2953d0ac762d32e802f72ec5790e0fbcfb87b0d89",
   "path": "/downloads/plates-vol5-9/ss-v5-274-cost-weights-are-the-bill.png"
  },
@@ -37,8 +37,8 @@
   "ground": "dark",
   "motif": "band",
   "filename": "ss-v5-275-band-weights-are-the-bill",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "956aecc85d83da7f2df52f850e8873fd8be36bd7dfc72febaf2f83b87c9613b0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "9e6cc62caf005ce72cc8f5615a40f47e456eb35061a8094b779cb036f61f920a",
   "path": "/downloads/plates-vol5-9/ss-v5-275-band-weights-are-the-bill.png"
  },
  {
@@ -51,7 +51,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-276-ground-weights-are-the-bill",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-276-ground-weights-are-the-bill.png"
  },
@@ -65,7 +65,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-277-ground-weights-are-the-bill-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-277-ground-weights-are-the-bill-2.png"
  },
@@ -79,8 +79,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v5-278-ground-weights-are-the-bill-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "2dd5f5fa31a9f36d4f95534db61e6abc8deba8c0ec79f6c9b548677e0fbbc3cf",
   "path": "/downloads/plates-vol5-9/ss-v5-278-ground-weights-are-the-bill-3.png"
  },
  {
@@ -93,7 +93,7 @@
   "ground": "paper",
   "motif": "lattice",
   "filename": "ss-v5-279-lattice-lattice-codes",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "088c660b0a97650577fdd68548a6f1af5009cec4b8cf6f16c4f5743ef7d6b399",
   "path": "/downloads/plates-vol5-9/ss-v5-279-lattice-lattice-codes.png"
  },
@@ -107,7 +107,7 @@
   "ground": "paper",
   "motif": "staircase",
   "filename": "ss-v5-280-staircase-lattice-codes",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "6498d99ee0b1f46153f772175097685e02fa58d7a4a0e846911d0864837293de",
   "path": "/downloads/plates-vol5-9/ss-v5-280-staircase-lattice-codes.png"
  },
@@ -121,8 +121,8 @@
   "ground": "dark",
   "motif": "knot",
   "filename": "ss-v5-281-knot-lattice-codes",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "94701ec8189c164d7d89e945f75d7dfc0eac6797e2d775f77e8fce1754bedf67",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "ef5785f5777ec3aba26fceca8439c86270e1509655d6aec89b0fc3245f3a7cf3",
   "path": "/downloads/plates-vol5-9/ss-v5-281-knot-lattice-codes.png"
  },
  {
@@ -135,7 +135,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-282-ground-lattice-codes",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-282-ground-lattice-codes.png"
  },
@@ -149,7 +149,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-283-ground-lattice-codes-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-283-ground-lattice-codes-2.png"
  },
@@ -163,8 +163,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v5-284-ground-lattice-codes-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "2dd5f5fa31a9f36d4f95534db61e6abc8deba8c0ec79f6c9b548677e0fbbc3cf",
   "path": "/downloads/plates-vol5-9/ss-v5-284-ground-lattice-codes-3.png"
  },
  {
@@ -177,7 +177,7 @@
   "ground": "paper",
   "motif": "lattice",
   "filename": "ss-v5-285-lattice-matryoshka-cross-polytope",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "088c660b0a97650577fdd68548a6f1af5009cec4b8cf6f16c4f5743ef7d6b399",
   "path": "/downloads/plates-vol5-9/ss-v5-285-lattice-matryoshka-cross-polytope.png"
  },
@@ -191,8 +191,8 @@
   "ground": "paper",
   "motif": "knot",
   "filename": "ss-v5-286-knot-matryoshka-cross-polytope",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a52cd16e1e086c673c129b321fc5e0b7e16a96352e1968add0d1a7edf3acd48d",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "017f729c034651faeedd9d9bb458674250b264b031f2ef1f41f6eca781668315",
   "path": "/downloads/plates-vol5-9/ss-v5-286-knot-matryoshka-cross-polytope.png"
  },
  {
@@ -205,8 +205,8 @@
   "ground": "dark",
   "motif": "hull",
   "filename": "ss-v5-287-hull-matryoshka-cross-polytope",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "69d322fa2bf5af7d20d57a8e9783f671e49939543fb0ee0feb7a4cd89b3fdcd4",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "f2dcd1fc0a0d1e4c0564fd3c2d9182edfa8b5eed7a04aad286a36949a5828fb1",
   "path": "/downloads/plates-vol5-9/ss-v5-287-hull-matryoshka-cross-polytope.png"
  },
  {
@@ -219,7 +219,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-288-ground-matryoshka-cross-polytope",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-288-ground-matryoshka-cross-polytope.png"
  },
@@ -233,7 +233,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-289-ground-matryoshka-cross-polytope-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-289-ground-matryoshka-cross-polytope-2.png"
  },
@@ -247,8 +247,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v5-290-ground-matryoshka-cross-polytope-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "2dd5f5fa31a9f36d4f95534db61e6abc8deba8c0ec79f6c9b548677e0fbbc3cf",
   "path": "/downloads/plates-vol5-9/ss-v5-290-ground-matryoshka-cross-polytope-3.png"
  },
  {
@@ -261,7 +261,7 @@
   "ground": "paper",
   "motif": "shell",
   "filename": "ss-v5-291-shell-weft-container",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "11287b85de065a0575ed645f1adecf82293cbc30bd684c1dce0991fbfed7c8c4",
   "path": "/downloads/plates-vol5-9/ss-v5-291-shell-weft-container.png"
  },
@@ -275,8 +275,8 @@
   "ground": "paper",
   "motif": "box",
   "filename": "ss-v5-292-box-weft-container",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "8f9d9cb37ab1042a269fc1d256b2b9809e2e5a92b1457e61a35c56e2e7965a82",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "c57e447dcf598965efc0f9e69f08e1ea370bb292bf697764fd1d9cf59da00482",
   "path": "/downloads/plates-vol5-9/ss-v5-292-box-weft-container.png"
  },
  {
@@ -289,8 +289,8 @@
   "ground": "dark",
   "motif": "mirror",
   "filename": "ss-v5-293-mirror-weft-container",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a4c3b49f66170a67808f553f7876bceff2c2392ad83ed1b2c79405ec371fa1cf",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "b3d236243619969e4972deeaf76c3041e31e09d86a73e006c83c55a6017266f5",
   "path": "/downloads/plates-vol5-9/ss-v5-293-mirror-weft-container.png"
  },
  {
@@ -303,7 +303,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-294-ground-weft-container",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-294-ground-weft-container.png"
  },
@@ -317,7 +317,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-295-ground-weft-container-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-295-ground-weft-container-2.png"
  },
@@ -331,8 +331,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v5-296-ground-weft-container-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "2dd5f5fa31a9f36d4f95534db61e6abc8deba8c0ec79f6c9b548677e0fbbc3cf",
   "path": "/downloads/plates-vol5-9/ss-v5-296-ground-weft-container-3.png"
  },
  {
@@ -345,8 +345,8 @@
   "ground": "paper",
   "motif": "plane",
   "filename": "ss-v5-297-plane-zero-decompression-inference",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "8f9d9cb37ab1042a269fc1d256b2b9809e2e5a92b1457e61a35c56e2e7965a82",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "9f781ef959abba7e3c7169e6cc9ff9e6c4af28353b7f775fb9466a63edc94a53",
   "path": "/downloads/plates-vol5-9/ss-v5-297-plane-zero-decompression-inference.png"
  },
  {
@@ -359,7 +359,7 @@
   "ground": "paper",
   "motif": "hull",
   "filename": "ss-v5-298-hull-zero-decompression-inference",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "088c660b0a97650577fdd68548a6f1af5009cec4b8cf6f16c4f5743ef7d6b399",
   "path": "/downloads/plates-vol5-9/ss-v5-298-hull-zero-decompression-inference.png"
  },
@@ -373,8 +373,8 @@
   "ground": "dark",
   "motif": "attention",
   "filename": "ss-v5-299-attention-zero-decompression-inference",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "7c422220ea7a05e797c924d48509aef44f62093685888d5ddbf28c3ab4f22eb5",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "fbafc4b903828a6c088f2f5d0922290dbdd13c476d6cd934199da8dd85fc8c9b",
   "path": "/downloads/plates-vol5-9/ss-v5-299-attention-zero-decompression-inference.png"
  },
  {
@@ -387,7 +387,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-300-ground-zero-decompression-inference",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-300-ground-zero-decompression-inference.png"
  },
@@ -401,7 +401,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-301-ground-zero-decompression-inference-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-301-ground-zero-decompression-inference-2.png"
  },
@@ -415,8 +415,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v5-302-ground-zero-decompression-inference-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "2dd5f5fa31a9f36d4f95534db61e6abc8deba8c0ec79f6c9b548677e0fbbc3cf",
   "path": "/downloads/plates-vol5-9/ss-v5-302-ground-zero-decompression-inference-3.png"
  },
  {
@@ -429,8 +429,8 @@
   "ground": "paper",
   "motif": "cone",
   "filename": "ss-v5-303-cone-conversion-and-quality-gates",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "bb3bc17731d08377d96bb3450b47503d412eeeab344e1a791b27400f329f81e1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "c484d0f27aa58d1558e57002187dfc4b0e54576ecdc3e8255d07b7ec791a2616",
   "path": "/downloads/plates-vol5-9/ss-v5-303-cone-conversion-and-quality-gates.png"
  },
  {
@@ -443,7 +443,7 @@
   "ground": "paper",
   "motif": "frame",
   "filename": "ss-v5-304-frame-conversion-and-quality-gates",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "30632523096d102433c3f7fbbc71c4a0057fc763f03aa9f398c17f88b82f9b61",
   "path": "/downloads/plates-vol5-9/ss-v5-304-frame-conversion-and-quality-gates.png"
  },
@@ -457,8 +457,8 @@
   "ground": "dark",
   "motif": "deploy",
   "filename": "ss-v5-305-deploy-conversion-and-quality-gates",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a4c3b49f66170a67808f553f7876bceff2c2392ad83ed1b2c79405ec371fa1cf",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "68096eb3ee8740a3f198f3a6d48fd6d18b90dd2e270d2b4f02471188e94fd16e",
   "path": "/downloads/plates-vol5-9/ss-v5-305-deploy-conversion-and-quality-gates.png"
  },
  {
@@ -471,7 +471,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-306-ground-conversion-and-quality-gates",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-306-ground-conversion-and-quality-gates.png"
  },
@@ -485,7 +485,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-307-ground-conversion-and-quality-gates-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-307-ground-conversion-and-quality-gates-2.png"
  },
@@ -499,8 +499,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v5-308-ground-conversion-and-quality-gates-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "2dd5f5fa31a9f36d4f95534db61e6abc8deba8c0ec79f6c9b548677e0fbbc3cf",
   "path": "/downloads/plates-vol5-9/ss-v5-308-ground-conversion-and-quality-gates-3.png"
  },
  {
@@ -513,8 +513,8 @@
   "ground": "paper",
   "motif": "chain",
   "filename": "ss-v5-309-chain-weft-suite",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "30632523096d102433c3f7fbbc71c4a0057fc763f03aa9f398c17f88b82f9b61",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "017f729c034651faeedd9d9bb458674250b264b031f2ef1f41f6eca781668315",
   "path": "/downloads/plates-vol5-9/ss-v5-309-chain-weft-suite.png"
  },
  {
@@ -527,7 +527,7 @@
   "ground": "paper",
   "motif": "memory",
   "filename": "ss-v5-310-memory-weft-suite",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "11287b85de065a0575ed645f1adecf82293cbc30bd684c1dce0991fbfed7c8c4",
   "path": "/downloads/plates-vol5-9/ss-v5-310-memory-weft-suite.png"
  },
@@ -541,8 +541,8 @@
   "ground": "dark",
   "motif": "stack",
   "filename": "ss-v5-311-stack-weft-suite",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "ec30a6d50f44a849130a64cb5a29f1ac31aaf3f66046ef9bcc9d390be14e41d0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "ab3e98d792895b81cad04fc93145f9d617aa2b90bd1e0333dbec7dce093ac0e4",
   "path": "/downloads/plates-vol5-9/ss-v5-311-stack-weft-suite.png"
  },
  {
@@ -555,7 +555,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-312-ground-weft-suite",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-312-ground-weft-suite.png"
  },
@@ -569,7 +569,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-313-ground-weft-suite-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-313-ground-weft-suite-2.png"
  },
@@ -583,8 +583,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v5-314-ground-weft-suite-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "2dd5f5fa31a9f36d4f95534db61e6abc8deba8c0ec79f6c9b548677e0fbbc3cf",
   "path": "/downloads/plates-vol5-9/ss-v5-314-ground-weft-suite-3.png"
  },
  {
@@ -597,7 +597,7 @@
   "ground": "paper",
   "motif": "bench",
   "filename": "ss-v5-315-bench-streaming-the-large-models",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "ff19284ae446df4d348ac6a2953d0ac762d32e802f72ec5790e0fbcfb87b0d89",
   "path": "/downloads/plates-vol5-9/ss-v5-315-bench-streaming-the-large-models.png"
  },
@@ -611,7 +611,7 @@
   "ground": "paper",
   "motif": "cost",
   "filename": "ss-v5-316-cost-streaming-the-large-models",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "ff19284ae446df4d348ac6a2953d0ac762d32e802f72ec5790e0fbcfb87b0d89",
   "path": "/downloads/plates-vol5-9/ss-v5-316-cost-streaming-the-large-models.png"
  },
@@ -625,8 +625,8 @@
   "ground": "dark",
   "motif": "shell",
   "filename": "ss-v5-317-shell-streaming-the-large-models",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "ec30a6d50f44a849130a64cb5a29f1ac31aaf3f66046ef9bcc9d390be14e41d0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "ab3e98d792895b81cad04fc93145f9d617aa2b90bd1e0333dbec7dce093ac0e4",
   "path": "/downloads/plates-vol5-9/ss-v5-317-shell-streaming-the-large-models.png"
  },
  {
@@ -639,7 +639,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-318-ground-streaming-the-large-models",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-318-ground-streaming-the-large-models.png"
  },
@@ -653,7 +653,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-319-ground-streaming-the-large-models-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-319-ground-streaming-the-large-models-2.png"
  },
@@ -667,8 +667,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v5-320-ground-streaming-the-large-models-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "2dd5f5fa31a9f36d4f95534db61e6abc8deba8c0ec79f6c9b548677e0fbbc3cf",
   "path": "/downloads/plates-vol5-9/ss-v5-320-ground-streaming-the-large-models-3.png"
  },
  {
@@ -681,7 +681,7 @@
   "ground": "paper",
   "motif": "model",
   "filename": "ss-v5-321-model-a-standard-not-a",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "11287b85de065a0575ed645f1adecf82293cbc30bd684c1dce0991fbfed7c8c4",
   "path": "/downloads/plates-vol5-9/ss-v5-321-model-a-standard-not-a.png"
  },
@@ -695,7 +695,7 @@
   "ground": "paper",
   "motif": "ring",
   "filename": "ss-v5-322-ring-a-standard-not-a",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e902c2f8e693f7ea9b28941e0b258d0ddf06211d75d9d3581df1df1d4f1534cb",
   "path": "/downloads/plates-vol5-9/ss-v5-322-ring-a-standard-not-a.png"
  },
@@ -709,8 +709,8 @@
   "ground": "dark",
   "motif": "graph",
   "filename": "ss-v5-323-graph-a-standard-not-a",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a4c3b49f66170a67808f553f7876bceff2c2392ad83ed1b2c79405ec371fa1cf",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "0893c07e4bd927bcfd8fdd74a9fb63dad1d7fbfddc95e4f4036482c3655746f0",
   "path": "/downloads/plates-vol5-9/ss-v5-323-graph-a-standard-not-a.png"
  },
  {
@@ -723,7 +723,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-324-ground-a-standard-not-a",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-324-ground-a-standard-not-a.png"
  },
@@ -737,7 +737,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v5-325-ground-a-standard-not-a-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
   "path": "/downloads/plates-vol5-9/ss-v5-325-ground-a-standard-not-a-2.png"
  },
@@ -751,8 +751,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v5-326-ground-a-standard-not-a-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "2dd5f5fa31a9f36d4f95534db61e6abc8deba8c0ec79f6c9b548677e0fbbc3cf",
   "path": "/downloads/plates-vol5-9/ss-v5-326-ground-a-standard-not-a-3.png"
  },
  {
@@ -765,8 +765,8 @@
   "ground": "dark",
   "motif": "cover",
   "filename": "ss-v5-327-cover-bit",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "2dd5f5fa31a9f36d4f95534db61e6abc8deba8c0ec79f6c9b548677e0fbbc3cf",
   "path": "/downloads/plates-vol5-9/ss-v5-327-cover-bit.png"
  },
  {
@@ -779,7 +779,7 @@
   "ground": "paper",
   "motif": "model",
   "filename": "ss-v6-328-model-weights-that-are-structure",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "6ac09ac36096abba4f44b81cd72c79f3d1a534a3f097cf94637ef51565ba721a",
   "path": "/downloads/plates-vol5-9/ss-v6-328-model-weights-that-are-structure.png"
  },
@@ -793,7 +793,7 @@
   "ground": "paper",
   "motif": "field",
   "filename": "ss-v6-329-field-weights-that-are-structure",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-329-field-weights-that-are-structure.png"
  },
@@ -807,8 +807,8 @@
   "ground": "dark",
   "motif": "band",
   "filename": "ss-v6-330-band-weights-that-are-structure",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "956aecc85d83da7f2df52f850e8873fd8be36bd7dfc72febaf2f83b87c9613b0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "ff15911eb2246e62baa04f2c4172b2261d46f67139cffd5fb54d991bd325b610",
   "path": "/downloads/plates-vol5-9/ss-v6-330-band-weights-that-are-structure.png"
  },
  {
@@ -821,7 +821,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-331-ground-weights-that-are-structure",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-331-ground-weights-that-are-structure.png"
  },
@@ -835,7 +835,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-332-ground-weights-that-are-structure-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-332-ground-weights-that-are-structure-2.png"
  },
@@ -849,8 +849,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v6-333-ground-weights-that-are-structure-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "8961da117de6afcff37ba8aa93ff6233f4a25da572cf664e38f3c85a69dce8af",
   "path": "/downloads/plates-vol5-9/ss-v6-333-ground-weights-that-are-structure-3.png"
  },
  {
@@ -863,8 +863,8 @@
   "ground": "paper",
   "motif": "box",
   "filename": "ss-v6-334-box-hypercube-cell",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a60909c61e28faa64eda20733b1f94856d1af07c4cf8ca782e3df55cede8b0e9",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "d52a97b65b490ac963fa66ba631c9164cae3d814eb96ef59e67f26413a2f8f21",
   "path": "/downloads/plates-vol5-9/ss-v6-334-box-hypercube-cell.png"
  },
  {
@@ -877,7 +877,7 @@
   "ground": "paper",
   "motif": "lattice",
   "filename": "ss-v6-335-lattice-hypercube-cell",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e49b7ec0f2a918079a3a28b46594d5ebb24272f6fb9e1e53ef4ce1f43ae58c9e",
   "path": "/downloads/plates-vol5-9/ss-v6-335-lattice-hypercube-cell.png"
  },
@@ -891,8 +891,8 @@
   "ground": "dark",
   "motif": "knot",
   "filename": "ss-v6-336-knot-hypercube-cell",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "94701ec8189c164d7d89e945f75d7dfc0eac6797e2d775f77e8fce1754bedf67",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "807e486118a3fc891fefc32571eb42d33171b1f209c8bddca9caaa71f19aaf8f",
   "path": "/downloads/plates-vol5-9/ss-v6-336-knot-hypercube-cell.png"
  },
  {
@@ -905,7 +905,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-337-ground-hypercube-cell",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-337-ground-hypercube-cell.png"
  },
@@ -919,7 +919,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-338-ground-hypercube-cell-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-338-ground-hypercube-cell-2.png"
  },
@@ -933,8 +933,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v6-339-ground-hypercube-cell-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "8961da117de6afcff37ba8aa93ff6233f4a25da572cf664e38f3c85a69dce8af",
   "path": "/downloads/plates-vol5-9/ss-v6-339-ground-hypercube-cell-3.png"
  },
  {
@@ -947,7 +947,7 @@
   "ground": "paper",
   "motif": "stack",
   "filename": "ss-v6-340-stack-teaching-the-cache",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "6ac09ac36096abba4f44b81cd72c79f3d1a534a3f097cf94637ef51565ba721a",
   "path": "/downloads/plates-vol5-9/ss-v6-340-stack-teaching-the-cache.png"
  },
@@ -961,8 +961,8 @@
   "ground": "paper",
   "motif": "box",
   "filename": "ss-v6-341-box-teaching-the-cache",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a60909c61e28faa64eda20733b1f94856d1af07c4cf8ca782e3df55cede8b0e9",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "d52a97b65b490ac963fa66ba631c9164cae3d814eb96ef59e67f26413a2f8f21",
   "path": "/downloads/plates-vol5-9/ss-v6-341-box-teaching-the-cache.png"
  },
  {
@@ -975,8 +975,8 @@
   "ground": "dark",
   "motif": "wave",
   "filename": "ss-v6-342-wave-teaching-the-cache",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "956aecc85d83da7f2df52f850e8873fd8be36bd7dfc72febaf2f83b87c9613b0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "0d153834f8ca63294f85c75830bc8b9ea1ea1167b37485f38663ae0bfd5e2a64",
   "path": "/downloads/plates-vol5-9/ss-v6-342-wave-teaching-the-cache.png"
  },
  {
@@ -989,7 +989,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-343-ground-teaching-the-cache",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-343-ground-teaching-the-cache.png"
  },
@@ -1003,7 +1003,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-344-ground-teaching-the-cache-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-344-ground-teaching-the-cache-2.png"
  },
@@ -1017,8 +1017,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v6-345-ground-teaching-the-cache-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "8961da117de6afcff37ba8aa93ff6233f4a25da572cf664e38f3c85a69dce8af",
   "path": "/downloads/plates-vol5-9/ss-v6-345-ground-teaching-the-cache-3.png"
  },
  {
@@ -1031,8 +1031,8 @@
   "ground": "paper",
   "motif": "swarm",
   "filename": "ss-v6-346-swarm-distillation-honestly",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "f3acceac057fa9ba09a17843c7df8e0167f30bf991c2c2c219827b4b8803bf55",
   "path": "/downloads/plates-vol5-9/ss-v6-346-swarm-distillation-honestly.png"
  },
  {
@@ -1045,8 +1045,8 @@
   "ground": "paper",
   "motif": "fork",
   "filename": "ss-v6-347-fork-distillation-honestly",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "f48412213caada857575e6206aa734d8f34768c661702cbbf8e7b5d0a3796ce1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "36b3ff2d6d179c8051e4f8f911545dadcdd727593005ecf0d0ac7bace4a16113",
   "path": "/downloads/plates-vol5-9/ss-v6-347-fork-distillation-honestly.png"
  },
  {
@@ -1059,8 +1059,8 @@
   "ground": "dark",
   "motif": "mirror",
   "filename": "ss-v6-348-mirror-distillation-honestly",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a4c3b49f66170a67808f553f7876bceff2c2392ad83ed1b2c79405ec371fa1cf",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "d2a43ad828795eac77a4131360e50d780d8fb2336d96914c454152a8731c531a",
   "path": "/downloads/plates-vol5-9/ss-v6-348-mirror-distillation-honestly.png"
  },
  {
@@ -1073,7 +1073,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-349-ground-distillation-honestly",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-349-ground-distillation-honestly.png"
  },
@@ -1087,7 +1087,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-350-ground-distillation-honestly-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-350-ground-distillation-honestly-2.png"
  },
@@ -1101,8 +1101,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v6-351-ground-distillation-honestly-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "8961da117de6afcff37ba8aa93ff6233f4a25da572cf664e38f3c85a69dce8af",
   "path": "/downloads/plates-vol5-9/ss-v6-351-ground-distillation-honestly-3.png"
  },
  {
@@ -1115,8 +1115,8 @@
   "ground": "paper",
   "motif": "plane",
   "filename": "ss-v6-352-plane-flagship-recipe",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a60909c61e28faa64eda20733b1f94856d1af07c4cf8ca782e3df55cede8b0e9",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "f375b7c067e19e2556bfa0abfa2648d080fd21b861af1c9d94ed97ef7fa85059",
   "path": "/downloads/plates-vol5-9/ss-v6-352-plane-flagship-recipe.png"
  },
  {
@@ -1129,7 +1129,7 @@
   "ground": "paper",
   "motif": "hull",
   "filename": "ss-v6-353-hull-flagship-recipe",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e49b7ec0f2a918079a3a28b46594d5ebb24272f6fb9e1e53ef4ce1f43ae58c9e",
   "path": "/downloads/plates-vol5-9/ss-v6-353-hull-flagship-recipe.png"
  },
@@ -1143,8 +1143,8 @@
   "ground": "dark",
   "motif": "attention",
   "filename": "ss-v6-354-attention-flagship-recipe",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "7c422220ea7a05e797c924d48509aef44f62093685888d5ddbf28c3ab4f22eb5",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "493747995101694194449dfd09f90ba8ec86117c29d43a6912b6d7ea2278dc61",
   "path": "/downloads/plates-vol5-9/ss-v6-354-attention-flagship-recipe.png"
  },
  {
@@ -1157,7 +1157,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-355-ground-flagship-recipe",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-355-ground-flagship-recipe.png"
  },
@@ -1171,7 +1171,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-356-ground-flagship-recipe-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-356-ground-flagship-recipe-2.png"
  },
@@ -1185,8 +1185,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v6-357-ground-flagship-recipe-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "8961da117de6afcff37ba8aa93ff6233f4a25da572cf664e38f3c85a69dce8af",
   "path": "/downloads/plates-vol5-9/ss-v6-357-ground-flagship-recipe-3.png"
  },
  {
@@ -1199,8 +1199,8 @@
   "ground": "paper",
   "motif": "cone",
   "filename": "ss-v6-358-cone-uncrossing-identity",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "f48412213caada857575e6206aa734d8f34768c661702cbbf8e7b5d0a3796ce1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "9385e2929aeffc5d7872bab1ae0927532c09089ae6e3d5eabc33fee9f9ce6cf0",
   "path": "/downloads/plates-vol5-9/ss-v6-358-cone-uncrossing-identity.png"
  },
  {
@@ -1213,7 +1213,7 @@
   "ground": "paper",
   "motif": "frame",
   "filename": "ss-v6-359-frame-uncrossing-identity",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "2a60f3cb7227aae5ec83740e5a49faff230ea9ff6f31a8ef4527edcbbf722f59",
   "path": "/downloads/plates-vol5-9/ss-v6-359-frame-uncrossing-identity.png"
  },
@@ -1227,8 +1227,8 @@
   "ground": "dark",
   "motif": "deploy",
   "filename": "ss-v6-360-deploy-uncrossing-identity",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a4c3b49f66170a67808f553f7876bceff2c2392ad83ed1b2c79405ec371fa1cf",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "034829e7dfc72d4cb7693a8f1fcbc0349ba4b37f90d109e3133d1ad5a23f08ef",
   "path": "/downloads/plates-vol5-9/ss-v6-360-deploy-uncrossing-identity.png"
  },
  {
@@ -1241,7 +1241,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-361-ground-uncrossing-identity",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-361-ground-uncrossing-identity.png"
  },
@@ -1255,7 +1255,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-362-ground-uncrossing-identity-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-362-ground-uncrossing-identity-2.png"
  },
@@ -1269,8 +1269,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v6-363-ground-uncrossing-identity-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "8961da117de6afcff37ba8aa93ff6233f4a25da572cf664e38f3c85a69dce8af",
   "path": "/downloads/plates-vol5-9/ss-v6-363-ground-uncrossing-identity-3.png"
  },
  {
@@ -1283,7 +1283,7 @@
   "ground": "paper",
   "motif": "attention",
   "filename": "ss-v6-364-attention-measured-against-flash",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "6cdf8c0c447089627d2702eebbae93d0936af9d4e66b57cb66bd7c01516a027a",
   "path": "/downloads/plates-vol5-9/ss-v6-364-attention-measured-against-flash.png"
  },
@@ -1297,7 +1297,7 @@
   "ground": "paper",
   "motif": "memory",
   "filename": "ss-v6-365-memory-measured-against-flash",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "6ac09ac36096abba4f44b81cd72c79f3d1a534a3f097cf94637ef51565ba721a",
   "path": "/downloads/plates-vol5-9/ss-v6-365-memory-measured-against-flash.png"
  },
@@ -1311,8 +1311,8 @@
   "ground": "dark",
   "motif": "stack",
   "filename": "ss-v6-366-stack-measured-against-flash",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "ec30a6d50f44a849130a64cb5a29f1ac31aaf3f66046ef9bcc9d390be14e41d0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "284a918e045964551c77272f1f4d4b5b821078328f55e711f569b84759a58b2b",
   "path": "/downloads/plates-vol5-9/ss-v6-366-stack-measured-against-flash.png"
  },
  {
@@ -1325,7 +1325,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-367-ground-measured-against-flash",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-367-ground-measured-against-flash.png"
  },
@@ -1339,7 +1339,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-368-ground-measured-against-flash-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-368-ground-measured-against-flash-2.png"
  },
@@ -1353,8 +1353,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v6-369-ground-measured-against-flash-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "8961da117de6afcff37ba8aa93ff6233f4a25da572cf664e38f3c85a69dce8af",
   "path": "/downloads/plates-vol5-9/ss-v6-369-ground-measured-against-flash-3.png"
  },
  {
@@ -1367,7 +1367,7 @@
   "ground": "paper",
   "motif": "bench",
   "filename": "ss-v6-370-bench-trillion-entry-scaling",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "6cdf8c0c447089627d2702eebbae93d0936af9d4e66b57cb66bd7c01516a027a",
   "path": "/downloads/plates-vol5-9/ss-v6-370-bench-trillion-entry-scaling.png"
  },
@@ -1381,7 +1381,7 @@
   "ground": "paper",
   "motif": "cost",
   "filename": "ss-v6-371-cost-trillion-entry-scaling",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "6cdf8c0c447089627d2702eebbae93d0936af9d4e66b57cb66bd7c01516a027a",
   "path": "/downloads/plates-vol5-9/ss-v6-371-cost-trillion-entry-scaling.png"
  },
@@ -1395,8 +1395,8 @@
   "ground": "dark",
   "motif": "shell",
   "filename": "ss-v6-372-shell-trillion-entry-scaling",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "ec30a6d50f44a849130a64cb5a29f1ac31aaf3f66046ef9bcc9d390be14e41d0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "284a918e045964551c77272f1f4d4b5b821078328f55e711f569b84759a58b2b",
   "path": "/downloads/plates-vol5-9/ss-v6-372-shell-trillion-entry-scaling.png"
  },
  {
@@ -1409,7 +1409,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-373-ground-trillion-entry-scaling",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-373-ground-trillion-entry-scaling.png"
  },
@@ -1423,7 +1423,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-374-ground-trillion-entry-scaling-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-374-ground-trillion-entry-scaling-2.png"
  },
@@ -1437,8 +1437,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v6-375-ground-trillion-entry-scaling-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "8961da117de6afcff37ba8aa93ff6233f4a25da572cf664e38f3c85a69dce8af",
   "path": "/downloads/plates-vol5-9/ss-v6-375-ground-trillion-entry-scaling-3.png"
  },
  {
@@ -1451,7 +1451,7 @@
   "ground": "paper",
   "motif": "model",
   "filename": "ss-v6-376-model-deciding-experiment",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "6ac09ac36096abba4f44b81cd72c79f3d1a534a3f097cf94637ef51565ba721a",
   "path": "/downloads/plates-vol5-9/ss-v6-376-model-deciding-experiment.png"
  },
@@ -1465,7 +1465,7 @@
   "ground": "paper",
   "motif": "ring",
   "filename": "ss-v6-377-ring-deciding-experiment",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "edadd2c567147924b58c6cfb420973ff53ac96de15467240a8dacd9a0b40b4fb",
   "path": "/downloads/plates-vol5-9/ss-v6-377-ring-deciding-experiment.png"
  },
@@ -1479,8 +1479,8 @@
   "ground": "dark",
   "motif": "graph",
   "filename": "ss-v6-378-graph-deciding-experiment",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a4c3b49f66170a67808f553f7876bceff2c2392ad83ed1b2c79405ec371fa1cf",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "95831d69353f87bbf4dea6ab283d2106db32e8a71e746805ac94c7da5383e728",
   "path": "/downloads/plates-vol5-9/ss-v6-378-graph-deciding-experiment.png"
  },
  {
@@ -1493,7 +1493,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-379-ground-deciding-experiment",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-379-ground-deciding-experiment.png"
  },
@@ -1507,7 +1507,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v6-380-ground-deciding-experiment-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "5a94b050e315c49b36621dd4dc383aa1c5673be3ebb13c824c221d199d0f29b5",
   "path": "/downloads/plates-vol5-9/ss-v6-380-ground-deciding-experiment-2.png"
  },
@@ -1521,8 +1521,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v6-381-ground-deciding-experiment-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "8961da117de6afcff37ba8aa93ff6233f4a25da572cf664e38f3c85a69dce8af",
   "path": "/downloads/plates-vol5-9/ss-v6-381-ground-deciding-experiment-3.png"
  },
  {
@@ -1535,8 +1535,8 @@
   "ground": "dark",
   "motif": "cover",
   "filename": "ss-v6-382-cover-cell",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "8961da117de6afcff37ba8aa93ff6233f4a25da572cf664e38f3c85a69dce8af",
   "path": "/downloads/plates-vol5-9/ss-v6-382-cover-cell.png"
  },
  {
@@ -1549,8 +1549,8 @@
   "ground": "paper",
   "motif": "lattice",
   "filename": "ss-v7-383-lattice-the-three-audits",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "31260f132e543234df15856afb9f9d67204911d95777c162a063afb3e361c833",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1c0cc438d199f96d300011ba05738502615f29362066ae5c2aefc71e89ea19c2",
   "path": "/downloads/plates-vol5-9/ss-v7-383-lattice-the-three-audits.png"
  },
  {
@@ -1563,8 +1563,8 @@
   "ground": "paper",
   "motif": "field",
   "filename": "ss-v7-384-field-the-three-audits",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-384-field-the-three-audits.png"
  },
  {
@@ -1577,8 +1577,8 @@
   "ground": "dark",
   "motif": "band",
   "filename": "ss-v7-385-band-the-three-audits",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "da5041a6519a49b3136500ee02958da3705ca6192ecccaeed172facd95c56610",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "fd6679e3fdda4faa7143deb99b0f71dab046010ca514a850db1ff546f27426f0",
   "path": "/downloads/plates-vol5-9/ss-v7-385-band-the-three-audits.png"
  },
  {
@@ -1591,8 +1591,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-386-ground-the-three-audits",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-386-ground-the-three-audits.png"
  },
  {
@@ -1605,8 +1605,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-387-ground-the-three-audits-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-387-ground-the-three-audits-2.png"
  },
  {
@@ -1619,8 +1619,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v7-388-ground-the-three-audits-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "73a2ad7d5ce6372d8829f4b013bff7447035a6e0de1f357b56b7e706b50a5061",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1c7b35bba9953d7fa7889346e584e77e733c902f7a0538cec2cc757b79d87a26",
   "path": "/downloads/plates-vol5-9/ss-v7-388-ground-the-three-audits-3.png"
  },
  {
@@ -1633,8 +1633,8 @@
   "ground": "paper",
   "motif": "ledger",
   "filename": "ss-v7-389-ledger-the-genuine-core",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "fd5239523241e247a129513ceff941ff7e8b76f6fdd1d4e762ef416037fbf07c",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1342d10fa5c8ff9406bb2c5f4e947ec385fdae7e8d3ee00f72fadfe5319464bd",
   "path": "/downloads/plates-vol5-9/ss-v7-389-ledger-the-genuine-core.png"
  },
  {
@@ -1647,8 +1647,8 @@
   "ground": "paper",
   "motif": "staircase",
   "filename": "ss-v7-390-staircase-the-genuine-core",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "29f62d78de59febfae705a4d389f2794aa27ab4e651198853f6f52bc84b3bceb",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "f165d8064832e8ad697db9b20482a6f8ed76720f6be2f158be9cb609bb42a7c5",
   "path": "/downloads/plates-vol5-9/ss-v7-390-staircase-the-genuine-core.png"
  },
  {
@@ -1661,8 +1661,8 @@
   "ground": "dark",
   "motif": "knot",
   "filename": "ss-v7-391-knot-the-genuine-core",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "fe446817cfe035da34f752e6e186765010050098d132248b78060e7f1b9ba98d",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "3dfec48b3b403fe664739ac33d4d34c7b57ed56b732a197b36019dd8089ee02f",
   "path": "/downloads/plates-vol5-9/ss-v7-391-knot-the-genuine-core.png"
  },
  {
@@ -1675,8 +1675,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-392-ground-the-genuine-core",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-392-ground-the-genuine-core.png"
  },
  {
@@ -1689,8 +1689,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-393-ground-the-genuine-core-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-393-ground-the-genuine-core-2.png"
  },
  {
@@ -1703,8 +1703,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v7-394-ground-the-genuine-core-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "73a2ad7d5ce6372d8829f4b013bff7447035a6e0de1f357b56b7e706b50a5061",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1c7b35bba9953d7fa7889346e584e77e733c902f7a0538cec2cc757b79d87a26",
   "path": "/downloads/plates-vol5-9/ss-v7-394-ground-the-genuine-core-3.png"
  },
  {
@@ -1717,8 +1717,8 @@
   "ground": "paper",
   "motif": "tower",
   "filename": "ss-v7-395-tower-the-vacuous-shell",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "1de860d3f7cfe37376de26aba6d95b8d2c90317e7f2ce817ff2c8d023bdda887",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "58298e0e8f102614c89d91f7c28f602fbc44cac4955b7018775f9974331aaab4",
   "path": "/downloads/plates-vol5-9/ss-v7-395-tower-the-vacuous-shell.png"
  },
  {
@@ -1731,8 +1731,8 @@
   "ground": "paper",
   "motif": "box",
   "filename": "ss-v7-396-box-the-vacuous-shell",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "1bcfb11d552eef7493c918ec51bd84c58a33437e5b9c1b7d43d1c361fd7124ae",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "7b7a3ebd3ea34bcbff6481519ac827c2e2ca37eef86215000654899160d9d1da",
   "path": "/downloads/plates-vol5-9/ss-v7-396-box-the-vacuous-shell.png"
  },
  {
@@ -1745,8 +1745,8 @@
   "ground": "dark",
   "motif": "wave",
   "filename": "ss-v7-397-wave-the-vacuous-shell",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "da5041a6519a49b3136500ee02958da3705ca6192ecccaeed172facd95c56610",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "596c6f4bea83108f32b9c5140731135b8f4442f25902746808f138127b59a34d",
   "path": "/downloads/plates-vol5-9/ss-v7-397-wave-the-vacuous-shell.png"
  },
  {
@@ -1759,8 +1759,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-398-ground-the-vacuous-shell",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-398-ground-the-vacuous-shell.png"
  },
  {
@@ -1773,8 +1773,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-399-ground-the-vacuous-shell-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-399-ground-the-vacuous-shell-2.png"
  },
  {
@@ -1787,8 +1787,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v7-400-ground-the-vacuous-shell-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "73a2ad7d5ce6372d8829f4b013bff7447035a6e0de1f357b56b7e706b50a5061",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1c7b35bba9953d7fa7889346e584e77e733c902f7a0538cec2cc757b79d87a26",
   "path": "/downloads/plates-vol5-9/ss-v7-400-ground-the-vacuous-shell-3.png"
  },
  {
@@ -1801,8 +1801,8 @@
   "ground": "paper",
   "motif": "tree",
   "filename": "ss-v7-401-tree-the-audit-instrument",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "1bcfb11d552eef7493c918ec51bd84c58a33437e5b9c1b7d43d1c361fd7124ae",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "080b2095de6082979d3b746c2bc2180e97bd9687afdc9becdb0a78833dd6a738",
   "path": "/downloads/plates-vol5-9/ss-v7-401-tree-the-audit-instrument.png"
  },
  {
@@ -1815,8 +1815,8 @@
   "ground": "paper",
   "motif": "bench",
   "filename": "ss-v7-402-bench-the-audit-instrument",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "fd5239523241e247a129513ceff941ff7e8b76f6fdd1d4e762ef416037fbf07c",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "74c9e93009219d961dc2b437816cf1e01a142fae693a5ed823ec18ceb6e19c2f",
   "path": "/downloads/plates-vol5-9/ss-v7-402-bench-the-audit-instrument.png"
  },
  {
@@ -1829,8 +1829,8 @@
   "ground": "dark",
   "motif": "mirror",
   "filename": "ss-v7-403-mirror-the-audit-instrument",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "96c25b41e7f9370ce1a8a7e2c7296207ac58bdded97d77b23c8288c8db1626d5",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "913f93ae294df860c1b5f310585585d2f45fbf9223a39641328d52726efdb45e",
   "path": "/downloads/plates-vol5-9/ss-v7-403-mirror-the-audit-instrument.png"
  },
  {
@@ -1843,8 +1843,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-404-ground-the-audit-instrument",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-404-ground-the-audit-instrument.png"
  },
  {
@@ -1857,8 +1857,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-405-ground-the-audit-instrument-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-405-ground-the-audit-instrument-2.png"
  },
  {
@@ -1871,8 +1871,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v7-406-ground-the-audit-instrument-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "73a2ad7d5ce6372d8829f4b013bff7447035a6e0de1f357b56b7e706b50a5061",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1c7b35bba9953d7fa7889346e584e77e733c902f7a0538cec2cc757b79d87a26",
   "path": "/downloads/plates-vol5-9/ss-v7-406-ground-the-audit-instrument-3.png"
  },
  {
@@ -1885,8 +1885,8 @@
   "ground": "paper",
   "motif": "plane",
   "filename": "ss-v7-407-plane-the-weft-formalsuite",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "1bcfb11d552eef7493c918ec51bd84c58a33437e5b9c1b7d43d1c361fd7124ae",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "2e50b4933791c4c73be98e518895ef33c75e93b3689c374d0e34f0a05ffc0b0e",
   "path": "/downloads/plates-vol5-9/ss-v7-407-plane-the-weft-formalsuite.png"
  },
  {
@@ -1899,8 +1899,8 @@
   "ground": "paper",
   "motif": "hull",
   "filename": "ss-v7-408-hull-the-weft-formalsuite",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "31260f132e543234df15856afb9f9d67204911d95777c162a063afb3e361c833",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1c0cc438d199f96d300011ba05738502615f29362066ae5c2aefc71e89ea19c2",
   "path": "/downloads/plates-vol5-9/ss-v7-408-hull-the-weft-formalsuite.png"
  },
  {
@@ -1913,8 +1913,8 @@
   "ground": "dark",
   "motif": "attention",
   "filename": "ss-v7-409-attention-the-weft-formalsuite",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "7bac1643549c52cf6d565181614fd10e24b05f05f07e56dbee1ca395ed44a49f",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "cf66218b8293c3bd3bc57f47650f57d3662776a6229bff995d91726f5f18a737",
   "path": "/downloads/plates-vol5-9/ss-v7-409-attention-the-weft-formalsuite.png"
  },
  {
@@ -1927,8 +1927,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-410-ground-the-weft-formalsuite",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-410-ground-the-weft-formalsuite.png"
  },
  {
@@ -1941,8 +1941,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-411-ground-the-weft-formalsuite-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-411-ground-the-weft-formalsuite-2.png"
  },
  {
@@ -1955,8 +1955,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v7-412-ground-the-weft-formalsuite-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "73a2ad7d5ce6372d8829f4b013bff7447035a6e0de1f357b56b7e706b50a5061",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1c7b35bba9953d7fa7889346e584e77e733c902f7a0538cec2cc757b79d87a26",
   "path": "/downloads/plates-vol5-9/ss-v7-412-ground-the-weft-formalsuite-3.png"
  },
  {
@@ -1969,8 +1969,8 @@
   "ground": "paper",
   "motif": "cone",
   "filename": "ss-v7-413-cone-falsification-protocols",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "1de860d3f7cfe37376de26aba6d95b8d2c90317e7f2ce817ff2c8d023bdda887",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "c4db9eb3c050aab6b81e806d3523315be6fed9c4cb32ea784a3b790e545fed1e",
   "path": "/downloads/plates-vol5-9/ss-v7-413-cone-falsification-protocols.png"
  },
  {
@@ -1983,8 +1983,8 @@
   "ground": "paper",
   "motif": "frame",
   "filename": "ss-v7-414-frame-falsification-protocols",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "83bb6f4992ec5acd490a22ca345ef85c313737431d07246e69af56fc744b5e49",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "d12858648c6c2badab9bcc710600d3e0bf04d1cd0c93dd48e154954d322e6365",
   "path": "/downloads/plates-vol5-9/ss-v7-414-frame-falsification-protocols.png"
  },
  {
@@ -1997,8 +1997,8 @@
   "ground": "dark",
   "motif": "deploy",
   "filename": "ss-v7-415-deploy-falsification-protocols",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "96c25b41e7f9370ce1a8a7e2c7296207ac58bdded97d77b23c8288c8db1626d5",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "281b66bfd20e6ef95ee451b2388f12dbce605bd5947f8a43cf0a78ca5880cfb8",
   "path": "/downloads/plates-vol5-9/ss-v7-415-deploy-falsification-protocols.png"
  },
  {
@@ -2011,8 +2011,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-416-ground-falsification-protocols",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-416-ground-falsification-protocols.png"
  },
  {
@@ -2025,8 +2025,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-417-ground-falsification-protocols-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-417-ground-falsification-protocols-2.png"
  },
  {
@@ -2039,8 +2039,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v7-418-ground-falsification-protocols-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "73a2ad7d5ce6372d8829f4b013bff7447035a6e0de1f357b56b7e706b50a5061",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1c7b35bba9953d7fa7889346e584e77e733c902f7a0538cec2cc757b79d87a26",
   "path": "/downloads/plates-vol5-9/ss-v7-418-ground-falsification-protocols-3.png"
  },
  {
@@ -2053,8 +2053,8 @@
   "ground": "paper",
   "motif": "tree",
   "filename": "ss-v7-419-tree-the-seam",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "1bcfb11d552eef7493c918ec51bd84c58a33437e5b9c1b7d43d1c361fd7124ae",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "080b2095de6082979d3b746c2bc2180e97bd9687afdc9becdb0a78833dd6a738",
   "path": "/downloads/plates-vol5-9/ss-v7-419-tree-the-seam.png"
  },
  {
@@ -2067,8 +2067,8 @@
   "ground": "paper",
   "motif": "memory",
   "filename": "ss-v7-420-memory-the-seam",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "823f2e7de34c2235ac15a9dd19f07e4e428b01733c8fad1886053b5693d254f6",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "749ff2019c8e55bea09ee5e45b3cfef1f1158aeabec189cd23c6c12eb13d2b4b",
   "path": "/downloads/plates-vol5-9/ss-v7-420-memory-the-seam.png"
  },
  {
@@ -2081,8 +2081,8 @@
   "ground": "dark",
   "motif": "stack",
   "filename": "ss-v7-421-stack-the-seam",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "7ac677371d51b6b10d8d34f41d14f678527547164db797766dd5227140350e66",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1ec965584bb94427a50561e4caebb522519e8e3baf801b10928b3bf70f981740",
   "path": "/downloads/plates-vol5-9/ss-v7-421-stack-the-seam.png"
  },
  {
@@ -2095,8 +2095,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-422-ground-the-seam",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-422-ground-the-seam.png"
  },
  {
@@ -2109,8 +2109,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-423-ground-the-seam-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-423-ground-the-seam-2.png"
  },
  {
@@ -2123,8 +2123,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v7-424-ground-the-seam-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "73a2ad7d5ce6372d8829f4b013bff7447035a6e0de1f357b56b7e706b50a5061",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1c7b35bba9953d7fa7889346e584e77e733c902f7a0538cec2cc757b79d87a26",
   "path": "/downloads/plates-vol5-9/ss-v7-424-ground-the-seam-3.png"
  },
  {
@@ -2137,8 +2137,8 @@
   "ground": "paper",
   "motif": "ledger",
   "filename": "ss-v7-425-ledger-the-claim-census",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "fd5239523241e247a129513ceff941ff7e8b76f6fdd1d4e762ef416037fbf07c",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1342d10fa5c8ff9406bb2c5f4e947ec385fdae7e8d3ee00f72fadfe5319464bd",
   "path": "/downloads/plates-vol5-9/ss-v7-425-ledger-the-claim-census.png"
  },
  {
@@ -2151,8 +2151,8 @@
   "ground": "paper",
   "motif": "cost",
   "filename": "ss-v7-426-cost-the-claim-census",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "fd5239523241e247a129513ceff941ff7e8b76f6fdd1d4e762ef416037fbf07c",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "74c9e93009219d961dc2b437816cf1e01a142fae693a5ed823ec18ceb6e19c2f",
   "path": "/downloads/plates-vol5-9/ss-v7-426-cost-the-claim-census.png"
  },
  {
@@ -2165,8 +2165,8 @@
   "ground": "dark",
   "motif": "shell",
   "filename": "ss-v7-427-shell-the-claim-census",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "7ac677371d51b6b10d8d34f41d14f678527547164db797766dd5227140350e66",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1ec965584bb94427a50561e4caebb522519e8e3baf801b10928b3bf70f981740",
   "path": "/downloads/plates-vol5-9/ss-v7-427-shell-the-claim-census.png"
  },
  {
@@ -2179,8 +2179,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-428-ground-the-claim-census",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-428-ground-the-claim-census.png"
  },
  {
@@ -2193,8 +2193,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-429-ground-the-claim-census-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-429-ground-the-claim-census-2.png"
  },
  {
@@ -2207,8 +2207,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v7-430-ground-the-claim-census-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "73a2ad7d5ce6372d8829f4b013bff7447035a6e0de1f357b56b7e706b50a5061",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1c7b35bba9953d7fa7889346e584e77e733c902f7a0538cec2cc757b79d87a26",
   "path": "/downloads/plates-vol5-9/ss-v7-430-ground-the-claim-census-3.png"
  },
  {
@@ -2221,8 +2221,8 @@
   "ground": "paper",
   "motif": "tree",
   "filename": "ss-v7-431-tree-closing-the-ledger",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "1bcfb11d552eef7493c918ec51bd84c58a33437e5b9c1b7d43d1c361fd7124ae",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "080b2095de6082979d3b746c2bc2180e97bd9687afdc9becdb0a78833dd6a738",
   "path": "/downloads/plates-vol5-9/ss-v7-431-tree-closing-the-ledger.png"
  },
  {
@@ -2235,8 +2235,8 @@
   "ground": "paper",
   "motif": "ledger",
   "filename": "ss-v7-432-ledger-closing-the-ledger",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "fd5239523241e247a129513ceff941ff7e8b76f6fdd1d4e762ef416037fbf07c",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1342d10fa5c8ff9406bb2c5f4e947ec385fdae7e8d3ee00f72fadfe5319464bd",
   "path": "/downloads/plates-vol5-9/ss-v7-432-ledger-closing-the-ledger.png"
  },
  {
@@ -2249,8 +2249,8 @@
   "ground": "dark",
   "motif": "bench",
   "filename": "ss-v7-433-bench-closing-the-ledger",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "7bac1643549c52cf6d565181614fd10e24b05f05f07e56dbee1ca395ed44a49f",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "cf66218b8293c3bd3bc57f47650f57d3662776a6229bff995d91726f5f18a737",
   "path": "/downloads/plates-vol5-9/ss-v7-433-bench-closing-the-ledger.png"
  },
  {
@@ -2263,8 +2263,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-434-ground-closing-the-ledger",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-434-ground-closing-the-ledger.png"
  },
  {
@@ -2277,8 +2277,8 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v7-435-ground-closing-the-ledger-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "3f67ed54c60de49be05baf9af44be865cf76eb25b9727abbae6c2fd4ead8be96",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "de15d32571725bd2b14415e4505514187aaa38829387a6642afdb6083ffcaaf4",
   "path": "/downloads/plates-vol5-9/ss-v7-435-ground-closing-the-ledger-2.png"
  },
  {
@@ -2291,8 +2291,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v7-436-ground-closing-the-ledger-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "73a2ad7d5ce6372d8829f4b013bff7447035a6e0de1f357b56b7e706b50a5061",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1c7b35bba9953d7fa7889346e584e77e733c902f7a0538cec2cc757b79d87a26",
   "path": "/downloads/plates-vol5-9/ss-v7-436-ground-closing-the-ledger-3.png"
  },
  {
@@ -2305,8 +2305,8 @@
   "ground": "dark",
   "motif": "cover",
   "filename": "ss-v7-437-cover-ledger",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "73a2ad7d5ce6372d8829f4b013bff7447035a6e0de1f357b56b7e706b50a5061",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1c7b35bba9953d7fa7889346e584e77e733c902f7a0538cec2cc757b79d87a26",
   "path": "/downloads/plates-vol5-9/ss-v7-437-cover-ledger.png"
  },
  {
@@ -2319,8 +2319,8 @@
   "ground": "paper",
   "motif": "ledger",
   "filename": "ss-v8-438-ledger-the-sovereignty-claim",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "7eb8129210f8b2b4cef088ad2db19cfe0c95df14c67a4040dc3ba356327baf60",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "81f1355fcaee677727ad814a4b626539c36e648325b11e73639f87b1c3d73b0d",
   "path": "/downloads/plates-vol5-9/ss-v8-438-ledger-the-sovereignty-claim.png"
  },
  {
@@ -2333,7 +2333,7 @@
   "ground": "paper",
   "motif": "field",
   "filename": "ss-v8-439-field-the-sovereignty-claim",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-439-field-the-sovereignty-claim.png"
  },
@@ -2347,8 +2347,8 @@
   "ground": "dark",
   "motif": "band",
   "filename": "ss-v8-440-band-the-sovereignty-claim",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "956aecc85d83da7f2df52f850e8873fd8be36bd7dfc72febaf2f83b87c9613b0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "12e63dad47bf92fafd5c358ae24d9f5c526cd608a3b2693e7251b527007407af",
   "path": "/downloads/plates-vol5-9/ss-v8-440-band-the-sovereignty-claim.png"
  },
  {
@@ -2361,7 +2361,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-441-ground-the-sovereignty-claim",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-441-ground-the-sovereignty-claim.png"
  },
@@ -2375,7 +2375,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-442-ground-the-sovereignty-claim-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-442-ground-the-sovereignty-claim-2.png"
  },
@@ -2389,8 +2389,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v8-443-ground-the-sovereignty-claim-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "d07fad8ff99c7960652f930aff8cbdb0ec8ff4a2b950bbee519f39c7a2b35788",
   "path": "/downloads/plates-vol5-9/ss-v8-443-ground-the-sovereignty-claim-3.png"
  },
  {
@@ -2403,7 +2403,7 @@
   "ground": "paper",
   "motif": "shell",
   "filename": "ss-v8-444-shell-the-container",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e1782e68ee5bd235401100e3324c655317a938e441bfce1e63a42fb12b8c0abe",
   "path": "/downloads/plates-vol5-9/ss-v8-444-shell-the-container.png"
  },
@@ -2417,8 +2417,8 @@
   "ground": "paper",
   "motif": "box",
   "filename": "ss-v8-445-box-the-container",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "e264e8b87e2807ccfcb1637c37f98de35b046da80e73997a7d39a5b1c44ab9f7",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "bb8d1b50d7f0c602fb2f72a7614eb3ab91d45c639e267ddf30fb89ccdd387d94",
   "path": "/downloads/plates-vol5-9/ss-v8-445-box-the-container.png"
  },
  {
@@ -2431,8 +2431,8 @@
   "ground": "dark",
   "motif": "knot",
   "filename": "ss-v8-446-knot-the-container",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "94701ec8189c164d7d89e945f75d7dfc0eac6797e2d775f77e8fce1754bedf67",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "51d22e666f2d6933204af2523b89cd677ae1c946e13156a6233ced7d9d1d5352",
   "path": "/downloads/plates-vol5-9/ss-v8-446-knot-the-container.png"
  },
  {
@@ -2445,7 +2445,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-447-ground-the-container",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-447-ground-the-container.png"
  },
@@ -2459,7 +2459,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-448-ground-the-container-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-448-ground-the-container-2.png"
  },
@@ -2473,8 +2473,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v8-449-ground-the-container-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "d07fad8ff99c7960652f930aff8cbdb0ec8ff4a2b950bbee519f39c7a2b35788",
   "path": "/downloads/plates-vol5-9/ss-v8-449-ground-the-container-3.png"
  },
  {
@@ -2487,7 +2487,7 @@
   "ground": "paper",
   "motif": "tower",
   "filename": "ss-v8-450-tower-measured-and-unmeasured",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "df220fcb2779ffb357615fefa25ebbe79a09ba2bde7e8955d6a369897f8f360c",
   "path": "/downloads/plates-vol5-9/ss-v8-450-tower-measured-and-unmeasured.png"
  },
@@ -2501,8 +2501,8 @@
   "ground": "paper",
   "motif": "box",
   "filename": "ss-v8-451-box-measured-and-unmeasured",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "e264e8b87e2807ccfcb1637c37f98de35b046da80e73997a7d39a5b1c44ab9f7",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "bb8d1b50d7f0c602fb2f72a7614eb3ab91d45c639e267ddf30fb89ccdd387d94",
   "path": "/downloads/plates-vol5-9/ss-v8-451-box-measured-and-unmeasured.png"
  },
  {
@@ -2515,8 +2515,8 @@
   "ground": "dark",
   "motif": "wave",
   "filename": "ss-v8-452-wave-measured-and-unmeasured",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "956aecc85d83da7f2df52f850e8873fd8be36bd7dfc72febaf2f83b87c9613b0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "2b1acfc1ca117b6a4f4c33b86b8e0ef4caffe1767f5323bbd9088afeffe7f810",
   "path": "/downloads/plates-vol5-9/ss-v8-452-wave-measured-and-unmeasured.png"
  },
  {
@@ -2529,7 +2529,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-453-ground-measured-and-unmeasured",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-453-ground-measured-and-unmeasured.png"
  },
@@ -2543,7 +2543,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-454-ground-measured-and-unmeasured-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-454-ground-measured-and-unmeasured-2.png"
  },
@@ -2557,8 +2557,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v8-455-ground-measured-and-unmeasured-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "d07fad8ff99c7960652f930aff8cbdb0ec8ff4a2b950bbee519f39c7a2b35788",
   "path": "/downloads/plates-vol5-9/ss-v8-455-ground-measured-and-unmeasured-3.png"
  },
  {
@@ -2571,8 +2571,8 @@
   "ground": "paper",
   "motif": "swarm",
   "filename": "ss-v8-456-swarm-local-first",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "ad4f081f2d515c051221fe1e4d0a85c806872fe4bcfcfd17279c2e4a4c393a18",
   "path": "/downloads/plates-vol5-9/ss-v8-456-swarm-local-first.png"
  },
  {
@@ -2585,8 +2585,8 @@
   "ground": "paper",
   "motif": "fork",
   "filename": "ss-v8-457-fork-local-first",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "df220fcb2779ffb357615fefa25ebbe79a09ba2bde7e8955d6a369897f8f360c",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "5ecec0df048037ba7b0249b0c89245e66604f887f23f759a5de00a6353a86e94",
   "path": "/downloads/plates-vol5-9/ss-v8-457-fork-local-first.png"
  },
  {
@@ -2599,8 +2599,8 @@
   "ground": "dark",
   "motif": "mirror",
   "filename": "ss-v8-458-mirror-local-first",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a4c3b49f66170a67808f553f7876bceff2c2392ad83ed1b2c79405ec371fa1cf",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "be800ab00c47d425cdc6cb2dfa0e24c91aa4586b53af59969245599a3896f365",
   "path": "/downloads/plates-vol5-9/ss-v8-458-mirror-local-first.png"
  },
  {
@@ -2613,7 +2613,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-459-ground-local-first",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-459-ground-local-first.png"
  },
@@ -2627,7 +2627,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-460-ground-local-first-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-460-ground-local-first-2.png"
  },
@@ -2641,8 +2641,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v8-461-ground-local-first-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "d07fad8ff99c7960652f930aff8cbdb0ec8ff4a2b950bbee519f39c7a2b35788",
   "path": "/downloads/plates-vol5-9/ss-v8-461-ground-local-first-3.png"
  },
  {
@@ -2655,7 +2655,7 @@
   "ground": "paper",
   "motif": "cost",
   "filename": "ss-v8-462-cost-the-economics",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "7eb8129210f8b2b4cef088ad2db19cfe0c95df14c67a4040dc3ba356327baf60",
   "path": "/downloads/plates-vol5-9/ss-v8-462-cost-the-economics.png"
  },
@@ -2669,7 +2669,7 @@
   "ground": "paper",
   "motif": "hull",
   "filename": "ss-v8-463-hull-the-economics",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "674427de77f9f39e10c3ebc6ff4064a59be954f47f37ccc50459f7f1361785ce",
   "path": "/downloads/plates-vol5-9/ss-v8-463-hull-the-economics.png"
  },
@@ -2683,8 +2683,8 @@
   "ground": "dark",
   "motif": "attention",
   "filename": "ss-v8-464-attention-the-economics",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "7c422220ea7a05e797c924d48509aef44f62093685888d5ddbf28c3ab4f22eb5",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1a0ca5267b15818ee8799f9ef36ab02927a66d0219491e7d9ea63444b4d5fbf1",
   "path": "/downloads/plates-vol5-9/ss-v8-464-attention-the-economics.png"
  },
  {
@@ -2697,7 +2697,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-465-ground-the-economics",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-465-ground-the-economics.png"
  },
@@ -2711,7 +2711,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-466-ground-the-economics-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-466-ground-the-economics-2.png"
  },
@@ -2725,8 +2725,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v8-467-ground-the-economics-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "d07fad8ff99c7960652f930aff8cbdb0ec8ff4a2b950bbee519f39c7a2b35788",
   "path": "/downloads/plates-vol5-9/ss-v8-467-ground-the-economics-3.png"
  },
  {
@@ -2739,8 +2739,8 @@
   "ground": "paper",
   "motif": "cone",
   "filename": "ss-v8-468-cone-self-modification",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "df220fcb2779ffb357615fefa25ebbe79a09ba2bde7e8955d6a369897f8f360c",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "1b0a87419a396baf3f4345b93918e9b8d152a66d89fffaec0dde495ef43c3458",
   "path": "/downloads/plates-vol5-9/ss-v8-468-cone-self-modification.png"
  },
  {
@@ -2753,7 +2753,7 @@
   "ground": "paper",
   "motif": "frame",
   "filename": "ss-v8-469-frame-self-modification",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "54272a4ff9827081d75cf6238013d8063f0d29df5ff0204a4b74c18cc803bef2",
   "path": "/downloads/plates-vol5-9/ss-v8-469-frame-self-modification.png"
  },
@@ -2767,8 +2767,8 @@
   "ground": "dark",
   "motif": "deploy",
   "filename": "ss-v8-470-deploy-self-modification",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a4c3b49f66170a67808f553f7876bceff2c2392ad83ed1b2c79405ec371fa1cf",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "b0c1ede5a49f9ecff443938f21896fb2d33c9281189afb2977c3a17f7a804ebf",
   "path": "/downloads/plates-vol5-9/ss-v8-470-deploy-self-modification.png"
  },
  {
@@ -2781,7 +2781,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-471-ground-self-modification",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-471-ground-self-modification.png"
  },
@@ -2795,7 +2795,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-472-ground-self-modification-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-472-ground-self-modification-2.png"
  },
@@ -2809,8 +2809,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v8-473-ground-self-modification-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "d07fad8ff99c7960652f930aff8cbdb0ec8ff4a2b950bbee519f39c7a2b35788",
   "path": "/downloads/plates-vol5-9/ss-v8-473-ground-self-modification-3.png"
  },
  {
@@ -2823,8 +2823,8 @@
   "ground": "paper",
   "motif": "chain",
   "filename": "ss-v8-474-chain-the-limits",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "54272a4ff9827081d75cf6238013d8063f0d29df5ff0204a4b74c18cc803bef2",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "cf9337d0032ef5dfab36289364ff0fc620decb98e49455e6a23fbede53eb9121",
   "path": "/downloads/plates-vol5-9/ss-v8-474-chain-the-limits.png"
  },
  {
@@ -2837,7 +2837,7 @@
   "ground": "paper",
   "motif": "memory",
   "filename": "ss-v8-475-memory-the-limits",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e1782e68ee5bd235401100e3324c655317a938e441bfce1e63a42fb12b8c0abe",
   "path": "/downloads/plates-vol5-9/ss-v8-475-memory-the-limits.png"
  },
@@ -2851,8 +2851,8 @@
   "ground": "dark",
   "motif": "stack",
   "filename": "ss-v8-476-stack-the-limits",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "ec30a6d50f44a849130a64cb5a29f1ac31aaf3f66046ef9bcc9d390be14e41d0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "33125f8d1e37f58f1a9ea5f60542fffff9203d86631af2a52b1d3503d49ac2c4",
   "path": "/downloads/plates-vol5-9/ss-v8-476-stack-the-limits.png"
  },
  {
@@ -2865,7 +2865,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-477-ground-the-limits",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-477-ground-the-limits.png"
  },
@@ -2879,7 +2879,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-478-ground-the-limits-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-478-ground-the-limits-2.png"
  },
@@ -2893,8 +2893,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v8-479-ground-the-limits-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "d07fad8ff99c7960652f930aff8cbdb0ec8ff4a2b950bbee519f39c7a2b35788",
   "path": "/downloads/plates-vol5-9/ss-v8-479-ground-the-limits-3.png"
  },
  {
@@ -2907,8 +2907,8 @@
   "ground": "paper",
   "motif": "deploy",
   "filename": "ss-v8-480-deploy-the-checked-machine",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "e264e8b87e2807ccfcb1637c37f98de35b046da80e73997a7d39a5b1c44ab9f7",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "bb8d1b50d7f0c602fb2f72a7614eb3ab91d45c639e267ddf30fb89ccdd387d94",
   "path": "/downloads/plates-vol5-9/ss-v8-480-deploy-the-checked-machine.png"
  },
  {
@@ -2921,7 +2921,7 @@
   "ground": "paper",
   "motif": "cost",
   "filename": "ss-v8-481-cost-the-checked-machine",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "7eb8129210f8b2b4cef088ad2db19cfe0c95df14c67a4040dc3ba356327baf60",
   "path": "/downloads/plates-vol5-9/ss-v8-481-cost-the-checked-machine.png"
  },
@@ -2935,8 +2935,8 @@
   "ground": "dark",
   "motif": "shell",
   "filename": "ss-v8-482-shell-the-checked-machine",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "ec30a6d50f44a849130a64cb5a29f1ac31aaf3f66046ef9bcc9d390be14e41d0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "33125f8d1e37f58f1a9ea5f60542fffff9203d86631af2a52b1d3503d49ac2c4",
   "path": "/downloads/plates-vol5-9/ss-v8-482-shell-the-checked-machine.png"
  },
  {
@@ -2949,7 +2949,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-483-ground-the-checked-machine",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-483-ground-the-checked-machine.png"
  },
@@ -2963,7 +2963,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v8-484-ground-the-checked-machine-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "e939047b9111544ef679c572cc59978e553e809266e40571da8db1e05235cd5a",
   "path": "/downloads/plates-vol5-9/ss-v8-484-ground-the-checked-machine-2.png"
  },
@@ -2977,8 +2977,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v8-485-ground-the-checked-machine-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "d07fad8ff99c7960652f930aff8cbdb0ec8ff4a2b950bbee519f39c7a2b35788",
   "path": "/downloads/plates-vol5-9/ss-v8-485-ground-the-checked-machine-3.png"
  },
  {
@@ -2991,8 +2991,8 @@
   "ground": "dark",
   "motif": "cover",
   "filename": "ss-v8-486-cover-container",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "d07fad8ff99c7960652f930aff8cbdb0ec8ff4a2b950bbee519f39c7a2b35788",
   "path": "/downloads/plates-vol5-9/ss-v8-486-cover-container.png"
  },
  {
@@ -3005,7 +3005,7 @@
   "ground": "paper",
   "motif": "field",
   "filename": "ss-v9-487-field-tensorsat-in-the-field",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-487-field-tensorsat-in-the-field.png"
  },
@@ -3019,7 +3019,7 @@
   "ground": "paper",
   "motif": "tower",
   "filename": "ss-v9-488-tower-tensorsat-in-the-field",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "08d2a1e37fbdf368b7568d48bc8047bdbd4f93cac04c047d2a4fa4c966d5899a",
   "path": "/downloads/plates-vol5-9/ss-v9-488-tower-tensorsat-in-the-field.png"
  },
@@ -3033,8 +3033,8 @@
   "ground": "dark",
   "motif": "box",
   "filename": "ss-v9-489-box-tensorsat-in-the-field",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a4c3b49f66170a67808f553f7876bceff2c2392ad83ed1b2c79405ec371fa1cf",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "ef87e45bdf4b93a66db91074ab0033f9b8299ec7f667d604efcb234519251c86",
   "path": "/downloads/plates-vol5-9/ss-v9-489-box-tensorsat-in-the-field.png"
  },
  {
@@ -3047,7 +3047,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-490-ground-tensorsat-in-the-field",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-490-ground-tensorsat-in-the-field.png"
  },
@@ -3061,7 +3061,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-491-ground-tensorsat-in-the-field-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-491-ground-tensorsat-in-the-field-2.png"
  },
@@ -3075,8 +3075,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v9-492-ground-tensorsat-in-the-field-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "b27bc25ddbfc6382719e43c47fa71c4dabcf2b2f28affc7bd47861f0af8e4f91",
   "path": "/downloads/plates-vol5-9/ss-v9-492-ground-tensorsat-in-the-field-3.png"
  },
  {
@@ -3089,8 +3089,8 @@
   "ground": "paper",
   "motif": "ledger",
   "filename": "ss-v9-493-ledger-constraint-problems",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "49368fad557bafa9429291b74c7394ac8f4d958cd3f50cb84d6ea973f96a2901",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "bc52c77143a585840419b5d59df34e9c9ba4d7e6635850cfb94abddce11ffe44",
   "path": "/downloads/plates-vol5-9/ss-v9-493-ledger-constraint-problems.png"
  },
  {
@@ -3103,7 +3103,7 @@
   "ground": "paper",
   "motif": "staircase",
   "filename": "ss-v9-494-staircase-constraint-problems",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "d81c73a9d1d1c7d23b2657a72ae64210d8398fbaca1d2dc90f185a22bef34665",
   "path": "/downloads/plates-vol5-9/ss-v9-494-staircase-constraint-problems.png"
  },
@@ -3117,8 +3117,8 @@
   "ground": "dark",
   "motif": "knot",
   "filename": "ss-v9-495-knot-constraint-problems",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "94701ec8189c164d7d89e945f75d7dfc0eac6797e2d775f77e8fce1754bedf67",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "09490d8a51c98ba04363a1c5a5fa00025e327f77bbbd00577a9d75800920fbdd",
   "path": "/downloads/plates-vol5-9/ss-v9-495-knot-constraint-problems.png"
  },
  {
@@ -3131,7 +3131,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-496-ground-constraint-problems",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-496-ground-constraint-problems.png"
  },
@@ -3145,7 +3145,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-497-ground-constraint-problems-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-497-ground-constraint-problems-2.png"
  },
@@ -3159,8 +3159,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v9-498-ground-constraint-problems-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "b27bc25ddbfc6382719e43c47fa71c4dabcf2b2f28affc7bd47861f0af8e4f91",
   "path": "/downloads/plates-vol5-9/ss-v9-498-ground-constraint-problems-3.png"
  },
  {
@@ -3173,7 +3173,7 @@
   "ground": "paper",
   "motif": "tower",
   "filename": "ss-v9-499-tower-wcsp-westdene",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "08d2a1e37fbdf368b7568d48bc8047bdbd4f93cac04c047d2a4fa4c966d5899a",
   "path": "/downloads/plates-vol5-9/ss-v9-499-tower-wcsp-westdene.png"
  },
@@ -3187,8 +3187,8 @@
   "ground": "paper",
   "motif": "box",
   "filename": "ss-v9-500-box-wcsp-westdene",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "43490e98518096bd97d559ac98a4316179823b15241debfec29560106fb9285a",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "e79de0db5c4586aea9f5b66a29fbb04a3f5b4ff354b85b9ad5f88dfeaa583898",
   "path": "/downloads/plates-vol5-9/ss-v9-500-box-wcsp-westdene.png"
  },
  {
@@ -3201,8 +3201,8 @@
   "ground": "dark",
   "motif": "wave",
   "filename": "ss-v9-501-wave-wcsp-westdene",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "956aecc85d83da7f2df52f850e8873fd8be36bd7dfc72febaf2f83b87c9613b0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "ce374f1b1453fac861a465926701c352fd1c10fa237372847b050b2ffd947033",
   "path": "/downloads/plates-vol5-9/ss-v9-501-wave-wcsp-westdene.png"
  },
  {
@@ -3215,7 +3215,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-502-ground-wcsp-westdene",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-502-ground-wcsp-westdene.png"
  },
@@ -3229,7 +3229,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-503-ground-wcsp-westdene-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-503-ground-wcsp-westdene-2.png"
  },
@@ -3243,8 +3243,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v9-504-ground-wcsp-westdene-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "b27bc25ddbfc6382719e43c47fa71c4dabcf2b2f28affc7bd47861f0af8e4f91",
   "path": "/downloads/plates-vol5-9/ss-v9-504-ground-wcsp-westdene-3.png"
  },
  {
@@ -3257,8 +3257,8 @@
   "ground": "paper",
   "motif": "swarm",
   "filename": "ss-v9-505-swarm-stratum-eunomia",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "47a6617b0df510e29109d095f0c68c5333da5ac9862f130f7f9fc362034f794a",
   "path": "/downloads/plates-vol5-9/ss-v9-505-swarm-stratum-eunomia.png"
  },
  {
@@ -3271,8 +3271,8 @@
   "ground": "paper",
   "motif": "fork",
   "filename": "ss-v9-506-fork-stratum-eunomia",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "08d2a1e37fbdf368b7568d48bc8047bdbd4f93cac04c047d2a4fa4c966d5899a",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "30e68c3611c1702d506c9ec8595746d5138e72258afa0f130f2add9347822e7d",
   "path": "/downloads/plates-vol5-9/ss-v9-506-fork-stratum-eunomia.png"
  },
  {
@@ -3285,8 +3285,8 @@
   "ground": "dark",
   "motif": "mirror",
   "filename": "ss-v9-507-mirror-stratum-eunomia",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a4c3b49f66170a67808f553f7876bceff2c2392ad83ed1b2c79405ec371fa1cf",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "f3966b20d9fa23212283830ebaaf294e09b67fd3bd219fc3e59364850e1d43da",
   "path": "/downloads/plates-vol5-9/ss-v9-507-mirror-stratum-eunomia.png"
  },
  {
@@ -3299,7 +3299,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-508-ground-stratum-eunomia",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-508-ground-stratum-eunomia.png"
  },
@@ -3313,7 +3313,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-509-ground-stratum-eunomia-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-509-ground-stratum-eunomia-2.png"
  },
@@ -3327,8 +3327,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v9-510-ground-stratum-eunomia-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "b27bc25ddbfc6382719e43c47fa71c4dabcf2b2f28affc7bd47861f0af8e4f91",
   "path": "/downloads/plates-vol5-9/ss-v9-510-ground-stratum-eunomia-3.png"
  },
  {
@@ -3341,8 +3341,8 @@
   "ground": "paper",
   "motif": "deploy",
   "filename": "ss-v9-511-deploy-home-fleet-serving",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "43490e98518096bd97d559ac98a4316179823b15241debfec29560106fb9285a",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "e79de0db5c4586aea9f5b66a29fbb04a3f5b4ff354b85b9ad5f88dfeaa583898",
   "path": "/downloads/plates-vol5-9/ss-v9-511-deploy-home-fleet-serving.png"
  },
  {
@@ -3355,7 +3355,7 @@
   "ground": "paper",
   "motif": "hull",
   "filename": "ss-v9-512-hull-home-fleet-serving",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "018fcf2170ae052b8e2e029f1af8f555bf79aef34f375b23c7d24b0e5bb22f63",
   "path": "/downloads/plates-vol5-9/ss-v9-512-hull-home-fleet-serving.png"
  },
@@ -3369,8 +3369,8 @@
   "ground": "dark",
   "motif": "attention",
   "filename": "ss-v9-513-attention-home-fleet-serving",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "7c422220ea7a05e797c924d48509aef44f62093685888d5ddbf28c3ab4f22eb5",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "f5ed5bcc8f63352b191188b9fd71c66a4476442b85884735c6443d497e7dc7fa",
   "path": "/downloads/plates-vol5-9/ss-v9-513-attention-home-fleet-serving.png"
  },
  {
@@ -3383,7 +3383,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-514-ground-home-fleet-serving",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-514-ground-home-fleet-serving.png"
  },
@@ -3397,7 +3397,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-515-ground-home-fleet-serving-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-515-ground-home-fleet-serving-2.png"
  },
@@ -3411,8 +3411,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v9-516-ground-home-fleet-serving-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "b27bc25ddbfc6382719e43c47fa71c4dabcf2b2f28affc7bd47861f0af8e4f91",
   "path": "/downloads/plates-vol5-9/ss-v9-516-ground-home-fleet-serving-3.png"
  },
  {
@@ -3425,8 +3425,8 @@
   "ground": "paper",
   "motif": "knot",
   "filename": "ss-v9-517-knot-the-review-loop",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "ab91699e23dc8450f201bdb00b769f751f8f1eeae7ba0efe0c439e3a06db64f7",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "ccc6d2f944cce50a758db10ba653f78cfd2461bb607c7da675a89532155cf3e6",
   "path": "/downloads/plates-vol5-9/ss-v9-517-knot-the-review-loop.png"
  },
  {
@@ -3439,7 +3439,7 @@
   "ground": "paper",
   "motif": "frame",
   "filename": "ss-v9-518-frame-the-review-loop",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "17287c8f21b77360fce33234afd208f7484f3aa0f7e2521a1d662657eea60403",
   "path": "/downloads/plates-vol5-9/ss-v9-518-frame-the-review-loop.png"
  },
@@ -3453,8 +3453,8 @@
   "ground": "dark",
   "motif": "deploy",
   "filename": "ss-v9-519-deploy-the-review-loop",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "a4c3b49f66170a67808f553f7876bceff2c2392ad83ed1b2c79405ec371fa1cf",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "ef87e45bdf4b93a66db91074ab0033f9b8299ec7f667d604efcb234519251c86",
   "path": "/downloads/plates-vol5-9/ss-v9-519-deploy-the-review-loop.png"
  },
  {
@@ -3467,7 +3467,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-520-ground-the-review-loop",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-520-ground-the-review-loop.png"
  },
@@ -3481,7 +3481,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-521-ground-the-review-loop-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-521-ground-the-review-loop-2.png"
  },
@@ -3495,8 +3495,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v9-522-ground-the-review-loop-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "b27bc25ddbfc6382719e43c47fa71c4dabcf2b2f28affc7bd47861f0af8e4f91",
   "path": "/downloads/plates-vol5-9/ss-v9-522-ground-the-review-loop-3.png"
  },
  {
@@ -3509,7 +3509,7 @@
   "ground": "paper",
   "motif": "staircase",
   "filename": "ss-v9-523-staircase-the-gym",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "d81c73a9d1d1c7d23b2657a72ae64210d8398fbaca1d2dc90f185a22bef34665",
   "path": "/downloads/plates-vol5-9/ss-v9-523-staircase-the-gym.png"
  },
@@ -3523,7 +3523,7 @@
   "ground": "paper",
   "motif": "model",
   "filename": "ss-v9-524-model-the-gym",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "cc6c3b8aad9e8cf0f4cb6e4b4560f3685f551383e0c2e82d682222264c8e6cc2",
   "path": "/downloads/plates-vol5-9/ss-v9-524-model-the-gym.png"
  },
@@ -3537,8 +3537,8 @@
   "ground": "dark",
   "motif": "stack",
   "filename": "ss-v9-525-stack-the-gym",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "ec30a6d50f44a849130a64cb5a29f1ac31aaf3f66046ef9bcc9d390be14e41d0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "441d3e1066439ddeead95c45d080a144b637ebdab03615c2f831c553d7e3b698",
   "path": "/downloads/plates-vol5-9/ss-v9-525-stack-the-gym.png"
  },
  {
@@ -3551,7 +3551,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-526-ground-the-gym",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-526-ground-the-gym.png"
  },
@@ -3565,7 +3565,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-527-ground-the-gym-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-527-ground-the-gym-2.png"
  },
@@ -3579,8 +3579,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v9-528-ground-the-gym-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "b27bc25ddbfc6382719e43c47fa71c4dabcf2b2f28affc7bd47861f0af8e4f91",
   "path": "/downloads/plates-vol5-9/ss-v9-528-ground-the-gym-3.png"
  },
  {
@@ -3593,7 +3593,7 @@
   "ground": "paper",
   "motif": "bench",
   "filename": "ss-v9-529-bench-the-imf-deployment-checklist",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "49368fad557bafa9429291b74c7394ac8f4d958cd3f50cb84d6ea973f96a2901",
   "path": "/downloads/plates-vol5-9/ss-v9-529-bench-the-imf-deployment-checklist.png"
  },
@@ -3607,7 +3607,7 @@
   "ground": "paper",
   "motif": "cost",
   "filename": "ss-v9-530-cost-the-imf-deployment-checklist",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "49368fad557bafa9429291b74c7394ac8f4d958cd3f50cb84d6ea973f96a2901",
   "path": "/downloads/plates-vol5-9/ss-v9-530-cost-the-imf-deployment-checklist.png"
  },
@@ -3621,8 +3621,8 @@
   "ground": "dark",
   "motif": "shell",
   "filename": "ss-v9-531-shell-the-imf-deployment-checklist",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "ec30a6d50f44a849130a64cb5a29f1ac31aaf3f66046ef9bcc9d390be14e41d0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "441d3e1066439ddeead95c45d080a144b637ebdab03615c2f831c553d7e3b698",
   "path": "/downloads/plates-vol5-9/ss-v9-531-shell-the-imf-deployment-checklist.png"
  },
  {
@@ -3635,7 +3635,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-532-ground-the-imf-deployment-checklist",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-532-ground-the-imf-deployment-checklist.png"
  },
@@ -3649,7 +3649,7 @@
   "ground": "paper",
   "motif": "ground",
   "filename": "ss-v9-533-ground-the-imf-deployment-checklist-2",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
   "output_sha256": "193e3d7619c8bde7d70f379d9227e3dfb83071b436589c6321933a31a4dfa31a",
   "path": "/downloads/plates-vol5-9/ss-v9-533-ground-the-imf-deployment-checklist-2.png"
  },
@@ -3663,8 +3663,8 @@
   "ground": "dark",
   "motif": "ground",
   "filename": "ss-v9-534-ground-the-imf-deployment-checklist-3",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "b27bc25ddbfc6382719e43c47fa71c4dabcf2b2f28affc7bd47861f0af8e4f91",
   "path": "/downloads/plates-vol5-9/ss-v9-534-ground-the-imf-deployment-checklist-3.png"
  },
  {
@@ -3677,8 +3677,8 @@
   "ground": "dark",
   "motif": "cover",
   "filename": "ss-v9-535-cover-field",
-  "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
-  "output_sha256": "09484373ca954c3d97c1bc5863bf6025886652d46d4c2f6b86bbde7a722077a1",
+  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+  "output_sha256": "b27bc25ddbfc6382719e43c47fa71c4dabcf2b2f28affc7bd47861f0af8e4f91",
   "path": "/downloads/plates-vol5-9/ss-v9-535-cover-field.png"
  }
 ]

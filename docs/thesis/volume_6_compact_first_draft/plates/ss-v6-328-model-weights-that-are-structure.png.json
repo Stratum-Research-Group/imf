@@ -8,7 +8,7 @@
  "ground": "paper",
  "motif": "model",
  "filename": "ss-v6-328-model-weights-that-are-structure",
- "generator_sha256": "1530f9f1a0a8c462da11fbc8a28ddd73d886dfc36b87f88332593e760eaf08c0",
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
  "output_sha256": "6ac09ac36096abba4f44b81cd72c79f3d1a534a3f097cf94637ef51565ba721a",
  "path": "/downloads/plates-vol5-9/ss-v6-328-model-weights-that-are-structure.png"
 }
