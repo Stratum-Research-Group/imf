@@ -8,7 +8,7 @@
  "motif": "graph",
  "ground": "paper",
  "filename": "ss-v9-508-graph-home-fleet-serving",
- "description": "A routing graph of nodes and slots with the live edges drawn solid: the serving procedure, with its evidence attached.",
+ "description": "A routing graph of nodes and slots with the live edges drawn solid. Section: \"the serving procedure, with its evidence attached\".",
  "anchor": "The serving procedure, with its evidence attached",
  "chapter_words": 770,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
