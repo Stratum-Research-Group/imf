@@ -1,0 +1,17 @@
+{
+ "number": 508,
+ "volume": 9,
+ "chapter": 5,
+ "chapter_title": "5.1 What serving the fleet means here",
+ "chapter_path": "volume_9_compact_first_draft/Sacred_Sanctum_Vol9_ch05_home_fleet_serving.txt",
+ "tag": "C",
+ "motif": "graph",
+ "ground": "paper",
+ "filename": "ss-v9-508-graph-home-fleet-serving",
+ "description": "A routing graph of nodes and slots with the live edges drawn solid: the serving procedure, with its evidence attached.",
+ "anchor": "The serving procedure, with its evidence attached",
+ "chapter_words": 770,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "2e3fca6df1478d3c01f64a64feb43beae26a31433c868f46519d637ca92b26be",
+ "path": "ss-v9-508-graph-home-fleet-serving.png"
+}

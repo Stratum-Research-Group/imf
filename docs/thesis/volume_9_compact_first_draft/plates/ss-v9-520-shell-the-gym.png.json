@@ -1,0 +1,17 @@
+{
+ "number": 520,
+ "volume": 9,
+ "chapter": 7,
+ "chapter_title": "7.1 What the gym is",
+ "chapter_path": "volume_9_compact_first_draft/Sacred_Sanctum_Vol9_ch07_the_gym.txt",
+ "tag": "C",
+ "motif": "shell",
+ "ground": "paper",
+ "filename": "ss-v9-520-shell-the-gym",
+ "description": "A shell cut open to show its nested layers, one seam left open: the endpoints versus the manifest.",
+ "anchor": "What the gym is",
+ "chapter_words": 1047,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "cc064d3b820755285eb9ab72e58591958e8267d1079572df7ec67cc28e5f825e",
+ "path": "ss-v9-520-shell-the-gym.png"
+}

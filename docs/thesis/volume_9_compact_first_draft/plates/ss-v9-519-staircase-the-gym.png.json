@@ -1,0 +1,17 @@
+{
+ "number": 519,
+ "volume": 9,
+ "chapter": 7,
+ "chapter_title": "7.1 What the gym is",
+ "chapter_path": "volume_9_compact_first_draft/Sacred_Sanctum_Vol9_ch07_the_gym.txt",
+ "tag": "C",
+ "motif": "staircase",
+ "ground": "paper",
+ "filename": "ss-v9-519-staircase-the-gym",
+ "description": "A stepped solid rising in stages, each tread narrower than the last: what the gym is.",
+ "anchor": "What the gym is",
+ "chapter_words": 1047,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "d3c08e7b6b1a39a3a317586ee10141a60bf65b705aad4a0ecc3ffc31d4a8e0b9",
+ "path": "ss-v9-519-staircase-the-gym.png"
+}

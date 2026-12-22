@@ -1,0 +1,17 @@
+{
+ "number": 485,
+ "volume": 9,
+ "chapter": 1,
+ "chapter_title": "1.1 What the system is",
+ "chapter_path": "volume_9_compact_first_draft/Sacred_Sanctum_Vol9_ch01_tensorsat_in_the_field.txt",
+ "tag": "C",
+ "motif": "shell",
+ "ground": "dark",
+ "filename": "ss-v9-485-shell-tensorsat-in-the-field",
+ "description": "A shell cut open to show its nested layers, one seam left open: chapter Summary and Formal Manifest.",
+ "anchor": "What the benchmarks claim, labeled",
+ "chapter_words": 922,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "a2c6a555e335bc688d9c99e10de6d670fa6f16eddd4e84d82a615ba2c5ac4afb",
+ "path": "ss-v9-485-shell-tensorsat-in-the-field.png"
+}

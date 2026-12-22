@@ -1,0 +1,17 @@
+{
+ "number": 483,
+ "volume": 9,
+ "chapter": 1,
+ "chapter_title": "1.1 What the system is",
+ "chapter_path": "volume_9_compact_first_draft/Sacred_Sanctum_Vol9_ch01_tensorsat_in_the_field.txt",
+ "tag": "C",
+ "motif": "bars",
+ "ground": "paper",
+ "filename": "ss-v9-483-bars-tensorsat-in-the-field",
+ "description": "A bench of instruments in a row, one gauge reading past its mark: what the benchmarks claim, labeled.",
+ "anchor": "What the benchmarks claim, labeled",
+ "chapter_words": 922,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "883263acf9924b176aa90aa2a256dfa547946bd4900ac6f7a68750cc11194a64",
+ "path": "ss-v9-483-bars-tensorsat-in-the-field.png"
+}

@@ -1,0 +1,17 @@
+{
+ "number": 504,
+ "volume": 9,
+ "chapter": 4,
+ "chapter_title": "4.1 The system",
+ "chapter_path": "volume_9_compact_first_draft/Sacred_Sanctum_Vol9_ch04_stratum_eunomia.txt",
+ "tag": "A",
+ "motif": "field",
+ "ground": "paper",
+ "filename": "ss-v9-504-ground-stratum-eunomia",
+ "description": "A sphere wireframe over a band of surface points.",
+ "anchor": "Chapter Summary and Formal Manifest",
+ "chapter_words": 662,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "f0f720e81caeb2d1ffa988ca12e5bc66fc29b920945afd0446e3913c3de86971",
+ "path": "ss-v9-504-ground-stratum-eunomia.png"
+}

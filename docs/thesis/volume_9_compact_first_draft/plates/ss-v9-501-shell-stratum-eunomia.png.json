@@ -1,0 +1,17 @@
+{
+ "number": 501,
+ "volume": 9,
+ "chapter": 4,
+ "chapter_title": "4.1 The system",
+ "chapter_path": "volume_9_compact_first_draft/Sacred_Sanctum_Vol9_ch04_stratum_eunomia.txt",
+ "tag": "C",
+ "motif": "shell",
+ "ground": "paper",
+ "filename": "ss-v9-501-shell-stratum-eunomia",
+ "description": "A shell cut open to show its nested layers, one seam left open: chapter Summary and Formal Manifest.",
+ "anchor": "Chapter Summary and Formal Manifest",
+ "chapter_words": 662,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "cc064d3b820755285eb9ab72e58591958e8267d1079572df7ec67cc28e5f825e",
+ "path": "ss-v9-501-shell-stratum-eunomia.png"
+}

@@ -1,0 +1,17 @@
+{
+ "number": 521,
+ "volume": 9,
+ "chapter": 7,
+ "chapter_title": "7.1 What the gym is",
+ "chapter_path": "volume_9_compact_first_draft/Sacred_Sanctum_Vol9_ch07_the_gym.txt",
+ "tag": "C",
+ "motif": "tree",
+ "ground": "dark",
+ "filename": "ss-v9-521-tree-the-gym",
+ "description": "A proof as a layered graph: one root, widening, then closing: what the gym is.",
+ "anchor": "What the gym is",
+ "chapter_words": 1047,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "1168fa5a4ebca996b8d0a7d73bd41904280465c8af7bb32e7acbd9656819380e",
+ "path": "ss-v9-521-tree-the-gym.png"
+}
