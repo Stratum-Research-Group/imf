@@ -11,7 +11,7 @@
  "description": "A shell cut open to show its nested layers, one seam left open: chapter Summary and Formal Manifest.",
  "anchor": "Run record FM-2",
  "chapter_words": 524,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "a2c6a555e335bc688d9c99e10de6d670fa6f16eddd4e84d82a615ba2c5ac4afb",
  "path": "ss-v9-491-shell-constraint-problems.png"
 }

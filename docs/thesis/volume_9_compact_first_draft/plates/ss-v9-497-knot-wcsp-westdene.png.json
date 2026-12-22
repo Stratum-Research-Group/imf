@@ -11,7 +11,7 @@
  "description": "A band with a single half twist, drawn as one continuous line: build state at the last recorded review.",
  "anchor": "Build state at the last recorded review",
  "chapter_words": 730,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "72d94cc0e63d63b7010a865713c2e014586b5cc8e43bc66c08947ec8d76267c7",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
+ "output_sha256": "482c3e2b6c98e2aac76391bb4fd3fe1f60ce7ac930b5b074e7944e7068979a69",
  "path": "ss-v9-497-knot-wcsp-westdene.png"
 }

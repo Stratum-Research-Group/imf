@@ -11,7 +11,7 @@
  "description": "A wide band split into segments with tick marks.",
  "anchor": "Build state at the last recorded review",
  "chapter_words": 730,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "4f55396160579c9dda3d7ae1d580222e5582c93641590fa5c3b0ad22a08290c3",
  "path": "ss-v9-500-ground-wcsp-westdene-3.png"
 }

@@ -11,7 +11,7 @@
  "description": "A shell cut open to show its nested layers, one seam left open: chapter Summary and Formal Manifest.",
  "anchor": "Chapter Summary and Formal Manifest",
  "chapter_words": 662,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "cc064d3b820755285eb9ab72e58591958e8267d1079572df7ec67cc28e5f825e",
  "path": "ss-v9-501-shell-stratum-eunomia.png"
 }

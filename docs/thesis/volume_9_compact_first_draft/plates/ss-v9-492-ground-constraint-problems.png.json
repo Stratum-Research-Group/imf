@@ -5,13 +5,13 @@
  "chapter_title": "2.1 The CNF front end",
  "chapter_path": "volume_9_compact_first_draft/Sacred_Sanctum_Vol9_ch02_constraint_problems.txt",
  "tag": "A",
- "motif": "stack",
+ "motif": "chain",
  "ground": "paper",
  "filename": "ss-v9-492-ground-constraint-problems",
  "description": "A faint lattice of points with a single mark crossing it.",
  "anchor": "Run record FM-2",
  "chapter_words": 524,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "cc064d3b820755285eb9ab72e58591958e8267d1079572df7ec67cc28e5f825e",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
+ "output_sha256": "b0b7550db1a87245723c6224cd1838c7bab4aadc946e6180eef03192403a63d8",
  "path": "ss-v9-492-ground-constraint-problems.png"
 }

@@ -11,7 +11,7 @@
  "description": "A band with a single half twist, drawn as one continuous line: the operating procedure for running the loop.",
  "anchor": "The operating procedure for running the loop",
  "chapter_words": 794,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "a45fb34c87b6423135e62cd47d5e088b0b0096b2f7a2b990bf08cc701ebb6045",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
+ "output_sha256": "b0b7550db1a87245723c6224cd1838c7bab4aadc946e6180eef03192403a63d8",
  "path": "ss-v9-513-knot-the-review-loop.png"
 }

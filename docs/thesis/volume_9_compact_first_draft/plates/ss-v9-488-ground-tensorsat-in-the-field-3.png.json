@@ -5,13 +5,13 @@
  "chapter_title": "1.1 What the system is",
  "chapter_path": "volume_9_compact_first_draft/Sacred_Sanctum_Vol9_ch01_tensorsat_in_the_field.txt",
  "tag": "A",
- "motif": "field",
+ "motif": "chain",
  "ground": "dark",
  "filename": "ss-v9-488-ground-tensorsat-in-the-field-3",
  "description": "A dense point field, forty-two by sixty-two.",
  "anchor": "What the benchmarks claim, labeled",
  "chapter_words": 922,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "3d59a0caa05502ff9e9802a509b103abe3987ab4a868384190d6881f11aa7632",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
+ "output_sha256": "482c3e2b6c98e2aac76391bb4fd3fe1f60ce7ac930b5b074e7944e7068979a69",
  "path": "ss-v9-488-ground-tensorsat-in-the-field-3.png"
 }

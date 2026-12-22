@@ -11,7 +11,7 @@
  "description": "A ruled ledger of rows, one row ruled heavier than the rest: chapter Summary and Formal Manifest.",
  "anchor": "Chapter Summary and Formal Manifest",
  "chapter_words": 662,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
  "output_sha256": "2389f230d3ec9b0f7b468b048e7b804f8774837e384033ecc3d64547614096d8",
  "path": "ss-v9-503-ledger-stratum-eunomia.png"
 }
