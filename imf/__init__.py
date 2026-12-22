@@ -33,17 +33,34 @@ __all__ = [
     "BidirectionalCutReasoning",
 ]
 
-from triton_savg_kernel import FusedSAVGLayer, SAVGScanFunction, pytorch_reference_savg_scan
-from multihead_savg import MultiHeadSAVGLayer
-from polytope_connector import ConfigurablePolytopeConnector
-from higher_arity_simplex import HigherAritySimplexBinding, ContinuousSimplexConvolutionalBinding
-from imf.gauge_polytope_complex import SU2GaugeSimplicialComplex
-from imf.adaptive_mesh_refinement import AdaptivePolytopeSubdivision
-from imf.continuous_lie_ssm import ContinuousLieGroupSSM
-from imf.omni_block import IMFOmniBlock
-from imf.hyperbolic_polytope_tiling import HyperbolicPolytopeTiling
-from imf.bpe_tokenizer import BPETokenizer
-from imf.code_bpe_tokenizer import CodeBPETokenizer
-from imf.polytope_moe import PolytopeMixtureOfExperts, PolytopeExpert
-from imf.joint_recon_predictor import IMFJointReconPredictorLM
-from imf.eth_cut_reasoning import BidirectionalCutReasoning
+_LAZY_IMPORTS = {
+    "FusedSAVGLayer": ("triton_savg_kernel", "FusedSAVGLayer"),
+    "SAVGScanFunction": ("triton_savg_kernel", "SAVGScanFunction"),
+    "pytorch_reference_savg_scan": ("triton_savg_kernel", "pytorch_reference_savg_scan"),
+    "MultiHeadSAVGLayer": ("multihead_savg", "MultiHeadSAVGLayer"),
+    "ConfigurablePolytopeConnector": ("polytope_connector", "ConfigurablePolytopeConnector"),
+    "HigherAritySimplexBinding": ("higher_arity_simplex", "HigherAritySimplexBinding"),
+    "ContinuousSimplexConvolutionalBinding": ("higher_arity_simplex", "ContinuousSimplexConvolutionalBinding"),
+    "SU2GaugeSimplicialComplex": ("imf.gauge_polytope_complex", "SU2GaugeSimplicialComplex"),
+    "AdaptivePolytopeSubdivision": ("imf.adaptive_mesh_refinement", "AdaptivePolytopeSubdivision"),
+    "ContinuousLieGroupSSM": ("imf.continuous_lie_ssm", "ContinuousLieGroupSSM"),
+    "IMFOmniBlock": ("imf.omni_block", "IMFOmniBlock"),
+    "HyperbolicPolytopeTiling": ("imf.hyperbolic_polytope_tiling", "HyperbolicPolytopeTiling"),
+    "BPETokenizer": ("imf.bpe_tokenizer", "BPETokenizer"),
+    "CodeBPETokenizer": ("imf.code_bpe_tokenizer", "CodeBPETokenizer"),
+    "PolytopeMixtureOfExperts": ("imf.polytope_moe", "PolytopeMixtureOfExperts"),
+    "PolytopeExpert": ("imf.polytope_moe", "PolytopeExpert"),
+    "IMFJointReconPredictorLM": ("imf.joint_recon_predictor", "IMFJointReconPredictorLM"),
+    "BidirectionalCutReasoning": ("imf.eth_cut_reasoning", "BidirectionalCutReasoning"),
+}
+
+
+def __getattr__(name: str):
+    if name in _LAZY_IMPORTS:
+        import importlib
+        module_name, attr_name = _LAZY_IMPORTS[name]
+        module = importlib.import_module(module_name)
+        value = getattr(module, attr_name)
+        globals()[name] = value
+        return value
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
