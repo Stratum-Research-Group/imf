@@ -8,7 +8,7 @@
  "motif": "cube",
  "ground": "paper",
  "filename": "ss-v5-286-cube-matryoshka-cross-polytope",
- "description": "A cube drawn in wireframe with one cell resolved solid: mean fidelity at 0.58 bpw toward the target requires direction codes designed for.",
+ "description": "A cube drawn in wireframe with one cell resolved solid. Section: \"mean fidelity at 0.58 bpw toward the target requires direction codes designed for\".",
  "anchor": "mean fidelity at 0.58 bpw toward the target requires direction codes designed for",
  "chapter_words": 2447,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",

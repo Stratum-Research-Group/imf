@@ -8,7 +8,7 @@
  "motif": "lattice",
  "ground": "paper",
  "filename": "ss-v5-292-lattice-weft-container",
- "description": "A lattice of Voronoi cells with one cell opened to show its interior: gB of sharded sub-bit artifacts, 30-shard packaging for a 70B model - the.",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior. Section: \"gB of sharded sub-bit artifacts, 30-shard packaging for a 70B model - the\".",
  "anchor": "THE TWO HEADERS",
  "chapter_words": 2459,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
