@@ -10,7 +10,7 @@
  "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch105_vram_swapper.txt",
  "chapter_title": "A Swapper That Swaps One Buffer",
  "chapter_words": 959,
- "generator_sha256": "6e603e2842817bef2ea452a3a062c69ac165083aa45ded0d0c76d4e19f3f7d84",
+ "generator_sha256": "18cdf59cf2302897821447dae621dd9590117759a27e524b5bc49191e8cf158e",
  "output_sha256": "f42d9ab361467b022aba028bcee892e3e61995cb4f94b8550e7b30c85d2c48e0",
  "path": "/downloads/plates-vol4/ss-v4-173-ring-vram-swapper.png"
 }
