@@ -8,7 +8,7 @@
  "motif": "attention",
  "ground": "dark",
  "filename": "ss-v5-317-attention-streaming-the-large-models",
- "description": "A row of keys and a single query reaching across it, one weight dominant. Section: \"tHE O(1) Generation Engine AND THE Endurance GAP\".",
+ "description": "A row of keys and a single query reaching across it, one weight dominant. Section: \"THE O(1) Generation Engine AND THE Endurance GAP\".",
  "anchor": "THE STREAMING CLAIM",
  "chapter_words": 1639,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
