@@ -1,0 +1,17 @@
+{
+ "number": 455,
+ "volume": 8,
+ "chapter": 4,
+ "chapter_title": "4.1 The question, made concrete",
+ "chapter_path": "volume_8_compact_first_draft/Sacred_Sanctum_Vol8_ch04_local_first.txt",
+ "tag": "C",
+ "motif": "ledger",
+ "ground": "dark",
+ "filename": "ss-v8-455-ledger-local-first",
+ "description": "A ruled ledger of rows, one row ruled heavier than the rest: the sweep: who talks, and to whom.",
+ "anchor": "The sweep: who talks, and to whom",
+ "chapter_words": 939,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "92096035f7980ca7fa84b9ef09c7034588385e243972454a4006ba0071ef14da",
+ "path": "ss-v8-455-ledger-local-first.png"
+}

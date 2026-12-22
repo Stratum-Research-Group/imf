@@ -1,0 +1,17 @@
+{
+ "number": 461,
+ "volume": 8,
+ "chapter": 5,
+ "chapter_title": "5.1 The framework before the numbers",
+ "chapter_path": "volume_8_compact_first_draft/Sacred_Sanctum_Vol8_ch05_the_economics.txt",
+ "tag": "C",
+ "motif": "ledger",
+ "ground": "dark",
+ "filename": "ss-v8-461-ledger-the-economics",
+ "description": "A ruled ledger of rows, one row ruled heavier than the rest: the energy benchmark that reads no meter.",
+ "anchor": "The energy benchmark that reads no meter",
+ "chapter_words": 883,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "92096035f7980ca7fa84b9ef09c7034588385e243972454a4006ba0071ef14da",
+ "path": "ss-v8-461-ledger-the-economics.png"
+}

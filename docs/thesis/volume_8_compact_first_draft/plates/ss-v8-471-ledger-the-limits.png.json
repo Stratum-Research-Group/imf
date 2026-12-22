@@ -1,0 +1,17 @@
+{
+ "number": 471,
+ "volume": 8,
+ "chapter": 7,
+ "chapter_title": "7.1 Why a limits chapter exists",
+ "chapter_path": "volume_8_compact_first_draft/Sacred_Sanctum_Vol8_ch07_the_limits.txt",
+ "tag": "C",
+ "motif": "ledger",
+ "ground": "paper",
+ "filename": "ss-v8-471-ledger-the-limits",
+ "description": "A ruled ledger of rows, one row ruled heavier than the rest: the evidence limits: what has never been measured.",
+ "anchor": "The evidence limits: what has never been measured",
+ "chapter_words": 865,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "d9b66d525360848fa32918147c962bc5db384e4f94f2827293290b92ef9818c8",
+ "path": "ss-v8-471-ledger-the-limits.png"
+}

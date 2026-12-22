@@ -1,0 +1,17 @@
+{
+ "number": 465,
+ "volume": 8,
+ "chapter": 6,
+ "chapter_title": "6.1 The capability and the question",
+ "chapter_path": "volume_8_compact_first_draft/Sacred_Sanctum_Vol8_ch06_self_modification.txt",
+ "tag": "C",
+ "motif": "graph",
+ "ground": "paper",
+ "filename": "ss-v8-465-graph-self-modification",
+ "description": "A routing graph of nodes and slots with the live edges drawn solid: the engineered gate: IMF's isolation sandbox, read and tested.",
+ "anchor": "The engineered gate: IMF's isolation sandbox, read and tested",
+ "chapter_words": 1053,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "769f5c8a23810bf2d22819e33522ee51fc9ae05a6e8267aba31127d12969f011",
+ "path": "ss-v8-465-graph-self-modification.png"
+}

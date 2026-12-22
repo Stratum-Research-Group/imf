@@ -1,0 +1,17 @@
+{
+ "number": 480,
+ "volume": 8,
+ "chapter": 8,
+ "chapter_title": "8.1 The state of the three properties",
+ "chapter_path": "volume_8_compact_first_draft/Sacred_Sanctum_Vol8_ch08_the_checked_machine.txt",
+ "tag": "A",
+ "motif": "field",
+ "ground": "paper",
+ "filename": "ss-v8-480-ground-the-checked-machine",
+ "description": "A projected four-cube, sixteen vertices joined.",
+ "anchor": "Chapter Summary and Formal Manifest",
+ "chapter_words": 824,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "286f5224f510c83f787682d5989b6c3b7d76d35f38bb2965501de5787343bf29",
+ "path": "ss-v8-480-ground-the-checked-machine.png"
+}
