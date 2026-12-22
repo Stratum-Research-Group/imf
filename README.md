@@ -80,7 +80,7 @@ flowchart TD
     end
 
     subgraph SIL["3. Blackwell SM 12.0 & Linux Kernel-Bypass Silicon Layer"]
-        KERN["175 CUDA (.cu) + 213 Triton 3.9 Kernels | 0.050 ms Custom SO(4)⁸ Warp"]
+        KERN["179 CUDA (.cu) + 213 Triton 3.9 Kernels | 0.050 ms Custom SO(4)⁸ Warp"]
         DMA["liburing O_DIRECT + cudaHostRegister Zero-Copy NVMe→Host→VRAM (2.13–3.68 GB/s)"]
         SHM["memfd_create + MAP_SHARED + std::atomic Acquire/Release Council Ring"]
     end
@@ -368,7 +368,7 @@ cd tools/metis-vscode && ./.build/electron/imf-mss-void .
 ├── assets/                    # Official IMF branding & architectural diagrams
 ├── benchmarks/                # GPU/DMA forensic suites & virtual tile scaling scripts
 ├── checkpoints/               # Local .imf and .pt model containers, tokenizers & evaluation JSONs
-├── csrc/                      # 175 CUDA (.cu) & 112 C++ (.cpp) kernels (SM 12.0, liburing, memfd SHM)
+├── csrc/                      # 179 CUDA (.cu) & 112 C++ (.cpp) kernels (SM 12.0, liburing, memfd SHM)
 ├── dist/                      # IMF_32B_GRAND_CORPUS_MANIFEST.json & 97 Parquet lake partitions
 ├── docs/
 │   ├── KERNEL_P2P_ROADMAP.md  # Linux kernel & true NVMe-to-GPU BAR1 P2P DMA roadmap (P0–P4)

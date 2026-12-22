@@ -30,10 +30,12 @@
 | **24** | `Dn_roots` / `pinv_1e-1` (**48**) | `Dn_roots` / `attn_D` (**384**) | `Dn_roots` / `attn_D` (**384**) | **16.00×** |
 | **32** | `Dn_roots` / `pinv_1e-1` (**64**) | `Dn_roots` / `attn_D` (**512**) | `Dn_roots` / `attn_D` (**512**) | **16.00×** |
 | **48** | `Dn_roots` / `pinv_1e-1` (**96**) | `Dn_roots` / `attn_D` (**768**) | `Dn_roots` / `attn_D` (**768**) | **16.00×** |
-| **64** | `E8_roots` / `pinv_1e-1` (**240**) | `Dn_roots` / `attn_D` (**1024**) | `Dn_roots` / `attn_D` (**1024**) | **16.00×** |
-| **96** | `Dn_roots` / `pinv_1e-1` (**384**) | `Dn_roots` / `attn_D` (**1024**) | `Dn_roots` / `attn_D` (**1024**) | **10.67×** |
-| **128** | `Dn_roots` / `pinv_1e-1` (**512**) | `Dn_roots` / `attn_D` (**1024**) | `Dn_roots` / `attn_D` (**1024**) | **8.00×** |
-| **256** | `Dn_roots` / `matched` (**1024**) | `Dn_roots` / `attn_D` (**1024**) | `Dn_roots` / `attn_D` (**1024**) | **4.00×** |
+| **64** | `E8_roots` / `pinv_1e-1` (**240**) | `Dn_roots` / `attn_D` (**1024**) | `Dn_roots` / `attn_D` (**1024**) | **16.00×** (cap/D) |
+| **96** | `Dn_roots` / `pinv_1e-1` (**384**) | `Dn_roots` / `attn_D` (**1024**) | `Dn_roots` / `attn_D` (**1024**) | **10.67×** (cap/D) |
+| **128** | `Dn_roots` / `pinv_1e-1` (**512**) | `Dn_roots` / `attn_D` (**1024**) | `Dn_roots` / `attn_D` (**1024**) | **8.00×** (cap/D) |
+| **256** | `Dn_roots` / `matched` (**1024**) | `Dn_roots` / `attn_D` (**1024**) | `Dn_roots` / `attn_D` (**1024**) | **4.00×** (cap/D) |
+
+> **Search Ceiling Note:** `1024` is the search ceiling (`cap_n = 1024`) at `D = 64, 96, 128` (and `256`), so the `N*/D` ratios (`16.00×`, `10.67×`, `8.00×`, `4.00×`) are `cap / D` rather than unconstrained capacity.
 
 ---
 
