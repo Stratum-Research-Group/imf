@@ -8,7 +8,7 @@
  "motif": "attention",
  "ground": "paper",
  "filename": "ss-v6-370-attention-trillion-entry-scaling",
- "description": "A row of keys and a single query reaching across it, one weight dominant. Section: \"tHE Trillion-entry Scaling Argument\".",
+ "description": "A row of keys and a single query reaching across it, one weight dominant. Section: \"the Trillion-entry Scaling Argument\".",
  "anchor": "",
  "chapter_words": 1420,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
