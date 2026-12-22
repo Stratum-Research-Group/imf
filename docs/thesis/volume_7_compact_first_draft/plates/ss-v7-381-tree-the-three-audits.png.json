@@ -8,7 +8,7 @@
  "motif": "tree",
  "ground": "paper",
  "filename": "ss-v7-381-tree-the-three-audits",
- "description": "A proof as a layered graph: one root, widening, then closing: audit one: the axiom audit.",
+ "description": "A proof as a layered graph: one root, widening, then closing. Section: \"audit one: the axiom audit\".",
  "anchor": "Audit one: the axiom audit",
  "chapter_words": 1325,
  "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
