@@ -48,7 +48,7 @@ Welcome to the rock.
 |---|---|---|
 | **1** | [Chapter 1: The Memory Wall](#chapter-1-the-memory-wall) | The roofline model for one workstation; measured cache, DDR5, PCIe, and GDDR7 ceilings; the sub-bit GEMV case study where the CPU beats the GPU. |
 | **2** | [Chapter 2: The Triton Path](#chapter-2-the-triton-path) | From Python to GPU code through Triton 3.9 JIT; the SAVG scan kernel and E8 quantizer; the committed 30-shape permutation sweep across 18 kernel families. |
-| **3** | [Chapter 3: The CUDA Path](#chapter-3-the-cuda-path) | The fused Blackwell SM120 kernel family in csrc/; 177/177 sources compiled (`149` sm_120), 22/22 swept `.so` kernels, 40/40 motivic/sparse kernels, and 4/4 Torch extensions benchmarked. |
+| **3** | [Chapter 3: The CUDA Path](#chapter-3-the-cuda-path) | The fused Blackwell SM120 kernel family in csrc/; 179/179 sources compiled (`179` sm_120), 22/22 swept `.so` kernels, 40/40 motivic/sparse kernels, and 4/4 Torch extensions benchmarked. |
 | **4** | [Chapter 4: The Host SIMD Path](#chapter-4-the-host-simd-path) | AVX-512 on Zen 4: bitboard GEMV, VNNI, BF16, and sub-bit kernels; how in-register bitboards turn memory traffic into population counts. |
 | **5** | [Chapter 5: The KV Cache as a Rolling Geometry](#chapter-5-the-kv-cache-as-a-rolling-geometry) | Vol I's warp-level Lie rolling KV cache revisited as an engineering system: layout, update cost, 51.5 us launch latency, and Frobenius norm conservation over 1,000 steps. |
 | **6** | [Chapter 6: Disk as the Third Memory](#chapter-6-disk-as-the-third-memory) | io_uring shared rings, registered buffers, NVMe direct DMA; the 2.33 GB/s verified read and the honest counter-measurements where POSIX wins. |
