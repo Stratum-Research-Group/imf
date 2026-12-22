@@ -3,12 +3,15 @@
  "volume": 5,
  "chapter": 4,
  "chapter_title": "THE .WEFT CONTAINER",
+ "chapter_path": "volume_5_compact_first_draft/Sacred_Sanctum_Vol5_ch04_weft_container.txt",
  "tag": "C",
- "description": "A shell cut open to show its nested layers, one seam left open: tHE .WEFT CONTAINER.",
- "ground": "paper",
  "motif": "shell",
+ "ground": "paper",
  "filename": "ss-v5-291-shell-weft-container",
+ "description": "A shell cut open to show its nested layers, one seam left open: tHE TWO Headers.",
+ "anchor": "THE TWO HEADERS",
+ "chapter_words": 2459,
  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "11287b85de065a0575ed645f1adecf82293cbc30bd684c1dce0991fbfed7c8c4",
- "path": "/downloads/plates-vol5-9/ss-v5-291-shell-weft-container.png"
+ "output_sha256": "78ae939e615968ee19616c3438f360b4c65e0ac4fa5b415a094632eb5eaa6fda",
+ "path": "ss-v5-291-shell-weft-container.png"
 }

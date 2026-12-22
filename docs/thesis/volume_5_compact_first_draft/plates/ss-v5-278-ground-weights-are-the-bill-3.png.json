@@ -3,12 +3,15 @@
  "volume": 5,
  "chapter": 1,
  "chapter_title": "WHY WEIGHTS ARE THE BILL",
+ "chapter_path": "volume_5_compact_first_draft/Sacred_Sanctum_Vol5_ch01_weights_are_the_bill.txt",
  "tag": "A",
- "description": "A dashed line of eleven segments, with no axis.",
+ "motif": "field",
  "ground": "dark",
- "motif": "ground",
  "filename": "ss-v5-278-ground-weights-are-the-bill-3",
+ "description": "A dashed line of eleven segments, with no axis.",
+ "anchor": "THE DECODE ROOFLINE: ONE DIVISION",
+ "chapter_words": 2945,
  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "2dd5f5fa31a9f36d4f95534db61e6abc8deba8c0ec79f6c9b548677e0fbbc3cf",
- "path": "/downloads/plates-vol5-9/ss-v5-278-ground-weights-are-the-bill-3.png"
+ "output_sha256": "0c95f7974fdb24c1c3a3bfdd0bba63a8cdb90cefbf1aec38bb59cdc434ae6a83",
+ "path": "ss-v5-278-ground-weights-are-the-bill-3.png"
 }

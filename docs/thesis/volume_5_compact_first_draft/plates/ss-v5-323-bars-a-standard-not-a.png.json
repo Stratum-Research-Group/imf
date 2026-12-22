@@ -1,0 +1,17 @@
+{
+ "number": 323,
+ "volume": 5,
+ "chapter": 9,
+ "chapter_title": "A STANDARD, NOT A DEMO",
+ "chapter_path": "volume_5_compact_first_draft/Sacred_Sanctum_Vol5_ch09_a_standard_not_a_demo.txt",
+ "tag": "C",
+ "motif": "bars",
+ "ground": "dark",
+ "filename": "ss-v5-323-bars-a-standard-not-a",
+ "description": "A bench of instruments in a row, one gauge reading past its mark: tHE Needs-measurement Register.",
+ "anchor": "THE NEEDS-MEASUREMENT REGISTER",
+ "chapter_words": 1735,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "d83cfa3dec35887bd886c9105db2fc1bda4ffb78c63c332898acf3c68bfcee3a",
+ "path": "ss-v5-323-bars-a-standard-not-a.png"
+}

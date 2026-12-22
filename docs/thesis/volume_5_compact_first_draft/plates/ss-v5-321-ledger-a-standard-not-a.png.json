@@ -1,0 +1,17 @@
+{
+ "number": 321,
+ "volume": 5,
+ "chapter": 9,
+ "chapter_title": "A STANDARD, NOT A DEMO",
+ "chapter_path": "volume_5_compact_first_draft/Sacred_Sanctum_Vol5_ch09_a_standard_not_a_demo.txt",
+ "tag": "C",
+ "motif": "ledger",
+ "ground": "paper",
+ "filename": "ss-v5-321-ledger-a-standard-not-a",
+ "description": "A ruled ledger of rows, one row ruled heavier than the rest: tHE Needs-measurement Register.",
+ "anchor": "THE NEEDS-MEASUREMENT REGISTER",
+ "chapter_words": 1735,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "72094c7449afeb6f5ad1567c69cc25a63c3dc6cd23a994a074eb24235a8ab705",
+ "path": "ss-v5-321-ledger-a-standard-not-a.png"
+}

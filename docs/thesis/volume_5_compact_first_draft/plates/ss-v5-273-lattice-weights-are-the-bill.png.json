@@ -1,0 +1,17 @@
+{
+ "number": 273,
+ "volume": 5,
+ "chapter": 1,
+ "chapter_title": "WHY WEIGHTS ARE THE BILL",
+ "chapter_path": "volume_5_compact_first_draft/Sacred_Sanctum_Vol5_ch01_weights_are_the_bill.txt",
+ "tag": "C",
+ "motif": "lattice",
+ "ground": "paper",
+ "filename": "ss-v5-273-lattice-weights-are-the-bill",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior: tHE Decode Roofline: ONE Division.",
+ "anchor": "THE DECODE ROOFLINE: ONE DIVISION",
+ "chapter_words": 2945,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "b2e05906c07c42947cb2f73f1e6a503709374d579192fb7091433c476df81999",
+ "path": "ss-v5-273-lattice-weights-are-the-bill.png"
+}

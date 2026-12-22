@@ -3,12 +3,15 @@
  "volume": 5,
  "chapter": 9,
  "chapter_title": "A STANDARD, NOT A DEMO",
+ "chapter_path": "volume_5_compact_first_draft/Sacred_Sanctum_Vol5_ch09_a_standard_not_a_demo.txt",
  "tag": "A",
- "description": "Fourteen hairlines stacked, a tower reduced to its layers.",
+ "motif": "field",
  "ground": "paper",
- "motif": "ground",
  "filename": "ss-v5-324-ground-a-standard-not-a",
+ "description": "Fourteen hairlines stacked, a tower reduced to its layers.",
+ "anchor": "THE NEEDS-MEASUREMENT REGISTER",
+ "chapter_words": 1735,
  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
- "path": "/downloads/plates-vol5-9/ss-v5-324-ground-a-standard-not-a.png"
+ "output_sha256": "723d1c033c2642f38ace9cccf135642bd3656cefb8e8d4006acb9e22903e0935",
+ "path": "ss-v5-324-ground-a-standard-not-a.png"
 }

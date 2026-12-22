@@ -1,0 +1,17 @@
+{
+ "number": 287,
+ "volume": 5,
+ "chapter": 3,
+ "chapter_title": "THE MATRYOSHKA CROSS-POLYTOPE",
+ "chapter_path": "volume_5_compact_first_draft/Sacred_Sanctum_Vol5_ch03_matryoshka_cross_polytope.txt",
+ "tag": "C",
+ "motif": "bars",
+ "ground": "dark",
+ "filename": "ss-v5-287-bars-matryoshka-cross-polytope",
+ "description": "A bench of instruments in a row, one gauge reading past its mark: tHE Measured Scaling Table - AND ITS GAP.",
+ "anchor": "mean fidelity at 0.58 bpw toward the target requires direction codes designed for",
+ "chapter_words": 2447,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "d83cfa3dec35887bd886c9105db2fc1bda4ffb78c63c332898acf3c68bfcee3a",
+ "path": "ss-v5-287-bars-matryoshka-cross-polytope.png"
+}

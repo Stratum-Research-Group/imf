@@ -1,0 +1,17 @@
+{
+ "number": 309,
+ "volume": 5,
+ "chapter": 7,
+ "chapter_title": "THE WEFT SUITE",
+ "chapter_path": "volume_5_compact_first_draft/Sacred_Sanctum_Vol5_ch07_weft_suite.txt",
+ "tag": "C",
+ "motif": "graph",
+ "ground": "paper",
+ "filename": "ss-v5-309-graph-weft-suite",
+ "description": "A routing graph of nodes and slots with the live edges drawn solid: tHE Fourteen Hard Gates.",
+ "anchor": "THE FOURTEEN HARD GATES",
+ "chapter_words": 1866,
+ "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
+ "output_sha256": "633f99784bea8b68d012d1fd55996b557a28bb2b06a10975f687ba9a99f06a3b",
+ "path": "ss-v5-309-graph-weft-suite.png"
+}

@@ -3,12 +3,15 @@
  "volume": 5,
  "chapter": 4,
  "chapter_title": "THE .WEFT CONTAINER",
+ "chapter_path": "volume_5_compact_first_draft/Sacred_Sanctum_Vol5_ch04_weft_container.txt",
  "tag": "A",
- "description": "A single stem opening into a seven-way bundle.",
+ "motif": "field",
  "ground": "paper",
- "motif": "ground",
  "filename": "ss-v5-295-ground-weft-container-2",
+ "description": "A single stem opening into a seven-way bundle.",
+ "anchor": "THE TWO HEADERS",
+ "chapter_words": 2459,
  "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "150cab90b445dcb0ee236c7a3be94b6221746ae64b52a19117510b9881ec49d6",
- "path": "/downloads/plates-vol5-9/ss-v5-295-ground-weft-container-2.png"
+ "output_sha256": "723d1c033c2642f38ace9cccf135642bd3656cefb8e8d4006acb9e22903e0935",
+ "path": "ss-v5-295-ground-weft-container-2.png"
 }
