@@ -1,5 +1,5 @@
 import struct
-from imf.imf_container import IMF_V2_MAGIC, IMF_V2_VERSION, IMF_V2_HEADER_SIZE
+from imf.imf_constants import IMF_V2_MAGIC, IMF_V2_VERSION, IMF_V2_HEADER_SIZE
 
 V2_HEADER_STRUCT = struct.Struct("<8sIIQQQQQIIQQI44s")
 

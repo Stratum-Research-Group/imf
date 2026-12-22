@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cctype>
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <fcntl.h>
@@ -50,6 +51,20 @@ struct IMFHeaderV2 {
     uint8_t  reserved[44];
 };
 static_assert(sizeof(IMFHeaderV2) == 128, "IMFHeaderV2 must be exactly 128 bytes");
+static_assert(offsetof(IMFHeaderV2, magic)              == 0,  "magic offset");
+static_assert(offsetof(IMFHeaderV2, version)            == 8,  "version offset");
+static_assert(offsetof(IMFHeaderV2, header_size)        == 12, "header_size offset");
+static_assert(offsetof(IMFHeaderV2, json_meta_offset)   == 16, "json_meta_offset offset");
+static_assert(offsetof(IMFHeaderV2, json_meta_length)   == 24, "json_meta_length offset");
+static_assert(offsetof(IMFHeaderV2, tensor_data_offset) == 32, "tensor_data_offset offset");
+static_assert(offsetof(IMFHeaderV2, tensor_data_length) == 40, "tensor_data_length offset");
+static_assert(offsetof(IMFHeaderV2, total_file_size)    == 48, "total_file_size offset");
+static_assert(offsetof(IMFHeaderV2, tensor_count)       == 56, "tensor_count offset");
+static_assert(offsetof(IMFHeaderV2, flags)              == 60, "flags offset");
+static_assert(offsetof(IMFHeaderV2, proof_cert_offset)  == 64, "proof_cert_offset offset");
+static_assert(offsetof(IMFHeaderV2, proof_cert_length)  == 72, "proof_cert_length offset");
+static_assert(offsetof(IMFHeaderV2, payload_crc)        == 80, "payload_crc offset");
+static_assert(offsetof(IMFHeaderV2, reserved)           == 84, "reserved offset");
 #pragma pack(pop)
 
 struct TensorMetadata {
