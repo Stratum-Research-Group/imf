@@ -23,7 +23,7 @@ These models represent custom IMF and WEFT native containers (v1 and 128-byte-he
 | **`imf-100b-leech-mope-v2`** | Leech24 MoPE Router (v1 & v2) | `0.49 MiB` (v2) | 0.88 bits | Leech $\Lambda_{24}$ 196,560-Kissing Router | Sparse MoPE Router | Expert centroid orthogonal routing |
 | **`llama-3.3-70b-core`** | LLaMA-3.3 Reasoning Core Slice | `73.7 MiB` (v1) | 1.50 bits | Sub-Bit Orthogonal Bitplane Slicing | GQA Projection | Multi-step mathematical deduction |
 | **`qwen-2.5-72b-core`** | Qwen-2.5 Reasoning Core Slice | `75.0 MiB` (v1) | 1.55 bits | PLQ Sub-Bit Lattice Projection | GQA Projection | Code synthesis & formal logic |
-| **`imf-drafter-15m-v2`** | Distilled Speculative Drafter (v1 & v2) | `17.2 MiB` (v2) | 1.00 bit | Binary Sign + Scale (Container v2) | Zero-KV Streaming | Speculative decoding drafter (`89.1%` acceptance) |
+| **`imf-drafter-15m-v2`** | Distilled Speculative Drafter (v1 & v2) | `17.2 MiB` (v2) | 1.00 bit | Binary Sign + Scale (Container v2) | Zero-KV Streaming | Speculative decoding drafter |
 | **`imf-scaled-235m-fluency`** | Sub-Bit Fluency Intermediate | `903.4 MiB` (v1) | 1.20 bits | Ternary Lattice Bitboard Projection | Sliding Window 4k | Token acceptance verification & scoring |
 | **`imf-omnilm-100-k4-v2`** | 100-Expert $k=4$ MoPE | `26.7 MiB` (v2) | 1.25 bits | Container v2 Sparse Polytope MoE | Rolling State | Fast multi-expert routing |
 | **`weft2-extended-rlvr` / `sft-15k`** | WEFT2 Native Sub-Bit | `.weft` | 1.58 bits | Factorized Sub-Bit Bitboards | 16k Window | CPU/Hybrid RLVR & SFT reasoning |

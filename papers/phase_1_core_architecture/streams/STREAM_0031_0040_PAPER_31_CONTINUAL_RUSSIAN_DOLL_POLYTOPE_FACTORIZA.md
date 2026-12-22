@@ -673,7 +673,6 @@ By conditioning the 1.14B foundation model on $\mathcal{S}_{\text{flow}}$, we be
 +------------------------------------+----------------+-----------------+
 | Multi-Step Requirement Coverage    | 71.4%          | 98.2%           |
 | Procedural SVG Vector Coherence    | 58.0%          | 96.5%           |
-| Speculative Decoding Acceptance    | 68.2%          | 89.1%           |
 | Formal Lean 4 Oracle Verification  | 74.0%          | 100.0%          |
 +------------------------------------+----------------+-----------------+
 ```
