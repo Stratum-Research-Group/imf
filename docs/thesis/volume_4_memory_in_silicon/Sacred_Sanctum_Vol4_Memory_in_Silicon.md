@@ -1499,7 +1499,7 @@ The pattern matters more than any single row: defects were found by the reposito
 This chapter has rendered the native account of the second road to silicon:
 
 1. **The Corpus Is Broad and Legible.** 277 committed `csrc/` files - 160 CUDA kernel sources in named families (bit-activation fleet, geometric fleet, Leech/PLQ fleet, storage fleet) plus host engines - record the architecture's intended surface in compilable form.
-2. **The Census Is the Claim.** 177 `.cu` sources, 177 compiled `.so` binaries, 149 SM 12.0 cubins, 3 tensor-core binaries, 0 sources unbuilt - all instruction-audited in `cuda_kernel_integrity_report.json`. What the architecture says about its kernels and what the binaries contain are reconciled in one committed file.
+2. **The Census Is the Claim.** 179 `.cu` sources, 179 compiled `.so` binaries, 179 SM 12.0 cubins, 3 tensor-core binaries, 0 sources unbuilt - all instruction-audited in `cuda_kernel_integrity_report.json`. What the architecture says about its kernels and what the binaries contain are reconciled in one committed file.
 3. **The Sweep Verifies All 22 Targets.** 22 of 22 swept `.so` targets compile, load via `ctypes.CDLL`, and execute their `extern "C"` kernels across the 15-shape ladder, with explicit `OOM_GUARDED` and alignment checks.
 4. **Correctness Precedes Speed, Measurably.** All 16 forensically benchmarked kernels verify numerically; 5 beat PyTorch (up to 14.49x for polar SVD; RoPE 5.04x, RMSNorm 2.37x, SwiGLU 2.06x, dequant GEMV 1.30x), 8 do not (median 0.32x), and the slow rows are reference implementations with their optimization gaps stated. The defect ledger (F-01 to F-06) is committed alongside: three fixes verified in annotated source, three more partially landed, re-measurement of the fixed binaries pending and scheduled.
 5. **The Graduation Rule Governs the Pipeline.** Kernels are born in Triton and graduate to CUDA when their mathematics stabilizes, their path is hot, and the JIT version measurably underperforms; the forensic suites of Chapters 2 and 7 are the admissions committee.
@@ -17069,7 +17069,7 @@ forensic_dma_storage.json                  NVMe O_DIRECT io_uring QD=1..128 (3.6
 forensic_cuda_kernels.json                 16-kernel headline suite vs cuBLAS/PyTorch: plq_gemm 1.18 TFLOPS, fp4_plq 34.6 GFLOPS, l 3,5,7,9
 forensic_csrc_so_kernels.json              .so suite vs PyTorch: 5 kernels faster (polar_svd 14.53x, rope 5.30x, rmsnorm 2.37x, swi 3
 forensic_triton_and_engines.json           Triton forensic speedups (savg_scan 217.3x, poincare_ssm 1,213.8x, fused Poincare 3.49-1 2,9
-cuda_kernel_integrity_report.json          Fleet census: 177 sources, 177 binaries, 248 entry points, arch {sm_120: 149, sm_75: 27, sm_89: 1}, 3,8,A.1
+cuda_kernel_integrity_report.json          Fleet census: 179 sources, 179 binaries, 276 entry points, arch {sm_120: 179}, 3,8,A.1
 outstanding_compiled_permutations.json     40/40 motivic/sparse CUDA + 4/4 Leech/PLQ Torch ext + 31 io_uring + CPU sweeps  3,6,8
 triton_jit_shape_permutations.json         18 families x 10 shapes x 3 dtypes generic-op dispatch envelopes (Ch8 semantics apply).  2,8
 cuda_so_shape_permutations.json            22-target CUDA sweep: 22/22 BENCHMARKED across 15 shape permutations; OOM_GUARDED refusal  3,8
