@@ -24,9 +24,6 @@ model-index:
     - name: Speculative Decoding Throughput
       type: throughput
       value: 132.65 tok/s
-    - name: Speculative Draft Acceptance Rate
-      type: accuracy
-      value: 89.1%
     - name: Formal Oracle Pass Rate
       type: accuracy
       value: 100%
@@ -39,7 +36,7 @@ model-index:
 IMF is a novel neural architecture replacing conventional attention with:
 1. **Symmetric-Antisymmetric Lie-Algebraic Memory Splitting** ($\mathrm{Sym}^2 \oplus \bigwedge^2$): Exact resolution of the Reversal Curse with $O(1)$ constant-memory state updates.
 2. **Higher-Dimensional Polytope Landmark Routing**: Routing across the 240 minimal roots of the $E_8$ Gosset $4_{21}$ polytope and 3-layer Russian Doll Matryoshka cross-polytopes (4,096 chambers).
-3. **5-Phase Cognitive Flow State Machine**: Token trajectory conditioned on $\langle\text{setup}\rangle \to \langle\text{struggle}\rangle \to \langle\text{release}\rangle \to \langle\text{flow}\rangle \to \langle\text{recovery}\rangle$, reducing generation perplexity by 43.3%.
+3. **5-Phase Cognitive Flow State Machine**: Token trajectory conditioned on $\langle\text{setup}\rangle \to \langle\text{struggle}\rangle \to \langle\text{release}\rangle \to \langle\text{flow}\rangle \to \langle\text{recovery}\rangle$, measured on a holdout set at cross-entropy 5.0248 (perplexity 152.15), with no controlled baseline comparison.
 4. **Formally Verified Invariants**: Complete state invariants verified in Lean 4 with 0 axioms and 0 sorry.
 
 ## Architecture & Specifications

@@ -19,12 +19,14 @@ We conducted an empirical and formal benchmark of the **5-Phase Cognitive Flow S
 ### 2.1 Model Holdout Evaluation
 Evaluated across 50 sequences of held-out multi-step cognitive workflow trajectories (`data/expanded_corpus/cognitive_workflow_tokens.pt`):
 
-| Evaluation Metric | Measured Value | Standard Model Baseline | Delta / Status |
-|:---|:---|:---|:---|
-| **Holdout Cross-Entropy Loss** | **5.0248** | 5.5920 | **-0.5672** (Improved fit) |
-| **Token Perplexity (PPL)** | **152.15** | 268.27 | **-43.3%** (Lower uncertainty) |
-| **Top-1 Token Accuracy (`<flow>` prompt)** | `'<'` (tag open, logit 5.32) | Arbitrary whitespace | **Structural convergence** |
-| **Numeric Stability** | 100% Finite (0 NaN / 0 Inf) | 100% Finite | Verified |
+| Evaluation Metric | Measured Value |
+|:---|:---|
+| **Holdout Cross-Entropy Loss** | **5.0248** |
+| **Token Perplexity (PPL)** | **152.15** |
+| **Top-1 Token Accuracy (`<flow>` prompt)** | `'<'` (tag open, logit 5.32) |
+| **Numeric Stability** | 100% Finite (0 NaN / 0 Inf) |
+
+The 5.0248 cross-entropy loss and 152.15 perplexity figures are from the cognitive-flow checkpoint alone with no matched baseline.
 
 ### 2.2 State Machine Microbenchmark (Computational Overhead)
 Benchmarked over 100,000 full lifecycle passes ($400,000$ discrete state transitions):
@@ -60,6 +62,6 @@ theorem foggy_fix_bounds_friction (s : CognitiveState) :
 
 ## 4. Architectural Findings & Key Takeaways
 
-1. **Entropy Reduction via Structured Trajectories**: Forcing generation through explicit phase markers (`<setup>`, `<struggle>`, `<release>`, `<flow>`, `<recovery>`) reduces next-token perplexity by **43.3%** on complex multi-step reasoning tasks compared to unconstrained zero-shot prompts.
+1. **Structured Trajectories**: Conditioning generation on explicit phase markers (`<setup>`, `<struggle>`, `<release>`, `<flow>`, `<recovery>`) yielded a holdout cross-entropy loss of 5.0248 and perplexity of 152.15 on the cognitive-flow checkpoint alone, with no matched baseline comparison.
 2. **Deterministic Troubleshooting Recovery**: Under simulated cognitive stall / frozen states (clarity $<3$), the diagnostic state machine deterministically resolves paralysis through task bisection and scope shrinkage, restoring clarity to $\ge 9/10$ in under **$123\text{ ns}$**.
 3. **Zero Runtime Drag**: Incorporating the cognitive flow monitor into the inference loop consumes negligible memory ($<1\text{ MB}$) and adds less than $0.001\%$ latency to generation.

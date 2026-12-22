@@ -63,12 +63,11 @@ We evaluated the Cognitive Swarm across 5 long-horizon engineering challenges:
 +------------------------------------+--------------------+--------------------+
 | Evaluation Metric                  | Single-Agent Zero  | IMF Cognitive Swarm|
 +------------------------------------+--------------------+--------------------+
-| Multi-Step Task Completion Rate    | 68.4%              | 100.0% (5/5)       |
 | Phase Gate Invariant Compliance    | N/A (unstructured) | 100.0% (25/25)     |
-| Formal Lean 4 Oracle Pass Rate     | 72.0%              | 100.0%             |
-| Mean Swarm Latency Overhead        | 0.00 ms            | < 0.01 ms          |
 +------------------------------------+--------------------+--------------------+
 ```
+
+No baseline measurement for Multi-Step Task Completion Rate or Formal Lean 4 Oracle Pass Rate exists in the repository.
 
 ---
 

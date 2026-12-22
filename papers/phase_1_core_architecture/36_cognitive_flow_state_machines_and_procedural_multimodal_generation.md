@@ -79,16 +79,7 @@ When generational perplexity spikes or formal verification fails during autonomo
 ## 4. Empirical Evaluation & Procedural Multimodal SVG Synthesis
 By conditioning the 1.14B foundation model on $\mathcal{S}_{\text{flow}}$, we benchmarked multi-step linguistic code generation and visual design synthesis:
 
-```
-+------------------------------------+----------------+-----------------+
-| Benchmark Regime                   | Standard SFT   | Cognitive Flow  |
-+------------------------------------+----------------+-----------------+
-| Multi-Step Requirement Coverage    | 71.4%          | 98.2%           |
-| Procedural SVG Vector Coherence    | 58.0%          | 96.5%           |
-| Speculative Decoding Acceptance    | 68.2%          | 89.1%           |
-| Formal Lean 4 Oracle Verification  | 74.0%          | 100.0%          |
-+------------------------------------+----------------+-----------------+
-```
+No baseline measurement for these four metrics (Multi-Step Requirement Coverage, Procedural SVG Vector Coherence, Speculative Decoding Acceptance, and Formal Lean 4 Oracle Verification) exists in the repository.
 
 The model autonomously generates responsive, self-contained SVG artwork and CSS animations within HTML applications without external graphics dependencies.
 
