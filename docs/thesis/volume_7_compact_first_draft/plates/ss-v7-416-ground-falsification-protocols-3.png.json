@@ -5,13 +5,13 @@
  "chapter_title": "FALSIFICATION PROTOCOLS",
  "chapter_path": "volume_7_compact_first_draft/Sacred_Sanctum_Vol7_ch06_falsification_protocols.txt",
  "tag": "A",
- "motif": "stack",
+ "motif": "field",
  "ground": "dark",
  "filename": "ss-v7-416-ground-falsification-protocols-3",
  "description": "A projected four-cube, sixteen vertices joined.",
  "anchor": "The run record",
  "chapter_words": 1545,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "241b1c22967b45b7a04a23f7b532199957739f1e5ca7740d387da6f7c21c41e7",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
+ "output_sha256": "8aa2f16c8bf6f1f5da7ab432485166083f6737f36fc81cdf2dcbb5d06d5c79fe",
  "path": "ss-v7-416-ground-falsification-protocols-3.png"
 }

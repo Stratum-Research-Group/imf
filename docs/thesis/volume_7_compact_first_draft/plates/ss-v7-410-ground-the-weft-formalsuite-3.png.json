@@ -11,7 +11,7 @@
  "description": "A ring of sixteen nodes over a faint point field.",
  "anchor": "",
  "chapter_words": 1583,
- "generator_sha256": "51a7efd239df80c0a8235c0920b2e0a35d59267a1f40b7e7c0006f49f0a93697",
- "output_sha256": "36ccc1888043593908d7fe3299dff092fd5f07ad957baa653377c6f883f4bfc4",
+ "generator_sha256": "7290b4581688282b8c1568d68b0ee3018c38b047dd61e277214c5a346083958f",
+ "output_sha256": "2e0428c9392034eeafa9157cbc873d4af59fabdfde1624be86a88984ad2920e0",
  "path": "ss-v7-410-ground-the-weft-formalsuite-3.png"
 }
