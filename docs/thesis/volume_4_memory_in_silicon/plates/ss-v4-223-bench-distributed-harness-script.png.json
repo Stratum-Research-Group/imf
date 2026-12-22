@@ -1,0 +1,16 @@
+{
+ "number": 223,
+ "volume": 4,
+ "chapter": 165,
+ "tag": "C",
+ "description": "A bench of instruments in a row, one gauge reading past its mark: the Distributed Training Harness Run on One CPU.",
+ "motif": "bench",
+ "ground": "paper",
+ "filename": "ss-v4-223-bench-distributed-harness-script",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch165_distributed_harness_script.txt",
+ "chapter_title": "The Distributed Training Harness Run on One CPU",
+ "chapter_words": 982,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "dc660f011c31aab80163b55bbea1d27e9706a48009603ecdcb0361a33e4d9dbf",
+ "path": "/downloads/plates-vol4/ss-v4-223-bench-distributed-harness-script.png"
+}

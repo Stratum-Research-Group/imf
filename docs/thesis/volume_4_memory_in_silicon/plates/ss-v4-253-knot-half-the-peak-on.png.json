@@ -1,0 +1,16 @@
+{
+ "number": 253,
+ "volume": 4,
+ "chapter": 52,
+ "tag": "C",
+ "description": "A band with a single half twist, drawn as one continuous line: half the Peak on a Twelve-Operation Loop.",
+ "motif": "knot",
+ "ground": "paper",
+ "filename": "ss-v4-253-knot-half-the-peak-on",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch52_half_the_peak_on_a_twelve_op_loop.txt",
+ "chapter_title": "Half the Peak on a Twelve-Operation Loop",
+ "chapter_words": 1185,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "56d6ca1892ef973c67d56222bc36d1f61de012037445cbe58b87fdf169ce8ed0",
+ "path": "/downloads/plates-vol4/ss-v4-253-knot-half-the-peak-on.png"
+}

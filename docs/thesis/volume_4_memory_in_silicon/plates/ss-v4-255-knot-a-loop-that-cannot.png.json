@@ -1,0 +1,16 @@
+{
+ "number": 255,
+ "volume": 4,
+ "chapter": 54,
+ "tag": "C",
+ "description": "A band with a single half twist, drawn as one continuous line: a Loop That Cannot Reach Its End.",
+ "motif": "knot",
+ "ground": "paper",
+ "filename": "ss-v4-255-knot-a-loop-that-cannot",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch54_a_loop_that_cannot_reach_its_end.txt",
+ "chapter_title": "A Loop That Cannot Reach Its End",
+ "chapter_words": 1568,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "56d6ca1892ef973c67d56222bc36d1f61de012037445cbe58b87fdf169ce8ed0",
+ "path": "/downloads/plates-vol4/ss-v4-255-knot-a-loop-that-cannot.png"
+}

@@ -1,0 +1,16 @@
+{
+ "number": 174,
+ "volume": 4,
+ "chapter": 106,
+ "tag": "C",
+ "description": "A block diagram of stacked layers with one layer replaced by a smaller twin: an Acceptance Rate With No Model Behind It.",
+ "motif": "model",
+ "ground": "paper",
+ "filename": "ss-v4-174-model-speculative-acceptance",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch106_speculative_acceptance.txt",
+ "chapter_title": "An Acceptance Rate With No Model Behind It",
+ "chapter_words": 1103,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "934f3d0070ce6f0125c1a33c5b2ca40523ed1043a8e62e89b37d2b09c7c2d9a7",
+ "path": "/downloads/plates-vol4/ss-v4-174-model-speculative-acceptance.png"
+}

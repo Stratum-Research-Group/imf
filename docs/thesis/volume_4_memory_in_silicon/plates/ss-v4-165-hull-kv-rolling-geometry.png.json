@@ -1,0 +1,16 @@
+{
+ "number": 165,
+ "volume": 4,
+ "chapter": 5,
+ "tag": "A",
+ "description": "A convex hull drawn as a wire cage with its vertices marked: the KV Cache as a Rolling Geometry.",
+ "motif": "hull",
+ "ground": "paper",
+ "filename": "ss-v4-165-hull-kv-rolling-geometry",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch05_kv_rolling_geometry.txt",
+ "chapter_title": "The KV Cache as a Rolling Geometry",
+ "chapter_words": 3013,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "01dd17228c10ba80c158ebf0ef4b2328f0aaf1adba51bbd184f987489d0008f8",
+ "path": "/downloads/plates-vol4/ss-v4-165-hull-kv-rolling-geometry.png"
+}

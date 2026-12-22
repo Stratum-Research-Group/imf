@@ -1,0 +1,16 @@
+{
+ "number": 161,
+ "volume": 4,
+ "chapter": 3,
+ "tag": "A",
+ "description": "A cube drawn in wireframe with one cell resolved solid: the CUDA Path.",
+ "motif": "box",
+ "ground": "paper",
+ "filename": "ss-v4-161-box-cuda-path",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch03_cuda_path.txt",
+ "chapter_title": "The CUDA Path",
+ "chapter_words": 3987,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "cdd32c7610950cf188d699fb51455b0d3d61b66c1a8e8f073b5ff838f3e0edb7",
+ "path": "/downloads/plates-vol4/ss-v4-161-box-cuda-path.png"
+}

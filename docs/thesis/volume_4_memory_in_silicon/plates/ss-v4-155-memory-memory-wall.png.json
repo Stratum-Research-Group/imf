@@ -1,0 +1,16 @@
+{
+ "number": 155,
+ "volume": 4,
+ "chapter": 1,
+ "tag": "A",
+ "description": "A store of stacked shelves, one shelf being read while another is written: the Memory Wall.",
+ "motif": "memory",
+ "ground": "paper",
+ "filename": "ss-v4-155-memory-memory-wall",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch01_memory_wall.txt",
+ "chapter_title": "The Memory Wall",
+ "chapter_words": 5151,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "934f3d0070ce6f0125c1a33c5b2ca40523ed1043a8e62e89b37d2b09c7c2d9a7",
+ "path": "/downloads/plates-vol4/ss-v4-155-memory-memory-wall.png"
+}

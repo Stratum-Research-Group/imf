@@ -1,0 +1,16 @@
+{
+ "number": 258,
+ "volume": 4,
+ "chapter": 57,
+ "tag": "C",
+ "description": "A chain of equal links, one link doubled: the Cosine That Was Not One.",
+ "motif": "chain",
+ "ground": "paper",
+ "filename": "ss-v4-258-chain-the-cosine-that-was",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch57_the_cosine_that_was_not_one.txt",
+ "chapter_title": "The Cosine That Was Not One",
+ "chapter_words": 1131,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "b2f1f5579c4fe3e769ab13305d716dc05b997385b32c0b85873d6a9e39b9c2c3",
+ "path": "/downloads/plates-vol4/ss-v4-258-chain-the-cosine-that-was.png"
+}

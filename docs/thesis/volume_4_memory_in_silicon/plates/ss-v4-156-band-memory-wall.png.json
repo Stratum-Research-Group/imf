@@ -1,0 +1,16 @@
+{
+ "number": 156,
+ "volume": 4,
+ "chapter": 1,
+ "tag": "A",
+ "description": "Parallel bands crossing the plate, one of them interrupted: the Memory Wall.",
+ "motif": "band",
+ "ground": "dark",
+ "filename": "ss-v4-156-band-memory-wall",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch01_memory_wall.txt",
+ "chapter_title": "The Memory Wall",
+ "chapter_words": 5151,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "ad9c2bcdc516f515c37522a5be13e4d3709d8cbab59424e4e97defb30199268b",
+ "path": "/downloads/plates-vol4/ss-v4-156-band-memory-wall.png"
+}

@@ -1,0 +1,16 @@
+{
+ "number": 195,
+ "volume": 4,
+ "chapter": 136,
+ "tag": "C",
+ "description": "A wide field funnelled into a narrow throat and out again: an Ablation That Cannot Start.",
+ "motif": "cone",
+ "ground": "paper",
+ "filename": "ss-v4-195-cone-topk-ablation-static",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch136_topk_ablation_static.txt",
+ "chapter_title": "An Ablation That Cannot Start",
+ "chapter_words": 937,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "ca52ac3d9c31219de00ccf1be39f09a5a50cd8ea8c1c51d4f5a667fca0e89357",
+ "path": "/downloads/plates-vol4/ss-v4-195-cone-topk-ablation-static.png"
+}

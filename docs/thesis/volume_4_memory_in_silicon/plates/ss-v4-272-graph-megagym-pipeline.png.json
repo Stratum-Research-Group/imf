@@ -1,0 +1,16 @@
+{
+ "number": 272,
+ "volume": 4,
+ "chapter": 98,
+ "tag": "C",
+ "description": "A routing graph of nodes and slots with the live edges drawn solid: a Pipeline That Repairs What It Then Verifies.",
+ "motif": "graph",
+ "ground": "paper",
+ "filename": "ss-v4-272-graph-megagym-pipeline",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch98_megagym_pipeline.txt",
+ "chapter_title": "A Pipeline That Repairs What It Then Verifies",
+ "chapter_words": 1152,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "cdd32c7610950cf188d699fb51455b0d3d61b66c1a8e8f073b5ff838f3e0edb7",
+ "path": "/downloads/plates-vol4/ss-v4-272-graph-megagym-pipeline.png"
+}

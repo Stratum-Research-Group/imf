@@ -1,0 +1,16 @@
+{
+ "number": 219,
+ "volume": 4,
+ "chapter": 161,
+ "tag": "C",
+ "description": "A routing graph of nodes and slots with the live edges drawn solid: the Scaled TinyStories Script: Size, Schedule and Checkpoint.",
+ "motif": "graph",
+ "ground": "paper",
+ "filename": "ss-v4-219-graph-scaled-tinystories-script",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch161_scaled_tinystories_script.txt",
+ "chapter_title": "The Scaled TinyStories Script: Size, Schedule and Checkpoint",
+ "chapter_words": 971,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "cdd32c7610950cf188d699fb51455b0d3d61b66c1a8e8f073b5ff838f3e0edb7",
+ "path": "/downloads/plates-vol4/ss-v4-219-graph-scaled-tinystories-script.png"
+}

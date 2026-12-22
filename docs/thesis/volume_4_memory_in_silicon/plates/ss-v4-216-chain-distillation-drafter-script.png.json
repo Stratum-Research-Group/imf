@@ -1,0 +1,16 @@
+{
+ "number": 216,
+ "volume": 4,
+ "chapter": 157,
+ "tag": "C",
+ "description": "A chain of equal links, one link doubled: distilling a Drafter From a Corpus of Thirty-Eight Texts.",
+ "motif": "chain",
+ "ground": "paper",
+ "filename": "ss-v4-216-chain-distillation-drafter-script",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch157_distillation_drafter_script.txt",
+ "chapter_title": "Distilling a Drafter From a Corpus of Thirty-Eight Texts",
+ "chapter_words": 972,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "b2f1f5579c4fe3e769ab13305d716dc05b997385b32c0b85873d6a9e39b9c2c3",
+ "path": "/downloads/plates-vol4/ss-v4-216-chain-distillation-drafter-script.png"
+}

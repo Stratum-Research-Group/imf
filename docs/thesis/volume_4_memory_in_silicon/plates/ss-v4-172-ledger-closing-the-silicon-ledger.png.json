@@ -1,0 +1,16 @@
+{
+ "number": 172,
+ "volume": 4,
+ "chapter": 9,
+ "tag": "C",
+ "description": "A ruled ledger of rows, one row ruled heavier than the rest: cLOSING THE SILICON LEDGER.",
+ "motif": "ledger",
+ "ground": "paper",
+ "filename": "ss-v4-172-ledger-closing-the-silicon-ledger",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch09_closing_the_silicon_ledger.txt",
+ "chapter_title": "CLOSING THE SILICON LEDGER",
+ "chapter_words": 2298,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "dc660f011c31aab80163b55bbea1d27e9706a48009603ecdcb0361a33e4d9dbf",
+ "path": "/downloads/plates-vol4/ss-v4-172-ledger-closing-the-silicon-ledger.png"
+}

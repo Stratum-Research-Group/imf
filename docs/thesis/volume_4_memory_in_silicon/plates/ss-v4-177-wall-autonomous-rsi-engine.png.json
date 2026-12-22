@@ -1,0 +1,16 @@
+{
+ "number": 177,
+ "volume": 4,
+ "chapter": 110,
+ "tag": "C",
+ "description": "A wall of stacked cells seen edge-on, one lane stalled at its face: self-Improvement on Four Fixed Strings.",
+ "motif": "wall",
+ "ground": "paper",
+ "filename": "ss-v4-177-wall-autonomous-rsi-engine",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch110_autonomous_rsi_engine.txt",
+ "chapter_title": "Self-Improvement on Four Fixed Strings",
+ "chapter_words": 1095,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "82454110909600bdfe3100701eb8ad9e95a468151e30c5239eec016a4f4b3533",
+ "path": "/downloads/plates-vol4/ss-v4-177-wall-autonomous-rsi-engine.png"
+}

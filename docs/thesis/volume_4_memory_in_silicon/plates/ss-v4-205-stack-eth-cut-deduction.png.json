@@ -1,0 +1,16 @@
+{
+ "number": 205,
+ "volume": 4,
+ "chapter": 146,
+ "tag": "C",
+ "description": "A stack of thin isometric plates, offset layer by layer: the Cut Layer That Was Never Consulted.",
+ "motif": "stack",
+ "ground": "paper",
+ "filename": "ss-v4-205-stack-eth-cut-deduction",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch146_eth_cut_deduction.txt",
+ "chapter_title": "The Cut Layer That Was Never Consulted",
+ "chapter_words": 1145,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "934f3d0070ce6f0125c1a33c5b2ca40523ed1043a8e62e89b37d2b09c7c2d9a7",
+ "path": "/downloads/plates-vol4/ss-v4-205-stack-eth-cut-deduction.png"
+}

@@ -1,0 +1,16 @@
+{
+ "number": 173,
+ "volume": 4,
+ "chapter": 105,
+ "tag": "C",
+ "description": "A ring of slots with one window marked and a band cutting beneath it: a Swapper That Swaps One Buffer.",
+ "motif": "ring",
+ "ground": "paper",
+ "filename": "ss-v4-173-ring-vram-swapper",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch105_vram_swapper.txt",
+ "chapter_title": "A Swapper That Swaps One Buffer",
+ "chapter_words": 959,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "8fc1bebc6c8f42d82861306253ea753d8f4262dfa895b025defebb335dc8fb0f",
+ "path": "/downloads/plates-vol4/ss-v4-173-ring-vram-swapper.png"
+}

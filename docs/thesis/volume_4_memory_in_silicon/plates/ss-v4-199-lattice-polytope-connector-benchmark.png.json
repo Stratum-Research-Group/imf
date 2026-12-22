@@ -1,0 +1,16 @@
+{
+ "number": 199,
+ "volume": 4,
+ "chapter": 140,
+ "tag": "C",
+ "description": "A lattice of Voronoi cells with one cell opened to show its interior: seven Polytopes, One Training Batch.",
+ "motif": "lattice",
+ "ground": "paper",
+ "filename": "ss-v4-199-lattice-polytope-connector-benchmark",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch140_polytope_connector_benchmark.txt",
+ "chapter_title": "Seven Polytopes, One Training Batch",
+ "chapter_words": 1137,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "01dd17228c10ba80c158ebf0ef4b2328f0aaf1adba51bbd184f987489d0008f8",
+ "path": "/downloads/plates-vol4/ss-v4-199-lattice-polytope-connector-benchmark.png"
+}

@@ -1,0 +1,16 @@
+{
+ "number": 159,
+ "volume": 4,
+ "chapter": 2,
+ "tag": "A",
+ "description": "A band with a single half twist, drawn as one continuous line: the Triton Path.",
+ "motif": "knot",
+ "ground": "dark",
+ "filename": "ss-v4-159-knot-triton-path",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch02_triton_path.txt",
+ "chapter_title": "The Triton Path",
+ "chapter_words": 4541,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "f4922f34ff3fcf65e9324a787978e3bb65a05866fa4d202cdf4fb3138a4a7080",
+ "path": "/downloads/plates-vol4/ss-v4-159-knot-triton-path.png"
+}

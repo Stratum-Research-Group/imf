@@ -1,0 +1,16 @@
+{
+ "number": 179,
+ "volume": 4,
+ "chapter": 112,
+ "tag": "C",
+ "description": "A ruled ledger of rows, one row ruled heavier than the rest: a Release Suite That Points Where the Files Were.",
+ "motif": "ledger",
+ "ground": "paper",
+ "filename": "ss-v4-179-ledger-release-verification-suite",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch112_release_verification_suite.txt",
+ "chapter_title": "A Release Suite That Points Where the Files Were",
+ "chapter_words": 1031,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "dc660f011c31aab80163b55bbea1d27e9706a48009603ecdcb0361a33e4d9dbf",
+ "path": "/downloads/plates-vol4/ss-v4-179-ledger-release-verification-suite.png"
+}

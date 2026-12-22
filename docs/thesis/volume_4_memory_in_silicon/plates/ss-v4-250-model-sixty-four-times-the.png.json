@@ -1,0 +1,16 @@
+{
+ "number": 250,
+ "volume": 4,
+ "chapter": 49,
+ "tag": "C",
+ "description": "A block diagram of stacked layers with one layer replaced by a smaller twin: sixty-Four Times the Arithmetic.",
+ "motif": "model",
+ "ground": "paper",
+ "filename": "ss-v4-250-model-sixty-four-times-the",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch49_sixty_four_times_the_arithmetic.txt",
+ "chapter_title": "Sixty-Four Times the Arithmetic",
+ "chapter_words": 1320,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "934f3d0070ce6f0125c1a33c5b2ca40523ed1043a8e62e89b37d2b09c7c2d9a7",
+ "path": "/downloads/plates-vol4/ss-v4-250-model-sixty-four-times-the.png"
+}

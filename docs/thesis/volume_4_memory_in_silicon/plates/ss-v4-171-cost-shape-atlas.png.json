@@ -1,0 +1,16 @@
+{
+ "number": 171,
+ "volume": 4,
+ "chapter": 8,
+ "tag": "A",
+ "description": "A column of stacked discs beside a low line of dots: tHE SHAPE ATLAS.",
+ "motif": "cost",
+ "ground": "paper",
+ "filename": "ss-v4-171-cost-shape-atlas",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch08_shape_atlas.txt",
+ "chapter_title": "THE SHAPE ATLAS",
+ "chapter_words": 3294,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "dc660f011c31aab80163b55bbea1d27e9706a48009603ecdcb0361a33e4d9dbf",
+ "path": "/downloads/plates-vol4/ss-v4-171-cost-shape-atlas.png"
+}

@@ -1,0 +1,16 @@
+{
+ "number": 271,
+ "volume": 4,
+ "chapter": 93,
+ "tag": "C",
+ "description": "A machine on a bench, its lid open, one cable running off the plate: a State Machine Advanced After the Text Was Written.",
+ "motif": "deploy",
+ "ground": "paper",
+ "filename": "ss-v4-271-deploy-a-state-machine-advanced",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch93_a_state_machine_advanced_after_the_text_was_written.txt",
+ "chapter_title": "A State Machine Advanced After the Text Was Written",
+ "chapter_words": 942,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "cdd32c7610950cf188d699fb51455b0d3d61b66c1a8e8f073b5ff838f3e0edb7",
+ "path": "/downloads/plates-vol4/ss-v4-271-deploy-a-state-machine-advanced.png"
+}

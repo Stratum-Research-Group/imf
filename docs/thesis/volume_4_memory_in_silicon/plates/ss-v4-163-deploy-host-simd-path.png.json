@@ -1,0 +1,16 @@
+{
+ "number": 163,
+ "volume": 4,
+ "chapter": 4,
+ "tag": "A",
+ "description": "A machine on a bench, its lid open, one cable running off the plate: the Host SIMD Path.",
+ "motif": "deploy",
+ "ground": "paper",
+ "filename": "ss-v4-163-deploy-host-simd-path",
+ "chapter_path": "volume_4_memory_in_silicon/chapters_and_companions/Sacred_Sanctum_Vol4_ch04_host_simd_path.txt",
+ "chapter_title": "The Host SIMD Path",
+ "chapter_words": 2914,
+ "generator_sha256": "dafbc935fff93b1ce723cbb36e85b2cd12324af61eea9af5a01bb91720972aed",
+ "output_sha256": "cdd32c7610950cf188d699fb51455b0d3d61b66c1a8e8f073b5ff838f3e0edb7",
+ "path": "/downloads/plates-vol4/ss-v4-163-deploy-host-simd-path.png"
+}
