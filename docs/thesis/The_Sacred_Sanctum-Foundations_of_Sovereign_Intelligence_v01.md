@@ -17,6 +17,8 @@
 
 ---
 
+> **Editorial note (22 December 2026).** The Lean 4 listings in this volume were written against the pilot tree `lean_pilot/Pilot/`, which was collapsed into 66 name-faithful modules at commit `c9679598` (21 December 2026). The listings are reproduced as a record of what the chapters argued from at the time of writing. They are not current repository source. Where a reference has a live target, it has been rewritten to point at the surviving module, and the mapping is recorded in [`PROOF_PATH_REDIRECTS.md`](PROOF_PATH_REDIRECTS.md). Where no target survives, the listing is retained as history and the surrounding prose says so.
+
 # Volume I Prologue: The Geometric Awakening of Machine Thought
 
 > *"All mathematical formulas are shadows of geometric realities."*  
@@ -2590,7 +2592,7 @@ $$\bigwedge\nolimits^2(\mathbb{R}^4) = \bigwedge\nolimits^2_+(\mathbb{R}^4) \opl
 - **Anti-Self-Dual Subspace $\bigwedge^2_-$ ($\star \eta = -\eta$):** Corresponds to right-isoclinic Lie algebra $\mathfrak{su}(2)_R$. Basis:
   $$\omega_1^- = \mathbf{d}x^0 \wedge \mathbf{d}x^1 - \mathbf{d}x^2 \wedge \mathbf{d}x^3, \quad \omega_2^- = \mathbf{d}x^0 \wedge \mathbf{d}x^2 - \mathbf{d}x^3 \wedge \mathbf{d}x^1, \quad \omega_3^- = \mathbf{d}x^0 \wedge \mathbf{d}x^3 - \mathbf{d}x^1 \wedge \mathbf{d}x^2$$
 
-As proven in `lean_pilot/Pilot/HodgeStarDuality.lean`, these two subspaces are strictly orthogonal under any Hodge-isometry inner product. In the IMF architecture, this enables independent left/right chiral token projections without mutual interference.
+As proven in `Pilot.HodgeStarDuality`, these two subspaces are strictly orthogonal under any Hodge-isometry inner product. In the IMF architecture, this enables independent left/right chiral token projections without mutual interference.
 
 ---
 

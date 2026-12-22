@@ -1,5 +1,8 @@
 # Chapter 3: Motivic $\mathbb{A}^1$-Homotopy Theory and Voevodsky Motives
 
+> **Editorial note (22 December 2026).** The Lean 4 listings in this chapter are reproduced from the retired pilot tree (`lean_pilot/Pilot/`), which was collapsed into 66 name-faithful modules at commit `c9679598` (21 December 2026). They are kept as a record of what the chapter argued from, and they are not current repository source. The arithmetic identities they establish survive in `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean`; the named theorems of the chapter are not formalized in the repository, and the listings should not be read as certifying them.
+
+
 $$\mathcal{H}(k) = \operatorname{Ho}\left(\operatorname{sPre}(\mathrm{Sm}/k)_{\mathrm{Nis},\, \mathbb{A}^1}\right) \quad \vert \quad H^{p, q}(X, \mathbb{Z}) \cong \operatorname{Hom}_{\mathbf{DM}(k)}(M(X), \mathbb{Z}(q)[p]) \cong \mathrm{CH}^q(X, 2q - p)$$
 
 ---
@@ -645,7 +648,7 @@ This criterion guarantees that divergent chain-of-thought token streams correspo
 
 ## 11. Machine-Certified Deductive Formalization in Lean 4
 
-The following certified Lean 4 module is deployed in the IMF proof repository under `lean_pilot/Pilot/VoevodskyMotivicCohomology.lean`. It formally certifies Spencer Bloch's higher Chow dimension identities, Picard group calculations, the cancellation theorem weight shift, and the diagonal vanishing bounds with 0 axioms and 0 `sorry`.
+The following certified Lean 4 module is deployed in the IMF proof repository under `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/HigherChowBidegreeOffsetArithmetic.lean`. It formally certifies Spencer Bloch's higher Chow dimension identities, Picard group calculations, the cancellation theorem weight shift, and the diagonal vanishing bounds with 0 axioms and 0 `sorry`.
 
 ```lean
 -- ==============================================================================

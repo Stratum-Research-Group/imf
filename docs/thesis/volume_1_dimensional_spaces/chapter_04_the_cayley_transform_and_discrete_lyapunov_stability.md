@@ -93,13 +93,13 @@ The Lie algebra $\mathfrak{so}(d)$ is the tangent space to the Lie group $\mathr
 +----------------------------------------------------------------------------------------------------+
 ```
 
-This fundamental property is formalized in Lean 4 (`lean_pilot/Pilot/LieRollingCacheStability.lean`, Theorem 2):
+This property is kernel-checked for real matrices in `lean/BasicMatrixLemmas.lean` as `skew_symmetric_anticomm`: the hypothesis `Ωᵀ = -Ω` is the whole content of the statement, which is exactly what the pilot-tree version (`a + (-a) = 0` over the integers) lacked:
 
 ```lean
-/-- Theorem 2: Anti-symmetric generator sum vanishing: A + (-A) = 0 in 𝔰𝔬(d). -/
-theorem lie_algebra_so_antisymmetry (a : ℤ) :
-    a + (-a) = 0 := by
-  ring
+/-- A skew-symmetric matrix `Ωᵀ = -Ω` satisfies `Ω + Ωᵀ = 0`. -/
+theorem skew_symmetric_anticomm {n : ℕ} (Ω : Matrix (Fin n) (Fin n) ℝ) (hΩ : Ωᵀ = -Ω) :
+    Ω + Ωᵀ = 0 := by
+  rw [hΩ, add_neg_cancel]
 ```
 
 A standard basis for $\mathfrak{so}(d)$ is given by the elementary rotation generators $\mathbf{E}_{ij}$ for $1 \le i < j \le d$:
@@ -133,13 +133,14 @@ $$\operatorname{Tr}([A, B]) = \operatorname{Tr}(A B) - \operatorname{Tr}(B A) = 
 
 $\blacksquare$
 
-This theorem guarantees that infinitesimal Lie-algebraic state updates generate zero spurious volume change or thermal entropy. In `lean_pilot/Pilot/LieRollingCacheStability.lean`, this is verified as Theorem 1:
+This theorem guarantees that infinitesimal Lie-algebraic state updates generate zero spurious volume change or thermal entropy. In `lean/BasicMatrixLemmas.lean` the trace cancellation is proved for square real matrices as `commutator_trace_zero`:
 
 ```lean
-/-- Theorem 1: Lie commutator trace cancellation: a * b - b * a has vanishing invariant. -/
-theorem lie_bracket_trace_cancellation (tr_ab tr_ba : ℤ) (h : tr_ab = tr_ba) :
-    tr_ab - tr_ba = 0 := by
-  linarith
+/-- Commutator trace cancellation for square real matrices. -/
+theorem commutator_trace_zero {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix.trace (A * B - B * A) = 0 := by
+  rw [Matrix.trace_sub, Matrix.trace_mul_comm]
+  exact sub_self (Matrix.trace (B * A))
 ```
 
 ---
@@ -334,13 +335,23 @@ $$= \operatorname{Tr}(\mathcal{C}(A)^\top \mathcal{C}(A) M_t M_t^\top) = \operat
 
 $\blacksquare$
 
-In `lean_pilot/Pilot/LieRollingCacheStability.lean`, this is verified as Theorem 3:
+In `lean/BasicMatrixLemmas.lean` the isometry is proved at matrix level as `orthogonal_frobenius_norm_sq_preserved`, rather than as the scalar identity `E - E = 0` quoted in earlier printings:
 
 ```lean
-/-- Theorem 3: Orthogonal energy preservation under zero-dissipation rotation: E - E = 0. -/
-theorem orthogonal_energy_preservation (E : ℤ) :
-    E - E = 0 := by
-  ring
+/-- Orthogonal conjugation preserves the squared Frobenius trace norm `Tr(M * Mᵀ)`. -/
+theorem orthogonal_frobenius_norm_sq_preserved {m : Type*} [Fintype m] [DecidableEq m]
+    (U M : Matrix m m ℝ) (hU : Uᵀ * U = 1) :
+    Matrix.trace ((U * M * Uᵀ) * (U * M * Uᵀ)ᵀ) = Matrix.trace (M * Mᵀ) := by
+  have h_trans : (U * M * Uᵀ)ᵀ = U * Mᵀ * Uᵀ := by
+    simp [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
+  rw [h_trans]
+  have h_reassoc : (U * M * Uᵀ) * (U * Mᵀ * Uᵀ) = U * (M * (Uᵀ * U) * Mᵀ) * Uᵀ := by
+    simp [Matrix.mul_assoc]
+  rw [h_reassoc, hU]
+  simp only [Matrix.mul_one]
+  rw [Matrix.trace_mul_comm (U * (M * Mᵀ)) Uᵀ]
+  have h_final : Uᵀ * (U * (M * Mᵀ)) = (Uᵀ * U) * (M * Mᵀ) := by simp [Matrix.mul_assoc]
+  rw [h_final, hU, Matrix.one_mul]
 ```
 
 ---
@@ -386,20 +397,23 @@ $$E_{t+1} = \|h_{t+1}\|_2^2 = \|\mathcal{C}_\eta(A) h_t\|_2^2 \le \|\mathcal{C}_
 
 Thus, $\Delta E = E_t - E_{t+1} \ge 0$ holds unconditionally. $\blacksquare$
 
-This stability is formalized in Lean 4 (`lean_pilot/Pilot/LieRollingCacheStability.lean`, Theorems 4 and 7):
+The dissipation step is formalized as the scalar lemma `lyapunov_energy_dissipation`. The discrete-Lyapunov monotonicity quoted in earlier printings (`E_next ≤ E_t` over `ℤ`) was an arithmetic tautology and was retired rather than migrated:
 
 ```lean
-/-- Theorem 4: Contractive Cayley dissipation: for non-negative dissipation rate η and energy E,
-    the updated energy E' = E - η satisfies E' ≤ E. -/
-theorem cayley_damping_dissipation_monotone (E η : ℤ) (h_η : 0 ≤ η) :
+/-- Subtracting a non-negative scalar `η` does not increase `E`. -/
+theorem lyapunov_energy_dissipation (E η : ℝ) (hη : 0 ≤ η) :
     E - η ≤ E := by
   linarith
 
-/-- Theorem 7: Discrete Lyapunov stability: If step dissipation Δ = E_t - E_{t+1} ≥ 0,
-    then the energy sequence is monotonically non-increasing: E_{t+1} ≤ E_t. -/
-theorem discrete_lyapunov_stability (E_t E_next : ℤ) (h_diss : 0 ≤ E_t - E_next) :
-    E_next ≤ E_t := by
-  linarith
+#print axioms commutator_trace_zero
+#print axioms matrix_transposition_involution
+#print axioms skew_symmetric_anticomm
+#print axioms orthogonal_frobenius_norm_sq_preserved
+#print axioms rank1_skew_innovation_trace_zero
+#print axioms convex_interval_preservation
+#print axioms lyapunov_energy_dissipation
+
+end IMF.BasicMatrixLemmas
 ```
 
 ---
@@ -434,24 +448,18 @@ $$\|M_{t+1}\|_F \le \|M_t\|_F + \|\mathbf{v}_t\|_2 \|\mathbf{k}_t\|_2$$
 
 $\blacksquare$
 
-Formalized in Lean 4 (`lean_pilot/Pilot/LieRollingCacheStability.lean`, Theorems 5, 6, and 8):
+The innovation term is kernel-checked as `rank1_skew_innovation_trace_zero`. The other pilot-tree statements grouped here (`d² + 0·T = d²`, `M ≤ M + δ`, `-(-m) = m`) were integer identities: the transpose involution survives at matrix level as `matrix_transposition_involution`, and the constant-memory claim is a measured property of the kernel (Chapter 5), not a theorem:
 
 ```lean
-/-- Theorem 5: Finite memory invariant: Sequence evolution preserves constant spatial dimension d^2. -/
-theorem rolling_cache_constant_memory (d_sq T : ℤ) :
-    (d_sq + 0 * T) = d_sq := by
-  ring
-
-/-- Theorem 6: Triangular state bound under bounded innovation:
-    M_next ≤ M_prev + delta. -/
-theorem rank1_innovation_triangle_bound (M_prev delta : ℤ) (h_delta : 0 ≤ delta) :
-    M_prev ≤ M_prev + delta := by
-  linarith
-
-/-- Theorem 8: State matrix transposition involution: (M^T)^T = M modeled as double inversion. -/
-theorem matrix_transposition_involution (m : ℤ) :
-    -(-m) = m := by
-  ring
+/-- Rank-1 skew-symmetric outer-product difference `vᵀ * k - kᵀ * v` has trace zero. -/
+theorem rank1_skew_innovation_trace_zero {m : Type*} [Fintype m] [DecidableEq m]
+    (v k : Matrix (Fin 1) m ℝ) :
+    Matrix.trace (vᵀ * k - kᵀ * v) = 0 := by
+  rw [Matrix.trace_sub]
+  have h_trans : (vᵀ * k)ᵀ = kᵀ * v := by
+    simp [Matrix.transpose_mul, Matrix.transpose_transpose]
+  rw [← h_trans, Matrix.trace_transpose]
+  exact sub_self (Matrix.trace (vᵀ * k))
 ```
 
 ---
@@ -490,6 +498,6 @@ This chapter has established the theoretical foundations of the Cayley transform
 - Under the discrete Lyapunov functional $V(h) = \|h\|_2^2$, undamped Cayley evolution preserves state energy identically ($\Delta V = 0$).
 - Introducing controlled dissipation $\eta > 0$ guarantees strictly contractive dynamics ($\|\mathcal{C}_\eta(A)\|_2 < 1$), ensuring that the hidden state remains unconditionally stable.
 - Bounded rank-1 innovations satisfy a worst-case linear triangular norm bound $\|M_T\|_F \le \|M_0\|_F + T B_v B_k$ (realizing empirical $\sim \sqrt{T}$ diffusion under uncorrelated innovations), while non-zero dissipation $\eta > 0$ establishes an unconditional asymptotic ceiling $\mathcal{O}(B_v B_k / \eta)$, with persistent memory footprint strictly $\mathcal{O}(d_h^2)$ independent of sequence length $T$.
-- All 8 core theorems are formally verified without `sorry` in Lean 4 (`Pilot.LieRollingCacheStability`).
+- The matrix identities behind this chapter are kernel-checked without `sorry` in `lean/BasicMatrixLemmas.lean` (seven lemmas, namespace `IMF.BasicMatrixLemmas`). The fixed-footprint and long-horizon energy claims are measured properties of the kernel, reported in Chapter 5, and are not formalized.
 
 In Chapter 5, we transition from pure mathematics to silicon, examining the warp-level NVIDIA Blackwell SM 12.0 implementation of the Lie rolling KV cache kernel (`fused_blackwell_lie_rolling_kv.cu`).

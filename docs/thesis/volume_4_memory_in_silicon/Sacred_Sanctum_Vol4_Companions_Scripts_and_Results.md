@@ -1,5 +1,7 @@
 # Sacred Sanctum Vol IV: Companion Scripts and Captured Outputs
 
+> **Annotation (22 December 2026).** The Lean 4 material quoted in this file is a measurement record from the pilot tree `lean_pilot/Pilot/`, which was retired in the module collapse at commit `c9679598` on 21 December 2026. The quotation is historical: it records what the audit saw at the time, not the current state of the repository. Live proof paths are mapped in `docs/thesis/PROOF_PATH_REDIRECTS.md`.
+
 Experiments exp1 to exp81. Scripts and captured results in the order they were produced. Not part of the manuscript word count.
 
 **Author:** Nicholas Charles Mynhardt  

@@ -1,5 +1,8 @@
 # Chapter 2: Loop Groups and Affine Kac-Moody Algebras
 
+> **Editorial note (22 December 2026).** The Lean 4 listings in this chapter are reproduced from the retired pilot tree (`lean_pilot/Pilot/`), which was collapsed into 66 name-faithful modules at commit `c9679598` (21 December 2026). They are kept as a record of what the chapter argued from, and they are not current repository source. The arithmetic identities they establish survive in `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean`; the named theorems of the chapter are not formalized in the repository, and the listings should not be read as certifying them.
+
+
 $$\widehat{\mathfrak{g}} = \left(\mathfrak{g} \otimes \mathbb{C}[t, t^{-1}]\right) \oplus \mathbb{C} c \oplus \mathbb{C} d \quad \vert \quad [L_m, L_n] = (m - n) L_{m+n} + \frac{c_{\mathrm{Vir}}}{12}(m^3 - m)\delta_{m+n, 0}$$
 
 ---

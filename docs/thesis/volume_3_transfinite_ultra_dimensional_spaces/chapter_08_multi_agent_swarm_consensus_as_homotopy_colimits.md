@@ -1,5 +1,8 @@
 # Chapter 8: Multi-Agent Swarm Consensus as Homotopy Colimits
 
+> **Editorial note (22 December 2026).** The Lean 4 listings in this chapter are reproduced from the retired pilot tree (`lean_pilot/Pilot/`), which was collapsed into 66 name-faithful modules at commit `c9679598` (21 December 2026). They are kept as a record of what the chapter argued from, and they are not current repository source. The arithmetic identities they establish survive in `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean`; the named theorems of the chapter are not formalized in the repository, and the listings should not be read as certifying them.
+
+
 $$\operatorname{Consensus}(\{A_i\}_{i \in \mathcal{I}}) \cong \operatorname{hocolim}_{\mathcal{I}} F \quad \vert \quad \pi_1(\operatorname{hocolim}_{\mathcal{I}} F) \cong \text{Dialectic Holonomy} \quad \vert \quad \text{Bypassing Arrow's Impossibility}$$
 
 ---
@@ -161,7 +164,7 @@ induces an elaboration in the Lean 4 environment.
 
 ## 5. Machine-Certified Deductive Formalization in Lean 4
 
-The following Lean 4 module (`lean_pilot/Pilot/MotivicSmashProduct.lean`) formalizes the symmetric monoidal cocone invariants and colimit degree shifts with strictly `0 sorry`.
+The following Lean 4 module (`docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean`) formalizes the symmetric monoidal cocone invariants and colimit degree shifts with strictly `0 sorry`.
 
 ```lean
 import Mathlib

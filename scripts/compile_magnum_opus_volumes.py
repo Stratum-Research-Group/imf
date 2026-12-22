@@ -40,7 +40,7 @@ For over half a century, the paradigm of artificial intelligence has remained sh
 3. **Discrete Lyapunov Energy Stability:** Unconditional proof that under the Cayley transform with non-negative dissipation, the internal recursive state energy sequence is monotonically non-increasing ($\Delta E \le 0$), guaranteeing total immunity to exploding or chaotic gradients.
 4. **Silicon Co-Design on NVIDIA Blackwell SM 12.0:** Direct mapping of the $32 \times 32$ state matrix into the 32 warp registers of Blackwell hardware, enabling register shuffle-based updates with zero global memory round-trips.
 5. **Kernel-Bypass Linux Direct-DMA I/O:** Eliminating POSIX VFS page-fault serialization via an `io_uring` direct submission pipeline, streaming parameters directly across the PCIe bus into pinned host RAM without CPU kernel intervention.
-6. **Machine-Certified Deductive Certainty:** Deductive machine proofs formalized in Lean 4 and Mathlib (`Pilot.LieRollingCacheStability`), certifying every algebraic invariant with strictly zero unproven axioms (`0 sorry`).
+6. **Machine-Certified Deductive Certainty:** Deductive machine proofs formalized in Lean 4 and Mathlib (`IMF.BasicMatrixLemmas`), certifying the matrix-level algebraic invariants with strictly zero unproven axioms (`0 sorry`), with the measured kernel claims kept separate from the formal ones.
 
 This volume serves as the conceptual and physical portal into the Sacred Sanctum, establishing the rigorous low-dimensional mechanics upon which the higher-dimensional and transfinite towers of intelligence are built.
 """,
@@ -71,7 +71,7 @@ When mathematical dimensionality ascends beyond $d = 4$, human spatial intuition
 4. **The 24-Dimensional Leech Lattice $\Lambda_{24}$ & Conway Symmetry:** Scaling dense routing to the kissing number 196,560 of $\Lambda_{24}$, deriving deep discrete expert codebooks protected by Conway sporadic group symmetries.
 5. **Fine-Grained 98.4375% Polytope Mixture-of-Experts (MoPE):** Partitioning model capacity into 128 micro-experts with top-2 barycentric routing, achieving exact $1 - 2/128 = 63/64 = 98.4375\%$ activation sparsity without perplexity degradation.
 6. **Shared Foundation Trunk & Hyperspherical Repulsion:** Eliminating micro-expert mode collapse through an invariant dense backbone and hyperspherical repulsive potential fields.
-7. **Machine-Certified Polytope Deductive Verification:** Formal proof in Lean 4 (`Pilot.PolytopeSparsity`), certifying the rational sparsity ratios, metric space non-negativity, and gradient conservation in Mathlib.
+7. **Machine-Certified Polytope Deductive Verification:** Formal proof in Lean 4 (`TopKRoutingRatioAndMetricFacts.lean`), certifying the exact rational sparsity ratios and the distance facts in Mathlib. Gradient conservation and repulsion equilibrium are argued in prose, not formalized.
 
 Volume II transforms higher-dimensional geometry from an abstract branch of pure mathematics into the high-performance computational engine of planetary-scale sovereign intelligence.
 """,
@@ -161,7 +161,7 @@ def compile_volume(vol):
 **Date:** November 27, 2026  
 **Edition:** First Edition (Machine-Certified Sovereign Monograph)  
 **Certified Proof Steps:** 1,000,000,000 Steps (1,000 Blocks / 3.125% of 32B Grand MegaGym)  
-**Formally Verified Lean 4 Modules:** 83 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
+**Formally Verified Lean 4 Modules:** 131 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
 **Hardware Baseline:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti 16GB GDDR7 (Blackwell SM 12.0)  
 

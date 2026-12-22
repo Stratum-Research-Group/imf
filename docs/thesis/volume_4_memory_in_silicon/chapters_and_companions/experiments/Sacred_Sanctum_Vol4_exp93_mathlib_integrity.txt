@@ -1,4 +1,6 @@
 # Vol IV exp93: apply classify_lean_file from scripts/verify_mathlib_proof_integrity.py (d35ba31) to the repository's Lean files,
+
+> **Annotation (22 December 2026).** The Lean 4 material quoted in this file is a measurement record from the pilot tree `lean_pilot/Pilot/`, which was retired in the module collapse at commit `c9679598` on 21 December 2026. The quotation is historical: it records what the audit saw at the time, not the current state of the repository. Live proof paths are mapped in `docs/thesis/PROOF_PATH_REDIRECTS.md`.
 # with subprocess.run replaced by a stub that reports "lean exited 0" (so keep-core files count as UPPER-BOUND passes; no Lean is run),
 # then test the comment stripper on constructed inputs. Read-only; cwd = repository root.
 import sys, importlib.util, json, types, glob, collections, re

@@ -1,5 +1,8 @@
 # Chapter 9: The Grand Corpus Synthesis and the Road to 32 Billion Steps
 
+> **Editorial note (22 December 2026).** The Lean 4 listings in this chapter are reproduced from the retired pilot tree (`lean_pilot/Pilot/`), which was collapsed into 66 name-faithful modules at commit `c9679598` (21 December 2026). They are kept as a record of what the chapter argued from, and they are not current repository source. The arithmetic identities they establish survive in `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean`; the named theorems of the chapter are not formalized in the repository, and the listings should not be read as certifying them.
+
+
 $$\mathcal{M}_{32\text{B}} = \bigcup_{b=1}^{32000} \mathcal{B}_b \quad \vert \quad \text{Treatises } 0001 \to 1302 \quad \vert \quad \text{Blackwell SM120} + \text{Ryzen 7600X} \longrightarrow \infty\text{-Epistemics}$$
 
 ---

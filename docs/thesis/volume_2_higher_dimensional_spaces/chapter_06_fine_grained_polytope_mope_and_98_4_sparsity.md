@@ -72,16 +72,20 @@ $$\alpha = \frac{2}{128} = \frac{2 \times 1}{2 \times 64} = \frac{1}{64} = 0.015
 Part 4 calculates the complement:
 $$S = 1 - \frac{1}{64} = \frac{64 - 1}{64} = \frac{63}{64} = 0.984375 = 98.4375\% \quad \blacksquare$$
 
-This mathematical guarantee is formalized in Lean 4 within `lean_pilot/Pilot/PolytopeSparsity.lean`:
+This mathematical guarantee is formalized in Lean 4 within `docs/thesis/volume_2_higher_dimensional_spaces/proofs/TopKRoutingRatioAndMetricFacts.lean`:
 ```lean
-theorem polytope_expert_partition_sum (E k : ℤ) :
-    k + (E - k) = E := by
-  ring
+theorem active_expert_ratio_eq (k E : ℚ) (hk : k = 2) (hE : E = 128) :
+    k / E = 1 / 64 := by
+  rw [hk, hE]
+  norm_num
 
-theorem polytope_sparsity_strictly_positive (E k : ℤ) (h : k < E) :
-    0 < E - k := by
-  linarith
+theorem inactive_expert_sparsity_eq (k E : ℚ) (hk : k = 2) (hE : E = 128) :
+    1 - k / E = 63 / 64 := by
+  rw [hk, hE]
+  norm_num
 ```
+
+The exact rational values are what the live module proves. Earlier printings quoted a partition identity over the integers (`k + (E - k) = E`), which holds for reasons unrelated to expert capacity; it was retired at commit `c9679598` (21 December 2026).
 
 ---
 
@@ -262,4 +266,4 @@ In Chapter 7, we address the critical training dynamics of high-sparsity MoEs: *
 3. Dai, D., et al. (2024). "DeepSeekMoE: Towards ultimate expertise in mixture-of-experts language models." *arXiv:2401.06066*.
 4. Shazeer, N., et al. (2017). "Outrageously large neural networks: The sparsely-gated mixture-of-experts layer." *ICLR 2017*.
 5. Lepikhin, D., et al. (2021). "GShard: Scaling giant models with conditional computation and automatic sharding." *ICLR 2021*.
-6. Stratum Research Group. (2026). *Pilot Formalization: High-Dimensional Polytope Sparsity & Hyperspherical Non-Collapse*, `lean_pilot/Pilot/PolytopeSparsity.lean`.
+6. Stratum Research Group. (2026). *Pilot Formalization: High-Dimensional Polytope Sparsity & Hyperspherical Non-Collapse*, `docs/thesis/volume_2_higher_dimensional_spaces/proofs/TopKRoutingRatioAndMetricFacts.lean`.

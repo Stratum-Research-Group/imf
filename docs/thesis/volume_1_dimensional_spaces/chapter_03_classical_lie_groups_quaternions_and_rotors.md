@@ -332,7 +332,7 @@ $$\bigwedge\nolimits^2(\mathbb{R}^4) = \bigwedge\nolimits^2_+(\mathbb{R}^4) \opl
 - **Anti-Self-Dual Subspace $\bigwedge^2_-$ ($\star \eta = -\eta$):** Corresponds to right-isoclinic Lie algebra $\mathfrak{su}(2)_R$. Basis:
   $$\omega_1^- = \mathbf{d}x^0 \wedge \mathbf{d}x^1 - \mathbf{d}x^2 \wedge \mathbf{d}x^3, \quad \omega_2^- = \mathbf{d}x^0 \wedge \mathbf{d}x^2 - \mathbf{d}x^3 \wedge \mathbf{d}x^1, \quad \omega_3^- = \mathbf{d}x^0 \wedge \mathbf{d}x^3 - \mathbf{d}x^1 \wedge \mathbf{d}x^2$$
 
-As proven in `lean_pilot/Pilot/HodgeStarDuality.lean`, these two subspaces are strictly orthogonal under any Hodge-isometry inner product. In the IMF architecture, this enables independent left/right chiral token projections without mutual interference.
+The algebraic fact behind this decomposition is kernel-checked in `docs/thesis/volume_1_dimensional_spaces/proofs/IsometricInvolutionOrthogonality.lean`: the `+1` and `-1` eigenspaces of an isometric involution are orthogonal under any pairing that is isometric for it. That is the eigenspace statement, not a full Hodge star duality theorem, and the module says so in its own header. The pilot-tree module `Pilot.HodgeStarDuality` that earlier printings cited here was retired at commit `c9679598` (21 December 2026). In the IMF architecture, this enables independent left/right chiral token projections without mutual interference.
 
 ---
 

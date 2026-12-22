@@ -1,3 +1,5 @@
+# Annotation (22 December 2026): the lean_pilot/Pilot/ tree referenced here was retired at commit c9679598
+# on 21 December 2026. This script and its outputs are historical records, not current repository state.
 # Vol IV exp93: apply classify_lean_file from scripts/verify_mathlib_proof_integrity.py (d35ba31) to the repository's Lean files,
 # with subprocess.run replaced by a stub that reports "lean exited 0" (so keep-core files count as UPPER-BOUND passes; no Lean is run),
 # then test the comment stripper on constructed inputs. Read-only; cwd = repository root.

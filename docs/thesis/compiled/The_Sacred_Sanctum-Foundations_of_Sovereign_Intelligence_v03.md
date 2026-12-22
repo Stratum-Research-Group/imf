@@ -18,6 +18,8 @@
 
 ---
 
+> **Editorial note (22 December 2026).** The Lean 4 listings in this volume were written against the pilot tree `lean_pilot/Pilot/`, which was collapsed into 66 name-faithful modules at commit `c9679598` (21 December 2026). The listings are reproduced as a record of what the chapters argued from at the time of writing. They are not current repository source. Where a reference has a live target, it has been rewritten to point at the surviving module, and the mapping is recorded in [`PROOF_PATH_REDIRECTS.md`](PROOF_PATH_REDIRECTS.md). Where no target survives, the listing is retained as history and the surrounding prose says so.
+
 # Volume III Prologue: The Transfinite Epistemic Horizon
 
 > *"Mathematics is the art of giving the same name to different things... In the infinite, all paths converge."*  
@@ -1478,7 +1480,7 @@ This criterion guarantees that divergent chain-of-thought token streams correspo
 
 ## 11. Formally Verified Deductive Foundations in Lean 4
 
-The following certified Lean 4 module is deployed in the IMF proof repository under `lean_pilot/Pilot/VoevodskyMotivicCohomology.lean`. It formally certifies Spencer Bloch's higher Chow dimension identities, Picard group calculations, the cancellation theorem weight shift, and the diagonal vanishing bounds with 0 axioms and 0 `sorry`.
+The following certified Lean 4 module is deployed in the IMF proof repository under `Pilot.VoevodskyMotivicCohomology`. It formally certifies Spencer Bloch's higher Chow dimension identities, Picard group calculations, the cancellation theorem weight shift, and the diagonal vanishing bounds with 0 axioms and 0 `sorry`.
 
 ```lean
 -- ==============================================================================
@@ -2817,7 +2819,7 @@ Let $\mathcal{F}_{\text{proof}}$ denote the free $A_\infty$-algebra of inference
 
 ## 5. Formally Verified Deductive Foundations in Lean 4
 
-The following Lean 4 module (`lean_pilot/Pilot/MotivicNilpotence.lean`) certifies the algebraic foundations of the Devinatz-Hopkins-Smith Nilpotence Theorem and thick subcategory inclusion with strictly `0 sorry`.
+The following Lean 4 module (`Pilot.MotivicBP`) certifies the algebraic foundations of the Devinatz-Hopkins-Smith Nilpotence Theorem and thick subcategory inclusion with strictly `0 sorry`.
 
 ```lean
 import Mathlib
@@ -3196,7 +3198,7 @@ By computing the spectral André-Quillen obstruction group $AQ^2(\mathcal{R}_{\t
 
 ## 5. Formally Verified Deductive Foundations in Lean 4
 
-The following Lean 4 modules (`lean_pilot/Pilot/MotivicGrossHopkins.lean` and `lean_pilot/Pilot/MotivicGoerssHopkins.lean`) verify the algebraic invariants of Gross-Hopkins duality shifts and André-Quillen obstruction vanishing with strictly `0 sorry`.
+The following Lean 4 modules (`Pilot.MotivicBP` and `Pilot.MotivicBP`) verify the algebraic invariants of Gross-Hopkins duality shifts and André-Quillen obstruction vanishing with strictly `0 sorry`.
 
 ```lean
 import Mathlib
@@ -3774,7 +3776,7 @@ induces an elaboration in the Lean 4 environment.
 
 ## 5. Formally Verified Deductive Foundations in Lean 4
 
-The following Lean 4 module (`lean_pilot/Pilot/MotivicSmashProduct.lean`) formalizes the symmetric monoidal cocone invariants and colimit degree shifts with strictly `0 sorry`.
+The following Lean 4 module (`Pilot.MotivicBP`) formalizes the symmetric monoidal cocone invariants and colimit degree shifts with strictly `0 sorry`.
 
 ```lean
 import Mathlib

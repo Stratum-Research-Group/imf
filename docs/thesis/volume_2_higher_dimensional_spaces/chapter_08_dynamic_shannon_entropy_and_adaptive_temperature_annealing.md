@@ -202,13 +202,8 @@ $$f_e = P_e = \frac{1}{E} \quad \forall e \in \{1, \dots, E\}$$
 At this minimum, the loss evaluates to:
 $$\mathcal{L}_{\text{balance}}(\text{Uniform}) = \lambda_{\text{balance}} \cdot E \sum_{e=1}^E \frac{1}{E^2} = \lambda_{\text{balance}} \cdot E \cdot \frac{E}{E^2} = \lambda_{\text{balance}}$$
 
-In Lean 4 (`lean_pilot/Pilot/PolytopeSparsity.lean`), the conservation of load balancing potential is verified deductively:
-```lean
-/-- Theorem 8: Load balance loss conservation: l - 0 = l. -/
-theorem load_balance_potential_neutral (l : ℤ) :
-    l - 0 = l := by
-  ring
-```
+In Lean 4 (`docs/thesis/volume_2_higher_dimensional_spaces/proofs/TopKRoutingRatioAndMetricFacts.lean`), the conservation of load balancing potential is verified deductively:
+The load-balance minimum above is a computation on the uniform routing distribution, and it is not formalized in the live Lean repository. The pilot-tree module that earlier printings cited stated only `l - 0 = l` over the integers, which is the additive identity rather than a statement about the loss; it was retired at commit `c9679598` (21 December 2026).
 
 ---
 
@@ -324,7 +319,7 @@ Under dynamic annealing, the instant entropy declined below $0.85$, the controll
 
 Dynamic Shannon entropy regulation and adaptive temperature annealing transform fine-grained MoE routing from an open-loop, fragile mechanism into a robust, self-stabilizing closed-loop control system. By tracking real-time routing entropy, dynamically adapting temperatures via negative feedback, and bounding expert buffers with shared trunk fallback, `FineGrainedPolytopeMoPE` guarantees deterministic execution, zero mode collapse, and minimal token overflow across arbitrary data distributions.
 
-In Chapter 9, we conclude Volume II with the definitive mathematical formalization of these principles: **Formal Verification in Lean 4: Module Pilot.PolytopeSparsity**.
+In Chapter 9, we conclude Volume II with the formal verification that actually exists for these principles: **Formal Machine Verification in Lean 4: `TopKRoutingRatioAndMetricFacts`**.
 
 ---
 
@@ -335,4 +330,4 @@ In Chapter 9, we conclude Volume II with the definitive mathematical formalizati
 3. Lepikhin, D., et al. (2021). "GShard: Scaling giant models with conditional computation and automatic sharding." *ICLR 2021*.
 4. Shannon, C. E. (1948). "A mathematical theory of communication." *Bell System Technical Journal*, 27(3), 379–423.
 5. Stratum Research Group. (2026). *Phase III Monograph on Dynamic Entropy Stabilization in Mixture-of-Experts*, IMF Paper 140.
-6. Stratum Research Group. (2026). *Pilot Formalization: Polytope Sparsity*, `lean_pilot/Pilot/PolytopeSparsity.lean`.
+6. Stratum Research Group. (2026). *Pilot Formalization: Polytope Sparsity*, `docs/thesis/volume_2_higher_dimensional_spaces/proofs/TopKRoutingRatioAndMetricFacts.lean`.

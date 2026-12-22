@@ -1,4 +1,6 @@
 # Vol IV exp99: using the regexes of scripts/audit_and_consolidate_papers.py (main glob line 697; lines 28-40, 98-102, 112-114), count how many papers in the clone
+
+> **Annotation (22 December 2026).** The Lean 4 material quoted in this file is a measurement record from the pilot tree `lean_pilot/Pilot/`, which was retired in the module collapse at commit `c9679598` on 21 December 2026. The quotation is historical: it records what the audit saw at the time, not the current state of the repository. Live proof paths are mapped in `docs/thesis/PROOF_PATH_REDIRECTS.md`.
 # would receive the DEFAULT status "Certified Formal Treatise - Machine-Verified in Lean 4" (no Status line and no frontmatter status),
 # and how many of those cite no Lean module at all. Read-only: the script's writing function is NOT called. cwd=repo root.
 import glob,os,re,json,collections

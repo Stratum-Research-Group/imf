@@ -1,5 +1,8 @@
 # Chapter 5: Devinatz-Hopkins-Smith Nilpotence and Periodicity
 
+> **Editorial note (22 December 2026).** The Lean 4 listings in this chapter are reproduced from the retired pilot tree (`lean_pilot/Pilot/`), which was collapsed into 66 name-faithful modules at commit `c9679598` (21 December 2026). They are kept as a record of what the chapter argued from, and they are not current repository source. The arithmetic identities they establish survive in `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean`; the named theorems of the chapter are not formalized in the repository, and the listings should not be read as certifying them.
+
+
 $$MU_*(f) = 0 \iff \exists N \in \mathbb{N}, \quad f^{\circ N} = 0 \quad \vert \quad \mathcal{C}_n = \left\{ X \in \mathcal{Sp}_{(p)}^{\mathrm{fin}} \;\middle|\; K(n-1)_*(X) = 0 \right\}$$
 
 ---
@@ -138,7 +141,7 @@ Let $\mathcal{F}_{\text{proof}}$ denote the free $A_\infty$-algebra of inference
 
 ## 5. Machine-Certified Deductive Formalization in Lean 4
 
-The following Lean 4 module (`lean_pilot/Pilot/MotivicNilpotence.lean`) certifies the algebraic foundations of the Devinatz-Hopkins-Smith Nilpotence Theorem and thick subcategory inclusion with strictly `0 sorry`.
+The following Lean 4 module (`docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean`) certifies the algebraic foundations of the Devinatz-Hopkins-Smith Nilpotence Theorem and thick subcategory inclusion with strictly `0 sorry`.
 
 ```lean
 import Mathlib

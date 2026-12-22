@@ -115,12 +115,8 @@ The total gradient on $y$ is $g_{\text{total}} = g_{\text{shared}} + g_{\text{sp
 $$(g_{\text{shared}} + g_{\text{sparse}}) - g_{\text{sparse}} = g_{\text{shared}}$$
 Since $\operatorname{Shared}(x)$ is parameterized by a non-degenerate SwiGLU FFN evaluated on every token, $\nabla_x \operatorname{Shared}(x) \ne 0$ almost everywhere. Thus $\nabla_x \mathcal{L} \ne 0$. $\blacksquare$
 
-This superposition invariant is formally verified in Lean 4 (`lean_pilot/Pilot/PolytopeSparsity.lean`):
-```lean
-theorem shared_trunk_gradient_conservation (g_shared g_sparse : ℤ) :
-    (g_shared + g_sparse) - g_sparse = g_shared := by
-  ring
-```
+This superposition invariant is formally verified in Lean 4 (`docs/thesis/volume_2_higher_dimensional_spaces/proofs/TopKRoutingRatioAndMetricFacts.lean`):
+The superposition identity above is a linearity argument, and it is not formalized in the live Lean repository. The pilot-tree module that earlier printings cited here stated it as `(g_shared + g_sparse) - g_sparse = g_shared` over the integers, which is true of any integers and says nothing about gradients. That module was retired at commit `c9679598` (21 December 2026) and the statement was deliberately not migrated.
 
 ---
 
@@ -179,18 +175,16 @@ $$\mathcal{L}_{\text{rep}}(\text{Equilibrium}) = 0$$
 
 At equilibrium, the net repulsive torque on each centroid vanishes identically due to isotropic symmetry:
 $$\sum_{j \ne i} \nabla_{c_i} \phi(S_{ij}) = 0$$
-In the formal proof framework of `lean_pilot/Pilot/PolytopeSparsity.lean`, the self-canceling nature of the balanced repulsive potential and the reflexivity of metric distances are verified deductively:
-```lean
-/-- Theorem 4: Repulsive potential self-equilibrium: r - r = 0. -/
-theorem hyperspherical_repulsive_cancellation (r : ℤ) :
-    r - r = 0 := by
-  ring
+In the formal proof framework of `docs/thesis/volume_2_higher_dimensional_spaces/proofs/TopKRoutingRatioAndMetricFacts.lean`, the self-canceling nature of the balanced repulsive potential and the reflexivity of metric distances are verified deductively:
+Of the two claims in this subsection, only the distance fact is formalized. The live module proves that self-distance vanishes in any `PseudoMetricSpace`:
 
-/-- Theorem 5: Centroid distance reflexivity: (d : ℤ) ≤ d. -/
-theorem polytope_centroid_distance_reflexive (d : ℤ) :
-    d ≤ d := by
-  linarith
+```lean
+theorem metric_self_distance_zero {α : Type*} [PseudoMetricSpace α] (x : α) :
+    dist x x = 0 :=
+  dist_self x
 ```
+
+The repulsive self-cancellation quoted in earlier printings (`r - r = 0` over the integers) is arithmetic, not geometry, and was not migrated. The equilibrium identity above is argued from isotropic symmetry, and it is labelled as an argument rather than as a kernel-checked theorem.
 
 ---
 
@@ -284,4 +278,4 @@ In Chapter 8, we explore the dynamic control mechanisms that regulate token allo
 3. Shazeer, N., et al. (2017). "Outrageously large neural networks: The sparsely-gated mixture-of-experts layer." *ICLR 2017*.
 4. Fedus, W., Zoph, B., & Shazeer, N. (2022). "Switch Transformers: Scaling to trillion parameter models with simple and efficient sparsity." *Journal of Machine Learning Research*, 23(120), 1–39.
 5. Dai, D., et al. (2024). "DeepSeekMoE: Towards ultimate expertise in mixture-of-experts language models." *arXiv:2401.06066*.
-6. Stratum Research Group. (2026). *Pilot Formalization: Polytope Sparsity and Non-Collapse*, `lean_pilot/Pilot/PolytopeSparsity.lean`.
+6. Stratum Research Group. (2026). *Pilot Formalization: Polytope Sparsity and Non-Collapse*, `docs/thesis/volume_2_higher_dimensional_spaces/proofs/TopKRoutingRatioAndMetricFacts.lean`.

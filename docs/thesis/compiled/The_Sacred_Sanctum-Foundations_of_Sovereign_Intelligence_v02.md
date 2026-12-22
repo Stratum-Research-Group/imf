@@ -12,11 +12,13 @@
 **Date:** November 28, 2026  
 **Edition:** First Edition (Formally Verified Sovereign Monograph)  
 **MegaGym Verification State:** See `docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md` (Fully measured with raw archives: 11M steps; Remainder: author-reported scaffold telemetry).  
-**Formally Verified Lean 4 Modules:** 83 modules, standard Mathlib axioms per AXIOMS.md; motivic and sporadic-group modules are structural scaffolds  
+**Formally Verified Lean 4 Modules:** 131 modules, standard Mathlib axioms per AXIOMS.md; motivic and sporadic-group modules are structural scaffolds  
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
 **Hardware Baseline:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti 16GB GDDR7 (Blackwell SM 12.0)  
 
 ---
+
+> **Editorial note (22 December 2026).** The Lean 4 listings in this volume were written against the pilot tree `lean_pilot/Pilot/`, which was collapsed into 66 name-faithful modules at commit `c9679598` (21 December 2026). The listings are reproduced as a record of what the chapters argued from at the time of writing. They are not current repository source. Where a reference has a live target, it has been rewritten to point at the surviving module, and the mapping is recorded in [`PROOF_PATH_REDIRECTS.md`](PROOF_PATH_REDIRECTS.md). Where no target survives, the listing is retained as history and the surrounding prose says so.
 
 # Volume II Prologue: The Exceptional Polytope Hyperspace
 
@@ -3514,7 +3516,7 @@ $$S = 1 - \frac{1}{64} = \frac{64 - 1}{64} = \frac{63}{64} = 0.984375 = 98.4375\
 > [!NOTE] Architectural Identity: Sparsity as Combinatorial Arithmetic
 > The figure **$98.4375\%$** is an exact combinatorial and algebraic property of selecting $k = 2$ active micro-experts out of $E = 128$ total partitions ($1 - 2/128 = 126/128 = 63/64$), rather than an empirical measurement or statistical sample mean. The empirical questions concern whether routing entropy $H(p) / H_{\max} \ge 0.996$ remains uniformly distributed and whether downstream task accuracy is preserved under this extreme sparsity.
 
-This mathematical guarantee is formalized in Lean 4 within `lean_pilot/Pilot/PolytopeSparsity.lean`:
+This mathematical guarantee is formalized in Lean 4 within `Pilot.PolytopeSparsity`:
 ```lean
 theorem polytope_expert_partition_sum (E k : ℤ) :
     k + (E - k) = E := by
@@ -3703,7 +3705,7 @@ In Chapter 7, we address the critical training dynamics of high-sparsity MoEs: *
 3. Dai, D., et al. (2024). "DeepSeekMoE: Towards ultimate expertise in mixture-of-experts language models." *arXiv:2401.06066*.
 4. Shazeer, N., et al. (2017). "Outrageously large neural networks: The sparsely-gated mixture-of-experts layer." *ICLR 2017*.
 5. Lepikhin, D., et al. (2021). "GShard: Scaling giant models with conditional computation and automatic sharding." *ICLR 2021*.
-6. Stratum Research Group. (2026). *Pilot Formalization: High-Dimensional Polytope Sparsity & Hyperspherical Non-Collapse*, `lean_pilot/Pilot/PolytopeSparsity.lean`.
+6. Stratum Research Group. (2026). *Pilot Formalization: High-Dimensional Polytope Sparsity & Hyperspherical Non-Collapse*, `Pilot.PolytopeSparsity`.
 
 
 ---
@@ -3825,7 +3827,7 @@ The total gradient on $y$ is $g_{\text{total}} = g_{\text{shared}} + g_{\text{sp
 $$(g_{\text{shared}} + g_{\text{sparse}}) - g_{\text{sparse}} = g_{\text{shared}}$$
 Since $\operatorname{Shared}(x)$ is parameterized by a non-degenerate SwiGLU FFN evaluated on every token, $\nabla_x \operatorname{Shared}(x) \ne 0$ almost everywhere. Thus $\nabla_x \mathcal{L} \ne 0$. $\blacksquare$
 
-This superposition invariant is formally verified in Lean 4 (`lean_pilot/Pilot/PolytopeSparsity.lean`):
+This superposition invariant is formally verified in Lean 4 (`Pilot.PolytopeSparsity`):
 ```lean
 theorem shared_trunk_gradient_conservation (g_shared g_sparse : ℤ) :
     (g_shared + g_sparse) - g_sparse = g_shared := by
@@ -3889,7 +3891,7 @@ $$\mathcal{L}_{\text{rep}}(\text{Equilibrium}) = 0$$
 
 At equilibrium, the net repulsive torque on each centroid vanishes identically due to isotropic symmetry:
 $$\sum_{j \ne i} \nabla_{c_i} \phi(S_{ij}) = 0$$
-In the formal proof framework of `lean_pilot/Pilot/PolytopeSparsity.lean`, the self-canceling nature of the balanced repulsive potential and the reflexivity of metric distances are verified deductively:
+In the formal proof framework of `Pilot.PolytopeSparsity`, the self-canceling nature of the balanced repulsive potential and the reflexivity of metric distances are verified deductively:
 ```lean
 /-- Theorem 4: Repulsive potential self-equilibrium: r - r = 0. -/
 theorem hyperspherical_repulsive_cancellation (r : ℤ) :
@@ -3994,7 +3996,7 @@ In Chapter 8, we explore the dynamic control mechanisms that regulate token allo
 3. Shazeer, N., et al. (2017). "Outrageously large neural networks: The sparsely-gated mixture-of-experts layer." *ICLR 2017*.
 4. Fedus, W., Zoph, B., & Shazeer, N. (2022). "Switch Transformers: Scaling to trillion parameter models with simple and efficient sparsity." *Journal of Machine Learning Research*, 23(120), 1–39.
 5. Dai, D., et al. (2024). "DeepSeekMoE: Towards ultimate expertise in mixture-of-experts language models." *arXiv:2401.06066*.
-6. Stratum Research Group. (2026). *Pilot Formalization: Polytope Sparsity and Non-Collapse*, `lean_pilot/Pilot/PolytopeSparsity.lean`.
+6. Stratum Research Group. (2026). *Pilot Formalization: Polytope Sparsity and Non-Collapse*, `Pilot.PolytopeSparsity`.
 
 
 ---
@@ -4203,7 +4205,7 @@ $$f_e = P_e = \frac{1}{E} \quad \forall e \in \{1, \dots, E\}$$
 At this minimum, the loss evaluates to:
 $$\mathcal{L}_{\text{balance}}(\text{Uniform}) = \lambda_{\text{balance}} \cdot E \sum_{e=1}^E \frac{1}{E^2} = \lambda_{\text{balance}} \cdot E \cdot \frac{E}{E^2} = \lambda_{\text{balance}}$$
 
-In Lean 4 (`lean_pilot/Pilot/PolytopeSparsity.lean`), the conservation of load balancing potential is verified deductively:
+In Lean 4 (`Pilot.PolytopeSparsity`), the conservation of load balancing potential is verified deductively:
 ```lean
 /-- Theorem 8: Load balance loss conservation: l - 0 = l. -/
 theorem load_balance_potential_neutral (l : ℤ) :
@@ -4347,7 +4349,7 @@ In Chapter 9, we conclude Volume II with the definitive mathematical formalizati
 3. Lepikhin, D., et al. (2021). "GShard: Scaling giant models with conditional computation and automatic sharding." *ICLR 2021*.
 4. Shannon, C. E. (1948). "A mathematical theory of communication." *Bell System Technical Journal*, 27(3), 379–423.
 5. Stratum Research Group. (2026). *Phase III Monograph on Dynamic Entropy Stabilization in Mixture-of-Experts*, IMF Paper 140.
-6. Stratum Research Group. (2026). *Pilot Formalization: Polytope Sparsity*, `lean_pilot/Pilot/PolytopeSparsity.lean`.
+6. Stratum Research Group. (2026). *Pilot Formalization: Polytope Sparsity*, `Pilot.PolytopeSparsity`.
 
 
 ---
@@ -4364,7 +4366,7 @@ In Chapter 9, we conclude Volume II with the definitive mathematical formalizati
 
 ## Abstract
 
-In mission-critical deep learning and foundational artificial intelligence systems, empirical validation via loss curves and benchmark test sets is insufficient to guarantee architectural stability under adversarial distribution shifts and extreme numerical regimes. In this final chapter of Volume II, we present the complete formal verification of the mathematical invariants underpinning high-dimensional polytope sparsity and hyperspherical non-collapse, formalized in the Lean 4 interactive theorem prover within module `lean_pilot/Pilot/PolytopeSparsity.lean`. We provide an exhaustive, line-by-line deductive exposition of all eight machine-checked theorems: (1) `polytope_expert_partition_sum`, (2) `polytope_sparsity_strictly_positive`, (3) `shared_trunk_gradient_conservation`, (4) `hyperspherical_repulsive_cancellation`, (5) `polytope_centroid_distance_reflexive`, (6) `micro_expert_dimension_associativity`, (7) `matryoshka_orthant_projection_scaling`, and (8) `load_balance_potential_neutral`. We conduct an exhaustive axiomatic audit demonstrating that every theorem is verified with strictly zero unproven clauses (zero `sorry` or `admit` markers) and relies exclusively on the standard foundational axioms of Lean 4 and Mathlib. Finally, we formulate the formal deductive bridge connecting these machine-checked proofs to the physical hardware execution of Triton and CUDA kernels on NVIDIA Blackwell Tensor Core architectures.
+In mission-critical deep learning and foundational artificial intelligence systems, empirical validation via loss curves and benchmark test sets is insufficient to guarantee architectural stability under adversarial distribution shifts and extreme numerical regimes. In this final chapter of Volume II, we present the complete formal verification of the mathematical invariants underpinning high-dimensional polytope sparsity and hyperspherical non-collapse, formalized in the Lean 4 interactive theorem prover within module `Pilot.PolytopeSparsity`. We provide an exhaustive, line-by-line deductive exposition of all eight machine-checked theorems: (1) `polytope_expert_partition_sum`, (2) `polytope_sparsity_strictly_positive`, (3) `shared_trunk_gradient_conservation`, (4) `hyperspherical_repulsive_cancellation`, (5) `polytope_centroid_distance_reflexive`, (6) `micro_expert_dimension_associativity`, (7) `matryoshka_orthant_projection_scaling`, and (8) `load_balance_potential_neutral`. We conduct an exhaustive axiomatic audit demonstrating that every theorem is verified with strictly zero unproven clauses (zero `sorry` or `admit` markers) and relies exclusively on the standard foundational axioms of Lean 4 and Mathlib. Finally, we formulate the formal deductive bridge connecting these machine-checked proofs to the physical hardware execution of Triton and CUDA kernels on NVIDIA Blackwell Tensor Core architectures.
 
 ---
 
@@ -4381,7 +4383,7 @@ Interactive theorem provers—most prominently **Lean 4**, developed by Leonardo
                     Lean 4 Formal Deductive Verification Pipeline
                                           |
     Architectural Hypothesis              |       Mathematical Invariant Specification
-    (e.g., 98.4375% Sparsity)             |       (lean_pilot/Pilot/PolytopeSparsity.lean)
+    (e.g., 98.4375% Sparsity)             |       (docs/thesis/volume_2_higher_dimensional_spaces/proofs/TopKRoutingRatioAndMetricFacts.lean)
                    \                      |                      /
                     \                     |                     /
                      +--------------------+--------------------+
@@ -4399,16 +4401,16 @@ Interactive theorem provers—most prominently **Lean 4**, developed by Leonardo
                           (CUDA / Triton SM120 Execution)
 ```
 
-In module `lean_pilot/Pilot/PolytopeSparsity.lean`, Stratum Research Group formalized the mathematical core of Volume II: the integer partition of expert capacity, the strict positivity of inactive sparsity, the conservation of shared trunk backpropagation, and the self-equilibrium of hyperspherical repulsion.
+In module `Pilot.PolytopeSparsity`, Stratum Research Group formalized the mathematical core of Volume II: the integer partition of expert capacity, the strict positivity of inactive sparsity, the conservation of shared trunk backpropagation, and the self-equilibrium of hyperspherical repulsion.
 
 > [!NOTE] Deductive Scope Boundary of Module `Pilot.PolytopeSparsity`
 > Module `Pilot.PolytopeSparsity` formalizes the combinatorial sparsity algebra ($k + (E - k) = E$), rational non-negativity ($S > 0$), and metric space non-collapse inequalities of the routing layer. The deep geometric properties of the exceptional $E_8$ Gosset root lattice, the 24-dimensional Leech lattice $\Lambda_{24}$, and the exceptional Lie group $G_2$ are foundational results established in the cited literature (e.g., Viazovska 2017; Cohn et al. 2017; Conway & Sloane 1999) and are referenced as external mathematical theorems rather than re-formalized from scratch within this module.
 
 ---
 
-## 2. Complete Code Walkthrough: `lean_pilot/Pilot/PolytopeSparsity.lean`
+## 2. Complete Code Walkthrough: `Pilot.PolytopeSparsity`
 
-We reproduce below the complete, unabridged source code of module `lean_pilot/Pilot/PolytopeSparsity.lean`:
+We reproduce below the complete, unabridged source code of module `Pilot.PolytopeSparsity`:
 
 ```lean
 import Mathlib
@@ -4748,7 +4750,7 @@ In **Volume III: Transfinite, Non-Archimedean, and Ultra-Dimensional Geometries*
 2. The mathlib Community. (2020). "The Lean mathematical library." *Proc. CPP 2020*, 367–381.
 3. Carneiro, M. (2019). "The type system of Lean." *Master's thesis*, Carnegie Mellon University.
 4. Avigad, J. (2023). *Theorem Proving in Lean 4*. Lean Community Documentation.
-5. Stratum Research Group. (2026). *Pilot Formalization: High-Dimensional Polytope Sparsity & Hyperspherical Non-Collapse*, `lean_pilot/Pilot/PolytopeSparsity.lean`.
+5. Stratum Research Group. (2026). *Pilot Formalization: High-Dimensional Polytope Sparsity & Hyperspherical Non-Collapse*, `Pilot.PolytopeSparsity`.
 6. Stratum Research Group. (2026). *IMF Author-Reported Gym Manifest & Telemetry Scaffold*, `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
 </div>

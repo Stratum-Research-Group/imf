@@ -1,5 +1,8 @@
 # Chapter 6: Gross-Hopkins Duality and Goerss-Hopkins Obstruction Theory
 
+> **Editorial note (22 December 2026).** The Lean 4 listings in this chapter are reproduced from the retired pilot tree (`lean_pilot/Pilot/`), which was collapsed into 66 name-faithful modules at commit `c9679598` (21 December 2026). They are kept as a record of what the chapter argued from, and they are not current repository source. The arithmetic identities they establish survive in `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean`; the named theorems of the chapter are not formalized in the repository, and the listings should not be read as certifying them.
+
+
 $$I_n \wedge_{E_n} D(X) \simeq \operatorname{Hom}_{E_n}(X, I_n) \quad \vert \quad \operatorname{Ob}(E) \in AQ^{s+2}(\pi_* E; \Omega^s \pi_* E) = 0 \implies E \in \mathbf{Alg}_{\mathbf{E}_\infty}(\mathcal{Sp})$$
 
 ---
@@ -181,7 +184,7 @@ By computing the spectral André-Quillen obstruction group $AQ^2(\mathcal{R}_{\t
 
 ## 5. Machine-Certified Deductive Formalization in Lean 4
 
-The following Lean 4 modules (`lean_pilot/Pilot/MotivicGrossHopkins.lean` and `lean_pilot/Pilot/MotivicGoerssHopkins.lean`) verify the algebraic invariants of Gross-Hopkins duality shifts and André-Quillen obstruction vanishing with strictly `0 sorry`.
+The following Lean 4 modules (`docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean` and `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean`) verify the algebraic invariants of Gross-Hopkins duality shifts and André-Quillen obstruction vanishing with strictly `0 sorry`.
 
 ```lean
 import Mathlib

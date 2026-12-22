@@ -1,5 +1,8 @@
 # Chapter 1: The Mathematics of the Infinite — Fréchet and Banach Manifolds
 
+> **Editorial note (22 December 2026).** The Lean 4 listings in this chapter are reproduced from the retired pilot tree (`lean_pilot/Pilot/`), which was collapsed into 66 name-faithful modules at commit `c9679598` (21 December 2026). They are kept as a record of what the chapter argued from, and they are not current repository source. The arithmetic identities they establish survive in `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean`; the named theorems of the chapter are not formalized in the repository, and the listings should not be read as certifying them.
+
+
 $$\mathbf{IMF}_{\infty} \quad \vert \quad \mathcal{M}_{\infty} \cong \varprojlim_{k} \mathcal{M}_k \quad \vert \quad \mathcal{D}'(C([0, T], \mathbb{R}^d)) \longrightarrow \mathcal{H}_{\mathrm{RKHS}}$$
 
 ---

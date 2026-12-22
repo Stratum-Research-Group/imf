@@ -1,5 +1,8 @@
 # Chapter 4: The Chromatic Tower and Stable Homotopy Spheres
 
+> **Editorial note (22 December 2026).** The Lean 4 listings in this chapter are reproduced from the retired pilot tree (`lean_pilot/Pilot/`), which was collapsed into 66 name-faithful modules at commit `c9679598` (21 December 2026). They are kept as a record of what the chapter argued from, and they are not current repository source. The arithmetic identities they establish survive in `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean`; the named theorems of the chapter are not formalized in the repository, and the listings should not be read as certifying them.
+
+
 $$\mathbb{S} \simeq \operatorname{holim}_{n} L_{E(n)} \mathbb{S} \quad \vert \quad MU_* \cong L \cong \mathbb{Z}[x_1, x_2, \dots] \quad \vert \quad K(n)_* = \mathbb{F}_p[v_n, v_n^{-1}]$$
 
 ---
