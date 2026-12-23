@@ -19,6 +19,13 @@
       "total_operators": 322,
       "total_tensors": 1610,
       "skipped_ffn_tensors": 1200
+    },
+    {
+      "path": "checkpoints/imf_70b_plq_architecture.imf",
+      "sha256": "87a43ced31461d7223e0cf7d1a5567385b9e2cec2f49b12a31cfc6eeb19ed0eb",
+      "size_bytes": 4737993526,
+      "size_gb_reported": 4.41,
+      "total_tensors": 104
     }
   ]
 }
