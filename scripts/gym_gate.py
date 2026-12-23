@@ -36,6 +36,8 @@ import platform
 import re
 import shutil
 import subprocess
+
+TRIVIAL_PROBES = (("decide", "by decide"), ("norm_num", "by norm_num"), ("rfl", "by rfl"))
 import sys
 import time
 from pathlib import Path
@@ -372,7 +374,7 @@ class SealGate:
             return self._finish(rec, started, self._fail(rec, "G1", self._first_error(g1)))
 
         # G2: not trivial
-        probes = {"decide": "by decide", "norm_num": "by norm_num", "rfl": "by rfl"}
+        probes = dict(TRIVIAL_PROBES)
         closed_by: List[str] = []
         for name, probe in probes.items():
             path = self._write(
