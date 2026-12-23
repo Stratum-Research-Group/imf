@@ -21,10 +21,11 @@
       "skipped_ffn_tensors": 1200
     },
     {
-      "path": "checkpoints/imf_70b_shape_plq_format_bench.imf",
+      "path": "checkpoints/imf_4L_d8192_plq_format_bench.imf",
       "sha256": "87a43ced31461d7223e0cf7d1a5567385b9e2cec2f49b12a31cfc6eeb19ed0eb",
       "size_bytes": 4737993526,
       "size_gb_reported": 4.41,
+      "num_layers": 4,
       "total_tensors": 104
     }
   ]
