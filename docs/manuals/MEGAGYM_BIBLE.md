@@ -255,11 +255,11 @@ Every Parquet partition in the lake strictly conforms to the following 5-column 
 | `block_id` | `INT64` | Canonical sequential block index | `2950` |
 | `step_count` | `INT64` | Deductive proof steps in block | `1000000` |
 | `thematic_focus` | `STRING` | Theoretical topic or algebraic system | `"Motivic Small v-stacks & Janko J1 Invariants"` |
-| `status` | `STRING` | Verification lifecycle state | `"SEALED_LOGGED"` |
+| `status` | `STRING` | Verification lifecycle state | `"LOGGED_UNVERIFIED"` |
 | `sha256_digest` | `STRING` | Cryptographic SHA-256 seal | `"2af9e0e1c9dacdd18dab82959baaf7786410d7c5"` |
 
 > [!IMPORTANT]
-> The `status` field must strictly be `"SEALED_LOGGED"` for all completed telemetry blocks. Legacy schemas containing `proof_hash` or `subsystem` are automatically migrated to this uniform schema.
+> The `status` field must strictly be `"LOGGED_UNVERIFIED"` for all completed telemetry blocks. Legacy schemas containing `proof_hash` or `subsystem` are automatically migrated to this uniform schema.
 
 ### 4.5 Uncompressed vs. Compressed Storage Footprint Economics
 The choice of Apache Parquet with Snappy compression provides extraordinary efficiency:
@@ -504,7 +504,7 @@ for p in sorted(glob.glob("dist/parquet_lake/*.parquet")):
         "block_id": df["block_id"],
         "step_count": df["steps"] if "steps" in df.columns else (df["step_count"] if "step_count" in df.columns else 1000000),
         "thematic_focus": df["subsystem"] if "subsystem" in df.columns else (df["thematic_focus"] if "thematic_focus" in df.columns else "Deductive Telemetry"),
-        "status": "SEALED_LOGGED",
+        "status": "LOGGED_UNVERIFIED",
         "sha256_digest": df["proof_hash"] if "proof_hash" in df.columns else (df["sha256_digest"] if "sha256_digest" in df.columns else "")
     })
     table = pa.Table.from_pandas(df_std, preserve_index=False)

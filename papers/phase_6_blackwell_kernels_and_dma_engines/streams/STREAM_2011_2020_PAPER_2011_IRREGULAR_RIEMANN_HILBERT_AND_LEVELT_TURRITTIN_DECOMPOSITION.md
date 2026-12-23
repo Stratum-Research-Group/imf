@@ -5,7 +5,7 @@
 **Date:** 2026-12-01  
 **Target Hardware:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0 / 16GB GDDR7)  
 **Formal Grounding:** Lean 4 Structural Model (`lean/MotivicRiemannHilbertIrregularProof.lean`, `-- imf:keep-core`, `0 sorry`, `0 custom axioms`)  
-**Telemetry Partition:** `dist/parquet_lake/blocks_5601_5650.parquet` (`SEALED_LOGGED`, final block digest `913ebf15c79a4a7a4fda26909a8033718aec973446bdb8364fd91cd45609ea65`)
+**Telemetry Partition:** `dist/parquet_lake/blocks_5601_5650.parquet` (`LOGGED_UNVERIFIED`, final block digest `913ebf15c79a4a7a4fda26909a8033718aec973446bdb8364fd91cd45609ea65`)
 
 ---
 
@@ -13,7 +13,7 @@
 
 This stream monograph synthesizes the formal algebraic, geometric, and Blackwell SM 12.0 silicon co-design invariants for this epoch in accordance with the IMF *Scientific Thinking Canon* (Abstract followed by Stages 1–5).
 
-> **Scope & Measurement Note:** `lean/MotivicRiemannHilbertIrregularProof.lean` formalizes a finite arithmetic structural model over `Nat`/`Int` bookkeeping hypotheses (`-- imf:keep-core`, zero custom axioms). The 50-block Parquet file `dist/parquet_lake/blocks_5601_5650.parquet` stores logged 1M-step block metadata hashes (`SEALED_LOGGED`), distinct from physically executed 1M-theorem Lean 4 `.tar.zst` archives tracked separately in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
+> **Scope & Measurement Note:** `lean/MotivicRiemannHilbertIrregularProof.lean` formalizes a finite arithmetic structural model over `Nat`/`Int` bookkeeping hypotheses (`-- imf:keep-core`, zero custom axioms). The 50-block Parquet file `dist/parquet_lake/blocks_5601_5650.parquet` stores logged 1M-step block metadata hashes (`LOGGED_UNVERIFIED`), distinct from physically executed 1M-theorem Lean 4 `.tar.zst` archives tracked separately in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
 ## 1. Stage 1: Empirical Paradox & Regularity Breakdown
 Extending categorical and geometric Langlands beyond tame ramification confronts exponential irregularity growth along divisor strata: naive regular-singular truncations drop formal Stokes sectors and non-integer Katz slopes, causing rank-conservation checks and irregular index formulas to break down across higher-genus curves and $D$-module Fourier transforms.

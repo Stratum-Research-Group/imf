@@ -86,7 +86,7 @@ dist/
 
 ### Why Apache Parquet?
 - **Columnar Storage:** Instead of reading line-by-line text, Parquet stores columns contiguously (`block_id`, `step_count`, `thematic_focus`, `status`, `sha256_digest`).
-- **Snappy Compression & Dictionary Encoding:** Repetitive metadata like status (`SEALED_LOGGED`) or themes compress down to almost zero bytes.
+- **Snappy Compression & Dictionary Encoding:** Repetitive metadata like status (`LOGGED_UNVERIFIED`) or themes compress down to almost zero bytes.
 - **Fast Analytic Queries:** Tools like `duckdb` or `pyarrow` can scan 2,800 blocks and verify uniqueness in milliseconds without loading gigabytes of raw files into RAM.
 
 ---
