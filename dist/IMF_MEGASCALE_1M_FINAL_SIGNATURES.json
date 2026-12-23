@@ -12,7 +12,5 @@
   "archive_size_bytes": 1545462,
   "archive_sha256": "bfad21d51c91286444920cb82490cb87a24eb9523b31cb65753c05367a347762",
   "archive_sha512": "121c006299c78092359e8fec80e3ee5ac9f34eef7c3c6c1a1c2efd92b71f2ace929af5fac6a554511d9dc599bc15cae0075d794fad0695d510dffbe2417ac534",
-  "families": [
   "families": []
-  ]
 }
