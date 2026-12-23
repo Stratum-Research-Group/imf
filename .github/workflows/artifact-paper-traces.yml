@@ -1,0 +1,32 @@
+name: Artifact Paper Trace Check
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'papers/**'
+      - 'benchmark_results/**'
+      - 'scripts/verify_artifact_papers.py'
+      - '.github/workflows/artifact-paper-traces.yml'
+  pull_request:
+    paths:
+      - 'papers/**'
+      - 'benchmark_results/**'
+      - 'scripts/verify_artifact_papers.py'
+  workflow_dispatch:
+
+jobs:
+  trace:
+    name: Trace artifact paper numbers to committed JSON
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify artifact paper JSON traces
+        run: python3 scripts/verify_artifact_papers.py
