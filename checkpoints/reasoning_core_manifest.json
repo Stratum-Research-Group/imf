@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-12-23T09:22:00+02:00",
+  "commit": "890adb90",
+  "artifacts": [
+    {
+      "path": "checkpoints/llama_3.3_70b_reasoning_core_full.imf",
+      "sha256": "2c171cac4da8d06a7a2d93c703ddc034a60e7dddc0497a23e50ae93ca716059a",
+      "size_bytes": 77257728,
+      "size_mb_reported": 73.68,
+      "total_operators": 322,
+      "total_tensors": 1610,
+      "skipped_ffn_tensors": 1200
+    },
+    {
+      "path": "checkpoints/qwen_2.5_72b_reasoning_core_full.imf",
+      "sha256": "da8c886173c0fc2fa9fae91fae4ee480ec859f77e382ba9e10f3521d2e767466",
+      "size_bytes": 78659584,
+      "size_mb_reported": 75.02,
+      "total_operators": 322,
+      "total_tensors": 1610,
+      "skipped_ffn_tensors": 1200
+    }
+  ]
+}

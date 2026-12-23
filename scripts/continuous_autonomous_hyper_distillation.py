@@ -141,19 +141,24 @@ def continuous_distillation_loop():
         targets = torch.roll(tokens, -1, dims=-1)
         loss = nn.functional.cross_entropy(logits.view(-1, vocab_size), targets.view(-1))
         
-        if not torch.isnan(loss) and not torch.isinf(loss):
-            optimizer.zero_grad()
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(
-                list(ssm_layers.parameters()) + list(moe_layers.parameters()), 1.0
-            )
-            optimizer.step()
+        if torch.isnan(loss) or torch.isinf(loss):
+            loss_val = loss.item()
+            print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] Cycle {iteration:5d} | Distill Loss: {loss_val} | ERROR: non-finite loss, aborting")
+            sys.stdout.flush()
+            raise RuntimeError(f"Non-finite distillation loss ({loss_val}) at cycle {iteration}")
+
+        optimizer.zero_grad()
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(
+            list(ssm_layers.parameters()) + list(moe_layers.parameters()), 1.0
+        )
+        optimizer.step()
 
         elapsed = (time.time() - t_start) * 1000
 
         # Periodic log and knowledge facet collapse
         if iteration % 5 == 0:
-            loss_val = loss.item() if not torch.isnan(loss) else 0.0
+            loss_val = loss.item()
             print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] Cycle {iteration:5d} | Distill Loss: {loss_val:.4f} | Latency: {elapsed:.1f}ms | VRAM: {torch.cuda.memory_allocated() / (1024**2):.1f} MB")
             sys.stdout.flush()
 
@@ -168,7 +173,7 @@ def continuous_distillation_loop():
             
             torch.save({
                 "iteration": iteration,
-                "loss": loss.item() if not torch.isnan(loss) else 0.0,
+                "loss": loss.item(),
                 "embedding": embedding.state_dict(),
                 "ssm_layers": ssm_layers.state_dict(),
                 "moe_layers": moe_layers.state_dict(),
