@@ -127,15 +127,20 @@ if missing_roots:
 
 # Audit `#print axioms` output emitted by `lake build` + collision-free batched `lake env lean` across ALL roots
 build_combined = build_res.stdout + "\n" + build_res.stderr
+build_seen = 0
 if "sorryAx" in build_combined:
     axiom_failures.append(("lake_build", "sorryAx"))
 for m in re.finditer(r"depends on axioms:\s*\[([^\]]*)\]", build_combined, flags=re.DOTALL):
+    build_seen += 1
     axiom_checked += 1
     used = {a.strip() for a in m.group(1).split(",") if a.strip()}
     if not used <= ALLOWED_AXIOMS:
         axiom_failures.append(("lake_build", f"disallowed axioms {sorted(used - ALLOWED_AXIOMS)}"))
 for _ in re.finditer(r"does not depend on any axioms", build_combined):
+    build_seen += 1
     axiom_checked += 1
+if build_seen == 0:
+    axiom_failures.append(("lake_build", "cached build emitted 0 `#print axioms` responses; run `lake clean` to force elaboration"))
 
 
 def _partition_non_colliding(targets):
@@ -313,6 +318,8 @@ report = f"""# Formal Deductive Epistemology: Lean 4 Lake Build & Proof Audit
 | Active Formal Stubs (sorry):                  {sorry_detected:<4}                                                |
 +----------------------------------------------------------------------------------------------------+
 ```
+
+> **Note:** Five `private theorem` declarations in `lean/PvsNPDecomposition.lean` sit outside the top-level selection rule and are not counted above because `#print axioms` cannot reference `private` declarations from outside their module.
 
 | Module Name | Formal Declarations | SHA-256 Digest | Status |
 | :--- | :---: | :--- | :---: |
