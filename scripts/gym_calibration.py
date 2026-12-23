@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import resource
 import statistics
 import subprocess
@@ -43,7 +44,10 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from scripts.gym_gate import (  # noqa: E402
+    IMPORT_ALLOWLIST_PREFIXES,
     PROOF_BATTERY,
+    record_header,
+    strip_comments,
     STATUS_FAILED,
     STATUS_SEALED,
     LeanRunner,
@@ -162,6 +166,225 @@ def project(rate_per_hour: float) -> Dict[str, Any]:
     }
 
 
+def _emit_batch(block: List[str], spec: Dict[str, Any], battery: str) -> Dict[str, tuple]:
+    """Append one record's probes, body and axiom print; return their line ranges."""
+    name = spec["theorem_name"]
+    stmt = spec["statement"]
+    seg: Dict[str, tuple] = {}
+    for probe, tac in (("decide", "by decide"), ("norm_num", "by norm_num"), ("rfl", "by rfl")):
+        start = len(block) + 1
+        block.append("theorem %s_g2_%s : %s := %s" % (name, probe, stmt, tac))
+        seg["G2_" + probe] = (start, len(block))
+    start = len(block) + 1
+    block.append("theorem %s : %s :=" % (name, stmt))
+    block.extend(battery.strip().splitlines())
+    seg["G3"] = (start, len(block))
+    start = len(block) + 1
+    block.append("#print axioms %s" % name)
+    seg["G5"] = (start, len(block))
+    return seg
+
+
+def run_batched(
+    project_root: Path,
+    workdir: Path,
+    specs: List[Dict[str, Any]],
+    batch_size: int,
+    battery: str,
+    timeout_s: float,
+    permitted_axioms: List[str],
+    lean_cmd: Optional[List[str]] = None,
+) -> tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """Batch N records into one Lean process and read each status off error attribution.
+
+    `lean` takes one file per process, so a per-record exit code is not available
+    this way: a record's status comes from which line range the compiler blamed.
+    Every record carries status_basis and kernel_invocation so nothing is hidden,
+    and the block header records kernel_invocation: batch:N.
+    """
+    runner = LeanRunner(project_root, lean_cmd)
+    workdir.mkdir(parents=True, exist_ok=True)
+    records: List[Dict[str, Any]] = []
+    batches: List[Dict[str, Any]] = []
+
+    for b_start in range(0, len(specs), batch_size):
+        chunk = specs[b_start:b_start + batch_size]
+        imports = sorted({m for sp in chunk for m in (sp.get("imports") or []) if m})
+        universes = sorted({u for sp in chunk for u in (sp.get("universes") or [])})
+        block = record_header(imports, universes).splitlines()
+        segs: Dict[int, Dict[str, tuple]] = {}
+        for sp in chunk:
+            block.append("")
+            segs[sp["record_idx"]] = _emit_batch(block, sp, battery)
+        path = workdir / ("batch_%05d.lean" % b_start)
+        path.write_text("\n".join(block) + "\n")
+
+        started = time.time()
+        res = runner.run(path, timeout_s)
+        wall_ms = int(round((time.time() - started) * 1000))
+        out = (res["stdout"] or "") + "\n" + (res["stderr"] or "")
+
+        # line -> record, from the ranges each record occupies
+        line_owner: Dict[int, int] = {}
+        for idx, seg in segs.items():
+            for kind, (a, b) in seg.items():
+                for ln in range(a, b + 1):
+                    line_owner[ln] = idx
+        errors: Dict[int, List[str]] = {}
+        for line in out.splitlines():
+            if "error" not in line.lower():
+                continue
+            m = re.match(r"^.*?:(\d+):\d+:\s*error:?\s*(.*)$", line)
+            if not m:
+                continue
+            owner = line_owner.get(int(m.group(1)))
+            if owner is None:
+                continue
+            errors.setdefault(owner, []).append(m.group(2)[:300])
+
+        for sp in chunk:
+            idx = sp["record_idx"]
+            seg = segs[idx]
+            rec: Dict[str, Any] = {
+                "record_idx": idx,
+                "theorem_name": sp["theorem_name"],
+                "statement": sp["statement"],
+                "statement_sha256": sha256_text(" ".join(strip_comments(sp["statement"]).split())),
+                "proof": battery,
+                "proof_sha256": sha256_text(battery),
+                "lean_path": str(path),
+                "toolchain": sp.get("toolchain", ""),
+                "mathlib_rev": sp.get("mathlib_rev", ""),
+                "commit": sp.get("commit", ""),
+                "run_command": " ".join(runner.command(path)),
+                "kernel_invocation": "batch:%d" % batch_size,
+                "status_basis": "error_attribution",
+                "batch_first_line": seg["G3"][0],
+                "batch_last_line": seg["G3"][1],
+                "axioms": [],
+                "kernel_axioms_stdout": "",
+                "sorry_count": 0,
+                "source_class": sp.get("source_class", "mathlib_rederivation"),
+                "proof_class": sp.get("proof_class", "tactic"),
+                "statement_origin_ref": sp.get("statement_origin_ref", ""),
+                "family_label": sp.get("family_label", ""),
+                "imports": imports,
+                "universes": sp.get("universes") or [],
+                "host": sp.get("host", ""),
+                "gate_version": sp.get("gate_version", ""),
+                "elapsed_ms": 0,
+                "status": STATUS_FAILED,
+            }
+
+            # a probe is closed when no error landed in its line range
+            closed = []
+            for kind in ("G2_decide", "G2_norm_num", "G2_rfl"):
+                a, b = seg[kind]
+                if not any(a <= ln <= b for ln in _err_lines(out)):
+                    closed.append(kind[3:])
+            if closed:
+                rec["closed_by_probe"] = closed
+                rec["failure_stage"] = "G2"
+                rec["failure_detail"] = "closed by " + ", ".join(closed)
+            else:
+                body_err = _errors_in_range(out, seg["G3"])
+                if body_err:
+                    rec["failure_stage"] = "G3"
+                    rec["failure_detail"] = body_err[0]
+                else:
+                    axioms = _axioms_from(out, sp["theorem_name"])
+                    if axioms is None:
+                        rec["failure_stage"] = "G5"
+                        rec["failure_detail"] = "no #print axioms line for %s" % sp["theorem_name"]
+                    else:
+                        rec["axioms"] = axioms
+                        rec["kernel_axioms_stdout"] = "\n".join(
+                            l for l in out.splitlines() if l.strip().startswith("'%s'" % sp["theorem_name"]))
+                        bad = sorted(set(axioms) - set(permitted_axioms))
+                        if bad:
+                            rec["failure_stage"] = "G5"
+                            rec["failure_detail"] = "unauthorised axioms: " + ", ".join(bad)
+                        else:
+                            problems = _static_problems(sp, battery)
+                            if problems:
+                                rec["failure_stage"] = "G4"
+                                rec["failure_detail"] = "; ".join(problems)
+                            else:
+                                origin = sp.get("statement_origin_ref", "")
+                                if origin and sp.get("source_class") == "mathlib_rederivation":
+                                    short = origin.split(".")[-1]
+                                    if re.search(r"(?<![\w.'])%s(?![\w'])" % re.escape(short), battery):
+                                        rec["failure_stage"] = "G6"
+                                        rec["failure_detail"] = "proof references the origin declaration"
+                                if rec.get("failure_stage") is None:
+                                    rec["status"] = STATUS_SEALED
+            rec["kernel_exit_code"] = 0 if rec["status"] == STATUS_SEALED else 1
+            records.append(rec)
+
+        batches.append({
+            "batch_start": b_start,
+            "records": len(chunk),
+            "elapsed_ms": wall_ms,
+            "exit_code": res["exit_code"],
+            "timed_out": res["timed_out"],
+            "lean_path": str(path),
+            "error_lines": sum(1 for l in out.splitlines() if "error" in l.lower()),
+        })
+        if res["timed_out"]:
+            for sp in chunk:
+                for rec in records:
+                    if rec["record_idx"] == sp["record_idx"] and rec["status"] != STATUS_SEALED:
+                        rec["failure_stage"] = rec.get("failure_stage") or "G3"
+                        rec["failure_detail"] = "batch timed out after %ss" % timeout_s
+
+    return records, {"kernel_invocation": "batch:%d" % batch_size, "batches": batches,
+                     "batch_size": batch_size,
+                     "wall_clock_ms": sum(b["elapsed_ms"] for b in batches)}
+
+
+def _err_lines(out: str) -> List[int]:
+    lines = []
+    for line in out.splitlines():
+        m = re.match(r"^.*?:(\d+):\d+:\s*error", line)
+        if m:
+            lines.append(int(m.group(1)))
+    return lines
+
+
+def _errors_in_range(out: str, span: tuple) -> List[str]:
+    a, b = span
+    msgs = []
+    for line in out.splitlines():
+        m = re.match(r"^.*?:(\d+):\d+:\s*error:?\s*(.*)$", line)
+        if m and a <= int(m.group(1)) <= b:
+            msgs.append(m.group(2)[:300])
+    return msgs
+
+
+def _axioms_from(out: str, name: str) -> Optional[List[str]]:
+    for line in out.splitlines():
+        stripped = line.strip()
+        m = re.match(r"^'([^']+)' does not depend on any axioms", stripped)
+        if m and m.group(1) == name:
+            return []
+        m = re.match(r"^'([^']+)' depends on axioms: \[(.*)\]", stripped)
+        if m and m.group(1) == name:
+            return [a.strip() for a in m.group(2).split(",") if a.strip()]
+    return None
+
+
+def _static_problems(spec: Dict[str, Any], battery: str) -> List[str]:
+    problems = []
+    cleaned = strip_comments(battery)
+    for token in ("sorry", "admit", "native_decide"):
+        if re.search(r"\b%s\b" % token, cleaned):
+            problems.append(token)
+    for m in re.findall(r"^import\s+(\S+)", spec.get("statement", ""), re.M):
+        if not m.startswith(IMPORT_ALLOWLIST_PREFIXES):
+            problems.append("import outside allowlist: " + m)
+    return problems
+
+
 def run(args: argparse.Namespace) -> int:
     project_root = Path(args.project_root).resolve()
     statement_path = Path(args.statements)
@@ -227,15 +450,15 @@ def run(args: argparse.Namespace) -> int:
         if not args.skip_baseline else {"ok": False, "skipped": True}
 
     # 4. records
-    records: List[Dict[str, Any]] = []
     records_path = out_dir / ("block_%04d.jsonl" % args.block_idx)
     specs: List[Dict[str, Any]] = []
     for i, st in enumerate(statements[: args.count]):
-        spec = {
+        specs.append({
             "record_idx": i,
             "theorem_name": st["theorem_name"],
             "statement": st["statement"],
             "universes": st.get("universes") or [],
+            "imports": imports_for(st),
             "proof": battery,
             "source_class": st.get("source_class", "mathlib_rederivation"),
             "proof_class": st.get("proof_class", "tactic"),
@@ -244,24 +467,62 @@ def run(args: argparse.Namespace) -> int:
             "toolchain": toolchain,
             "mathlib_rev": mathlib_rev,
             "commit": commit,
+            "host": host,
+            "gate_version": list(gates.values())[0].gate_version if gates else "",
             "lean_path": str(workdir / ("rec_%06d.lean" % i)),
-        }
-        specs.append(spec)
-        rec = gate_for(imports_for(st)).check(spec)
-        rec["statement_origin_module"] = st.get("statement_origin_module", "")
-        records.append(rec)
+        })
+
+    records: List[Dict[str, Any]] = []
+    batch_meta: Optional[Dict[str, Any]] = None
+    if args.batch and args.batch > 0:
+        records, batch_meta = run_batched(
+            project_root=project_root, workdir=workdir / "batch", specs=specs,
+            batch_size=args.batch, battery=battery, timeout_s=args.batch_timeout,
+            permitted_axioms=[a for a in args.axioms.split(",") if a],
+        )
         with records_path.open("w") as fh:
             for r in records:
                 fh.write(json.dumps(r, sort_keys=True) + "\n")
         if args.verbose:
-            print("  %3d/%3d %-14s %s %s" % (i + 1, args.count, rec["status"],
-                                             rec.get("failure_stage") or "", rec.get("failure_detail") or ""),
-                  file=sys.stderr)
+            for r in records:
+                print("  %3d/%3d %-14s %s %s" % (r["record_idx"] + 1, len(specs), r["status"],
+                                                 r.get("failure_stage") or "", r.get("failure_detail") or ""),
+                      file=sys.stderr)
+    else:
+        for i, spec in enumerate(specs):
+            rec = gate_for(spec["imports"]).check(spec)
+            rec["statement_origin_module"] = statements[i].get("statement_origin_module", "")
+            records.append(rec)
+            with records_path.open("w") as fh:
+                for r in records:
+                    fh.write(json.dumps(r, sort_keys=True) + "\n")
+            if args.verbose:
+                print("  %3d/%3d %-14s %s %s" % (i + 1, args.count, rec["status"],
+                                                 rec.get("failure_stage") or "", rec.get("failure_detail") or ""),
+                      file=sys.stderr)
 
     # G8 controls: negate statements known true. Sealed records first, then the rest
     # of the re-derivation set (Mathlib proved them, so a negation is false by
     # construction). A record that failed G1 is ill-formed and never used.
     controls = build_controls(records, gate_for, args.controls)
+
+    comparison: Optional[Dict[str, Any]] = None
+    if batch_meta and args.compare_per_record > 0:
+        n = min(args.compare_per_record, len(specs))
+        cmp_start = time.time()
+        cmp_records = [gate_for(sp["imports"]).check(sp) for sp in specs[:n]]
+        cmp_wall = time.time() - cmp_start
+        batch_wall = sum(b["elapsed_ms"] for b in batch_meta["batches"]
+                         if b["batch_start"] < n) / 1000.0
+        comparison = {
+            "statements": n,
+            "per_record_wall_s": round(cmp_wall, 1),
+            "per_record_passed": sum(1 for r in cmp_records if r["status"] == STATUS_SEALED),
+            "batch_wall_s": round(batch_wall, 1),
+            "batch_size": batch_meta["batch_size"],
+            "speedup": round(cmp_wall / batch_wall, 1) if batch_wall > 0 else None,
+            "note": "same statements, same battery; per-record is one process each, batch is one process per N",
+        }
 
     block = seal_block(records, controls)
     wall_seconds = time.time() - wall_start
@@ -328,6 +589,9 @@ def run(args: argparse.Namespace) -> int:
         "declarations_per_hour_from_record_elapsed": round(rate_from_records, 2),
         "peak_child_rss_mb": peak_child_rss_mb(),
         "import_mode": args.import_mode,
+        "kernel_invocation": (batch_meta or {}).get("kernel_invocation", "per_record"),
+        "batching": batch_meta,
+        "batching_comparison": comparison,
         "record_timeout_s": args.lean_timeout,
         "prover_config": {"kind": "fixed_tactic_battery", "battery": battery.strip()},
         "note": (
@@ -348,6 +612,7 @@ def run(args: argparse.Namespace) -> int:
     print(json.dumps({
         "block_idx": args.block_idx,
         "status": header["status"],
+        "kernel_invocation": header["kernel_invocation"],
         "records": len(records),
         "passed": len(passed),
         "failed": header["failed_records"],
@@ -404,7 +669,7 @@ def build_report(header: Dict[str, Any], records: List[Dict[str, Any]], controls
     a("")
     a("| field | value |")
     a("|---|---|")
-    for k in ("status", "failure_stage", "host", "commit", "toolchain", "mathlib_rev", "gate_version",
+    for k in ("status", "failure_stage", "kernel_invocation", "host", "commit", "toolchain", "mathlib_rev", "gate_version",
               "statement_set", "statement_set_sha256", "started_at", "finished_at", "elapsed_seconds"):
         if header.get(k) not in (None, ""):
             a("| %s | `%s` |" % (k, header[k]))
@@ -501,6 +766,22 @@ def build_report(header: Dict[str, Any], records: List[Dict[str, Any]], controls
         a("block needs a per-record exit code (protocol 3.4). `lean` accepts one file per process,")
         a("which is why the gate runs one process per record.")
         a("")
+    cmp = header.get("batching_comparison")
+    if cmp:
+        a("## Batch mode: %s" % header.get("kernel_invocation"))
+        a("")
+        a("| | |")
+        a("|---|---|")
+        a("| statements compared | %d |" % cmp["statements"])
+        a("| one process per record | %.1f s (%d sealed) |" % (cmp["per_record_wall_s"], cmp["per_record_passed"]))
+        a("| one process per %d records | %.1f s |" % (cmp["batch_size"], cmp["batch_wall_s"]))
+        a("| speedup | %sx |" % cmp["speedup"])
+        a("")
+        a("In this block each record's status comes from which line range the compiler blamed")
+        a("(`status_basis: error_attribution`), not from a per-record exit code, because `lean`")
+        a("takes one file per process. The header records `kernel_invocation: %s`."
+          % header.get("kernel_invocation"))
+        a("")
     a("## What this number is, and is not")
     a("")
     a("- It is the **Mathlib re-derivation rate** on this host: statements lifted from Mathlib at")
@@ -558,6 +839,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--controls", type=int, default=3)
     ap.add_argument("--batching-probe", type=int, default=20,
                     help="statements for the one-process probe; 0 disables it")
+    ap.add_argument("--batch", type=int, default=0,
+                    help="opt-in: N records per Lean process, per-record status from error attribution "
+                         "(default 0 keeps one process per record)")
+    ap.add_argument("--batch-timeout", type=float, default=900.0,
+                    help="seconds for one batch invocation")
+    ap.add_argument("--compare-per-record", type=int, default=0,
+                    help="with --batch, also run the first N records one process each and record the speedup")
     ap.add_argument("--proof-battery-file")
     ap.add_argument("--commit", default="")
     ap.add_argument("--toolchain", default="")

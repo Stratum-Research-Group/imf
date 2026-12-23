@@ -69,6 +69,19 @@ STATUS_NEEDS_REVIEW = "NEEDS_REVIEW"
 # text handling
 # --------------------------------------------------------------------------
 
+def record_header(imports: List[str], universes: Optional[List[str]] = None) -> str:
+    """The exact preamble every record file and every statement probe uses.
+
+    Freeze probes a candidate with this header and the gate elaborates with this
+    header, so a statement that survives the freeze cannot fail G1 in the gate.
+    """
+    lines = ["import %s" % m for m in imports if m]
+    lines += ["", "set_option maxHeartbeats %d" % MAX_HEARTBEATS, "set_option autoImplicit false"]
+    if universes:
+        lines += ["", "universe " + " ".join(universes)]
+    return "\n".join(lines) + "\n"
+
+
 def strip_comments(src: str) -> str:
     """Remove `--` line comments and nested `/- -/` block comments, keeping newlines."""
     out: List[str] = []
@@ -252,14 +265,7 @@ class SealGate:
         return path
 
     def _header(self, universes: Optional[List[str]] = None) -> str:
-        lines = ["import %s" % m for m in self.imports if m]
-        lines.append("")
-        lines.append("set_option maxHeartbeats %d" % MAX_HEARTBEATS)
-        lines.append("set_option autoImplicit false")
-        if universes:
-            lines.append("")
-            lines.append("universe " + " ".join(universes))
-        return "\n".join(lines) + "\n"
+        return record_header(self.imports, universes)
 
     @staticmethod
     def _record_body(theorem_name: str, statement: str, proof: str) -> str:

@@ -38,6 +38,9 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from scripts.gym_gate import record_header  # noqa: E402
+
 FREEZE_VERSION = "gym-freeze/1"
 DEFAULT_OUT = "dist/gym/statements/mathlib-rederivation-calib-20261223.jsonl"
 DEFAULT_BATTERY_IMPORTS = ["Mathlib.Tactic.Linarith", "Mathlib.Tactic.Ring"]
@@ -174,12 +177,79 @@ def resolve_types(
     return types
 
 
+def probe_elaborates(
+    project_root: Path,
+    imports: List[str],
+    universes: List[str],
+    statements: List[Dict[str, str]],
+    lean_cmd: Optional[List[str]],
+    timeout_s: float,
+) -> Dict[str, str]:
+    """G1 at freeze time: each statement alone, with the proof replaced by sorry.
+
+    One process per chunk, one line per statement, so an error is attributed to a
+    line and therefore to a statement. Returns {origin_ref: reason} for the
+    candidates that did not elaborate; a candidate absent from the result passed.
+    """
+    header = record_header(imports, universes)
+    body = [header]
+    line_of: Dict[int, str] = {}
+    line_no = header.count("\n") + 1
+    for st in statements:
+        body.append("theorem %s : %s := by sorry" % (st["theorem_name"], st["statement"]))
+        line_of[line_no] = st["statement_origin_ref"]
+        line_no += 1
+    tmp = project_root / ".gym_freeze_probe_g1.lean"
+    tmp.write_text("\n".join(body) + "\n")
+    cmd = (lean_cmd or ["lake", "env", "lean"]) + [str(tmp)]
+    try:
+        res = subprocess.run(cmd, cwd=str(project_root), capture_output=True, text=True, timeout=timeout_s)
+        out = (res.stdout or "") + "\n" + (res.stderr or "")
+    except subprocess.TimeoutExpired:
+        out = ""
+        for ref in line_of.values():
+            out += "%s:0:0: error: probe timed out after %ss\n" % (tmp, timeout_s)
+    finally:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+
+    rejected: Dict[str, str] = {}
+    for line in out.splitlines():
+        if "error" not in line.lower():
+            continue
+        m = re.match(r"^.*?:(\d+):\d+:\s*error:?\s*(.*)$", line)
+        if not m:
+            continue
+        start = int(m.group(1))
+        ref = None
+        for ln in sorted(line_of):
+            if ln <= start:
+                ref = line_of[ln]
+        if ref is None:
+            continue
+        rejected.setdefault(ref, "%s: %s" % (Path(str(tmp)).name + ":" + m.group(1), m.group(2)[:300]))
+    return rejected
+
+
 def normalise(text: str) -> str:
     return " ".join(strip_comments(text).split())
 
 
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _reason_histogram(rejects: List[Dict[str, str]]) -> List[Dict[str, Any]]:
+    """Group rejection reasons so the freeze report says what went wrong, not just how many."""
+    buckets: Dict[str, int] = {}
+    for r in rejects:
+        reason = r.get("reason", "")
+        head = re.sub(r"^[^:]*:\d+:\s*", "", reason)
+        head = re.sub(r"\s+", " ", head)[:120]
+        buckets[head] = buckets.get(head, 0) + 1
+    return [{"reason": k, "count": v} for k, v in sorted(buckets.items(), key=lambda kv: -kv[1])]
 
 
 def _write_set(out_path: Path, records: List[Dict[str, Any]], header: Optional[Dict[str, Any]] = None) -> str:
@@ -255,43 +325,81 @@ def build(args: argparse.Namespace) -> int:
     # pass 2: resolve in chunks, one Lean process per chunk of modules
     records: List[Dict[str, Any]] = list(prior)
     seen: set[str] = {r["statement_origin_ref"] for r in prior}
+    g1_rejects: List[Dict[str, str]] = []
+    rejected_refs: set[str] = set()
+    if prior:
+        existing = out_path.with_suffix(".freeze.json")
+        if existing.exists():
+            try:
+                prior_header = json.loads(existing.read_text())
+                g1_rejects = list(prior_header.get("g1_rejections") or [])
+                rejected_refs = {r["statement_origin_ref"] for r in g1_rejects}
+            except (OSError, ValueError):
+                pass
     chunk_size = max(1, args.chunk_modules)
     chunks = [candidates[i:i + chunk_size * args.per_file] for i in range(0, len(candidates), chunk_size * args.per_file)]
     unresolved = 0
     for chunk in chunks:
         if len(records) >= args.count:
             break
-        modules = sorted({m for m, _, _ in chunk})
         names = [n for _, n, _ in chunk]
+        if all(n in seen or n in rejected_refs for n in names):
+            continue  # already frozen or already rejected; do not pay for the import again
+        modules = sorted({m for m, _, _ in chunk})
         types = resolve_types(project_root, modules, names, args.lean_cmd, args.lean_timeout)
         if not types:
             unresolved += len(names)
             continue
+
+        # every record in the chunk carries the chunk's imports, so the G1 probe
+        # below runs under exactly the imports the gate will use
+        chunk_imports = list(modules) + list(args.battery_imports)
+        candidates: List[Dict[str, Any]] = []
         for module, name, rel_file in chunk:
-            if len(records) >= args.count:
-                break
             stmt = types.get(name)
-            if not stmt or name in seen:
+            if not stmt or name in seen or name in rejected_refs:
                 continue
-            seen.add(name)
             stmt = normalise(stmt)
-            universes = sorted({"u_" + m for m in UNIVERSE_RE.findall(stmt)})
-            records.append({
-                "record_idx": len(records),
-                "theorem_name": "gym_calib_%03d" % len(records),
+            candidates.append({
+                "theorem_name": "gym_calib_%03d" % (len(records) + len(candidates)),
                 "statement": stmt,
                 "statement_sha256": sha256_text(stmt),
-                "universes": universes,
-                "imports": [module] + list(args.battery_imports),
+                "universes": sorted({"u_" + m for m in UNIVERSE_RE.findall(stmt)}),
+                "imports": chunk_imports,
                 "source_class": "mathlib_rederivation",
                 "proof_class": "tactic",
                 "statement_origin_ref": name,
                 "statement_origin_module": module,
                 "statement_origin_file": rel_file,
             })
+        if not candidates:
+            continue
+
+        # G1 at freeze time: a statement that does not elaborate with its proof
+        # removed never enters the frozen set, so the gate cannot report G1.
+        chunk_universes = sorted({u for c in candidates for u in c["universes"]})
+        rejects = probe_elaborates(project_root, chunk_imports, chunk_universes,
+                                   candidates, args.lean_cmd, args.lean_timeout)
+        for cand in candidates:
+            ref = cand["statement_origin_ref"]
+            if ref in rejects:
+                rejected_refs.add(ref)
+                g1_rejects.append({
+                    "statement_origin_ref": ref,
+                    "statement_origin_module": cand["statement_origin_module"],
+                    "statement_origin_file": cand["statement_origin_file"],
+                    "reason": rejects[ref],
+                })
+                continue
+            if len(records) >= args.count:
+                break
+            seen.add(ref)
+            cand["record_idx"] = len(records)
+            records.append(cand)
         if args.verbose:
             print("  chunk of %2d modules -> %3d statements resolved" % (len(modules), len(records)), file=sys.stderr)
-        header.update({"statement_count": len(records), "requested_count": args.count})
+        header.update({"statement_count": len(records), "requested_count": args.count,
+                       "g1_rejected_count": len(g1_rejects), "g1_rejections": g1_rejects})
         _write_set(out_path, records, header)  # incremental: a kill costs one chunk, not the run
 
     elapsed = time.time() - started
@@ -303,6 +411,9 @@ def build(args: argparse.Namespace) -> int:
 
     manifest = dict(header)
     manifest.update({
+        "g1_rejected_count": len(g1_rejects),
+        "g1_rejections": g1_rejects,
+        "g1_rejection_reasons": _reason_histogram(g1_rejects),
         "candidate_count": len(candidates),
         "unresolved_candidates": unresolved,
         "frozen_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -315,7 +426,13 @@ def build(args: argparse.Namespace) -> int:
     manifest_path = out_path.with_suffix(".freeze.json")
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps({k: manifest[k] for k in
-                      ("statement_set", "statement_count", "statement_set_sha256", "freeze_wall_clock_s")}, indent=2))
+                      ("statement_set", "statement_count", "statement_set_sha256",
+                       "g1_rejected_count", "freeze_wall_clock_s")}, indent=2))
+    if g1_rejects:
+        print("G1 at freeze: %d candidate(s) rejected, never entered the set." % len(g1_rejects),
+              file=sys.stderr)
+        for row in manifest["g1_rejection_reasons"][:5]:
+            print("  %3d  %s" % (row["count"], row["reason"][:100]), file=sys.stderr)
     if len(records) < args.count:
         print("Only %d of %d statements resolved." % (len(records), args.count), file=sys.stderr)
         return 1

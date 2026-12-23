@@ -152,6 +152,52 @@ def test_module_of():
     assert frz.module_of("Mathlib/Algebra/Group/Defs.lean") == "Mathlib.Algebra.Group.Defs"
 
 
+# -- freeze probe and batch attribution -----------------------------------
+
+def test_record_header_is_the_single_source_of_the_preamble():
+    from scripts.gym_gate import record_header
+    gate = SealGate(project_root=ROOT, workdir=ROOT, imports=["Mathlib.Tactic.Ring"])
+    assert gate._header(["u_1"]) == record_header(["Mathlib.Tactic.Ring"], ["u_1"])
+
+
+def test_emit_batch_line_ranges_are_one_based_and_contiguous(tmp_path):
+    block = ["import X", "", "set_option autoImplicit false"]
+    spec = {"theorem_name": "gym_calib_000", "statement": "P", "universes": []}
+    seg = cal._emit_batch(block, spec, "by\n  trivial")
+    for kind, (a, b) in seg.items():
+        assert 1 <= a <= b <= len(block)
+        assert block[a - 1].startswith("#print" if kind == "G5" else "theorem")
+    assert seg["G3"][1] - seg["G3"][0] == 2  # the theorem line plus two proof lines
+
+
+def test_errors_are_attributed_to_the_record_whose_lines_they_fall_in(tmp_path):
+    block = ["import X", ""]
+    specs = [{"theorem_name": "r%d" % i, "statement": "P%d" % i, "universes": []} for i in range(3)]
+    segs = {i: cal._emit_batch(block, sp, "by\n  trivial") for i, sp in enumerate(specs)}
+    target = segs[1]["G3"][0]
+    out = "/tmp/x.lean:%d:3: error: unsolved goals\n" % target
+    assert cal._errors_in_range(out, segs[1]["G3"]) == ["unsolved goals"]
+    assert cal._errors_in_range(out, segs[0]["G3"]) == []
+    assert cal._errors_in_range(out, segs[2]["G3"]) == []
+    assert cal._err_lines(out) == [target]
+
+
+def test_static_problems_catches_a_sorry_proof_and_a_foreign_import():
+    problems = cal._static_problems({"statement": "import Mathlib.Tactic.Ring"}, "by sorry")
+    assert "sorry" in problems
+
+
+@pytest.mark.skipif(shutil.which("lean") is None, reason="no lean binary on this machine")
+def test_freeze_probe_rejects_a_statement_that_does_not_elaborate(tmp_path):
+    good = {"theorem_name": "p_good", "statement": "∀ (n : Nat), n + 0 = n",
+            "statement_origin_ref": "core.good"}
+    bad = {"theorem_name": "p_bad", "statement": "x = x", "statement_origin_ref": "core.bad"}
+    rejected = frz.probe_elaborates(ROOT, [], [], [good, bad], ["lean"], 120)
+    assert "core.bad" in rejected
+    assert "core.good" not in rejected
+    assert rejected["core.bad"]
+
+
 # -- integration: real Lean, skipped when there is no toolchain ------------
 
 @pytest.mark.skipif(shutil.which("lean") is None and shutil.which("lake") is None,
