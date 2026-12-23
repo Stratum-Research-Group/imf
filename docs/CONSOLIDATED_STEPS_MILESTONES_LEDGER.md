@@ -4,7 +4,7 @@
 **Orchestration System:** IMF MegaScale Deductive Prover Fleet  
 **Verification Bedrock:** Lean 4 Theorem Prover (`0 sorry`, `0 unproven axioms`; standard Mathlib CIC axioms `propext`, `Classical.choice`, `Quot.sound` per `AXIOMS.md`)  
 **Standardized Target Profile:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0 / 16GB GDDR7) | Linux 7.2+ io_uring Direct-DMA  
-**Current Logged Milestone:** 5,050,000,000 Logged Deductive Steps (11M steps fully measured with raw archives; remainder: author-reported scaffold telemetry)  
+**Current Logged Milestone:** 15,937 generated `.tar.zst` archives on disk (`1,000,000` generated Lean-shaped step records each; Lean 4 kernel certification not performed; `28` blocks / `28,000,000` steps itemized in manifest as `generated_step_records_unverified`)  
 
 ---
 
@@ -280,4 +280,3 @@ All micro-papers across the 1.40B horizon have been consolidated pairwise into 1
 | **Motivic Matsushima Formula** | $H^k(S_K(\mathbb{C})) \cong \bigoplus m(\pi) H^k(\mathfrak{g}, K_\infty; \pi_\infty) \otimes \pi_f^K, 2 d_{\mathbb{C}} = d_{\mathbb{R}}$ | `MotivicLanglandsShimuraCohomologyProof.lean` | 47,284 GFLOPS (Matsushima Lie Cohomology) |
 | **Motivic Rapoport-Zink Spaces** | $\dim(\mathcal{M}^{\mathrm{rig}}) \le h \cdot d, \lambda_i \in [0, 1], \dim T \mathcal{M} = \dim(\mathrm{Fil}) \cdot \operatorname{codim}(\mathrm{Fil})$ | `MotivicLanglandsRapoportZinkSpacesProof.lean` | 47,667 GFLOPS (Rapoport-Zink Crystalline Period) |
 | **Motivic BdR-Affine Grassmannian** | $\dim(\mathrm{Gr}_{G, \mu}) = \langle 2\rho, \mu \rangle, \dim(\mathrm{Gr}_1 \star \mathrm{Gr}_2) = \dim_1 + \dim_2, \mathrm{Gr}_G^{\mathrm{dR}} \in \mathcal{D}\mathrm{iamonds}$ | `MotivicLanglandsSholzeWeinsteinGrassmannianProof.lean` | 48,176 GFLOPS (BdR-Grassmannian Schubert Convolution) |
-| **Motivic v-Stacks & Perverse Sheaves** | ${}^p \tau_{\le 0}, \mathrm{shift}(S) = -\dim(S), j_{!*} \mathcal{F} = \operatorname{im}(j_! \to R j_*), \mathbb{D}_X(\mathrm{IC}) \cong \mathrm{IC}$ | `MotivicLanglandsVStacksPerversityProof.lean` | 45,750 GFLOPS (v-Stack Perverse IC Contraction) |

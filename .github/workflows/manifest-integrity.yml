@@ -1,0 +1,31 @@
+name: Manifest Integrity
+
+on:
+  push:
+    paths:
+      - 'dist/IMF_32B_GRAND_CORPUS_MANIFEST.json'
+  pull_request:
+    paths:
+      - 'dist/IMF_32B_GRAND_CORPUS_MANIFEST.json'
+
+jobs:
+  check-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify manifest totals exclude placeholder entries
+        run: |
+          python3 - << 'EOF'
+          import json
+          with open('dist/IMF_32B_GRAND_CORPUS_MANIFEST.json', 'r', encoding='utf-8') as f:
+              d = json.load(f)
+          blocks = d.get('blocks', [])
+          actual = [b for b in blocks if b.get('status') != 'placeholder_telemetry_scaffold']
+          placeholders = [b for b in blocks if b.get('status') == 'placeholder_telemetry_scaffold']
+          assert d.get('total_blocks') == len(actual), f"total_blocks mismatch: {d.get('total_blocks')} != {len(actual)}"
+          assert d.get('total_steps') == sum(b.get('steps', 0) for b in actual), "total_steps mismatch"
+          assert d.get('placeholder_blocks') == len(placeholders), "placeholder_blocks mismatch"
+          assert d.get('placeholder_steps') == sum(b.get('steps', 0) for b in placeholders), "placeholder_steps mismatch"
+          assert all(b.get('status') in ('generated_step_records_unverified', 'fully_measured_archive') for b in actual), "unexpected status in total_steps"
+          print(f"OK: {len(actual)} actual blocks ({d['total_steps']} steps), {len(placeholders)} placeholder blocks ({d['placeholder_steps']} steps)")
+          EOF

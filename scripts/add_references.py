@@ -73,7 +73,6 @@ for f in sorted(glob.glob('papers/*.md')):
             if r not in refs: refs.append(r)
     refs=refs[:8]
     body=s.rstrip('\n')+"\n\n### References\n\n"+"\n".join(f"{i}. {r}" for i,r in enumerate(refs,1))
-    body+=f"\n{len(refs)+1}. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.\n"
-    body+="\n*Note: items 1–%d are standard background literature for the topic; they are not claimed to establish this paper's own results.*\n"%len(refs)
+    body+="\n\n*Note: items 1–%d are standard background literature for the topic; they are not claimed to establish this paper's own results.*\n"%len(refs)
     open(f,'w').write(body); n+=1
 print(n)
