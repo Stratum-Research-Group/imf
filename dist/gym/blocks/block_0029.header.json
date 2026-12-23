@@ -1,0 +1,1081 @@
+{
+  "batching": {
+    "batch_size": 20,
+    "batches": [
+      {
+        "batch_start": 0,
+        "elapsed_ms": 22456,
+        "error_lines": 101,
+        "exit_code": 1,
+        "lean_path": "/home/akarta/Projects/0.WiP/IMF/dist/gym/blocks/work_block_0029/batch/batch_00000.lean",
+        "records": 20,
+        "timed_out": false
+      },
+      {
+        "batch_start": 20,
+        "elapsed_ms": 17927,
+        "error_lines": 101,
+        "exit_code": 1,
+        "lean_path": "/home/akarta/Projects/0.WiP/IMF/dist/gym/blocks/work_block_0029/batch/batch_00020.lean",
+        "records": 20,
+        "timed_out": false
+      },
+      {
+        "batch_start": 40,
+        "elapsed_ms": 20874,
+        "error_lines": 101,
+        "exit_code": 1,
+        "lean_path": "/home/akarta/Projects/0.WiP/IMF/dist/gym/blocks/work_block_0029/batch/batch_00040.lean",
+        "records": 20,
+        "timed_out": false
+      },
+      {
+        "batch_start": 60,
+        "elapsed_ms": 17329,
+        "error_lines": 107,
+        "exit_code": 1,
+        "lean_path": "/home/akarta/Projects/0.WiP/IMF/dist/gym/blocks/work_block_0029/batch/batch_00060.lean",
+        "records": 20,
+        "timed_out": false
+      },
+      {
+        "batch_start": 80,
+        "elapsed_ms": 44268,
+        "error_lines": 101,
+        "exit_code": 1,
+        "lean_path": "/home/akarta/Projects/0.WiP/IMF/dist/gym/blocks/work_block_0029/batch/batch_00080.lean",
+        "records": 20,
+        "timed_out": false
+      },
+      {
+        "batch_start": 100,
+        "elapsed_ms": 20597,
+        "error_lines": 101,
+        "exit_code": 1,
+        "lean_path": "/home/akarta/Projects/0.WiP/IMF/dist/gym/blocks/work_block_0029/batch/batch_00100.lean",
+        "records": 20,
+        "timed_out": false
+      },
+      {
+        "batch_start": 120,
+        "elapsed_ms": 38571,
+        "error_lines": 101,
+        "exit_code": 1,
+        "lean_path": "/home/akarta/Projects/0.WiP/IMF/dist/gym/blocks/work_block_0029/batch/batch_00120.lean",
+        "records": 20,
+        "timed_out": false
+      },
+      {
+        "batch_start": 140,
+        "elapsed_ms": 23649,
+        "error_lines": 101,
+        "exit_code": 1,
+        "lean_path": "/home/akarta/Projects/0.WiP/IMF/dist/gym/blocks/work_block_0029/batch/batch_00140.lean",
+        "records": 20,
+        "timed_out": false
+      },
+      {
+        "batch_start": 160,
+        "elapsed_ms": 12618,
+        "error_lines": 101,
+        "exit_code": 1,
+        "lean_path": "/home/akarta/Projects/0.WiP/IMF/dist/gym/blocks/work_block_0029/batch/batch_00160.lean",
+        "records": 20,
+        "timed_out": false
+      },
+      {
+        "batch_start": 180,
+        "elapsed_ms": 28874,
+        "error_lines": 101,
+        "exit_code": 1,
+        "lean_path": "/home/akarta/Projects/0.WiP/IMF/dist/gym/blocks/work_block_0029/batch/batch_00180.lean",
+        "records": 20,
+        "timed_out": false
+      }
+    ],
+    "kernel_invocation": "batch:20",
+    "wall_clock_ms": 247163
+  },
+  "batching_comparison": null,
+  "block_idx": 29,
+  "block_size_declarations": 200,
+  "commit": "228c3b4e85c59d462eae4ed6952be647a536bb78",
+  "control_record_count": 3,
+  "control_records_rejected": 3,
+  "declarations_per_hour_from_record_elapsed": 0.0,
+  "elapsed_seconds": 287.5,
+  "failed_records": 185,
+  "failing_records": [
+    {
+      "failure_detail": "(lean.synthInstanceFailed): failed to synthesize instance of type class",
+      "failure_stage": "G3",
+      "record_idx": 0
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 1
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 2
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 3
+    },
+    {
+      "failure_detail": "typeclass instance problem is stuck",
+      "failure_stage": "G3",
+      "record_idx": 4
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 5
+    },
+    {
+      "failure_detail": "don't know how to synthesize implicit argument `\u03b1`",
+      "failure_stage": "G3",
+      "record_idx": 6
+    },
+    {
+      "failure_detail": "no #print axioms line for gym_calib_014",
+      "failure_stage": "G5",
+      "record_idx": 7
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 8
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 9
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 10
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 11
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 12
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 13
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 14
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 15
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 16
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 17
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 18
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 19
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 20
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 21
+    },
+    {
+      "failure_detail": "(lean.synthInstanceFailed): failed to synthesize instance of type class",
+      "failure_stage": "G3",
+      "record_idx": 22
+    },
+    {
+      "failure_detail": "`gym_calib_025_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 24
+    },
+    {
+      "failure_detail": "`gym_calib_027_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 25
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 27
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 28
+    },
+    {
+      "failure_detail": "Type mismatch",
+      "failure_stage": "G3",
+      "record_idx": 29
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 30
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 31
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 32
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 33
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 34
+    },
+    {
+      "failure_detail": "`gym_calib_037_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 35
+    },
+    {
+      "failure_detail": "closed by norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 36
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 37
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 38
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 39
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 40
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 41
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 42
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 43
+    },
+    {
+      "failure_detail": "`gym_calib_045_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 44
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 45
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 46
+    },
+    {
+      "failure_detail": "(lean.invalidField): Invalid field notation: Type of",
+      "failure_stage": "G3",
+      "record_idx": 47
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 48
+    },
+    {
+      "failure_detail": "`gym_calib_052_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 51
+    },
+    {
+      "failure_detail": "`gym_calib_054_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 52
+    },
+    {
+      "failure_detail": "`gym_calib_056_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 53
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 54
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 55
+    },
+    {
+      "failure_detail": "closed by rfl",
+      "failure_stage": "G2",
+      "record_idx": 56
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 57
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 58
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 59
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 60
+    },
+    {
+      "failure_detail": "(lean.synthInstanceFailed): failed to synthesize instance of type class",
+      "failure_stage": "G3",
+      "record_idx": 61
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 62
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 63
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 64
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 65
+    },
+    {
+      "failure_detail": "(lean.synthInstanceFailed): failed to synthesize instance of type class",
+      "failure_stage": "G3",
+      "record_idx": 66
+    },
+    {
+      "failure_detail": "`gym_calib_069_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 67
+    },
+    {
+      "failure_detail": "typeclass instance problem is stuck",
+      "failure_stage": "G3",
+      "record_idx": 70
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 71
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 72
+    },
+    {
+      "failure_detail": "no #print axioms line for gym_calib_079",
+      "failure_stage": "G5",
+      "record_idx": 73
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 74
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 75
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 76
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 77
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 78
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 79
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 80
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 81
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 82
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 83
+    },
+    {
+      "failure_detail": "`gym_calib_085_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 84
+    },
+    {
+      "failure_detail": "Invalid `\u27e8...\u27e9` notation: The expected type `X \u2192 Prop` is not an inductive type",
+      "failure_stage": "G3",
+      "record_idx": 85
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 86
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 87
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 88
+    },
+    {
+      "failure_detail": "(lean.synthInstanceFailed): failed to synthesize instance of type class",
+      "failure_stage": "G3",
+      "record_idx": 89
+    },
+    {
+      "failure_detail": "(lean.synthInstanceFailed): failed to synthesize instance of type class",
+      "failure_stage": "G3",
+      "record_idx": 90
+    },
+    {
+      "failure_detail": "`gym_calib_092_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 91
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 92
+    },
+    {
+      "failure_detail": "no #print axioms line for gym_calib_094",
+      "failure_stage": "G5",
+      "record_idx": 93
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 94
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 95
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 96
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 97
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 98
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 99
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 100
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 101
+    },
+    {
+      "failure_detail": "(lean.synthInstanceFailed): failed to synthesize instance of type class",
+      "failure_stage": "G3",
+      "record_idx": 102
+    },
+    {
+      "failure_detail": "`gym_calib_107_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 103
+    },
+    {
+      "failure_detail": "don't know how to synthesize placeholder",
+      "failure_stage": "G3",
+      "record_idx": 104
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 105
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 106
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 107
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 109
+    },
+    {
+      "failure_detail": "`gym_calib_113_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 111
+    },
+    {
+      "failure_detail": "`gym_calib_114_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 112
+    },
+    {
+      "failure_detail": "`gym_calib_115_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 113
+    },
+    {
+      "failure_detail": "`gym_calib_116_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 114
+    },
+    {
+      "failure_detail": "closed by norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 115
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 116
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 117
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 118
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 119
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 120
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 121
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 122
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 123
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 125
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 126
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 127
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 128
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 129
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 130
+    },
+    {
+      "failure_detail": "`gym_calib_132_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 131
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 132
+    },
+    {
+      "failure_detail": "(lean.synthInstanceFailed): failed to synthesize instance of type class",
+      "failure_stage": "G3",
+      "record_idx": 133
+    },
+    {
+      "failure_detail": "no #print axioms line for gym_calib_137",
+      "failure_stage": "G5",
+      "record_idx": 134
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 135
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 136
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 137
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 138
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 139
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 140
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 141
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 142
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 143
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 146
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 147
+    },
+    {
+      "failure_detail": "Type mismatch",
+      "failure_stage": "G3",
+      "record_idx": 148
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 149
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 150
+    },
+    {
+      "failure_detail": "Application type mismatch: The argument",
+      "failure_stage": "G3",
+      "record_idx": 151
+    },
+    {
+      "failure_detail": "typeclass instance problem is stuck",
+      "failure_stage": "G3",
+      "record_idx": 152
+    },
+    {
+      "failure_detail": "(lean.invalidField): Invalid field notation: Type of",
+      "failure_stage": "G3",
+      "record_idx": 153
+    },
+    {
+      "failure_detail": "closed by rfl",
+      "failure_stage": "G2",
+      "record_idx": 154
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 155
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 156
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 157
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 158
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 159
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 160
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 161
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 162
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 163
+    },
+    {
+      "failure_detail": "don't know how to synthesize implicit argument `v`",
+      "failure_stage": "G3",
+      "record_idx": 164
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 165
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 166
+    },
+    {
+      "failure_detail": "`gym_calib_168_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 167
+    },
+    {
+      "failure_detail": "unexpected token '|'; expected ':', ']' or ']''",
+      "failure_stage": "G3",
+      "record_idx": 168
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 170
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 171
+    },
+    {
+      "failure_detail": "closed by norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 172
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 173
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 174
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 175
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 176
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 177
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 178
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 179
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 180
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 181
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 182
+    },
+    {
+      "failure_detail": "`gym_calib_184_battery` has already been declared",
+      "failure_stage": "G3",
+      "record_idx": 183
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 184
+    },
+    {
+      "failure_detail": "(lean.synthInstanceFailed): failed to synthesize instance of type class",
+      "failure_stage": "G3",
+      "record_idx": 185
+    },
+    {
+      "failure_detail": "cannot coerce to function",
+      "failure_stage": "G3",
+      "record_idx": 186
+    },
+    {
+      "failure_detail": "Type mismatch",
+      "failure_stage": "G3",
+      "record_idx": 187
+    },
+    {
+      "failure_detail": "unsolved goals",
+      "failure_stage": "G3",
+      "record_idx": 191
+    },
+    {
+      "failure_detail": "closed by norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 192
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 193
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 194
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 195
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 196
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 197
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 198
+    },
+    {
+      "failure_detail": "closed by decide, norm_num, rfl",
+      "failure_stage": "G2",
+      "record_idx": 199
+    }
+  ],
+  "failure_stage": "G5",
+  "failures_by_stage": {
+    "G2": 64,
+    "G3": 117,
+    "G5": 4
+  },
+  "finished_at": "2026-12-23T15:43:07+0200",
+  "gate_output_sha256": "83d7030cb2c2dd4ce418d38a6503b2f5a4db9110afffdcb8323a6397e81d8cb2",
+  "gate_version": "gym-gate/1+axioms=Classical.choice|Quot.sound|propext",
+  "host": "AMD Ryzen 5 7600X 6-Core Processor, 12C, 62.0GB, Linux 7.3.6-17-omarchy, NVIDIA GeForce RTX 5060 Ti",
+  "import_mode": "origin",
+  "kernel_invocation": "batch:20",
+  "mathlib_rev": "ed9fbcda657f5b5e8138ad33d23362a8eeec28bbcc6db70bd06d5df896887ff1",
+  "measured_declarations_per_hour": 187.83,
+  "needs_review_records": 0,
+  "note": "Measured Mathlib re-derivation rate on this host. Not a rate for architectural claims authored from IMF or WEFT (protocol 7.1 c).",
+  "peak_child_rss_mb": 5185.1,
+  "prover_config": {
+    "battery": "by\n  first\n  | assumption\n  | rfl\n  | simp_all\n  | omega\n  | linarith\n  | ring\n  | decide\n  | norm_num\n  | aesop",
+    "kind": "prover_ladder",
+    "mcts_budget_s": 0.0,
+    "mcts_records": {
+      "enabled": false
+    },
+    "rungs": [
+      "aesop",
+      "simp_all",
+      "battery"
+    ]
+  },
+  "record_count": 200,
+  "record_timeout_s": 120.0,
+  "records_sha256": "fe9386a692e879367c0b8195d0f16da7e4f73330718aef6b00e69dcadb50b7eb",
+  "round_id": "calib-20261223-1",
+  "sample_kind": "mathlib_rederivation",
+  "sealed_by_rung": {
+    "aesop": 15
+  },
+  "sealed_records": 15,
+  "started_at": "2026-12-23T15:38:12+0200",
+  "statement_set": "/home/akarta/Projects/0.WiP/IMF/dist/gym/statements/mathlib-rederivation-calib-20261223.jsonl",
+  "statement_set_sha256": "ed3fb24c55a46769682317a8537f5d5979ffdd820ca998072acb0e3beaa6bbcf",
+  "status": "FAILED_GATE",
+  "steps": 15,
+  "steps_per_sec": 0.0522,
+  "toolchain": "leanprover/lean4:v4.33.1"
+}

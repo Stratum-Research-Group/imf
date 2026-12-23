@@ -1,0 +1,11 @@
+import Mathlib.CategoryTheory.Abelian.SerreClass.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+set_option maxHeartbeats 400000
+set_option autoImplicit false
+
+universe u_1 u_2
+
+theorem gym_calib_168 : ∀ {C : Type u_2} [inst : CategoryTheory.Category.{u_1, u_2} C] [inst_1 : CategoryTheory.Abelian C] (P : CategoryTheory.ObjectProperty C) [P.IsSerreClass] {S : CategoryTheory.ShortComplex C}, S.Exact → P S.X₁ → P S.X₃ → P S.X₂ :=
+by norm_num

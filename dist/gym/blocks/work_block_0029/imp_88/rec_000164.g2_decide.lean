@@ -1,0 +1,11 @@
+import Mathlib.RingTheory.Ideal.IsPrincipal
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+set_option maxHeartbeats 400000
+set_option autoImplicit false
+
+universe u_1
+
+theorem gym_calib_164 : ∀ {R : Type u_1} [inst : CommRing R] (a : R), Ideal.span {a} ∈ Ideal.isPrincipalSubmonoid R :=
+by decide

@@ -1,0 +1,1053 @@
+{
+  "freeze_version": "gym-freeze/1",
+  "statement_set": "/home/akarta/Projects/0.WiP/IMF/dist/gym/statements/mathlib-rederivation-calib-20261223.jsonl",
+  "requested_count": 200,
+  "sample_kind": "mathlib_rederivation",
+  "selection_rule": "Mathlib/**/*.lean ordered by sha256 of the repo-relative path; from each file the first --per-file non-private theorem/lemma declarations; each resolved with `#check @Name` under an import of its own module; statement kept, proof removed; candidates that do not elaborate with the proof removed (G1) or that `decide`, `norm_num` or `rfl` alone closes (G2) are dropped at freeze.",
+  "per_file": 2,
+  "mathlib_dir": "/home/akarta/Projects/0.WiP/IMF/.lake/packages/mathlib",
+  "mathlib_rev": "",
+  "toolchain": "",
+  "commit": "",
+  "battery_imports": [
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.Ring"
+  ],
+  "statement_count": 200,
+  "g1_rejected_count": 69,
+  "g1_rejections": [
+    {
+      "statement_origin_ref": "PreTilt.mk_comp_untilt_eq_coeff_zero",
+      "statement_origin_module": "Mathlib.RingTheory.Perfectoid.Untilt",
+      "statement_origin_file": "Mathlib/RingTheory/Perfectoid/Untilt.lean",
+      "reason": ".gym_freeze_probe_g1.lean:22: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "analyticWithinAt_of_singleton_mem",
+      "statement_origin_module": "Mathlib.Analysis.Analytic.Within",
+      "statement_origin_file": "Mathlib/Analysis/Analytic/Within.lean",
+      "reason": ".gym_freeze_probe_g1.lean:23: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (400000) has been reached"
+    },
+    {
+      "statement_origin_ref": "Equiv.Perm.mclosure_isSwap",
+      "statement_origin_module": "Mathlib.GroupTheory.Perm.Sign",
+      "statement_origin_file": "Mathlib/GroupTheory/Perm/Sign.lean",
+      "reason": ".gym_freeze_probe_g1.lean:27: (lean.invalidField): Invalid field notation: Type of"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.ObjectProperty.ext_of_isTriangulatedClosed\u2082'",
+      "statement_origin_module": "Mathlib.CategoryTheory.Triangulated.Subcategory",
+      "statement_origin_file": "Mathlib/CategoryTheory/Triangulated/Subcategory.lean",
+      "reason": ".gym_freeze_probe_g1.lean:20: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "Delone.DeloneSet.mem_coe",
+      "statement_origin_module": "Mathlib.Analysis.AperiodicOrder.Delone.Basic",
+      "statement_origin_file": "Mathlib/Analysis/AperiodicOrder/Delone/Basic.lean",
+      "reason": ".gym_freeze_probe_g1.lean:21: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "Topology.WithLower.ofLower_symm",
+      "statement_origin_module": "Mathlib.Topology.Order.LowerUpperTopology",
+      "statement_origin_file": "Mathlib/Topology/Order/LowerUpperTopology.lean",
+      "reason": ".gym_freeze_probe_g1.lean:26: don't know how to synthesize implicit argument `\u03b1`"
+    },
+    {
+      "statement_origin_ref": "QuotientGroup.leftRel_apply",
+      "statement_origin_module": "Mathlib.GroupTheory.Coset.Defs",
+      "statement_origin_file": "Mathlib/GroupTheory/Coset/Defs.lean",
+      "reason": ".gym_freeze_probe_g1.lean:27: don't know how to synthesize implicit argument `\u03b1`"
+    },
+    {
+      "statement_origin_ref": "Submodule.isInternal_prime_power_torsion",
+      "statement_origin_module": "Mathlib.Algebra.Module.DedekindDomain",
+      "statement_origin_file": "Mathlib/Algebra/Module/DedekindDomain.lean",
+      "reason": ".gym_freeze_probe_g1.lean:18: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "MeasurableSet.empty",
+      "statement_origin_module": "Mathlib.MeasureTheory.MeasurableSpace.Defs",
+      "statement_origin_file": "Mathlib/MeasureTheory/MeasurableSpace/Defs.lean",
+      "reason": ".gym_freeze_probe_g1.lean:19: (lean.invalidField): Invalid field notation: Type of"
+    },
+    {
+      "statement_origin_ref": "MeasurableSet.compl",
+      "statement_origin_module": "Mathlib.MeasureTheory.MeasurableSpace.Defs",
+      "statement_origin_file": "Mathlib/MeasureTheory/MeasurableSpace/Defs.lean",
+      "reason": ".gym_freeze_probe_g1.lean:20: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "Finset.exists_lt_sum_fiber_of_maps_to_of_nsmul_lt_sum",
+      "statement_origin_module": "Mathlib.Combinatorics.Pigeonhole",
+      "statement_origin_file": "Mathlib/Combinatorics/Pigeonhole.lean",
+      "reason": ".gym_freeze_probe_g1.lean:22: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "Subsemiring.mem_op",
+      "statement_origin_module": "Mathlib.Algebra.Ring.Subsemiring.MulOpposite",
+      "statement_origin_file": "Mathlib/Algebra/Ring/Subsemiring/MulOpposite.lean",
+      "reason": ".gym_freeze_probe_g1.lean:29: (lean.unknownIdentifier): Unknown identifier `MDiffAt`"
+    },
+    {
+      "statement_origin_ref": "hasFDerivAt_exp_zero_of_radius_pos",
+      "statement_origin_module": "Mathlib.Analysis.SpecialFunctions.Exponential",
+      "statement_origin_file": "Mathlib/Analysis/SpecialFunctions/Exponential.lean",
+      "reason": ".gym_freeze_probe_g1.lean:17: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.InjectiveResolution.isoRightDerivedToHomotopyCategoryObj_hom_naturality",
+      "statement_origin_module": "Mathlib.CategoryTheory.Abelian.RightDerived",
+      "statement_origin_file": "Mathlib/CategoryTheory/Abelian/RightDerived.lean",
+      "reason": ".gym_freeze_probe_g1.lean:18: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.Functor.imageSieve_map",
+      "statement_origin_module": "Mathlib.CategoryTheory.Sites.LocallyFullyFaithful",
+      "statement_origin_file": "Mathlib/CategoryTheory/Sites/LocallyFullyFaithful.lean",
+      "reason": ".gym_freeze_probe_g1.lean:22: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "Set.IsWF.mul",
+      "statement_origin_module": "Mathlib.Data.Finset.MulAntidiagonal",
+      "statement_origin_file": "Mathlib/Data/Finset/MulAntidiagonal.lean",
+      "reason": ".gym_freeze_probe_g1.lean:27: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.Bimon.ext",
+      "statement_origin_module": "Mathlib.CategoryTheory.Monoidal.Bimon_",
+      "statement_origin_file": "Mathlib/CategoryTheory/Monoidal/Bimon_.lean",
+      "reason": ".gym_freeze_probe_g1.lean:28: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "ModularFormClass.continuous",
+      "statement_origin_module": "Mathlib.NumberTheory.ModularForms.Basic",
+      "statement_origin_file": "Mathlib/NumberTheory/ModularForms/Basic.lean",
+      "reason": ".gym_freeze_probe_g1.lean:19: (lean.unknownIdentifier): Unknown identifier `MDiff`"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.Functor.cover_lift",
+      "statement_origin_module": "Mathlib.CategoryTheory.Sites.CoverLifting",
+      "statement_origin_file": "Mathlib/CategoryTheory/Sites/CoverLifting.lean",
+      "reason": ".gym_freeze_probe_g1.lean:21: Type mismatch"
+    },
+    {
+      "statement_origin_ref": "Set.definable_iff_exists_formula_sum",
+      "statement_origin_module": "Mathlib.ModelTheory.Definability",
+      "statement_origin_file": "Mathlib/ModelTheory/Definability.lean",
+      "reason": ".gym_freeze_probe_g1.lean:28: (lean.invalidField): Invalid field notation: Type of"
+    },
+    {
+      "statement_origin_ref": "aeconst_of_dense_setOfPred_preimage_smul_eq",
+      "statement_origin_module": "Mathlib.Dynamics.Ergodic.Action.OfMinimal",
+      "statement_origin_file": "Mathlib/Dynamics/Ergodic/Action/OfMinimal.lean",
+      "reason": ".gym_freeze_probe_g1.lean:20: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "Finsupp.embSigma_apply",
+      "statement_origin_module": "Mathlib.Data.Finsupp.Sigma",
+      "statement_origin_file": "Mathlib/Data/Finsupp/Sigma.lean",
+      "reason": ".gym_freeze_probe_g1.lean:21: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "Matrix.isParabolic_conj'_iff",
+      "statement_origin_module": "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.FinTwo",
+      "statement_origin_file": "Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/FinTwo.lean",
+      "reason": ".gym_freeze_probe_g1.lean:21: invalid coercion notation, expected type is not known"
+    },
+    {
+      "statement_origin_ref": "Algebra.PreSubmersivePresentation.card_relations_le_card_vars_of_isFinite",
+      "statement_origin_module": "Mathlib.RingTheory.Extension.Presentation.Submersive",
+      "statement_origin_file": "Mathlib/RingTheory/Extension/Presentation/Submersive.lean",
+      "reason": ".gym_freeze_probe_g1.lean:22: invalid coercion notation, expected type is not known"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.IsCardinalFilteredGenerator.of_isDense_\u03b9",
+      "statement_origin_module": "Mathlib.CategoryTheory.Presentable.StrongGenerator",
+      "statement_origin_file": "Mathlib/CategoryTheory/Presentable/StrongGenerator.lean",
+      "reason": ".gym_freeze_probe_g1.lean:28: (lean.invalidField): Invalid field notation: Type of"
+    },
+    {
+      "statement_origin_ref": "IsHeckeTriple.of_diagonal",
+      "statement_origin_module": "Mathlib.NumberTheory.HeckeRing.Defs",
+      "statement_origin_file": "Mathlib/NumberTheory/HeckeRing/Defs.lean",
+      "reason": ".gym_freeze_probe_g1.lean:20: (lean.invalidField): Invalid field `card`: The environment does not contain `Function.card`, so it is not possible to project the field `card` from an expression"
+    },
+    {
+      "statement_origin_ref": "StateTransition.reaches\u2081_eq",
+      "statement_origin_module": "Mathlib.Computability.StateTransition",
+      "statement_origin_file": "Mathlib/Computability/StateTransition.lean",
+      "reason": ".gym_freeze_probe_g1.lean:24: don't know how to synthesize placeholder for argument `hf`"
+    },
+    {
+      "statement_origin_ref": "LieAlgebra.zero_rootSpace_eq_top_of_nilpotent",
+      "statement_origin_module": "Mathlib.Algebra.Lie.Weights.Cartan",
+      "statement_origin_file": "Mathlib/Algebra/Lie/Weights/Cartan.lean",
+      "reason": ".gym_freeze_probe_g1.lean:30: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "PairReduction.one_le_logSizeRadius",
+      "statement_origin_module": "Mathlib.Topology.EMetricSpace.PairReduction",
+      "statement_origin_file": "Mathlib/Topology/EMetricSpace/PairReduction.lean",
+      "reason": ".gym_freeze_probe_g1.lean:23: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "ContinuousLinearMap.hasMFDerivAt",
+      "statement_origin_module": "Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions",
+      "statement_origin_file": "Mathlib/Geometry/Manifold/MFDeriv/SpecificFunctions.lean",
+      "reason": ".gym_freeze_probe_g1.lean:29: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "GenContFract.terminatedAt_iff_s_terminatedAt",
+      "statement_origin_module": "Mathlib.Algebra.ContinuedFractions.Translations",
+      "statement_origin_file": "Mathlib/Algebra/ContinuedFractions/Translations.lean",
+      "reason": ".gym_freeze_probe_g1.lean:30: Function expected at"
+    },
+    {
+      "statement_origin_ref": "ZMod.map_smul",
+      "statement_origin_module": "Mathlib.Algebra.Module.ZMod",
+      "statement_origin_file": "Mathlib/Algebra/Module/ZMod.lean",
+      "reason": ".gym_freeze_probe_g1.lean:24: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "AlgebraicTopology.DoldKan.Q_is_eventually_constant",
+      "statement_origin_module": "Mathlib.AlgebraicTopology.DoldKan.PInfty",
+      "statement_origin_file": "Mathlib/AlgebraicTopology/DoldKan/PInfty.lean",
+      "reason": ".gym_freeze_probe_g1.lean:23: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "Part.toOption_isSome",
+      "statement_origin_module": "Mathlib.Data.Part",
+      "statement_origin_file": "Mathlib/Data/Part.lean",
+      "reason": ".gym_freeze_probe_g1.lean:24: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "MeasureTheory.VectorMeasure.variation_apply",
+      "statement_origin_module": "Mathlib.MeasureTheory.VectorMeasure.Variation.Basic",
+      "statement_origin_file": "Mathlib/MeasureTheory/VectorMeasure/Variation/Basic.lean",
+      "reason": ".gym_freeze_probe_g1.lean:23: Invalid `\u27e8...\u27e9` notation: The expected type `X \u2192 Prop` is not an inductive type"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.ObjectProperty.prop_iff_of_shortExact",
+      "statement_origin_module": "Mathlib.CategoryTheory.Abelian.SerreClass.Basic",
+      "statement_origin_file": "Mathlib/CategoryTheory/Abelian/SerreClass/Basic.lean",
+      "reason": ".gym_freeze_probe_g1.lean:24: don't know how to synthesize placeholder for argument `hf'`"
+    },
+    {
+      "statement_origin_ref": "Matrix.scalar_commute",
+      "statement_origin_module": "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs",
+      "statement_origin_file": "Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/Defs.lean",
+      "reason": ".gym_freeze_probe_g1.lean:29: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "subset_upperBounds_mul",
+      "statement_origin_module": "Mathlib.Algebra.Order.Group.Pointwise.Bounds",
+      "statement_origin_file": "Mathlib/Algebra/Order/Group/Pointwise/Bounds.lean",
+      "reason": ".gym_freeze_probe_g1.lean:31: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "Subfield.cardinalMk_closure_le_max",
+      "statement_origin_module": "Mathlib.SetTheory.Cardinal.Subfield",
+      "statement_origin_file": "Mathlib/SetTheory/Cardinal/Subfield.lean",
+      "reason": ".gym_freeze_probe_g1.lean:32: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "AlgebraicGeometry.ProjIsoSpecTopComponent.ToSpec.isPrime_carrier",
+      "statement_origin_module": "Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Scheme",
+      "statement_origin_file": "Mathlib/AlgebraicGeometry/ProjectiveSpectrum/Scheme.lean",
+      "reason": ".gym_freeze_probe_g1.lean:19: invalid coercion notation, expected type is not known"
+    },
+    {
+      "statement_origin_ref": "continuous_ofMul",
+      "statement_origin_module": "Mathlib.Topology.Constructions",
+      "statement_origin_file": "Mathlib/Topology/Constructions.lean",
+      "reason": ".gym_freeze_probe_g1.lean:20: don't know how to synthesize implicit argument `\u03b1`"
+    },
+    {
+      "statement_origin_ref": "continuous_toMul",
+      "statement_origin_module": "Mathlib.Topology.Constructions",
+      "statement_origin_file": "Mathlib/Topology/Constructions.lean",
+      "reason": ".gym_freeze_probe_g1.lean:21: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "SemiconjBy.eq",
+      "statement_origin_module": "Mathlib.Algebra.Group.Semiconj.Defs",
+      "statement_origin_file": "Mathlib/Algebra/Group/Semiconj/Defs.lean",
+      "reason": ".gym_freeze_probe_g1.lean:22: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "Fintype.card_of_subtype",
+      "statement_origin_module": "Mathlib.Data.Fintype.Card",
+      "statement_origin_file": "Mathlib/Data/Fintype/Card.lean",
+      "reason": ".gym_freeze_probe_g1.lean:19: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "CFC.exp_eq_normedSpace_exp",
+      "statement_origin_module": "Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic",
+      "statement_origin_file": "Mathlib/Analysis/SpecialFunctions/ContinuousFunctionalCalculus/ExpLog/Basic.lean",
+      "reason": ".gym_freeze_probe_g1.lean:25: don't know how to synthesize placeholder"
+    },
+    {
+      "statement_origin_ref": "MulOpposite.inner_unop",
+      "statement_origin_module": "Mathlib.Analysis.InnerProductSpace.MulOpposite",
+      "statement_origin_file": "Mathlib/Analysis/InnerProductSpace/MulOpposite.lean",
+      "reason": ".gym_freeze_probe_g1.lean:26: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "CochainComplex.IsKProjective.quasiIso_iff",
+      "statement_origin_module": "Mathlib.Algebra.Homology.DerivedCategory.KProjective",
+      "statement_origin_file": "Mathlib/Algebra/Homology/DerivedCategory/KProjective.lean",
+      "reason": ".gym_freeze_probe_g1.lean:17: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "LinearMap.isStrictMap_iff_isHomeomorph_quotKerEquivRange",
+      "statement_origin_module": "Mathlib.Topology.Maps.Strict.Module",
+      "statement_origin_file": "Mathlib/Topology/Maps/Strict/Module.lean",
+      "reason": ".gym_freeze_probe_g1.lean:23: don't know how to synthesize placeholder for argument `h`"
+    },
+    {
+      "statement_origin_ref": "Polynomial.hasseDeriv_apply",
+      "statement_origin_module": "Mathlib.Algebra.Polynomial.HasseDeriv",
+      "statement_origin_file": "Mathlib/Algebra/Polynomial/HasseDeriv.lean",
+      "reason": ".gym_freeze_probe_g1.lean:25: (lean.invalidField): Invalid field notation: Type of"
+    },
+    {
+      "statement_origin_ref": "Ideal.sum_ramification_inertia_eq_finrank",
+      "statement_origin_module": "Mathlib.RingTheory.RamificationInertia.Basic",
+      "statement_origin_file": "Mathlib/RingTheory/RamificationInertia/Basic.lean",
+      "reason": ".gym_freeze_probe_g1.lean:30: invalid coercion notation, expected type is not known"
+    },
+    {
+      "statement_origin_ref": "LinearMap.conjugate_i",
+      "statement_origin_module": "Mathlib.RepresentationTheory.Maschke",
+      "statement_origin_file": "Mathlib/RepresentationTheory/Maschke.lean",
+      "reason": ".gym_freeze_probe_g1.lean:21: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "ProperCone.mem_dual",
+      "statement_origin_module": "Mathlib.Analysis.Convex.Cone.Dual",
+      "statement_origin_file": "Mathlib/Analysis/Convex/Cone/Dual.lean",
+      "reason": ".gym_freeze_probe_g1.lean:29: Type mismatch"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.MonoidalCategory.DayConvolution.unit_uniqueUpToIso_inv",
+      "statement_origin_module": "Mathlib.CategoryTheory.Monoidal.DayConvolution",
+      "statement_origin_file": "Mathlib/CategoryTheory/Monoidal/DayConvolution.lean",
+      "reason": ".gym_freeze_probe_g1.lean:19: Application type mismatch: The argument"
+    },
+    {
+      "statement_origin_ref": "Multiset.fmap_def",
+      "statement_origin_module": "Mathlib.Data.Multiset.Functor",
+      "statement_origin_file": "Mathlib/Data/Multiset/Functor.lean",
+      "reason": ".gym_freeze_probe_g1.lean:20: Type mismatch"
+    },
+    {
+      "statement_origin_ref": "ArithmeticFunction.zeta_apply",
+      "statement_origin_module": "Mathlib.NumberTheory.ArithmeticFunction.Zeta",
+      "statement_origin_file": "Mathlib/NumberTheory/ArithmeticFunction/Zeta.lean",
+      "reason": ".gym_freeze_probe_g1.lean:22: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "DerivedCategory.Plus.exists_injective_nonempty_iso",
+      "statement_origin_module": "Mathlib.Algebra.Homology.DerivedCategory.DerivabilityStructureInjectives",
+      "statement_origin_file": "Mathlib/Algebra/Homology/DerivedCategory/DerivabilityStructureInjectives.lean",
+      "reason": ".gym_freeze_probe_g1.lean:25: (lean.invalidField): Invalid field notation: Type of"
+    },
+    {
+      "statement_origin_ref": "Nat.addCommute_cast",
+      "statement_origin_module": "Mathlib.Data.Nat.Cast.Commute",
+      "statement_origin_file": "Mathlib/Data/Nat/Cast/Commute.lean",
+      "reason": ".gym_freeze_probe_g1.lean:27: (lean.invalidField): Invalid field notation: Type of"
+    },
+    {
+      "statement_origin_ref": "AlgebraicGeometry.IsPreimmersion.of_comp",
+      "statement_origin_module": "Mathlib.AlgebraicGeometry.Morphisms.Preimmersion",
+      "statement_origin_file": "Mathlib/AlgebraicGeometry/Morphisms/Preimmersion.lean",
+      "reason": ".gym_freeze_probe_g1.lean:26: don't know how to synthesize implicit argument `v`"
+    },
+    {
+      "statement_origin_ref": "MeasureTheory.condExp_indicator_aux",
+      "statement_origin_module": "Mathlib.MeasureTheory.Function.ConditionalExpectation.Indicator",
+      "statement_origin_file": "Mathlib/MeasureTheory/Function/ConditionalExpectation/Indicator.lean",
+      "reason": ".gym_freeze_probe_g1.lean:20: unexpected token '|'; expected ':', ']' or ']''"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.Limits.weakEqualizer.fork_\u03b9",
+      "statement_origin_module": "Mathlib.CategoryTheory.Limits.WeakLimits.WeakEqualizers",
+      "statement_origin_file": "Mathlib/CategoryTheory/Limits/WeakLimits/WeakEqualizers.lean",
+      "reason": ".gym_freeze_probe_g1.lean:21: unexpected token '|'; expected ':', ']' or ']''"
+    },
+    {
+      "statement_origin_ref": "parallelepiped_basis_eq",
+      "statement_origin_module": "Mathlib.MeasureTheory.Measure.Haar.OfBasis",
+      "statement_origin_file": "Mathlib/MeasureTheory/Measure/Haar/OfBasis.lean",
+      "reason": ".gym_freeze_probe_g1.lean:28: Function expected at"
+    },
+    {
+      "statement_origin_ref": "FormalMultilinearSeries.add_apply",
+      "statement_origin_module": "Mathlib.Analysis.Calculus.FormalMultilinearSeries",
+      "statement_origin_file": "Mathlib/Analysis/Calculus/FormalMultilinearSeries.lean",
+      "reason": ".gym_freeze_probe_g1.lean:19: Function expected at"
+    },
+    {
+      "statement_origin_ref": "HomotopicalAlgebra.leftHomotopyClassToHom_mk",
+      "statement_origin_module": "Mathlib.AlgebraicTopology.ModelCategory.FundamentalLemma",
+      "statement_origin_file": "Mathlib/AlgebraicTopology/ModelCategory/FundamentalLemma.lean",
+      "reason": ".gym_freeze_probe_g1.lean:21: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "NonUnitalStarSubalgebra.le_topologicalClosure",
+      "statement_origin_module": "Mathlib.Topology.Algebra.NonUnitalStarAlgebra",
+      "statement_origin_file": "Mathlib/Topology/Algebra/NonUnitalStarAlgebra.lean",
+      "reason": ".gym_freeze_probe_g1.lean:25: cannot coerce to function"
+    },
+    {
+      "statement_origin_ref": "Convexity.IsConvexSet.of_sConvexComb_mem",
+      "statement_origin_module": "Mathlib.Geometry.Convex.Set",
+      "statement_origin_file": "Mathlib/Geometry/Convex/Set.lean",
+      "reason": ".gym_freeze_probe_g1.lean:27: Type mismatch"
+    },
+    {
+      "statement_origin_ref": "MeasureTheory.Measure.euclideanHausdorffMeasure_def",
+      "statement_origin_module": "Mathlib.Geometry.Euclidean.Volume.Measure",
+      "statement_origin_file": "Mathlib/Geometry/Euclidean/Volume/Measure.lean",
+      "reason": ".gym_freeze_probe_g1.lean:30: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "ComplexShape.Embedding.liftExtend.f_eq",
+      "statement_origin_module": "Mathlib.Algebra.Homology.Embedding.HomEquiv",
+      "statement_origin_file": "Mathlib/Algebra/Homology/Embedding/HomEquiv.lean",
+      "reason": ".gym_freeze_probe_g1.lean:18: typeclass instance problem is stuck"
+    },
+    {
+      "statement_origin_ref": "TopologicalSpace.ext",
+      "statement_origin_module": "Mathlib.Topology.Basic",
+      "statement_origin_file": "Mathlib/Topology/Basic.lean",
+      "reason": ".gym_freeze_probe_g1.lean:19: (lean.synthInstanceFailed): failed to synthesize instance of type class"
+    },
+    {
+      "statement_origin_ref": "ContinuousMap.IccExtendCM_of_mem",
+      "statement_origin_module": "Mathlib.Topology.ContinuousMap.Interval",
+      "statement_origin_file": "Mathlib/Topology/ContinuousMap/Interval.lean",
+      "reason": ".gym_freeze_probe_g1.lean:20: typeclass instance problem is stuck"
+    }
+  ],
+  "trivial_rejected_count": 86,
+  "triviality_rejections": [
+    {
+      "statement_origin_ref": "fst_himp",
+      "statement_origin_module": "Mathlib.Order.Heyting.Basic",
+      "statement_origin_file": "Mathlib/Order/Heyting/Basic.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "snd_himp",
+      "statement_origin_module": "Mathlib.Order.Heyting.Basic",
+      "statement_origin_file": "Mathlib/Order/Heyting/Basic.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "CharP.congr",
+      "statement_origin_module": "Mathlib.Algebra.CharP.Defs",
+      "statement_origin_file": "Mathlib/Algebra/CharP/Defs.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "mem_closedPoints_iff",
+      "statement_origin_module": "Mathlib.Topology.JacobsonSpace",
+      "statement_origin_file": "Mathlib/Topology/JacobsonSpace.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "preimage_closedPoints_subset",
+      "statement_origin_module": "Mathlib.Topology.JacobsonSpace",
+      "statement_origin_file": "Mathlib/Topology/JacobsonSpace.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "Affine.Simplex.ExcenterExists.angle_excenter_touchpoint_eq",
+      "statement_origin_module": "Mathlib.Geometry.Euclidean.Angle.Incenter",
+      "statement_origin_file": "Mathlib/Geometry/Euclidean/Angle/Incenter.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "Delone.DeloneSet.mem_carrier",
+      "statement_origin_module": "Mathlib.Analysis.AperiodicOrder.Delone.Basic",
+      "statement_origin_file": "Mathlib/Analysis/AperiodicOrder/Delone/Basic.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "EulerSine.antideriv_cos_comp_const_mul",
+      "statement_origin_module": "Mathlib.Analysis.SpecialFunctions.Trigonometric.EulerSineProd",
+      "statement_origin_file": "Mathlib/Analysis/SpecialFunctions/Trigonometric/EulerSineProd.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "Submodule.isInternal_prime_power_torsion_of_is_torsion_by_ideal",
+      "statement_origin_module": "Mathlib.Algebra.Module.DedekindDomain",
+      "statement_origin_file": "Mathlib/Algebra/Module/DedekindDomain.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "Subsemiring.mem_unop",
+      "statement_origin_module": "Mathlib.Algebra.Ring.Subsemiring.MulOpposite",
+      "statement_origin_file": "Mathlib/Algebra/Ring/Subsemiring/MulOpposite.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "hasStrictFDerivAt_exp_zero_of_radius_pos",
+      "statement_origin_module": "Mathlib.Analysis.SpecialFunctions.Exponential",
+      "statement_origin_file": "Mathlib/Analysis/SpecialFunctions/Exponential.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.Sieve.equalizer_self",
+      "statement_origin_module": "Mathlib.CategoryTheory.Sites.LocallyFullyFaithful",
+      "statement_origin_file": "Mathlib/CategoryTheory/Sites/LocallyFullyFaithful.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.Bimon.id_hom'",
+      "statement_origin_module": "Mathlib.CategoryTheory.Monoidal.Bimon_",
+      "statement_origin_file": "Mathlib/CategoryTheory/Monoidal/Bimon_.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "Matroid.IsRkFinite.rankFinite",
+      "statement_origin_module": "Mathlib.Combinatorics.Matroid.Rank.Finite",
+      "statement_origin_file": "Mathlib/Combinatorics/Matroid/Rank/Finite.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.Limits.pullbackObjIso_hom_comp_fst",
+      "statement_origin_module": "Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks",
+      "statement_origin_file": "Mathlib/CategoryTheory/Limits/FunctorCategory/Shapes/Pullbacks.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.Limits.pullbackObjIso_hom_comp_snd",
+      "statement_origin_module": "Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks",
+      "statement_origin_file": "Mathlib/CategoryTheory/Limits/FunctorCategory/Shapes/Pullbacks.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "UpperSet.coe_Ici",
+      "statement_origin_module": "Mathlib.Order.UpperLower.Principal",
+      "statement_origin_file": "Mathlib/Order/UpperLower/Principal.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "UpperSet.coe_Ioi",
+      "statement_origin_module": "Mathlib.Order.UpperLower.Principal",
+      "statement_origin_file": "Mathlib/Order/UpperLower/Principal.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "StrongDual.coe_toWeakDual",
+      "statement_origin_module": "Mathlib.Topology.Algebra.Module.Spaces.WeakDual",
+      "statement_origin_file": "Mathlib/Topology/Algebra/Module/Spaces/WeakDual.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "StrongDual.toWeakDual_apply",
+      "statement_origin_module": "Mathlib.Topology.Algebra.Module.Spaces.WeakDual",
+      "statement_origin_file": "Mathlib/Topology/Algebra/Module/Spaces/WeakDual.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "ProbabilityTheory.BrownianReal.covMatrix_apply",
+      "statement_origin_module": "Mathlib.Probability.BrownianMotion.GaussianProjectiveFamily",
+      "statement_origin_file": "Mathlib/Probability/BrownianMotion/GaussianProjectiveFamily.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "IsArtinian.induction",
+      "statement_origin_module": "Mathlib.RingTheory.Artinian.Defs",
+      "statement_origin_file": "Mathlib/RingTheory/Artinian/Defs.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "Finsupp.single_smul",
+      "statement_origin_module": "Mathlib.Data.Finsupp.SMul",
+      "statement_origin_file": "Mathlib/Data/Finsupp/SMul.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "Finsupp.embSigma_apply_self",
+      "statement_origin_module": "Mathlib.Data.Finsupp.Sigma",
+      "statement_origin_file": "Mathlib/Data/Finsupp/Sigma.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "SimpleGraph.EdgeLabeling.get_eq",
+      "statement_origin_module": "Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling",
+      "statement_origin_file": "Mathlib/Combinatorics/SimpleGraph/Coloring/EdgeLabeling.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "MeasureTheory.ae_iff",
+      "statement_origin_module": "Mathlib.MeasureTheory.OuterMeasure.AE",
+      "statement_origin_file": "Mathlib/MeasureTheory/OuterMeasure/AE.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "Matrix.isParabolic_conj_iff",
+      "statement_origin_module": "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.FinTwo",
+      "statement_origin_file": "Mathlib/LinearAlgebra/Matrix/GeneralLinearGroup/FinTwo.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "Algebra.PreSubmersivePresentation.aevalDifferential_single",
+      "statement_origin_module": "Mathlib.RingTheory.Extension.Presentation.Submersive",
+      "statement_origin_file": "Mathlib/RingTheory/Extension/Presentation/Submersive.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "MultilinearMap.domCoprodDep'_apply",
+      "statement_origin_module": "Mathlib.LinearAlgebra.Multilinear.TensorProduct",
+      "statement_origin_file": "Mathlib/LinearAlgebra/Multilinear/TensorProduct.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "ExpGrowth.expGrowthInf_def",
+      "statement_origin_module": "Mathlib.Analysis.Asymptotics.ExpGrowth",
+      "statement_origin_file": "Mathlib/Analysis/Asymptotics/ExpGrowth.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "AddMonoidAlgebra.coeff_divOf",
+      "statement_origin_module": "Mathlib.Algebra.MonoidAlgebra.Division",
+      "statement_origin_file": "Mathlib/Algebra/MonoidAlgebra/Division.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "LieAlgebra.rootSpace_comap_eq_genWeightSpace",
+      "statement_origin_module": "Mathlib.Algebra.Lie.Weights.Cartan",
+      "statement_origin_file": "Mathlib/Algebra/Lie/Weights/Cartan.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "Fintype.card_numbering",
+      "statement_origin_module": "Mathlib.Combinatorics.KatonaCircle",
+      "statement_origin_file": "Mathlib/Combinatorics/KatonaCircle.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "GenContFract.terminatedAt_iff_s_none",
+      "statement_origin_module": "Mathlib.Algebra.ContinuedFractions.Translations",
+      "statement_origin_file": "Mathlib/Algebra/ContinuedFractions/Translations.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "Fin.le_of_injective",
+      "statement_origin_module": "Mathlib.Data.Fin.Pigeonhole",
+      "statement_origin_file": "Mathlib/Data/Fin/Pigeonhole.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "IsEllipticNet.atom_same",
+      "statement_origin_module": "Mathlib.NumberTheory.EllipticDivisibilitySequence",
+      "statement_origin_file": "Mathlib/NumberTheory/EllipticDivisibilitySequence.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "DerivedCategory.quotientCompQhIso_hom_naturality",
+      "statement_origin_module": "Mathlib.Algebra.Homology.DerivedCategory.Basic",
+      "statement_origin_file": "Mathlib/Algebra/Homology/DerivedCategory/Basic.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "DerivedCategory.quotientCompQhIso_inv_naturality",
+      "statement_origin_module": "Mathlib.Algebra.Homology.DerivedCategory.Basic",
+      "statement_origin_file": "Mathlib/Algebra/Homology/DerivedCategory/Basic.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.Sieve.EffectiveEpimorphic.iff_forall_isSheafFor_yoneda",
+      "statement_origin_module": "Mathlib.CategoryTheory.Sites.EffectiveEpimorphic",
+      "statement_origin_file": "Mathlib/CategoryTheory/Sites/EffectiveEpimorphic.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.Quotient.LiftCommShift.iso_hom_app",
+      "statement_origin_module": "Mathlib.CategoryTheory.Shift.Quotient",
+      "statement_origin_file": "Mathlib/CategoryTheory/Shift/Quotient.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "Part.toOption_eq_none",
+      "statement_origin_module": "Mathlib.Data.Part",
+      "statement_origin_file": "Mathlib/Data/Part.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.Limits.coyonedaOpColimitIsoLimitCoyoneda_hom_comp_\u03c0",
+      "statement_origin_module": "Mathlib.CategoryTheory.Limits.IndYoneda",
+      "statement_origin_file": "Mathlib/CategoryTheory/Limits/IndYoneda.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.Limits.coyonedaOpColimitIsoLimitCoyoneda_inv_comp_\u03c0",
+      "statement_origin_module": "Mathlib.CategoryTheory.Limits.IndYoneda",
+      "statement_origin_file": "Mathlib/CategoryTheory/Limits/IndYoneda.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "LieModule.Cohomology.mem_twoCochain_iff",
+      "statement_origin_module": "Mathlib.Algebra.Lie.Cochain",
+      "statement_origin_file": "Mathlib/Algebra/Lie/Cochain.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "LieModule.Cohomology.twoCochain_alt",
+      "statement_origin_module": "Mathlib.Algebra.Lie.Cochain",
+      "statement_origin_file": "Mathlib/Algebra/Lie/Cochain.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "Ideal.span_singleton_mem_isPrincipalSubmonoid",
+      "statement_origin_module": "Mathlib.RingTheory.Ideal.IsPrincipal",
+      "statement_origin_file": "Mathlib/RingTheory/Ideal/IsPrincipal.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "Subfield.cardinalMk_closure",
+      "statement_origin_module": "Mathlib.SetTheory.Cardinal.Subfield",
+      "statement_origin_file": "Mathlib/SetTheory/Cardinal/Subfield.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "SetRel.IsSeparated.empty",
+      "statement_origin_module": "Mathlib.Data.Rel.Separated",
+      "statement_origin_file": "Mathlib/Data/Rel/Separated.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "SetRel.IsSeparated.singleton",
+      "statement_origin_module": "Mathlib.Data.Rel.Separated",
+      "statement_origin_file": "Mathlib/Data/Rel/Separated.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "ValuativeRel.IsDiscrete.of_compatible_withZeroMulInt",
+      "statement_origin_module": "Mathlib.RingTheory.Valuation.DiscreteValuativeRel",
+      "statement_origin_file": "Mathlib/RingTheory/Valuation/DiscreteValuativeRel.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "Path.range_segment",
+      "statement_origin_module": "Mathlib.Analysis.Convex.PathConnected",
+      "statement_origin_file": "Mathlib/Analysis/Convex/PathConnected.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "Path.segment_same",
+      "statement_origin_module": "Mathlib.Analysis.Convex.PathConnected",
+      "statement_origin_file": "Mathlib/Analysis/Convex/PathConnected.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.Presheaf.isLocallyInjective_of_whisker",
+      "statement_origin_module": "Mathlib.CategoryTheory.Sites.PreservesLocallyBijective",
+      "statement_origin_file": "Mathlib/CategoryTheory/Sites/PreservesLocallyBijective.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "StarMemClass.coe_star",
+      "statement_origin_module": "Mathlib.Algebra.Star.Basic",
+      "statement_origin_file": "Mathlib/Algebra/Star/Basic.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "star_star",
+      "statement_origin_module": "Mathlib.Algebra.Star.Basic",
+      "statement_origin_file": "Mathlib/Algebra/Star/Basic.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "LinearMap.toLinearMap_toPerfPair",
+      "statement_origin_module": "Mathlib.LinearAlgebra.PerfectPairing.Basic",
+      "statement_origin_file": "Mathlib/LinearAlgebra/PerfectPairing/Basic.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "MulOpposite.inner_op",
+      "statement_origin_module": "Mathlib.Analysis.InnerProductSpace.MulOpposite",
+      "statement_origin_file": "Mathlib/Analysis/InnerProductSpace/MulOpposite.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "CochainComplex.IsKProjective.Qh_map_bijective",
+      "statement_origin_module": "Mathlib.Algebra.Homology.DerivedCategory.KProjective",
+      "statement_origin_file": "Mathlib/Algebra/Homology/DerivedCategory/KProjective.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "BoundingSieve.one_le_y",
+      "statement_origin_module": "Mathlib.NumberTheory.SelbergSieve",
+      "statement_origin_file": "Mathlib/NumberTheory/SelbergSieve.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "TopCat.piIsoPi_inv_\u03c0",
+      "statement_origin_module": "Mathlib.Topology.Category.TopCat.Limits.Products",
+      "statement_origin_file": "Mathlib/Topology/Category/TopCat/Limits/Products.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "PresheafOfModules.congr_map_apply",
+      "statement_origin_module": "Mathlib.Algebra.Category.ModuleCat.Presheaf",
+      "statement_origin_file": "Mathlib/Algebra/Category/ModuleCat/Presheaf.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "mabs_pow",
+      "statement_origin_module": "Mathlib.Algebra.Order.Group.Abs",
+      "statement_origin_file": "Mathlib/Algebra/Order/Group/Abs.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "HomologicalComplex.single_obj_X_self",
+      "statement_origin_module": "Mathlib.Algebra.Homology.Single",
+      "statement_origin_file": "Mathlib/Algebra/Homology/Single.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "Seminorm.coe_sup",
+      "statement_origin_module": "Mathlib.Analysis.Seminorm",
+      "statement_origin_file": "Mathlib/Analysis/Seminorm.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.PreZeroHypercover.isLimit_toPreOneHypercover_type_iff",
+      "statement_origin_module": "Mathlib.CategoryTheory.Sites.Hypercover.SheafOfTypes",
+      "statement_origin_file": "Mathlib/CategoryTheory/Sites/Hypercover/SheafOfTypes.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "ZeroAtInftyContinuousMap.coe_toContinuousMap",
+      "statement_origin_module": "Mathlib.Topology.ContinuousMap.ZeroAtInfty",
+      "statement_origin_file": "Mathlib/Topology/ContinuousMap/ZeroAtInfty.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "NormedField.valuation_apply",
+      "statement_origin_module": "Mathlib.Topology.Algebra.Valued.NormedValued",
+      "statement_origin_file": "Mathlib/Topology/Algebra/Valued/NormedValued.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "TopCat.Homotopy.congr_homologyMap_singularChainComplexFunctor",
+      "statement_origin_module": "Mathlib.AlgebraicTopology.SingularHomology.HomotopyInvariance",
+      "statement_origin_file": "Mathlib/AlgebraicTopology/SingularHomology/HomotopyInvariance.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "ArithmeticFunction.zeta_apply_ne",
+      "statement_origin_module": "Mathlib.NumberTheory.ArithmeticFunction.Zeta",
+      "statement_origin_file": "Mathlib/NumberTheory/ArithmeticFunction/Zeta.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "SMulMemClass.subtype_apply",
+      "statement_origin_module": "Mathlib.Algebra.Module.Submodule.LinearMap",
+      "statement_origin_file": "Mathlib/Algebra/Module/Submodule/LinearMap.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "SMulMemClass.subtype_injective",
+      "statement_origin_module": "Mathlib.Algebra.Module.Submodule.LinearMap",
+      "statement_origin_file": "Mathlib/Algebra/Module/Submodule/LinearMap.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "SimpleGraph.Walk.getVert_zero",
+      "statement_origin_module": "Mathlib.Combinatorics.SimpleGraph.Walk.Traversal",
+      "statement_origin_file": "Mathlib/Combinatorics/SimpleGraph/Walk/Traversal.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "PiTensorProduct.ofFinsuppEquiv_tprod_single",
+      "statement_origin_module": "Mathlib.LinearAlgebra.PiTensorProduct.Finsupp",
+      "statement_origin_file": "Mathlib/LinearAlgebra/PiTensorProduct/Finsupp.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "PiTensorProduct.ofFinsuppEquiv_apply",
+      "statement_origin_module": "Mathlib.LinearAlgebra.PiTensorProduct.Finsupp",
+      "statement_origin_file": "Mathlib/LinearAlgebra/PiTensorProduct/Finsupp.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "TensorProduct.LieModule.lie_tmul_right",
+      "statement_origin_module": "Mathlib.Algebra.Lie.TensorProduct",
+      "statement_origin_file": "Mathlib/Algebra/Lie/TensorProduct.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "Tuple.bubble_sort_induction'",
+      "statement_origin_module": "Mathlib.Data.Fin.Tuple.BubbleSortInduction",
+      "statement_origin_file": "Mathlib/Data/Fin/Tuple/BubbleSortInduction.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "det_ne_zero_of_sum_row_lt_diag",
+      "statement_origin_module": "Mathlib.LinearAlgebra.Matrix.Gershgorin",
+      "statement_origin_file": "Mathlib/LinearAlgebra/Matrix/Gershgorin.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.isRightAdjoint_triangle_lift",
+      "statement_origin_module": "Mathlib.CategoryTheory.Adjunction.Lifting.Left",
+      "statement_origin_file": "Mathlib/CategoryTheory/Adjunction/Lifting/Left.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "HomotopicalAlgebra.rightHomotopyClassToHom_mk",
+      "statement_origin_module": "Mathlib.AlgebraicTopology.ModelCategory.FundamentalLemma",
+      "statement_origin_file": "Mathlib/AlgebraicTopology/ModelCategory/FundamentalLemma.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "ArithmeticFunction.toFun_eq",
+      "statement_origin_module": "Mathlib.NumberTheory.ArithmeticFunction.Defs",
+      "statement_origin_file": "Mathlib/NumberTheory/ArithmeticFunction/Defs.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "MeasureTheory.Measure.euclideanHausdorffMeasure_zero",
+      "statement_origin_module": "Mathlib.Geometry.Euclidean.Volume.Measure",
+      "statement_origin_file": "Mathlib/Geometry/Euclidean/Volume/Measure.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "CategoryTheory.GrothendieckTopology.MayerVietorisSquare.toBiprod_fromBiprod",
+      "statement_origin_module": "Mathlib.CategoryTheory.Sites.SheafCohomology.MayerVietoris",
+      "statement_origin_file": "Mathlib/CategoryTheory/Sites/SheafCohomology/MayerVietoris.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "Algebra.QuasiFinite.finite_primesOver",
+      "statement_origin_module": "Mathlib.RingTheory.QuasiFinite.Basic",
+      "statement_origin_file": "Mathlib/RingTheory/QuasiFinite/Basic.lean",
+      "reason": "closes with decide alone"
+    },
+    {
+      "statement_origin_ref": "HomotopicalAlgebra.isCofibrant_iff",
+      "statement_origin_module": "Mathlib.AlgebraicTopology.ModelCategory.IsCofibrant",
+      "statement_origin_file": "Mathlib/AlgebraicTopology/ModelCategory/IsCofibrant.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "Multiset.coe_toList",
+      "statement_origin_module": "Mathlib.Data.Multiset.Basic",
+      "statement_origin_file": "Mathlib/Data/Multiset/Basic.lean",
+      "reason": "closes with rfl alone"
+    },
+    {
+      "statement_origin_ref": "Multiset.toList_eq_nil",
+      "statement_origin_module": "Mathlib.Data.Multiset.Basic",
+      "statement_origin_file": "Mathlib/Data/Multiset/Basic.lean",
+      "reason": "closes with rfl alone"
+    }
+  ],
+  "statement_set_sha256": "ed3fb24c55a46769682317a8537f5d5979ffdd820ca998072acb0e3beaa6bbcf",
+  "complete": true,
+  "g1_rejection_reasons": [
+    {
+      "reason": "typeclass instance problem is stuck",
+      "count": 19
+    },
+    {
+      "reason": "(lean.synthInstanceFailed): failed to synthesize instance of type class",
+      "count": 15
+    },
+    {
+      "reason": "(lean.invalidField): Invalid field notation: Type of",
+      "count": 7
+    },
+    {
+      "reason": "Type mismatch",
+      "count": 4
+    },
+    {
+      "reason": "invalid coercion notation, expected type is not known",
+      "count": 4
+    },
+    {
+      "reason": "don't know how to synthesize implicit argument `\u03b1`",
+      "count": 3
+    },
+    {
+      "reason": "Function expected at",
+      "count": 3
+    },
+    {
+      "reason": "unexpected token '|'; expected ':', ']' or ']''",
+      "count": 2
+    },
+    {
+      "reason": "(deterministic) timeout at `isDefEq`, maximum number of heartbeats (400000) has been reached",
+      "count": 1
+    },
+    {
+      "reason": "(lean.unknownIdentifier): Unknown identifier `MDiffAt`",
+      "count": 1
+    },
+    {
+      "reason": "(lean.unknownIdentifier): Unknown identifier `MDiff`",
+      "count": 1
+    },
+    {
+      "reason": "(lean.invalidField): Invalid field `card`: The environment does not contain `Function.card`, so it is not possible to pr",
+      "count": 1
+    },
+    {
+      "reason": "don't know how to synthesize placeholder for argument `hf`",
+      "count": 1
+    },
+    {
+      "reason": "Invalid `\u27e8...\u27e9` notation: The expected type `X \u2192 Prop` is not an inductive type",
+      "count": 1
+    },
+    {
+      "reason": "don't know how to synthesize placeholder for argument `hf'`",
+      "count": 1
+    },
+    {
+      "reason": "don't know how to synthesize placeholder",
+      "count": 1
+    },
+    {
+      "reason": "don't know how to synthesize placeholder for argument `h`",
+      "count": 1
+    },
+    {
+      "reason": "Application type mismatch: The argument",
+      "count": 1
+    },
+    {
+      "reason": "don't know how to synthesize implicit argument `v`",
+      "count": 1
+    },
+    {
+      "reason": "cannot coerce to function",
+      "count": 1
+    }
+  ],
+  "triviality_rejection_reasons": [
+    {
+      "reason": "closes with rfl alone",
+      "count": 53
+    },
+    {
+      "reason": "closes with decide alone",
+      "count": 33
+    }
+  ],
+  "drop_trivial": true,
+  "candidate_count": 13,
+  "unresolved_candidates": 0,
+  "frozen_at": "2026-12-23T15:38:11+0200",
+  "freeze_wall_clock_s": 593.7,
+  "note": "This is the Mathlib re-derivation rate only. It says nothing about the rate for architectural claims authored from IMF or WEFT (protocol 7.1 c)."
+}
