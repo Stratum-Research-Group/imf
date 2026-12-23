@@ -84,13 +84,31 @@ def strip_comments(text: str) -> str:
 FLOAT_TYPE_RE = re.compile(r"\b(?:Float|Float32|Float64)\b")
 # Decimal float literal like `0.000001` or `1.6e9`, excluding `.1` / `.2` tuple projections after identifiers/closing brackets
 DECIMAL_FLOAT_RE = re.compile(r"(?<![A-Za-z0-9_.)\]\}])[0-9]+\.[0-9]+(?:[eE][+-]?[0-9]+)?\b")
+# The same three words are also ordinary Lean constructor names, as in the `IMFEncoding` enum
+# (`| Float32 : IMFEncoding`, `| .Float32 => 9`); those are tags, not the IEEE float type.
+CONSTRUCTOR_CLAUSE_RE = re.compile(r"^\s*\|\s*([A-Za-z_][A-Za-z0-9_.']*)\s*(?::|$)")
+
+
+def _is_constructor_occurrence(line: str, m: "re.Match[str]") -> bool:
+    """True when this Float/Float32/Float64 token names a constructor rather than the IEEE float type."""
+    before = line[:m.start()].rstrip()
+    after = line[m.end():].lstrip()
+    if before.endswith("."):            # `.Float32`: a constructor reference in a term or pattern
+        return True
+    if after.startswith("=>"):          # `| Float32 => ...`: a match pattern
+        return True
+    clause = CONSTRUCTOR_CLAUSE_RE.match(line)
+    if clause and clause.group(1) == m.group(0):  # `| Float32 : IMFEncoding`: a constructor clause
+        return True
+    return False
 
 
 def find_float_violations(code: str) -> list[tuple[int, str]]:
     """Return `(lineno, snippet)` for any IEEE float type or decimal float literal in stripped Lean code."""
     hits: list[tuple[int, str]] = []
     for lineno, line in enumerate(code.splitlines(), 1):
-        m = FLOAT_TYPE_RE.search(line) or DECIMAL_FLOAT_RE.search(line)
+        m = next((x for x in FLOAT_TYPE_RE.finditer(line) if not _is_constructor_occurrence(line, x)), None)
+        m = m or DECIMAL_FLOAT_RE.search(line)
         if m:
             hits.append((lineno, m.group(0)))
     return hits
