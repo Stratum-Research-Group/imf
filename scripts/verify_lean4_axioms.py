@@ -140,7 +140,7 @@ for _ in re.finditer(r"does not depend on any axioms", build_combined):
     build_seen += 1
     axiom_checked += 1
 expected_build_prints = 0
-for _dir in [LEAN_DIR, THESIS_DIR, PROOFS_DIR]:
+for _dir in ["lean", DOCS_THESIS, "proofs"]:
     if os.path.isdir(_dir):
         for _root, _, _files in os.walk(_dir):
             for _fn in _files:
