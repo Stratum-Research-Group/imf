@@ -107,7 +107,7 @@ def test_hyper_lattice_chronology():
     sparse_fact_bits = active_k * (18 + 16) # 16 * 34 = 544 bits
     print(f"    - Raw dense embedding storage: {raw_dense_bits} bits ({raw_dense_bits/8:.1f} bytes)")
     print(f"    - Polytope lattice compressed representation: {sparse_fact_bits} bits ({sparse_fact_bits/8:.1f} bytes)")
-    print(f"    - Compression factor: {raw_dense_bits / sparse_fact_bits:.1f}x compression ({sparse_fact_bits / hyper_dim:.5f} bpw relative to hyper-space)")
+    print(f"    - Compression factor: {raw_dense_bits / sparse_fact_bits:.1f}x compression ({sparse_fact_bits / raw_dense_bits:.4f} bits/input-bit; {sparse_fact_bits / hyper_dim:.5f} bits/hyper-slot)")
 
     # 2. Querying Specific Chronological Anchors
     print("\n[+] Step 2: Querying Exact Chronological Milestones (e.g. Year 1789)...")
