@@ -22,6 +22,9 @@ from typing import List, Optional, Tuple
 
 import pyarrow.parquet as pq
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lake_schema import EXPECTED_STATUS as LAKE_STATUS  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -86,7 +89,7 @@ def _format_paper(
 **Date:** {today}  
 **Target Hardware:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0 / 16GB GDDR7)  
 **Formal Grounding:** Lean 4 Structural Model (`{lean_rel}`, `-- imf:keep-core`, `0 sorry`, `0 custom axioms`)  
-**Telemetry Partition:** `{parquet_rel}` (`SEALED_LOGGED`, final block digest `{last_digest}`)
+**Telemetry Partition:** `{parquet_rel}` (`{LAKE_STATUS}`, final block digest `{last_digest}`)
 
 ---
 
@@ -94,7 +97,7 @@ def _format_paper(
 
 This monograph synthesizes Epoch `{epoch_roman}` (Blocks `{start_block}–{end_block}`, `{end_block * 1_000_000:,}` cumulative logged steps) in the **{domain}** domain. Following the IMF *Scientific Thinking Canon*, we trace the epistemic trajectory from irregular-singularity rank-conservation breakdown (Stage 1), through competing regularization hypotheses (Stage 2), to constructive Lean 4 slope-filtration and Legendre-duality derivations (Stage 3), Blackwell SM 12.0 / 12-thread Lean 4 silicon co-design (Stage 4), and machine-checked kernel invariants in `{lean_rel}` (Stage 5). All theorems compile with zero `sorry` and strictly `propext` / `Quot.sound` axioms.
 
-> **Scope & Measurement Note:** `{lean_rel}` formalizes a finite arithmetic structural model over `Nat`/`Int` bookkeeping hypotheses (`-- imf:keep-core`, zero custom axioms). The 50-block Parquet file `{parquet_rel}` stores logged 1M-step block metadata hashes (`SEALED_LOGGED`), distinct from physically executed 1M-theorem Lean 4 `.tar.zst` archives tracked separately in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
+> **Scope & Measurement Note:** `{lean_rel}` formalizes a finite arithmetic structural model over `Nat`/`Int` bookkeeping hypotheses (`-- imf:keep-core`, zero custom axioms). The 50-block Parquet file `{parquet_rel}` stores logged 1M-step block metadata hashes (`{LAKE_STATUS}`), distinct from physically executed 1M-theorem Lean 4 `.tar.zst` archives tracked separately in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
 ## 1. Stage 1: Empirical Paradox & Regularity Breakdown
 Extending categorical and geometric Langlands beyond tame ramification confronts exponential irregularity growth along divisor strata: naive regular-singular truncations drop formal Stokes sectors and non-integer Katz slopes, causing rank-conservation checks and irregular index formulas to break down across higher-genus curves and $D$-module Fourier transforms.

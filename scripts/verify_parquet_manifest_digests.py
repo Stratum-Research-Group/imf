@@ -4,9 +4,13 @@ scripts/verify_parquet_manifest_digests.py
 Cryptographic and structural verification script:
 - Audits all parquet files in dist/parquet_lake/ against the canonical 5-column schema
   (['block_id', 'step_count', 'thematic_focus', 'status', 'sha256_digest']).
-- Verifies status == {'SEALED_LOGGED'}, 64-hex-char sha256_digest values, and contiguous block_id
-  coverage from block 1401 to manifest['total_sealed_blocks'] (blocks 1..1400 in manifest).
-- Exits non-zero on any mismatch or corruption.
+- Verifies that every file carries the single neutral status from scripts/lake_schema.py, that
+  sha256_digest is 64 hex characters, and that the block_id values cover exactly the ranges the
+  manifest's parquet_lake_files list declares.
+- Checks that the manifest's inline block array matches its own total_blocks + placeholder_blocks,
+  and that the files on disk are exactly the ones the manifest lists.
+- Exits non-zero on any mismatch or corruption. This verifies structure and manifest agreement;
+  it cannot verify that any block was ever logged.
 """
 
 import glob
@@ -17,9 +21,11 @@ import re
 import sys
 import pyarrow.parquet as pq
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lake_schema import EXPECTED_SCHEMA, EXPECTED_STATUS, LEGACY_STATUS  # noqa: E402
 
-EXPECTED_SCHEMA = ["block_id", "step_count", "thematic_focus", "status", "sha256_digest"]
 HEX64_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+NAME_RE = re.compile(r"blocks_(\d+)_(\d+)\.parquet$")
 
 
 def verify_lake() -> bool:
@@ -47,13 +53,13 @@ def verify_lake() -> bool:
             rows = table.num_rows
             total_rows += rows
             statuses = set(table["status"].to_pylist())
-            if statuses != {"SEALED_LOGGED"}:
-                corrupt_files.append((pf, f"invalid status values: {statuses}"))
-                continue
+            if statuses == {LEGACY_STATUS}:
+                corrupt_files.append((pf, f"retired status {LEGACY_STATUS!r}; run scripts/neutralize_lake_status.py"))
+            elif statuses != {EXPECTED_STATUS}:
+                corrupt_files.append((pf, f"invalid status values: {sorted(statuses)}"))
             digests = table["sha256_digest"].to_pylist()
             if not all(isinstance(d, str) and HEX64_RE.match(d) for d in digests):
                 corrupt_files.append((pf, "invalid sha256_digest format"))
-                continue
             block_ids = table["block_id"].to_pylist()
             seen_blocks.extend(block_ids)
 
@@ -66,31 +72,44 @@ def verify_lake() -> bool:
             corrupt_files.append((pf, str(e)))
 
     manifest_blocks = len(manifest.get("blocks", []))
-    manifest_total_blocks = manifest.get("total_sealed_blocks")
-    manifest_sealed_blocks = manifest.get("sealed_blocks")
-    manifest_steps = manifest.get("total_certified_steps")
+    declared_blocks = manifest.get("total_blocks", 0) + manifest.get("placeholder_blocks", 0)
+    manifest_steps = manifest.get("total_steps")
 
-    if manifest_blocks != 1400:
-        corrupt_files.append((manifest_path, f"expected 1400 inline blocks, got {manifest_blocks}"))
-
-    expected_lake_blocks = manifest_total_blocks - manifest_blocks if manifest_total_blocks is not None else None
-    seen_sorted = sorted(seen_blocks)
-    if expected_lake_blocks is not None:
-        expected_range = list(range(manifest_blocks + 1, manifest_total_blocks + 1))
-        if seen_sorted != expected_range:
-            corrupt_files.append((
-                "dist/parquet_lake",
-                f"non-contiguous or mismatched block_id coverage: count={len(seen_sorted)} expected={len(expected_range)}"
-            ))
-
-    if manifest_sealed_blocks != manifest_total_blocks:
+    if manifest_blocks != declared_blocks:
         corrupt_files.append((
             manifest_path,
-            f"manifest split keys: sealed_blocks={manifest_sealed_blocks} vs total_sealed_blocks={manifest_total_blocks}"
+            f"inline block array holds {manifest_blocks} entries but total_blocks + placeholder_blocks = {declared_blocks}"
+        ))
+
+    lake_list = manifest.get("parquet_lake_files") or []
+    lake_ranges = []
+    for entry in lake_list:
+        m = NAME_RE.search(entry)
+        if not m:
+            corrupt_files.append((manifest_path, f"unparseable parquet_lake_files entry: {entry}"))
+            continue
+        lake_ranges.append((int(m.group(1)), int(m.group(2))))
+    expected_range = [b for start, end in lake_ranges for b in range(start, end + 1)]
+    lake_top_block = max((end for _, end in lake_ranges), default=0)
+
+    on_disk = {os.path.basename(p) for p in lake_files}
+    declared = {os.path.basename(p) for p in lake_list}
+    if on_disk != declared:
+        corrupt_files.append((
+            "dist/parquet_lake",
+            f"files on disk and parquet_lake_files disagree: missing={sorted(declared - on_disk)} "
+            f"undeclared={sorted(on_disk - declared)}"
+        ))
+
+    seen_sorted = sorted(seen_blocks)
+    if seen_sorted != expected_range:
+        corrupt_files.append((
+            "dist/parquet_lake",
+            f"non-contiguous or mismatched block_id coverage: count={len(seen_sorted)} expected={len(expected_range)}"
         ))
 
     print(f"Total Block Rows Audited: {total_rows:,} blocks (inline manifest={manifest_blocks:,})")
-    print(f"Manifest Total Blocks:    {manifest_total_blocks:,} blocks")
+    print(f"Manifest Lake Blocks:     {lake_top_block:,} blocks across {len(lake_list)} declared files")
     print(f"Manifest Certified Steps: {manifest_steps:,} steps")
     print(f"Corpus Progress:          {manifest.get('corpus_progress_percent')}")
     print(f"Corrupt Files:            {len(corrupt_files)}")
@@ -101,7 +120,8 @@ def verify_lake() -> bool:
             print(f"    {cf}: {err}")
         return False
 
-    print("[+] All Parquet Lake files verified successfully. Cryptographic integrity confirmed.")
+    print("[+] Parquet lake matches the manifest: schema, status, digests and block coverage consistent.")
+    print("    Structure and manifest agreement only; this does not verify that any block was logged or proved.")
     return True
 
 

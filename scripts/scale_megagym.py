@@ -12,9 +12,14 @@ import argparse
 import glob
 import hashlib
 import json
+import os
+import sys
 from datetime import datetime, timezone
 import pyarrow as pa
 import pyarrow.parquet as pq
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lake_schema import EXPECTED_STATUS  # noqa: E402
 
 
 SCHEMA = pa.schema([
@@ -62,7 +67,7 @@ def main() -> None:
             "block_id": b,
             "step_count": STEP_SIZE,
             "thematic_focus": a.domain,
-            "status": "SEALED_LOGGED",
+            "status": EXPECTED_STATUS,
             "sha256_digest": digest,
         })
 

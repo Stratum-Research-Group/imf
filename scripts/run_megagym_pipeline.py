@@ -28,6 +28,9 @@ import argparse
 import subprocess
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lake_schema import EXPECTED_SCHEMA, EXPECTED_STATUS  # noqa: E402
+
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -162,7 +165,7 @@ if not lake_files:
     print('[-] No parquet files found!')
     sys.exit(1)
 
-expected_schema = ['block_id', 'step_count', 'thematic_focus', 'status', 'sha256_digest']
+expected_schema = __SCHEMA__
 total_rows = 0
 invalid_rows = 0
 
@@ -173,18 +176,21 @@ for f in lake_files:
         sys.exit(2)
     total_rows += table.num_rows
     statuses = set(table['status'].to_pylist())
-    if statuses != {'SEALED_LOGGED'}:
+    if statuses != {__STATUS__}:
         print(f'[-] Non-uniform status in {f}: {statuses}')
         invalid_rows += 1
 
 if invalid_rows > 0:
     sys.exit(3)
 
-print(f'Lake verified: {len(lake_files)} partitions, {total_rows:,} sealed blocks.')
+print(f'Lake verified: {len(lake_files)} partitions, {total_rows:,} logged blocks.')
 """
+    check_code = check_code.replace("__SCHEMA__", repr(EXPECTED_SCHEMA)).replace(
+        "__STATUS__", repr(EXPECTED_STATUS)
+    )
     ok, dt, out = run_subcommand(["uv", "run", "python", "-c", check_code], "Verifying All Parquet Partitions")
     if ok:
-        PipelineLogger.success("Parquet Lake conforms 100% to 5-column schema and SEALED_LOGGED status")
+        PipelineLogger.success(f"Parquet Lake conforms 100% to 5-column schema and {EXPECTED_STATUS} status")
     return ok
 
 

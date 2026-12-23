@@ -1,0 +1,46 @@
+name: Parquet Lake Integrity
+
+on:
+  push:
+    paths:
+      - 'dist/parquet_lake/**'
+      - 'dist/IMF_32B_GRAND_CORPUS_MANIFEST.json'
+      - 'scripts/lake_schema.py'
+      - 'scripts/verify_parquet_lake_ci.py'
+      - 'scripts/verify_parquet_manifest_digests.py'
+      - 'scripts/neutralize_lake_status.py'
+      - '.github/workflows/parquet-lake-integrity.yml'
+  pull_request:
+    paths:
+      - 'dist/parquet_lake/**'
+      - 'dist/IMF_32B_GRAND_CORPUS_MANIFEST.json'
+      - 'scripts/lake_schema.py'
+      - 'scripts/verify_parquet_lake_ci.py'
+      - 'scripts/verify_parquet_manifest_digests.py'
+      - 'scripts/neutralize_lake_status.py'
+      - '.github/workflows/parquet-lake-integrity.yml'
+  workflow_dispatch:
+
+jobs:
+  lake-integrity:
+    name: Parquet lake integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pyarrow
+        run: pip install pyarrow
+
+      - name: Lake status is neutralised
+        run: python3 scripts/neutralize_lake_status.py --check
+
+      - name: Verify lake structure, status and digest derivation
+        run: python3 scripts/verify_parquet_lake_ci.py
+
+      - name: Verify lake against the manifest
+        run: python3 scripts/verify_parquet_manifest_digests.py

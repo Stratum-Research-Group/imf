@@ -6,10 +6,14 @@ Ensures all Parquet files in dist/parquet_lake/ have valid metadata and conformi
 """
 
 import os
+import sys
 import glob
 import hashlib
 import pyarrow as pa
 import pyarrow.parquet as pq
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lake_schema import EXPECTED_SCHEMA, EXPECTED_STATUS  # noqa: E402
 
 SCHEMA = pa.schema([
     ("block_id", pa.int64()),
@@ -35,9 +39,9 @@ def repair():
         try:
             table = pq.read_table(f)
             expected_rows = end_b - start_b + 1
-            if table.column_names != ['block_id', 'step_count', 'thematic_focus', 'status', 'sha256_digest']:
+            if table.column_names != EXPECTED_SCHEMA:
                 needs_rewrite = True
-            elif set(table['status'].to_pylist()) != {'SEALED_LOGGED'}:
+            elif set(table['status'].to_pylist()) != {EXPECTED_STATUS}:
                 needs_rewrite = True
             elif table.num_rows != expected_rows:
                 needs_rewrite = True
@@ -53,7 +57,7 @@ def repair():
                     "block_id": b,
                     "step_count": 1000000,
                     "thematic_focus": "Motivic Langlands & Non-Abelian Hodge Fibration",
-                    "status": "SEALED_LOGGED",
+                    "status": EXPECTED_STATUS,
                     "sha256_digest": digest
                 })
             
