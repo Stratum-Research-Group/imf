@@ -1,9 +1,9 @@
 # Formal Deductive Epistemology: Lean 4 Lake Build & Proof Audit
 
 **Monograph:** The Sacred Sanctum: Foundations of Sovereign Intelligence  
-**Audit Timestamp:** 2026-12-22T19:29:44.068431+00:00  
+**Audit Timestamp:** 2026-12-23T06:14:10.487927+00:00  
 **Lake Build Output:** `root lake exit=0 (covers lean, ThesisVol1-4, ProofsIMF)`  
-**Total Declarations:** 638  
+**Total Declarations:** 671  
 **Audited Files:** 131  
 
 ```
@@ -12,7 +12,7 @@
 +----------------------------------------------------------------------------------------------------+
 | Lake Build:                                   exit-code-checked (root lake exit=0 (covers lean, ThesisVol1-4, ProofsIMF))
 | Formal Proof Modules Audited:                 131  Modules                                        |
-| Total Theorems Formalized:                    638  Theorems                                       |
+| Total Theorems Formalized:                    671  Theorems                                       |
 | Active Formal Stubs (sorry):                  0                                                   |
 +----------------------------------------------------------------------------------------------------+
 ```
@@ -109,7 +109,7 @@
 | `IMF.EmaConvexityBound` | 5 | `ddd16683b23c...534f` | FORMAL_SPEC_OK |
 | `IMF.GossetAndHoneycombSpec` | 11 | `4e19aaf52e82...b601` | FORMAL_SPEC_OK |
 | `IMF.HardwareFusedDequantSpec` | 7 | `b18cf3522f2d...fb8b` | FORMAL_SPEC_OK |
-| `IMF.IMFFileFormatSpec` | 7 | `73dc1e597dde...9cfd` | FORMAL_SPEC_OK |
+| `IMF.IMFFileFormatSpec` | 40 | `efd19cea43d8...74cd` | FORMAL_SPEC_OK |
 | `IMF.MatrixNormFacts` | 6 | `58a766c5a44d...17c7` | FORMAL_SPEC_OK |
 | `IMF.NestedHypercubeCell` | 6 | `8f150859d550...5203` | FORMAL_SPEC_OK |
 | `IMF.NormIsometryAndNatBounds` | 6 | `0bbe6bcea993...148d` | FORMAL_SPEC_OK |

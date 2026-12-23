@@ -216,6 +216,26 @@
 | `IMF.IMFFileFormatSpec` | `imf_layer_sub_250kb` | `none` | **PASS** |
 | `IMF.IMFFileFormatSpec` | `imf_compression_over_160x` | `none` | **PASS** |
 | `IMF.IMFFileFormatSpec` | `imf_real_compression_ratio` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `imf_encoding_roundtrip` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `header_v2_layout_contiguous` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `header_v2_layout_end_eq` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_magic` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_version` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_header_size` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_json_meta_offset` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_json_meta_length` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_tensor_data_offset` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_tensor_data_length` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_total_file_size` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_tensor_count` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_flags` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_proof_cert_offset` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_proof_cert_length` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_payload_crc` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `offset_reserved` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `header_v2_byte_size_eq_layout` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `header_v2_byte_size_eq` | `none` | **PASS** |
+| `IMF.IMFFileFormatSpec` | `imf_header_v2_valid` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `IMF.MatrixNormFacts` | `matrix_sub_transpose_skew` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `IMF.MatrixNormFacts` | `orthogonal_norm_preservation_real` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `IMF.MatrixNormFacts` | `nat_add_comm_id` | `none` | **PASS** |
