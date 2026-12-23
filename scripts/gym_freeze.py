@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+"""
+scripts/gym_freeze.py
+Freeze and digest a statement set before any prover touches it (protocol 2.4).
+
+The sample this script builds is a set of Mathlib re-derivations: the statement
+is kept, the proof is removed. Selection is mechanical and deterministic given
+the Mathlib revision, so two machines with the same revision freeze the same
+statements:
+
+  1. every `Mathlib/**/*.lean` file is ordered by sha256 of its repository
+     relative path (a stable, topic-blind order, not alphabetical);
+  2. from each file, walking the namespace stack, the first `theorem`/`lemma`
+     declarations that are not `private` are taken, up to --per-file;
+  3. each candidate is resolved with Lean itself: `#check @Name` under an import
+     of the module that declares it, with `pp.fullNames` so the printed type is
+     self-contained;
+  4. the printed type becomes the statement. Nothing is retyped, nothing is
+     computed from an answer, and no proof is kept.
+
+Output is a jsonl of statement records plus a freeze header holding the digest
+of that file. `gym_calibration.py` refuses to run unless the digest still
+matches, which is what stops the 200 statements changing between machines.
+
+Usage (from the repo root, with Mathlib already fetched):
+    python3 scripts/gym_freeze.py --count 200
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+FREEZE_VERSION = "gym-freeze/1"
+DEFAULT_OUT = "dist/gym/statements/mathlib-rederivation-calib-20261223.jsonl"
+DEFAULT_BATTERY_IMPORTS = ["Mathlib.Tactic.Linarith", "Mathlib.Tactic.Ring"]
+DECL_RE = re.compile(
+    r"^(?:@\[[^\]]*\]\s*)?(?:protected\s+|noncomputable\s+|nonrec\s+)*"
+    r"(theorem|lemma)\s+([A-Za-z_][\w.'!?]*)"
+)
+NAMESPACE_RE = re.compile(r"^namespace\s+([A-Za-z_][\w.']*)\s*$")
+END_RE = re.compile(r"^end(?:\s+([A-Za-z_][\w.']*))?\s*$")
+UNIVERSE_RE = re.compile(r"\bu_(\d+)\b")
+
+
+def strip_comments(src: str) -> str:
+    out: List[str] = []
+    i, n = 0, len(src)
+    while i < n:
+        if src.startswith("/-", i):
+            depth, j = 0, i
+            while j < n:
+                if src.startswith("/-", j):
+                    depth += 1
+                    j += 2
+                elif src.startswith("-/", j):
+                    depth -= 1
+                    j += 2
+                    if depth == 0:
+                        break
+                else:
+                    j += 1
+            out.append("\n" * src[i:j].count("\n"))
+            i = j
+        elif src.startswith("--", i):
+            j = src.find("\n", i)
+            j = n if j == -1 else j
+            out.append(" " * (j - i))
+            i = j
+        elif src[i] == '"':
+            j = i + 1
+            while j < n:
+                if src[j] == "\\":
+                    j += 2
+                    continue
+                if src[j] == '"':
+                    j += 1
+                    break
+                j += 1
+            out.append(src[i:j])
+            i = j
+        else:
+            out.append(src[i])
+            i += 1
+    return "".join(out)
+
+
+def module_of(rel_path: str) -> str:
+    """Mathlib/Algebra/Group/Defs.lean -> Mathlib.Algebra.Group.Defs"""
+    return rel_path[: -len(".lean")].replace("/", ".")
+
+
+def declarations_in(src: str) -> List[str]:
+    """Fully qualified theorem/lemma names, in source order, skipping private ones."""
+    stack: List[str] = []
+    names: List[str] = []
+    for raw in strip_comments(src).splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        m = NAMESPACE_RE.match(line)
+        if m:
+            stack.append(m.group(1))
+            continue
+        m = END_RE.match(line)
+        if m and stack:
+            stack.pop()
+            continue
+        if raw.startswith(" ") or raw.startswith("\t"):
+            # a declaration indented inside a section is still a declaration
+            pass
+        m = DECL_RE.match(line)
+        if m and "private" not in line.split(m.group(1))[0]:
+            name = m.group(2)
+            if name.startswith("_"):
+                continue
+            names.append(".".join(stack + [name]) if stack else name)
+    return names
+
+
+def order_files(root: Path) -> List[Path]:
+    files = sorted(root.rglob("*.lean"))
+    return sorted(files, key=lambda p: hashlib.sha256(str(p.relative_to(root)).encode()).hexdigest())
+
+
+def resolve_types(
+    project_root: Path,
+    modules: List[str],
+    names: List[str],
+    lean_cmd: Optional[List[str]],
+    timeout_s: float,
+) -> Dict[str, str]:
+    """Ask Lean for the fully printed type of each name, under one import block.
+
+    Several modules per process, so the import cost is paid once per chunk
+    rather than once per statement.
+    """
+    body = ["import %s" % m for m in modules]
+    body += ["", "set_option pp.fullNames true", ""]
+    for name in names:
+        body.append("#check @%s" % name)
+    tmp = project_root / ".gym_freeze_probe.lean"
+    tmp.write_text("\n".join(body) + "\n")
+    cmd = (lean_cmd or ["lake", "env", "lean"]) + [str(tmp)]
+    try:
+        res = subprocess.run(cmd, cwd=str(project_root), capture_output=True, text=True, timeout=timeout_s)
+        out, err, rc = res.stdout, res.stderr, res.returncode
+    except subprocess.TimeoutExpired:
+        out, err, rc = "", "timeout", 124
+    finally:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+
+    types: Dict[str, str] = {}
+    current: Optional[str] = None
+    for line in out.splitlines():
+        m = re.match(r"^@([\w.'!?]+)\s*:\s*(.*)$", line)
+        if m:
+            current = m.group(1)
+            types[current] = m.group(2).strip()
+        elif current is not None and line[:1] in (" ", "\t") and line.strip():
+            types[current] += " " + line.strip()
+        else:
+            current = None
+    return types
+
+
+def normalise(text: str) -> str:
+    return " ".join(strip_comments(text).split())
+
+
+def sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _write_set(out_path: Path, records: List[Dict[str, Any]], header: Optional[Dict[str, Any]] = None) -> str:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = "\n".join(json.dumps(r, sort_keys=True) for r in records) + ("\n" if records else "")
+    out_path.write_text(payload)
+    digest = hashlib.sha256(payload.encode()).hexdigest()
+    if header is not None:
+        header["statement_count"] = len(records)
+        header["statement_set_sha256"] = digest
+        header["complete"] = header.get("requested_count") is not None and len(records) >= header["requested_count"]
+        out_path.with_suffix(".freeze.json").write_text(json.dumps(header, indent=2) + "\n")
+    return digest
+
+
+def build(args: argparse.Namespace) -> int:
+    project_root = Path(args.project_root).resolve()
+    mathlib_dir = Path(args.mathlib_dir)
+    if not mathlib_dir.is_absolute():
+        mathlib_dir = project_root / mathlib_dir
+    if not mathlib_dir.is_dir():
+        print("Mathlib source not found at %s; run `lake exe cache get` and `lake update` first." % mathlib_dir,
+              file=sys.stderr)
+        return 2
+
+    started = time.time()
+    files = order_files(mathlib_dir)
+
+    out_path = Path(args.out)
+    if not out_path.is_absolute():
+        out_path = project_root / out_path
+    prior: List[Dict[str, Any]] = []
+    if args.resume and out_path.exists():
+        prior = [json.loads(l) for l in out_path.read_text().splitlines() if l.strip()]
+        print("resuming: %d statements already frozen" % len(prior), file=sys.stderr)
+
+    # pass 1: candidates, in the deterministic file order
+    candidates: List[Tuple[str, str, str]] = []   # (module, decl name, repo-relative file)
+    target = int(args.count * args.oversample) + args.count
+    for path in files:
+        if len(candidates) >= target:
+            break
+        rel = str(path.relative_to(mathlib_dir))
+        module = module_of(rel)
+        if not module.startswith("Mathlib."):
+            continue
+        try:
+            src = path.read_text()
+        except (OSError, UnicodeDecodeError):
+            continue
+        names = declarations_in(src)[: args.per_file]
+        for name in names:
+            candidates.append((module, name, "Mathlib/" + rel.split("Mathlib/", 1)[-1]))
+
+    header: Dict[str, Any] = {
+        "freeze_version": FREEZE_VERSION,
+        "statement_set": str(out_path),
+        "requested_count": args.count,
+        "sample_kind": "mathlib_rederivation",
+        "selection_rule": (
+            "Mathlib/**/*.lean ordered by sha256 of the repo-relative path; from each file the "
+            "first --per-file non-private theorem/lemma declarations; each resolved with "
+            "`#check @Name` under an import of its own module; statement kept, proof removed."
+        ),
+        "per_file": args.per_file,
+        "mathlib_dir": str(mathlib_dir),
+        "mathlib_rev": args.mathlib_rev,
+        "toolchain": args.toolchain,
+        "commit": args.commit,
+        "battery_imports": list(args.battery_imports),
+    }
+
+    # pass 2: resolve in chunks, one Lean process per chunk of modules
+    records: List[Dict[str, Any]] = list(prior)
+    seen: set[str] = {r["statement_origin_ref"] for r in prior}
+    chunk_size = max(1, args.chunk_modules)
+    chunks = [candidates[i:i + chunk_size * args.per_file] for i in range(0, len(candidates), chunk_size * args.per_file)]
+    unresolved = 0
+    for chunk in chunks:
+        if len(records) >= args.count:
+            break
+        modules = sorted({m for m, _, _ in chunk})
+        names = [n for _, n, _ in chunk]
+        types = resolve_types(project_root, modules, names, args.lean_cmd, args.lean_timeout)
+        if not types:
+            unresolved += len(names)
+            continue
+        for module, name, rel_file in chunk:
+            if len(records) >= args.count:
+                break
+            stmt = types.get(name)
+            if not stmt or name in seen:
+                continue
+            seen.add(name)
+            stmt = normalise(stmt)
+            universes = sorted({"u_" + m for m in UNIVERSE_RE.findall(stmt)})
+            records.append({
+                "record_idx": len(records),
+                "theorem_name": "gym_calib_%03d" % len(records),
+                "statement": stmt,
+                "statement_sha256": sha256_text(stmt),
+                "universes": universes,
+                "imports": [module] + list(args.battery_imports),
+                "source_class": "mathlib_rederivation",
+                "proof_class": "tactic",
+                "statement_origin_ref": name,
+                "statement_origin_module": module,
+                "statement_origin_file": rel_file,
+            })
+        if args.verbose:
+            print("  chunk of %2d modules -> %3d statements resolved" % (len(modules), len(records)), file=sys.stderr)
+        header.update({"statement_count": len(records), "requested_count": args.count})
+        _write_set(out_path, records, header)  # incremental: a kill costs one chunk, not the run
+
+    elapsed = time.time() - started
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    lines = [json.dumps(r, sort_keys=True) for r in records]
+    payload = "\n".join(lines) + ("\n" if lines else "")
+    out_path.write_text(payload)
+    digest = hashlib.sha256(payload.encode()).hexdigest()
+
+    manifest = dict(header)
+    manifest.update({
+        "candidate_count": len(candidates),
+        "unresolved_candidates": unresolved,
+        "frozen_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "freeze_wall_clock_s": round(elapsed, 1),
+        "note": (
+            "This is the Mathlib re-derivation rate only. It says nothing about the rate for "
+            "architectural claims authored from IMF or WEFT (protocol 7.1 c)."
+        ),
+    })
+    manifest_path = out_path.with_suffix(".freeze.json")
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    print(json.dumps({k: manifest[k] for k in
+                      ("statement_set", "statement_count", "statement_set_sha256", "freeze_wall_clock_s")}, indent=2))
+    if len(records) < args.count:
+        print("Only %d of %d statements resolved." % (len(records), args.count), file=sys.stderr)
+        return 1
+    return 0
+
+
+def verify(project_root: Path, statement_set: Path) -> int:
+    """Recompute the digest and compare it with the freeze header."""
+    manifest_path = statement_set.with_suffix(".freeze.json")
+    if not manifest_path.exists():
+        print("no freeze header at %s" % manifest_path, file=sys.stderr)
+        return 2
+    manifest = json.loads(manifest_path.read_text())
+    digest = hashlib.sha256(statement_set.read_bytes()).hexdigest()
+    ok = digest == manifest.get("statement_set_sha256")
+    print(json.dumps({"statement_set": str(statement_set), "digest": digest,
+                      "frozen_digest": manifest.get("statement_set_sha256"), "match": ok}, indent=2))
+    return 0 if ok else 3
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description="Freeze a Mathlib re-derivation statement set.")
+    ap.add_argument("--project-root", default=".")
+    ap.add_argument("--mathlib-dir", default=".lake/packages/mathlib")
+    ap.add_argument("--out", default=DEFAULT_OUT)
+    ap.add_argument("--count", type=int, default=200)
+    ap.add_argument("--per-file", type=int, default=2)
+    ap.add_argument("--chunk-modules", type=int, default=8)
+    ap.add_argument("--oversample", type=float, default=1.6)
+    ap.add_argument("--battery-imports", default=",".join(DEFAULT_BATTERY_IMPORTS))
+    ap.add_argument("--lean-cmd", nargs="*", default=None, help="override, e.g. --lean-cmd lean")
+    ap.add_argument("--lean-timeout", type=float, default=600.0)
+    ap.add_argument("--mathlib-rev", default="")
+    ap.add_argument("--toolchain", default="")
+    ap.add_argument("--commit", default="")
+    ap.add_argument("--verify", action="store_true", help="only recompute and compare the digest")
+    ap.add_argument("--resume", action="store_true", help="keep statements already in --out")
+    ap.add_argument("--verbose", action="store_true")
+    args = ap.parse_args(argv)
+    args.battery_imports = [m for m in args.battery_imports.split(",") if m]
+    root = Path(args.project_root).resolve()
+    if args.verify:
+        path = Path(args.out)
+        return verify(root, path if path.is_absolute() else root / path)
+    return build(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

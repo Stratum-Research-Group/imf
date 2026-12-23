@@ -1,0 +1,31 @@
+{
+  "freeze_version": "gym-freeze/1",
+  "statement_set": "dist/gym/statements/mathlib-rederivation-smoke-20261223.jsonl",
+  "requested_count": 200,
+  "statement_count": 38,
+  "complete": false,
+  "statement_set_sha256": "cd15895967dc4e8c16a2ee099c245f34d0686e2c197b87170c9dba669b7ea191",
+  "sample_kind": "mathlib_rederivation",
+  "selection_rule": "Mathlib/**/*.lean ordered by sha256 of the repo-relative path; from each file the first --per-file non-private theorem/lemma declarations; each resolved with `#check @Name` under an import of its own module; statement kept, proof removed.",
+  "per_file": 10,
+  "chunk_modules": 3,
+  "origin_modules": [
+    "Mathlib.Algebra.CharP.Defs",
+    "Mathlib.Analysis.Analytic.Within",
+    "Mathlib.GroupTheory.Perm.Sign",
+    "Mathlib.Order.Heyting.Basic",
+    "Mathlib.RingTheory.Perfectoid.Untilt",
+    "Mathlib.Topology.Instances.CantorSet",
+    "Mathlib.Topology.JacobsonSpace"
+  ],
+  "mathlib_rev": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "commit": "da4f8b6c4d1be7c5729a59da105f68febe75fae7",
+  "battery_imports": [
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.Ring"
+  ],
+  "frozen_at": "2026-12-23T12:34:00+0200",
+  "freeze_wall_clock_s": 116.0,
+  "note": "Smoke set, not the 200-record calibration set: 38 statements from 6 modules, frozen on a 1-core/1GB box where a single module import costs about 20s. Run `python3 scripts/gym_freeze.py --count 200` to produce the calibration set. This is the Mathlib re-derivation rate only; it says nothing about the rate for architectural claims authored from IMF or WEFT (protocol 7.1 c)."
+}

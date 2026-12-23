@@ -1,0 +1,190 @@
+"""Tests for the MegaGym seal gate and the calibration harness.
+
+The pure functions are tested directly. One integration test runs real Lean when
+a `lean` binary and a Mathlib project are available; it is skipped otherwise, so
+the suite still passes on a machine without the toolchain.
+"""
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from scripts.gym_gate import (  # noqa: E402
+    LeanRunner,
+    SealGate,
+    controls_for,
+    normalise_statement,
+    seal_block,
+    strip_comments,
+    count_sorry,
+    STATUS_FAILED,
+    STATUS_NEEDS_REVIEW,
+    STATUS_SEALED,
+)
+from scripts import gym_calibration as cal  # noqa: E402
+from scripts import gym_freeze as frz  # noqa: E402
+
+
+# -- text handling ---------------------------------------------------------
+
+def test_strip_comments_keeps_newlines_and_strings():
+    src = "theorem a : True := by\n  -- a comment\n  trivial /- block\n comment -/\n#check \"--not a comment\"\n"
+    out = strip_comments(src)
+    assert out.count("\n") == src.count("\n")
+    assert "-- a comment" not in out
+    assert "block" not in out
+    assert '"--not a comment"' in out
+
+
+def test_normalise_statement_collapses_whitespace():
+    assert normalise_statement("∀ n : ℕ,\n   n + 0 = n") == "∀ n : ℕ, n + 0 = n"
+    assert normalise_statement("a   b\tc") == "a b c"
+
+
+def test_count_sorry_ignores_comments():
+    assert count_sorry("theorem a : True := by sorry\n") == 1
+    assert count_sorry("-- sorry\ntheorem a : True := trivial\n") == 0
+
+
+# -- axiom parsing ---------------------------------------------------------
+
+def test_parse_axioms_both_forms():
+    out = (
+        "'a' does not depend on any axioms\n"
+        "'b' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+    )
+    assert SealGate.parse_axioms(out, "a") == []
+    assert SealGate.parse_axioms(out, "b") == ["propext", "Classical.choice", "Quot.sound"]
+    assert SealGate.parse_axioms(out, "c") is None
+
+
+def test_parse_axioms_does_not_match_a_prefix_of_another_name():
+    out = "'a.b' depends on axioms: [propext]\n"
+    assert SealGate.parse_axioms(out, "b") is None
+
+
+# -- block sealing ---------------------------------------------------------
+
+def _rec(idx, status=STATUS_SEALED, stage=None):
+    return {"record_idx": idx, "status": status, "failure_stage": stage, "failure_detail": ""}
+
+
+def _ctl(idx, rejected=True):
+    return {"control_idx": idx, "rejected": rejected}
+
+
+def test_seal_block_all_good():
+    block = seal_block([_rec(0), _rec(1)], [_ctl(0), _ctl(1), _ctl(2)])
+    assert block["status"] == STATUS_SEALED
+    assert block["steps"] == 2
+    assert block["control_records_rejected"] == 3
+
+
+def test_seal_block_keeps_the_failing_stage():
+    block = seal_block([_rec(0), _rec(1, STATUS_FAILED, "G3")], [_ctl(0)])
+    assert block["status"] == STATUS_FAILED
+    assert block["failure_stage"] == "G3"
+    assert block["failures_by_stage"] == {"G3": 1}
+    assert block["steps"] == 1  # the sealed count is kept, never summed into steps
+
+
+def test_seal_block_a_passing_control_voids_the_block():
+    block = seal_block([_rec(0)], [_ctl(0), _ctl(1, rejected=False)])
+    assert block["status"] == STATUS_FAILED
+    assert block["failure_stage"] == "G8"
+    assert block["gate_broken_controls"] == [1]
+
+
+def test_seal_block_needs_review_is_not_sealed():
+    block = seal_block([_rec(0, STATUS_NEEDS_REVIEW, "G6")], [_ctl(0)])
+    assert block["status"] == STATUS_FAILED
+    assert block["needs_review_records"] == 1
+
+
+# -- controls --------------------------------------------------------------
+
+def test_controls_for_uses_the_first_statements():
+    specs = [{"statement": "P %d" % i, "statement_origin_ref": "o%d" % i} for i in range(5)]
+    ctls = controls_for(specs, 3)
+    assert [c["statement"] for c in ctls] == ["P 0", "P 1", "P 2"]
+    assert all(c["control_kind"] if "control_kind" in c else True for c in ctls)
+
+
+# -- projection arithmetic -------------------------------------------------
+
+def test_project_arithmetic_is_shown_and_correct():
+    p = cal.project(100.0)
+    assert p["projected_per_day_24h"] == 2400.0
+    assert p["projected_per_working_day_8h"] == 800.0
+    assert p["days_to_32b_24h"] == round(32_000_000_000 / 2400.0, 1)
+    assert "32,000,000,000" in p["arithmetic"]
+
+
+def test_project_zero_rate_does_not_divide_by_zero():
+    p = cal.project(0.0)
+    assert p["days_to_32b_24h"] is None
+
+
+# -- freeze parsing --------------------------------------------------------
+
+def test_declarations_in_tracks_namespaces_and_skips_private():
+    src = (
+        "namespace Foo\n"
+        "theorem a : True := trivial\n"
+        "private theorem hidden : True := trivial\n"
+        "namespace Bar\n"
+        "lemma b : True := trivial\n"
+        "end Bar\n"
+        "end Foo\n"
+        "theorem c : True := trivial\n"
+    )
+    assert frz.declarations_in(src) == ["Foo.a", "Foo.Bar.b", "c"]
+
+
+def test_module_of():
+    assert frz.module_of("Mathlib/Algebra/Group/Defs.lean") == "Mathlib.Algebra.Group.Defs"
+
+
+# -- integration: real Lean, skipped when there is no toolchain ------------
+
+@pytest.mark.skipif(shutil.which("lean") is None and shutil.which("lake") is None,
+                    reason="no Lean toolchain on this machine")
+def test_gate_against_real_lean(tmp_path):
+    gate = SealGate(project_root=ROOT, workdir=tmp_path, imports=[],
+                    lean_timeout_s=120, probe_timeout_s=60, g7=False,
+                    runner=LeanRunner(ROOT, ["lean"]))
+    sealed = gate.check({"record_idx": 0, "theorem_name": "t_ok",
+                         "statement": "∀ (n : Nat), n + 0 = n",
+                         "proof": "by\n  intro n\n  rfl",
+                         "statement_origin_ref": "core.nat_add_zero"})
+    assert sealed["status"] == STATUS_SEALED, sealed.get("failure_detail")
+    assert sealed["axioms"] == []
+
+    trivial = gate.check({"record_idx": 1, "theorem_name": "t_triv",
+                          "statement": "2 + 2 = 4", "proof": "by decide",
+                          "statement_origin_ref": "core.triv"})
+    assert trivial["failure_stage"] == "G2"
+
+    false = gate.check({"record_idx": 2, "theorem_name": "t_false",
+                        "statement": "∀ n : Nat, n + 1 = n", "proof": "by intro n; rfl",
+                        "statement_origin_ref": "core.false"})
+    assert false["failure_stage"] == "G3"
+
+    controls = gate.check_controls([{"statement": "∀ (n : Nat), n + 0 = n",
+                                     "theorem_name": "c0"}])
+    assert controls[0]["rejected"] is True
+
+
+def test_frozen_set_digest_mismatch_refuses_to_run(tmp_path):
+    path = tmp_path / "set.jsonl"
+    path.write_text(json.dumps({"statement": "x"}) + "\n")
+    (tmp_path / "set.freeze.json").write_text(json.dumps({"statement_set_sha256": "0" * 64}))
+    with pytest.raises(SystemExit):
+        cal.load_statement_set(path)
