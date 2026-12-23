@@ -1,0 +1,45 @@
+{
+  "measurement_class": "MEASURED_HARDWARE",
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "corpus": "data/frontier_corpus/full_untruncated_36m_tokens_4k.pt",
+  "corpus_domain": "Untruncated frontier technical corpus",
+  "corpus_sha256": "23a47e054014db1313be7449064380057f883414c3297056b008aaa54c4b6ae8",
+  "corpus_tokens": 42325665,
+  "tokenizer": "checkpoints/hybrid_bpe_tokenizer_4k.json",
+  "d_model": 768,
+  "num_layers": 12,
+  "steps": 200,
+  "untuned_gamma_0_00": {
+    "router_gamma": 0.0,
+    "router_clamp": 1.0,
+    "init_val_ppl": 4176.47,
+    "final_val_ppl": 12.6,
+    "final_val_ce": 2.5336,
+    "tokens_per_sec": 8430,
+    "expert_load_cv": 1.322,
+    "peak_vram_mb": 7910.2,
+    "command": "PYTHONUNBUFFERED=1 .venv/bin/python train_nextgen_polytope_lm.py --tokens data/frontier_corpus/full_untruncated_36m_tokens_4k.pt --tokenizer checkpoints/hybrid_bpe_tokenizer_4k.json --steps 200 --d-model 768 --num-layers 12 --router-gamma 0.0 --router-clamp 1.0 --save-prefix /tmp/redo_42m_g000"
+  },
+  "baseline_gamma_0_05": {
+    "router_gamma": 0.05,
+    "router_clamp": 1.0,
+    "init_val_ppl": 4176.47,
+    "final_val_ppl": 12.41,
+    "final_val_ce": 2.5187,
+    "tokens_per_sec": 8330,
+    "expert_load_cv": 0.047,
+    "peak_vram_mb": 7919.1,
+    "command": "PYTHONUNBUFFERED=1 .venv/bin/python train_nextgen_polytope_lm.py --tokens data/frontier_corpus/full_untruncated_36m_tokens_4k.pt --tokenizer checkpoints/hybrid_bpe_tokenizer_4k.json --steps 200 --d-model 768 --num-layers 12 --router-gamma 0.05 --router-clamp 1.0 --save-prefix /tmp/redo_42m_g005"
+  },
+  "default_gamma_0_15": {
+    "router_gamma": 0.15,
+    "router_clamp": 1.0,
+    "init_val_ppl": 4176.47,
+    "final_val_ppl": 12.28,
+    "final_val_ce": 2.5077,
+    "tokens_per_sec": 8754,
+    "expert_load_cv": 0.02,
+    "peak_vram_mb": 7916.9,
+    "command": "PYTHONUNBUFFERED=1 .venv/bin/python train_nextgen_polytope_lm.py --tokens data/frontier_corpus/full_untruncated_36m_tokens_4k.pt --tokenizer checkpoints/hybrid_bpe_tokenizer_4k.json --steps 200 --d-model 768 --num-layers 12 --router-gamma 0.15 --router-clamp 1.0 --save-prefix /tmp/redo_42m_g015"
+  }
+}

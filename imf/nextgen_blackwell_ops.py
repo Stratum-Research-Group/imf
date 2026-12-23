@@ -484,12 +484,12 @@ class DebiasedE8ProductVoronoiRouter(nn.Module):
         return topk_idx, topk_weights, commit_loss
 
     @torch.no_grad()
-    def update_expert_biases(self, gamma: float = 0.15):
+    def update_expert_biases(self, gamma: float = 0.15, clamp: float = 1.0):
         total = self.last_expert_counts.sum().item()
         if total <= 0:
             return
         avg = total / self.num_experts
-        rel_err = ((avg - self.last_expert_counts) / (avg + 1e-6)).clamp(-1.0, 1.0)
+        rel_err = ((avg - self.last_expert_counts) / (avg + 1e-6)).clamp(-abs(clamp), abs(clamp))
         scale = float(self.logit_scale.abs().clamp(min=1.0, max=32.0).item())
         step = gamma * (scale / 2.8284271247461903) * rel_err
         self.expert_bias.add_(step)
@@ -634,12 +634,12 @@ class DebiasedLeech24VoronoiRouter(nn.Module):
         return topk_idx, topk_weights, commit_loss
 
     @torch.no_grad()
-    def update_expert_biases(self, gamma: float = 0.15):
+    def update_expert_biases(self, gamma: float = 0.15, clamp: float = 1.0):
         total = self.last_expert_counts.sum().item()
         if total <= 0:
             return
         avg = total / self.num_experts
-        rel_err = ((avg - self.last_expert_counts) / (avg + 1e-6)).clamp(-1.0, 1.0)
+        rel_err = ((avg - self.last_expert_counts) / (avg + 1e-6)).clamp(-abs(clamp), abs(clamp))
         scale = float(self.logit_scale.abs().clamp(min=1.0, max=32.0).item())
         step = gamma * (scale / math.sqrt(float(self.r_dim))) * rel_err
         self.expert_bias.add_(step)

@@ -10,6 +10,7 @@ Supports:
 """
 
 import argparse
+from collections import deque
 import json
 import math
 import os
@@ -91,6 +92,9 @@ def run_single_training_run(
     use_symplectic_clutch: bool = False,
     use_block_diagonal_clutch: bool = False,
     per_block_weights: bool = False,
+    router_gamma: float = 0.15,
+    router_clamp: float = 1.0,
+    log_json: str = "",
 ) -> Dict[str, Any]:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.manual_seed(42)
@@ -142,6 +146,8 @@ def run_single_training_run(
 
     init_ce, init_ppl = _eval_val()
     expert_hist = torch.zeros(num_experts, device=device)
+    win_buf: deque = deque(maxlen=200)
+    router_trajectory = []
     t0 = time.perf_counter()
 
     model.train()
@@ -173,11 +179,24 @@ def run_single_training_run(
         opt.step()
 
         if use_nextgen_geometry:
-            model.update_router_biases(gamma=0.15)
+            model.update_router_biases(gamma=router_gamma, clamp=router_clamp)
             model.update_jepa_ema(tau=0.99)
 
         if "last_topk" in metrics:
-            expert_hist += torch.bincount(metrics["last_topk"].reshape(-1), minlength=num_experts).float()
+            step_counts = torch.bincount(metrics["last_topk"].reshape(-1), minlength=num_experts).float()
+            expert_hist += step_counts
+            win_buf.append(step_counts.detach().cpu())
+            if step % 50 == 0 or step == steps:
+                win_counts = torch.stack(list(win_buf), dim=0).sum(dim=0)
+                win_cv = _expert_cv(win_counts)
+                counts_list = [int(c) for c in win_counts.tolist()]
+                router_trajectory.append({
+                    "step": step,
+                    "window_steps": len(win_buf),
+                    "window_cv": round(win_cv, 4),
+                    "expert_counts": counts_list,
+                })
+                print(f"[{label}] step={step}/{steps} | win({len(win_buf)})_cv={win_cv:.4f} | counts={counts_list}")
 
     if torch.cuda.is_available():
         torch.cuda.synchronize()
@@ -213,8 +232,14 @@ def run_single_training_run(
         "elapsed_s": round(elapsed, 2),
         "peak_vram_mb": round(peak_mb, 2),
         "expert_load_cv": round(cv, 4),
+        "final_cumulative_expert_counts": [int(c) for c in expert_hist.detach().cpu().tolist()],
+        "router_trajectory": router_trajectory,
     }
     print(f"[{label}] init_ppl={init_ppl:.2f} -> final_ppl={final_ppl:.2f} (ce={final_ce:.4f}) | {tok_s:,.0f} tok/s | expert_cv={cv:.3f} | vram={peak_mb:.1f} MiB")
+    if log_json:
+        os.makedirs(os.path.dirname(log_json) or ".", exist_ok=True)
+        with open(log_json, "w") as f:
+            json.dump(res, f, indent=2)
 
     del model, opt
     if torch.cuda.is_available():
@@ -243,6 +268,9 @@ def main():
     ap.add_argument("--hf-stream", action="store_true", help="Optional HuggingFace streaming (FineWeb-Edu/OpenHermes) with local fallback")
     ap.add_argument("--use-molt-kv", action="store_true", help="Enable MoLTKVMemory cross-loop KV reuse during training")
     ap.add_argument("--molt-loops", type=int, default=2, help="Number of recurrent loops when --use-molt-kv is enabled")
+    ap.add_argument("--router-gamma", type=float, default=0.15, help="DebiasedE8ProductVoronoiRouter bias update rate")
+    ap.add_argument("--router-clamp", type=float, default=1.0, help="Symmetric clamp bound for relative expert load error")
+    ap.add_argument("--log-json", default="", help="Optional JSON path to write run metrics and router trajectory")
     ap.add_argument("--save-prefix", default="")
     args = ap.parse_args()
 
@@ -344,6 +372,9 @@ def main():
             use_symplectic_clutch=args.use_symplectic_clutch,
             use_block_diagonal_clutch=args.use_block_diagonal_clutch,
             per_block_weights=args.per_block_weights,
+            router_gamma=args.router_gamma,
+            router_clamp=args.router_clamp,
+            log_json=args.log_json,
         )
 
 

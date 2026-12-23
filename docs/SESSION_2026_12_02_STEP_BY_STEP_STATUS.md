@@ -10,7 +10,7 @@
 
 | # | Task | Status | Key Outcome / Metric |
 | :--- | :--- | :---: | :--- |
-| 1 | Tune `DebiasedE8ProductVoronoiRouter` Bias Rate | **DONE** | `768d 12L` `expert_cv` dropped from `0.798` → **`0.024`** (`< 0.05` target) |
+| 1 | Tune `DebiasedE8ProductVoronoiRouter` Bias Rate | **SMOKE-TESTED (UNPINNED)** | `768d 12L` `expert_cv = 0.024` observed at superseded `gamma = 0.4`, `±2.0` clamp on 225,288-token `--stream-mix` header openings (`gamma = 0.15`, `±1.0` committed in `1c73920`) |
 | 2 | Extract Real Hidden States & Fit Procrustes (`896d → 768d`) | **DONE** | `full_cos_sim = 0.8596`, `test_cos_sim = 0.7022`, `alpha_full = 5.1619` |
 | 3 | Benchmark `IMFCoprocessorBridge` End-to-End (1.5B `.imf` v2) | **DONE** | `1.5B` loaded (`28.66s`); Python verified (`11.58 tok/s`), Lean 4 gated (`15.34 tok/s`) |
 | 4 | Add `MoLTKVMemory` Loop-Forcing to `train_nextgen_polytope_lm.py` | **DONE** | `--use-molt-kv --molt-loops 2` verified at `2,102 tok/s`, `378.7 MiB` VRAM |
@@ -40,7 +40,19 @@
     --stream-mix --steps 100 --d-model 768 --num-layers 12 --save-prefix /tmp/tuned_768d
   ```
   - Synthetic anisotropic `768d` (50 steps): `0.2228` → `0.0657` (at `gamma = 0.25`).
-  - Real `768d 12L` `--stream-mix` (100 steps): `expert_cv = 0.061` (`gamma = 0.25`) → **`expert_cv = 0.024`** (`gamma = 0.4`, `1,042 tok/s`, `4,425.0 MiB` VRAM).
+  - Smoke-test `768d 12L` `--stream-mix` (100 steps on unpinned 225,288-token 4k-char openings, superseded parameters): `expert_cv = 0.061` (`gamma = 0.25`) → `expert_cv = 0.024` (`gamma = 0.4`, `±2.0` clamp, `1,042 tok/s`, `4,425.0 MiB` VRAM). Subsequently damped to `gamma = 0.15`, `±1.0` clamp in `1c73920` (see `docs/reports/PAPER_2172_PROVENANCE_AND_BLOCKER_AUDIT.txt`).
+  - Reproducible `768d 12L` Three-Point Ablation on `data/expanded_corpus/sft_1b_tokens.pt` (`4,572,473` **SFT** tokens — not general text — `sha256: 6b9729f39e8471fb2c548ffa1f60c5ecf4ad77d026029a2eaa392a651b2dde72`, `checkpoints/hybrid_bpe_tokenizer_4k.json`, `--router-clamp 1.0`, `200` steps; `benchmark_results/router_bias_768d_sft1b_repro.json`):
+    - `--router-gamma 0.0` (untuned zero-point): `init_sft_ppl = 4379.59 -> final_sft_ppl = 5.78` (`ce = 1.7544`), **`expert_cv = 1.323`**, `8,086 tok/s`, `7,911.1 MiB` VRAM.
+    - `--router-gamma 0.05`: `init_sft_ppl = 4379.59 -> final_sft_ppl = 5.73` (`ce = 1.7457`), `expert_cv = 0.048`, `7,844 tok/s`, `7,917.5 MiB` VRAM.
+    - `--router-gamma 0.15` (committed default): `init_sft_ppl = 4379.59 -> final_sft_ppl = 5.64` (`ce = 1.7300`), **`expert_cv = 0.009`**, `8,526 tok/s`, `7,910.9 MiB` VRAM.
+  - Reproducible `768d 12L` Three-Point Ablation on `data/frontier_corpus/full_untruncated_36m_tokens_4k.pt` (`42,325,665` frontier technical tokens, `sha256: 23a47e054014db1313be7449064380057f883414c3297056b008aaa54c4b6ae8`, `checkpoints/hybrid_bpe_tokenizer_4k.json`, `--router-clamp 1.0`, `200` steps; `benchmark_results/router_bias_768d_42m_repro.json`):
+    - `--router-gamma 0.0` (untuned zero-point): `init_ppl = 4176.47 -> final_ppl = 12.60` (`ce = 2.5336`), **`expert_cv = 1.322`**, `8,430 tok/s`, `7,910.2 MiB` VRAM.
+    - `--router-gamma 0.05`: `init_ppl = 4176.47 -> final_ppl = 12.41` (`ce = 2.5187`), `expert_cv = 0.047`, `8,330 tok/s`, `7,919.1 MiB` VRAM.
+    - `--router-gamma 0.15` (committed default): `init_ppl = 4176.47 -> final_ppl = 12.28` (`ce = 2.5077`), **`expert_cv = 0.020`**, `8,754 tok/s`, `7,916.9 MiB` VRAM.
+  - **2,000-Step Windowed Convergence (`42.3M`-token corpus, `--router-clamp 1.0`, `benchmark_results/router_bias_768d_42m_2k_g005.json` & `g015.json`):**
+    - `--router-gamma 0.05`: `final_ppl = 3.04` (`ce = 1.1102`), `7,434 tok/s`, cumulative `expert_cv = 0.0014`, `steps 1000–2000` `win(200)_cv` mean `0.0074` (`0.0016–0.0155`), `steps 1800–2000` mean `0.0053` (`0.0016–0.0088`), per-expert cumulative deviation `-0.182%` to `+0.249%`.
+    - `--router-gamma 0.15`: `final_ppl = 3.01` (`ce = 1.1025`), `7,711 tok/s`, cumulative `expert_cv = 0.0005`, `steps 1000–2000` `win(200)_cv` mean `0.0036` (`0.0014–0.0059`), `steps 1800–2000` mean `0.0030` (`0.0018–0.0037`), per-expert cumulative deviation `-0.070%` to `+0.073%`.
+  - **Calibrated conclusion:** Measured against the Poisson counting floor ($1/\sqrt{N}$: `0.00057` cumulative at `3.07M`/expert, `0.0018` per `200`-step window at `307k`/expert), **`gamma = 0.15` reaches the cumulative counting floor (`0.0005`)** while `gamma = 0.05` remains `2.4x` above it (`0.0014`, `~0.13%` residual) with real windowed excursions up to `0.0155` (`~8.6x` floor). Neither arm starves any expert; single-run `3.01` vs `3.04` PPL and `7,711` vs `7,434 tok/s` (`1–4%`) establish **no quality or throughput degradation** rather than a loss/speed win.
 
 ---
 

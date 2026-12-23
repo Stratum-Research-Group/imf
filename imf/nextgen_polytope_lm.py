@@ -888,10 +888,10 @@ class IMFNextGenPolytopeLM(nn.Module):
             metrics.update({"ce_loss": ce_loss, "jepa_loss": jepa_l, "total_loss": total})
         return logits, metrics
 
-    def update_router_biases(self, gamma: float = 0.15):
+    def update_router_biases(self, gamma: float = 0.15, clamp: float = 1.0):
         for blk in self.layers:
             if getattr(blk, "router", None) is not None:
-                blk.router.update_expert_biases(gamma=gamma)
+                blk.router.update_expert_biases(gamma=gamma, clamp=clamp)
 
     def update_jepa_ema(self, tau: float = 0.99):
         if self.jepa_loss_fn is not None:
