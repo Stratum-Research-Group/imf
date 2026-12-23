@@ -50,7 +50,6 @@ One hundred million machine-certified steps establishes an unprecedented milesto
 
 1. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 2. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-3. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–2 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -96,7 +95,6 @@ Native Blackwell FP8 GEMV contractions eliminate dequantization bottlenecks, ena
 6. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 7. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 8. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-9. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–8 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -150,7 +148,6 @@ Formally certified de Rham cohomology triviality ensures that non-Euclidean para
 3. M. Karoubi, *K-Theory: An Introduction*, Springer-Verlag, Grundlehren der mathematischen Wissenschaften 226 (1978).
 4. D. Quillen, *Higher algebraic K-theory: I*, Lecture Notes in Mathematics 341, 85–147 (1973).
 5. A. Grothendieck, *Cohomologie l-adique et fonctions L (SGA 5)*, Lecture Notes in Mathematics 589, Springer-Verlag (1977).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -193,7 +190,6 @@ Multi-device striped Direct-DMA shatters consumer bus bottlenecks, delivering en
 3. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 4. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
 5. *io_uring_setup(2)*, Linux Programmer's Manual.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–5 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -239,7 +235,6 @@ $E_7$ Freudenthal routing provides a mathematically rigorous, exceptional geomet
 4. J. F. Adams, *Lectures on Exceptional Lie Groups*, Univ. of Chicago Press (1996).
 5. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 6. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-7. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–6 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -295,7 +290,6 @@ Machine-certified coadjoint orbit invariance establishes the symplectic integrit
 4. R. T. Q. Chen et al., *Neural Ordinary Differential Equations*, NeurIPS 31, arXiv:1806.07366 (2018).
 5. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 6. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-7. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–6 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -344,7 +338,6 @@ Kähler metric geometry bridges symplectic mechanics and complex associative mem
 4. H. Yoshida, *Construction of higher order symplectic integrators*, Phys. Lett. A 150, 262–268 (1990).
 5. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 6. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-7. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–6 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -384,7 +377,6 @@ The completion of 100,000,000 certified steps and 358 foundational treatises pro
 
 1. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 2. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-3. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–2 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -429,7 +421,6 @@ Scaling to 105 million steps proves that geometric invariant quotienting elimina
 1. R. Landauer, *Irreversibility and heat generation in the computing process*, IBM J. Res. Dev. 5(3), 183–191 (1961).
 2. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-4. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–3 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -475,7 +466,6 @@ Mixed ternary-FP4 execution provides the optimal trade-off between extreme param
 6. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 7. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 8. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-9. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–8 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 

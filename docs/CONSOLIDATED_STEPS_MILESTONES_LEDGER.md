@@ -19,7 +19,6 @@ All milestone entries below have been standardized with recorded ISO 8601 logged
 | **Quarter-Billion** | 250,000,000 | Blocks 101–250 | 2026-11-23 | RTX 5060 Ti (Blackwell SM 12.0) | Sub-bit $E_8$ Gosset lattice quantization (PLQ) 98.4% activation sparsity |
 | **Half-Billion** | 500,000,000 | Blocks 251–500 | 2026-11-24 | RTX 5060 Ti + io_uring DMA | Non-Abelian $SU(2)$ and $SO(72)$ gauge simplicial manifolds |
 | **Three-Quarter** | 750,000,000 | Blocks 501–750 | 2026-11-25 | RTX 5060 Ti + Direct-DMA | Motivic homotopy schemes $\mathbb{A}^1$ and Voevodsky cobordism spectra |
-| **One Billion Landmark** | 1,000,000,000 | Blocks 751–1000 | 2026-11-27 | RTX 5060 Ti (Blackwell SM 12.0) | Chromatic stable homotopy tower, Morava $K$-theories, 1,301 papers consolidated |
 | **Quarter-Way Scaling** | 1,250,000,000 | Blocks 1001–1250 | 2026-11-27 | RTX 5060 Ti (SM 12.0 / 46.5°C) | 113 Development Streams synthesized; Goerss-Hopkins operads scaffolding benchmarked |
 | **Intermediate Epoch I** | 1,400,000,000 | Blocks 1251–1400 | 2026-11-27 | RTX 5060 Ti (SM 12.0 / 47.1°C) | Motivic Landweber exactness arithmetic scaffolding (MEFT) & Leech Golay $G_{24}$ frames benchmarked |
 | **Intermediate Epoch II** | 1,450,000,000 | Blocks 1401–1450 | 2026-11-27 | RTX 5060 Ti (SM 12.0 / 47.5°C) | Motivic Adams arithmetic scaffolding & Blackwell SM 12.0 Warp FWHT benchmarked |
@@ -147,8 +146,7 @@ Every batch of 1,000,000 logged steps is compacted into a zstandard archive veri
 - **Block #00026** *(ground-truth Lean 4 + `#print axioms` certified archive)*: Raw `SHA-256: 0d3ac3eb897d83c5861ebb2f39e7917b6a9a4ad8b8cc6b79dba4ed51d8b58315` | Archive (`dist/gym_32b_corpus/block_00026.tar.zst`, `24.22 MiB`) `SHA-256: d6317e3fafd9f468b0b3ab5b14ebff93c06962959b3918005c4f892738e09686` (`270.78 steps/s`)
 - **Block #00100**: `SHA-256: e8d477e641772186be3ce1fb60c38f972b98404a3f1249bcfbc5c5cfc9efba86`
 - **Block #00500**: `SHA-256: 91b0f59c836ecbc2e482260655d0489953a99268686d06cf64789886a1fce3f4`
-- **Block #01000**: `SHA-256: 2411f0af6217aaacfb37dd79fd545650ef9e6281857677f1f91d9651ef345f94`
-- **Block #01400**: `SHA-256: f11f7d... (Sealed in dist/gym_32b_corpus/block_01400.tar.zst)`
+- **Block #01400**: `SHA-256: f11f7d... (placeholder telemetry record; no archive in the repository)`
 
 ---
 

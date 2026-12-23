@@ -54,7 +54,6 @@ $F_4$ Jordan routing guarantees that expert subspaces maintain exceptional symme
 4. J. F. Adams, *Lectures on Exceptional Lie Groups*, Univ. of Chicago Press (1996).
 5. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 6. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-7. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–6 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -107,7 +106,6 @@ Formally certified Casimir invariance provides a rigorous algebraic foundation f
 2. B. C. Hall, *Lie Groups, Lie Algebras, and Representations: An Elementary Introduction*, Springer GTM 222 (2015).
 3. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 4. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-5. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–4 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -151,7 +149,6 @@ Non-holonomic parameter constraints guarantee that speculative lookahead explore
 2. R. Bott and L. W. Tu, *Differential Forms in Algebraic Topology*, Springer GTM 82 (1982).
 3. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 4. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-5. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–4 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -200,7 +197,6 @@ Eighty million machine-certified steps demonstrate that deductive verification s
 
 1. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 2. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-3. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–2 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -252,7 +248,6 @@ Warp-level butterfly transposition enables seamless layout transitions between b
 6. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 7. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 8. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-9. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–8 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -307,7 +302,6 @@ Formally verified Maurer-Cartan closure guarantees that continuous memory state 
 2. B. C. Hall, *Lie Groups, Lie Algebras, and Representations: An Elementary Introduction*, Springer GTM 222 (2015).
 3. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 4. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-5. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–4 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -358,7 +352,6 @@ Zero-syscall polling turns asynchronous NVMe streaming into a purely memory-mapp
 6. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 7. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
 8. *io_uring_setup(2)*, Linux Programmer's Manual.
-9. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–8 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -406,7 +399,6 @@ $E_6$ projective routing eliminates token routing imbalances naturally through c
 4. J. F. Adams, *Lectures on Exceptional Lie Groups*, Univ. of Chicago Press (1996).
 5. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 6. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-7. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–6 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -461,7 +453,6 @@ Formally verified Pontryagin control principles establish that speculative rollo
 1. R. T. Q. Chen et al., *Neural Ordinary Differential Equations*, NeurIPS 31, arXiv:1806.07366 (2018).
 2. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-4. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–3 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -504,7 +495,6 @@ Ricci curvature flows provide an intrinsic geometric mechanism for regularizing 
 
 1. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 2. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-3. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–2 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 

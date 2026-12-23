@@ -95,7 +95,6 @@ When synthesized on the IMF SkyWater 130nm ASIC fabric, the $E_8$ honeycomb code
 3. R. T. Q. Chen et al., *Neural Ordinary Differential Equations*, NeurIPS 31, arXiv:1806.07366 (2018).
 4. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 5. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–5 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -174,7 +173,6 @@ When mapped to physical layout, the closed toroidal routing tracks act as discre
 3. I. M. Isaacs, *Character Theory of Finite Groups*, Academic Press (1976).
 4. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 5. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–5 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -268,7 +266,6 @@ theorem green_schwarz_anomaly_cancellation (tr_R2 tr_F2 : Int) (h : tr_R2 = tr_F
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -353,7 +350,6 @@ In the IMF SkyWater 130nm ASIC architecture, the 7-dimensional octonionic cross 
 6. J. F. Adams, *Lectures on Exceptional Lie Groups*, Univ. of Chicago Press (1996).
 7. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 8. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-9. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–8 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -460,7 +456,6 @@ Non-Archimedean rigid analytic geometry provides the exact algebraic substrate r
 2. M. S. Viazovska, *The sphere packing problem in dimension 8*, Ann. of Math. 185(3), 991–1015 (2017).
 3. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 4. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-5. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–4 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -554,7 +549,6 @@ In `imf/swiss_cheese_operad_pipeline.py`, bulk continuous rotations and boundary
 2. M. S. Viazovska, *The sphere packing problem in dimension 8*, Ann. of Math. 185(3), 991–1015 (2017).
 3. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 4. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-5. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–4 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -658,7 +652,6 @@ In `imf/modular_moonshine_pipeline.py`:
 2. M. S. Viazovska, *The sphere packing problem in dimension 8*, Ann. of Math. 185(3), 991–1015 (2017).
 3. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 4. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-5. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–4 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -753,7 +746,6 @@ In `imf/non_commutative_hodge_pipeline.py`:
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -860,7 +852,6 @@ The empirical results confirm that structuring recurrent hidden memory as Fukaya
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -881,7 +872,6 @@ The empirical results confirm that structuring recurrent hidden memory as Fukaya
 2. M. S. Viazovska, *The sphere packing problem in dimension 8*, Ann. of Math. 185(3), 991–1015 (2017).
 3. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 4. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-5. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–4 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 

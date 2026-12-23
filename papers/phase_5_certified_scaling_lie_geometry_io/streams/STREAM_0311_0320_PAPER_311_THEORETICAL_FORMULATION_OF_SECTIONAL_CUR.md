@@ -34,7 +34,6 @@ Optimizing neural networks on hyperbolic parameter manifolds requires strict mat
 2. M. Nickel and D. Kiela, *Poincaré Embeddings for Learning Hierarchical Representations*, NeurIPS 30 (2017).
 3. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 4. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-5. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–4 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -61,7 +60,6 @@ We analyze a double-buffered Direct-DMA paging architecture that completely over
 3. R. T. Q. Chen et al., *Neural Ordinary Differential Equations*, NeurIPS 31, arXiv:1806.07366 (2018).
 4. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 5. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–5 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -91,7 +89,6 @@ The exceptional Lie algebra $\mathfrak{e}_8$ is the largest finite-dimensional e
 6. J. F. Adams, *Lectures on Exceptional Lie Groups*, Univ. of Chicago Press (1996).
 7. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 8. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-9. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–8 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -120,7 +117,6 @@ Maintaining numerical energy conservation across thousands of sequential token p
 5. A. Gu and T. Dao, *Mamba: Linear-Time Sequence Modeling with Selective State Spaces*, arXiv:2312.00752 (2023).
 6. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 7. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-8. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–7 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -148,7 +144,6 @@ Forecasting the latent trajectory of drafting models during speculative decoding
 4. R. T. Q. Chen et al., *Neural Ordinary Differential Equations*, NeurIPS 31, arXiv:1806.07366 (2018).
 5. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 6. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-7. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–6 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -184,7 +179,6 @@ Total certified payload across 60 blocks comprises $1,194.1\text{ MB}$ of dedupl
 
 1. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 2. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-3. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–2 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -214,7 +208,6 @@ During autoregressive token generation, the batch size is strictly $M = 1$, conv
 6. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 7. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 8. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-9. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–8 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -244,7 +237,6 @@ When neural attention maps representations over closed loops in sequence context
 6. M. V. Berry, *Quantal phase factors accompanying adiabatic changes*, Proc. R. Soc. Lond. A 392, 45–57 (1984).
 7. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 8. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-9. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–8 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -270,7 +262,6 @@ We investigate multi-queue Direct-DMA architectures where independent NVMe compl
 2. *io_uring_setup(2)*, Linux Programmer's Manual.
 3. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 4. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-5. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–4 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -300,7 +291,6 @@ While the rational Cayley transform provides a fast first-order approximation to
 6. A. Hatcher, *Algebraic Topology*, Cambridge Univ. Press (2002).
 7. R. Bott and L. W. Tu, *Differential Forms in Algebraic Topology*, Springer GTM 82 (1982).
 8. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
-9. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–8 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 

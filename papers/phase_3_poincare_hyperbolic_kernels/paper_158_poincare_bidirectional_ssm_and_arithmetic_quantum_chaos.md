@@ -87,4 +87,3 @@ Bidirectional hyperbolic selective scan architectures and 4-way spatial cross-sc
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.

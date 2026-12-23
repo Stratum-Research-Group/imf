@@ -58,4 +58,3 @@ Formally verified Atiyah-Singer index theorems provide rigorous topological prot
 3. M. Karoubi, *K-Theory: An Introduction*, Springer-Verlag, Grundlehren der mathematischen Wissenschaften 226 (1978).
 4. D. Quillen, *Higher algebraic K-theory: I*, Lecture Notes in Mathematics 341, 85–147 (1973).
 5. A. Grothendieck, *Cohomologie l-adique et fonctions L (SGA 5)*, Lecture Notes in Mathematics 589, Springer-Verlag (1977).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.

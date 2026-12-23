@@ -92,7 +92,6 @@ With 100 universal domains established, interactive compiler test-time scaling a
 3. H. Cohn, A. Kumar, S. D. Miller, D. Radchenko, and M. Viazovska, *The sphere packing problem in dimension 24*, Annals of Mathematics 185(3), 1017–1033 (2017).
 4. A. A. Ungar, *Analytic Hyperbolic Geometry and Albert Einstein's Special Theory of Relativity*, World Scientific (2008).
 5. A. Vaswani et al., *Attention Is All You Need*, Advances in Neural Information Processing Systems 30 (2017).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -166,7 +165,6 @@ Empirical verification confirms:
 
 1. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 2. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-3. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–2 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -238,7 +236,6 @@ With speculative decoding invariants verified, MCTS full-set evaluation complete
 3. H. Cohn, A. Kumar, S. D. Miller, D. Radchenko, and M. Viazovska, *The sphere packing problem in dimension 24*, Annals of Mathematics 185(3), 1017–1033 (2017).
 4. A. A. Ungar, *Analytic Hyperbolic Geometry and Albert Einstein's Special Theory of Relativity*, World Scientific (2008).
 5. A. Vaswani et al., *Attention Is All You Need*, Advances in Neural Information Processing Systems 30 (2017).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -389,7 +386,6 @@ The complete autonomous IMF pipeline is verified:
 3. H. Cohn, A. Kumar, S. D. Miller, D. Radchenko, and M. Viazovska, *The sphere packing problem in dimension 24*, Annals of Mathematics 185(3), 1017–1033 (2017).
 4. A. A. Ungar, *Analytic Hyperbolic Geometry and Albert Einstein's Special Theory of Relativity*, World Scientific (2008).
 5. A. Vaswani et al., *Attention Is All You Need*, Advances in Neural Information Processing Systems 30 (2017).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -536,7 +532,6 @@ Cut-RSI (AETHER) demonstrates that Recursive Self-Improvement is not a speculati
 
 1. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 2. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-3. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–2 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -756,7 +751,6 @@ By scaling vocabulary resolution to 4,096 BPE tokens and training across an 11.6
 3. H. Cohn, A. Kumar, S. D. Miller, D. Radchenko, and M. Viazovska, *The sphere packing problem in dimension 24*, Annals of Mathematics 185(3), 1017–1033 (2017).
 4. A. A. Ungar, *Analytic Hyperbolic Geometry and Albert Einstein's Special Theory of Relativity*, World Scientific (2008).
 5. A. Vaswani et al., *Attention Is All You Need*, Advances in Neural Information Processing Systems 30 (2017).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -822,7 +816,6 @@ The combination of higher-dimensional Polytope Mixture-of-Experts and continuous
 1. R. T. Q. Chen et al., *Neural Ordinary Differential Equations*, NeurIPS 31, arXiv:1806.07366 (2018).
 2. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-4. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–3 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -906,7 +899,6 @@ By merging recursive hypercube fractal cell geometries with formally verified 8-
 3. H. Cohn, A. Kumar, S. D. Miller, D. Radchenko, and M. Viazovska, *The sphere packing problem in dimension 24*, Annals of Mathematics 185(3), 1017–1033 (2017).
 4. A. A. Ungar, *Analytic Hyperbolic Geometry and Albert Einstein's Special Theory of Relativity*, World Scientific (2008).
 5. A. Vaswani et al., *Attention Is All You Need*, Advances in Neural Information Processing Systems 30 (2017).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -993,7 +985,6 @@ By pairing Riemannian matrix-rotation updates along $SO(d)$ geodesics with fused
 2. B. C. Hall, *Lie Groups, Lie Algebras, and Representations: An Elementary Introduction*, Springer GTM 222 (2015).
 3. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 4. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-5. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–4 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 

@@ -84,4 +84,3 @@ With 100 universal domains established, interactive compiler test-time scaling a
 3. H. Cohn, A. Kumar, S. D. Miller, D. Radchenko, and M. Viazovska, *The sphere packing problem in dimension 24*, Annals of Mathematics 185(3), 1017–1033 (2017).
 4. A. A. Ungar, *Analytic Hyperbolic Geometry and Albert Einstein's Special Theory of Relativity*, World Scientific (2008).
 5. A. Vaswani et al., *Attention Is All You Need*, Advances in Neural Information Processing Systems 30 (2017).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.

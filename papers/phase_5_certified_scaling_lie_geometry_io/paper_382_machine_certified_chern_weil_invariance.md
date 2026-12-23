@@ -58,6 +58,5 @@ Formally verified Chern-Weil characteristic classes provide a mathematically rig
 6. C. Voisin, *Hodge Theory and Complex Algebraic Geometry I*, Cambridge Univ. Press (2002).
 7. P. Griffiths and J. Harris, *Principles of Algebraic Geometry*, Wiley (1978).
 8. I. M. Isaacs, *Character Theory of Finite Groups*, Academic Press (1976).
-9. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–8 are standard background literature for the topic; they are not claimed to establish this paper's own results.*

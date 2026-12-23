@@ -325,7 +325,7 @@ IMF incorporates an AST parser for formal proof certificates in `imf/domain_exec
 To build an unshakeable empirical foundation, IMF runs a background prover fleet comprising 20 parallel 1-million-step passes:
 - **Verified Steps to Date**: **Over 17,800,000 certified deductive proofs**.
 - **Average Verification Speed**: $1,400+\text{ theorems/sec}$.
-- **Archive Format**: Each 1M-step pass is compressed with `zstd -19` into `dist/gym_20m_corpus/gym_1m_pass_XX.tar.zst` with individual SHA-256 manifests.
+- **Archive Format**: Each 1M-step pass is compressed with `zstd -19` into `dist/gym_20m_corpus/gym_1m_pass_XX.tar.zst` with individual SHA-256 manifests; the archives were removed on 2026-12-23.
 
 ---
 

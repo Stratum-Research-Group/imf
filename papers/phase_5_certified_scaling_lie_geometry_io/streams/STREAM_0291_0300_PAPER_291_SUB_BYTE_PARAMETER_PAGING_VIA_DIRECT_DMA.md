@@ -51,7 +51,6 @@ Effective bus saturation reaches $13.20\text{ GB/s}$, proving that layer swappin
 3. A. Tseng et al., *QuIP#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks*, arXiv:2402.04396 (2024).
 4. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
 5. *io_uring_setup(2)*, Linux Programmer's Manual.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–5 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -100,7 +99,6 @@ Because the separation angle is bounded strictly below by $60^\circ$, no two exp
 3. R. T. Q. Chen et al., *Neural Ordinary Differential Equations*, NeurIPS 31, arXiv:1806.07366 (2018).
 4. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 5. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–5 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -148,7 +146,6 @@ Because each sweep strictly reduces remaining epistemic variance $\operatorname{
 1. R. Landauer, *Irreversibility and heat generation in the computing process*, IBM J. Res. Dev. 5(3), 183–191 (1961).
 2. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-4. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–3 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -209,7 +206,6 @@ The Lean 4 kernel verifies this module with 0 errors and 0 unproven axioms, prov
 2. M. S. Viazovska, *The sphere packing problem in dimension 8*, Ann. of Math. 185(3), 991–1015 (2017).
 3. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 4. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-5. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–4 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -263,7 +259,6 @@ The kernel compiles to `csrc/fused_blackwell_leech_mope.so` ($1.1\text{ MB}$) wi
 4. T. Dao et al., *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness*, NeurIPS 35, arXiv:2205.14135 (2022).
 5. P. Tillet, H.-T. Kung and D. Cox, *Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations*, Proc. MAPL (2019).
 6. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
-7. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–6 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -302,7 +297,6 @@ As theorem volume expands, lemma reuse curves follow a power-law distribution $f
 
 1. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 2. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-3. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–2 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -346,7 +340,6 @@ The proofs in `lean/UnbiasedQuantizationProof.lean` verify:
 6. R. Hartshorne, *Algebraic Geometry*, Springer GTM 52 (1977).
 7. J. S. Milne, *Étale Cohomology*, Princeton Univ. Press (1980).
 8. P. Deligne, *La conjecture de Weil I*, Publ. Math. IHÉS 43, 273–307 (1974).
-9. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–8 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -385,7 +378,6 @@ Because layer swap overhead is strictly $8.28\text{ ms} < 25\text{ ms}$ (typical
 5. *io_uring_setup(2)*, Linux Programmer's Manual.
 6. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 7. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-8. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–7 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -423,7 +415,6 @@ This guarantees exact orthogonality $R^T R = I$ and unit determinant $\det(R) = 
 4. A. Hatcher, *Algebraic Topology*, Cambridge Univ. Press (2002).
 5. R. Bott and L. W. Tu, *Differential Forms in Algebraic Topology*, Springer GTM 82 (1982).
 6. R. T. Q. Chen et al., *Neural Ordinary Differential Equations*, NeurIPS 31, arXiv:1806.07366 (2018).
-7. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–6 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -470,7 +461,6 @@ Tokens are embedded in continuous Lie-algebraic manifolds, factorized into discr
 3. A. Tseng et al., *QuIP#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks*, arXiv:2402.04396 (2024).
 4. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 5. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–5 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 

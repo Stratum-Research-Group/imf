@@ -44,7 +44,6 @@ Monograph 611 confirms the asymptotic mathematical and empirical stability of so
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -78,7 +77,6 @@ Monograph 612 confirms the asymptotic mathematical and empirical stability of so
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -112,7 +110,6 @@ Monograph 613 confirms the asymptotic mathematical and empirical stability of so
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -146,7 +143,6 @@ Monograph 614 confirms the asymptotic mathematical and empirical stability of so
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -180,7 +176,6 @@ Monograph 615 confirms the asymptotic mathematical and empirical stability of so
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -214,7 +209,6 @@ Monograph 616 confirms the asymptotic mathematical and empirical stability of so
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -248,7 +242,6 @@ Monograph 617 confirms the asymptotic mathematical and empirical stability of so
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -282,7 +275,6 @@ Monograph 618 confirms the asymptotic mathematical and empirical stability of so
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -316,7 +308,6 @@ Monograph 619 confirms the asymptotic mathematical and empirical stability of so
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -350,6 +341,5 @@ Monograph 620 confirms the asymptotic mathematical and empirical stability of so
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---

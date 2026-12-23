@@ -20,7 +20,8 @@ In distributed multi-agent systems, local optimizations frequently diverge into 
 We model agent belief spaces as a presheaf $\mathcal{F}$ over an open cover $\mathcal{U} = \{U_i\}$ representing local epistemic horizons. Agent interactions define a potential game whose local Nash equilibria correspond to global sections $\Gamma(\mathcal{U}, \mathcal{F})$ if and only if the obstruction class in ^1(\mathcal{U}, \mathcal{F})$ vanishes.
 
 ### 3. Verification and Empirical Findings
-Iterative dialectical refinement operators systematically annihilate 1-cocycles, driving the obstruction metric $\|\delta c\|$ exponentially to zero at a certified contraction rate $ho < 0.85$.
+Iterative dialectical refinement operators systematically annihilate 1-cocycles, driving the obstruction metric $\|\delta c\|$ exponentially to zero at a certified contraction rate $
+ho < 0.85$.
 
 ### 4. Conclusion
 Monograph 639 provides a rigorous cohomological foundation for decentralized consensus in sovereign reasoning swarms.
@@ -32,4 +33,3 @@ Monograph 639 provides a rigorous cohomological foundation for decentralized con
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.

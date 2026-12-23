@@ -75,6 +75,5 @@ The roadmap toward the **300 Million Steps Milestone** encompasses:
 6. D. Eisenbud, *Commutative Algebra with a View Toward Algebraic Geometry*, Springer GTM 150 (1995).
 7. E. Hairer, C. Lubich and G. Wanner, *Geometric Numerical Integration*, 2nd ed., Springer (2006).
 8. H. Yoshida, *Construction of higher order symplectic integrators*, Phys. Lett. A 150, 262–268 (1990).
-9. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–8 are standard background literature for the topic; they are not claimed to establish this paper's own results.*

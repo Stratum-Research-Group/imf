@@ -71,7 +71,6 @@ At 155M steps, proof lemma reuse exhibits an asymptotic power-law decay with exp
 2. R. Bott and L. W. Tu, *Differential Forms in Algebraic Topology*, Springer GTM 82 (1982).
 3. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 4. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-5. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–4 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -152,7 +151,6 @@ Fused bitplane FFNs remove the memory-bandwidth wall from generative autoregress
 4. T. Dao et al., *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness*, NeurIPS 35, arXiv:2205.14135 (2022).
 5. P. Tillet, H.-T. Kung and D. Cox, *Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations*, Proc. MAPL (2019).
 6. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
-7. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–6 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -251,7 +249,6 @@ When distilling higher-dimensional polytope models across projection operators $
 3. P. Deligne, *La conjecture de Weil I*, Publ. Math. IHÉS 43, 273–307 (1974).
 4. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 5. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–5 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -339,7 +336,6 @@ Polled `io_uring` completion queues establish the lowest-latency storage path cu
 3. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 4. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
 5. *io_uring_setup(2)*, Linux Programmer's Manual.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–5 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -426,7 +422,6 @@ Direct NVLink peer-to-peer polytope slicing allows treating multi-GPU systems as
 
 1. J. H. Conway and N. J. A. Sloane, *Sphere Packings, Lattices and Groups*, 3rd ed., Springer (1999).
 2. M. S. Viazovska, *The sphere packing problem in dimension 8*, Ann. of Math. 185(3), 991–1015 (2017).
-3. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–2 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -525,7 +520,6 @@ In sub-bit polytope quantization, high-dimensional weight spaces $\mathbb{R}^D$ 
 3. M. Karoubi, *K-Theory: An Introduction*, Springer-Verlag, Grundlehren der mathematischen Wissenschaften 226 (1978).
 4. D. Quillen, *Higher algebraic K-theory: I*, Lecture Notes in Mathematics 341, 85–147 (1973).
 5. A. Grothendieck, *Cohomologie l-adique et fonctions L (SGA 5)*, Lecture Notes in Mathematics 589, Springer-Verlag (1977).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -602,7 +596,6 @@ The 155M milestone establishes an unbroken link between formal algebraic geometr
 1. I. M. Isaacs, *Character Theory of Finite Groups*, Academic Press (1976).
 2. L. de Moura and S. Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 625–635 (2021).
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
-4. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–3 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -663,7 +656,6 @@ Analysis of proof graphs across all 160 blocks shows that proof tree branch fact
 3. M. Karoubi, *K-Theory: An Introduction*, Springer-Verlag, Grundlehren der mathematischen Wissenschaften 226 (1978).
 4. D. Quillen, *Higher algebraic K-theory: I*, Lecture Notes in Mathematics 341, 85–147 (1973).
 5. A. Grothendieck, *Cohomologie l-adique et fonctions L (SGA 5)*, Lecture Notes in Mathematics 589, Springer-Verlag (1977).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -738,7 +730,6 @@ Fused bitplane cross-attention eliminates the quadratic memory-bandwidth barrier
 6. A. Tseng et al., *QuIP#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks*, arXiv:2402.04396 (2024).
 7. T. Dao et al., *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness*, NeurIPS 35, arXiv:2205.14135 (2022).
 8. P. Tillet, H.-T. Kung and D. Cox, *Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations*, Proc. MAPL (2019).
-9. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 *Note: items 1–8 are standard background literature for the topic; they are not claimed to establish this paper's own results.*
 
@@ -841,6 +832,5 @@ In continuous neural manifold dynamics, the vanishing of higher cohomology group
 3. M. Karoubi, *K-Theory: An Introduction*, Springer-Verlag, Grundlehren der mathematischen Wissenschaften 226 (1978).
 4. D. Quillen, *Higher algebraic K-theory: I*, Lecture Notes in Mathematics 341, 85–147 (1973).
 5. A. Grothendieck, *Cohomologie l-adique et fonctions L (SGA 5)*, Lecture Notes in Mathematics 589, Springer-Verlag (1977).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---

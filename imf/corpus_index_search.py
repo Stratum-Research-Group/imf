@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import List, Dict, Any
 
 class CorpusIndexSearch:
-    def __init__(self, corpus_dir: str = "dist/gym_32b_corpus", manifest_path: str = "dist/IMF_32B_GRAND_CORPUS_MANIFEST.json"):
+    def __init__(self, corpus_dir: str = "dist/parquet_lake", manifest_path: str = "dist/IMF_32B_GRAND_CORPUS_MANIFEST.json"):
         self.corpus_dir = Path(corpus_dir)
         self.manifest_path = Path(manifest_path)
         self._manifest = {}

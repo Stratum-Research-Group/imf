@@ -17,7 +17,7 @@ Using the updated candidate pipeline ([imf/run_megagym_32b.py](../../../imf/run_
 - **Archive Path:** `dist/gym_32b_corpus/block_00012.tar.zst` (`25,471,891` bytes / `24.29 MiB`)
 - **Raw Stream SHA-256:** `4f6a50d39fb97fa32b5ddb6ca01f1233a033636a0b5f1b41d3e26a48a60e2803`
 - **Zstandard Archive SHA-256:** `db72d8b8fc272c6470cdd121c6cd5f7ae663b4f000e0be4ba17a480259f462b3`
-- **Cumulative Physically Measured Archive Total:** `12` blocks (`12,000,000` steps) in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
+- **Cumulative Manifest Block Total:** `28` blocks (`28,000,000` steps, status generated_step_records_unverified) in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
 ---
 

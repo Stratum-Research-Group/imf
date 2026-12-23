@@ -102,7 +102,6 @@ The Fused Poincaré KV-Cache demonstrates that auto-regressive hyperbolic decodi
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -186,7 +185,6 @@ Dual high-throughput GPU kernels and zero-axiom formal certification in arithmet
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -274,7 +272,6 @@ The integration of online-softmax Flash-Attention and Grouped-Query RoPE on hype
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -359,7 +356,6 @@ The combination of hyperbolic ALiBi length extrapolation, high-throughput MoE gr
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -442,7 +438,6 @@ Through block-tiled cross-attention decoding and single-pass dense MoE recombina
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -529,7 +524,6 @@ Gated non-Euclidean residual dynamics and continuous flow solvers achieve extrem
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -610,7 +604,6 @@ The combination of linear-time hyperbolic SSM recurrences, logarithmic-depth Vor
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -695,7 +688,6 @@ Bidirectional hyperbolic selective scan architectures and 4-way spatial cross-sc
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -786,7 +778,6 @@ Poincaré Differentiable Sorting provides an exact, continuous bridge between hy
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---
 
@@ -866,6 +857,5 @@ Integrating the Fused Symplectic Integrator into the IMF Continuous Flow reasoni
 3. S. Donaldson, *An application of gauge theory to four-dimensional topology*, Journal of Differential Geometry 18(2), 279–315 (1983).
 4. E. Witten, *Topological quantum field theory*, Communications in Mathematical Physics 117(3), 353–386 (1988).
 5. K. Kodaira, *On a differential-geometric method in the theory of analytic stacks*, Proc. Nat. Acad. Sci. 39(12), 1268–1273 (1953).
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.
 
 ---

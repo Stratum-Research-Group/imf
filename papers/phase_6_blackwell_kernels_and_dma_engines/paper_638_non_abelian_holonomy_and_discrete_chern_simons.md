@@ -18,8 +18,10 @@ Topological invariants offer robust protection against localized gradient noise 
 
 ### 2. Methodological Realization
 Given a discrete gauge connection  \in \mathfrak{su}(N)$ defined on 1-simplices, the Wilson loop holonomy along a closed cycle $\gamma$ is given by the path-ordered exponential:
-597863W(\gamma) = \mathcal{P} \exp \left( \oint_\gamma A_\mu dx^\mu ight)597863
-The discrete Chern-Simons action {CS} = rac{k}{4\pi} \int 	ext{Tr}\left( A \wedge dA + rac{2}{3} A \wedge A \wedge A ight)$ generates integer-valued winding invariants that remain invariant under continuous smooth deformations of the latent space.
+597863W(\gamma) = \mathcal{P} \exp \left( \oint_\gamma A_\mu dx^\mu 
+ight)597863
+The discrete Chern-Simons action {CS} = rac{k}{4\pi} \int 	ext{Tr}\left( A \wedge dA + rac{2}{3} A \wedge A \wedge A 
+ight)$ generates integer-valued winding invariants that remain invariant under continuous smooth deformations of the latent space.
 
 ### 3. Verification and Empirical Findings
 Numerical integration across multi-agent consensus paths proves that non-trivial holonomy eigenvalues remain invariant under continuous weight pruning up to 40% sparsity.
@@ -34,4 +36,3 @@ Monograph 638 demonstrates that topological gauge structures endow neural repres
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`), 2026.

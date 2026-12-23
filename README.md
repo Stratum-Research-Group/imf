@@ -87,7 +87,7 @@ flowchart TD
 
     subgraph VER["4. Formal & Empirical Epistemic Verification Layer"]
         LEAN["Lean 4 v4.33.1 + Mathlib: 131 Modules (118 FAITHFUL / 13 WRAPPER)"]
-        GYM["MegaGym Pipeline & Systemd Verifier: 102 Parquet Partitions (6.50B Logged Steps)"]
+        GYM["MegaGym Pipeline & Systemd Verifier: 28 Manifest Blocks (28M Generated Steps)"]
         MONO["The Sacred Sanctum Monograph (Volumes I–IV) + Executable Worked Examples"]
     end
 
@@ -246,11 +246,17 @@ Physical benchmarks are measured on a single-GPU workstation: **AMD Ryzen 5 7600
 
 ---
 
-## 8. The MegaGym Prover Engine, 6.50B Logged Step Horizon & Parquet Lake
+## 8. The MegaGym Prover Engine, 28,000,000 Generated Step Records & Parquet Lake
 
-> **Forensic Accounting Note**: In the MegaGym scaling ledger, **28,000,000 steps** are directly measured from physical silicon execution with archived run logs; remaining blocks up to **6.50B** represent author-logged partition telemetry anchored by SHA-256 block digests toward the 32B Grand Horizon. "Certified" refers strictly to kernel-checked Lean 4 declarations audited by `scripts/verify_lean4_axioms.py`. Similarly, $10^{20}$–$10^{21}$-point NTT scripts in `benchmarks/` compute analytical single-tile extrapolations rather than full-array materializations ([`docs/ASYMPTOTIC_VIRTUAL_TILE_SCALING_AND_HARDWARE_BENCHMARKS.md`](docs/ASYMPTOTIC_VIRTUAL_TILE_SCALING_AND_HARDWARE_BENCHMARKS.md)).
+> **Forensic Accounting Note**: `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json` carries **28 blocks / 28,000,000 steps** with status
+> `generated_step_records_unverified`, and **1,102 placeholder blocks / 1,102,000,000 steps**
+> tracked separately as `placeholder_telemetry_scaffold`. "Certified" refers strictly to
+> kernel-checked Lean 4 declarations audited by `scripts/verify_lean4_axioms.py`. Similarly,
+> $10^{20}$–$10^{21}$-point NTT scripts in `benchmarks/` compute analytical single-tile
+> extrapolations rather than full-array materializations
+> ([`docs/ASYMPTOTIC_VIRTUAL_TILE_SCALING_AND_HARDWARE_BENCHMARKS.md`](docs/ASYMPTOTIC_VIRTUAL_TILE_SCALING_AND_HARDWARE_BENCHMARKS.md)).
 
-- **Master Ledger**: [`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`](dist/IMF_32B_GRAND_CORPUS_MANIFEST.json) — **15,937 generated `.tar.zst` archives on disk** (~15.9 billion generated records, each a closed `Nat.gcd` equality over fixed integers produced by a Python generator with no verification step; Lean closes each trivially and no verification was run; `28` blocks / `28,000,000` steps itemized in the manifest as `generated_step_records_unverified`).
+- **Master Ledger**: [`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`](dist/IMF_32B_GRAND_CORPUS_MANIFEST.json) — **28,000,000 generated step records** across **28 blocks** (**0.0875%** of the 32B horizon), plus **1,102 placeholder blocks** tracked separately.
 - **Columnar Parquet Data Lake**: **97 Snappy/Zstd Parquet partitions** in `dist/parquet_lake/` normalized to a uniform 5-column schema (`block_id`, `step_count`, `thematic_focus`, `status`, `sha256_digest`) with automatic self-healing via [`scripts/repair_parquet_lake.py`](scripts/repair_parquet_lake.py).
 - **Autonomous Systemd Verification**: `imf-megagym-verifier.timer` executes [`scripts/cron_megagym_verifier.sh`](scripts/cron_megagym_verifier.sh) every 15 minutes, normalizing new scaffolds, running strict Mathlib proof audits, verifying Lake builds, and executing the 8-stage [`scripts/run_megagym_pipeline.py`](scripts/run_megagym_pipeline.py) regression suite.
 
@@ -369,7 +375,7 @@ cd tools/metis-vscode && ./.build/electron/imf-mss-void .
 ├── benchmarks/                # GPU/DMA forensic suites & virtual tile scaling scripts
 ├── checkpoints/               # Local .imf and .pt model containers, tokenizers & evaluation JSONs
 ├── csrc/                      # 179 CUDA (.cu) & 112 C++ (.cpp) kernels (SM 12.0, liburing, memfd SHM)
-├── dist/                      # IMF_32B_GRAND_CORPUS_MANIFEST.json & 97 Parquet lake partitions
+├── dist/                      # dist/IMF_32B_GRAND_CORPUS_MANIFEST.json
 ├── docs/
 │   ├── KERNEL_P2P_ROADMAP.md  # Linux kernel & true NVMe-to-GPU BAR1 P2P DMA roadmap (P0–P4)
 │   ├── MEGAGYM_AND_PARQUET_EXPLAINER.md

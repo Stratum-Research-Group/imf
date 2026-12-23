@@ -44,7 +44,6 @@ Monograph 641 confirms the asymptotic mathematical and empirical stability of so
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (\), 2026.
 
 ---
 
@@ -80,7 +79,6 @@ Monograph 642 validates fused causal self-attention acceleration on Blackwell SM
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (\), 2026.
 
 ---
 
@@ -117,7 +115,6 @@ Monograph 643 proves the adjoint-invariance of the Killing metric governing Lie-
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (\), 2026.
 
 ---
 
@@ -154,7 +151,6 @@ Monograph 644 establishes machine-checked proofs of symplectic alternation in th
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (\), 2026.
 
 ---
 
@@ -188,7 +184,6 @@ Monograph 645 demonstrates that SQPOLL kernel threads provide zero-syscall persi
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (\), 2026.
 
 ---
 
@@ -222,7 +217,6 @@ Monograph 646 provides an intuitive, high-fidelity visual explorer for non-Abeli
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (\), 2026.
 
 ---
 
@@ -258,7 +252,6 @@ Monograph 647 demonstrates that discrete exterior calculus guarantees topologica
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (\), 2026.
 
 ---
 
@@ -294,7 +287,6 @@ Monograph 648 establishes high-order operator splitting as a vital tool for long
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (\), 2026.
 
 ---
 
@@ -332,7 +324,6 @@ Monograph 649 provides a topological convergence proof for multi-agent dialectic
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (\), 2026.
 
 ---
 
@@ -370,6 +361,5 @@ Monograph 650 affirms the sovereign maturity and mathematical permanence of the 
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (\), 2026.
 
 ---

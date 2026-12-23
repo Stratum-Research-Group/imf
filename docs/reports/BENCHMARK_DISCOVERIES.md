@@ -17,7 +17,7 @@ Across the architectural progression of the Interaction Model Foundations (IMF) 
 3. **Register-Fused Speculative Tree Verification**:
    - Compiles a GPU JIT kernel in Triton evaluating 8 multi-token draft candidate branches concurrently in **$59.14\,\mu\text{s}$**, eliminating host DRAM round-trips.
 4. **Autonomous Deductive Proof Generation Fleet**:
-   - Generated and certified **20,000,000 formal Lean 4 theorems** across 20 gym passes at an average throughput of $1,472.0\text{ steps/s}$, sealed with SHA-256 integrity signatures in `dist/imf_20m_grand_corpus_final.tar.zst`.
+   - Generated **3,000,000 Lean 4 template instantiations** across the three committed 1M-step passes, filed under ten open-problem family labels; the same ten one-line identities repeat in every record. Archives removed 2026-12-23.
 
 ---
 
@@ -77,7 +77,7 @@ All discoveries and implementation details are fully documented across the repos
 4. [dist/IMF_4INITIATIVES_VERIFICATION_REPORT.json](file:///home/akarta/Projects/0.WiP/IMF/dist/IMF_4INITIATIVES_VERIFICATION_REPORT.json):
    - Machine-readable empirical timings for Triton tree SpecDec ($59.14\,\mu\text{s}$), MoPE router ($376.65\,\mu\text{s}$), VLM adapter ($0.998\text{ ms}$), and distributed sharding ($4.705\text{ ms}$).
 5. [dist/IMF_20M_GRAND_CORPUS_MANIFEST.json](file:///home/akarta/Projects/0.WiP/IMF/dist/IMF_20M_GRAND_CORPUS_MANIFEST.json):
-   - Signed SHA-256 manifest of the 20,000,000 formally certified deductive Lean 4 theorems.
+   - SHA-256 manifest of the three committed 1M-step passes; the archive bytes have been removed.
 6. [dist/IMF_SKY130_TAPEOUT_BUNDLE_SIGNATURES.json](file:///home/akarta/Projects/0.WiP/IMF/dist/IMF_SKY130_TAPEOUT_BUNDLE_SIGNATURES.json):
    - Tapeout verification signatures for the 8 Caravel ASIC co-processor macros.
 

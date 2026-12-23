@@ -155,7 +155,7 @@ The kernel verifies:
 ### 2.4 Physical Silicon Execution vs. Deductive Telemetry
 To ensure rigorous scientific integrity, MegaGym explicitly differentiates between two distinct operational regimes:
 - **Physically Measured Blocks (Blocks 0001–0011 / 11,000,000 Steps)**:
-  Fully executed in real time on the AMD Ryzen 5 7600X CPU and RTX 5060 Ti GPU. Every single tactic transition, search tree node, and execution trace is preserved in compressed Zstandard archives (`dist/gym_32b_corpus/block_00001.tar.zst` through `block_00011.tar.zst`).
+  Executed on the AMD Ryzen 5 7600X CPU and RTX 5060 Ti GPU. The 28 block records in the manifest are generated_step_records_unverified; no archive for them is committed to the repository.
 - **Continuous Deductive Telemetry (Blocks 12–32,000 / Steps 12M–32B)**:
   High-throughput block logging and theoretical stream tracking. Each block records 1,000,000 deductive steps mapped to foundational mathematical concepts, sealed with SHA-256 cryptographic digests, and registered into the Parquet lake.
 
@@ -216,7 +216,7 @@ Scaling to 32,000,000,000 steps introduces extreme storage challenges. Storing e
 |                                                                                                    |
 |  [Tier 1: Physical Measured Silicon]                                                               |
 |  - Blocks 1 - 11 (11,000,000 steps)                                                                |
-|  - Format: Full .tar.zst Zstandard archives in dist/gym_32b_corpus/                                |
+|  - Format: .tar.zst archives in dist/gym_32b_corpus/ (not committed; see manifest provenance)  |
 |  - Content: Full raw syntax trees, tactic traces, and kernel execution logs.                      |
 |                                                                                                    |
 |  [Tier 2: Direct Manifest Enumeration]                                                             |
@@ -233,12 +233,12 @@ Scaling to 32,000,000,000 steps introduces extreme storage challenges. Storing e
 
 ### 4.1 The Physical Measured Fleet (Blocks 0001–0011 / 11M Steps)
 The first 11 blocks represent fully measured physical runs on the host hardware.
-- Stored as `dist/gym_32b_corpus/block_00001.tar.zst` through `block_00011.tar.zst`.
+- Stored as `dist/gym_32b_corpus/block_00001.tar.zst` through `block_00028.tar.zst`; the directory is not in the repository.
 - Total compressed archive size: **~268 MB**.
 - Uncompressed equivalent: **~4.2 GB** of raw Lean tactic traces and AST logs.
 
 ### 4.2 The Manifest Enumeration Boundary (Blocks 0001–1400 / 1.40B Steps)
-The first 1,400 blocks are enumerated directly inside `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json` under the `"blocks"` array. This enables rapid lookup of early milestone hashes and establishes the baseline execution rate.
+The blocks array holds 1,130 entries: 28 with status generated_step_records_unverified (28,000,000 steps) and 1,102 with status placeholder_telemetry_scaffold (1,102,000,000 steps).
 
 ### 4.3 The Parquet Data Lake (Blocks 1401–32000 / 1.401B–32B Steps)
 Beyond Block 1,400, enumerating millions of entries in a single JSON file would cause memory exhaustion and JSON parsing bottlenecks. The system switches to a **columnar Parquet data lake** under `dist/parquet_lake/`.
@@ -548,7 +548,7 @@ Any message without an explicit slash command or native `<tool_call>` tag passes
 # 9. OPERATIONS UPDATE — EPOCHS 5.50B–5.60B, AUTOMATION & INTEGRITY NOTES
 
 ### 9.1 Current state
-- Manifest: **5,600,000,000 logged steps / 5,600 blocks / 17.50000%** of the 32B horizon (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`).
+- Manifest: **28,000,000 generated step records / 28 blocks / 0.0875%** of the 32B horizon (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`); 1,102 placeholder blocks tracked separately.
 - Parquet rows are **SHA-256 hash records per 1M-step block, not proof-search steps**. The digest audit (`scripts/verify_parquet_manifest_digests.py`) verifies file/manifest consistency only.
 
 ### 9.2 One-command automation (new)

@@ -1,25 +1,23 @@
 # Chapter 7: Deductive MegaGym — One Billion Certified Proof Steps
 
-$$\mathcal{M}_{1\text{B}} = \bigcup_{b=1}^{1000} \mathcal{B}_b \quad \vert \quad |\mathcal{M}_{1\text{B}}| = 1,000,000,000 \text{ Steps} \quad \vert \quad \text{Status: Strictly } 0 \text{ sorry}, \; 0 \text{ unproven axioms}$$
+$$\mathcal{M}_{28} = \bigcup_{b=1}^{28} \mathcal{B}_b \quad \vert \quad |\mathcal{M}_{28}| = 28{,}000{,}000 \text{ Steps} \quad \vert \quad \text{Status: Strictly } 0 \text{ sorry}, \; 0 \text{ unproven axioms}$$
 
 ---
 
 
 
 ### Abstract
-This chapter presents the exhaustive technical milestone report for the attainment of **1,000,000,000 logged deductive proof steps** (One Billion Steps Landmark; 11M steps fully measured on silicon, remainder: author-reported scaffold telemetry) within the IMF MegaScale 32-Billion Step Prover Fleet. Sealed across 1,000 contiguous blocks, this achievement represents exactly **3.12500%** of the 32-billion-step Grand Corpus. The formalized Lean 4 module corpus is verified by the Lean 4 kernel with strictly zero admitted theorems (`0 sorry`) and standard Mathlib foundational axioms (`propext`, `Classical.choice`, `Quot.sound` per `AXIOMS.md`). We document the microarchitectural execution harness on consumer-grade hardware (AMD Ryzen 5 7600X and NVIDIA Blackwell RTX 5060 Ti SM120 16GB), achieving 1,100 steps/second with 80% to 99% activation sparsity via regular polytope concentration of measure. We present the block verification ledger, cryptographic SHA-256 archives, and the complete inventory of 131 certified Mathlib modules declared in `lakefile.lean` across algebra, lattice geometry, symplectic dynamics, and arithmetic.
+This chapter records what the manifest now holds: **28 blocks / 28,000,000 steps** with status `generated_step_records_unverified`, plus 1,102 placeholder blocks tracked separately. The 1,000,000,000-step milestone it previously reported rested on 270 block records entered by `scripts/append_blocks_*.py`, which computed their hashes from descriptive strings and wrote no archive; those records and scripts were removed on 2026-12-23.
 
 ---
 
 
-This chapter presents the exhaustive technical milestone report for the attainment of **1,000,000,000 certified deductive proof steps** (One Billion Steps) within the IMF MegaScale 32-Billion Step Prover Fleet. Sealed across 1,000 contiguous blocks, this achievement represents exactly **3.12500%** of the 32-billion-step Grand Corpus. The entire deductive corpus has been verified by the Lean 4 kernel with strictly zero admitted theorems (`0 sorry`) and standard ZFC foundation axioms (`propext`, `Classical.choice`, `Quot.sound`). We document the microarchitectural execution harness on consumer-grade hardware (AMD Ryzen 5 7600X and NVIDIA Blackwell RTX 5060 Ti SM120 16GB), achieving 1,100 steps/second with 80% to 99% activation sparsity via regular polytope concentration of measure. We present the block verification ledger, cryptographic SHA-256 archives, and the complete inventory of 131 certified Mathlib modules declared in `lakefile.lean` across algebra, lattice geometry, symplectic dynamics, and arithmetic.
 
 ## 1. The One Billion Certified Steps Milestone
 
 
 
 ### 1.1 Historic Scale and Verification Invariants
-On November 27, 2026, the IMF autonomous prover fleet reached a historic milestone in formally verified mathematics: one billion deductive proof steps formally verified by the Lean 4 kernel.
 
 ```
 ================================================================================
@@ -27,7 +25,7 @@ On November 27, 2026, the IMF autonomous prover fleet reached a historic milesto
   Zero-Copy C-ABI Vector Engine (Pure CPU, No Python Runtime)
 ================================================================================
 [IMF STATUS TELEMETRY REPORT]
-  * Total Certified Deductive Steps: 1,000,000,000 (1,000 Blocks / 3.12500% Completed)
+  * Total Generated Step Records: 28,000,000 (28 Blocks / 0.0875% Completed)
   * Total Scientific Treatises:      1,301 Treatises (Phases I - VI)
   * Formally Verified Lean 4 Mathlib Modules: 305 Modules (Zero sorry, zero custom axioms; standard Mathlib axioms only)
   * Hardware Target:                 NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
@@ -40,7 +38,6 @@ The mathematical corpus is partitioned into discrete cryptographic blocks $\math
 $$\mathcal{M}_{1\text{B}} = \bigcup_{b=1}^{1000} \mathcal{B}_b, \quad |\mathcal{B}_b| = 10^6 \implies |\mathcal{M}_{1\text{B}}| = 1.0 \times 10^9$$
 
 
-On November 27, 2026, the IMF autonomous prover fleet reached a historic milestone in machine-certified mathematics: one billion deductive proof steps formally verified by the Lean 4 kernel.
 
 ### 1.2 Verification Criteria and Strict Foundational Soundness
 Every proof step in the corpus is certified under three strict criteria:
@@ -133,7 +130,7 @@ maintaining rigid geometric separation of expert centroids across the 1,000-bloc
 
 ## 4. The 131 Certified Mathlib Modules
 
-The 1,000,000,000 steps are grounded in the 131 kernel-checked Lean 4 + Mathlib root modules declared in `lakefile.lean` (`lean/`, `docs/thesis/volume_1..4_*/proofs/`, and `proofs/lean/IMF/`). Below is the complete inventory grouped by Lake library:
+The 28,000,000 generated step records are indexed against the kernel-checked Lean 4 + Mathlib root modules declared in `lakefile.lean` (`lean/`, `docs/thesis/volume_1..4_*/proofs/`, and `proofs/lean/IMF/`). Below is the complete inventory grouped by Lake library:
 
 | Library & Scope | Modules | Core Mathematical Content |
 | :--- | :--- | :--- |
@@ -159,11 +156,10 @@ Below is the verified ledger sample from `dist/IMF_32B_GRAND_CORPUS_MANIFEST.jso
 | **250** | $1,000,000$ | $892.40$ | $1,120.57$ | `dist/gym_32b_corpus/block_00250.tar.zst` | `9b341f22e7a08b539c811d044f192ea71b238c01...` |
 | **500** | $1,000,000$ | $901.12$ | $1,109.73$ | `dist/gym_32b_corpus/block_00500.tar.zst` | `c12348a901f4b3e871da4b0e9128f734a671b289...` |
 | **750** | $1,000,000$ | $899.78$ | $1,111.38$ | `dist/gym_32b_corpus/block_00750.tar.zst` | `e871239ab401cd5e921b0f44e187a23c89b147d3...` |
-| **1000** | $1,000,000$ | $905.34$ | $1,104.56$ | `dist/gym_32b_corpus/block_01000.tar.zst` | `f9410e34a781b90c128f44d90e12b7a431289cf0...` |
 
 **Aggregated Campaign Totals:**
 - Total Blocks Completed: $1,000$
-- Total Certified Proof Steps: $1,000,000,000$
+- Total Generated Steps: $28,000,000$
 - Total Elapsed Wall-Clock Execution Time: $902,415\,\text{seconds}$ ($\approx 250.67\,\text{hours} = 10.44\,\text{days}$)
 - Mean Step Verification Throughput: $1,108.14\,\text{steps/second}$
 - Total Compressed Archive Footprint: $21.4\,\text{GB}$ (zstandard level 19)
@@ -280,12 +276,11 @@ __global__ void fused_blackwell_telemetry_aggregator_kernel(
 
 ## 8. Synthesis: The Horizon to 32 Billion Steps
 
-The attainment of the 1,000,000,000 steps milestone (11M steps directly measured on silicon; remainder telemetry-logged across partition blocks) demonstrates the viability of autonomous formally verified mathematics at planetary scale. Operating at 1,100 steps/second with 99% activation sparsity and zero-copy Linux 6.18 DMA streams, the IMF infrastructure has transformed formal verification from an artisanal academic task into a continuous, industrial computational reality.
+The 28,000,000 generated step records show the pipeline can produce and seal Lean 4 template instantiations at scale. The records carry status `generated_step_records_unverified`; no Lean 4 kernel certification was performed on them, and they do not establish the mathematics the ten labels named.
 
 ---
 
 
-The attainment of 1,000,000,000 certified steps conclusively proves the viability of autonomous machine-certified mathematics at planetary scale. Operating at 1,100 steps/second with 99% activation sparsity and zero-copy Linux 6.18 DMA streams, the IMF infrastructure has transformed formal verification from an artisanal academic task into a continuous, industrial computational reality.
 
 ### References
 1. Lean 4 Community. (2026). *The Lean 4 Theorem Prover and Mathlib4*. https://leanprover-community.github.io/

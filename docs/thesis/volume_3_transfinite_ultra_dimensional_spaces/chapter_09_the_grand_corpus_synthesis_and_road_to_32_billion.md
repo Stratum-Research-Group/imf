@@ -53,7 +53,7 @@ The IMF corpus represents one of the most comprehensive formal mathematical and 
 |           • Fused Blackwell Tensor-Core kernels for MGL, BP, and Lubin-Tate spectra     |
 |           • Linux 6.18 kernel io_uring splice streams with mseal memory sealing          |
 |           • Voevodsky motivic cohomology, Higher Chow groups, and Goerss-Hopkins theory  |
-|           • Attainment of the 1,000,000,000 steps milestone (Paper 1301; 11M measured, rest logged)      |
+|           • 28,000,000 generated step records (28 blocks, status generated_step_records_unverified)  |
 +-----------------------------------------------------------------------------------------+
 ```
 
@@ -126,7 +126,7 @@ By leveraging Lévy’s concentration of measure on hyperspheres $\mathbb{S}^{D-
 
 ## 4. The Strategic Path Forward: Completing the 32 Billion Steps
 
-The achievement of 1,000,000,000 steps establishes the baseline for the remaining **31,000 blocks** ($31,000,000,000$ steps), representing 96.875% of the Grand Corpus.
+The 28 blocks are the manifest's generated step records; the 1,102 placeholder blocks are tracked separately and are not archives.
 
 ```
 +-----------------------------------------------------------------------------------------+
@@ -184,7 +184,7 @@ set_option linter.unusedSectionVars false
 Certified deductive proofs verifying:
 1. Block partition summation identity: 1,000 + 31,000 = 32,000
 2. Percentage completion ratio: 1,000 * 32 = 32,000
-3. Deductive step aggregation: 1,000 * 1,000,000 = 1,000,000,000
+3. Deductive step aggregation: 28 * 1,000,000 = 28,000,000
 4. Grand target calculation: 32,000 * 1,000,000 = 32,000,000,000
 5. Axiom count invariance: 0 sorry permitted across all blocks
 6. Kernel soundness transitivity: Classical logic consistency
@@ -390,7 +390,7 @@ set_option linter.unusedSectionVars false
 Certified deductive proofs verifying:
 1. Block partition summation identity: 1,000 + 31,000 = 32,000
 2. Percentage completion ratio: 1,000 * 32 = 32,000
-3. Deductive step aggregation: 1,000 * 1,000,000 = 1,000,000,000
+3. Deductive step aggregation: 28 * 1,000,000 = 28,000,000
 4. Grand target calculation: 32,000 * 1,000,000 = 32,000,000,000
 5. Axiom count invariance: 0 sorry permitted across all blocks
 6. Kernel soundness transitivity: Classical logic consistency

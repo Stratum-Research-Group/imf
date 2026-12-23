@@ -70,7 +70,7 @@
   - **Volume IV (*Memory in Silicon*)**: `16,190` lines across `177+` chapters, `2` Mathlib modules, `3` verified worked examples (`verify_vol4_worked_examples.py`).
 - **Lean 4 (`v4.33.1`) & MegaGym Corpus**:
   - **454+ Lean 4 modules** (`211` in `lean/`, `156` in `lean_pilot/Pilot/`, `87` in `docs/thesis/`), `0 sorry`, `0` custom axioms (`propext`, `Classical.choice`, `Quot.sound` per `AXIOMS.md`), classified under `PROVED`, `MODEL`, `STATED` (`proof_wanted`), and `NOTES` / `keep-core`.
-  - **6,250,000,000 logged steps** across **6,250 sealed blocks** (`19.53125%` of the 32B horizon; `23M` directly measured on silicon, remainder logged across `97` 5-column Parquet partitions in `dist/parquet_lake/`), audited every 15 minutes by `imf-megagym-verifier.timer`.
+  - **28,000,000 generated step records** across **28 blocks** (`0.0875%` of the 32B horizon; status `generated_step_records_unverified`, archives not committed; 1,102 further blocks are `placeholder_telemetry_scaffold`), audited every 15 minutes by `imf-megagym-verifier.timer`.
 
 ---
 

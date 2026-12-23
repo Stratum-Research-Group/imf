@@ -18,7 +18,9 @@ In decentralized reasoning swarms, disagreements between local agents manifest a
 
 ### 2. Methodological Realization
 By equipping the cochain complex with the supremum norm $\|c\|_\infty = \sup_{i, j} \|c_{ij}\|$, we demonstrate that the Metacognitive Interrogation operator (Observer Check $	o$ Devil's Advocate $	o$ Grounded Synthesis) induces a contraction:
-658732\|\delta c^{(t+1)}\| \le ho \|\delta c^{(t)}\|, \quad ho < 0.82658732
+658732\|\delta c^{(t+1)}\| \le 
+ho \|\delta c^{(t)}\|, \quad 
+ho < 0.82658732
 annihilating obstruction classes exponentially fast.
 
 ### 3. Verification and Empirical Findings
@@ -34,4 +36,3 @@ Monograph 649 provides a topological convergence proof for multi-agent dialectic
 3. The mathlib Community, *The Lean Mathematical Library*, Proc. CPP 2020, 367–381 (2020).
 4. NVIDIA, *CUDA C++ Programming Guide*, https://docs.nvidia.com/cuda/cuda-c-programming-guide/.
 5. J. Axboe, *Efficient IO with io_uring* (2019), https://kernel.dk/io_uring.pdf.
-6. Stratum Research Group, *IMF Machine-Certified Proof Corpus and Grand Corpus Manifest* (\), 2026.

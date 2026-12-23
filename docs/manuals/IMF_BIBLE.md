@@ -154,7 +154,7 @@ The **MegaGym 32B Step Prover Fleet** represents an autonomous, silicon-bound au
 
 ## 4.2 Sealed Block Ledger (Blocks 01–11)
 
-All sealed blocks are permanently archived under `dist/gym_32b_corpus/` using high-ratio Zstandard (`.tar.zst`) compression, cataloged in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`:
+The 28 generated block records are cataloged in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json` with status generated_step_records_unverified; their archives are not committed to the repository:
 
 ```
 +-------+--------------+-------------+---------------+-------------------+------------------------------------------------------------------+
@@ -181,7 +181,7 @@ All sealed blocks are permanently archived under `dist/gym_32b_corpus/` using hi
 To verify the cryptographic validity of any block independently, run:
 
 ```bash
-sha256sum dist/gym_32b_corpus/block_00011.tar.zst
+sha256sum dist/gym_32b_corpus/block_00028.tar.zst
 # Output matches manifest "archive_sha256":
 # d854bcf782803bba61d844c8038b15e34749f993d05ea014a40d58853b0e3592
 ```
@@ -405,7 +405,7 @@ To maintain continuous innovation across IMF and Metis-VSCode, the following 7 p
 ```
 
 1. **In-Editor Inline Diff Injection (`FastApply` Bridge)**: Directly connects `/v1/sandbox/diff` with Void's `editCodeService.showDiffs()`.
-2. **Auto-Trigger MegaGym Block 12 Prover Execution**: Adds an asynchronous trigger button to `IMFMegaGymViewPane` to dispatch `scripts/megagym_32b_block_prover.py` for Block 12 and immediately archive to `dist/gym_32b_corpus/block_00012.tar.zst`.
+2. **Auto-Trigger MegaGym Block Prover Execution**: Adds an asynchronous trigger button to `IMFMegaGymViewPane` to dispatch `scripts/megagym_32b_block_prover.py` for the next block and archive it to `dist/gym_32b_corpus/`.
 3. **Paged Memory Compression for Concurrent 70B & 100B Inference**: Integrates a virtual memory pager that swaps 8D PLQ and 24D Leech lattice tensor pages between host RAM and the 16GB RTX 5060 Ti GDDR7 buffer in under 10 milliseconds.
 4. **Real-Time Lean 4 Proof Status Gutter Badges**: Binds the editor's text-change listener to `/v1/verify/lean` to show interactive verification badges on theorem headers.
 5. **Sovereign Codebase Semantic Search (`@imf` Provider)**: Pre-computes 576D embeddings for all repository files into an in-memory cosine index for sub-millisecond `@workspace` symbol retrieval.

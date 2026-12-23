@@ -71,7 +71,7 @@ The gym is not merely an external benchmark; it directly powers internal IMF arc
 
 1. **Architectural Invariant Certification ([lean/IMF/ArchitecturalInvariants.lean](file:///home/akarta/Projects/0.WiP/IMF/lean/IMF/ArchitecturalInvariants.lean))**:
    - Theorems proved in the gym are translated into permanent architectural invariants.
-   - For example, the `Landauer-ReversibleFlow` theorem guarantees that the continuous Lie Cayley transform preserves $|\det Q| = 1$, which is verified at runtime in `imf/serving_daemon.py` to prevent state energy explosion during long-context inference ($100\text{k}+$ tokens).
+   - For example, the `Landauer-ReversibleFlow` family label was attached to a Lean identity (`det_j * 1 = 1` under `det_j = 1`), which proves nothing about the Cayley transform's runtime behaviour in `imf/serving_daemon.py`.
    - Paxos quorum intersection theorems guarantee lockless distributed shared memory safety in `imf/run_distributed_cluster.py`.
 
 2. **Recursive Self-Improvement (RSI) Experience Buffer**:

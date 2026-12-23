@@ -77,7 +77,7 @@ When tracking billions of steps across thousands of blocks, storing raw text or 
 
 ```
 dist/
-├── IMF_32B_GRAND_CORPUS_MANIFEST.json  # Master index (Blocks 1–1,400)
+├── IMF_32B_GRAND_CORPUS_MANIFEST.json  # Master index (28 blocks + 1,102 placeholders)
 └── parquet_lake/                       # High-density Parquet lake (Blocks 1,401–2,800+)
     ├── blocks_1401_1450.parquet
     ├── blocks_1451_1500.parquet

@@ -50,7 +50,7 @@ Formalized in `lean/MotivicColmezTateConjectureProof.lean` as a self-contained s
 - **io_uring Engine**: `benchmarks/benchmark_iouring_flow_controller.py`
 - **Interactive 3D Visualizer**: `docs/visualizers/colmez_period_torus.html`
 - **Parquet Archive**: `dist/parquet_lake/blocks_3101_3150.parquet`
-- **Manifest**: `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json` (3,150,000,000 steps)
+- **Manifest**: `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json` (28,000,000 generated step records)
 
 ---
 

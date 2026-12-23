@@ -243,7 +243,7 @@ To decouple inference from discrete GPU availability, the core mathematical oper
 IMF rejects unverified natural language reasoning as an authoritative signal. The architecture incorporates native execution oracles:
 - **Zero-Axiom Lean 4**: Disassembles Lean proofs with `#print axioms` to ensure no `sorry` placeholders, unproven axioms, or logical bypasses exist beyond `propext`, `Classical.choice`, and `Quot.sound`.
 - **Native Compilers**: Invokes sandboxed gcc/clang, rustc, and nasm subprocesses for immediate runtime verification of code solutions.
-- **Continuous Fleet Output**: The background prover fleet (`imf/run_20x_1m_gyms.py`) has generated and verified **over 17,800,000 deduction steps** archived with cryptographic integrity in `dist/gym_20m_corpus/`.
+- **Continuous Fleet Output**: The background prover fleet (`imf/run_20x_1m_gyms.py`, removed 2026-12-23) generated 3,000,000 Lean 4 template instantiations across three 1M-step passes, filed under ten open-problem family labels; the archives have been removed.
 
 ---
 

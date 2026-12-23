@@ -335,7 +335,6 @@ IMF/
 ├── dist/                             # Sealed archives, GDSII streams, and compendiums
 │   ├── imf_preprint.pdf              # 125-Treatise Unified Monograph PDF (7.7 MB)
 │   ├── polytope_viewer.html          # Interactive 3D WebGPU/Three.js polytope visualizer
-│   ├── gym_20m_corpus/               # 20M-Step Formal Prover Gym verified datasets
 │   └── imf_sky130_multi_macro_tapeout_bundle.tar.zst # Signed GDSII tapeout bundle
 ├── imf/                              # Core Python framework
 │   ├── berkovich_rigid_analytic_pipeline.py # Paper 125 Non-Archimedean verifier

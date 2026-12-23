@@ -55,10 +55,6 @@
   "distinct_statement_texts_per_family_after_name_removed": 1
  },
  "gym2_shared_templates_with_1m_gym": [
-  "YangMills-SpectralGap",
-  "BSD-EllipticRank",
-  "Hodge-AlgebraicCycles",
-  "Riemann-SpectralZeros"
  ],
  "unified_manifest": {
   "engine_string": "Lean 4 Core v4.16.0 (Zero External Axioms)",
