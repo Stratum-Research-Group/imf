@@ -137,7 +137,7 @@ def build_ch7_section4_markdown() -> tuple[str, int, dict[str, list[str]]]:
     lines = [
         f"## 4. The {total} Certified Mathlib Modules",
         "",
-        f"The 1,000,000,000 steps are grounded in the {total} kernel-checked Lean 4 + Mathlib root modules declared in `lakefile.lean` (`lean/`, `docs/thesis/volume_1..4_*/proofs/`, and `proofs/lean/IMF/`). Below is the complete inventory grouped by Lake library:",
+        f"The 28,000,000 generated step records are grounded in the {total} kernel-checked Lean 4 + Mathlib root modules declared in `lakefile.lean` (`lean/`, `docs/thesis/volume_1..4_*/proofs/`, and `proofs/lean/IMF/`). Below is the complete inventory grouped by Lake library:",
         "",
         "| Library & Scope | Modules | Core Mathematical Content |",
         "| :--- | :--- | :--- |",

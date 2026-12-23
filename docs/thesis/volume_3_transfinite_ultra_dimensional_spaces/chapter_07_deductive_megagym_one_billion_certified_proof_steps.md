@@ -130,7 +130,7 @@ maintaining rigid geometric separation of expert centroids across the 1,000-bloc
 
 ## 4. The 131 Certified Mathlib Modules
 
-The 28,000,000 generated step records are indexed against the kernel-checked Lean 4 + Mathlib root modules declared in `lakefile.lean` (`lean/`, `docs/thesis/volume_1..4_*/proofs/`, and `proofs/lean/IMF/`). Below is the complete inventory grouped by Lake library:
+The 28,000,000 generated step records are grounded in the 131 kernel-checked Lean 4 + Mathlib root modules declared in `lakefile.lean` (`lean/`, `docs/thesis/volume_1..4_*/proofs/`, and `proofs/lean/IMF/`). Below is the complete inventory grouped by Lake library:
 
 | Library & Scope | Modules | Core Mathematical Content |
 | :--- | :--- | :--- |
