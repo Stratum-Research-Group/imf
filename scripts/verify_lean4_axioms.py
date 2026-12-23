@@ -139,8 +139,16 @@ for m in re.finditer(r"depends on axioms:\s*\[([^\]]*)\]", build_combined, flags
 for _ in re.finditer(r"does not depend on any axioms", build_combined):
     build_seen += 1
     axiom_checked += 1
-if build_seen == 0:
-    axiom_failures.append(("lake_build", "cached build emitted 0 `#print axioms` responses; run `lake clean` to force elaboration"))
+expected_build_prints = 0
+for _dir in [LEAN_DIR, THESIS_DIR, PROOFS_DIR]:
+    if os.path.isdir(_dir):
+        for _root, _, _files in os.walk(_dir):
+            for _fn in _files:
+                if _fn.endswith(".lean"):
+                    with open(os.path.join(_root, _fn), "r", encoding="utf-8") as _f:
+                        expected_build_prints += len(re.findall(r"^\s*#print\s+axioms\b", _f.read(), flags=re.M))
+if build_seen != expected_build_prints:
+    axiom_failures.append(("lake_build", f"expected {expected_build_prints} `#print axioms` responses from lake build, got {build_seen}; run `lake clean` to force elaboration"))
 
 
 def _partition_non_colliding(targets):
