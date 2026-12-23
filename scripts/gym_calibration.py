@@ -892,6 +892,12 @@ def build_report(header: Dict[str, Any], records: List[Dict[str, Any]], controls
             a("- rec %03d, %s: %s" % (f["record_idx"], f.get("failure_stage"), (f.get("failure_detail") or "")[:200]))
         a("")
     trivial = header["failures_by_stage"].get("G2", 0)
+    non_trivial_denom = max(0, len(records) - trivial)
+    sealed_nontrivial_pct = round(100.0 * header["records_passed"] / non_trivial_denom, 2) if non_trivial_denom else 0.0
+    sealed_total_pct = round(100.0 * header["records_passed"] / len(records), 2) if records else 0.0
+    header["non_trivial_denominator"] = non_trivial_denom
+    header["sealed_over_non_trivial_pct"] = sealed_nontrivial_pct
+    header["sealed_over_total_pct"] = sealed_total_pct
     c1_limit = max(5, int(round(0.025 * max(1, len(records)))))
     if len(records) < 200:
         c1_verdict = "informational: the protocol's bar is 5 in 200, this block has %d" % len(records)
@@ -903,6 +909,8 @@ def build_report(header: Dict[str, Any], records: List[Dict[str, Any]], controls
     a("|---|---|---|")
     a("| C1, statements already closed by decide/norm_num/rfl | %d of %d | %s |"
       % (trivial, len(records), c1_verdict))
+    a("| Sealed / non-trivial denominator (`total - G2`) | %d of %d | %.2f%% (%.2f%% over total %d) |"
+      % (header["records_passed"], non_trivial_denom, sealed_nontrivial_pct, sealed_total_pct, len(records)))
     a("| C3, controls rejected | %d of %d | %s |"
       % (header["control_records_rejected"], header["control_record_count"],
          "pass" if header["control_records_rejected"] == header["control_record_count"] else "FAIL: the gate is broken"))
