@@ -21,8 +21,8 @@ VOLS = [
 ]
 
 def md_to_latex(md_content, title):
-    # Strip HTML tags
-    clean = re.sub(r'<[^>]+>', '', md_content)
+    # Strip HTML tags without touching math comparisons like $0 < \beta < ...$
+    clean = re.sub(r'</?[a-zA-Z][^>]*>', '', md_content)
     
     # Header replacement
     clean = re.sub(r'^#\s+(.*)', r'\\chapter{\1}', clean, flags=re.M)
