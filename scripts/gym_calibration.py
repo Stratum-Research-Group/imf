@@ -45,7 +45,9 @@ from typing import Any, Dict, List, Optional
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from scripts.gym_gate import (  # noqa: E402
     IMPORT_ALLOWLIST_PREFIXES,
+    LADDER_RUNGS,
     PROOF_BATTERY,
+    ladder_rungs,
     record_header,
     strip_comments,
     STATUS_FAILED,
@@ -166,8 +168,14 @@ def project(rate_per_hour: float) -> Dict[str, Any]:
     }
 
 
-def _emit_batch(block: List[str], spec: Dict[str, Any], battery: str) -> Dict[str, tuple]:
-    """Append one record's probes, body and axiom print; return their line ranges."""
+def _emit_batch(block: List[str], spec: Dict[str, Any], battery: str,
+                ladder: bool = True) -> Dict[str, tuple]:
+    """Append one record's probes, ladder rungs and axiom print; return their line ranges.
+
+    Each rung is its own declaration, so the compiler's error attribution says
+    which rung closed the statement and which ones failed. The ranges are what
+    makes the attribution possible, so they are returned, not recomputed.
+    """
     name = spec["theorem_name"]
     stmt = spec["statement"]
     seg: Dict[str, tuple] = {}
@@ -175,13 +183,16 @@ def _emit_batch(block: List[str], spec: Dict[str, Any], battery: str) -> Dict[st
         start = len(block) + 1
         block.append("theorem %s_g2_%s : %s := %s" % (name, probe, stmt, tac))
         seg["G2_" + probe] = (start, len(block))
-    start = len(block) + 1
-    block.append("theorem %s : %s :=" % (name, stmt))
-    block.extend(battery.strip().splitlines())
-    seg["G3"] = (start, len(block))
-    start = len(block) + 1
-    block.append("#print axioms %s" % name)
-    seg["G5"] = (start, len(block))
+    for rung_name, rung_proof in (ladder_rungs(battery) if ladder else [("battery", battery)]):
+        start = len(block) + 1
+        block.append("theorem %s_%s : %s :=" % (name, rung_name, stmt))
+        block.extend(rung_proof.strip().splitlines())
+        seg["R_" + rung_name] = (start, len(block))
+        # the axiom print is per rung: the record's axiom line is the one belonging
+        # to the rung that closed it, and a rung that failed prints nothing
+        start = len(block) + 1
+        block.append("#print axioms %s_%s" % (name, rung_name))
+        seg["A_" + rung_name] = (start, len(block))
     return seg
 
 
@@ -194,6 +205,7 @@ def run_batched(
     timeout_s: float,
     permitted_axioms: List[str],
     lean_cmd: Optional[List[str]] = None,
+    ladder: bool = True,
 ) -> tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Batch N records into one Lean process and read each status off error attribution.
 
@@ -215,7 +227,7 @@ def run_batched(
         segs: Dict[int, Dict[str, tuple]] = {}
         for sp in chunk:
             block.append("")
-            segs[sp["record_idx"]] = _emit_batch(block, sp, battery)
+            segs[sp["record_idx"]] = _emit_batch(block, sp, battery, ladder)
         path = workdir / ("batch_%05d.lean" % b_start)
         path.write_text("\n".join(block) + "\n")
 
@@ -245,6 +257,7 @@ def run_batched(
         for sp in chunk:
             idx = sp["record_idx"]
             seg = segs[idx]
+            rung_keys = [k for k in seg if k.startswith("R_")]
             rec: Dict[str, Any] = {
                 "record_idx": idx,
                 "theorem_name": sp["theorem_name"],
@@ -259,8 +272,8 @@ def run_batched(
                 "run_command": " ".join(runner.command(path)),
                 "kernel_invocation": "batch:%d" % batch_size,
                 "status_basis": "error_attribution",
-                "batch_first_line": seg["G3"][0],
-                "batch_last_line": seg["G3"][1],
+                "batch_first_line": seg[rung_keys[0]][0],
+                "batch_last_line": seg[rung_keys[-1]][1],
                 "axioms": [],
                 "kernel_axioms_stdout": "",
                 "sorry_count": 0,
@@ -276,36 +289,50 @@ def run_batched(
                 "status": STATUS_FAILED,
             }
 
-            # a probe is closed when no error landed in its line range
+            # a probe or a rung is closed when no error landed in its line range
+            err_lines = _err_lines(out)
             closed = []
             for kind in ("G2_decide", "G2_norm_num", "G2_rfl"):
                 a, b = seg[kind]
-                if not any(a <= ln <= b for ln in _err_lines(out)):
+                if not any(a <= ln <= b for ln in err_lines):
                     closed.append(kind[3:])
+            closed_rung = None
+            for rung_name in [k[2:] for k in rung_keys]:
+                a, b = seg["R_" + rung_name]
+                if not any(a <= ln <= b for ln in err_lines):
+                    closed_rung = rung_name
+                    break
+            rec["closed_by_rung"] = closed_rung
+            rec["rungs_tried"] = [k[2:] for k in rung_keys]
+            if closed_rung is not None:
+                rec["proof"] = dict(ladder_rungs(battery)).get(closed_rung, battery)
+                rec["proof_sha256"] = sha256_text(" ".join(strip_comments(rec["proof"]).split()))
             if closed:
                 rec["closed_by_probe"] = closed
                 rec["failure_stage"] = "G2"
                 rec["failure_detail"] = "closed by " + ", ".join(closed)
             else:
-                body_err = _errors_in_range(out, seg["G3"])
+                body_err = ([] if closed_rung is not None
+                            else _errors_in_range(out, seg[rung_keys[-1]]))
                 if body_err:
                     rec["failure_stage"] = "G3"
                     rec["failure_detail"] = body_err[0]
                 else:
-                    axioms = _axioms_from(out, sp["theorem_name"])
+                    axioms = _axioms_from(out, "%s_%s" % (sp["theorem_name"], closed_rung))
                     if axioms is None:
                         rec["failure_stage"] = "G5"
                         rec["failure_detail"] = "no #print axioms line for %s" % sp["theorem_name"]
                     else:
                         rec["axioms"] = axioms
+                        axiom_decl = "%s_%s" % (sp["theorem_name"], closed_rung)
                         rec["kernel_axioms_stdout"] = "\n".join(
-                            l for l in out.splitlines() if l.strip().startswith("'%s'" % sp["theorem_name"]))
+                            l for l in out.splitlines() if l.strip().startswith("'%s'" % axiom_decl))
                         bad = sorted(set(axioms) - set(permitted_axioms))
                         if bad:
                             rec["failure_stage"] = "G5"
                             rec["failure_detail"] = "unauthorised axioms: " + ", ".join(bad)
                         else:
-                            problems = _static_problems(sp, battery)
+                            problems = _static_problems(sp, rec["proof"])
                             if problems:
                                 rec["failure_stage"] = "G4"
                                 rec["failure_detail"] = "; ".join(problems)
@@ -479,6 +506,7 @@ def run(args: argparse.Namespace) -> int:
             project_root=project_root, workdir=workdir / "batch", specs=specs,
             batch_size=args.batch, battery=battery, timeout_s=args.batch_timeout,
             permitted_axioms=[a for a in args.axioms.split(",") if a],
+            ladder=args.ladder,
         )
         with records_path.open("w") as fh:
             for r in records:
@@ -500,6 +528,15 @@ def run(args: argparse.Namespace) -> int:
                 print("  %3d/%3d %-14s %s %s" % (i + 1, args.count, rec["status"],
                                                  rec.get("failure_stage") or "", rec.get("failure_detail") or ""),
                       file=sys.stderr)
+
+    mcts_meta: Dict[str, Any] = {"enabled": False}
+    if args.mcts_budget > 0:
+        records, mcts_meta = run_mcts_rung(records, project_root, workdir, gate_for,
+                                           args.mcts_budget, args.mcts_max_records,
+                                           args.mcts_iterations, battery)
+        with records_path.open("w") as fh:
+            for r in records:
+                fh.write(json.dumps(r, sort_keys=True) + "\n")
 
     # G8 controls: negate statements known true. Sealed records first, then the rest
     # of the re-derivation set (Mathlib proved them, so a negation is false by
@@ -565,6 +602,7 @@ def run(args: argparse.Namespace) -> int:
         "status": block["status"],
         "failure_stage": block["failure_stage"],
         "failures_by_stage": block["failures_by_stage"],
+        "sealed_by_rung": block.get("sealed_by_rung", {}),
         "sealed_records": block["sealed_records"],
         "failed_records": block["failed_records"],
         "needs_review_records": block["needs_review_records"],
@@ -593,7 +631,13 @@ def run(args: argparse.Namespace) -> int:
         "batching": batch_meta,
         "batching_comparison": comparison,
         "record_timeout_s": args.lean_timeout,
-        "prover_config": {"kind": "fixed_tactic_battery", "battery": battery.strip()},
+        "prover_config": {
+            "kind": "prover_ladder" if args.ladder else "fixed_tactic_battery",
+            "rungs": [name for name, _ in (ladder_rungs(battery) if args.ladder else [("battery", battery)])],
+            "battery": battery.strip(),
+            "mcts_budget_s": args.mcts_budget,
+            "mcts_records": mcts_meta,
+        },
         "note": (
             "Measured Mathlib re-derivation rate on this host. Not a rate for architectural "
             "claims authored from IMF or WEFT (protocol 7.1 c)."
@@ -617,6 +661,7 @@ def run(args: argparse.Namespace) -> int:
         "passed": len(passed),
         "failed": header["failed_records"],
         "failures_by_stage": header["failures_by_stage"],
+        "sealed_by_rung": header.get("sealed_by_rung", {}),
         "controls_rejected": "%d/%d" % (header["control_records_rejected"], header["control_record_count"]),
         "wall_clock_s": header["elapsed_seconds"],
         "declarations_per_hour": header["measured_declarations_per_hour"],
@@ -625,6 +670,154 @@ def run(args: argparse.Namespace) -> int:
         "report": str(report_path),
     }, indent=2))
     return 0 if header["status"] == STATUS_SEALED else 1
+
+
+def run_mcts_rung(records: List[Dict[str, Any]], project_root: Path, workdir: Path,
+                  gate_for, budget_s: float, max_records: int, iterations: int,
+                  battery: str) -> tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """Last rung: the repo MCTS prover, one record at a time, under a wall-clock budget.
+
+    `imf/mcts_lean_prover.py` is driven per goal through `search_proof`, which
+    takes a whole Lean file and returns a proof. It has no internal wall clock,
+    so the budget is enforced by running each search in its own process and
+    killing it: the record then says `mcts: timeout` instead of hanging the block.
+    A proof the search returns is re-checked by the same gate as every other
+    rung, so a sealed MCTS record carries the same G4-G7 evidence.
+    """
+    # only records a prover could still seal: a G2 record is trivial, and a G1
+    # record does not elaborate, so a search on either burns budget for nothing
+    targets = [r for r in records if r.get("failure_stage") == "G3"]
+    if max_records > 0:
+        targets = targets[:max_records]
+    workdir = Path(workdir) / "mcts"
+    workdir.mkdir(parents=True, exist_ok=True)
+    closed = 0
+    spent = 0.0
+    timeouts = 0
+    for rec in targets:
+        job = {
+            "project_root": str(project_root),
+            "decl": record_header(rec.get("imports") or ["Mathlib"], rec.get("universes") or [])
+                    + "\ntheorem %s : %s" % (rec["theorem_name"], rec["statement"]),
+            "iterations": iterations,
+        }
+        job_path = workdir / ("job_%06d.json" % rec["record_idx"])
+        out_path = workdir / ("result_%06d.json" % rec["record_idx"])
+        job_path.write_text(json.dumps(job))
+        started = time.time()
+        timed_out = False
+        try:
+            subprocess.run([sys.executable, str(Path(__file__).resolve()),
+                            "--mcts-worker", str(job_path), "--mcts-result", str(out_path)],
+                           capture_output=True, text=True, timeout=budget_s)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+        wall = time.time() - started
+        spent += wall
+        result: Dict[str, Any] = {}
+        if out_path.exists():
+            try:
+                result = json.loads(out_path.read_text())
+            except ValueError:
+                result = {}
+        entry = {
+            "record_idx": rec["record_idx"],
+            "theorem_name": rec["theorem_name"],
+            "wall_s": round(wall, 1),
+            "timed_out": timed_out,
+            "success": bool(result.get("success")),
+            "tactics": result.get("tactics") or [],
+            "search_time_s": result.get("search_time_s"),
+            "iterations": result.get("iterations"),
+            "note": "",
+        }
+        if timed_out:
+            timeouts += 1
+            entry["note"] = "budget of %ss expired" % budget_s
+        elif result.get("success"):
+            proof = _proof_from_mcts(result.get("proof_code") or "", rec["theorem_name"])
+            if not proof:
+                entry["note"] = "search reported success but no proof body was recoverable"
+            else:
+                spec = {
+                    "record_idx": rec["record_idx"],
+                    "theorem_name": rec["theorem_name"],
+                    "statement": rec["statement"],
+                    "universes": rec.get("universes") or [],
+                    "proof": proof,
+                    "source_class": rec.get("source_class"),
+                    "proof_class": "mcts",
+                    "statement_origin_ref": rec.get("statement_origin_ref", ""),
+                    "toolchain": rec.get("toolchain", ""),
+                    "mathlib_rev": rec.get("mathlib_rev", ""),
+                    "commit": rec.get("commit", ""),
+                    "host": rec.get("host", ""),
+                }
+                checked = gate_for(rec.get("imports") or ["Mathlib"]).check(spec)
+                entry["gate_status"] = checked["status"]
+                entry["gate_failure_stage"] = checked.get("failure_stage")
+                if checked["status"] == STATUS_SEALED:
+                    closed += 1
+                    rec.update({
+                        "status": STATUS_SEALED,
+                        "failure_stage": None,
+                        "failure_detail": None,
+                        "closed_by_rung": "mcts",
+                        "proof": proof,
+                        "proof_sha256": sha256_text(" ".join(strip_comments(proof).split())),
+                        "proof_class": "mcts",
+                        "axioms": checked.get("axioms", []),
+                        "kernel_axioms_stdout": checked.get("kernel_axioms_stdout", ""),
+                        "mcts": entry,
+                    })
+        else:
+            entry["note"] = "search exhausted"
+        rec.setdefault("mcts", entry)
+    meta = {
+        "enabled": True,
+        "budget_s": budget_s,
+        "records_attempted": len(targets),
+        "closed": closed,
+        "timeouts": timeouts,
+        "wall_s": round(spent, 1),
+        "iterations": iterations,
+        "prover": "imf/mcts_lean_prover.py:MCTSLeanProver.search_proof",
+    }
+    return records, meta
+
+
+def _proof_from_mcts(proof_code: str, theorem_name: str) -> str:
+    """The tactic script that follows the declaration in a returned proof file."""
+    lines = proof_code.splitlines()
+    for i, line in enumerate(lines):
+        if line.strip().startswith("theorem %s" % theorem_name) and line.rstrip().endswith((":=", ":= by")):
+            body = "\n".join(lines[i + 1:]).strip("\n")
+            return ("by\n" + body) if body else ""
+    return ""
+
+
+def mcts_worker(job_path: Path, result_path: Path) -> int:
+    """One MCTS search in its own process, so the caller can enforce the budget."""
+    job = json.loads(Path(job_path).read_text())
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from imf.mcts_lean_prover import MCTSLeanProver  # noqa: E402
+
+    budget = float(job.get("budget") or 60.0)
+    prover = MCTSLeanProver(project_root=Path(job["project_root"]),
+                            mathlib_timeout_sec=budget,
+                            use_persistent_server=True)
+    try:
+        res = prover.search_proof(job["decl"], max_iterations=int(job.get("iterations") or 8))
+    finally:
+        prover.close()
+    Path(result_path).write_text(json.dumps({
+        "success": bool(res.get("success")),
+        "proof_code": res.get("proof_code", ""),
+        "tactics": res.get("tactics", []),
+        "search_time_s": res.get("search_time_sec"),
+        "iterations": res.get("iterations"),
+    }))
+    return 0
 
 
 def build_controls(records: List[Dict[str, Any]], gate_for, count: int) -> List[Dict[str, Any]]:
@@ -846,6 +1039,18 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="seconds for one batch invocation")
     ap.add_argument("--compare-per-record", type=int, default=0,
                     help="with --batch, also run the first N records one process each and record the speedup")
+    ap.add_argument("--no-ladder", dest="ladder", action="store_false",
+                    help="prove with the fixed battery only (the pre-ladder behaviour)")
+    ap.add_argument("--mcts-budget", type=float, default=0.0,
+                    help="seconds of wall clock per record for the MCTS rung; 0 disables it")
+    ap.add_argument("--mcts-max-records", type=int, default=0,
+                    help="only the first N records the ladder failed go to the MCTS rung; 0 means all")
+    ap.add_argument("--mcts-iterations", type=int, default=8,
+                    help="UCB1 expansions per MCTS search")
+    ap.add_argument("--mcts-worker", default="",
+                    help=argparse.SUPPRESS)
+    ap.add_argument("--mcts-result", default="",
+                    help=argparse.SUPPRESS)
     ap.add_argument("--proof-battery-file")
     ap.add_argument("--commit", default="")
     ap.add_argument("--toolchain", default="")
@@ -855,6 +1060,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--skip-preflight", action="store_true")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
+    if args.mcts_worker:
+        return mcts_worker(Path(args.mcts_worker), Path(args.mcts_result))
     return run(args)
 
 

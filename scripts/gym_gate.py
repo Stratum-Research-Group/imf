@@ -58,6 +58,35 @@ PROOF_BATTERY = (
     "  | norm_num\n"
     "  | aesop\n"
 )
+# --------------------------------------------------------------------------
+# the prover ladder
+# --------------------------------------------------------------------------
+# Rungs are tried in order and the record keeps the rung that closed it. aesop
+# and simp_all come before the fixed battery because they are the two tactics
+# that close most Mathlib goals, and a seal has to be attributable: inside
+# `first | ... | aesop` nothing records which branch closed the goal. The last
+# rung is the unchanged battery, so the ladder is a superset of the old prover.
+LADDER_RUNGS: tuple = (
+    ("aesop", "by aesop"),
+    ("simp_all", "by simp_all"),
+    ("battery", PROOF_BATTERY),
+)
+
+
+def ladder_rungs(battery: str = PROOF_BATTERY) -> List[tuple]:
+    """(rung name, proof text) in the order they are tried."""
+    return [(name, battery if name == "battery" else text) for name, text in LADDER_RUNGS]
+
+
+def rung_of(proof: str, battery: str = PROOF_BATTERY) -> str:
+    """Name the rung a proof text belongs to, or 'custom' when it is none of them."""
+    want = normalise_statement(proof)
+    for name, text in ladder_rungs(battery):
+        if normalise_statement(text) == want:
+            return name
+    return "custom"
+
+
 MAX_HEARTBEATS = 400_000
 
 STATUS_SEALED = "SEALED_VERIFIED"
@@ -242,6 +271,7 @@ class SealGate:
         lean_timeout_s: float = 300.0,
         probe_timeout_s: float = 120.0,
         g7: bool = True,
+        ladder: bool = True,
         runner: Optional[LeanRunner] = None,
         host: Optional[str] = None,
     ):
@@ -254,6 +284,7 @@ class SealGate:
         self.lean_timeout_s = lean_timeout_s
         self.probe_timeout_s = probe_timeout_s
         self.g7 = g7
+        self.ladder = ladder
         self.runner = runner or LeanRunner(self.project_root)
         self.host = host or host_description()
         self.gate_version = "%s+axioms=%s" % (GATE_VERSION, "|".join(sorted(self.permitted_axioms)))
@@ -356,21 +387,38 @@ class SealGate:
             rec["closed_by_probe"] = closed_by
             return self._finish(rec, started, self._fail(rec, "G2", "closed by " + ", ".join(closed_by)))
 
-        # G3: statement + proof compiles
-        body = self._header(universes) + "\n" + self._record_body(theorem_name, statement, proof)
-        body += "\n#print axioms %s\n" % theorem_name
-        rec_file = self._write("rec_%06d.lean" % idx, body)
+        # G3: statement + proof compiles. With the ladder on, every rung is its own
+        # invocation, so the record can name the rung that closed it; the first rung
+        # that compiles is the proof the record carries into G4 onwards.
+        rungs = ladder_rungs(proof) if self.ladder else [("battery", proof)]
+        rec["ladder"] = [name for name, _ in rungs]
+        g3 = None
+        failures: List[str] = []
+        rec_file = self._write("rec_%06d.lean" % idx, "")
+        for rung_name, rung_proof in rungs:
+            body = self._header(universes) + "\n" + self._record_body(theorem_name, statement, rung_proof)
+            body += "\n#print axioms %s\n" % theorem_name
+            rec_file = self._write("rec_%06d.%s.lean" % (idx, rung_name), body)
+            attempt = self.runner.run(rec_file, self.lean_timeout_s)
+            rec["stages"]["G3_" + rung_name] = attempt
+            if attempt["timed_out"] or attempt["exit_code"] != 0:
+                failures.append("%s: %s" % (rung_name, self._first_error(attempt)))
+                continue
+            g3 = attempt
+            proof = rung_proof
+            rec["closed_by_rung"] = rung_name
+            rec["proof"] = rung_proof
+            rec["proof_sha256"] = sha256_text(normalise_statement(rung_proof))
+            break
         rec["lean_path"] = str(rec_file)
         rec["run_command"] = " ".join(self.runner.command(rec_file))
-        g3 = self.runner.run(rec_file, self.lean_timeout_s)
+        if g3 is None:
+            rec["kernel_exit_code"] = 1
+            return self._finish(rec, started, self._fail(rec, "G3", "no rung closed it | " + " | ".join(failures)[:800]))
         rec["stages"]["G3"] = g3
         rec["kernel_exit_code"] = g3["exit_code"]
         rec["kernel_stdout"] = g3["stdout"]
         rec["kernel_stderr"] = g3["stderr"]
-        if g3["timed_out"]:
-            return self._finish(rec, started, self._fail(rec, "G3", "timeout after %ss" % self.lean_timeout_s))
-        if g3["exit_code"] != 0:
-            return self._finish(rec, started, self._fail(rec, "G3", self._first_error(g3)))
 
         # G4: clean
         text = rec_file.read_text()
@@ -505,6 +553,10 @@ def seal_block(records: List[Dict[str, Any]], controls: List[Dict[str, Any]]) ->
     sealed = [r for r in records if r["status"] == STATUS_SEALED]
     needs_review = [r for r in records if r["status"] == STATUS_NEEDS_REVIEW]
     failed = [r for r in records if r["status"] == STATUS_FAILED]
+    rung_counts: Dict[str, int] = {}
+    for r in sealed:
+        rung = r.get("closed_by_rung") or "custom"
+        rung_counts[rung] = rung_counts.get(rung, 0) + 1
     controls_rejected = [c for c in controls if c["rejected"]]
     gate_broken = [c for c in controls if not c["rejected"]]
     stages: Dict[str, int] = {}
@@ -528,6 +580,7 @@ def seal_block(records: List[Dict[str, Any]], controls: List[Dict[str, Any]]) ->
         "failed_records": len(failed),
         "needs_review_records": len(needs_review),
         "failures_by_stage": stages,
+        "sealed_by_rung": rung_counts,
         "control_record_count": len(controls),
         "control_records_rejected": len(controls_rejected),
         "gate_broken_controls": [c["control_idx"] for c in gate_broken],

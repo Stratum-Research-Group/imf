@@ -233,6 +233,66 @@ def probe_elaborates(
     return rejected
 
 
+TRIVIAL_PROBES = (("decide", "by decide"), ("norm_num", "by norm_num"), ("rfl", "by rfl"))
+
+
+def probe_trivial(
+    project_root: Path,
+    imports: List[str],
+    universes: List[str],
+    statements: List[Dict[str, str]],
+    lean_cmd: Optional[List[str]],
+    timeout_s: float,
+) -> Dict[str, str]:
+    """Reject a candidate a single closing tactic already proves.
+
+    The gate rejects such a record at G2, so freezing it spends a block slot on a
+    statement that can never seal: the same reason G1 rejections are dropped here.
+    Three declarations per statement, one line each, so the compiler's line number
+    names the statement and the tactic that closed it.
+    """
+    header = record_header(imports, universes)
+    body = [header]
+    line_of: Dict[int, tuple] = {}
+    line_no = header.count("\n") + 1
+    for st in statements:
+        for probe, tac in TRIVIAL_PROBES:
+            body.append("theorem %s_g2_%s : %s := %s"
+                        % (st["theorem_name"], probe, st["statement"], tac))
+            line_of[line_no] = (st["statement_origin_ref"], probe)
+            line_no += 1
+    tmp = project_root / ".gym_freeze_probe_g2.lean"
+    tmp.write_text("\n".join(body) + "\n")
+    cmd = (lean_cmd or ["lake", "env", "lean"]) + [str(tmp)]
+    try:
+        res = subprocess.run(cmd, cwd=str(project_root), capture_output=True, text=True, timeout=timeout_s)
+        out = (res.stdout or "") + "\n" + (res.stderr or "")
+    except subprocess.TimeoutExpired:
+        out = ""
+    finally:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+
+    blamed: set = set()
+    for line in out.splitlines():
+        if "error" not in line.lower():
+            continue
+        m = re.match(r"^.*?:(\d+):\d+:\s*error", line)
+        if not m:
+            continue
+        start = int(m.group(1))
+        for ln in sorted(line_of):
+            if ln == start:
+                blamed.add(line_of[ln])
+    closed: Dict[str, str] = {}
+    for ref, probe in line_of.values():
+        if (ref, probe) not in blamed:
+            closed.setdefault(ref, probe)
+    return closed
+
+
 def normalise(text: str) -> str:
     return " ".join(strip_comments(text).split())
 
@@ -312,7 +372,9 @@ def build(args: argparse.Namespace) -> int:
         "selection_rule": (
             "Mathlib/**/*.lean ordered by sha256 of the repo-relative path; from each file the "
             "first --per-file non-private theorem/lemma declarations; each resolved with "
-            "`#check @Name` under an import of its own module; statement kept, proof removed."
+            "`#check @Name` under an import of its own module; statement kept, proof removed; "
+            "candidates that do not elaborate with the proof removed (G1) or that `decide`, "
+            "`norm_num` or `rfl` alone closes (G2) are dropped at freeze."
         ),
         "per_file": args.per_file,
         "mathlib_dir": str(mathlib_dir),
@@ -326,7 +388,9 @@ def build(args: argparse.Namespace) -> int:
     records: List[Dict[str, Any]] = list(prior)
     seen: set[str] = {r["statement_origin_ref"] for r in prior}
     g1_rejects: List[Dict[str, str]] = []
+    trivial_rejects: List[Dict[str, str]] = []
     rejected_refs: set[str] = set()
+    trivial_refs: set[str] = set()
     if prior:
         existing = out_path.with_suffix(".freeze.json")
         if existing.exists():
@@ -334,6 +398,8 @@ def build(args: argparse.Namespace) -> int:
                 prior_header = json.loads(existing.read_text())
                 g1_rejects = list(prior_header.get("g1_rejections") or [])
                 rejected_refs = {r["statement_origin_ref"] for r in g1_rejects}
+                trivial_rejects = list(prior_header.get("triviality_rejections") or [])
+                trivial_refs = {r["statement_origin_ref"] for r in trivial_rejects}
             except (OSError, ValueError):
                 pass
     chunk_size = max(1, args.chunk_modules)
@@ -343,7 +409,7 @@ def build(args: argparse.Namespace) -> int:
         if len(records) >= args.count:
             break
         names = [n for _, n, _ in chunk]
-        if all(n in seen or n in rejected_refs for n in names):
+        if all(n in seen or n in rejected_refs or n in trivial_refs for n in names):
             continue  # already frozen or already rejected; do not pay for the import again
         modules = sorted({m for m, _, _ in chunk})
         types = resolve_types(project_root, modules, names, args.lean_cmd, args.lean_timeout)
@@ -357,7 +423,7 @@ def build(args: argparse.Namespace) -> int:
         candidates: List[Dict[str, Any]] = []
         for module, name, rel_file in chunk:
             stmt = types.get(name)
-            if not stmt or name in seen or name in rejected_refs:
+            if not stmt or name in seen or name in rejected_refs or name in trivial_refs:
                 continue
             stmt = normalise(stmt)
             candidates.append({
@@ -380,8 +446,23 @@ def build(args: argparse.Namespace) -> int:
         chunk_universes = sorted({u for c in candidates for u in c["universes"]})
         rejects = probe_elaborates(project_root, chunk_imports, chunk_universes,
                                    candidates, args.lean_cmd, args.lean_timeout)
+        if args.drop_trivial:
+            trivial = probe_trivial(project_root, chunk_imports, chunk_universes,
+                                    [c for c in candidates if c["statement_origin_ref"] not in rejects],
+                                    args.lean_cmd, args.lean_timeout)
+        else:
+            trivial = {}
         for cand in candidates:
             ref = cand["statement_origin_ref"]
+            if ref in trivial:
+                trivial_refs.add(ref)
+                trivial_rejects.append({
+                    "statement_origin_ref": ref,
+                    "statement_origin_module": cand["statement_origin_module"],
+                    "statement_origin_file": cand["statement_origin_file"],
+                    "reason": "closes with %s alone" % trivial[ref],
+                })
+                continue
             if ref in rejects:
                 rejected_refs.add(ref)
                 g1_rejects.append({
@@ -399,7 +480,9 @@ def build(args: argparse.Namespace) -> int:
         if args.verbose:
             print("  chunk of %2d modules -> %3d statements resolved" % (len(modules), len(records)), file=sys.stderr)
         header.update({"statement_count": len(records), "requested_count": args.count,
-                       "g1_rejected_count": len(g1_rejects), "g1_rejections": g1_rejects})
+                       "g1_rejected_count": len(g1_rejects), "g1_rejections": g1_rejects,
+                       "trivial_rejected_count": len(trivial_rejects),
+                       "triviality_rejections": trivial_rejects})
         _write_set(out_path, records, header)  # incremental: a kill costs one chunk, not the run
 
     elapsed = time.time() - started
@@ -414,6 +497,10 @@ def build(args: argparse.Namespace) -> int:
         "g1_rejected_count": len(g1_rejects),
         "g1_rejections": g1_rejects,
         "g1_rejection_reasons": _reason_histogram(g1_rejects),
+        "trivial_rejected_count": len(trivial_rejects),
+        "triviality_rejections": trivial_rejects,
+        "triviality_rejection_reasons": _reason_histogram(trivial_rejects),
+        "drop_trivial": bool(args.drop_trivial),
         "candidate_count": len(candidates),
         "unresolved_candidates": unresolved,
         "frozen_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -427,7 +514,7 @@ def build(args: argparse.Namespace) -> int:
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps({k: manifest[k] for k in
                       ("statement_set", "statement_count", "statement_set_sha256",
-                       "g1_rejected_count", "freeze_wall_clock_s")}, indent=2))
+                       "g1_rejected_count", "trivial_rejected_count", "freeze_wall_clock_s")}, indent=2))
     if g1_rejects:
         print("G1 at freeze: %d candidate(s) rejected, never entered the set." % len(g1_rejects),
               file=sys.stderr)
@@ -470,6 +557,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--commit", default="")
     ap.add_argument("--verify", action="store_true", help="only recompute and compare the digest")
     ap.add_argument("--resume", action="store_true", help="keep statements already in --out")
+    ap.add_argument("--keep-trivial", dest="drop_trivial", action="store_false",
+                    help="freeze candidates that decide/norm_num/rfl alone would close "
+                         "(they can only ever fail G2, so the default drops them)")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
     args.battery_imports = [m for m in args.battery_imports.split(",") if m]
