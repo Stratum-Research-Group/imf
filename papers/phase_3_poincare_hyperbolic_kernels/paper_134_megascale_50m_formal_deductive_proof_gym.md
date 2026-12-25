@@ -76,7 +76,7 @@ Evaluating $8,192$ token transitions across the model's vocabulary space in GPU 
 
 ## 4. Columnar Telemetry Lake & DuckDB Analytical Indexing
 
-By establishing the continuous Parquet synchronization pipeline (`imf/daemon_parquet_syncer.py`), every sealed block archive is automatically converted into partitioned Apache Parquet files (`dist/parquet_lake/block_*.parquet`).
+By establishing the continuous Parquet synchronization pipeline (`imf/daemon_parquet_syncer.py`), every block archive is automatically converted into partitioned Apache Parquet files (`dist/parquet_lake/block_*.parquet`).
 - **Indexed Telemetry Rows**: $490,000+$ sampled steps across 49 active partitions.
 - **SQL Aggregation Performance**: Aggregating step counts, average loss ($0.1250$), and average perplexity ($1.1330$) executes in **$23.12\text{ ms}$** via in-memory DuckDB queries.
 - **Interactive WebUI Integration**: Connected via WebSocket (`ws://127.0.0.1:8765`), providing zero-latency live telemetry and SQL exploration in `dist/dashboard.html`.

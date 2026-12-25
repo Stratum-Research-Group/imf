@@ -59,8 +59,8 @@ The fundamental theorems established by Huber state:
 ## 4. Telemetry, Artifact & Ledger Certification
 
 - **Lean 4 Proof Script:** `lean/MotivicHuberAdicSpacesProof.lean` (Structural scaffold model; deep formalization open).
-- **MegaGym Grand Corpus:** Blocks 2801–2850 certified in `dist/parquet_lake/blocks_2801_2850.parquet`.
-- **Cumulative Corpus Scale:** **2,850,000,000 deductive steps** across 2,850 sealed blocks (**8.90625%** completion towards 32B grand horizon).
+- **MegaGym Grand Corpus:** Blocks 2801–2850 logged in `dist/parquet_lake/blocks_2801_2850.parquet`.
+- **Cumulative Corpus Scale:** **2,850,000,000 deductive steps** across 2,850 logged blocks (**8.90625%** completion towards 32B grand horizon).
 
 ---
 

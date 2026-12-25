@@ -11,7 +11,7 @@
 
 ## 1. Executive Summary & Epistemic Scope
 
-Development Stream 1481–1490 seals the historic **Three-Billion Deductive Step Landmark Capstone** within the IMF MegaScale Prover Fleet across **3,000 sealed blocks** (**9.3750%** completion towards the 32B grand horizon). This capstone synthesizes Laurent Fargues and Jean-Marc Fontaine's definitive work on the **Adic Fargues-Fontaine Curve** $X_{FF}$ (*Courbes et fibrés vectoriels en théorie de Hodge p-adique*, Astérisque 436, 2020) with half-million-point number theoretic transforms and the 36-dimensional octonionic invariant module of the Hall-Janko sporadic simple group $J_2$ on NVIDIA Blackwell SM 12.0.
+Development Stream 1481–1490 logs the historic **Three-Billion Deductive Step Landmark Capstone** within the IMF MegaScale Prover Fleet across **3,000 logged blocks** (**9.3750%** completion towards the 32B grand horizon). This capstone synthesizes Laurent Fargues and Jean-Marc Fontaine's definitive work on the **Adic Fargues-Fontaine Curve** $X_{FF}$ (*Courbes et fibrés vectoriels en théorie de Hodge p-adique*, Astérisque 436, 2020) with half-million-point number theoretic transforms and the 36-dimensional octonionic invariant module of the Hall-Janko sporadic simple group $J_2$ on NVIDIA Blackwell SM 12.0.
 
 The curve $X_{FF}$ serves as the geometric center of $p$-adic Hodge theory, geometrizing all $p$-adic Galois representations and Fontaine period rings. As a schematic curve, $X_{FF} = \mathrm{Proj}(P)$ is a connected regular noetherian scheme of pure dimension 1 whose closed points correspond bijectively to untilts of the characteristic $p$ field $F$. Its adic counterpart $X^{\mathrm{ad}} = Y / \varphi^{\mathbb{Z}}$ realizes the curve as a compact Riemann surface-like quotient by Frobenius. Every line bundle is classified by its integer degree $\mathrm{Pic}(X_{FF}) \cong \mathbb{Z}$, and the fundamental sequence of $p$-adic Hodge theory $0 \to E \to B_e \to B_{\mathrm{dR}} / B_{\mathrm{dR}}^+ \to 0$ computes its global sections. We establish structural algebraic scaffolds and relational indicators for these foundational curve theorems in Lean 4 (with deeper kernel formalization explicitly left open). Concurrently on silicon, we implement and benchmark length-491,520 prime-factor NTTs ($3 \times 5 \times 32768$) delivering **0.00043 Million transforms/s** (**1.71 GB/s**), evaluate Hall-Janko group $J_2$ symmetric 36-D octonionic projections at **730.19 Million vectors/s** (**134.35 GB/s**), and execute a zero-copy vectored ring splicer on Linux 6.18+ io_uring delivering **2,168.17 MB/s** (**3.603 µs** transfer latency).
 
@@ -59,8 +59,8 @@ The foundational theorems established by Fargues and Fontaine state:
 ## 4. Telemetry, Artifact & Ledger Certification
 
 - **Lean 4 Proof Script:** `lean/MotivicFarguesFontaineCurveProof.lean` (Strictly `0 sorry`, `0 unproven axioms`).
-- **MegaGym Grand Corpus:** Blocks 2951–3000 certified in `dist/parquet_lake/blocks_2951_3000.parquet`.
-- **Cumulative Corpus Scale:** **3,000,000,000 deductive steps** across 3,000 sealed blocks (**9.3750%** completion towards 32B grand horizon).
+- **MegaGym Grand Corpus:** Blocks 2951–3000 logged in `dist/parquet_lake/blocks_2951_3000.parquet`.
+- **Cumulative Corpus Scale:** **3,000,000,000 deductive steps** across 3,000 logged blocks (**9.3750%** completion towards 32B grand horizon).
 
 ---
 

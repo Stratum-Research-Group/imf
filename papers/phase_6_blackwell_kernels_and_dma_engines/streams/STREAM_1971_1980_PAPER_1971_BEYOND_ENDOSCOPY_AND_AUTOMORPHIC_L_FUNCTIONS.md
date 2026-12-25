@@ -130,7 +130,7 @@ All theorems in `lean/MotivicLanglandsBeyondEndoscopyProof.lean` compile with **
 
 ## 6. Conclusion & Integration into the 32B Grand Horizon
 
-With Paper 1971 completed and blocks 5,401 through 5,450 compacted in the MegaGym Parquet Lake, cumulative certified execution reaches **5,450,000,000 steps** (**17.03125%** of the 32B Grand Horizon), officially crossing the 17% milestone. Formalizing Beyond Endoscopy establishes the ultimate mathematical sieve isolating functorial truths from arbitrary empirical hypotheses.
+With Paper 1971 completed and blocks 5,401 through 5,450 compacted in the MegaGym Parquet Lake, cumulative logged telemetry reaches **5,450,000,000 steps** (**17.03125%** of the 32B Grand Horizon), officially crossing the 17% milestone. Formalizing Beyond Endoscopy establishes the ultimate mathematical sieve isolating functorial truths from arbitrary empirical hypotheses.
 
 ---
 

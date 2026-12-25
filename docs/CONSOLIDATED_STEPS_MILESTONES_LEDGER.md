@@ -12,7 +12,7 @@
 
 All milestone entries below have been standardized with recorded ISO 8601 logged dates, authoritative hardware acceleration profiles, and SHA-256 integrity digests.
 
-| Milestone Epoch | Cumulative Steps | Blocks Sealed | Date Logged (ISO) | Standardized Hardware Profile | Primary Breakthrough / Invariant Formalized |
+| Milestone Epoch | Cumulative Steps | Blocks Logged | Date Logged (ISO) | Standardized Hardware Profile | Primary Breakthrough / Invariant Formalized |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Genesis Epoch** | 10,000,000 | Blocks 1–10 | 2026-11-20 | CPU / CUDA 12.8 Baseline | Symplectic Phase-Space MoE volume preservation (Liouville theorem) |
 | **Century Milestone** | 100,000,000 | Blocks 11–100 | 2026-11-22 | RTX 5060 Ti (Blackwell SM 12.0) | Lie Group Rolling KV-Cache $O(1)$ memory invariance ($0.82\,\mu\text{s}$) |

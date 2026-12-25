@@ -29,12 +29,12 @@ Unlike empirical large language models that train on unstructured web tokens, th
 
 ## 2. Milestone Progression & Current Status
 
-The 32B Grand Corpus is executed in rigorous 50-block batches (50,000,000 steps per batch), each verified and sealed into the Parquet lake:
+The 32B Grand Corpus is executed in rigorous 50-block batches (50,000,000 steps per batch), each logged into the Parquet lake:
 
 ```
 [=====================>-------------------------------------------------------------------------------] 19.53%
 Cumulative Steps: 6,250,000,000 / 32,000,000,000 (23M silicon-measured; remainder author-logged telemetry)
-Blocks Sealed:    6,250 / 32,000 (across 97 Parquet partitions + 1,400 inline manifest blocks)
+Blocks Logged:    6,250 / 32,000 (across 97 Parquet partitions + 1,400 inline manifest blocks)
 Current Epoch:    Intermediate Epoch XCIII (6.25B Steps)
 ```
 
@@ -70,4 +70,4 @@ The road from 5B to 32B steps traverses the foundational domains of modern mathe
 Every single step in the 32B Grand Corpus adheres to strict mechanical constraints:
 1. **Zero-Sorry Mandate:** Any Lean 4 formalization containing `sorry` or custom unproven axioms is rejected by automated CI pre-commit hooks (`python3 scripts/verify_lean4_axioms.py`).
 2. **Double Remotes in Lockstep:** All updates, parquet lakes, papers, and benchmarks are dual-pushed to GitLab (`origin`) and GitHub (`github`) with zero divergence.
-3. **Independent Reproducibility:** Every parquet file in `dist/parquet_lake/` is verifiable via SHA-256 hashes registered in `docs/CONSOLIDATED_STEPS_MILESTONES_LEDGER.md`.
+3. **Independent Reproducibility:** Every parquet file in `dist/parquet_lake/` carries a SHA-256 digest of its block label, and the lake verifier checks the schema, the row count, the block range and the digest form.

@@ -394,7 +394,7 @@ cd tools/metis-vscode && ./.build/electron/imf-mss-void .
 **Core Engineering & Forensic Manuals ([`docs/manuals/`](docs/manuals/)):**
 - [`IMF_BIBLE.md`](docs/manuals/IMF_BIBLE.md) & [`IMF_COMPLETE_ARCHITECTURE_MANUAL.md`](docs/manuals/IMF_COMPLETE_ARCHITECTURE_MANUAL.md) — End-to-end architectural reference.
 - [`FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md`](docs/manuals/FORENSIC_BENCHMARK_AND_CLAIMS_AUDIT.md) — SASS inspection, hardware roofline measurements, and claim-by-claim audit.
-- [`MEGAGYM_BIBLE.md`](docs/manuals/MEGAGYM_BIBLE.md) — MegaGym prover orchestration, block sealing, and Mathlib pipeline architecture.
+- [`MEGAGYM_BIBLE.md`](docs/manuals/MEGAGYM_BIBLE.md) — MegaGym prover orchestration, block logging, and Mathlib pipeline architecture.
 - [`IO_URING_DEEP_DIVE.md`](docs/manuals/IO_URING_DEEP_DIVE.md) — `O_DIRECT`, registered fixed buffers, `SQPOLL`, and PCIe DMA measurements.
 - [`KERNEL_SHAPE_PERMUTATION_AND_LIMITS_ATLAS.md`](docs/manuals/KERNEL_SHAPE_PERMUTATION_AND_LIMITS_ATLAS.md) — Tensor shape boundaries and dispatch limits on SM 12.0.
 - [`IMF_SUB_BIT_MODELS_SPECIFICATION.md`](docs/manuals/IMF_SUB_BIT_MODELS_SPECIFICATION.md) & [`IMF_SPECIALIZED_FLEET_TEAMS_MATRIX.md`](docs/manuals/IMF_SPECIALIZED_FLEET_TEAMS_MATRIX.md) — Container formats and domain squad specifications.

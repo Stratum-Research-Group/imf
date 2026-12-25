@@ -73,7 +73,7 @@ All 5 theorems compiled with clean `#print axioms` confirming $0$ external axiom
 
 ## 4. Conclusion & Scaling
 
-With Block 00058 sealed at $58,000,000$ steps and partitioned into the Parquet telemetry lake, the IMF infrastructure maintains complete continuous distillation and verifiable mathematical soundness across both physical GPU hardware execution and interactive Lean 4 formal deduction.
+With Block 00058 logged at $58,000,000$ steps and partitioned into the Parquet telemetry lake, the IMF infrastructure maintains complete continuous distillation and verifiable mathematical soundness across both physical GPU hardware execution and interactive Lean 4 formal deduction.
 
 ### References
 

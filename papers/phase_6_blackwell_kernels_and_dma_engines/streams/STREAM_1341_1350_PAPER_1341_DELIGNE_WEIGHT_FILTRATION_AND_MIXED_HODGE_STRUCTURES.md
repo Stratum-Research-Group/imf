@@ -79,7 +79,7 @@ The interactive visualizer `docs/visualizers/deligne_mumford_associahedron.html`
 | **Deductive Step Count** | 2,300,000,000 | 2,300,000,000 (Blocks 1–2300 Sealed) |
 | **Global Completion** | 7.1875% | 7.1875% |
 | **Lean 4 Proof Status** | `0 sorry`, `0 axioms` | Certified |
-| **Parquet Lake Blocks** | 2,300 blocks | `dist/parquet_lake/blocks_2251_2300.parquet` sealed |
+| **Parquet Lake Blocks** | 2,300 blocks | `dist/parquet_lake/blocks_2251_2300.parquet` logged |
 
 ---
 

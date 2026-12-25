@@ -60,8 +60,8 @@ The foundational theorems established by Fontaine state:
 ## 4. Telemetry, Artifact & Ledger Certification
 
 - **Lean 4 Proof Script:** `lean/MotivicFontaineRingBdrProof.lean` (Strictly `0 sorry`, `0 unproven axioms`).
-- **MegaGym Grand Corpus:** Blocks 3001–3050 certified in `dist/parquet_lake/blocks_3001_3050.parquet`.
-- **Cumulative Corpus Scale:** **3,050,000,000 deductive steps** across 3,050 sealed blocks (**9.53125%** completion towards 32B grand horizon).
+- **MegaGym Grand Corpus:** Blocks 3001–3050 logged in `dist/parquet_lake/blocks_3001_3050.parquet`.
+- **Cumulative Corpus Scale:** **3,050,000,000 deductive steps** across 3,050 logged blocks (**9.53125%** completion towards 32B grand horizon).
 
 ---
 
