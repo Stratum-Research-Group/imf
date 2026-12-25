@@ -1,0 +1,14 @@
+{
+ "number": 76,
+ "volume": 2,
+ "chapter": 6,
+ "chapter_title": "Fine-Grained Polytope MoPE: 128 Micro-Experts, Barycentric Gating, and the Exact 98.4375% Activation Sparsity Horizon",
+ "tag": "A",
+ "motif": "dot_lattice",
+ "ground": "dark",
+ "filename": "ss-v2-76-one-among-faint",
+ "description": "One solid mark among a faint field of points.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "e86b0f46135f621fd3af292c01836f710e047166379b4da8c0e9a765be955d8d",
+ "path": "ss-v2-76-one-among-faint.png"
+}

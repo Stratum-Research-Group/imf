@@ -1,0 +1,14 @@
+{
+ "number": 100,
+ "volume": 3,
+ "chapter": 1,
+ "chapter_title": "The Mathematics of the Infinite - Frechet and Banach Manifolds",
+ "tag": "C",
+ "motif": "rings",
+ "ground": "dark",
+ "filename": "ss-v3-100-receding",
+ "description": "Nine nested balls at full plate size, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "2a8a67ef346a42995cecd442584f9c3a1f0ad945980a85582068f3fcba0e9bd1",
+ "path": "ss-v3-100-receding.png"
+}

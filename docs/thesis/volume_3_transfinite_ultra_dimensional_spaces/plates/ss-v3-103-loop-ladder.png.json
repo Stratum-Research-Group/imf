@@ -1,0 +1,14 @@
+{
+ "number": 103,
+ "volume": 3,
+ "chapter": 2,
+ "chapter_title": "Loop Groups and Affine Kac-Moody Algebras",
+ "tag": "C",
+ "motif": "ladder_loop",
+ "ground": "dark",
+ "filename": "ss-v3-103-loop-ladder",
+ "description": "A ladder of rungs above a loop: an affine extension.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "b19d1095bb428080c8138b8e7830677175e45073eefbc87d212a802314c1d64a",
+ "path": "ss-v3-103-loop-ladder.png"
+}

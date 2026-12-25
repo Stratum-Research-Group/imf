@@ -1,0 +1,14 @@
+{
+ "number": 67,
+ "volume": 2,
+ "chapter": 5,
+ "chapter_title": "Sub-Bit Polytope Lattice Quantization (PLQ): 8D E_8 Voronoi Geometry, Matryoshka Cross-Polytopes, and 0.58-1.58 Bit Compression",
+ "tag": "C",
+ "motif": "ramp_cells",
+ "ground": "dark",
+ "filename": "ss-v2-67-density-ramp",
+ "description": "Six cells whose stipple fill steps from solid to empty: sub-bit quantisation.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "6ca9e848a81cc82f950e939cb1e4d828f8023025722ea05a5ae8d49f41caecdc",
+ "path": "ss-v2-67-density-ramp.png"
+}

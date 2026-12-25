@@ -1,0 +1,14 @@
+{
+ "number": 109,
+ "volume": 3,
+ "chapter": 3,
+ "chapter_title": "Motivic A1-Homotopy Theory and Voevodsky Motives",
+ "tag": "C",
+ "motif": "squares_filled",
+ "ground": "dark",
+ "filename": "ss-v3-109-motivic-square",
+ "description": "A solid square and its offset outline: a correspondence.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "6ed5b2f752136da5ef8272cb2b86869a79a87ba16b6fa015a31fbe1268cacb99",
+ "path": "ss-v3-109-motivic-square.png"
+}

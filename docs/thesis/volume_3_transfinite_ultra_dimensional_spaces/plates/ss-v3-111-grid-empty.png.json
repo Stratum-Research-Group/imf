@@ -1,0 +1,14 @@
+{
+ "number": 111,
+ "volume": 3,
+ "chapter": 3,
+ "chapter_title": "Motivic A1-Homotopy Theory and Voevodsky Motives",
+ "tag": "A",
+ "motif": "cells",
+ "ground": "dark",
+ "filename": "ss-v3-111-grid-empty",
+ "description": "A five by five grid of outlined cells.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "a6fbe26fd35f8427c3823c392bebc98cab6c7bdf052c26fa4456b86317474a56",
+ "path": "ss-v3-111-grid-empty.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 57,
+ "volume": 2,
+ "chapter": 3,
+ "chapter_title": "The Gosset 4_21 Polytope, the E_8 Root Lattice, and Optimal 8-Dimensional Sphere Packing",
+ "tag": "C",
+ "motif": "kissing",
+ "ground": "dark",
+ "filename": "ss-v2-57-kissing-twelve",
+ "description": "Twelve equal circles touching one central circle.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "11b0ca80dc663a06b07efe431cbce5e7da47c1cd4c83b945388d1d134956e565",
+ "path": "ss-v2-57-kissing-twelve.png"
+}

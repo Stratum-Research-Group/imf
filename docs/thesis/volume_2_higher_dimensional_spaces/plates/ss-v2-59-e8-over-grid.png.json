@@ -1,0 +1,14 @@
+{
+ "number": 59,
+ "volume": 2,
+ "chapter": 3,
+ "chapter_title": "The Gosset 4_21 Polytope, the E_8 Root Lattice, and Optimal 8-Dimensional Sphere Packing",
+ "tag": "A",
+ "motif": "e8_roots",
+ "ground": "dark",
+ "filename": "ss-v2-59-e8-over-grid",
+ "description": "The E8 roots as bare points over a faint lattice.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "f0524ca1a4f3c0ff7925e81fec5e73740b9061683b12c11eaf198d197253323b",
+ "path": "ss-v2-59-e8-over-grid.png"
+}

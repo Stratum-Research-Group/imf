@@ -1,0 +1,14 @@
+{
+ "number": 90,
+ "volume": 2,
+ "chapter": 8,
+ "chapter_title": "Dynamic Shannon Entropy Regulation, Adaptive Temperature Annealing, and Capacity-Bounded Token Dispatch",
+ "tag": "A",
+ "motif": "cells",
+ "ground": "dark",
+ "filename": "ss-v2-90-partition",
+ "description": "A six by six partition of cells, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "0b11f4bde3ccfd94cf23751cbd5f5cef7aa9679a83c9531600e777c76ef70859",
+ "path": "ss-v2-90-partition.png"
+}

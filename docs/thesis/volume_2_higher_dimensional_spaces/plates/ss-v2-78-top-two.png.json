@@ -1,0 +1,14 @@
+{
+ "number": 78,
+ "volume": 2,
+ "chapter": 6,
+ "chapter_title": "Fine-Grained Polytope MoPE: 128 Micro-Experts, Barycentric Gating, and the Exact 98.4375% Activation Sparsity Horizon",
+ "tag": "C",
+ "motif": "graph",
+ "ground": "dark",
+ "filename": "ss-v2-78-top-two",
+ "description": "A narrow routing graph: ten experts, four slots, nine edges.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "75497d98b12fe2f711b8d0f3227256a15fc9b892ee00bea8da2d4f684edc67c9",
+ "path": "ss-v2-78-top-two.png"
+}

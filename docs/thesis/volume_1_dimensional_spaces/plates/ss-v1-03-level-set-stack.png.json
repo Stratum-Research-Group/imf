@@ -1,0 +1,14 @@
+{
+ "number": 3,
+ "volume": 1,
+ "chapter": 1,
+ "chapter_title": "Discrete Differential Geometry and Discrete Exterior Calculus (DEC)",
+ "tag": "A",
+ "motif": "contour",
+ "ground": "dark",
+ "filename": "ss-v1-03-level-set-stack",
+ "description": "Nested level curves of one smooth function, drawn as a stack of closed contours.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "b47eeaf1c8e8fb34f9a92a9b5bda265389a0ab24c6af0d6cdcea3827d1e6a908",
+ "path": "ss-v1-03-level-set-stack.png"
+}

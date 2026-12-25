@@ -1,0 +1,14 @@
+{
+ "number": 147,
+ "volume": 3,
+ "chapter": 9,
+ "chapter_title": "The Grand Corpus Synthesis and the Road to 32 Billion Steps",
+ "tag": "C",
+ "motif": "horizon_disc",
+ "ground": "dark",
+ "filename": "ss-v3-147-horizon",
+ "description": "A low field of points with one disc above it.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "ee83c8bea0e28d8b681737a94124bc036c783a968fb9ed1873683da59107b6d4",
+ "path": "ss-v3-147-horizon.png"
+}

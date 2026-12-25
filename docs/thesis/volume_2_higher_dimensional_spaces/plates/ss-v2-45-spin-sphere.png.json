@@ -1,0 +1,14 @@
+{
+ "number": 45,
+ "volume": 2,
+ "chapter": 1,
+ "chapter_title": "Exceptional Holonomy, Octonionic Fibrations, and Ricci-Flat Calibration Geometry in 7 and 8 Dimensions",
+ "tag": "A",
+ "motif": "sphere",
+ "ground": "dark",
+ "filename": "ss-v2-45-spin-sphere",
+ "description": "A dense sphere wireframe: the seven-sphere's shadow in three dimensions.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "7ce5e719f6f0c1e57fc01b165cc58972875ddfb204b85c6d079eedef390cf99c",
+ "path": "ss-v2-45-spin-sphere.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 83,
+ "volume": 2,
+ "chapter": 7,
+ "chapter_title": "The Shared Foundation Trunk, Hyperspherical Repulsive Potentials, and Elimination of Micro-Expert Mode Collapse",
+ "tag": "A",
+ "motif": "sphere",
+ "ground": "dark",
+ "filename": "ss-v2-83-fibonacci",
+ "description": "A dense sphere wireframe: a Fibonacci distribution of points.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "bcd4c8d011f77a2b4c62a9dec5d07dbf2f12547b5ab466bc1cdb0db28a3c19ca",
+ "path": "ss-v2-83-fibonacci.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 6,
+ "volume": 1,
+ "chapter": 1,
+ "chapter_title": "Discrete Differential Geometry and Discrete Exterior Calculus (DEC)",
+ "tag": "C",
+ "motif": "mesh",
+ "ground": "dark",
+ "filename": "ss-v1-06-dense-mesh",
+ "description": "The same surface meshed far more finely, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "073a1ff9b992e0e9a840667086ee0dcdf7b4a51e7673a97f2c9610afef16e8f4",
+ "path": "ss-v1-06-dense-mesh.png"
+}

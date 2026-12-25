@@ -1,0 +1,14 @@
+{
+ "number": 30,
+ "volume": 1,
+ "chapter": 5,
+ "chapter_title": "Warp-Level Blackwell SM 12.0 Lie Rolling KV Cache",
+ "tag": "A",
+ "motif": "lanes",
+ "ground": "dark",
+ "filename": "ss-v1-30-warp-lanes",
+ "description": "Five parallel lanes crossing the plate with a dashed line running through them.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "62b783bcfdbbecefa41932cb50455c94073d50de365fe469ec5cbd1cc6cac6db",
+ "path": "ss-v1-30-warp-lanes.png"
+}

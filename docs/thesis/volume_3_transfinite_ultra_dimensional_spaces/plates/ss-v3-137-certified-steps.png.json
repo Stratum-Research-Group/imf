@@ -1,0 +1,14 @@
+{
+ "number": 137,
+ "volume": 3,
+ "chapter": 7,
+ "chapter_title": "Deductive MegaGym - One Billion Certified Proof Steps",
+ "tag": "A",
+ "motif": "stair_tree",
+ "ground": "dark",
+ "filename": "ss-v3-137-certified-steps",
+ "description": "A staircase above a small proof graph.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "352386a7f768b60c7e704fbd7ea85cbb55ab1ebf949b4ef2f32a9ad00fc75324",
+ "path": "ss-v3-137-certified-steps.png"
+}

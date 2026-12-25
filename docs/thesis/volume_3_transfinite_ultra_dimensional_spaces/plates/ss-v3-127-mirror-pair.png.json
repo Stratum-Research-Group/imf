@@ -1,0 +1,14 @@
+{
+ "number": 127,
+ "volume": 3,
+ "chapter": 6,
+ "chapter_title": "Gross-Hopkins Duality and Goerss-Hopkins Obstruction Theory",
+ "tag": "C",
+ "motif": "square_pair",
+ "ground": "dark",
+ "filename": "ss-v3-127-mirror-pair",
+ "description": "A solid square and its offset outline: duality.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "7b65c6e068ae9f1af617cb3a0cae730791be04261a811e5e20c4284573f7e415",
+ "path": "ss-v3-127-mirror-pair.png"
+}

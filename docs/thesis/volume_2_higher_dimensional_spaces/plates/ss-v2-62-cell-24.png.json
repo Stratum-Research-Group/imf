@@ -1,0 +1,14 @@
+{
+ "number": 62,
+ "volume": 2,
+ "chapter": 4,
+ "chapter_title": "The 24-Dimensional Leech Lattice Lambda_24, Conway Sporadic Symmetry, and Megascale Polytope MoPE",
+ "tag": "C",
+ "motif": "polytope_edges",
+ "ground": "dark",
+ "filename": "ss-v2-62-cell-24",
+ "description": "The twenty-four-cell projected, edges drawn to nearest neighbours.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "578fc33bc63fb81f75b0916d97d0f532501c3bdb5809573f619da8227dfb4745",
+ "path": "ss-v2-62-cell-24.png"
+}

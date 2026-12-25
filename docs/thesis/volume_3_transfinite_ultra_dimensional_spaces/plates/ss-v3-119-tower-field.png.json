@@ -1,0 +1,14 @@
+{
+ "number": 119,
+ "volume": 3,
+ "chapter": 4,
+ "chapter_title": "The Chromatic Tower and Stable Homotopy Spheres",
+ "tag": "A",
+ "motif": "tower_field",
+ "ground": "dark",
+ "filename": "ss-v3-119-tower-field",
+ "description": "A short tower over a faint point field.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "8ba1e356856f7b3354f99f807df6cfcb86053910f417e438baebf75ea849b80e",
+ "path": "ss-v3-119-tower-field.png"
+}

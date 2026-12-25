@@ -1,0 +1,14 @@
+{
+ "number": 98,
+ "volume": 3,
+ "chapter": 1,
+ "chapter_title": "The Mathematics of the Infinite - Frechet and Banach Manifolds",
+ "tag": "C",
+ "motif": "swarm_field",
+ "ground": "dark",
+ "filename": "ss-v3-98-cauchy",
+ "description": "A converging swarm over a faint point field.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "74b8b9ddf43b2e94a6550d664f5ef273312ca6a1f35c5233087bb57ccf36a496",
+ "path": "ss-v3-98-cauchy.png"
+}

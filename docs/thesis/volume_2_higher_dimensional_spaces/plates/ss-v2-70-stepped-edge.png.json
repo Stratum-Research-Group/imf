@@ -1,0 +1,14 @@
+{
+ "number": 70,
+ "volume": 2,
+ "chapter": 5,
+ "chapter_title": "Sub-Bit Polytope Lattice Quantization (PLQ): 8D E_8 Voronoi Geometry, Matryoshka Cross-Polytopes, and 0.58-1.58 Bit Compression",
+ "tag": "A",
+ "motif": "staircase",
+ "ground": "dark",
+ "filename": "ss-v2-70-stepped-edge",
+ "description": "A stepped solid descending in five stages, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "f6464d6be5247a166fc6f07482a5a69d19defd1f2b646a34e203260b062311e8",
+ "path": "ss-v2-70-stepped-edge.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 64,
+ "volume": 2,
+ "chapter": 4,
+ "chapter_title": "The 24-Dimensional Leech Lattice Lambda_24, Conway Sporadic Symmetry, and Megascale Polytope MoPE",
+ "tag": "A",
+ "motif": "hexpack",
+ "ground": "dark",
+ "filename": "ss-v2-64-lattice-void",
+ "description": "A packing with a clean circular void punched through it.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "2377427c810e06aa05472425cd53decaa19ce2d0ed0b7597567122afd6734480",
+ "path": "ss-v2-64-lattice-void.png"
+}

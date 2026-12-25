@@ -1,0 +1,14 @@
+{
+ "number": 89,
+ "volume": 2,
+ "chapter": 8,
+ "chapter_title": "Dynamic Shannon Entropy Regulation, Adaptive Temperature Annealing, and Capacity-Bounded Token Dispatch",
+ "tag": "A",
+ "motif": "halftone_radial",
+ "ground": "dark",
+ "filename": "ss-v2-89-temperature",
+ "description": "A stipple field with a Gaussian core.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "b17bb58eb2a01798ea7329f34f52479f98f3f4775f623bec73833c496782acfa",
+ "path": "ss-v2-89-temperature.png"
+}

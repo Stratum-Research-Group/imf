@@ -1,0 +1,14 @@
+{
+ "number": 75,
+ "volume": 2,
+ "chapter": 6,
+ "chapter_title": "Fine-Grained Polytope MoPE: 128 Micro-Experts, Barycentric Gating, and the Exact 98.4375% Activation Sparsity Horizon",
+ "tag": "A",
+ "motif": "cells",
+ "ground": "dark",
+ "filename": "ss-v2-75-experts",
+ "description": "An eight by eight expert grid with a stipple fill, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "44ff1d244d3da8e6ecbbf7082e1e977f4d957b918d96f5a929c10cfd44af3a84",
+ "path": "ss-v2-75-experts.png"
+}

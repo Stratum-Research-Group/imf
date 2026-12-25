@@ -1,0 +1,14 @@
+{
+ "number": 8,
+ "volume": 1,
+ "chapter": 2,
+ "chapter_title": "Cartan Moving Frames and Affine Gauge Connections",
+ "tag": "C",
+ "motif": "frame_chain",
+ "ground": "dark",
+ "filename": "ss-v1-08-holonomy-gap",
+ "description": "A closed loop of frames with the holonomy gap left open at the join.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "49783db3e85724b2145cbe6f5e36954e4b02993443c35a8bb59dec5a1c4e3166",
+ "path": "ss-v1-08-holonomy-gap.png"
+}

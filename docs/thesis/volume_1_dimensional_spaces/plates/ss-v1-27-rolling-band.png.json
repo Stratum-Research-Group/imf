@@ -1,0 +1,14 @@
+{
+ "number": 27,
+ "volume": 1,
+ "chapter": 5,
+ "chapter_title": "Warp-Level Blackwell SM 12.0 Lie Rolling KV Cache",
+ "tag": "C",
+ "motif": "band",
+ "ground": "dark",
+ "filename": "ss-v1-27-rolling-band",
+ "description": "A wide band split into segments with tick marks: a rolling window.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "f0155f5c97d964af78fc704b7e5ae9601ad7fe7f4b5589227cb13f97a3f540b8",
+ "path": "ss-v1-27-rolling-band.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 146,
+ "volume": 3,
+ "chapter": 9,
+ "chapter_title": "The Grand Corpus Synthesis and the Road to 32 Billion Steps",
+ "tag": "A",
+ "motif": "bars",
+ "ground": "dark",
+ "filename": "ss-v3-146-ascending",
+ "description": "Twelve bars ascending, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "e69c5ebbe5e29d74d0c89953f1f257aeb06711cc7d9b1645db7b7950c2460891",
+ "path": "ss-v3-146-ascending.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 56,
+ "volume": 2,
+ "chapter": 3,
+ "chapter_title": "The Gosset 4_21 Polytope, the E_8 Root Lattice, and Optimal 8-Dimensional Sphere Packing",
+ "tag": "C",
+ "motif": "hexpack",
+ "ground": "dark",
+ "filename": "ss-v2-56-hex-packing",
+ "description": "Hexagonal close packing of equal circles, clipped by the plate.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "499bb1ffefd3e87f8d5cf287e23c67a6b7a22689c4e41ecd2b2e368a3e900676",
+ "path": "ss-v2-56-hex-packing.png"
+}

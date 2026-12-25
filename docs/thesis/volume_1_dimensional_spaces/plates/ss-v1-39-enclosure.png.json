@@ -1,0 +1,14 @@
+{
+ "number": 39,
+ "volume": 1,
+ "chapter": 7,
+ "chapter_title": "Formal Deductive Verification in Lean 4: Module 83",
+ "tag": "A",
+ "motif": "rings",
+ "ground": "dark",
+ "filename": "ss-v1-39-enclosure",
+ "description": "Four nested circles: a term enclosed by its type.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "151d0a2f2d7a43ea1f32b54cb279c6ff9a52d0ac940f4360e645b1667664c20c",
+ "path": "ss-v1-39-enclosure.png"
+}

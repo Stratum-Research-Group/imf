@@ -1,0 +1,14 @@
+{
+ "number": 142,
+ "volume": 3,
+ "chapter": 8,
+ "chapter_title": "Multi-Agent Swarm Consensus as Homotopy Colimits",
+ "tag": "C",
+ "motif": "square_apex",
+ "ground": "dark",
+ "filename": "ss-v3-142-pushout",
+ "description": "A pushout square with arrows and an apex: the colimit.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "cbc84f398ace464db06cfc6c1bc6f08f17d9c651afd78076f0526ab1e0483cad",
+ "path": "ss-v3-142-pushout.png"
+}

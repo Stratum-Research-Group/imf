@@ -1,0 +1,14 @@
+{
+ "number": 10,
+ "volume": 1,
+ "chapter": 2,
+ "chapter_title": "Cartan Moving Frames and Affine Gauge Connections",
+ "tag": "C",
+ "motif": "sphere_frame",
+ "ground": "dark",
+ "filename": "ss-v1-10-moving-frame",
+ "description": "A sphere wireframe with a short frame chain beneath it.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "123421a61791dc200cd08414eee4902a81d23157f011f7c6e90796d732c97084",
+ "path": "ss-v1-10-moving-frame.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 5,
+ "volume": 1,
+ "chapter": 1,
+ "chapter_title": "Discrete Differential Geometry and Discrete Exterior Calculus (DEC)",
+ "tag": "A",
+ "motif": "lattice_vector",
+ "ground": "dark",
+ "filename": "ss-v1-05-dual-lattice",
+ "description": "A faint lattice of dual points with a single parallelogram floating over it.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "ddace42282b78884611b213fe38796d59e3d05c87120471a311a1c4ed0c06ef8",
+ "path": "ss-v1-05-dual-lattice.png"
+}

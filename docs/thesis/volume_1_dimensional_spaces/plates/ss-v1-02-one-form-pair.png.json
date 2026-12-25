@@ -1,0 +1,14 @@
+{
+ "number": 2,
+ "volume": 1,
+ "chapter": 1,
+ "chapter_title": "Discrete Differential Geometry and Discrete Exterior Calculus (DEC)",
+ "tag": "C",
+ "motif": "lattice_vector",
+ "ground": "dark",
+ "filename": "ss-v1-02-one-form-pair",
+ "description": "Two vectors from one origin with the parallelogram they span, over the lattice of dual points.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "01749fd4dfba60be22bcff00bef55c80c8a1db9bb31d276d9c3c3eb45ff14c98",
+ "path": "ss-v1-02-one-form-pair.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 41,
+ "volume": 1,
+ "chapter": 7,
+ "chapter_title": "Formal Deductive Verification in Lean 4: Module 83",
+ "tag": "C",
+ "motif": "tree",
+ "ground": "dark",
+ "filename": "ss-v1-41-term-tree",
+ "description": "A wide proof tree, eight nodes across its widest layer.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "43b4fc87ac544aed3c7f231d0ecb46e5d1956abc2c37e12b8b969b572bec78e1",
+ "path": "ss-v1-41-term-tree.png"
+}

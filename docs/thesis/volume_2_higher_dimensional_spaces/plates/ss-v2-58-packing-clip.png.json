@@ -1,0 +1,14 @@
+{
+ "number": 58,
+ "volume": 2,
+ "chapter": 3,
+ "chapter_title": "The Gosset 4_21 Polytope, the E_8 Root Lattice, and Optimal 8-Dimensional Sphere Packing",
+ "tag": "A",
+ "motif": "hexpack_clip",
+ "ground": "dark",
+ "filename": "ss-v2-58-packing-clip",
+ "description": "The same packing at a smaller scale, running off all four edges.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "5f81aac719b8b70344f4858be4b17f0753bae32b4c7f18b3ac8217f768c6827b",
+ "path": "ss-v2-58-packing-clip.png"
+}

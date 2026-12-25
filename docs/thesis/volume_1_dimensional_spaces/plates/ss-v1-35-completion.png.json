@@ -1,0 +1,14 @@
+{
+ "number": 35,
+ "volume": 1,
+ "chapter": 6,
+ "chapter_title": "Linux 6.18 Kernel-Bypass io_uring Direct DMA",
+ "tag": "A",
+ "motif": "ring_field",
+ "ground": "dark",
+ "filename": "ss-v1-35-completion",
+ "description": "A ring of sixteen slots over a faint point field.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "973db6f4c7db77079cc9070bc38cc4b053e4873a919614baef754e9aef6c964d",
+ "path": "ss-v1-35-completion.png"
+}

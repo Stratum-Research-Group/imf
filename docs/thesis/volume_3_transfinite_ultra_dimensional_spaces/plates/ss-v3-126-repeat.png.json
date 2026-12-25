@@ -1,0 +1,14 @@
+{
+ "number": 126,
+ "volume": 3,
+ "chapter": 5,
+ "chapter_title": "Devinatz-Hopkins-Smith Nilpotence and Periodicity",
+ "tag": "A",
+ "motif": "ladder",
+ "ground": "dark",
+ "filename": "ss-v3-126-repeat",
+ "description": "Twelve rungs repeating: a periodic ladder.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "5873fa7609b771e627ca97331d8a268a3dd368a66564d810eb7bacebc60bb68d",
+ "path": "ss-v3-126-repeat.png"
+}

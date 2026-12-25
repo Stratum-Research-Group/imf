@@ -1,0 +1,14 @@
+{
+ "number": 1,
+ "volume": 1,
+ "chapter": 1,
+ "chapter_title": "Discrete Differential Geometry and Discrete Exterior Calculus (DEC)",
+ "tag": "C",
+ "motif": "mesh",
+ "ground": "dark",
+ "filename": "ss-v1-01-mesh-field",
+ "description": "A curved surface as a quadrilateral mesh in three-quarter view, its edges read as 1-chains.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "3fd2cb18d3fd2d8874efd4de388247ef96434110d34a90078a681c3663e4054b",
+ "path": "ss-v1-01-mesh-field.png"
+}

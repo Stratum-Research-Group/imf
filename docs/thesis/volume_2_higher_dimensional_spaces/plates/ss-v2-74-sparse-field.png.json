@@ -1,0 +1,14 @@
+{
+ "number": 74,
+ "volume": 2,
+ "chapter": 6,
+ "chapter_title": "Fine-Grained Polytope MoPE: 128 Micro-Experts, Barycentric Gating, and the Exact 98.4375% Activation Sparsity Horizon",
+ "tag": "C",
+ "motif": "graph_field",
+ "ground": "dark",
+ "filename": "ss-v2-74-sparse-field",
+ "description": "The same routing over a faint field: 98.4 per cent of edges absent.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "b3b810fc24db0ab05b9b33df894d5fe4c885c12d3a5dae6354543fdfbc9f3abb",
+ "path": "ss-v2-74-sparse-field.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 43,
+ "volume": 2,
+ "chapter": 1,
+ "chapter_title": "Exceptional Holonomy, Octonionic Fibrations, and Ricci-Flat Calibration Geometry in 7 and 8 Dimensions",
+ "tag": "C",
+ "motif": "fano",
+ "ground": "dark",
+ "filename": "ss-v2-43-fano-plane",
+ "description": "The Fano plane: seven points, seven lines, one cell left empty.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "473072e2c9720f16e04f9d3ed172ef42b70f25d73b0baa96d03259613e824c73",
+ "path": "ss-v2-43-fano-plane.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 14,
+ "volume": 1,
+ "chapter": 3,
+ "chapter_title": "Classical Lie Groups, Quaternions, and Rotors",
+ "tag": "C",
+ "motif": "rotor_pair",
+ "ground": "dark",
+ "filename": "ss-v1-14-rotor-pair",
+ "description": "Two mirrored blades meeting at a point: a rotor and its reverse.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "412dd1e3be623941932047cc3cf6602ff8f2a02804e28c867cf5719c5100d4f5",
+ "path": "ss-v1-14-rotor-pair.png"
+}

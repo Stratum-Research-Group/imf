@@ -1,0 +1,14 @@
+{
+ "number": 113,
+ "volume": 3,
+ "chapter": 3,
+ "chapter_title": "Motivic A1-Homotopy Theory and Voevodsky Motives",
+ "tag": "C",
+ "motif": "ladder_interval",
+ "ground": "dark",
+ "filename": "ss-v3-113-a1-interval",
+ "description": "A two-rung ladder above a dashed interval.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "d05b38622f2ffc606dae513d2049a75ff04308122373f9fc6f375f3837c74ed1",
+ "path": "ss-v3-113-a1-interval.png"
+}

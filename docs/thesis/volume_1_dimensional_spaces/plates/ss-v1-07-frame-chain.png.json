@@ -1,0 +1,14 @@
+{
+ "number": 7,
+ "volume": 1,
+ "chapter": 2,
+ "chapter_title": "Cartan Moving Frames and Affine Gauge Connections",
+ "tag": "C",
+ "motif": "frame_chain",
+ "ground": "dark",
+ "filename": "ss-v1-07-frame-chain",
+ "description": "A frame carried along a curve: ticks at intervals, each rotated by the connection.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "511a18173114f9cb05cae1163b0ac348acc55041eff2d47bc84569c781b5f64d",
+ "path": "ss-v1-07-frame-chain.png"
+}

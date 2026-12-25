@@ -1,0 +1,14 @@
+{
+ "number": 118,
+ "volume": 3,
+ "chapter": 4,
+ "chapter_title": "The Chromatic Tower and Stable Homotopy Spheres",
+ "tag": "C",
+ "motif": "tower",
+ "ground": "dark",
+ "filename": "ss-v3-118-chromatic-layers",
+ "description": "The tower at full plate size, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "53c9902401eb078677308115d36228126a0b0dce6ca87cea3e4e353c26c58ed0",
+ "path": "ss-v3-118-chromatic-layers.png"
+}

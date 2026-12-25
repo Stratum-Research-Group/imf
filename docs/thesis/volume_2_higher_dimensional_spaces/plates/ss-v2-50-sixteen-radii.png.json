@@ -1,0 +1,14 @@
+{
+ "number": 50,
+ "volume": 2,
+ "chapter": 2,
+ "chapter_title": "Concentration of Measure, Levy's Isoperimetric Inequality, and Hyperspherical Orthogonality in Higher Dimensions",
+ "tag": "C",
+ "motif": "rays",
+ "ground": "dark",
+ "filename": "ss-v2-50-sixteen-radii",
+ "description": "Sixteen evenly spaced radii: orthogonality in high dimension.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "425bd04a097ab4c521b3879ab75cca49f1eaa75dc60d65dcf4c8a697b8c5607d",
+ "path": "ss-v2-50-sixteen-radii.png"
+}

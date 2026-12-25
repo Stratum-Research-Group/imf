@@ -1,0 +1,14 @@
+{
+ "number": 44,
+ "volume": 2,
+ "chapter": 1,
+ "chapter_title": "Exceptional Holonomy, Octonionic Fibrations, and Ricci-Flat Calibration Geometry in 7 and 8 Dimensions",
+ "tag": "C",
+ "motif": "rays",
+ "ground": "dark",
+ "filename": "ss-v2-44-seven-star",
+ "description": "Seven rays from one point at uneven lengths: the imaginary units.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "f05ab3e2dd3f8a41c2cdf15e21fb986c4bb35800f0bc2e2dc8a8a2088d9687fd",
+ "path": "ss-v2-44-seven-star.png"
+}

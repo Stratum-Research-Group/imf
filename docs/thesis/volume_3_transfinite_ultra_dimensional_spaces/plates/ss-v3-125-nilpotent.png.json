@@ -1,0 +1,14 @@
+{
+ "number": 125,
+ "volume": 3,
+ "chapter": 5,
+ "chapter_title": "Devinatz-Hopkins-Smith Nilpotence and Periodicity",
+ "tag": "A",
+ "motif": "staircase",
+ "ground": "dark",
+ "filename": "ss-v3-125-nilpotent",
+ "description": "A stepped solid of six stages.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "0be8cc46f4d2d00e80705c3200b7f2969655dedce4dd2abb4216cc48f29f617c",
+ "path": "ss-v3-125-nilpotent.png"
+}

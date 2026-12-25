@@ -1,0 +1,14 @@
+{
+ "number": 130,
+ "volume": 3,
+ "chapter": 6,
+ "chapter_title": "Gross-Hopkins Duality and Goerss-Hopkins Obstruction Theory",
+ "tag": "A",
+ "motif": "tree",
+ "ground": "dark",
+ "filename": "ss-v3-130-obstruction",
+ "description": "A four-layer graph closing to one node.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "f8943481835e024e30de43b4eabe24433bd04e001338a55322110c1efdef9eca",
+ "path": "ss-v3-130-obstruction.png"
+}

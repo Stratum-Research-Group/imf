@@ -1,0 +1,14 @@
+{
+ "number": 105,
+ "volume": 3,
+ "chapter": 2,
+ "chapter_title": "Loop Groups and Affine Kac-Moody Algebras",
+ "tag": "C",
+ "motif": "spiral",
+ "ground": "dark",
+ "filename": "ss-v3-105-winding",
+ "description": "A long spiral at full plate size.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "08e6667bcbe5d4d9b59dfd57a693659f4e9d724e6ebd8cd2da2175f860c794cd",
+ "path": "ss-v3-105-winding.png"
+}

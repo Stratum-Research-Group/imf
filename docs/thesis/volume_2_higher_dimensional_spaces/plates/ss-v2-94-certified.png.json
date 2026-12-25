@@ -1,0 +1,14 @@
+{
+ "number": 94,
+ "volume": 2,
+ "chapter": 9,
+ "chapter_title": "Formal Machine Verification in Lean 4: Module Pilot.PolytopeSparsity",
+ "tag": "A",
+ "motif": "rings_cells",
+ "ground": "dark",
+ "filename": "ss-v2-94-certified",
+ "description": "Three nested circles above a small cell grid, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "4241739dfa091a38e3caeb81b4dad13897171285e8b63baba2ed031299c3915f",
+ "path": "ss-v2-94-certified.png"
+}

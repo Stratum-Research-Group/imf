@@ -1,0 +1,14 @@
+{
+ "number": 68,
+ "volume": 2,
+ "chapter": 5,
+ "chapter_title": "Sub-Bit Polytope Lattice Quantization (PLQ): 8D E_8 Voronoi Geometry, Matryoshka Cross-Polytopes, and 0.58-1.58 Bit Compression",
+ "tag": "C",
+ "motif": "cells",
+ "ground": "dark",
+ "filename": "ss-v2-68-sub-cell",
+ "description": "A four by four cell grid in which one cell's fill is resolved.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "77bf88dd5031e129ddafed3750c87016e4e819ca422f2e9a88d6a57b188c731d",
+ "path": "ss-v2-68-sub-cell.png"
+}

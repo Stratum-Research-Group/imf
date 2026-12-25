@@ -1,0 +1,14 @@
+{
+ "number": 104,
+ "volume": 3,
+ "chapter": 2,
+ "chapter_title": "Loop Groups and Affine Kac-Moody Algebras",
+ "tag": "C",
+ "motif": "spiral_dots",
+ "ground": "dark",
+ "filename": "ss-v3-104-winding-dots",
+ "description": "A spiral of points winding inward three turns.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "267c1d17be4e30bc3e8ee25e93acd9d57397e14dd3b6c1383cf967a2d3ded0ae",
+ "path": "ss-v3-104-winding-dots.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 141,
+ "volume": 3,
+ "chapter": 8,
+ "chapter_title": "Multi-Agent Swarm Consensus as Homotopy Colimits",
+ "tag": "A",
+ "motif": "kissing",
+ "ground": "dark",
+ "filename": "ss-v3-141-union",
+ "description": "Six circles in a kissing union.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "220bd4df6fb66f92b7aeb8594d8d1982b23b554bde6d4eb2f4d7f844da8ac335",
+ "path": "ss-v3-141-union.png"
+}

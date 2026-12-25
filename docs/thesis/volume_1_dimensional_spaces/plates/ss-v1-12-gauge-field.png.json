@@ -1,0 +1,14 @@
+{
+ "number": 12,
+ "volume": 1,
+ "chapter": 2,
+ "chapter_title": "Cartan Moving Frames and Affine Gauge Connections",
+ "tag": "A",
+ "motif": "rays_frame",
+ "ground": "dark",
+ "filename": "ss-v1-12-gauge-field",
+ "description": "Radial spokes overlaid by a drifting frame chain, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "10cc8d18b864a78f8b11afb63f95d4e4fa04376ca9636c3a8e0f84e424c05dc8",
+ "path": "ss-v1-12-gauge-field.png"
+}

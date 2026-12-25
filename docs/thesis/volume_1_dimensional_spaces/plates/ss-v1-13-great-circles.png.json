@@ -1,0 +1,14 @@
+{
+ "number": 13,
+ "volume": 1,
+ "chapter": 3,
+ "chapter_title": "Classical Lie Groups, Quaternions, and Rotors",
+ "tag": "C",
+ "motif": "sphere",
+ "ground": "dark",
+ "filename": "ss-v1-13-great-circles",
+ "description": "A sphere drawn as latitude and longitude circles: the rotation group's own surface.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "6b091829cd396ecaf8f77cba702be63ee21e146a6965e851a938a008263d6781",
+ "path": "ss-v1-13-great-circles.png"
+}

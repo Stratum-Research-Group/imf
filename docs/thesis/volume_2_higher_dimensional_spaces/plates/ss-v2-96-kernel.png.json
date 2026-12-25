@@ -1,0 +1,14 @@
+{
+ "number": 96,
+ "volume": 2,
+ "chapter": 9,
+ "chapter_title": "Formal Machine Verification in Lean 4: Module Pilot.PolytopeSparsity",
+ "tag": "A",
+ "motif": "ring_tree",
+ "ground": "dark",
+ "filename": "ss-v2-96-kernel",
+ "description": "A ring of eight nodes with a three-node check above it.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "39e01b38db5a0c9ec3c9491030024b639554607a5474592501f681d402a9be73",
+ "path": "ss-v2-96-kernel.png"
+}

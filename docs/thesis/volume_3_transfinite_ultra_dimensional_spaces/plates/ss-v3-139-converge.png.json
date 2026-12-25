@@ -1,0 +1,14 @@
+{
+ "number": 139,
+ "volume": 3,
+ "chapter": 8,
+ "chapter_title": "Multi-Agent Swarm Consensus as Homotopy Colimits",
+ "tag": "C",
+ "motif": "swarm",
+ "ground": "dark",
+ "filename": "ss-v3-139-converge",
+ "description": "A hundred and twenty points converging on one: consensus.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "a8c57698ac719f59339b15f89a12c053efc523699640febeb3d4fa2186de6fd4",
+ "path": "ss-v3-139-converge.png"
+}

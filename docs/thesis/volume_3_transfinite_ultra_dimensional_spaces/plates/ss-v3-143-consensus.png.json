@@ -1,0 +1,14 @@
+{
+ "number": 143,
+ "volume": 3,
+ "chapter": 8,
+ "chapter_title": "Multi-Agent Swarm Consensus as Homotopy Colimits",
+ "tag": "A",
+ "motif": "swarm",
+ "ground": "dark",
+ "filename": "ss-v3-143-consensus",
+ "description": "A swarm over a faint point field, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "07530f1c1e63f88742add83cc48f6236343cd703c1d3fc394b2bf4673805fc29",
+ "path": "ss-v3-143-consensus.png"
+}

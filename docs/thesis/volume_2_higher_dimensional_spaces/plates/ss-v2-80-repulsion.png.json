@@ -1,0 +1,14 @@
+{
+ "number": 80,
+ "volume": 2,
+ "chapter": 7,
+ "chapter_title": "The Shared Foundation Trunk, Hyperspherical Repulsive Potentials, and Elimination of Micro-Expert Mode Collapse",
+ "tag": "C",
+ "motif": "sphere_points",
+ "ground": "dark",
+ "filename": "ss-v2-80-repulsion",
+ "description": "Ninety-five points on a sphere's surface, pushed apart.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "ad88cfb9440930852222ecf278f65b5caccf961b586cf40c6855578ffb6b1fa3",
+ "path": "ss-v2-80-repulsion.png"
+}

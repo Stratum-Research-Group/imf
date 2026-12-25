@@ -1,0 +1,14 @@
+{
+ "number": 97,
+ "volume": 3,
+ "chapter": 1,
+ "chapter_title": "The Mathematics of the Infinite - Frechet and Banach Manifolds",
+ "tag": "C",
+ "motif": "rings",
+ "ground": "dark",
+ "filename": "ss-v3-97-nested-balls",
+ "description": "Seven nested balls drifting off centre: a Cauchy sequence closing in.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "923cfd2e51c63ef94c78a5c457353d3c4c92fb1a9361a309c8246668a560c73c",
+ "path": "ss-v3-97-nested-balls.png"
+}

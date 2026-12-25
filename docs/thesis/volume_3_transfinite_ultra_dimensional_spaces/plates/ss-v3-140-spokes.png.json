@@ -1,0 +1,14 @@
+{
+ "number": 140,
+ "volume": 3,
+ "chapter": 8,
+ "chapter_title": "Multi-Agent Swarm Consensus as Homotopy Colimits",
+ "tag": "C",
+ "motif": "rays",
+ "ground": "dark",
+ "filename": "ss-v3-140-spokes",
+ "description": "Twenty-eight spokes from a single hub, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "8b3a9818753cc76e6d735e2951576caf2faacfa9c351ac815851707e84a21090",
+ "path": "ss-v3-140-spokes.png"
+}

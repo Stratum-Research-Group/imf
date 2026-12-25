@@ -1,0 +1,14 @@
+{
+ "number": 31,
+ "volume": 1,
+ "chapter": 6,
+ "chapter_title": "Linux 6.18 Kernel-Bypass io_uring Direct DMA",
+ "tag": "C",
+ "motif": "ring_slots",
+ "ground": "dark",
+ "filename": "ss-v1-31-ring-buffer",
+ "description": "A submission ring: twenty-four slots, one entry displaced outside the ring.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "c5f94b2911b6246745250e20b4e644dfadca4a55d6bc438154a16cca0d0e0a72",
+ "path": "ss-v1-31-ring-buffer.png"
+}

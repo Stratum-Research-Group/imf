@@ -1,0 +1,14 @@
+{
+ "number": 11,
+ "volume": 1,
+ "chapter": 2,
+ "chapter_title": "Cartan Moving Frames and Affine Gauge Connections",
+ "tag": "A",
+ "motif": "rings_curve",
+ "ground": "dark",
+ "filename": "ss-v1-11-transport",
+ "description": "Contour rings with a transport curve threading through them.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "3c58a5fdab0abc94afe605a50d5fc58fab14dee5b8d3de7dabd635dac5975d1b",
+ "path": "ss-v1-11-transport.png"
+}

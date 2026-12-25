@@ -1,0 +1,14 @@
+{
+ "number": 101,
+ "volume": 3,
+ "chapter": 1,
+ "chapter_title": "The Mathematics of the Infinite - Frechet and Banach Manifolds",
+ "tag": "A",
+ "motif": "contour",
+ "ground": "dark",
+ "filename": "ss-v3-101-banach-balls",
+ "description": "Twelve near-circular contours: the unit ball in many norms.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "94112bcf9ce54eb08c25a8346acddcd1a1dec52eec445dc35c000fdaa12ca987",
+ "path": "ss-v3-101-banach-balls.png"
+}

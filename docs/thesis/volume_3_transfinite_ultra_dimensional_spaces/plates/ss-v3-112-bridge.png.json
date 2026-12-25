@@ -1,0 +1,14 @@
+{
+ "number": 112,
+ "volume": 3,
+ "chapter": 3,
+ "chapter_title": "Motivic A1-Homotopy Theory and Voevodsky Motives",
+ "tag": "A",
+ "motif": "dash_bridge",
+ "ground": "dark",
+ "filename": "ss-v3-112-bridge",
+ "description": "Two dashes joined by a single bridge.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "9e72a91c11c347692fffc0113ec6f95409ac39b9944843e1e9f7e6726bb2b3ac",
+ "path": "ss-v3-112-bridge.png"
+}

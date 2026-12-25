@@ -1,0 +1,14 @@
+{
+ "number": 55,
+ "volume": 2,
+ "chapter": 3,
+ "chapter_title": "The Gosset 4_21 Polytope, the E_8 Root Lattice, and Optimal 8-Dimensional Sphere Packing",
+ "tag": "C",
+ "motif": "e8_roots",
+ "ground": "dark",
+ "filename": "ss-v2-55-e8-roots",
+ "description": "The 240 roots of E8 projected to the plane, joined to their nearest neighbours.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "f0285a4e122182f684bb6fd9dee2aa35cc541ae6907e4c60797987a408ce300a",
+ "path": "ss-v2-55-e8-roots.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 38,
+ "volume": 1,
+ "chapter": 7,
+ "chapter_title": "Formal Deductive Verification in Lean 4: Module 83",
+ "tag": "C",
+ "motif": "staircase",
+ "ground": "dark",
+ "filename": "ss-v1-38-staircase",
+ "description": "A stepped solid rising in seven stages: proof steps to a lemma.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "dd4775e385f5e0d8f9a27858931bc9eccbb9b070b4261c4ca3ddd52ec1be0c3c",
+ "path": "ss-v1-38-staircase.png"
+}

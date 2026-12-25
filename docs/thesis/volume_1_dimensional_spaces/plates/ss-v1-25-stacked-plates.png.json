@@ -1,0 +1,14 @@
+{
+ "number": 25,
+ "volume": 1,
+ "chapter": 5,
+ "chapter_title": "Warp-Level Blackwell SM 12.0 Lie Rolling KV Cache",
+ "tag": "C",
+ "motif": "plates_stack",
+ "ground": "dark",
+ "filename": "ss-v1-25-stacked-plates",
+ "description": "A stack of thin isometric plates, offset layer by layer: the KV cache laid out.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "67e922048c6db607d84fd347517c959f3ff5b7cd2a8aa3a04d8179813f73e53b",
+ "path": "ss-v1-25-stacked-plates.png"
+}

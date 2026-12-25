@@ -1,0 +1,14 @@
+{
+ "number": 34,
+ "volume": 1,
+ "chapter": 6,
+ "chapter_title": "Linux 6.18 Kernel-Bypass io_uring Direct DMA",
+ "tag": "C",
+ "motif": "vectors_over_band",
+ "ground": "dark",
+ "filename": "ss-v1-34-direct-path",
+ "description": "Two vectors above a single band: a direct path past the queue.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "1e1a25b05549850f579d782265d3986dc4a6bc8cc77470af596ea64f83dc5a03",
+ "path": "ss-v1-34-direct-path.png"
+}

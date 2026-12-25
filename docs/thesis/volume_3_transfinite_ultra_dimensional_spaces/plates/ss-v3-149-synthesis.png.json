@@ -1,0 +1,14 @@
+{
+ "number": 149,
+ "volume": 3,
+ "chapter": 9,
+ "chapter_title": "The Grand Corpus Synthesis and the Road to 32 Billion Steps",
+ "tag": "C",
+ "motif": "column_field",
+ "ground": "dark",
+ "filename": "ss-v3-149-synthesis",
+ "description": "A rising column above a low point field.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "b48e24ab1a3d6e7096111cb6a6effc7f41b5454ef47fefc36999235455b432ee",
+ "path": "ss-v3-149-synthesis.png"
+}

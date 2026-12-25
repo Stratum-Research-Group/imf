@@ -1,0 +1,14 @@
+{
+ "number": 53,
+ "volume": 2,
+ "chapter": 2,
+ "chapter_title": "Concentration of Measure, Levy's Isoperimetric Inequality, and Hyperspherical Orthogonality in Higher Dimensions",
+ "tag": "C",
+ "motif": "sphere_rays",
+ "ground": "dark",
+ "filename": "ss-v2-53-equator",
+ "description": "A sphere wireframe with twelve radii below it.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "61ca5071074ed0b41736c568f047b2108d53b47cffa38a103dd88bb44ef2ccf3",
+ "path": "ss-v2-53-equator.png"
+}

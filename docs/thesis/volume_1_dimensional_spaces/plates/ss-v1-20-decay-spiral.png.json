@@ -1,0 +1,14 @@
+{
+ "number": 20,
+ "volume": 1,
+ "chapter": 4,
+ "chapter_title": "The Cayley Transform and Discrete Lyapunov Stability",
+ "tag": "C",
+ "motif": "spiral_band",
+ "ground": "dark",
+ "filename": "ss-v1-20-decay-spiral",
+ "description": "A logarithmic spiral inside rings of decreasing weight: a stable eigenvalue pair.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "a95cb9bf4043b005ba6045bff68d3f7f2299ceee82746e42d52b3e2f7993e162",
+ "path": "ss-v1-20-decay-spiral.png"
+}

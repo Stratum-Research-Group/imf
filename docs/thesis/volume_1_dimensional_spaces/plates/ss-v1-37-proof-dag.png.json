@@ -1,0 +1,14 @@
+{
+ "number": 37,
+ "volume": 1,
+ "chapter": 7,
+ "chapter_title": "Formal Deductive Verification in Lean 4: Module 83",
+ "tag": "C",
+ "motif": "tree",
+ "ground": "dark",
+ "filename": "ss-v1-37-proof-dag",
+ "description": "A proof as a layered graph: one root, widening, then closing to two.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "118f76e855480f48def072f408964b050d9d2d70fe8c12a8205b7ece3ff08946",
+ "path": "ss-v1-37-proof-dag.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 87,
+ "volume": 2,
+ "chapter": 8,
+ "chapter_title": "Dynamic Shannon Entropy Regulation, Adaptive Temperature Annealing, and Capacity-Bounded Token Dispatch",
+ "tag": "A",
+ "motif": "dashes",
+ "ground": "dark",
+ "filename": "ss-v2-87-broken-edge",
+ "description": "A dashed line of eleven segments, with no axis.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "3ec53748b276a0f3faeffab2fd8d66b8620c05388e3a253df1d61962608b3a03",
+ "path": "ss-v2-87-broken-edge.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 114,
+ "volume": 3,
+ "chapter": 3,
+ "chapter_title": "Motivic A1-Homotopy Theory and Voevodsky Motives",
+ "tag": "A",
+ "motif": "field_grid",
+ "ground": "dark",
+ "filename": "ss-v3-114-motive-field",
+ "description": "A point field with a three by three cell grid, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "8947ddabec25bb07dc32add7d0bbe0517a2459bd07688e155efecf1cd92b860e",
+ "path": "ss-v3-114-motive-field.png"
+}

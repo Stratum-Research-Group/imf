@@ -1,0 +1,14 @@
+{
+ "number": 145,
+ "volume": 3,
+ "chapter": 9,
+ "chapter_title": "The Grand Corpus Synthesis and the Road to 32 Billion Steps",
+ "tag": "C",
+ "motif": "horizon",
+ "ground": "dark",
+ "filename": "ss-v3-145-column",
+ "description": "A horizon of two hundred marks with one column rising: the corpus.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "7d77b5dfc631264d1d1db9e7f44adeed411564d57eba775f7957655814928106",
+ "path": "ss-v3-145-column.png"
+}

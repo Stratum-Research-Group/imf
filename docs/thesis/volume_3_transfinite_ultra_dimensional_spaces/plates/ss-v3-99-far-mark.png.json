@@ -1,0 +1,14 @@
+{
+ "number": 99,
+ "volume": 3,
+ "chapter": 1,
+ "chapter_title": "The Mathematics of the Infinite - Frechet and Banach Manifolds",
+ "tag": "A",
+ "motif": "dashes",
+ "ground": "dark",
+ "filename": "ss-v3-99-far-mark",
+ "description": "Five dashes fading across the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "d3cb8d020d79937ca4172396044a3dfa6696f9e130b14766c52a1d2c1acbf05a",
+ "path": "ss-v3-99-far-mark.png"
+}

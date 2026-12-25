@@ -1,0 +1,14 @@
+{
+ "number": 21,
+ "volume": 1,
+ "chapter": 4,
+ "chapter_title": "The Cayley Transform and Discrete Lyapunov Stability",
+ "tag": "A",
+ "motif": "rings",
+ "ground": "dark",
+ "filename": "ss-v1-21-stability-rings",
+ "description": "Eight nested circles drifting off centre: contraction toward a fixed point.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "46e01dd90fd3320fb9314bc07949bec200d40ec905e63994b19f3184bd8c99dd",
+ "path": "ss-v1-21-stability-rings.png"
+}

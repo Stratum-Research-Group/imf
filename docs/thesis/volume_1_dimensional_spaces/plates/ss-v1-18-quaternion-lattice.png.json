@@ -1,0 +1,14 @@
+{
+ "number": 18,
+ "volume": 1,
+ "chapter": 3,
+ "chapter_title": "Classical Lie Groups, Quaternions, and Rotors",
+ "tag": "A",
+ "motif": "tesseract",
+ "ground": "dark",
+ "filename": "ss-v1-18-quaternion-lattice",
+ "description": "A projected four-cube: sixteen vertices joined to their nearest neighbours.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "b914b5398f7e90c7bb215df0fb3677685868a6b663f41a69385dba983e64e3ed",
+ "path": "ss-v1-18-quaternion-lattice.png"
+}

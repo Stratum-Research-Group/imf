@@ -1,0 +1,14 @@
+{
+ "number": 129,
+ "volume": 3,
+ "chapter": 6,
+ "chapter_title": "Gross-Hopkins Duality and Goerss-Hopkins Obstruction Theory",
+ "tag": "C",
+ "motif": "rings_squares",
+ "ground": "dark",
+ "filename": "ss-v3-129-duality",
+ "description": "Nested circles above a mirrored square pair.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "cd10a61059c4d062536716d3e737cc8e5ddd5999f8116a41eddf3fb1b7efd6a8",
+ "path": "ss-v3-129-duality.png"
+}

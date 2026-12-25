@@ -1,0 +1,14 @@
+{
+ "number": 4,
+ "volume": 1,
+ "chapter": 1,
+ "chapter_title": "Discrete Differential Geometry and Discrete Exterior Calculus (DEC)",
+ "tag": "A",
+ "motif": "mesh_contours",
+ "ground": "dark",
+ "filename": "ss-v1-04-form-over-mesh",
+ "description": "Contours laid over a mesh fragment: a form sampled on a discrete surface.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "15cfcb0b6446795b23048ceedc4104e1d3fe3492f959f49ba169a4f8611b1382",
+ "path": "ss-v1-04-form-over-mesh.png"
+}

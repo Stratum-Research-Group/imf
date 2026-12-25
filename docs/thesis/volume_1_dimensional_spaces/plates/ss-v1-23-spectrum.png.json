@@ -1,0 +1,14 @@
+{
+ "number": 23,
+ "volume": 1,
+ "chapter": 4,
+ "chapter_title": "The Cayley Transform and Discrete Lyapunov Stability",
+ "tag": "A",
+ "motif": "bars",
+ "ground": "dark",
+ "filename": "ss-v1-23-spectrum",
+ "description": "A bar spectrum of eighteen eigenvalues, with no axis.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "80ad3caa714abcbb8cfd1b80d8a67701246b022bb4b1429645a3c9cff23468d4",
+ "path": "ss-v1-23-spectrum.png"
+}

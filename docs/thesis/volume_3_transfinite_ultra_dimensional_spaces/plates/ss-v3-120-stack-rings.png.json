@@ -1,0 +1,14 @@
+{
+ "number": 120,
+ "volume": 3,
+ "chapter": 4,
+ "chapter_title": "The Chromatic Tower and Stable Homotopy Spheres",
+ "tag": "A",
+ "motif": "rings",
+ "ground": "dark",
+ "filename": "ss-v3-120-stack-rings",
+ "description": "Ten concentric rings at full plate size.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "7fd268d4bba27d7cff1130e7fb4af76a6d24dfc5576935d03af1feec302a3e1f",
+ "path": "ss-v3-120-stack-rings.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 122,
+ "volume": 3,
+ "chapter": 5,
+ "chapter_title": "Devinatz-Hopkins-Smith Nilpotence and Periodicity",
+ "tag": "A",
+ "motif": "dashes",
+ "ground": "dark",
+ "filename": "ss-v3-122-dash-break",
+ "description": "Seven dashes that stop: the sequence ends.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "7c752c4c1792fc91784a038a71c8ab11251347397aaf46b6a11ea4abc96e4447",
+ "path": "ss-v3-122-dash-break.png"
+}

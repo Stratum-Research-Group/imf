@@ -1,0 +1,14 @@
+{
+ "number": 26,
+ "volume": 1,
+ "chapter": 5,
+ "chapter_title": "Warp-Level Blackwell SM 12.0 Lie Rolling KV Cache",
+ "tag": "C",
+ "motif": "ring_slots",
+ "ground": "dark",
+ "filename": "ss-v1-26-cache-window",
+ "description": "A ring of thirty-two slots with a window marked, and a band cutting beneath it.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "4b383f2aba0b865943e4f4e13d143d4f19a2328bf25bb7b966618a352cedceca",
+ "path": "ss-v1-26-cache-window.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 49,
+ "volume": 2,
+ "chapter": 2,
+ "chapter_title": "Concentration of Measure, Levy's Isoperimetric Inequality, and Hyperspherical Orthogonality in Higher Dimensions",
+ "tag": "C",
+ "motif": "cap",
+ "ground": "dark",
+ "filename": "ss-v2-49-cap",
+ "description": "A circle with a cap cut by a chord: measure concentrating at the equator.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "d1f37aca160efe98ecadace75375e706f9053e42ca00c8c598901ead87b1a2cb",
+ "path": "ss-v2-49-cap.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 17,
+ "volume": 1,
+ "chapter": 3,
+ "chapter_title": "Classical Lie Groups, Quaternions, and Rotors",
+ "tag": "A",
+ "motif": "rings",
+ "ground": "dark",
+ "filename": "ss-v1-17-three-rings",
+ "description": "Three nested circles offset from one another, drifting.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "db32ce7a37c287e878151d14e86306c22607ec0871fdbd0fc0f33f2116b1f8ea",
+ "path": "ss-v1-17-three-rings.png"
+}

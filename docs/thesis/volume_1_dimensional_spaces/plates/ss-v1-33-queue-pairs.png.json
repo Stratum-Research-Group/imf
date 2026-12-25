@@ -1,0 +1,14 @@
+{
+ "number": 33,
+ "volume": 1,
+ "chapter": 6,
+ "chapter_title": "Linux 6.18 Kernel-Bypass io_uring Direct DMA",
+ "tag": "A",
+ "motif": "columns_nodes",
+ "ground": "dark",
+ "filename": "ss-v1-33-queue-pairs",
+ "description": "Three columns of four nodes joined by a sparse set of edges.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "8444722fa2f4de47563a7580b1bc5572c948907fa623489d9ac622e872befd7b",
+ "path": "ss-v1-33-queue-pairs.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 124,
+ "volume": 3,
+ "chapter": 5,
+ "chapter_title": "Devinatz-Hopkins-Smith Nilpotence and Periodicity",
+ "tag": "C",
+ "motif": "wave_scales",
+ "ground": "dark",
+ "filename": "ss-v3-124-period-four",
+ "description": "The wave at four scales, full plate.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "de38d8520a178c7880d3e9d83d677868e91ef51861037e1e400b35510bba27f6",
+ "path": "ss-v3-124-period-four.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 47,
+ "volume": 2,
+ "chapter": 1,
+ "chapter_title": "Exceptional Holonomy, Octonionic Fibrations, and Ricci-Flat Calibration Geometry in 7 and 8 Dimensions",
+ "tag": "A",
+ "motif": "rings_rays",
+ "ground": "dark",
+ "filename": "ss-v2-47-seven-nest",
+ "description": "Seven nested circles drifting, with seven spokes above them.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "79876b5e1749c27109f37fd532c069b9f74fba50caf636cf6ab79a352aa7a872",
+ "path": "ss-v2-47-seven-nest.png"
+}

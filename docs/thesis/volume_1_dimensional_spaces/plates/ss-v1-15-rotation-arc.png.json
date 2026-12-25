@@ -1,0 +1,14 @@
+{
+ "number": 15,
+ "volume": 1,
+ "chapter": 3,
+ "chapter_title": "Classical Lie Groups, Quaternions, and Rotors",
+ "tag": "C",
+ "motif": "marked_circle",
+ "ground": "dark",
+ "filename": "ss-v1-15-rotation-arc",
+ "description": "A circle marked at equal angles, the sector between two marks carrying the emphasis.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "1466fb490615d54b554a7dc475d6a64097b42ef4f0e0f6b43157963b91581f3c",
+ "path": "ss-v1-15-rotation-arc.png"
+}

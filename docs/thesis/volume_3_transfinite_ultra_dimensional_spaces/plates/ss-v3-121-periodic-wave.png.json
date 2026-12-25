@@ -1,0 +1,14 @@
+{
+ "number": 121,
+ "volume": 3,
+ "chapter": 5,
+ "chapter_title": "Devinatz-Hopkins-Smith Nilpotence and Periodicity",
+ "tag": "C",
+ "motif": "wave_scales",
+ "ground": "dark",
+ "filename": "ss-v3-121-periodic-wave",
+ "description": "One wave repeated at three increasing scales: periodicity.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "aa81e09a66a54b675f4f36aaab85fc3c1b161f7e870d038b0dfde2938e36cd8e",
+ "path": "ss-v3-121-periodic-wave.png"
+}

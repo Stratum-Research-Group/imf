@@ -1,0 +1,14 @@
+{
+ "number": 115,
+ "volume": 3,
+ "chapter": 4,
+ "chapter_title": "The Chromatic Tower and Stable Homotopy Spheres",
+ "tag": "C",
+ "motif": "tower",
+ "ground": "dark",
+ "filename": "ss-v3-115-chromatic-tower",
+ "description": "A tower of seven ellipses narrowing upward: the chromatic layers.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "e3ed120bc6b4d7600f95f70239917129e8e9692fe087ac186925b09dff50d875",
+ "path": "ss-v3-115-chromatic-tower.png"
+}

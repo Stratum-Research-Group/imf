@@ -1,0 +1,14 @@
+{
+ "number": 108,
+ "volume": 3,
+ "chapter": 2,
+ "chapter_title": "Loop Groups and Affine Kac-Moody Algebras",
+ "tag": "A",
+ "motif": "loops_cascade",
+ "ground": "dark",
+ "filename": "ss-v3-108-loop-cascade",
+ "description": "Five loops cascading, each offset from the last.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "4d9641fa7800f3b05e5e1f003d517af20b90228a19719d460cc381b5a97afd38",
+ "path": "ss-v3-108-loop-cascade.png"
+}

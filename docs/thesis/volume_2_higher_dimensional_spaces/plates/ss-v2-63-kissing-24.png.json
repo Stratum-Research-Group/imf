@@ -1,0 +1,14 @@
+{
+ "number": 63,
+ "volume": 2,
+ "chapter": 4,
+ "chapter_title": "The 24-Dimensional Leech Lattice Lambda_24, Conway Sporadic Symmetry, and Megascale Polytope MoPE",
+ "tag": "C",
+ "motif": "kissing",
+ "ground": "dark",
+ "filename": "ss-v2-63-kissing-24",
+ "description": "Twenty-four circles around one: the kissing number in twenty-four dimensions.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "0e8066c42851cce1f3814e9b325690f31cb9202bfbcd11a1ed6593e3efd1a357",
+ "path": "ss-v2-63-kissing-24.png"
+}

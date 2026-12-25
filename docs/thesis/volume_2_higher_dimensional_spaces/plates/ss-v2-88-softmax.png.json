@@ -1,0 +1,14 @@
+{
+ "number": 88,
+ "volume": 2,
+ "chapter": 8,
+ "chapter_title": "Dynamic Shannon Entropy Regulation, Adaptive Temperature Annealing, and Capacity-Bounded Token Dispatch",
+ "tag": "C",
+ "motif": "bars",
+ "ground": "dark",
+ "filename": "ss-v2-88-softmax",
+ "description": "Twenty bars across the plate, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "fc0304837e21bcfc9d771d14cd3410adab9d2b44da9e07abd49800cbf726a61d",
+ "path": "ss-v2-88-softmax.png"
+}

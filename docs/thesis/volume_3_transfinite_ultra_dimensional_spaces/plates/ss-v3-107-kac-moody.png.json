@@ -1,0 +1,14 @@
+{
+ "number": 107,
+ "volume": 3,
+ "chapter": 2,
+ "chapter_title": "Loop Groups and Affine Kac-Moody Algebras",
+ "tag": "A",
+ "motif": "tower_ladder",
+ "ground": "dark",
+ "filename": "ss-v3-107-kac-moody",
+ "description": "A short tower above a ladder, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "c5ee76d5ad2c26078d6a22d33df6d1d09595011e72fd1e2d03d879830749c12f",
+ "path": "ss-v3-107-kac-moody.png"
+}

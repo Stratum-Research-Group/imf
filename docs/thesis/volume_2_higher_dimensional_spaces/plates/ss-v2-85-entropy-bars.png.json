@@ -1,0 +1,14 @@
+{
+ "number": 85,
+ "volume": 2,
+ "chapter": 8,
+ "chapter_title": "Dynamic Shannon Entropy Regulation, Adaptive Temperature Annealing, and Capacity-Bounded Token Dispatch",
+ "tag": "C",
+ "motif": "bars",
+ "ground": "dark",
+ "filename": "ss-v2-85-entropy-bars",
+ "description": "Fourteen bars of uneven height: a distribution's entropy.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "4d7693e1d7f434c3b4692fb137fe88a9826303591774ae00c3b939e6fbaecab0",
+ "path": "ss-v2-85-entropy-bars.png"
+}

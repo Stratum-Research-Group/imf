@@ -1,0 +1,14 @@
+{
+ "number": 24,
+ "volume": 1,
+ "chapter": 4,
+ "chapter_title": "The Cayley Transform and Discrete Lyapunov Stability",
+ "tag": "C",
+ "motif": "cells",
+ "ground": "dark",
+ "filename": "ss-v1-24-jacobian",
+ "description": "A grid of cells with a stipple ramp running across them, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "38aba8c8d1d03d1a9eae8cccf65e3f464cb7b56f0ecfc6f8b26f986652c71230",
+ "path": "ss-v1-24-jacobian.png"
+}

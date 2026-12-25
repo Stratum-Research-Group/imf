@@ -1,0 +1,14 @@
+{
+ "number": 133,
+ "volume": 3,
+ "chapter": 7,
+ "chapter_title": "Deductive MegaGym - One Billion Certified Proof Steps",
+ "tag": "C",
+ "motif": "halftone_radial",
+ "ground": "dark",
+ "filename": "ss-v3-133-condensing",
+ "description": "A stipple field condensing to a solid core: a billion steps.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "46f11d6447a7f4716fb8ddca841f62d878537f3afc30daa800e67c5ed59accda",
+ "path": "ss-v3-133-condensing.png"
+}

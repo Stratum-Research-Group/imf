@@ -1,0 +1,14 @@
+{
+ "number": 135,
+ "volume": 3,
+ "chapter": 7,
+ "chapter_title": "Deductive MegaGym - One Billion Certified Proof Steps",
+ "tag": "A",
+ "motif": "tree",
+ "ground": "dark",
+ "filename": "ss-v3-135-proof-storm",
+ "description": "A wide proof graph, nine nodes at its widest.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "99639321326b8c49181708b9100a890de000bcaccfe0181efddd8d207b6569e2",
+ "path": "ss-v3-135-proof-storm.png"
+}

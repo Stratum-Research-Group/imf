@@ -1,0 +1,14 @@
+{
+ "number": 77,
+ "volume": 2,
+ "chapter": 6,
+ "chapter_title": "Fine-Grained Polytope MoPE: 128 Micro-Experts, Barycentric Gating, and the Exact 98.4375% Activation Sparsity Horizon",
+ "tag": "A",
+ "motif": "cells",
+ "ground": "dark",
+ "filename": "ss-v2-77-mope-matrix",
+ "description": "A thirteen by sixteen matrix of cells, most of them empty.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "9436328dd696effe0fa52c13df3844bdf100c5878e5734b1a56fe11426e2edee",
+ "path": "ss-v2-77-mope-matrix.png"
+}

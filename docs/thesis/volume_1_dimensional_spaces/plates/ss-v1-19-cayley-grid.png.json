@@ -1,0 +1,14 @@
+{
+ "number": 19,
+ "volume": 1,
+ "chapter": 4,
+ "chapter_title": "The Cayley Transform and Discrete Lyapunov Stability",
+ "tag": "C",
+ "motif": "grid_ladder",
+ "ground": "dark",
+ "filename": "ss-v1-19-cayley-grid",
+ "description": "A rectangular grid mapped through the Cayley transform, straight lines becoming circles.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "442b786176836c392a183efe9bbd1c1c0a6c6cb7f7a91a2d2ac28384fc32e234",
+ "path": "ss-v1-19-cayley-grid.png"
+}

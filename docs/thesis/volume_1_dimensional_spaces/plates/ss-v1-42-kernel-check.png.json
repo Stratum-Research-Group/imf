@@ -1,0 +1,14 @@
+{
+ "number": 42,
+ "volume": 1,
+ "chapter": 7,
+ "chapter_title": "Formal Deductive Verification in Lean 4: Module 83",
+ "tag": "A",
+ "motif": "ring_tree",
+ "ground": "dark",
+ "filename": "ss-v1-42-kernel-check",
+ "description": "A ring of twelve nodes with a small three-node check above it, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "152aab74aacbfe0b950ea29dafd3216e0ce5356c69350298e9929cab3603e150",
+ "path": "ss-v1-42-kernel-check.png"
+}

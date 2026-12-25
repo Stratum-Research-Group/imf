@@ -1,0 +1,14 @@
+{
+ "number": 86,
+ "volume": 2,
+ "chapter": 8,
+ "chapter_title": "Dynamic Shannon Entropy Regulation, Adaptive Temperature Annealing, and Capacity-Bounded Token Dispatch",
+ "tag": "C",
+ "motif": "halftone_gradient",
+ "ground": "dark",
+ "filename": "ss-v2-86-spread-cloud",
+ "description": "A point cloud gathered at one end and dispersed at the other: temperature.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "8656538c07985967c94472614cd18f7bb152bb857529ce7375ee943817c911df",
+ "path": "ss-v2-86-spread-cloud.png"
+}

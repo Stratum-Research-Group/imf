@@ -1,0 +1,14 @@
+{
+ "number": 136,
+ "volume": 3,
+ "chapter": 7,
+ "chapter_title": "Deductive MegaGym - One Billion Certified Proof Steps",
+ "tag": "A",
+ "motif": "halftone_radial",
+ "ground": "dark",
+ "filename": "ss-v3-136-billion",
+ "description": "The condensing field at full plate size, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "381bf470181f96b34084de7851f465dd6f90e6e201de10ac4ca192fe88ce4996",
+ "path": "ss-v3-136-billion.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 92,
+ "volume": 2,
+ "chapter": 9,
+ "chapter_title": "Formal Machine Verification in Lean 4: Module Pilot.PolytopeSparsity",
+ "tag": "C",
+ "motif": "cells",
+ "ground": "dark",
+ "filename": "ss-v2-92-sparsity-grid",
+ "description": "A seven by seven grid with a stipple fill: polytope sparsity.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "9af6431810a0abdea1c6a1584e4f6a16cae0c72ab25d0801c638ae01e9b29d14",
+ "path": "ss-v2-92-sparsity-grid.png"
+}

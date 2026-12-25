@@ -1,0 +1,14 @@
+{
+ "number": 22,
+ "volume": 1,
+ "chapter": 4,
+ "chapter_title": "The Cayley Transform and Discrete Lyapunov Stability",
+ "tag": "A",
+ "motif": "web_ladder",
+ "ground": "dark",
+ "filename": "ss-v1-22-mobius-and-spiral",
+ "description": "A small Cayley web above a short spiral, two views of one map.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "0484153d9bfac993b5e759aa5da3a8e0cf3c04bd9d7d037a8b5aca0a25eeb20b",
+ "path": "ss-v1-22-mobius-and-spiral.png"
+}

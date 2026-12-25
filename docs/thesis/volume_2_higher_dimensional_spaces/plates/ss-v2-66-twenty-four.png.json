@@ -1,0 +1,14 @@
+{
+ "number": 66,
+ "volume": 2,
+ "chapter": 4,
+ "chapter_title": "The 24-Dimensional Leech Lattice Lambda_24, Conway Sporadic Symmetry, and Megascale Polytope MoPE",
+ "tag": "A",
+ "motif": "field_ring",
+ "ground": "dark",
+ "filename": "ss-v2-66-twenty-four",
+ "description": "A point field with a marked ring of twenty-four laid over it.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "c2b6ff2cbfe037055bb6de8e13b1623422b26f018b84840d99da1fcf4d31b1d5",
+ "path": "ss-v2-66-twenty-four.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 93,
+ "volume": 2,
+ "chapter": 9,
+ "chapter_title": "Formal Machine Verification in Lean 4: Module Pilot.PolytopeSparsity",
+ "tag": "A",
+ "motif": "tree",
+ "ground": "dark",
+ "filename": "ss-v2-93-proof-tree",
+ "description": "A proof tree widening to four and closing again.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "a6abf79721341b04b25852d6c0c12275e5e202918c3d9d5b06aeaa2f0bf7bb5e",
+ "path": "ss-v2-93-proof-tree.png"
+}

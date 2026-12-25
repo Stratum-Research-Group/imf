@@ -1,0 +1,14 @@
+{
+ "number": 60,
+ "volume": 2,
+ "chapter": 3,
+ "chapter_title": "The Gosset 4_21 Polytope, the E_8 Root Lattice, and Optimal 8-Dimensional Sphere Packing",
+ "tag": "A",
+ "motif": "sphere_chain",
+ "ground": "dark",
+ "filename": "ss-v2-60-sphere-column",
+ "description": "Six spheres in a kissing chain, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "ac4166856bb0cc09631c7befa5a5b55df26160026f421d75a9bb1d23c068af84",
+ "path": "ss-v2-60-sphere-column.png"
+}

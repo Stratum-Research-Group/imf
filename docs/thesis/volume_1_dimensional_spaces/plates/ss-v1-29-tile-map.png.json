@@ -1,0 +1,14 @@
+{
+ "number": 29,
+ "volume": 1,
+ "chapter": 5,
+ "chapter_title": "Warp-Level Blackwell SM 12.0 Lie Rolling KV Cache",
+ "tag": "A",
+ "motif": "cells",
+ "ground": "dark",
+ "filename": "ss-v1-29-tile-map",
+ "description": "A tile map with a radial fill ramp, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "d80ebe92da2e6f064524ccd333b10892159f82a30cd7b1460a9e8cc1db5b2bb9",
+ "path": "ss-v1-29-tile-map.png"
+}

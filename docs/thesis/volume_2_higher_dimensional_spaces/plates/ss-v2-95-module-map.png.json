@@ -1,0 +1,14 @@
+{
+ "number": 95,
+ "volume": 2,
+ "chapter": 9,
+ "chapter_title": "Formal Machine Verification in Lean 4: Module Pilot.PolytopeSparsity",
+ "tag": "C",
+ "motif": "graph",
+ "ground": "dark",
+ "filename": "ss-v2-95-module-map",
+ "description": "A wide routing graph: sixteen modules, ten targets.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "f2d7f5753a0f37e3d03e2f320b01c4c26c8f891058d34791fbbccebf7ff1d710",
+ "path": "ss-v2-95-module-map.png"
+}

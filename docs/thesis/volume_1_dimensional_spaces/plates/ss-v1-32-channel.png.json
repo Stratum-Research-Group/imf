@@ -1,0 +1,14 @@
+{
+ "number": 32,
+ "volume": 1,
+ "chapter": 6,
+ "chapter_title": "Linux 6.18 Kernel-Bypass io_uring Direct DMA",
+ "tag": "C",
+ "motif": "band",
+ "ground": "dark",
+ "filename": "ss-v1-32-channel",
+ "description": "A horizontal band cut by a channel: the bypass.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "464d5460dcbfed1f28cc97deabe56b411f4580e88a0d627e70fe8d8447638eda",
+ "path": "ss-v1-32-channel.png"
+}

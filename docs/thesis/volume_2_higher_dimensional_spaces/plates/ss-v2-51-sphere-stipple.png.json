@@ -1,0 +1,14 @@
+{
+ "number": 51,
+ "volume": 2,
+ "chapter": 2,
+ "chapter_title": "Concentration of Measure, Levy's Isoperimetric Inequality, and Hyperspherical Orthogonality in Higher Dimensions",
+ "tag": "A",
+ "motif": "cap_stipple",
+ "ground": "dark",
+ "filename": "ss-v2-51-sphere-stipple",
+ "description": "A stippled cap above a thin band of points.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "fc1228ec3805105bdb6778a338cccb60bdaa7ab36b35fdcdd914525fd346591d",
+ "path": "ss-v2-51-sphere-stipple.png"
+}

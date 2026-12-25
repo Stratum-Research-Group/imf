@@ -1,0 +1,14 @@
+{
+ "number": 132,
+ "volume": 3,
+ "chapter": 6,
+ "chapter_title": "Gross-Hopkins Duality and Goerss-Hopkins Obstruction Theory",
+ "tag": "A",
+ "motif": "tower_ladder",
+ "ground": "dark",
+ "filename": "ss-v3-132-tower-gap",
+ "description": "A short tower above a gapped ladder, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "f38c870f60378663955678aeba41d7270a0162909107cb35e8f9fc8641b5da96",
+ "path": "ss-v3-132-tower-gap.png"
+}

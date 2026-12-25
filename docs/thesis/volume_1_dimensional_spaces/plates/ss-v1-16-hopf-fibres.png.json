@@ -1,0 +1,14 @@
+{
+ "number": 16,
+ "volume": 1,
+ "chapter": 3,
+ "chapter_title": "Classical Lie Groups, Quaternions, and Rotors",
+ "tag": "A",
+ "motif": "hopf",
+ "ground": "dark",
+ "filename": "ss-v1-16-hopf-fibres",
+ "description": "A web of circles through a single point: a conformal image of a grid of lines.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "6c5740173180a5f04dc89d28ec540057443d12c7a4cf0a28d1c8dca07e75ca40",
+ "path": "ss-v1-16-hopf-fibres.png"
+}

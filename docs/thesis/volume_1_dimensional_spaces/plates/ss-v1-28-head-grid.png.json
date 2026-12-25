@@ -1,0 +1,14 @@
+{
+ "number": 28,
+ "volume": 1,
+ "chapter": 5,
+ "chapter_title": "Warp-Level Blackwell SM 12.0 Lie Rolling KV Cache",
+ "tag": "A",
+ "motif": "grid_stack",
+ "ground": "dark",
+ "filename": "ss-v1-28-head-grid",
+ "description": "A faint grid of head positions with a small plate stack standing on it.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "fc9341102d5cf86fcd57eb57f6f895ffcb474754517aa8a53138592c740f48fd",
+ "path": "ss-v1-28-head-grid.png"
+}

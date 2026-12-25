@@ -1,0 +1,14 @@
+{
+ "number": 144,
+ "volume": 3,
+ "chapter": 8,
+ "chapter_title": "Multi-Agent Swarm Consensus as Homotopy Colimits",
+ "tag": "A",
+ "motif": "square_field",
+ "ground": "dark",
+ "filename": "ss-v3-144-colimit",
+ "description": "The pushout at full plate size over a point field.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "0ce8f036fd5e7e486f242edc44ef651f60b1ac6a4922e138af6106d48219306f",
+ "path": "ss-v3-144-colimit.png"
+}

@@ -1,0 +1,14 @@
+{
+ "number": 117,
+ "volume": 3,
+ "chapter": 4,
+ "chapter_title": "The Chromatic Tower and Stable Homotopy Spheres",
+ "tag": "A",
+ "motif": "hairlines",
+ "ground": "dark",
+ "filename": "ss-v3-117-thin-stack",
+ "description": "Fourteen hairlines stacked: a tower reduced to its layers.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "4c3b3926d1277c2eb7cf49a2af760e8e77f2375d8fb0f22aec5eb6380150fbca",
+ "path": "ss-v3-117-thin-stack.png"
+}

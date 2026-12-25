@@ -1,0 +1,14 @@
+{
+ "number": 123,
+ "volume": 3,
+ "chapter": 5,
+ "chapter_title": "Devinatz-Hopkins-Smith Nilpotence and Periodicity",
+ "tag": "C",
+ "motif": "dashes",
+ "ground": "dark",
+ "filename": "ss-v3-123-fading",
+ "description": "Nine dashes fading to nothing, on the dark ground.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "3fb409a66f34b06ac698c6df56731399dbb47c1318133828d72c9fcabbc1edfc",
+ "path": "ss-v3-123-fading.png"
+}

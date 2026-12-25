@@ -1,0 +1,14 @@
+{
+ "number": 106,
+ "volume": 3,
+ "chapter": 2,
+ "chapter_title": "Loop Groups and Affine Kac-Moody Algebras",
+ "tag": "A",
+ "motif": "ring_ladder",
+ "ground": "dark",
+ "filename": "ss-v3-106-affine",
+ "description": "A ring above a short ladder: the affine picture.",
+ "generator_sha256": "a104ae7c39e981693e9ceb093c05b3e95d36e50739e6724259a00d0dd0c3534c",
+ "output_sha256": "7a89c3de97fd39669e88866319e4850ebb2fefdda346f33299c0312d22fbe9ae",
+ "path": "ss-v3-106-affine.png"
+}
