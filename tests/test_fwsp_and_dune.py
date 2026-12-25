@@ -192,6 +192,29 @@ def test_rewind_to_purges_future_memory_nodes(tmp_path):
     assert {r["node_id"] for r in store.get_valid_memories()} == {"fact:c1", "derived:c1_unrel"}
 
 
+def test_rewind_to_restores_overwritten_memory_versions(tmp_path):
+    store = CognitiveStateStore(db_path=str(tmp_path / "dune_version_restore.db"))
+    c1 = store.record_cycle({"cycle": 1, "stage_1_ingestion": {"exteroception": {"directive": "c1"}}})
+    c2 = store.record_cycle({"cycle": 2, "stage_1_ingestion": {"exteroception": {"directive": "c2"}}})
+
+    store.upsert_fact("fact:a", "original", cycle_id=c1)
+    store.record_derived_memory("derived:b", "from original", depends_on=["fact:a"], cycle_id=c1)
+
+    # Cycle 2 overwrites fact:a (which also marks derived:b STALE at cycle 2)
+    store.upsert_fact("fact:a", "updated", cycle_id=c2)
+    assert {r["node_id"] for r in store.get_stale_derived_memories()} == {"derived:b"}
+
+    res = store.rewind_to(c1)
+    assert res["status"] == "REWOUND"
+    assert "fact:a" in res["restored_memory_nodes"]
+    assert "derived:b" in res["restored_memory_nodes"]
+
+    valid = {r["node_id"]: r["content"] for r in store.get_valid_memories()}
+    assert valid["fact:a"] == "original"
+    assert valid["derived:b"] == "from original"
+    assert store.get_stale_derived_memories() == []
+
+
 def test_dune_memory_api_endpoints(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
     import imf.cognitive_state_store as cs_mod
