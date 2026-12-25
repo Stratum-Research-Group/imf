@@ -277,6 +277,23 @@ def test_rewind_purge_does_not_contaminate_version_history(tmp_path):
     assert rows == []
 
 
+def test_implicit_cycle_id_resolution_on_fact_and_derived_mutations(tmp_path):
+    store = CognitiveStateStore(db_path=str(tmp_path / "dune_implicit_cycle.db"))
+    c1 = store.record_cycle({"cycle": 1, "stage_1_ingestion": {"exteroception": {"directive": "c1"}}})
+    store.upsert_fact("fact:a", "v1")
+    store.record_derived_memory("derived:b", "d1", depends_on=["fact:a"])
+
+    c2 = store.record_cycle({"cycle": 2, "stage_1_ingestion": {"exteroception": {"directive": "c2"}}})
+    assert c2 > c1
+    store.upsert_fact("fact:a", "v2")
+    store.record_derived_memory("derived:b", "d2", depends_on=["fact:a"])
+
+    store.rewind_to(c1)
+    valid = {r["node_id"]: r["content"] for r in store.get_valid_memories()}
+    assert valid["fact:a"] == "v1"
+    assert valid["derived:b"] == "d1"
+
+
 def test_dune_memory_api_endpoints(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
     import imf.cognitive_state_store as cs_mod

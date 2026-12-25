@@ -312,6 +312,14 @@ class CognitiveStateStore:
     # ------------------------------------------------------------------
     # DUNE Evidence Graph (`arXiv:2612.03740`): Incremental Derived-Memory Maintenance
     # ------------------------------------------------------------------
+    @staticmethod
+    def _resolve_cycle_id(cur: sqlite3.Cursor, cycle_id: Optional[int]) -> Optional[int]:
+        if cycle_id is not None:
+            return cycle_id
+        cur.execute("SELECT MAX(id) FROM cognitive_cycles;")
+        max_row = cur.fetchone()
+        return int(max_row[0]) if (max_row and max_row[0] is not None) else None
+
     def upsert_fact(self, node_id: str, content: str, cycle_id: Optional[int] = None) -> Dict[str, Any]:
         """
         Inserts or updates a foundational `FACT` node. If `content` changed vs the stored `VALID`
@@ -322,6 +330,7 @@ class CognitiveStateStore:
         with self._connect() as conn:
             conn.row_factory = sqlite3.Row
             cur = conn.cursor()
+            effective_cycle_id = self._resolve_cycle_id(cur, cycle_id)
             cur.execute("SELECT content, version, status FROM memory_nodes WHERE node_id = ?;", (node_id,))
             prev = cur.fetchone()
             if prev is None:
@@ -330,9 +339,11 @@ class CognitiveStateStore:
                     INSERT INTO memory_nodes (node_id, kind, content, status, version, cycle_id, updated_at)
                     VALUES (?, 'FACT', ?, 'VALID', 1, ?, ?);
                     """,
-                    (node_id, content, cycle_id, now),
+                    (node_id, content, effective_cycle_id, now),
                 )
-                self._append_version(cur, node_id, "FACT", content, "VALID", 1, cycle_id, [], "DEPENDS_ON", now)
+                self._append_version(
+                    cur, node_id, "FACT", content, "VALID", 1, effective_cycle_id, [], "DEPENDS_ON", now
+                )
                 conn.commit()
                 return {"node_id": node_id, "version": 1, "changed": True, "invalidated_derived": []}
 
@@ -344,13 +355,17 @@ class CognitiveStateStore:
                 SET kind = 'FACT', content = ?, status = 'VALID', version = ?, cycle_id = ?, updated_at = ?
                 WHERE node_id = ?;
                 """,
-                (content, new_ver, cycle_id, now, node_id),
+                (content, new_ver, effective_cycle_id, now, node_id),
             )
             if changed:
-                self._append_version(cur, node_id, "FACT", content, "VALID", new_ver, cycle_id, [], "DEPENDS_ON", now)
+                self._append_version(
+                    cur, node_id, "FACT", content, "VALID", new_ver, effective_cycle_id, [], "DEPENDS_ON", now
+                )
             invalidated: List[str] = []
             if changed:
-                invalidated = self._propagate_stale_closure(cur, node_id, target_status="STALE", now=now, cycle_id=cycle_id)
+                invalidated = self._propagate_stale_closure(
+                    cur, node_id, target_status="STALE", now=now, cycle_id=effective_cycle_id
+                )
             conn.commit()
             return {"node_id": node_id, "version": new_ver, "changed": changed, "invalidated_derived": invalidated}
 
@@ -373,6 +388,7 @@ class CognitiveStateStore:
         with self._connect() as conn:
             conn.row_factory = sqlite3.Row
             cur = conn.cursor()
+            effective_cycle_id = self._resolve_cycle_id(cur, cycle_id)
             # Cycle check: ensure `node_id` is not already an ancestor of any `p_id` in `depends_on`
             if depends_on:
                 placeholders = ",".join("?" for _ in depends_on)
@@ -430,7 +446,7 @@ class CognitiveStateStore:
                     cycle_id = excluded.cycle_id,
                     updated_at = excluded.updated_at;
                 """,
-                (node_id, content, init_status, ver, cycle_id, now),
+                (node_id, content, init_status, ver, effective_cycle_id, now),
             )
             cur.execute("DELETE FROM memory_edges WHERE derived_id = ?;", (node_id,))
             for p_id in new_parents:
@@ -439,11 +455,13 @@ class CognitiveStateStore:
                     (p_id, node_id, relation),
                 )
             self._append_version(
-                cur, node_id, "DERIVED", content, init_status, ver, cycle_id, new_parents, relation, now
+                cur, node_id, "DERIVED", content, init_status, ver, effective_cycle_id, new_parents, relation, now
             )
             invalidated: List[str] = []
             if changed:
-                invalidated = self._propagate_stale_closure(cur, node_id, target_status="STALE", now=now, cycle_id=cycle_id)
+                invalidated = self._propagate_stale_closure(
+                    cur, node_id, target_status="STALE", now=now, cycle_id=effective_cycle_id
+                )
             conn.commit()
             return {
                 "node_id": node_id,
@@ -459,12 +477,7 @@ class CognitiveStateStore:
         with self._connect() as conn:
             conn.row_factory = sqlite3.Row
             cur = conn.cursor()
-            if cycle_id is None:
-                cur.execute("SELECT MAX(id) FROM cognitive_cycles;")
-                max_row = cur.fetchone()
-                effective_cycle_id: Optional[int] = int(max_row[0]) if (max_row and max_row[0] is not None) else None
-            else:
-                effective_cycle_id = cycle_id
+            effective_cycle_id = self._resolve_cycle_id(cur, cycle_id)
             cur.execute("UPDATE memory_nodes SET status = 'FALSIFIED', updated_at = ? WHERE node_id = ?;", (now, node_id))
             cur.execute(
                 "SELECT kind, content, status, version, cycle_id FROM memory_nodes WHERE node_id = ?;",
