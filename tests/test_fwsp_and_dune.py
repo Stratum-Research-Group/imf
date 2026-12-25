@@ -215,6 +215,68 @@ def test_rewind_to_restores_overwritten_memory_versions(tmp_path):
     assert store.get_stale_derived_memories() == []
 
 
+def test_falsify_without_cycle_id_uses_active_cycle_for_rewind(tmp_path):
+    store = CognitiveStateStore(db_path=str(tmp_path / "dune_falsify_no_cid.db"))
+    c1 = store.record_cycle({"cycle": 1, "stage_1_ingestion": {"exteroception": {"directive": "c1"}}})
+    c2 = store.record_cycle({"cycle": 2, "stage_1_ingestion": {"exteroception": {"directive": "c2"}}})
+
+    store.upsert_fact("fact:a", "original", cycle_id=c1)
+    store.record_derived_memory("derived:b", "from original", depends_on=["fact:a"], cycle_id=c1)
+
+    # Falsify without passing cycle_id; should bind to active cycle c2
+    store.falsify_node("fact:a")
+    assert {r["node_id"] for r in store.get_stale_derived_memories()} == {"derived:b"}
+
+    store.rewind_to(c1)
+    valid = {r["node_id"]: r["content"] for r in store.get_valid_memories()}
+    assert valid["fact:a"] == "original"
+    assert valid["derived:b"] == "from original"
+    assert store.get_stale_derived_memories() == []
+
+
+def test_migration_backfills_existing_nodes_for_rewind(tmp_path):
+    import sqlite3
+
+    db_file = str(tmp_path / "dune_migrate.db")
+    store = CognitiveStateStore(db_path=db_file)
+    c1 = store.record_cycle({"cycle": 1, "stage_1_ingestion": {"exteroception": {"directive": "c1"}}})
+    c2 = store.record_cycle({"cycle": 2, "stage_1_ingestion": {"exteroception": {"directive": "c2"}}})
+    store.upsert_fact("fact:a", "legacy_original", cycle_id=c1)
+    store.record_derived_memory("derived:b", "legacy_derived", depends_on=["fact:a"], cycle_id=c1)
+
+    # Simulate a pre-9916865 DB by dropping version rows
+    with sqlite3.connect(db_file) as conn:
+        conn.execute("DELETE FROM memory_node_versions;")
+        conn.commit()
+
+    # Re-open triggers backfill migration
+    upgraded = CognitiveStateStore(db_path=db_file)
+    upgraded.upsert_fact("fact:a", "modified_at_c2", cycle_id=c2)
+    upgraded.rewind_to(c1)
+
+    valid = {r["node_id"]: r["content"] for r in upgraded.get_valid_memories()}
+    assert valid["fact:a"] == "legacy_original"
+    assert valid["derived:b"] == "legacy_derived"
+
+
+def test_rewind_purge_does_not_contaminate_version_history(tmp_path):
+    import sqlite3
+
+    db_file = str(tmp_path / "dune_no_contam.db")
+    store = CognitiveStateStore(db_path=db_file)
+    c1 = store.record_cycle({"cycle": 1, "stage_1_ingestion": {"exteroception": {"directive": "c1"}}})
+    c2 = store.record_cycle({"cycle": 2, "stage_1_ingestion": {"exteroception": {"directive": "c2"}}})
+    store.upsert_fact("fact:c2_a", "c2 parent", cycle_id=c2)
+    store.record_derived_memory("derived:c2_b", "c2 child", depends_on=["fact:c2_a"], cycle_id=c2)
+
+    store.rewind_to(c1)
+    with sqlite3.connect(db_file) as conn:
+        rows = conn.execute(
+            "SELECT node_id, status, cycle_id FROM memory_node_versions WHERE node_id = 'derived:c2_b';"
+        ).fetchall()
+    assert rows == []
+
+
 def test_dune_memory_api_endpoints(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
     import imf.cognitive_state_store as cs_mod

@@ -101,6 +101,34 @@ class CognitiveStateStore:
             conn.execute("""
                 CREATE INDEX IF NOT EXISTS idx_mem_versions_cycle ON memory_node_versions(cycle_id);
             """)
+            # Backfill initial version snapshots for pre-existing nodes (b77f114 -> 9916865+ migration)
+            conn.row_factory = sqlite3.Row
+            cur = conn.cursor()
+            cur.execute("""
+                SELECT node_id, kind, content, status, version, cycle_id, updated_at
+                FROM memory_nodes
+                WHERE node_id NOT IN (SELECT DISTINCT node_id FROM memory_node_versions);
+            """)
+            for row in cur.fetchall():
+                cur.execute(
+                    "SELECT parent_id, relation FROM memory_edges WHERE derived_id = ?;",
+                    (row["node_id"],),
+                )
+                edge_rows = cur.fetchall()
+                parents = sorted(str(e["parent_id"]) for e in edge_rows)
+                rel = str(edge_rows[0]["relation"]) if edge_rows else "DEPENDS_ON"
+                self._append_version(
+                    cur,
+                    str(row["node_id"]),
+                    str(row["kind"]),
+                    str(row["content"]),
+                    str(row["status"]),
+                    int(row["version"]),
+                    row["cycle_id"],
+                    parents,
+                    rel,
+                    float(row["updated_at"]),
+                )
             conn.commit()
 
     def record_cycle(self, cycle_data: Dict[str, Any]) -> int:
@@ -253,7 +281,14 @@ class CognitiveStateStore:
                 purged_set = set(purged_nodes)
                 for nid in purged_nodes:
                     invalidated.extend(
-                        self._propagate_stale_closure(cur, nid, target_status="STALE", now=now, cycle_id=cycle_id)
+                        self._propagate_stale_closure(
+                            cur,
+                            nid,
+                            target_status="STALE",
+                            now=now,
+                            cycle_id=cycle_id,
+                            skip_version_ids=purged_set,
+                        )
                     )
                 invalidated = sorted({nid for nid in invalidated if nid not in purged_set})
                 ph = ",".join("?" for _ in purged_nodes)
@@ -424,6 +459,12 @@ class CognitiveStateStore:
         with self._connect() as conn:
             conn.row_factory = sqlite3.Row
             cur = conn.cursor()
+            if cycle_id is None:
+                cur.execute("SELECT MAX(id) FROM cognitive_cycles;")
+                max_row = cur.fetchone()
+                effective_cycle_id: Optional[int] = int(max_row[0]) if (max_row and max_row[0] is not None) else None
+            else:
+                effective_cycle_id = cycle_id
             cur.execute("UPDATE memory_nodes SET status = 'FALSIFIED', updated_at = ? WHERE node_id = ?;", (now, node_id))
             cur.execute(
                 "SELECT kind, content, status, version, cycle_id FROM memory_nodes WHERE node_id = ?;",
@@ -442,12 +483,14 @@ class CognitiveStateStore:
                     str(row["content"]),
                     "FALSIFIED",
                     int(row["version"]),
-                    cycle_id if cycle_id is not None else row["cycle_id"],
+                    effective_cycle_id if effective_cycle_id is not None else row["cycle_id"],
                     parents,
                     rel,
                     now,
                 )
-            inv = self._propagate_stale_closure(cur, node_id, target_status="STALE", now=now, cycle_id=cycle_id)
+            inv = self._propagate_stale_closure(
+                cur, node_id, target_status="STALE", now=now, cycle_id=effective_cycle_id
+            )
             conn.commit()
             return inv
 
@@ -458,6 +501,7 @@ class CognitiveStateStore:
         target_status: str,
         now: float,
         cycle_id: Optional[int] = None,
+        skip_version_ids: Optional[set] = None,
     ) -> List[str]:
         cur.execute(
             """
@@ -478,6 +522,8 @@ class CognitiveStateStore:
                 [target_status, now, *affected],
             )
             for nid in affected:
+                if skip_version_ids and nid in skip_version_ids:
+                    continue
                 cur.execute(
                     "SELECT kind, content, version, cycle_id FROM memory_nodes WHERE node_id = ?;",
                     (nid,),
