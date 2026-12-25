@@ -26,6 +26,7 @@ class CognitiveStateStore:
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path, timeout=5.0)
         conn.execute("PRAGMA busy_timeout=5000;")
+        conn.execute("PRAGMA foreign_keys=ON;")
         return conn
 
     def _init_db(self):
@@ -137,17 +138,41 @@ class CognitiveStateStore:
             return [dict(r) for r in rows]
 
     def rewind_to(self, cycle_id: int) -> Dict[str, Any]:
-        with sqlite3.connect(self.db_path) as conn:
+        now = time.time()
+        with self._connect() as conn:
             conn.row_factory = sqlite3.Row
             cur = conn.cursor()
             cur.execute("SELECT * FROM cognitive_cycles WHERE id = ?;", (cycle_id,))
             row = cur.fetchone()
             if not row:
                 return {"status": "NOT_FOUND", "cycle_id": cycle_id}
+
+            cur.execute("SELECT node_id FROM memory_nodes WHERE cycle_id > ?;", (cycle_id,))
+            future_nodes = [str(r["node_id"]) for r in cur.fetchall()]
+            invalidated: List[str] = []
+            if future_nodes:
+                future_set = set(future_nodes)
+                for nid in future_nodes:
+                    invalidated.extend(
+                        self._propagate_stale_closure(cur, nid, target_status="STALE", now=now)
+                    )
+                invalidated = sorted({nid for nid in invalidated if nid not in future_set})
+                ph = ",".join("?" for _ in future_nodes)
+                cur.execute(
+                    f"DELETE FROM memory_edges WHERE parent_id IN ({ph}) OR derived_id IN ({ph});",
+                    [*future_nodes, *future_nodes],
+                )
+                cur.execute(f"DELETE FROM memory_nodes WHERE node_id IN ({ph});", future_nodes)
+
             # Purge subsequent cycles to rewind specious present
             cur.execute("DELETE FROM cognitive_cycles WHERE id > ?;", (cycle_id,))
             conn.commit()
-            return {"status": "REWOUND", "current_cycle": dict(row)}
+            return {
+                "status": "REWOUND",
+                "current_cycle": dict(row),
+                "purged_memory_nodes": future_nodes,
+                "invalidated_derived": invalidated,
+            }
 
     # ------------------------------------------------------------------
     # DUNE Evidence Graph (`arXiv:2612.03740`): Incremental Derived-Memory Maintenance
@@ -239,8 +264,21 @@ class CognitiveStateStore:
             else:
                 init_status = "VALID"
 
-            cur.execute("SELECT version FROM memory_nodes WHERE node_id = ?;", (node_id,))
+            new_parents = sorted(set(depends_on))
+            cur.execute("SELECT content, status, version FROM memory_nodes WHERE node_id = ?;", (node_id,))
             prev = cur.fetchone()
+            prev_parents: List[str] = []
+            if prev is not None:
+                cur.execute("SELECT parent_id FROM memory_edges WHERE derived_id = ?;", (node_id,))
+                prev_parents = sorted(str(r["parent_id"]) for r in cur.fetchall())
+            changed = (
+                prev is not None
+                and (
+                    prev["content"] != content
+                    or prev["status"] != init_status
+                    or prev_parents != new_parents
+                )
+            )
             ver = (int(prev["version"]) + 1) if prev is not None else 1
             cur.execute(
                 """
@@ -257,13 +295,22 @@ class CognitiveStateStore:
                 (node_id, content, init_status, ver, cycle_id, now),
             )
             cur.execute("DELETE FROM memory_edges WHERE derived_id = ?;", (node_id,))
-            for p_id in sorted(set(depends_on)):
+            for p_id in new_parents:
                 cur.execute(
                     "INSERT INTO memory_edges (parent_id, derived_id, relation) VALUES (?, ?, ?);",
                     (p_id, node_id, relation),
                 )
+            invalidated: List[str] = []
+            if changed:
+                invalidated = self._propagate_stale_closure(cur, node_id, target_status="STALE", now=now)
             conn.commit()
-            return {"node_id": node_id, "status": init_status, "version": ver, "parents": sorted(set(depends_on))}
+            return {
+                "node_id": node_id,
+                "status": init_status,
+                "version": ver,
+                "parents": new_parents,
+                "invalidated_derived": invalidated,
+            }
 
     def falsify_node(self, node_id: str) -> List[str]:
         """Marks `node_id` `FALSIFIED` and marks all transitive downstream derived memories `STALE`."""

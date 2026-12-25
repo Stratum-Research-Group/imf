@@ -162,6 +162,36 @@ def test_dune_evidence_dag_derived_invalidation_and_branch_isolation(tmp_path):
     assert "derived:vram_budget" in inv2
 
 
+def test_dune_derived_update_propagates_stale_downstream(tmp_path):
+    store = CognitiveStateStore(db_path=str(tmp_path / "dune_derived_prop.db"))
+    store.upsert_fact("fact:a", "A=1", cycle_id=1)
+    store.record_derived_memory("derived:b", "B=A+1", depends_on=["fact:a"], cycle_id=1)
+    store.record_derived_memory("derived:c", "C=B*2", depends_on=["derived:b"], cycle_id=1)
+    store.record_derived_memory("derived:unrelated", "independent", depends_on=[], cycle_id=1)
+
+    upd = store.record_derived_memory("derived:b", "B=A+10", depends_on=["fact:a"], cycle_id=2)
+    assert upd["invalidated_derived"] == ["derived:c"]
+    assert {r["node_id"] for r in store.get_stale_derived_memories()} == {"derived:c"}
+    assert {r["node_id"] for r in store.get_valid_memories(kind="DERIVED")} == {"derived:b", "derived:unrelated"}
+
+
+def test_rewind_to_purges_future_memory_nodes(tmp_path):
+    store = CognitiveStateStore(db_path=str(tmp_path / "dune_rewind.db"))
+    c1 = store.record_cycle({"cycle": 1, "stage_1_ingestion": {"exteroception": {"directive": "c1"}}})
+    c2 = store.record_cycle({"cycle": 2, "stage_1_ingestion": {"exteroception": {"directive": "c2"}}})
+
+    store.upsert_fact("fact:c1", "keep me", cycle_id=c1)
+    store.upsert_fact("fact:c2", "drop me", cycle_id=c2)
+    store.record_derived_memory("derived:c2", "from c2", depends_on=["fact:c2"], cycle_id=c2)
+    store.record_derived_memory("derived:c1_unrel", "stays valid", depends_on=["fact:c1"], cycle_id=c1)
+
+    res = store.rewind_to(c1)
+    assert res["status"] == "REWOUND"
+    assert set(res["purged_memory_nodes"]) == {"fact:c2", "derived:c2"}
+    assert {r["id"] for r in store.get_history(10)} == {c1}
+    assert {r["node_id"] for r in store.get_valid_memories()} == {"fact:c1", "derived:c1_unrel"}
+
+
 def test_dune_memory_api_endpoints(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
     import imf.cognitive_state_store as cs_mod
