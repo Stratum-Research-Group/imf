@@ -75,7 +75,7 @@ class CognitiveClosedLoop:
             "gate_priority": "CRITICAL_INVARIANT"
         }
 
-        # STAGE 4: Global Workspace Broadcast (Subjective Consciousness)
+        # STAGE 4: Global Workspace Broadcast (functional analogue; no claim of subjective experience)
         # Broadcast focal object simultaneously to the 10-model Sub-Bit fleet
         fleet_broadcast = {
             "imf-council-model": f"Moderating debate: '{focal_object}'",

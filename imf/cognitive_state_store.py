@@ -101,9 +101,27 @@ class CognitiveStateStore:
             conn.execute("""
                 CREATE INDEX IF NOT EXISTS idx_mem_versions_cycle ON memory_node_versions(cycle_id);
             """)
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS memory_node_versions_archive (
+                    id INTEGER,
+                    node_id TEXT,
+                    kind TEXT,
+                    content TEXT,
+                    status TEXT,
+                    version INTEGER,
+                    cycle_id INTEGER,
+                    parents_json TEXT,
+                    relation TEXT,
+                    updated_at REAL,
+                    archived_at REAL,
+                    rewind_target INTEGER
+                );
+            """)
             # Backfill initial version snapshots for pre-existing nodes (b77f114 -> 9916865+ migration)
             conn.row_factory = sqlite3.Row
             cur = conn.cursor()
+            cur.execute("SELECT MIN(id) FROM cognitive_cycles;")
+            _min_cycle = cur.fetchone()[0]
             cur.execute("""
                 SELECT node_id, kind, content, status, version, cycle_id, updated_at
                 FROM memory_nodes
@@ -124,7 +142,7 @@ class CognitiveStateStore:
                     str(row["content"]),
                     str(row["status"]),
                     int(row["version"]),
-                    row["cycle_id"],
+                    _min_cycle if _min_cycle is not None else row["cycle_id"],
                     parents,
                     rel,
                     float(row["updated_at"]),
@@ -225,7 +243,17 @@ class CognitiveStateStore:
             cur.execute("SELECT DISTINCT node_id FROM memory_node_versions WHERE cycle_id > ?;", (cycle_id,))
             touched_nodes.update(str(r["node_id"]) for r in cur.fetchall())
 
-            # Drop future version snapshots
+            # Archive future version snapshots before removing them from active history
+            cur.execute(
+                """
+                INSERT INTO memory_node_versions_archive
+                    (id, node_id, kind, content, status, version, cycle_id, parents_json, relation, updated_at, archived_at, rewind_target)
+                SELECT id, node_id, kind, content, status, version, cycle_id, parents_json, relation, updated_at, ?, ?
+                FROM memory_node_versions
+                WHERE cycle_id > ?;
+                """,
+                (now, cycle_id, cycle_id),
+            )
             cur.execute("DELETE FROM memory_node_versions WHERE cycle_id > ?;", (cycle_id,))
 
             restored_nodes: List[str] = []
@@ -433,7 +461,7 @@ class CognitiveStateStore:
                     or prev_parents != new_parents
                 )
             )
-            ver = (int(prev["version"]) + 1) if prev is not None else 1
+            ver = (int(prev["version"]) + 1) if (prev is not None and changed) else (int(prev["version"]) if prev is not None else 1)
             cur.execute(
                 """
                 INSERT INTO memory_nodes (node_id, kind, content, status, version, cycle_id, updated_at)
@@ -454,9 +482,10 @@ class CognitiveStateStore:
                     "INSERT INTO memory_edges (parent_id, derived_id, relation) VALUES (?, ?, ?);",
                     (p_id, node_id, relation),
                 )
-            self._append_version(
-                cur, node_id, "DERIVED", content, init_status, ver, effective_cycle_id, new_parents, relation, now
-            )
+            if prev is None or changed:
+                self._append_version(
+                    cur, node_id, "DERIVED", content, init_status, ver, effective_cycle_id, new_parents, relation, now
+                )
             invalidated: List[str] = []
             if changed:
                 invalidated = self._propagate_stale_closure(
@@ -478,7 +507,10 @@ class CognitiveStateStore:
             conn.row_factory = sqlite3.Row
             cur = conn.cursor()
             effective_cycle_id = self._resolve_cycle_id(cur, cycle_id)
-            cur.execute("UPDATE memory_nodes SET status = 'FALSIFIED', updated_at = ? WHERE node_id = ?;", (now, node_id))
+            cur.execute(
+                "UPDATE memory_nodes SET status = 'FALSIFIED', version = version + 1, cycle_id = COALESCE(?, cycle_id), updated_at = ? WHERE node_id = ?;",
+                (effective_cycle_id, now, node_id),
+            )
             cur.execute(
                 "SELECT kind, content, status, version, cycle_id FROM memory_nodes WHERE node_id = ?;",
                 (node_id,),

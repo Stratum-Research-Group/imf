@@ -30,7 +30,7 @@
   - [3.5 Symplectic SO(8) / SO(4)^8 Cayley Geodesic Flows & Lyapunov Stability](#35-symplectic-so8--so48-cayley-geodesic-flows--lyapunov-stability)
   - [3.6 Inter-Dimensional Symplectic Cayley Clutch & Impedance-Matched Amplifier Codec](#36-inter-dimensional-symplectic-cayley-clutch--impedance-matched-amplifier-codec)
 - [4. Cognitive Architecture: 6-Stage GWT/IIT Closed Loop & 5-Phase Flow State Machine](#4-cognitive-architecture-6-stage-gwtiit-closed-loop--5-phase-flow-state-machine)
-  - [4.1 The 6-Stage Awareness & Consciousness Closed Loop (GWT / IIT)](#41-the-6-stage-awareness--consciousness-closed-loop-gwt--iit)
+  - [4.1 The 6-Stage GWT / IIT Loop (functional analogue)](#41-the-6-stage-gwt--iit-loop-functional-analogue)
   - [4.2 Multi-Phase Real-Engine Deliberation & Isolated Sandbox (`CouncilModel`)](#42-multi-phase-real-engine-deliberation--isolated-sandbox-councilmodel)
   - [4.3 Formally Verified 5-Phase Cognitive Flow State Machine](#43-formally-verified-5-phase-cognitive-flow-state-machine)
 - [5. The Four-Volume Monograph Series — *The Sacred Sanctum*](#5-the-four-volume-monograph-series--the-sacred-sanctum)
@@ -166,7 +166,7 @@ $$\Omega_{\text{clutch}} = \begin{pmatrix} \Omega_1 & -C^\top \\ C & \Omega_2 \e
 
 IMF models autonomous reasoning through two explicit, inspectable state machines combining **Bernard Baars' Global Workspace Theory (GWT)**, **Giulio Tononi's Integrated Information Theory (IIT)**, and **formal phase-transition invariants**.
 
-### 4.1 The 6-Stage Awareness & Consciousness Closed Loop (GWT / IIT)
+### 4.1 The 6-Stage GWT / IIT Loop (functional analogue)
 
 Implemented in [`imf/cognitive_closed_loop.py`](imf/cognitive_closed_loop.py) and persisted to an append-only SQLite WAL ledger (`data/cognitive_state/cognitive_loop.db`) via [`imf/cognitive_state_store.py`](imf/cognitive_state_store.py):
 
@@ -176,7 +176,7 @@ Implemented in [`imf/cognitive_closed_loop.py`](imf/cognitive_closed_loop.py) an
 4. **Stage 4 — Global Workspace Broadcast**: Broadcasts the ignited `focal_object` across registered specialist roles in the workspace (`imf-council-model`, `imf-foundation-1.14b`, `imf-70b-plq`, `weft2-extended-rlvr`, `lean4-prover-fleet`).
 5. **Stage 5 — Metacognitive Interrogation**: Resolves internal dialectic tension via a structured 3-step triad:
    $$\text{Observer Check} \longrightarrow \text{Devil's Advocate} \longrightarrow \text{Grounded Synthesis}$$
-6. **Stage 6 — Action, Specious-Present Continuity & DUNE Evidence DAG**: Folds the resolved synthesis back into working temporal state (`specious_present`), commits the full cycle JSON to SQLite WAL, maintains an explicit `memory_nodes` / `memory_edges` provenance DAG (`upsert_fact`, `record_derived_memory`, `falsify_node`) with an append-only `memory_node_versions` history table and automatic active-cycle resolution (`_resolve_cycle_id`) that propagates `STALE` flags across transitive derived conclusions via recursive CTEs whenever upstream facts or intermediate derived conclusions change (`arXiv:2612.03740`), backfills initial version snapshots for pre-existing databases on startup, and exposes deterministic state-rewind (`rewind_to`) for the IDE's **Cognitive Mind Rewind** timeline (restoring overwritten nodes and edges from prior cycle snapshots, purging future-only nodes, and skipping bogus snapshots on purged nodes; future version rows are removed on rewind).
+6. **Stage 6 — Action, Specious-Present Continuity & DUNE Evidence DAG**: Folds the resolved synthesis back into working temporal state (`specious_present`), commits the full cycle JSON to SQLite WAL, maintains an explicit `memory_nodes` / `memory_edges` provenance DAG (`upsert_fact`, `record_derived_memory`, `falsify_node`) with a `memory_node_versions` history table and `memory_node_versions_archive` for rewound branches, automatic active-cycle resolution (`_resolve_cycle_id`) that propagates `STALE` flags across transitive derived conclusions via recursive CTEs whenever upstream facts or intermediate derived conclusions change (`arXiv:2612.03740`), backfills initial version snapshots for pre-existing databases on startup, and exposes deterministic state-rewind (`rewind_to`) for the IDE's **Cognitive Mind Rewind** timeline (restoring overwritten nodes and edges from prior cycle snapshots, purging future-only nodes, skipping bogus snapshots on purged nodes, and moving rewound version rows into `memory_node_versions_archive`).
 
 ### 4.2 Multi-Phase Real-Engine Deliberation & Isolated Sandbox (`CouncilModel`)
 

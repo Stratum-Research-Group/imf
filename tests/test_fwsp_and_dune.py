@@ -294,6 +294,79 @@ def test_implicit_cycle_id_resolution_on_fact_and_derived_mutations(tmp_path):
     assert valid["derived:b"] == "d1"
 
 
+def test_migration_backfill_uses_min_cycle_and_is_idempotent(tmp_path):
+    import sqlite3
+
+    db_file = str(tmp_path / "dune_mig_min.db")
+    store = CognitiveStateStore(db_path=db_file)
+    c1 = store.record_cycle({"cycle": 1, "stage_1_ingestion": {"exteroception": {"directive": "c1"}}})
+    c2 = store.record_cycle({"cycle": 2, "stage_1_ingestion": {"exteroception": {"directive": "c2"}}})
+    c3 = store.record_cycle({"cycle": 3, "stage_1_ingestion": {"exteroception": {"directive": "c3"}}})
+    store.upsert_fact("fact:a", "at_c1", cycle_id=c1)
+    store.upsert_fact("fact:a", "at_c3", cycle_id=c3)
+
+    with sqlite3.connect(db_file) as conn:
+        conn.execute("DELETE FROM memory_node_versions;")
+        conn.commit()
+
+    upgraded = CognitiveStateStore(db_path=db_file)
+    # Reopen again and verify no duplicate backfill rows
+    CognitiveStateStore(db_path=db_file)
+    with sqlite3.connect(db_file) as conn:
+        cnt = conn.execute("SELECT COUNT(*) FROM memory_node_versions WHERE node_id = 'fact:a';").fetchone()[0]
+    assert cnt == 1
+
+    res = upgraded.rewind_to(c2)
+    assert "fact:a" not in res["purged_memory_nodes"]
+    assert {r["node_id"] for r in upgraded.get_valid_memories()} == {"fact:a"}
+
+
+def test_record_derived_idempotent_and_falsify_bumps_version_and_relation_fk(tmp_path):
+    import sqlite3
+
+    db_file = str(tmp_path / "dune_idemp_fk.db")
+    store = CognitiveStateStore(db_path=db_file)
+    c1 = store.record_cycle({"cycle": 1, "stage_1_ingestion": {"exteroception": {"directive": "c1"}}})
+    c2 = store.record_cycle({"cycle": 2, "stage_1_ingestion": {"exteroception": {"directive": "c2"}}})
+    store.upsert_fact("fact:a", "A=1", cycle_id=c1)
+
+    r1 = store.record_derived_memory("derived:b", "B=1", depends_on=["fact:a"], relation="PROVES", cycle_id=c1)
+    r2 = store.record_derived_memory("derived:b", "B=1", depends_on=["fact:a"], relation="PROVES", cycle_id=c1)
+    r3 = store.record_derived_memory("derived:b", "B=1", depends_on=["fact:a"], relation="PROVES", cycle_id=c1)
+    assert (r1["version"], r2["version"], r3["version"]) == (1, 1, 1)
+
+    with sqlite3.connect(db_file) as conn:
+        v_cnt = conn.execute("SELECT COUNT(*) FROM memory_node_versions WHERE node_id = 'derived:b';").fetchone()[0]
+    assert v_cnt == 1
+
+    # Falsify at c2 bumps version and updates cycle_id on memory_nodes
+    store.falsify_node("fact:a", cycle_id=c2)
+    with sqlite3.connect(db_file) as conn:
+        row = conn.execute("SELECT status, version, cycle_id FROM memory_nodes WHERE node_id = 'fact:a';").fetchone()
+    assert row == ("FALSIFIED", 2, c2)
+
+    # Rewind restores original relation and archives rewound version rows
+    store.rewind_to(c1)
+    with sqlite3.connect(db_file) as conn:
+        rel = conn.execute(
+            "SELECT relation FROM memory_edges WHERE parent_id = 'fact:a' AND derived_id = 'derived:b';"
+        ).fetchone()[0]
+        arch_cnt = conn.execute(
+            "SELECT COUNT(*) FROM memory_node_versions_archive WHERE node_id = 'fact:a' AND rewind_target = ?;",
+            (c1,),
+        ).fetchone()[0]
+    assert rel == "PROVES"
+    assert arch_cnt >= 1
+
+    # Foreign-key enforcement rejects dangling edges
+    with store._connect() as conn:
+        assert conn.execute("PRAGMA foreign_keys;").fetchone()[0] == 1
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                "INSERT INTO memory_edges (parent_id, derived_id, relation) VALUES ('missing', 'derived:b', 'X');"
+            )
+
+
 def test_dune_memory_api_endpoints(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
     import imf.cognitive_state_store as cs_mod

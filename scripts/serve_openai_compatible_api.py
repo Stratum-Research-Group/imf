@@ -483,7 +483,6 @@ class SovereignAgentExecuteRequest(BaseModel):
 class DuneFactRequest(BaseModel):
     node_id: str
     content: str
-    cycle_id: Optional[int] = None
 
 
 class DuneDerivedRequest(BaseModel):
@@ -491,7 +490,6 @@ class DuneDerivedRequest(BaseModel):
     content: str
     depends_on: List[str]
     relation: Optional[str] = "DEPENDS_ON"
-    cycle_id: Optional[int] = None
 
 
 class DuneFalsifyRequest(BaseModel):
@@ -1575,7 +1573,7 @@ async def cognitive_rewind_endpoint(req: dict):
 async def dune_upsert_fact_endpoint(req: DuneFactRequest):
     from imf.cognitive_state_store import CognitiveStateStore
     store = CognitiveStateStore()
-    return store.upsert_fact(req.node_id, req.content, cycle_id=req.cycle_id)
+    return store.upsert_fact(req.node_id, req.content)
 
 
 @app.post("/v1/memory/derived")
@@ -1588,7 +1586,6 @@ async def dune_record_derived_endpoint(req: DuneDerivedRequest):
             req.content,
             depends_on=req.depends_on,
             relation=req.relation or "DEPENDS_ON",
-            cycle_id=req.cycle_id,
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
