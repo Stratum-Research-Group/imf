@@ -14,6 +14,8 @@ from typing import Dict, Any, List, Optional
 
 DB_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "cognitive_state")
 DB_PATH = os.path.join(DB_DIR, "cognitive_loop.db")
+# Sentinel cycle_id for writes made before any cognitive cycle exists (outside rewind_to's scope).
+PRE_CYCLE_ID = 0
 
 
 class CognitiveStateStore:
@@ -341,12 +343,12 @@ class CognitiveStateStore:
     # DUNE Evidence Graph (`arXiv:2612.03740`): Incremental Derived-Memory Maintenance
     # ------------------------------------------------------------------
     @staticmethod
-    def _resolve_cycle_id(cur: sqlite3.Cursor, cycle_id: Optional[int]) -> Optional[int]:
+    def _resolve_cycle_id(cur: sqlite3.Cursor, cycle_id: Optional[int]) -> int:
         if cycle_id is not None:
             return cycle_id
         cur.execute("SELECT MAX(id) FROM cognitive_cycles;")
         max_row = cur.fetchone()
-        return int(max_row[0]) if (max_row and max_row[0] is not None) else None
+        return int(max_row[0]) if (max_row and max_row[0] is not None) else PRE_CYCLE_ID
 
     def upsert_fact(self, node_id: str, content: str, cycle_id: Optional[int] = None) -> Dict[str, Any]:
         """
@@ -450,15 +452,19 @@ class CognitiveStateStore:
             cur.execute("SELECT content, status, version FROM memory_nodes WHERE node_id = ?;", (node_id,))
             prev = cur.fetchone()
             prev_parents: List[str] = []
+            prev_relation: Optional[str] = None
             if prev is not None:
-                cur.execute("SELECT parent_id FROM memory_edges WHERE derived_id = ?;", (node_id,))
-                prev_parents = sorted(str(r["parent_id"]) for r in cur.fetchall())
+                cur.execute("SELECT parent_id, relation FROM memory_edges WHERE derived_id = ?;", (node_id,))
+                edge_rows = cur.fetchall()
+                prev_parents = sorted(str(r["parent_id"]) for r in edge_rows)
+                prev_relation = str(edge_rows[0]["relation"]) if edge_rows else "DEPENDS_ON"
             changed = (
                 prev is not None
                 and (
                     prev["content"] != content
                     or prev["status"] != init_status
                     or prev_parents != new_parents
+                    or prev_relation != relation
                 )
             )
             ver = (int(prev["version"]) + 1) if (prev is not None and changed) else (int(prev["version"]) if prev is not None else 1)

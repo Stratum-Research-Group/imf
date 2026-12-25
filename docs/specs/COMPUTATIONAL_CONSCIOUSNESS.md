@@ -70,7 +70,7 @@ Actual token generation and sandboxed execution live separately in `imf/council_
 
 ### 3.1 Schema
 
-- **`cognitive_cycles`**: append-only log of executed loop cycles (`id`, `timestamp`, `agent_id`, `cycle`, `directive`, hardware/invariant snapshots, `surprise_score`, `ignited`, `focal_object`, `global_workspace_json`, `metacognitive_json`, `final_verdict`, `duration_ms`). Bounded by `max_rows`.
+- **`cognitive_cycles`**: SQLite WAL log of executed loop cycles (`id`, `timestamp`, `agent_id`, `cycle`, `directive`, hardware/invariant snapshots, `surprise_score`, `ignited`, `focal_object`, `global_workspace_json`, `metacognitive_json`, `final_verdict`, `duration_ms`). Bounded by `max_rows` (older rows are pruned on insert, and future rows are deleted on `rewind_to`).
 - **`memory_nodes`**: current state of every belief node:
   - `node_id` (`TEXT PRIMARY KEY`)
   - `kind` (`'FACT'` or `'DERIVED'`)
@@ -86,9 +86,9 @@ Actual token generation and sandboxed execution live separately in `imf/council_
 
 | Method | Behavior |
 | :--- | :--- |
-| `_resolve_cycle_id(cur, cycle_id)` | Returns explicit `cycle_id` if provided; otherwise resolves `SELECT MAX(id) FROM cognitive_cycles`. |
+| `_resolve_cycle_id(cur, cycle_id)` | Returns explicit `cycle_id` if provided; otherwise resolves `SELECT MAX(id) FROM cognitive_cycles`, or `PRE_CYCLE_ID` (`0`) when no cycle exists yet. Writes stamped with `PRE_CYCLE_ID` are outside `rewind_to`'s scope and survive `rewind_to(1)`. |
 | `upsert_fact(node_id, content, cycle_id=None)` | Inserts or updates a `FACT`. If `content` changed or `status != 'VALID'`, bumps `version`, appends a version snapshot, and propagates `STALE` to all transitive downstream `DERIVED` nodes. |
-| `record_derived_memory(node_id, content, depends_on, relation="DEPENDS_ON", cycle_id=None)` | Rejects self-cycles and graph cycles via recursive CTE. Marks the node `STALE` immediately if any parent is not `VALID`. If updating an existing node and its `content`, `status`, or `parents` changed, propagates `STALE` downstream. Appends a version snapshot. |
+| `record_derived_memory(node_id, content, depends_on, relation="DEPENDS_ON", cycle_id=None)` | Rejects self-cycles and graph cycles via recursive CTE. Marks the node `STALE` immediately if any parent is not `VALID`. If updating an existing node and its `content`, `status`, `parents`, or `relation` changed, bumps `version`, appends a snapshot, and propagates `STALE` downstream (no-op updates do not bump `version` or write a duplicate snapshot). |
 | `falsify_node(node_id, cycle_id=None)` | Marks `node_id` as `FALSIFIED`, appends a version snapshot tagged with the resolved active cycle, and propagates `STALE` to all transitive downstream nodes. |
 | `_propagate_stale_closure(cur, root_id, target_status, now, cycle_id=None, skip_version_ids=None)` | Uses a SQLite `WITH RECURSIVE` CTE over `memory_edges` to mark all transitive dependents `STALE` and append snapshots (skipping any IDs in `skip_version_ids`). |
 | `rewind_to(cycle_id)` | Archives `memory_node_versions` rows with `cycle_id > target` into `memory_node_versions_archive` and removes them from active history, restores every surviving node and its incoming `memory_edges` from its latest remaining snapshot (future rows are moved first; rows with `NULL` `cycle_id` are kept as pre-history), purges future-only nodes (without writing bogus `STALE` snapshots for them), and deletes `cognitive_cycles` with `id > target`. |

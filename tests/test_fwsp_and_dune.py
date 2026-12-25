@@ -339,13 +339,20 @@ def test_record_derived_idempotent_and_falsify_bumps_version_and_relation_fk(tmp
         v_cnt = conn.execute("SELECT COUNT(*) FROM memory_node_versions WHERE node_id = 'derived:b';").fetchone()[0]
     assert v_cnt == 1
 
+    # Relation-only edit at c2 bumps version and appends a snapshot
+    r_rel = store.record_derived_memory("derived:b", "B=1", depends_on=["fact:a"], relation="IMPLIES", cycle_id=c2)
+    assert r_rel["version"] == 2
+    with sqlite3.connect(db_file) as conn:
+        v_cnt_rel = conn.execute("SELECT COUNT(*) FROM memory_node_versions WHERE node_id = 'derived:b';").fetchone()[0]
+    assert v_cnt_rel == 2
+
     # Falsify at c2 bumps version and updates cycle_id on memory_nodes
     store.falsify_node("fact:a", cycle_id=c2)
     with sqlite3.connect(db_file) as conn:
         row = conn.execute("SELECT status, version, cycle_id FROM memory_nodes WHERE node_id = 'fact:a';").fetchone()
     assert row == ("FALSIFIED", 2, c2)
 
-    # Rewind restores original relation and archives rewound version rows
+    # Rewind restores original relation (PROVES, not IMPLIES) and archives rewound version rows
     store.rewind_to(c1)
     with sqlite3.connect(db_file) as conn:
         rel = conn.execute(
@@ -365,6 +372,26 @@ def test_record_derived_idempotent_and_falsify_bumps_version_and_relation_fk(tmp
             conn.execute(
                 "INSERT INTO memory_edges (parent_id, derived_id, relation) VALUES ('missing', 'derived:b', 'X');"
             )
+
+
+def test_pre_cycle_writes_use_sentinel_and_survive_rewind_to_one(tmp_path):
+    import sqlite3
+    from imf.cognitive_state_store import PRE_CYCLE_ID
+
+    db_file = str(tmp_path / "dune_pre_cycle.db")
+    store = CognitiveStateStore(db_path=db_file)
+    store.upsert_fact("fact:boot", "standalone")
+
+    with sqlite3.connect(db_file) as conn:
+        cid = conn.execute("SELECT cycle_id FROM memory_nodes WHERE node_id = 'fact:boot';").fetchone()[0]
+    assert cid == PRE_CYCLE_ID
+
+    c1 = store.record_cycle({"cycle": 1, "stage_1_ingestion": {"exteroception": {"directive": "c1"}}})
+    assert c1 == 1
+    store.rewind_to(c1)
+
+    valid = {r["node_id"]: r["content"] for r in store.get_valid_memories()}
+    assert valid["fact:boot"] == "standalone"
 
 
 def test_dune_memory_api_endpoints(tmp_path, monkeypatch):

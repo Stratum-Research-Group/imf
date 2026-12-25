@@ -168,7 +168,7 @@ IMF models autonomous reasoning through two explicit, inspectable state machines
 
 ### 4.1 The 6-Stage GWT / IIT Loop (functional analogue)
 
-Implemented in [`imf/cognitive_closed_loop.py`](imf/cognitive_closed_loop.py) and persisted to an append-only SQLite WAL ledger (`data/cognitive_state/cognitive_loop.db`) via [`imf/cognitive_state_store.py`](imf/cognitive_state_store.py):
+Implemented in [`imf/cognitive_closed_loop.py`](imf/cognitive_closed_loop.py) and persisted to a SQLite WAL store (`data/cognitive_state/cognitive_loop.db`) via [`imf/cognitive_state_store.py`](imf/cognitive_state_store.py):
 
 1. **Stage 1 — Multi-Channel Ingestion (Exteroception + Interoception)**: Captures external directives and active workspace context alongside internal hardware/epistemic state (RTX 5060 Ti VRAM headroom, active proof obligations, `0 sorry` invariant status).
 2. **Stage 2 — Predictive Coding & Surprise Detection**: Evaluates divergence $\Delta H$ between incoming task structure and expected manifold state; flags salient tensions when prediction error exceeds the threshold ($\Delta H > 0.03$).
