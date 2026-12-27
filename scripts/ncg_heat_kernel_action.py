@@ -1,15 +1,20 @@
 """
 scripts/ncg_heat_kernel_action.py
 =================================
-Item (d) from ncg-spectral-triple-imf-v2-2026-12-27-03e128be.txt:
-Heat-kernel trace Z(t) = Tr(exp(-t * D^2)) with D^2 = L (graph Laplacian).
-In the small-t scaling regime, Z(t) ~ a_0 * t^{-d/2}, so:
-  log Z(t) = log(a_0) - (d / 2) * log(t)
-Fits a linear regression over a mid-scale window t in [t_lo, t_hi] and reports
-effective dimension d_fit = -2 * slope, intercept, and R^2.
+Item (d) from ncg-spectral-triple-imf-v3-2026-12-27-4ba1cee4.txt:
+Exact 1D-factorised lattice spectral-dimension estimator:
+  d_s(t) = 2t * sum(lam e^{-t lam}) / sum(e^{-t lam})
+  d_est  = max_t d_s(t) / 1.2178
+where 1.2178 is the exact maximum of 2t * (2 - 2 I_1(2t)/I_0(2t)) on a 1D ring.
+
+Guard: graphs with lam_max / lam_min < 10 report "no scaling window" because
+the factor 1.2178 is a property of commuting 1D lattices and does not transfer
+to hypercubes, simplices, or orthoplexes.
 """
 
 import numpy as np
+
+LATTICE_1D_PEAK = 1.2178
 
 
 def _laplacian(A: np.ndarray) -> np.ndarray:
@@ -51,38 +56,22 @@ def orthoplex_laplacian(d: int) -> np.ndarray:
     return _laplacian(A)
 
 
-def fit_heat_kernel(L: np.ndarray, t_lo: float = 0.2, t_hi: float = 2.0, n_pts: int = 25):
-    lam = np.clip(np.linalg.eigvalsh(L), 0.0, None)
-    ts = np.geomspace(t_lo, t_hi, n_pts)
-    Z = np.exp(-np.outer(ts, lam)).sum(axis=1)
-    x = np.log(ts)
-    y = np.log(Z)
-    slope, intercept = np.polyfit(x, y, 1)
-    y_hat = slope * x + intercept
-    ss_res = np.sum((y - y_hat) ** 2)
-    ss_tot = np.sum((y - y.mean()) ** 2)
-    r2 = 1.0 - (ss_res / ss_tot) if ss_tot > 0 else 1.0
-    return {
-        "n_nodes": int(L.shape[0]),
-        "d_fit": -2.0 * float(slope),
-        "intercept": float(intercept),
-        "r2": float(r2),
-        "a0_fit": float(np.exp(intercept)),
-    }
-
-
-def spectral_window(L: np.ndarray, min_ratio: float = 10.0):
-    """Return (t_lo, t_hi, ratio) or (None, None, ratio) if no scaling window exists."""
+def spectral_dimension_peak(L: np.ndarray, min_ratio: float = 10.0, n_pts: int = 400):
+    """Return (d_est, ds_peak, t_peak, ratio) or (None, None, None, ratio) below min_ratio."""
     lam = np.clip(np.linalg.eigvalsh(L), 0.0, None)
     lam_nz = lam[lam > 1e-9]
     lam_min = float(lam_nz.min())
     lam_max = float(lam_nz.max())
     ratio = lam_max / lam_min
-    t_lo = 1.0 / lam_max
-    t_hi = 0.5 / lam_min
-    if ratio < min_ratio or t_lo >= t_hi:
-        return None, None, ratio
-    return round(t_lo, 4), round(t_hi, 4), ratio
+    if ratio < min_ratio:
+        return None, None, None, ratio
+    ts = np.geomspace(0.05 / lam_max, 5.0 / lam_min, n_pts)
+    e = np.exp(-np.outer(ts, lam))
+    ds = 2.0 * ts * (e @ lam) / e.sum(axis=1)
+    idx = int(np.argmax(ds))
+    ds_peak = float(ds[idx])
+    t_peak = float(ts[idx])
+    return ds_peak / LATTICE_1D_PEAK, ds_peak, t_peak, ratio
 
 
 def main() -> None:
@@ -95,20 +84,14 @@ def main() -> None:
         "orthoplex d=16 (V=32)": orthoplex_laplacian(16),
     }
 
-    print("HEAT-KERNEL / SPECTRAL ACTION FIT: log Tr(e^{-t L}) vs log t")
-    print("  (window rule: [1/lam_max, 0.5/lam_min]; requires lam_max/lam_min >= 10)")
-    print(f"  {'graph':<24} {'ratio':>6} {'window':<17} {'n_nodes':>7} {'d_fit':>7} {'R^2':>7} {'a0_fit':>9}")
+    print(f"LATTICE SPECTRAL DIMENSION: max_t d_s(t) / {LATTICE_1D_PEAK} (requires lam_max/lam_min >= 10)")
+    print(f"  {'graph':<24} {'ratio':>6} {'status / d_est':<18} {'n_nodes':>7} {'ds_peak':>8} {'t_peak':>7}")
     for name, L in graphs.items():
-        lo, hi, ratio = spectral_window(L)
-        if lo is None:
-            print(f"  {name:<24} {ratio:>6.2f} {'no scaling window':<17} {L.shape[0]:>7d} {'--':>7} {'--':>7} {'--':>9}")
+        d_est, ds_peak, t_peak, ratio = spectral_dimension_peak(L)
+        if d_est is None:
+            print(f"  {name:<24} {ratio:>6.2f} {'no scaling window':<18} {L.shape[0]:>7d} {'--':>8} {'--':>7}")
             continue
-        res = fit_heat_kernel(L, t_lo=lo, t_hi=hi)
-        win = f"[{lo},{hi}]"
-        print(
-            f"  {name:<24} {ratio:>6.2f} {win:<17} {res['n_nodes']:>7d} {res['d_fit']:>7.3f} "
-            f"{res['r2']:>7.4f} {res['a0_fit']:>9.2f}"
-        )
+        print(f"  {name:<24} {ratio:>6.2f} {d_est:<18.3f} {L.shape[0]:>7d} {ds_peak:>8.3f} {t_peak:>7.3f}")
 
 
 if __name__ == "__main__":
