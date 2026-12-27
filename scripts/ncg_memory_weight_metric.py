@@ -90,15 +90,26 @@ def main() -> None:
     np.fill_diagonal(W_anti, 0.0)
     W_unif = (W_sym > 0).astype(float)
 
+    # Normalise off-diagonal entries to mean = 1.0 (Connes distance is homogeneous of degree -1 in W)
+    off_mask = ~np.eye(args.n, dtype=bool)
+    W_sym_norm = W_sym / W_sym[off_mask].mean()
+    W_anti_norm = W_anti / W_anti[off_mask].mean()
+
     print(f"Checkpoint: {ckpt}  tensor: {key}  submatrix: {args.n}x{args.n}")
-    print(f"Mean |S|={W_sym.mean():.4e}  Mean |A|={W_anti.mean():.4e}")
-    print("   pair    d(uniform)   d(|S|)      d(|A|)")
+    print(f"Mean off-diag |S|={W_sym[off_mask].mean():.4e}  Mean off-diag |A|={W_anti[off_mask].mean():.4e}")
+    print("   [RAW]        pair    d(uniform)   d(|S|)      d(|A|)")
     pairs = [(0, args.n // 4), (0, args.n // 2), (0, (3 * args.n) // 4), (1, args.n - 1)]
     for p, q in pairs:
         du = connes_lipschitz_lp(W_unif, p, q)
         ds = connes_lipschitz_lp(W_sym, p, q)
         da = connes_lipschitz_lp(W_anti, p, q)
-        print(f"   {p:>2},{q:<3}   {du:>10.4f}   {ds:>9.4f}   {da:>9.4f}")
+        print(f"                {p:>2},{q:<3}   {du:>10.4f}   {ds:>9.4f}   {da:>9.4f}")
+    print("   [MEAN=1.0]   pair    d(uniform)   d(|S|_norm) d(|A|_norm)")
+    for p, q in pairs:
+        du = connes_lipschitz_lp(W_unif, p, q)
+        ds = connes_lipschitz_lp(W_sym_norm, p, q)
+        da = connes_lipschitz_lp(W_anti_norm, p, q)
+        print(f"                {p:>2},{q:<3}   {du:>10.4f}   {ds:>9.4f}   {da:>9.4f}")
 
 
 if __name__ == "__main__":

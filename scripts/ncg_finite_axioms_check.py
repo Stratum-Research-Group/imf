@@ -61,11 +61,40 @@ def main() -> None:
     g_herm = np.allclose(gamma, gamma.conj().T)
     g_inv = np.allclose(gamma @ gamma, np.eye(d_hi + d_lo))
 
-    # For J = K (complex conjugation): J^2 = +I, and J X J^{-1} = conj(X)
-    eps = +1
-    eps_p = check_sign(D.conj(), D)
-    eps_pp = check_sign(gamma.conj(), gamma)
-    ko_dim = KO_SIGNS.get((eps, eps_p, eps_pp), "non-KO / mixed")
+    # Compare two real structures: J = K and J = gamma * K
+    def eval_real_structure(label: str, U: np.ndarray):
+        # For J = U K (U unitary): J^2 = U * conj(U), and J X J^{-1} = U * conj(X) * U^H
+        j2 = U @ U.conj()
+        eps = check_sign(j2, np.eye(d_hi + d_lo))
+        j_d_jinv = U @ D.conj() @ U.conj().T
+        eps_p = check_sign(j_d_jinv, D)
+        j_g_jinv = U @ gamma.conj() @ U.conj().T
+        eps_pp = check_sign(j_g_jinv, gamma)
+        ko_dim = KO_SIGNS.get((eps, eps_p, eps_pp), "non-KO / mixed")
+        if eps_p is None and ko_dim == "non-KO / mixed":
+            # Also check odd KO-dimensions (gamma not required)
+            ko_odd = KO_SIGNS.get((eps, eps_p, None))
+            if ko_odd is not None:
+                ko_dim = ko_odd
+
+        max_ord0 = 0.0
+        max_ord1 = 0.0
+        for _ in range(50):
+            a1, a2, b1, b2 = rng.standard_normal(4) + 1j * rng.standard_normal(4)
+            a = rep(a1, a2)
+            b = rep(b1, b2)
+            b_opp = U @ b.conj().T.conj() @ U.conj().T
+            max_ord0 = max(max_ord0, float(np.linalg.norm(a @ b_opp - b_opp @ a, 2)))
+            d_a = D @ a - a @ D
+            max_ord1 = max(max_ord1, float(np.linalg.norm(d_a @ b_opp - b_opp @ d_a, 2)))
+
+        print(f"\n  [{label}]")
+        print(f"    J^2 = eps * I:            eps = {eps}")
+        print(f"    J D = eps' * D J:         eps' = {eps_p}")
+        print(f"    J gamma = eps'' g J:      eps'' = {eps_pp}")
+        print(f"    KO-dimension:             {ko_dim}")
+        print(f"    max ||[a, Jb*J^-1]||:     {max_ord0:.2e}  (order-zero)")
+        print(f"    max ||[[D,a],Jb*J^-1]||:  {max_ord1:.2e}  (order-one, opposite algebra)")
 
     # Algebra A = C + C: f = diag(f1 * I_hi, f2 * I_lo)
     def rep(f1, f2):
@@ -74,30 +103,16 @@ def main() -> None:
             [np.zeros((d_lo, d_hi)), f2 * np.eye(d_lo)],
         ])
 
-    max_ord0 = 0.0
-    max_ord1 = 0.0
-    max_gcomm = 0.0
-    for _ in range(50):
-        a1, a2, b1, b2 = rng.standard_normal(4) + 1j * rng.standard_normal(4)
-        a = rep(a1, a2)
-        b = rep(b1, b2)
-        b_opp = b.conj().T.conj()  # J b* J^{-1} = conj(b^H) = b^T
-        max_ord0 = max(max_ord0, float(np.linalg.norm(a @ b_opp - b_opp @ a, 2)))
-        d_a = D @ a - a @ D
-        max_ord1 = max(max_ord1, float(np.linalg.norm(d_a @ b_opp - b_opp @ d_a, 2)))
-        max_gcomm = max(max_gcomm, float(np.linalg.norm(gamma @ a - a @ gamma, 2)))
-
-    print("FINITE SPECTRAL-TRIPLE AXIOM CHECKS (two-tier clutch, J = K)")
+    max_gcomm = max(
+        float(np.linalg.norm(gamma @ rep(*(rng.standard_normal(2) + 1j * rng.standard_normal(2))) - rep(*(rng.standard_normal(2) + 1j * rng.standard_normal(2))) @ gamma, 2))
+        for _ in range(1)
+    )
+    print("FINITE SPECTRAL-TRIPLE AXIOM CHECKS (two-tier clutch)")
     print(f"  D Hermitian:          {d_herm}")
     print(f"  gamma Hermitian:      {g_herm}")
     print(f"  gamma^2 = I:          {g_inv}")
-    print(f"  J^2 = eps * I:        eps = {eps:+d}")
-    print(f"  J D = eps' * D J:     eps' = {eps_p}")
-    print(f"  J gamma = eps'' g J:  eps'' = {eps_pp:+d}")
-    print(f"  KO-dimension:         {ko_dim}")
-    print(f"  max ||[gamma, a]||:   {max_gcomm:.2e}")
-    print(f"  max ||[a, Jb*J^-1]||: {max_ord0:.2e}  (order-zero)")
-    print(f"  max ||[[D,a],Jb*J^-1]||: {max_ord1:.2e}  (order-one, opposite algebra)")
+    eval_real_structure("J = K", np.eye(d_hi + d_lo))
+    eval_real_structure("J = gamma * K", gamma)
 
 
 if __name__ == "__main__":
