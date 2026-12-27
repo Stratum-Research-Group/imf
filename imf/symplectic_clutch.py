@@ -154,6 +154,38 @@ class ImpedanceMatchedAmplifierCodec(nn.Module):
         return self.decoder(h_high) / gain
 
 
+def project_ko6_coupling(C: torch.Tensor, m: int) -> torch.Tensor:
+    """
+    Project coupling matrix C (d_low, d_high) onto the chirality-blind KO-dim 6
+    subspace S_lo @ C @ S_hi = C, where S_k = I_{n_k} kron sigma_x on multiplicity m.
+    """
+    if m % 2 != 0 or C.shape[0] % m != 0 or C.shape[1] % m != 0:
+        raise ValueError(f"m={m} must be even and divide both dims of C ({tuple(C.shape)})")
+    half = m // 2
+    sx = torch.zeros(m, m, device=C.device, dtype=C.dtype)
+    sx[:half, half:] = torch.eye(half, device=C.device, dtype=C.dtype)
+    sx[half:, :half] = torch.eye(half, device=C.device, dtype=C.dtype)
+    S_lo = torch.kron(torch.eye(C.shape[0] // m, device=C.device, dtype=C.dtype), sx)
+    S_hi = torch.kron(torch.eye(C.shape[1] // m, device=C.device, dtype=C.dtype), sx)
+    return 0.5 * (C + S_lo @ C @ S_hi)
+
+
+def project_ko6_skew(omega: torch.Tensor, m: int) -> torch.Tensor:
+    """
+    Project real skew matrix omega (d, d) onto the KO-dim 6 subspace
+    S @ omega @ S = -omega, preserving skewness.
+    """
+    if m % 2 != 0 or omega.shape[0] != omega.shape[1] or omega.shape[0] % m != 0:
+        raise ValueError(f"m={m} must be even and divide square omega ({tuple(omega.shape)})")
+    half = m // 2
+    sx = torch.zeros(m, m, device=omega.device, dtype=omega.dtype)
+    sx[:half, half:] = torch.eye(half, device=omega.device, dtype=omega.dtype)
+    sx[half:, :half] = torch.eye(half, device=omega.device, dtype=omega.dtype)
+    S = torch.kron(torch.eye(omega.shape[0] // m, device=omega.device, dtype=omega.dtype), sx)
+    proj = 0.5 * (omega - S @ omega @ S)
+    return 0.5 * (proj - proj.T)
+
+
 class SymplecticCayleyClutch(nn.Module):
     """
     Bidirectional energy-preserving clutch between h_high (d_high) and h_low (d_low).
@@ -225,38 +257,6 @@ class SymplecticCayleyClutch(nn.Module):
         if self.ko6_multiplicity is not None:
             C = project_ko6_coupling(C, m=self.ko6_multiplicity)
         return C
-
-
-def project_ko6_coupling(C: torch.Tensor, m: int = 2) -> torch.Tensor:
-    """
-    Project coupling matrix C (d_low, d_high) onto the chirality-blind KO-dim 6
-    subspace S_lo @ C @ S_hi = C, where S_k = I_{n_k} kron sigma_x on multiplicity m.
-    """
-    if m % 2 != 0 or C.shape[0] % m != 0 or C.shape[1] % m != 0:
-        raise ValueError(f"m={m} must be even and divide both dims of C ({tuple(C.shape)})")
-    half = m // 2
-    sx = torch.zeros(m, m, device=C.device, dtype=C.dtype)
-    sx[:half, half:] = torch.eye(half, device=C.device, dtype=C.dtype)
-    sx[half:, :half] = torch.eye(half, device=C.device, dtype=C.dtype)
-    S_lo = torch.kron(torch.eye(C.shape[0] // m, device=C.device, dtype=C.dtype), sx)
-    S_hi = torch.kron(torch.eye(C.shape[1] // m, device=C.device, dtype=C.dtype), sx)
-    return 0.5 * (C + S_lo @ C @ S_hi)
-
-
-def project_ko6_skew(omega: torch.Tensor, m: int = 2) -> torch.Tensor:
-    """
-    Project real skew matrix omega (d, d) onto the KO-dim 6 subspace
-    S @ omega @ S = -omega, preserving skewness.
-    """
-    if m % 2 != 0 or omega.shape[0] != omega.shape[1] or omega.shape[0] % m != 0:
-        raise ValueError(f"m={m} must be even and divide square omega ({tuple(omega.shape)})")
-    half = m // 2
-    sx = torch.zeros(m, m, device=omega.device, dtype=omega.dtype)
-    sx[:half, half:] = torch.eye(half, device=omega.device, dtype=omega.dtype)
-    sx[half:, :half] = torch.eye(half, device=omega.device, dtype=omega.dtype)
-    S = torch.kron(torch.eye(omega.shape[0] // m, device=omega.device, dtype=omega.dtype), sx)
-    proj = 0.5 * (omega - S @ omega @ S)
-    return 0.5 * (proj - proj.T)
 
     def _cayley_step_mat(self, omega: torch.Tensor, z: torch.Tensor, dt_val: torch.Tensor) -> torch.Tensor:
         d_tot = omega.shape[-1]
