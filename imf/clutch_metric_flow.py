@@ -26,40 +26,70 @@ from imf.symplectic_clutch import SymplecticCayleyClutch
 @torch.no_grad()
 def clutch_spectral_distance(
     clutch: SymplecticCayleyClutch,
-    gate: float = 1.0,
+    gate: Optional[Any] = None,
 ) -> Dict[str, Any]:
-    """Return spectral norm ||k*C||_2 and Connes distance 1/||k*C||_2 for one clutch."""
+    """
+    Return spectral norm ||C||_2 and Connes distance 1/||k*C||_2 for one clutch.
+
+    Supports:
+      - gate=None: bare coupling metric 1/||C||_2 (explicitly flagged metric_kind='bare_coupling').
+      - scalar gate: single operative distance 1/(|gate|*||C||_2).
+      - 1D Tensor/array gate (per_token_gate=True): returns min/mean/max distance over tokens.
+    """
     C = clutch._get_coupling_matrix(torch.float32)
     svals = torch.linalg.svdvals(C)
     sigma_max = float(svals[0].item()) if svals.numel() > 0 else 0.0
-    eff = abs(float(gate)) * sigma_max
-    dist = float("inf") if eff == 0.0 else 1.0 / eff
-    return {
+    out: Dict[str, Any] = {
         "d_high": clutch.d_high,
         "d_low": clutch.d_low,
         "coupling_rank": clutch.coupling_rank,
-        "gate": float(gate),
+        "per_token_gate": bool(clutch.per_token_gate),
         "spectral_norm": sigma_max,
-        "effective_norm": eff,
-        "distance": dist,
     }
+    if gate is None:
+        out["metric_kind"] = "bare_coupling"
+        out["gate"] = None
+        out["effective_norm"] = sigma_max
+        out["distance"] = float("inf") if sigma_max == 0.0 else 1.0 / sigma_max
+        return out
+
+    if isinstance(gate, torch.Tensor) and gate.ndim >= 1:
+        g_abs = gate.detach().float().abs().reshape(-1)
+        eff = g_abs * sigma_max
+        dists = torch.where(eff == 0.0, torch.full_like(eff, float("inf")), 1.0 / eff)
+        finite = dists[torch.isfinite(dists)]
+        out["metric_kind"] = "per_token_gated"
+        out["gate_mean"] = float(g_abs.mean().item())
+        out["distance_min"] = float(dists.min().item())
+        out["distance_mean"] = float(finite.mean().item()) if finite.numel() > 0 else float("inf")
+        out["distance_max"] = float(dists.max().item())
+        out["distance"] = out["distance_mean"]
+        return out
+
+    g_val = abs(float(gate))
+    eff = g_val * sigma_max
+    out["metric_kind"] = "scalar_gated"
+    out["gate"] = float(gate)
+    out["effective_norm"] = eff
+    out["distance"] = float("inf") if eff == 0.0 else 1.0 / eff
+    return out
 
 
 @torch.no_grad()
 def measure_clutch_metric_flow(
     model: nn.Module,
     step: Optional[int] = None,
-    gates: Optional[Dict[str, float]] = None,
+    gates: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
-    Compute 1/||C_k||_2 for every SymplecticCayleyClutch in `model`.
+    Compute 1/||C_k||_2 (or gated 1/||k*C_k||_2) for every SymplecticCayleyClutch in `model`.
 
     One SVD per tier. Does not mutate model state or consume RNG.
     """
     tiers: List[Dict[str, Any]] = []
     for name, mod in model.named_modules():
         if isinstance(mod, SymplecticCayleyClutch):
-            g = gates.get(name, 1.0) if gates is not None else 1.0
+            g = gates.get(name) if gates is not None else None
             entry = clutch_spectral_distance(mod, gate=g)
             entry["name"] = name
             tiers.append(entry)

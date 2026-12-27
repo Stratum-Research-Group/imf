@@ -63,7 +63,7 @@ def fit_heat_kernel(L: np.ndarray, t_lo: float = 0.2, t_hi: float = 2.0, n_pts: 
     ss_tot = np.sum((y - y.mean()) ** 2)
     r2 = 1.0 - (ss_res / ss_tot) if ss_tot > 0 else 1.0
     return {
-        "dim_H": int(L.shape[0]),
+        "n_nodes": int(L.shape[0]),
         "d_fit": -2.0 * float(slope),
         "intercept": float(intercept),
         "r2": float(r2),
@@ -71,23 +71,34 @@ def fit_heat_kernel(L: np.ndarray, t_lo: float = 0.2, t_hi: float = 2.0, n_pts: 
     }
 
 
+def spectral_window(L: np.ndarray) -> tuple[float, float]:
+    """Rule-based fit window derived from the Laplacian spectrum: [1/lam_max, 0.5/lam_min]."""
+    lam = np.clip(np.linalg.eigvalsh(L), 0.0, None)
+    lam_nz = lam[lam > 1e-9]
+    t_lo = 1.0 / float(lam_nz.max())
+    t_hi = 0.5 / float(lam_nz.min())
+    return round(t_lo, 4), round(t_hi, 4)
+
+
 def main() -> None:
     graphs = {
-        "2D torus 20x20": (torus_laplacian(20, 2), 0.5, 5.0),
-        "3D torus 8x8x8": (torus_laplacian(8, 3), 0.2, 1.5),
-        "hypercube k=6 (V=64)": (hypercube_laplacian(6), 0.2, 1.5),
-        "hypercube k=8 (V=256)": (hypercube_laplacian(8), 0.2, 1.5),
-        "simplex d=16 (K_17)": (simplex_laplacian(16), 0.05, 0.4),
-        "orthoplex d=16 (V=32)": (orthoplex_laplacian(16), 0.05, 0.4),
+        "2D torus 20x20": torus_laplacian(20, 2),
+        "3D torus 8x8x8": torus_laplacian(8, 3),
+        "hypercube k=6 (V=64)": hypercube_laplacian(6),
+        "hypercube k=8 (V=256)": hypercube_laplacian(8),
+        "simplex d=16 (K_17)": simplex_laplacian(16),
+        "orthoplex d=16 (V=32)": orthoplex_laplacian(16),
     }
 
     print("HEAT-KERNEL / SPECTRAL ACTION FIT: log Tr(e^{-t L}) vs log t")
-    print(f"  {'graph':<24} {'window':<12} {'dim_H':>6} {'d_fit':>7} {'R^2':>7} {'a0_fit':>9}")
-    for name, (L, lo, hi) in graphs.items():
+    print("  (window rule: [1/lam_max, 0.5/lam_min]; n_nodes = vertex count, not dimension)")
+    print(f"  {'graph':<24} {'window':<17} {'n_nodes':>7} {'d_fit':>7} {'R^2':>7} {'a0_fit':>9}")
+    for name, L in graphs.items():
+        lo, hi = spectral_window(L)
         res = fit_heat_kernel(L, t_lo=lo, t_hi=hi)
         win = f"[{lo},{hi}]"
         print(
-            f"  {name:<24} {win:<12} {res['dim_H']:>6d} {res['d_fit']:>7.3f} "
+            f"  {name:<24} {win:<17} {res['n_nodes']:>7d} {res['d_fit']:>7.3f} "
             f"{res['r2']:>7.4f} {res['a0_fit']:>9.2f}"
         )
 
