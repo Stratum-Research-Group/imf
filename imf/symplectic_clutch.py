@@ -177,6 +177,7 @@ class SymplecticCayleyClutch(nn.Module):
         coupling_rank: Optional[int] = None,
         solver_mode: str = "exact",
         e8_voronoi_snap: bool = False,
+        ko6_multiplicity: Optional[int] = None,
     ):
         super().__init__()
         self.d_high = d_high
@@ -187,6 +188,12 @@ class SymplecticCayleyClutch(nn.Module):
         self.coupling_rank = coupling_rank
         self.solver_mode = solver_mode
         self.e8_voronoi_snap = e8_voronoi_snap
+        if ko6_multiplicity is not None:
+            if ko6_multiplicity % 2 != 0 or d_high % ko6_multiplicity != 0 or d_low % ko6_multiplicity != 0:
+                raise ValueError(
+                    f"ko6_multiplicity={ko6_multiplicity} must be even and divide d_high={d_high} and d_low={d_low}"
+                )
+        self.ko6_multiplicity = ko6_multiplicity
 
         # Learnable bounded dt in (0, dt_max)
         init_ratio = min(max(dt / dt_max, 0.05), 0.95)
@@ -215,6 +222,8 @@ class SymplecticCayleyClutch(nn.Module):
             C = (self.u_coupling.to(dtype) @ self.v_coupling.to(dtype)) / math.sqrt(self.coupling_rank)
         else:
             C = self.c_coupling.to(dtype)
+        if self.ko6_multiplicity is not None:
+            C = project_ko6_coupling(C, m=self.ko6_multiplicity)
         return C
 
 
@@ -282,6 +291,9 @@ def project_ko6_skew(omega: torch.Tensor, m: int = 2) -> torch.Tensor:
 
         omega_high = 0.5 * (self.a_high.to(solve_dtype) - self.a_high.to(solve_dtype).T)
         omega_low = 0.5 * (self.a_low.to(solve_dtype) - self.a_low.to(solve_dtype).T)
+        if self.ko6_multiplicity is not None:
+            omega_high = project_ko6_skew(omega_high, m=self.ko6_multiplicity)
+            omega_low = project_ko6_skew(omega_low, m=self.ko6_multiplicity)
 
         p_hh = F.linear(hh, self.proj.weight.to(solve_dtype))
         if self.e8_voronoi_snap:
