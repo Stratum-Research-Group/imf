@@ -71,13 +71,18 @@ def fit_heat_kernel(L: np.ndarray, t_lo: float = 0.2, t_hi: float = 2.0, n_pts: 
     }
 
 
-def spectral_window(L: np.ndarray) -> tuple[float, float]:
-    """Rule-based fit window derived from the Laplacian spectrum: [1/lam_max, 0.5/lam_min]."""
+def spectral_window(L: np.ndarray, min_ratio: float = 10.0):
+    """Return (t_lo, t_hi, ratio) or (None, None, ratio) if no scaling window exists."""
     lam = np.clip(np.linalg.eigvalsh(L), 0.0, None)
     lam_nz = lam[lam > 1e-9]
-    t_lo = 1.0 / float(lam_nz.max())
-    t_hi = 0.5 / float(lam_nz.min())
-    return round(t_lo, 4), round(t_hi, 4)
+    lam_min = float(lam_nz.min())
+    lam_max = float(lam_nz.max())
+    ratio = lam_max / lam_min
+    t_lo = 1.0 / lam_max
+    t_hi = 0.5 / lam_min
+    if ratio < min_ratio or t_lo >= t_hi:
+        return None, None, ratio
+    return round(t_lo, 4), round(t_hi, 4), ratio
 
 
 def main() -> None:
@@ -91,14 +96,17 @@ def main() -> None:
     }
 
     print("HEAT-KERNEL / SPECTRAL ACTION FIT: log Tr(e^{-t L}) vs log t")
-    print("  (window rule: [1/lam_max, 0.5/lam_min]; n_nodes = vertex count, not dimension)")
-    print(f"  {'graph':<24} {'window':<17} {'n_nodes':>7} {'d_fit':>7} {'R^2':>7} {'a0_fit':>9}")
+    print("  (window rule: [1/lam_max, 0.5/lam_min]; requires lam_max/lam_min >= 10)")
+    print(f"  {'graph':<24} {'ratio':>6} {'window':<17} {'n_nodes':>7} {'d_fit':>7} {'R^2':>7} {'a0_fit':>9}")
     for name, L in graphs.items():
-        lo, hi = spectral_window(L)
+        lo, hi, ratio = spectral_window(L)
+        if lo is None:
+            print(f"  {name:<24} {ratio:>6.2f} {'no scaling window':<17} {L.shape[0]:>7d} {'--':>7} {'--':>7} {'--':>9}")
+            continue
         res = fit_heat_kernel(L, t_lo=lo, t_hi=hi)
         win = f"[{lo},{hi}]"
         print(
-            f"  {name:<24} {win:<17} {res['n_nodes']:>7d} {res['d_fit']:>7.3f} "
+            f"  {name:<24} {ratio:>6.2f} {win:<17} {res['n_nodes']:>7d} {res['d_fit']:>7.3f} "
             f"{res['r2']:>7.4f} {res['a0_fit']:>9.2f}"
         )
 
