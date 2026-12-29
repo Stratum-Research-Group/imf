@@ -58,7 +58,7 @@ The foundational results established by Scholze state:
 
 - **Lean 4 Proof Script:** `lean/MotivicDiamondsScholzeProof.lean` (Structural scaffold model; deep formalization open).
 - **MegaGym Grand Corpus:** Blocks 2851–2900 logged in `dist/parquet_lake/blocks_2851_2900.parquet`.
-- **Cumulative Corpus Scale:** **2,900,000,000 deductive steps** across 2,900 logged blocks (**9.0625%** completion towards 32B grand horizon).
+- **Parquet Lake Metadata:** Logged block metadata rows in `dist/parquet_lake/` (`step_count = 1,000,000` per row; no executed proof steps, theorem statements, or kernel outputs are stored in the lake).
 
 ---
 

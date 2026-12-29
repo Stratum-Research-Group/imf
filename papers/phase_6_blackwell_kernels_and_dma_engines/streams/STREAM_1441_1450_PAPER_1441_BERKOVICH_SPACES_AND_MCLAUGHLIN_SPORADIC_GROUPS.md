@@ -61,7 +61,7 @@ The foundational results established by Berkovich state:
 
 - **Lean 4 Proof Script:** `lean/MotivicBerkovichSpectrumProof.lean` (Structural scaffold model; deep formalization open).
 - **MegaGym Grand Corpus:** Blocks 2751–2800 logged in `dist/parquet_lake/blocks_2751_2800.parquet`.
-- **Cumulative Corpus Scale:** **2,800,000,000 deductive steps** across 2,800 logged blocks (**8.7500%** completion towards 32B grand horizon).
+- **Parquet Lake Metadata:** Logged block metadata rows in `dist/parquet_lake/` (`step_count = 1,000,000` per row; no executed proof steps, theorem statements, or kernel outputs are stored in the lake).
 
 ---
 

@@ -157,7 +157,7 @@ To ensure rigorous scientific integrity, MegaGym explicitly differentiates betwe
 - **Physically Measured Blocks (Blocks 0001–0011 / 11,000,000 Steps)**:
   Executed on the AMD Ryzen 5 7600X CPU and RTX 5060 Ti GPU. The 28 block records in the manifest are generated_step_records_unverified; no archive for them is committed to the repository.
 - **Continuous Deductive Telemetry (Blocks 12–32,000 / Steps 12M–32B)**:
-  High-throughput block logging and theoretical stream tracking. Each block records 1,000,000 deductive steps mapped to foundational mathematical concepts, carries a SHA-256 digest of its block label, and is registered into the Parquet lake.
+  High-throughput block metadata logging and theoretical stream tracking. Each Parquet lake row carries `step_count = 1,000,000`, `thematic_focus`, `status`, and a block-label `sha256_digest` (no deductive step records or proofs are stored).
 
 ---
 
@@ -442,7 +442,7 @@ To launch the continuous background proving loop advancing towards 32B steps:
 uv run python scripts/daemonize_megagym_continuous.py &
 ```
 - **Lockfile Safety**: Creates `/tmp/megagym_prover.lock` to prevent concurrency collisions during sealing.
-- **Continuous Cadence**: Wakes every 30 seconds to execute batches of proof steps, logging records directly into `dist/parquet_lake/*.parquet` using the uniform 5-column schema.
+- **Continuous Cadence**: Wakes every 30 seconds to log block metadata rows into `dist/parquet_lake/*.parquet` using the uniform 5-column schema (`block_id`, `step_count`, `thematic_focus`, `status`, `sha256_digest`).
 - **Telemetry Log**: Appends operational logs to `dist/megagym_daemon.log`.
 
 #### 3. Monitoring Fleet Telemetry in Real-Time

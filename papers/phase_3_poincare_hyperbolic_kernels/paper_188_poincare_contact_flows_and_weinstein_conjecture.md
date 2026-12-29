@@ -86,7 +86,7 @@ Axiom check `#print axioms periodic_reeb_action_strictly_positive` outputs stric
 ---
 
 ## 5. Summary and Lake Ingestion
-This cycle incorporates contact geometry dynamics into the core IMF reasoning engine, linking physical Hamiltonian flow simulations on GPU registers directly to block records logged in the Parquet Lake.
+This cycle incorporates contact geometry dynamics into the thematic focus metadata logged in the Parquet telemetry lake (which stores no topological theorem statements or proofs).
 
 ### References
 
