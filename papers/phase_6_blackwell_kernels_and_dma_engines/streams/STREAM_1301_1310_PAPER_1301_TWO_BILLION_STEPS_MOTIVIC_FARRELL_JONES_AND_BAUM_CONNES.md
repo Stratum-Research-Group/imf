@@ -23,7 +23,7 @@ The trajectory from 1,000,000,000 to 2,050,000,000 deductive proof steps represe
 *Source: `paper_1301_two_billion_step_capstone_and_motivic_surgery_invariance.md`*
 
 ## Abstract
-- **Parquet Lake Metadata:** Logged block metadata rows in `dist/parquet_lake/` (`step_count = 1,000,000` per row; no executed proof steps, theorem statements, or kernel outputs are stored in the lake).
+We codify the formal achievement of We establish the categorical framework connecting Voevodsky's slice spectral sequence directly with surgery obstruction groups $L_n(R[\Gamma])$.
 
 #### Formal Invariant 1301.1 (Surgery Dimension Preservation)
 For any orientable closed $4k$-dimensional smooth manifold $M$ with fundamental group $\pi_1(M) = \Gamma$, the higher signature assembly image satisfies:

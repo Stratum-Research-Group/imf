@@ -226,7 +226,7 @@ Axiom audit via `#print axioms` verified dependency strictly upon standard core 
 
 ## 4. Systems Operations and Synchronizations
 
-- Block 00084 metadata logged in `dist/parquet_lake/blocks_*.parquet` (5-column metadata row; no step records stored).
+- Block 00084 exists only as a manifest placeholder entry pointing to a stub tarball (the Parquet lake starts at block 1,401 and `block_00084.parquet` does not exist).
 - Student distillation executed driving loss from **$1.8087$ to $-0.0047$** and synchronizing `checkpoints/imf_student_live_distilled.pt`.
 - Dual-remote push maintained across GitHub (`github/main`) and GitLab (`origin/main`).
 

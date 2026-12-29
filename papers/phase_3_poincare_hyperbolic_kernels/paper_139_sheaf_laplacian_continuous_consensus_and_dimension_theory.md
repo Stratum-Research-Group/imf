@@ -73,7 +73,7 @@ All 5 theorems compiled with clean `#print axioms` confirming $0$ external axiom
 
 ## 4. Conclusion & Scaling
 
-With Block 00058 metadata logged in the Parquet telemetry lake (`step_count = 1,000,000` per row; no statement, proof, or kernel output is stored in the lake), the IMF infrastructure tracks thematic focus and status.
+Block 00058 exists only as a manifest placeholder entry pointing to a stub tarball (the Parquet lake starts at block 1,401 and holds no statement, proof, or kernel output).
 
 ### References
 
