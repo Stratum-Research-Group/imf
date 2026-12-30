@@ -260,6 +260,6 @@ Across 54 certified modules:
 
 
 ### 2. Grand Trajectory to 32B Steps
-With 700M steps sealed and verified, IMF accelerates along its sovereign asymptotic trajectory toward the 32B grand deductive target.
+With 700M steps logged, IMF accelerates along its sovereign asymptotic trajectory toward the 32B grand deductive target.
 
 ---

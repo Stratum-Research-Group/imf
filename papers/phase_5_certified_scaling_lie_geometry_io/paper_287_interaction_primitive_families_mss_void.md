@@ -57,7 +57,7 @@ The autonomous MegaGym prover routine operates concurrently on local silicon, ex
 | **Blocks 21–30** | 30,000,000 | 346,844.73 | 199.0 | Certified (0 sorry) |
 | **Blocks 31–35** | **35,000,000** | **349,720.58** | **99.5** | **Certified (0 sorry)** |
 
-Each block is sealed into a `.tar.zst` payload accompanied by raw SHA-256 digests and validated in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
+Each block is packaged into a `.tar.zst` payload accompanied by raw SHA-256 digests and validated in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
 ---
 

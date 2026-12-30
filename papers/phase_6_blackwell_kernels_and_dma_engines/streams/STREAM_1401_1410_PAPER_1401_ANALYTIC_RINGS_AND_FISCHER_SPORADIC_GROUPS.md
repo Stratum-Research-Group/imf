@@ -76,7 +76,7 @@ The interactive visualizer `docs/visualizers/solid_analytic_manifold.html` rende
 | Metric | Certified State | Target Horizon |
 | :--- | :--- | :--- |
 | **Cumulative Deductive Steps** | **2,600,000,000** | 32,000,000,000 |
-| **Blocks Sealed** | **2,600 Blocks** (Blocks 1–2600) | 32,000 Blocks |
+| **Blocks Logged** | **2,600 Blocks** (Blocks 1–2600) | 32,000 Blocks |
 | **Global Completion** | **8.1250%** | 100.0% |
 | **Lean 4 Proofs** | `0 sorry`, `0 axioms` | Enforced |
 | **Dual-Push Sync** | Lockstep parity across GitLab & GitHub | Active |

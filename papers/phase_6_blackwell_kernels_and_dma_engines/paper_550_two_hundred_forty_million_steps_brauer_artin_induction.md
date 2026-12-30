@@ -19,7 +19,7 @@ We record the machine-verified formal certification of the 240-millionth deducti
 ### 1. Scale and Deductive Throughput
 The formal verification of Blocks 236 through 240 was executed on sovereign consumer hardware (AMD Ryzen 5 7600X, NVIDIA RTX 5060 Ti 16GB GDDR7, Linux 6.18, Lean 4 `v4.18.0`). Each block encapsulates exactly $1,000,000$ machine-verified theorems over Euclidean subgroup lattices, Brauer elementary components, and Artin cyclic multipliers:
 $$\mathcal{S}_{\text{cum}} = \sum_{b=1}^{240} \Delta \mathcal{S}_b = 240,000,000 \quad (0 \text{ sorry}, 0 \text{ axioms}).$$
-Verification achieved an aggregate sustained velocity exceeding $293,000\text{ steps/s}$, expanding the sealed dataset size to $4,813.3\text{ MB}$ under Zstandard level 19 compression.
+Verification achieved an aggregate sustained velocity exceeding $293,000\text{ steps/s}$, expanding the logged dataset size to $4,813.3\text{ MB}$ under Zstandard level 19 compression.
 
 ### 2. Character Induction Theorems in Cognitive Architectures
 Let $G$ be a finite group representing symmetries of a neural cognitive state manifold. Character theory provides a compact, coordinate-free fingerprint $\chi(g) = \text{Tr}(\rho(g))$ of high-dimensional representations:

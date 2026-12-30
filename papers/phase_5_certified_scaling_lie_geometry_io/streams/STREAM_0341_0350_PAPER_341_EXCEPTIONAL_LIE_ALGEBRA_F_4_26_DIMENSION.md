@@ -181,7 +181,7 @@ We announce the completion of eighty million ($80,000,000$) machine-certified fo
 | Block 80      | 1,000,000      | 2.93 s         | 341,297 step/s | 19.90 MB            |
 +---------------+----------------+----------------+----------------+---------------------+
 ```
-The aggregated archive across 80 blocks represents over $1.59\text{ GB}$ of sealed, tamper-evident formal proof steps.
+The aggregated archive across 80 blocks represents over $1.59\text{ GB}$ of logged formal proof steps.
 
 
 ### 2. Homological Invariants of the Proof Complex

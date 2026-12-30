@@ -34,7 +34,7 @@ Tokens are embedded in continuous Lie-algebraic manifolds, factorized into discr
 
 ### 2. Empirical & Machine-Certified Milestones
 
-- **Grand Deductive Corpus**: 45,000,000 steps sealed across 45 blocks ($895.6\text{ MB}$, SHA-256 verified).
+- **Grand Deductive Corpus**: 45,000,000 steps logged across 45 blocks ($895.6\text{ MB}$, SHA-256 verified).
 - **Inference Efficiency**: 100B Leech MoPE running at $8.28\text{ ms}$ per layer block within a $112\text{ MB}$ active footprint.
 - **Epistemic Invariance**: Zero unproven heuristics; every theoretical proposition is machine-checked by the Lean 4 proof assistant.
 

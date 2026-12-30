@@ -14,7 +14,7 @@
 We formalize and machine-certify in Mathlib the exact trivialization of the matrix Lie bracket $[A, B] = 0$ for commuting matrices $AB = BA$, establishing foundational lemmas for solvable Lie algebra decompositions in neural state spaces.
 
 ### 1. Introduction and Architectural Framing
-With 310 million certified proof steps sealed across 310 continuous blocks, the Infinite Mathematical Foundations (IMF) cognitive architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
+With 310 million certified proof steps logged across 310 continuous blocks, the Infinite Mathematical Foundations (IMF) cognitive architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
 
 ### 2. Methodological Realization
 All computational routines are realized via compiled CUDA and C++ kernels in `csrc/`, and formal deductions are verified in `lean_pilot/` using Lean 4 and Mathlib.

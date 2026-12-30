@@ -200,7 +200,7 @@ To make the formal mathematics usable at inference time, GPU kernels are develop
 ### 3.5 Step 5: Sealing, Cryptographic Hashing, and Ingestion
 Once a milestone (50 blocks / 50,000,000 steps) is achieved:
 - A cryptographic SHA-256 digest is computed across the block's metadata and proof traces.
-- The block is assigned a thematic focus and sealed.
+- The block is assigned a thematic focus and logged.
 - Telemetry records are appended to the Parquet data lake in `dist/parquet_lake/`.
 - The central manifest (`IMF_32B_GRAND_CORPUS_MANIFEST.json`) and ledger are updated.
 

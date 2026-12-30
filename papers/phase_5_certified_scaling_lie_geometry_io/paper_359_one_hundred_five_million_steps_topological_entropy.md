@@ -18,7 +18,7 @@ We report the scaling of the IMF MegaGym continuous verification engine to one h
 
 ---
 
-### 1. Corpus Metrics (Blocks 101–105 Sealed)
+### 1. Corpus Metrics (Blocks 101–105 Logged)
 - **Block 101:** 1,000,000 steps ($353,357\text{ steps/s}$), archive size $19.89\text{ MB}$.
 - **Block 102:** 1,000,000 steps ($358,423\text{ steps/s}$), archive size $19.89\text{ MB}$.
 - **Block 103:** 1,000,000 steps ($358,423\text{ steps/s}$), archive size $19.89\text{ MB}$.

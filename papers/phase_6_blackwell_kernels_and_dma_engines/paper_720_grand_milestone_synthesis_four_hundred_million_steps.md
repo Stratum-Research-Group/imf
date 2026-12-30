@@ -22,7 +22,7 @@ Across 400 consecutive 1,000,000-step MegaGym execution blocks, the corpus has m
 - **Total Certified Theorems / Steps:** 400,000,000
 - **Total Blocks Completed:** 400 / 32,000 (1.2500%)
 - **Deductive Throughput:** Sustained >315,000 steps/sec on AMD Ryzen 5 7600X.
-- **Deductive Integrity:** Cryptographically verified via SHA-256 block chains in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
+- **Deductive Integrity:** SHA-256 digests recorded per block in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
 ---
 

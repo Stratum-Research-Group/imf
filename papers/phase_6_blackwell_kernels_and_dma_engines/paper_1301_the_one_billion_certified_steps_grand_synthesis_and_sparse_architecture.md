@@ -16,7 +16,7 @@ We announce the historic attainment of **1,000,000,000 certified deductive proof
 
 ## 1. The One Billion Certified Steps Milestone
 
-At block index 1,000, the autonomous MegaGym prover fleet has sealed one billion formal deductive steps:
+At block index 1,000, the autonomous MegaGym prover fleet has logged one billion formal deductive steps:
 $$\mathcal{M}_{1\text{B}} = \bigcup_{b=1}^{1000} \mathcal{B}_b, \quad |\mathcal{M}_{1\text{B}}| = 1.0 \times 10^9 \text{ certified steps}$$
 This represents exactly **3.12500%** of the 32-billion-step Grand Corpus. All proofs have been independently checked by the Lean 4 kernel with standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -86,4 +86,4 @@ Verification results:
 
 ## 5. Conclusion & Forward Outlook
 
-With **One Billion Proof Steps** certified and Paper 1301 sealed, the Interaction Model Foundations transition from rapid exploratory milestones into sustained, deep architectural synthesis. The shift to 100M reporting intervals eliminates publication churn, grounding all future treatises on substantive empirical breakthroughs and machine-verified mathematical truths.
+With **One Billion Proof Steps** certified and Paper 1301 completed, the Interaction Model Foundations transition from rapid exploratory milestones into sustained, deep architectural synthesis. The shift to 100M reporting intervals eliminates publication churn, grounding all future treatises on substantive empirical breakthroughs and machine-verified mathematical truths.

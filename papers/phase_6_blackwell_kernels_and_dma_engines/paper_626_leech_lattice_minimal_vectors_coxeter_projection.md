@@ -14,7 +14,7 @@
 We provide an exact mathematical derivation of the 3D Coxeter-plane projection of the 196,560 minimal kissing vectors of the 24-dimensional Leech lattice $\Lambda_{24}$, relating Golay code octad symmetries to high-dimensional MoPE routing.
 
 ### 1. Introduction and Architectural Framing
-With 310 million certified proof steps sealed across 310 continuous blocks, the Infinite Mathematical Foundations (IMF) cognitive architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
+With 310 million certified proof steps logged across 310 continuous blocks, the Infinite Mathematical Foundations (IMF) cognitive architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
 
 ### 2. Methodological Realization
 All computational routines are realized via compiled CUDA and C++ kernels in `csrc/`, and formal deductions are verified in `lean_pilot/` using Lean 4 and Mathlib.

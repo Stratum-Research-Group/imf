@@ -266,7 +266,7 @@ We document the production, cryptographic verification, and archive sealing of b
 
 - **Blocks Added**: Block 621 through Block 630 ($10,000,000$ deductive steps).
 - **Cumulative Corpus**: $630,000,000$ steps across 630 blocks ($1.96875\%$ of 32B target).
-- **Archive Compression**: Sealed with zstd level 19 dictionary compression (~20.94 MB per block).
+- **Archive Compression**: Compressed with zstd level 19 dictionary compression (~20.94 MB per block).
 - **Integrity Verification**: SHA-256 dual checksums validated for all raw tensor streams and compressed archives.
 
 ---
@@ -294,6 +294,6 @@ Across 47 Lean 4 Mathlib modules, 47 Blackwell SM 12.0 CUDA kernels, and 32 Linu
 
 
 ### 2. Silicon Epistemology
-With 630M certified steps sealed, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.
+With 630M certified steps logged, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.
 
 ---

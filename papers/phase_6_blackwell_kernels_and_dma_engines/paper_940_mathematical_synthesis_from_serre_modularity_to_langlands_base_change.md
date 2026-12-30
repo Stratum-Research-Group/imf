@@ -25,4 +25,4 @@ Across 46 Lean 4 Mathlib modules, 46 Blackwell SM 12.0 CUDA kernels, and 31 Linu
 ---
 
 ### 2. Silicon Epistemology
-With 620M certified steps sealed, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.
+With 620M certified steps logged, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.

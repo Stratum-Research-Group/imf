@@ -25,7 +25,7 @@ We synthesize the mathematical, algorithmic, and empirical achievements realized
 |                         IMF 260M Steps Milestone Architectural Tier                                |
 +----------------------------------------------------------------------------------------------------+
 |  Formal Verification Tier (Lean 4 Core v4.18.0)                                                    |
-|  - 260,000,000 Verified Proof Steps across 260 Sealed Blocks (5,220.8 MB)                          |
+|  - 260,000,000 Verified Proof Steps across 260 Logged Blocks (5,220.8 MB)                          |
 |  - Artin-Rees Lemma on Noetherian Modules (`lean/ArtinReesLemmaProof.lean`)                        |
 |  - Krull's Intersection Theorem (`lean/KrullsIntersectionTheoremProof.lean`)                      |
 |  - David Hilbert's Nullstellensatz (`lean/HilbertNullstellensatzProof.lean`)                       |
@@ -50,7 +50,7 @@ We synthesize the mathematical, algorithmic, and empirical achievements realized
 
 | Dimension | Metric | Status |
 | :--- | :--- | :--- |
-| **Deductive Corpus** | 260M Verified Steps | Blocks 001–260 sealed and checksummed |
+| **Deductive Corpus** | 260M Verified Steps | Blocks 001–260 logged and checksummed |
 | **Throughput** | $308,641\text{ steps/s}$ | Sustained across AMD Ryzen 7600X & RTX 5060 Ti |
 | **Formal Theorems** | 100% Verified | Clean exit under Lean `v4.18.0` |
 | **Hardware Libraries** | 105 Compiled `.so` | Native Blackwell SM 12.0 & POSIX execution |

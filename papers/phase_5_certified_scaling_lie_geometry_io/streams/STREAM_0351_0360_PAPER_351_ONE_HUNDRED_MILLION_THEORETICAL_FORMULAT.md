@@ -26,11 +26,11 @@ This unified development stream synthesizes the core investigations of Papers 35
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We present the definitive empirical and theoretical report on achieving one hundred million ($100,000,000$) machine-certified deductive steps in the IMF MegaGym autonomous formal reasoning engine. Completed continuously on consumer-grade silicon, the sealed 100-block corpus aggregates over $1.99\text{ GB}$ of cryptographically verified proof states with strictly zero heuristic concessions, zero `sorry` placeholders, and zero unproven axioms. We characterize deductive saturation across higher-order mathematical domains and evaluate the asymptotic stability of automated tactic synthesis.
+We present the definitive empirical and theoretical report on achieving one hundred million ($100,000,000$) machine-certified deductive steps in the IMF MegaGym autonomous formal reasoning engine. Completed continuously on consumer-grade silicon, the logged 100-block corpus aggregates over $1.99\text{ GB}$ of proof states with strictly zero heuristic concessions, zero `sorry` placeholders, and zero unproven axioms. We characterize deductive saturation across higher-order mathematical domains and evaluate the asymptotic stability of automated tactic synthesis.
 
 
 ### 1. The 100 Million Step Empirical Milestone
-Across 100 consecutively sealed blocks:
+Across 100 consecutively logged blocks:
 - **Total Deductive Steps:** **$100,000,000$ machine-certified theorems**.
 - **Average Verification Throughput:** **$342,800\text{ steps/s}$**.
 - **Kernel Integrity:** 100% Lean 4 kernel validated (0 unproven axioms).
@@ -397,7 +397,7 @@ The completion of 100,000,000 certified steps and 358 foundational treatises pro
 We report the scaling of the IMF MegaGym continuous verification engine to one hundred five million ($105,000,000$) machine-certified deductive steps. Sealing Blocks 101 through 105 achieves sustained verification rates exceeding $355,000\text{ steps/s}$ on consumer-grade silicon. We analyze the topological entropy $h_{\text{top}}(\sigma)$ of proof tactic shift dynamical systems, proving that quotienting goal states by their Gosset $E_8$ root lattice orbits strictly bounds branch expansion to zero entropy ($h_{\text{top}} = 0$).
 
 
-### 1. Corpus Metrics (Blocks 101–105 Sealed)
+### 1. Corpus Metrics (Blocks 101–105 Logged)
 - **Block 101:** 1,000,000 steps ($353,357\text{ steps/s}$), archive size $19.89\text{ MB}$.
 - **Block 102:** 1,000,000 steps ($358,423\text{ steps/s}$), archive size $19.89\text{ MB}$.
 - **Block 103:** 1,000,000 steps ($358,423\text{ steps/s}$), archive size $19.89\text{ MB}$.

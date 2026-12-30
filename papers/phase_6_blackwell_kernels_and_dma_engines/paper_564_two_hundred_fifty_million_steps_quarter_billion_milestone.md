@@ -14,7 +14,7 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We report the attainment of the **Quarter-Billion Certified Deductive Steps Milestone** ($250,000,000$ verified inference transitions) within the IMF MegaGym deductive execution harness. Spanning 250 sealed and cryptographically verified storage blocks, the grand corpus embodies $5,012.3\text{ MB}$ of strictly valid, zero-hallucination cognitive trajectories. We analyze the macro-structural properties of this quarter-billion corpus, demonstrating sustained mathematical consistency, zero axiom bloat, and a mean deductive velocity of $309,000\text{ steps/s}$ on NVIDIA Blackwell SM 12.0 microarchitecture.
+We report the attainment of the **Quarter-Billion Certified Deductive Steps Milestone** ($250,000,000$ verified inference transitions) within the IMF MegaGym deductive execution harness. Spanning 250 logged storage blocks, the grand corpus embodies $5,012.3\text{ MB}$ of strictly valid, zero-hallucination cognitive trajectories. We analyze the macro-structural properties of this quarter-billion corpus, demonstrating sustained mathematical consistency, zero axiom bloat, and a mean deductive velocity of $309,000\text{ steps/s}$ on NVIDIA Blackwell SM 12.0 microarchitecture.
 
 ---
 
@@ -34,7 +34,7 @@ Reaching $250,000,000$ steps represents an unprecedented milestone in automated 
 |  Blocks 151 - 200  : Non-Commutative Geometry & Operator Algebras          (50,000,000 Steps)     |
 |  Blocks 201 - 250  : Quiver Representations & Quantum Delocalized Fields   (50,000,000 Steps)     |
 +----------------------------------------------------------------------------------------------------+
-|  Grand Total       : 250 Blocks Sealed | 5,012.3 MB | 250,000,000 Steps Certified Steps            |
+|  Grand Total       : 250 Blocks Logged | 5,012.3 MB | 250,000,000 Steps Certified Steps            |
 +----------------------------------------------------------------------------------------------------+
 ```
 
@@ -42,7 +42,7 @@ Reaching $250,000,000$ steps represents an unprecedented milestone in automated 
 
 ### 2. Statistical Characterization of the Corpus
 
-The $250\text{M}$ corpus was sealed across 250 sequential blocks, each comprising exactly $1,000,000$ validated steps. The empirical metrics across the final five blocks (Blocks 246–250) demonstrate extreme throughput stability:
+The $250\text{M}$ corpus was logged across 250 sequential blocks, each comprising exactly $1,000,000$ validated steps. The empirical metrics across the final five blocks (Blocks 246–250) demonstrate extreme throughput stability:
 
 | Block ID | Certified Steps | Block Size | SHA-256 Checksum Prefix | Deductive Throughput |
 | :--- | :--- | :--- | :--- | :--- |

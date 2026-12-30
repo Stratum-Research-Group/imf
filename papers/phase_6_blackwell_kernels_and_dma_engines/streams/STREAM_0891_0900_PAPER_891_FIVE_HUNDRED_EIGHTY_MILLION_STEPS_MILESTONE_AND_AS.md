@@ -271,6 +271,6 @@ The formal core encompasses 42 fully verified Lean 4 Mathlib modules:
 
 ### 2. Physical & Silicon Convergence
 
-With 580 blocks sealed and 900 treatises published, IMF bridges modern arithmetic cohomology, zero-copy Linux DMA subsystems, and consumer GPU tensor execution into a unified, sovereign, machine-certified intelligence runtime.
+With 580 blocks logged and 900 treatises published, IMF bridges modern arithmetic cohomology, zero-copy Linux DMA subsystems, and consumer GPU tensor execution into a unified, sovereign, machine-certified intelligence runtime.
 
 ---

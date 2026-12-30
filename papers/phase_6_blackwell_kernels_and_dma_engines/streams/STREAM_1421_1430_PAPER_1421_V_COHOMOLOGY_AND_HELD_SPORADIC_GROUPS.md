@@ -75,7 +75,7 @@ The interactive visualizer `docs/visualizers/v_topological_site.html` renders:
 | Metric | Certified State | Target Horizon |
 | :--- | :--- | :--- |
 | **Cumulative Deductive Steps** | **2,700,000,000** | 32,000,000,000 |
-| **Blocks Sealed** | **2,700 Blocks** (Blocks 1–2700) | 32,000 Blocks |
+| **Blocks Logged** | **2,700 Blocks** (Blocks 1–2700) | 32,000 Blocks |
 | **Global Completion** | **8.4375%** | 100.0% |
 | **Lean 4 Proofs** | `0 sorry`, `0 axioms` | Enforced |
 | **Dual-Push Sync** | Lockstep parity across GitLab & GitHub | Active |

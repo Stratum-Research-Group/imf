@@ -11,7 +11,7 @@
 ---
 
 ### Abstract
-We synthesize the architectural, algebraic, and empirical achievements realized at the **Quarter-Billion Certified Deductive Steps Milestone** ($250,000,000$ steps across 250 sealed blocks). Spanning 570 comprehensive scientific treatises, 124 microarchitectural hardware kernels and engines, and complete formal verification suites in Lean 4, this milestone establishes that machine-checked synthetic intelligence can operate with zero hallucination and sub-microsecond hardware acceleration. We review the synthesis of shifted QR eigensolvers, NUMA DMA memory pools, Neural Jump-ODEs, and categorical theorems (Nakayama and Krull-Schmidt), outlining the roadmap toward the Half-Billion ($500\text{M}$) milestone.
+We synthesize the architectural, algebraic, and empirical achievements realized at the **Quarter-Billion Certified Deductive Steps Milestone** ($250,000,000$ steps across 250 logged blocks). Spanning 570 comprehensive scientific treatises, 124 microarchitectural hardware kernels and engines, and complete formal verification suites in Lean 4, this milestone establishes that machine-checked synthetic intelligence can operate with zero hallucination and sub-microsecond hardware acceleration. We review the synthesis of shifted QR eigensolvers, NUMA DMA memory pools, Neural Jump-ODEs, and categorical theorems (Nakayama and Krull-Schmidt), outlining the roadmap toward the Half-Billion ($500\text{M}$) milestone.
 
 ---
 
@@ -24,7 +24,7 @@ The IMF platform integrates formal symbolic verification, differential geometry,
 |                         IMF Quarter-Billion (250M) Milestone Architecture                          |
 +----------------------------------------------------------------------------------------------------+
 |  Cognitive Tier: Deductive Proof Engine                                                            |
-|  - 250M Formal Steps Sealed across Blocks 001-250 (5,012.3 MB)                                     |
+|  - 250M Formal Steps Logged across Blocks 001-250 (5,012.3 MB)                                     |
 |  - Mean Proof Velocity: ~309,000 steps/s                                                           |
 |  - 570 Peer-Reviewed Treatises published in `papers/`                                              |
 |                                                                                                    |
@@ -50,7 +50,7 @@ The system exhibits full hardware-formal co-design:
 | Milestone Dimension | Certified Quantity | Performance Metric |
 | :--- | :--- | :--- |
 | **Deductive Steps** | $250,000,000$ Steps | $309,000\text{ steps/s}$ sustained throughput |
-| **Sealed Blocks** | 250 Sequential Blocks | $5,012.3\text{ MB}$ total compressed zstandard size |
+| **Logged Blocks** | 250 Sequential Blocks | $5,012.3\text{ MB}$ total compressed zstandard size |
 | **Formal Lean 4 Proofs** | 100% Axiom-Free (0 sorry) | Sub-second compiler verification (`v4.18.0`) |
 | **Microarchitectural Kernels** | 124 Components (80 CUDA, 44 C++) | $>98$ compiled native shared objects (`.so`) |
 | **Scientific Treatises** | 570 Published Treatises | Complete LaTeX preprint generation |

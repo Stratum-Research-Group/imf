@@ -286,7 +286,7 @@ We present empirical and analytical findings from sealing one hundred ten millio
 | Block 110     | 1,000,000      | 2.98 s         | 335,570 step/s | 19.90 MB            |
 +---------------+----------------+----------------+----------------+---------------------+
 ```
-The sealed 110-block archive aggregates over $2.19\text{ GB}$ of cryptographically verified mathematical proof states.
+The logged 110-block archive aggregates over $2.19\text{ GB}$ of mathematical proof states.
 
 
 ### 2. Spectral Gap and Ergodic Equipartition

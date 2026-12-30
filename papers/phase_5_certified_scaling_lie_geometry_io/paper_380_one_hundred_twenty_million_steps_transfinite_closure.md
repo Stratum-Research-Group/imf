@@ -30,7 +30,7 @@ We report the scaling of the IMF MegaGym continuous verification engine to one h
 | Block 120     | 1,000,000      | 2.76 s         | 362,319 step/s | 19.89 MB            |
 +---------------+----------------+----------------+----------------+---------------------+
 ```
-The sealed 120-block archive aggregates over $2.39\text{ GB}$ of cryptographically verified mathematical proof states with zero `sorry` clauses and zero unproven axioms.
+The logged 120-block archive aggregates over $2.39\text{ GB}$ of mathematical proof states with zero `sorry` clauses and zero unproven axioms.
 
 ---
 

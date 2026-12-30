@@ -221,7 +221,7 @@ We celebrate the completion of the 540,000,000 certified deductive step mileston
 
 ### 1. Cumulative Architectural State
 
-- **Total Certified Deductive Steps**: **540,000,000 steps** across 540 sealed MegaGym blocks ($0$ sorry, standard axioms).
+- **Total Certified Deductive Steps**: **540,000,000 steps** across 540 logged MegaGym blocks ($0$ sorry, standard axioms).
 - **Foundational Research Treatises**: **860 treatises** across 6 distinct phases.
 - **Lean 4 Mathlib Invariants**: **38 certified modules** in `lean_pilot/Pilot/`.
 - **Blackwell SM 12.0 Hardware Accelerators**: 28 custom CUDA/C++ kernels compiled with native fallbacks.

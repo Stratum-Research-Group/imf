@@ -5,7 +5,7 @@
 **Phase Context:** Phase 6: Blackwell Kernels, io_uring DMA Engines, and Trans-Billion Motivic Homotopy  
 **Stream Designation:** `STREAM_1331_1340`  
 **Covered Papers:** Papers 1331–1340  
-**Cumulative Prover Telemetry:** 2,250,000,000 Certified Proof Steps (2,250 Sealed Blocks / 7.031% Grand Horizon)  
+**Cumulative Prover Telemetry:** 2,250,000,000 Certified Proof Steps (2,250 Logged Blocks / 7.031% Grand Horizon)  
 
 ---
 

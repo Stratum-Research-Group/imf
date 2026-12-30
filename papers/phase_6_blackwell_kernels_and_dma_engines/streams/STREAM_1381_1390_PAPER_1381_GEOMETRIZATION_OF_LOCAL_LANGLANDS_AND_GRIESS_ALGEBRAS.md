@@ -75,7 +75,7 @@ The interactive visualizer `docs/visualizers/bun_g_moduli_stack.html` renders:
 | Metric | Certified State | Target Horizon |
 | :--- | :--- | :--- |
 | **Cumulative Deductive Steps** | **2,500,000,000** | 32,000,000,000 |
-| **Blocks Sealed** | **2,500 Blocks** (Blocks 1–2500) | 32,000 Blocks |
+| **Blocks Logged** | **2,500 Blocks** (Blocks 1–2500) | 32,000 Blocks |
 | **Global Completion** | **7.8125%** | 100.0% |
 | **Lean 4 Proofs** | `0 sorry`, `0 axioms` | Enforced |
 | **Dual-Push Sync** | Lockstep parity across GitLab & GitHub | Active |

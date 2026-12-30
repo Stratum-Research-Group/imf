@@ -19,7 +19,7 @@ At extreme proof search scales, deductive saturation transitions from discrete b
 ---
 
 ### 1. Scaling Invariants at the 130M Threshold
-The cumulative corpus properties across all 130 sealed blocks are summarized below:
+The cumulative corpus properties across all 130 logged blocks are summarized below:
 
 | Metric | 120M Horizon (Block 120) | 125M Horizon (Block 125) | 130M Horizon (Block 130) |
 | :--- | :--- | :--- | :--- |

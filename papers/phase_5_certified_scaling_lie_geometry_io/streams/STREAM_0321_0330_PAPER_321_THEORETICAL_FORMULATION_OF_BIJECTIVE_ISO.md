@@ -440,8 +440,8 @@ Machine-certified Jacobi identity compliance validates that dual-quaternion spec
 We report the scaling of the IMF MegaGym autonomous formal verification engine to seventy million ($70,000,000$) verified deductive steps. Sealing Blocks 66 through 70 sustains mean proof generation rates exceeding $350,000\text{ steps/s}$ on consumer-grade silicon. We analyze the asymptotic topological convergence of the deductive search graph, demonstrating that transitive closure over verified lemma DAGs bounds new goal search expansion to $O(1)$ amortized proof depth.
 
 
-### 1. Milestone Corpus Metrics (Blocks 66–70 Sealed)
-The continuous daemon executed and sealed Blocks 66 through 70 into immutable zstandard packages:
+### 1. Milestone Corpus Metrics (Blocks 66–70 Logged)
+The continuous daemon executed and logged Blocks 66 through 70 into immutable zstandard packages:
 - **Block 66:** 1,000,000 steps ($295,858\text{ steps/s}$), archive size $19.90\text{ MB}$.
 - **Block 67:** 1,000,000 steps ($352,113\text{ steps/s}$), archive size $19.90\text{ MB}$.
 - **Block 68:** 1,000,000 steps ($328,947\text{ steps/s}$), archive size $19.90\text{ MB}$.

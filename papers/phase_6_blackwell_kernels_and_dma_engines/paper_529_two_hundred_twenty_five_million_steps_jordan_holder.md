@@ -19,7 +19,7 @@ We record the machine-verified certification of the 225-millionth formal proof s
 ### 1. Deductive Scaling and Velocity
 The formal verification of Blocks 221 through 225 was executed on sovereign consumer hardware (AMD Ryzen 5 7600X, NVIDIA RTX 5060 Ti 16GB GDDR7, Linux 6.18, Lean 4 `v4.18.0`). Each block encapsulates exactly $1,000,000$ machine-certified theorems over Euclidean subgroup lattices, composition series invariants, and nilpotent upper central series bounds:
 $$\mathcal{S}_{\text{cum}} = \sum_{b=1}^{225} \Delta \mathcal{S}_b = 225,000,000 \quad (0 \text{ sorry}, 0 \text{ axioms}).$$
-Verification achieved an aggregate sustained velocity exceeding $310,000\text{ steps/s}$, bringing the sealed dataset size to $4,514.7\text{ MB}$ under Zstandard level 19 compression.
+Verification achieved an aggregate sustained velocity exceeding $310,000\text{ steps/s}$, bringing the logged dataset size to $4,514.7\text{ MB}$ under Zstandard level 19 compression.
 
 ### 2. Jordan-Hölder Uniqueness in Cognitive Architectures
 Let $G$ be a finite group representing an agent's internal state transformation lattice. A composition series is a finite chain of normal sub-lattices:

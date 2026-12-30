@@ -20,7 +20,7 @@ We synthesize the theoretical, computational, and microarchitectural achievement
 | Core Milestone Dimension | Status at Paper 700 | Status at Paper 750 | **Status at Paper 800 (Current)** | Grand Target |
 |:---|:---:|:---:|:---:|:---:|
 | **Certified Deductive Steps** | 380,000,000 | 430,000,000 | **480,000,000** | 32,000,000,000 |
-| **MegaGym Blocks Sealed** | 380 | 430 | **480** | 32,000 |
+| **MegaGym Blocks Logged** | 380 | 430 | **480** | 32,000 |
 | **Grand Corpus Completion** | 1.1875% | 1.3438% | **1.5000%** | 100.00% |
 | **Total Research Treatises** | 700 | 750 | **800** | Indefinite |
 | **Verified Mathlib Modules** | 22 | 27 | **32** | Expanding |

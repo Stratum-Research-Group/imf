@@ -22,7 +22,7 @@ This milestone document marks the formal completion of Milestone 160M in the Inf
 
 ```
                   CUMULATIVE DEDUCTIVE STEPS SCALING (IMF 2026)
-  160M ─────────────────────────────────────────────────────────────● (Block 160 Sealed)
+  160M ─────────────────────────────────────────────────────────────● (Block 160 Logged)
        │                                                      . '
   155M ─────────────────────────────────────────────●       . '
        │                                      . '

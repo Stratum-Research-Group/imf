@@ -19,5 +19,5 @@ We document the production, cryptographic verification, and archive sealing of b
 
 - **Blocks Added**: Block 621 through Block 630 ($10,000,000$ deductive steps).
 - **Cumulative Corpus**: $630,000,000$ steps across 630 blocks ($1.96875\%$ of 32B target).
-- **Archive Compression**: Sealed with zstd level 19 dictionary compression (~20.94 MB per block).
+- **Archive Compression**: Compressed with zstd level 19 dictionary compression (~20.94 MB per block).
 - **Integrity Verification**: SHA-256 dual checksums validated for all raw tensor streams and compressed archives.

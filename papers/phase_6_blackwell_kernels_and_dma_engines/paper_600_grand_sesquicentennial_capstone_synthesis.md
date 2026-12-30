@@ -38,7 +38,7 @@ The transition from block 270 to block 280 represents the successful completion 
 |                  MegaGym Grand Corpus Manifest (v280M)                   |
 +--------------------------------------------------------------------------+
 |  Total Certified Steps:    280,000,000 steps                             |
-|  Sealed Archive Blocks:    280 continuous blocks (271-280 newly sealed)  |
+|  Logged Archive Blocks:    280 continuous blocks (271-280 newly logged)  |
 |  Corpus Disk Footprint:    5,637.8 MB                                    |
 |  Sustained Velocity:       310,559 steps/second                          |
 |  Formal Proof Solves:      100% Lean 4 kernel validated (0 sorry)        |
