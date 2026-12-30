@@ -27,7 +27,7 @@ lines 954-969) reads the corpus manifest from disk - and then
 returns certification status as string literals written into the
 endpoint code:
 
-    "routine_status": "Blocks 01-11 Sealed (11,000,000 logged
+    "routine_status": "Blocks 01-11 Sealed (11,000,000 certified
                        steps)",
     "invariants": "0 sorry | 0 axioms | 100% Kernel Verified"
 
@@ -36,7 +36,7 @@ the committed manifest the same handler reads: the manifest as
 committed at this pin (a static repository artifact, not a
 measurement of live deployment state) carries 5,600 blocks recorded as sealed
 and 5,600,000,000 logged steps, figures the literal's
-"11,000,000 logged steps" matches in neither field. The
+"11,000,000 certified steps" matches in neither field. The
 certification surface is decoupled from the certifying machinery
 and from the committed data it claims to summarize.
 

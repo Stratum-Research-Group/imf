@@ -618,7 +618,7 @@ We announce the cryptographic sealing of Milestone 160M in the Infinite Math Fra
 
 ### 1. Milestone 160M Verification Metrics
 
-Block 160 establishes a new high-water mark for logged reasoning:
+Block 160 establishes a new high-water mark for formal reasoning:
 
 $$\text{Cumulative Deductive Steps} = \sum_{b=1}^{160} 1,000,000 = 160,000,000$$
 

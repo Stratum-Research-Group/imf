@@ -366,7 +366,7 @@ This volume's theoretical foundations and empirical systems are directly grounde
 
 ## Appendix T: Lean 4 Formal Proof Cross-References (Volume III)
 All Volume III formalizations are kernel-checked under Lean 4 (`v4.33.1`) and Mathlib with zero `sorry` and zero custom axioms:
-- **Volume III Proof Suite:** [`docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/`](volume_3_transfinite_ultra_dimensional_spaces/proofs/) (30 Mathlib-logged modules; 131 repository-wide Lake root modules).
+- **Volume III Proof Suite:** [`docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/`](volume_3_transfinite_ultra_dimensional_spaces/proofs/) (30 Lean 4 Mathlib modules; 131 repository-wide Lake root modules).
 - **Worked Examples:** [`docs/thesis/WORKED_EXAMPLES_VOL3.md`](WORKED_EXAMPLES_VOL3.md) verified via `scripts/verify_vol3_worked_examples.py`.
 
 

@@ -18,7 +18,7 @@ K-716. The sealer's axiom test reads a field name that the records do not have. 
 
 K-717. The committed signature file was not written by this version of the script. The script's signature has a total_lines field; the committed dist/IMF_CENTURY_100K_FINAL_SIGNATURES.json has the same keys without total_lines. Either the committed file came from an earlier version of the script or the field was removed afterwards; the repository does not say which. The digests in the committed file are correct (Chapter 194 K-710), so the difference is in provenance and not in the numbers.
 
-K-718. The watcher declares completion by counting lines. watch_and_seal_100k.py prints "MILESTONE REACHED: 100,000 VERIFIED STEPS COMPLETED" when the stream file has 100,000 lines, whatever they say, then starts the sealer, which prints "Century Proof Dataset Successfully Sealed and Logged!" when it exits without error. It launches the interpreter as "python", which not every system provides. Neither message depends on the content of a record.
+K-718. The watcher declares completion by counting lines. watch_and_seal_100k.py prints "MILESTONE REACHED: 100,000 VERIFIED STEPS COMPLETED" when the stream file has 100,000 lines, whatever they say, then starts the sealer, which prints "Century Proof Dataset Successfully Sealed and Certified!" when it exits without error. It launches the interpreter as "python", which not every system provides. Neither message depends on the content of a record.
 
 SUPERSEDED NOTE
 None. This chapter qualifies the weight of the packaging in Chapter 194: the byte-for-byte reproduction of the stream is real, and the packaging layers on top of it add counts of the stream's own constants and fixed text.

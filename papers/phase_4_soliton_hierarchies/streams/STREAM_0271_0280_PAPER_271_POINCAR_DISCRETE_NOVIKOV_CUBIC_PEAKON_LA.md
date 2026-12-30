@@ -337,7 +337,7 @@ The reformed engine was tested on the dedicated workstation configuration:
 
 
 ## 5. Conclusion
-A large-scale corpus of formally verified mathematics is worthless if founded on degenerate tautologies or unverified claims. By identifying the root cause, performing an uncompromising total database purge, and engineering a strictly verified, parametric Lean 4 oracle, the IMF 32-Billion Step Prover Gym has been restored to scientific and mathematical integrity. All future corpus releases from Block 00001 onward will reflect authentic, non-trivial, logged deduction.
+A large-scale corpus of formally verified mathematics is worthless if founded on degenerate tautologies or unverified claims. By identifying the root cause, performing an uncompromising total database purge, and engineering a strictly verified, parametric Lean 4 oracle, the IMF 32-Billion Step Prover Gym has been restored to scientific and mathematical integrity. All future corpus releases from Block 00001 onward will reflect authentic, non-trivial deduction.
 
 ### References
 

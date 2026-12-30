@@ -65,7 +65,7 @@ The runtime seamlessly coordinates:
 ---
 
 ### 4. Outlook: Advancing Toward the Half-Billion Milestone
-With all 26 Lean 4 formal verification modules logged, hardware kernels tested, and publication artifacts updated, the IMF sovereign reasoning system advances steadily toward the 500M step threshold.
+With all 26 Lean 4 formal verification modules formalised, hardware kernels tested, and publication artifacts updated, the IMF sovereign reasoning system advances steadily toward the 500M step threshold.
 
 ---
 *Infinite Mathematical Foundations (IMF) Research Series — Stratum Research Group (2026)*
