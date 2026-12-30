@@ -1,4 +1,4 @@
-# Paper 2132 — Plato's Key Procrustes Alignment, 1.5B WSP Repair, and Block 25 Logging
+# Paper 2132 — Plato's Key Procrustes Alignment, 1.5B WSP Repair, and Block 25 Seal
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** 2026-12-02  
@@ -31,7 +31,7 @@ $$\mathbf{H}_D^\top \mathbf{H}_R = \mathbf{U}\mathbf{\Sigma}\mathbf{V}^\top \imp
 ---
 
 ## Stage 4: Critical Bottleneck & Physical Friction Diagnosis
-Pinning MegaGym to `--workers 6` sustains `1,000,000`-step logging per block while `1.5B` `.imf` v2 WSP repair completes cleanly.
+Pinning MegaGym to `--workers 6` sustains a `1,000,000`-step block per run while `1.5B` `.imf` v2 WSP repair completes cleanly.
 
 ---
 

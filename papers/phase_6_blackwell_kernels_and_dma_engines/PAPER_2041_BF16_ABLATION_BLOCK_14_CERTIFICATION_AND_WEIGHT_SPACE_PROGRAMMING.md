@@ -22,7 +22,7 @@
   - `Baseline_Euclidean_AdamW_AuxLoss`: `final_val_ppl = 466.43` (`ce = 6.1451`), `30,237 tok/s`, `expert_load_cv = 0.904`, `319.3 MiB`.
 - **Halbach & Meridional Ring-Magnet Optics (`imf/physics/ring_magnet_magneto_optics.py`):** `render_meridional_rz_grid` confirms $B_r(r, 0) = 0$ across the $z = 0$ equatorial neutral plane, while `halbach_bore_flux_amplification` computes $B_{\text{Halbach}} = B_{\text{rem}} \ln(R_{\text{out}}/R_{\text{in}}) \approx 1.064\text{ T}$ (`> 3.4×` axial bore flux).
 
-## 4. Stage 4: Silicon Co-Design & Block 14 Logging
+## 4. Stage 4: Silicon Co-Design & Block 14 Seal
 Executed via `scripts/automate_megagym_epoch.py` (`imf.run_megagym_32b --blocks 1 --block-id 14 --workers 12`, `BATCH_SIZE = 3_125`, `lean -j 1`):
 - **Certified Theorems:** `1,000,000` across 32 families (`propext`, `Quot.sound` only; `0 sorry`).
 - **Elapsed Time & Rate:** **`886.8s`** (**`1,127.6 steps/s`**).

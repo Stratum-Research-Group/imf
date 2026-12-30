@@ -52,9 +52,9 @@ The autonomous MegaGym prover routine operates concurrently on local silicon, ex
 
 | Block Range | Cumulative Steps | Mean Throughput (steps/s) | Archive Size (MB) | Kernel Verification |
 | :--- | :--- | :--- | :--- | :--- |
-| **Blocks 01–10** | 10,000,000 | 345,120.44 | 199.0 | Logged (0 sorry) |
-| **Blocks 11–20** | 20,000,000 | 352,891.12 | 199.1 | Logged (0 sorry) |
-| **Blocks 21–30** | 30,000,000 | 346,844.73 | 199.0 | Logged (0 sorry) |
+| **Blocks 01–10** | 10,000,000 | 345,120.44 | 199.0 | Sealed (0 sorry) |
+| **Blocks 11–20** | 20,000,000 | 352,891.12 | 199.1 | Sealed (0 sorry) |
+| **Blocks 21–30** | 30,000,000 | 346,844.73 | 199.0 | Sealed (0 sorry) |
 | **Blocks 31–35** | **35,000,000** | **349,720.58** | **99.5** | **Logged (0 sorry)** |
 
 Each block is packaged into a `.tar.zst` payload accompanied by raw SHA-256 digests and validated in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.

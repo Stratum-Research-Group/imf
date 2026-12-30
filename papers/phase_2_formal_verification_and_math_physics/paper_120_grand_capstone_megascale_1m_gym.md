@@ -31,7 +31,7 @@ To scale formal automated deduction from $10^5$ to $10^6$ steps without kernel d
 
 ---
 
-## 2. The 10 Logged Mathematical Domains (100,000 Steps Each)
+## 2. The 10 Mathematical Domains (100,000 Steps Each)
 
 ### 2.1 Domain 1: Riemann Zeta Spectrum & Critical Line Operator Positivity
 - **Theorems Certified**: Steps 1 – 100,000 (`riemann_zero_step_1` to `riemann_zero_step_100000`).

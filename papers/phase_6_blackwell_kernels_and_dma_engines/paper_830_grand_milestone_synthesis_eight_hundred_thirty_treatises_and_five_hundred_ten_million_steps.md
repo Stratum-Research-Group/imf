@@ -9,7 +9,7 @@
 **Status:** Draft (no kernel check committed)  
 
 
-We synthesize the mathematical, hardware, and epistemological achievements of **Cycle 510M**, marking **510,000,000 formally certified deductive proof steps** across 510 blocks, **830 foundational treatises**, and **35 certified Lean 4 Mathlib modules**.
+We synthesize the mathematical, hardware, and epistemological achievements of **Cycle 510M**, marking **510,000,000 formally logged deductive proof steps** across 510 blocks, **830 foundational treatises**, and **35 Lean 4 Mathlib modules**.
 
 ---
 

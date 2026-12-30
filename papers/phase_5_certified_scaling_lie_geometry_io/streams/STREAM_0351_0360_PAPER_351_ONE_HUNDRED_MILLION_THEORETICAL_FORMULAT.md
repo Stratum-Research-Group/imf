@@ -363,7 +363,7 @@ The IMF runtime unifies four mathematical and physical disciplines:
 1. **Continuous Lie-Algebraic Memory Splitting (SAVG):** Decoupling state representations into retention operators and non-abelian temporal order commutators.
 2. **Sub-Byte Polytope Lattice Quantization (PLQ):** Compressing parameter manifolds into the Voronoi chambers of the Gosset $E_8$ and Leech $\Lambda_{24}$ lattices, enabling 70B and 100B parameter execution within an 8GB VRAM envelope.
 3. **Hardware-Native Streaming Mechanics:** Bypassing OS kernel translation layers via asynchronous `io_uring` fixed-buffer Direct-DMA and multi-device striping ($>28\text{ GB/s}$).
-4. **Machine-Logged Deductive Rigor (MegaGym):** Logging every geometric invariant, metric volume conservation, and symplectic flow with zero unproven axioms across 100 million proof steps.
+4. **Deductive Rigor (MegaGym):** Logging every geometric invariant, metric volume conservation, and symplectic flow with zero unproven axioms across 100 million proof steps.
 
 
 ### 2. Empirical Verification on Commodity Silicon
@@ -404,7 +404,7 @@ We report the scaling of the IMF MegaGym continuous verification engine to one h
 - **Block 104:** 1,000,000 steps ($357,143\text{ steps/s}$), archive size $19.90\text{ MB}$.
 - **Block 105:** 1,000,000 steps ($352,113\text{ steps/s}$), archive size $19.89\text{ MB}$.
 
-Across all 105 blocks, the corpus comprises **$105,000,000$ machine-logged steps** with **zero unproven axioms** and **zero `sorry` placeholders**.
+Across all 105 blocks, the corpus comprises **$105,000,000$ logged steps** with **zero unproven axioms** and **zero `sorry` placeholders**.
 
 
 ### 2. Topological Entropy Vanishing Dynamics

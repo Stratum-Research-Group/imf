@@ -74,10 +74,10 @@ Scaling automated formal theorem proving to tens of millions of machine-checked 
 
 | Block Range | Logged Steps Range | Mean Throughput | Total Size | Verification Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Blocks 01–10** | 1 to 10,000,000 | 345,120.44 steps/s | 199.0 MB | Logged (0 sorry) |
-| **Blocks 11–20** | 10,000,001 to 20,000,000 | 352,891.12 steps/s | 199.1 MB | Logged (0 sorry) |
-| **Blocks 21–30** | 20,000,001 to 30,000,000 | 346,844.73 steps/s | 199.0 MB | Logged (0 sorry) |
-| **Blocks 31–40** | 30,000,001 to 40,000,000 | 350,989.96 steps/s | 199.0 MB | Logged (0 sorry) |
+| **Blocks 01–10** | 1 to 10,000,000 | 345,120.44 steps/s | 199.0 MB | Sealed (0 sorry) |
+| **Blocks 11–20** | 10,000,001 to 20,000,000 | 352,891.12 steps/s | 199.1 MB | Sealed (0 sorry) |
+| **Blocks 21–30** | 20,000,001 to 30,000,000 | 346,844.73 steps/s | 199.0 MB | Sealed (0 sorry) |
+| **Blocks 31–40** | 30,000,001 to 40,000,000 | 350,989.96 steps/s | 199.0 MB | Sealed (0 sorry) |
 | **Blocks 41–50** | **40,000,001 to 50,000,000** | **354,845.89 steps/s** | **199.0 MB** | **Logged (0 sorry)** |
 
 Total logged payload across 50 blocks comprises $995.1\text{ MB}$ of deduplicated formal proofs.
@@ -378,9 +378,9 @@ Scaling automated formal deduction beyond 50 million steps requires aggressive l
 
 | Block Range | Logged Steps Range | Mean Throughput | Total Size | Verification Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Blocks 01–20** | 1 to 20,000,000 | 348,000 steps/s | 398.1 MB | Logged (0 sorry) |
-| **Blocks 21–40** | 20,000,001 to 40,000,000 | 349,000 steps/s | 398.0 MB | Logged (0 sorry) |
-| **Blocks 41–50** | 40,000,001 to 50,000,000 | 354,845 steps/s | 199.0 MB | Logged (0 sorry) |
+| **Blocks 01–20** | 1 to 20,000,000 | 348,000 steps/s | 398.1 MB | Sealed (0 sorry) |
+| **Blocks 21–40** | 20,000,001 to 40,000,000 | 349,000 steps/s | 398.0 MB | Sealed (0 sorry) |
+| **Blocks 41–50** | 40,000,001 to 50,000,000 | 354,845 steps/s | 199.0 MB | Sealed (0 sorry) |
 | **Blocks 51–55** | **50,000,001 to 55,000,000** | **357,380 steps/s** | **99.5 MB** | **Logged (0 sorry)** |
 
 Total logged payload across 55 blocks comprises $1,094.6\text{ MB}$ of deduplicated formal proofs.

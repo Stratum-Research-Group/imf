@@ -1,4 +1,4 @@
-# Paper 969: MegaGym Corpus Production: Logged Block Sequence 641 to 650
+# Paper 969: MegaGym Corpus Production: Sealed Block Sequence 641 to 650
 
 **Author:** Nicholas Charles Mynhardt & Autonomous IMF Prover Swarm  
 **Affiliation:** Stratum Research Group (SRG)  

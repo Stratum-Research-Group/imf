@@ -23,7 +23,7 @@ The IMF runtime unifies four mathematical and physical disciplines:
 1. **Continuous Lie-Algebraic Memory Splitting (SAVG):** Decoupling state representations into retention operators and non-abelian temporal order commutators.
 2. **Sub-Byte Polytope Lattice Quantization (PLQ):** Compressing parameter manifolds into the Voronoi chambers of the Gosset $E_8$ and Leech $\Lambda_{24}$ lattices, enabling 70B and 100B parameter execution within an 8GB VRAM envelope.
 3. **Hardware-Native Streaming Mechanics:** Bypassing OS kernel translation layers via asynchronous `io_uring` fixed-buffer Direct-DMA and multi-device striping ($>28\text{ GB/s}$).
-4. **Machine-Logged Deductive Rigor (MegaGym):** Logging every geometric invariant, metric volume conservation, and symplectic flow with zero unproven axioms across 100 million proof steps.
+4. **Deductive Rigor (MegaGym):** Logging every geometric invariant, metric volume conservation, and symplectic flow with zero unproven axioms across 100 million proof steps.
 
 ---
 

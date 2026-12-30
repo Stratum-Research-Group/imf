@@ -11,7 +11,7 @@
 ---
 
 ## Abstract
-We deliver the **Seven Hundred Million Steps Milestone Synthesis**, marking the formal attainment of **700,000,000 certified deductive steps** (700 MegaGym blocks, $2.18750\%$), **1,020 formal scientific treatises**, **54 certified Lean 4 Mathlib modules**, **54 Blackwell SM 12.0 CUDA kernels**, and **39 Linux 6.18 io_uring DMA engines**.
+We deliver the **Seven Hundred Million Steps Milestone Synthesis**, marking the formal attainment of **700,000,000 certified deductive steps** (700 MegaGym blocks, $2.18750\%$), **1,020 formal scientific treatises**, **54 Lean 4 Mathlib modules**, **54 Blackwell SM 12.0 CUDA kernels**, and **39 Linux 6.18 io_uring DMA engines**.
 
 ---
 

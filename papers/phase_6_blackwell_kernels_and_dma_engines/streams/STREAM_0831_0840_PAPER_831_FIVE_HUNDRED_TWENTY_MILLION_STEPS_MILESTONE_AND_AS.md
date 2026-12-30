@@ -190,7 +190,7 @@ We present an experimental audit of BPF-gated memory tracing ringbuffers under c
 **Date:** November 2026  
 
 
-We synthesize the mathematical, hardware, and epistemological achievements of **Cycle 520M**, marking **520,000,000 formally certified deductive proof steps** across 520 blocks, **840 foundational treatises**, and **36 certified Lean 4 Mathlib modules**.
+We synthesize the mathematical, hardware, and epistemological achievements of **Cycle 520M**, marking **520,000,000 formally logged deductive proof steps** across 520 blocks, **840 foundational treatises**, and **36 Lean 4 Mathlib modules**.
 
 
 ### 1. Cumulative Architectural State at 520M Steps

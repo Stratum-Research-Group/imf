@@ -606,7 +606,7 @@ are strictly certified in Lean 4 with zero non-standard axioms in `imf/qcd_chira
 
 
 ## Abstract
-Following the execution of the initial Century 100K Prover Gym, the **IMF Century Pass 2 100K Formal Prover Gym** completed an additional 100,000 continuous machine-certified deductive proof steps. In contrast to Pass 1's focus on discrete dynamical trajectories and non-Archimedean solenoids, Pass 2 was configured to probe five of the deepest unifications in theoretical physics and arithmetic geometry:
+Following the execution of the initial Century 100K Prover Gym, the **IMF Century Pass 2 100K Formal Prover Gym** completed an additional 100,000 continuous logged deductive proof steps. In contrast to Pass 1's focus on discrete dynamical trajectories and non-Archimedean solenoids, Pass 2 was configured to probe five of the deepest unifications in theoretical physics and arithmetic geometry:
 1. **Yang–Mills Gauge Mass Gap ($\Delta > 0$) via Convex Holonomy Curvature**: 20,000 steps establishing positive Euclidean Wilson loop bounds in non-Abelian $SU(N)$ gauge theory.
 2. **Birch and Swinnerton-Dyer (BSD) Parity Invariance & Shafarevich–Tate Finiteness**: 20,000 steps verifying exact global root number signs and regulator determinants under isogenies.
 3. **Hodge Conjecture Algebraic Cycle Preservation on Kähler Manifolds**: 20,000 steps proving the preservation of rational $(p,p)$-cohomology under primitive Lefschetz decompositions.
@@ -817,7 +817,7 @@ To scale formal automated deduction from $10^5$ to $10^6$ steps without kernel d
 - **Throughput**: $1,449.31\text{ verified steps/second}$.
 
 
-## 2. The 10 Logged Mathematical Domains (100,000 Steps Each)
+## 2. The 10 Mathematical Domains (100,000 Steps Each)
 
 ### 2.1 Domain 1: Riemann Zeta Spectrum & Critical Line Operator Positivity
 - **Theorems Certified**: Steps 1 – 100,000 (`riemann_zero_step_1` to `riemann_zero_step_100000`).

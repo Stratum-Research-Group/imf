@@ -107,10 +107,10 @@ When authoring or revising theoretical treatises in the IMF series, authors and 
 
 **Hardware Target:** [Active Hardware & Environment Specification, e.g.: Target GPU / Architecture | Host CPU | Kernel / Driver / I/O Engine]
 **Series:** Phase [I–VI]: [Phase Context / Sub-series Title]  
-**Paper Type:** [Theoretical Monograph | GPU Kernel Design & Microbenchmark | Logged Formal Proof]  
+**Paper Type:** [Theoretical Monograph | GPU Kernel Design & Microbenchmark | Formal Proof Draft]  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** [Month Year]  
-**Status:** [Evidence Included — Logged in Mathlib (0 sorry) | Evidence Included — Not Independently Reviewed]  
+**Status:** [Evidence Included — Lean formalisation in Mathlib (0 sorry) | Evidence Included — Not Independently Reviewed]  
 **Verification Level:** [Lean 4 abstract-model check (core Lean, no Mathlib) | Machine-Certified Formal Proof (Lean 4 + Mathlib)]  
 
 ---

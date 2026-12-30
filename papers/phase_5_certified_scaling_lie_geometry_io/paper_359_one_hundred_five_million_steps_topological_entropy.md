@@ -25,7 +25,7 @@ We report the scaling of the IMF MegaGym continuous verification engine to one h
 - **Block 104:** 1,000,000 steps ($357,143\text{ steps/s}$), archive size $19.90\text{ MB}$.
 - **Block 105:** 1,000,000 steps ($352,113\text{ steps/s}$), archive size $19.89\text{ MB}$.
 
-Across all 105 blocks, the corpus comprises **$105,000,000$ machine-logged steps** with **zero unproven axioms** and **zero `sorry` placeholders**.
+Across all 105 blocks, the corpus comprises **$105,000,000$ logged steps** with **zero unproven axioms** and **zero `sorry` placeholders**.
 
 ---
 

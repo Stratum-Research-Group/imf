@@ -5,7 +5,7 @@
 **Paper Type:** Hardware Acceleration & Numerical Methods  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Logged Microarchitectural Benchmark  
+**Status:** Microarchitectural Benchmark  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---

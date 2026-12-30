@@ -197,7 +197,7 @@ We provide an end-to-end audit of lock-free ringbuffers and registered DMA pipe 
 **Date:** November 2026  
 
 
-We synthesize the mathematical, hardware, and epistemological achievements of **Cycle 500M**, marking **500,000,000 formally certified deductive proof steps** across 500 blocks, **820 foundational treatises**, and **34 certified Lean 4 Mathlib modules**.
+We synthesize the mathematical, hardware, and epistemological achievements of **Cycle 500M**, marking **500,000,000 formally logged deductive proof steps** across 500 blocks, **820 foundational treatises**, and **34 Lean 4 Mathlib modules**.
 
 
 ### 1. Cumulative Architectural State at 500M Steps

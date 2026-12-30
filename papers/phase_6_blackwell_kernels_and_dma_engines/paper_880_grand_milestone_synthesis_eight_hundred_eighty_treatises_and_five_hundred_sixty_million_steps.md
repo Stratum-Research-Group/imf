@@ -62,4 +62,4 @@ The formal core encompasses 40 fully verified Lean 4 Mathlib modules:
 
 ### 2. Physical & Silicon Convergence
 
-With 560 blocks logged and 880 treatises published, IMF delivers sovereign, logged, sub-bit intelligence operating on consumer silicon with zero cloud dependencies.
+With 560 blocks logged and 880 treatises published, IMF delivers sovereign, sub-bit intelligence operating on consumer silicon with zero cloud dependencies.

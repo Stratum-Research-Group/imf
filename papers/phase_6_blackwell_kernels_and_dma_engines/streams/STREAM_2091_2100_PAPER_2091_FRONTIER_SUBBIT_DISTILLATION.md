@@ -1,4 +1,4 @@
-# Stream 2091–2100: Paper 2091 — Frontier Sub-Bit Distillation, 768d Polytope Scaling, and Block 20 Logging
+# Stream 2091–2100: Paper 2091 — Frontier Sub-Bit Distillation, 768d Polytope Scaling, and Block 20 Seal
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Epoch:** Intermediate Epoch LXXXIX (`Blocks 6001–6050`, Logged Steps `6,000,000,001–6,050,000,000`)  

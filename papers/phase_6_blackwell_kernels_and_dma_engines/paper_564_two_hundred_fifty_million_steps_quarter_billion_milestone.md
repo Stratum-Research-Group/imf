@@ -66,7 +66,7 @@ The entropy of the proof graph exhibits self-similar fractal scaling, conforming
 
 ### 4. Conclusion
 
-The achievement of 250,000,000 logged steps establishes the IMF architecture as the premier high-throughput, mathematically rigorous platform for logged automated intelligence.
+The achievement of 250,000,000 logged steps establishes the IMF architecture as the premier high-throughput, mathematically rigorous platform for automated mathematical intelligence.
 
 ### References
 

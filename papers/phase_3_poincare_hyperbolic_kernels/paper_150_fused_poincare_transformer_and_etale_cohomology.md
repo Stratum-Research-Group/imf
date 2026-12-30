@@ -91,7 +91,7 @@ All 5 proofs verified with execution times under $310\,\text{ms}$ each (total ru
 ---
 
 ### 4. Conclusion
-The Fused Staged Poincaré Transformer Block proves that full hyperbolic sequence modeling layers can be executed in microseconds ($51.33\,\mu\text{s}$) on consumer workstation GPUs, while maintaining formal arithmetic correctness logged through zero-axiom automated deduction.
+The Fused Staged Poincaré Transformer Block proves that full hyperbolic sequence modeling layers can be executed in microseconds ($51.33\,\mu\text{s}$) on consumer workstation GPUs, while maintaining formal arithmetic correctness established through zero-axiom automated deduction.
 
 ### References
 

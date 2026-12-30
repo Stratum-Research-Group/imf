@@ -2,7 +2,7 @@
 
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Lean 4 Deductive Proof & Formal Verification
-**Paper Type:** Formal Mathematics — Logged Logging
+**Paper Type:** Formal Mathematics — Formal Proof Draft
 **Status:** Draft (Lean formalisation listed, unverified)
 
 ## Abstract

@@ -1,4 +1,4 @@
-# Stream 2151–2160: Paper 2151 — Real-Activation Procrustes Alignment, Frontier Regression, and Block 26 Logging
+# Stream 2151–2160: Paper 2151 — Real-Activation Procrustes Alignment, Frontier Regression, and Block 26 Seal
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Epoch:** Intermediate Epoch XCV (`Blocks 6301–6350`, Logged Steps `6,300,000,001–6,350,000,000`)  
@@ -11,7 +11,7 @@
 
 ## Abstract
 
-This monograph synthesizes Epoch `XCV` (Blocks `6301–6350`, `6,350,000,000` cumulative logged steps) in the **Real-Activation Procrustes & Block 26 Logging** domain. Following the IMF *Scientific Thinking Canon*, we trace the epistemic trajectory from irregular-singularity rank-conservation breakdown (Stage 1), through competing regularization hypotheses (Stage 2), to constructive Lean 4 slope-filtration and Legendre-duality derivations (Stage 3), Blackwell SM 12.0 / 12-thread Lean 4 silicon co-design (Stage 4), and machine-checked kernel invariants in `lean/MotivicDeligneMalgrangeSlopeProof.lean` (Stage 5). All theorems compile with zero `sorry` and strictly `propext` / `Quot.sound` axioms.
+This monograph synthesizes Epoch `XCV` (Blocks `6301–6350`, `6,350,000,000` cumulative logged steps) in the **Real-Activation Procrustes & Block 26 Seal** domain. Following the IMF *Scientific Thinking Canon*, we trace the epistemic trajectory from irregular-singularity rank-conservation breakdown (Stage 1), through competing regularization hypotheses (Stage 2), to constructive Lean 4 slope-filtration and Legendre-duality derivations (Stage 3), Blackwell SM 12.0 / 12-thread Lean 4 silicon co-design (Stage 4), and machine-checked kernel invariants in `lean/MotivicDeligneMalgrangeSlopeProof.lean` (Stage 5). All theorems compile with zero `sorry` and strictly `propext` / `Quot.sound` axioms.
 
 > **Scope & Measurement Note:** `lean/MotivicDeligneMalgrangeSlopeProof.lean` formalizes a finite arithmetic structural model over `Nat`/`Int` bookkeeping hypotheses (`-- imf:keep-core`, zero custom axioms). The 50-block Parquet file `dist/parquet_lake/blocks_6301_6350.parquet` stores logged 1M-step block metadata hashes (`LOGGED_UNVERIFIED`), distinct from physically executed 1M-theorem Lean 4 `.tar.zst` archives tracked separately in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
@@ -22,7 +22,7 @@ Extending categorical and geometric Langlands beyond tame ramification confronts
 - **Ad-Hoc Truncation (Rejected):** Dropping higher Swan conductor terms collapses wild fibers back to tame Euler characteristics, violating Grothendieck-Ogg-Shafarevich and Laumon stationary-phase rank conservation.
 - **Exact Slope & Rank-Additivity Bookkeeping (Selected):** Package formal local invariants (Levelt-Turrittin rank splits, Katz slopes, Swan conductors, and Legendre slope transforms) into constructive Lean 4 structures verified directly by Presburger arithmetic (`omega`).
 
-## 3. Stage 3: Mathematical Deduction (Real-Activation Procrustes & Block 26 Logging)
+## 3. Stage 3: Mathematical Deduction (Real-Activation Procrustes & Block 26 Seal)
 Across Blocks `6301–6350`, the formal invariants satisfy exact linear and Legendre transformation identities:
 - **Decompositions & Index Additivity:** Rank splits $r = r_{\mathrm{reg}} + r_{\mathrm{irr}}$ and Euler-Swan conservation $\chi = \mathrm{rk} \cdot \chi(C) - \sum \mathrm{Sw}_x$ reduce directly to decidable arithmetic relations in the structural model.
 - **Discrete Stationary Phase / Slope Duality:** Under Legendre involution, slopes $\lambda = p/q > 1$ map cleanly to dual slopes $\lambda^* = p/(p - q) > 1$, preserving strict positivity of divisors and rank bounds across Fourier-Laplace dualization.

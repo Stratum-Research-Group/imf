@@ -23,7 +23,7 @@ This canonical development stream integrates the theoretical, formal, and microa
 
 
 ### Abstract
-We present the empirical scaling metrics and entropy convergence dynamics of the MegaGym automated prover fleet reaching 290,000,000 machine-certified deductive proof steps. The logged corpus across 290 blocks demonstrates asymptotic epistemic entropy bounds under zero-axiom Lean 4 kernel verification.
+We present the empirical scaling metrics and entropy convergence dynamics of the MegaGym automated prover fleet reaching 290,000,000 logged deductive proof steps. The logged corpus across 290 blocks demonstrates asymptotic epistemic entropy bounds under zero-axiom Lean 4 kernel verification.
 
 ### 1. Introduction and Architectural Framing
 The scaling of autonomous machine epistemology demands uncompromised grounding in physical silicon and machine-verified algebraic invariants. At 290 million certified steps, the interaction between warp-synchronous tensor processing, direct-DMA kernel bypass, and Lean 4 formal deduction achieves asymptotic convergence.

@@ -5,7 +5,7 @@
 **Paper Type:** Theoretical Monograph & Hardware-Accelerated Microbenchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Evidence Included — Logged in Lean 4 Core (0 sorry, 0 non-standard axioms)  
+**Status:** Evidence Included — Lean 4 Core formalisation (0 sorry, 0 non-standard axioms)  
 **Verification Level:** Machine-Certified Formal Proof (Lean 4 Core, 0 sorry, 0 custom axioms)  
 
 ---

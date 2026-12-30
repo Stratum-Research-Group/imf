@@ -1,4 +1,4 @@
-# Stream 2101–2110: Paper 2102 — WSP Frontier Row-Outlier Diagnostics, Resume-Checkpoint Polytope Scaling, and Block 21 Logging
+# Stream 2101–2110: Paper 2102 — WSP Frontier Row-Outlier Diagnostics, Resume-Checkpoint Polytope Scaling, and Block 21 Seal
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Epoch:** Intermediate Epoch XC (`Blocks 6051–6100`, Logged Steps `6,050,000,001–6,100,000,000`)  
