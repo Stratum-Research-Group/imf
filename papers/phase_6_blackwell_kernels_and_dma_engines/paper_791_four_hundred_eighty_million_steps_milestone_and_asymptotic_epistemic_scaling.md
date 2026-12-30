@@ -40,4 +40,4 @@ where $eta pprox 0.342$ and $\gamma pprox 1.15$ are the empirical scaling coe
 ---
 
 ### 3. Conclusion
-Attaining 480,000,000 certified steps marks the 1.500% threshold of the 32B grand corpus, proving that formal verification can scale continuously alongside microarchitectural kernel acceleration.
+Attaining 480,000,000 logged steps marks the 1.500% threshold of the 32B grand corpus, proving that formal verification can scale continuously alongside microarchitectural kernel acceleration.

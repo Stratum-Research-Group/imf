@@ -49,7 +49,7 @@ where $eta pprox 0.342$ and $\gamma pprox 1.15$ are the empirical scaling coe
 
 
 ### 3. Conclusion
-Attaining 480,000,000 certified steps marks the 1.500% threshold of the 32B grand corpus, proving that formal verification can scale continuously alongside microarchitectural kernel acceleration.
+Attaining 480,000,000 logged steps marks the 1.500% threshold of the 32B grand corpus, proving that formal verification can scale continuously alongside microarchitectural kernel acceleration.
 
 ---
 
@@ -236,7 +236,7 @@ We present a comprehensive architectural audit of direct DMA-BUF zero-copy stora
 
 
 ### Abstract
-We synthesize the theoretical, computational, and microarchitectural achievements of the **800-Treatise Landmark Milestone** and the attainment of **480,000,000 certified deductive mathematical proof steps** in the IMF MegaGym Grand Corpus. This milestone represents the consolidation of six comprehensive phases of autonomous machine intelligence research, unifying Lie-algebraic continuous state machines, sub-bit polytope quantization, 32 verified Mathlib modules, Blackwell SM 12.0 custom kernels, and zero-syscall Linux 6.18 DMA storage engines.
+We synthesize the theoretical, computational, and microarchitectural achievements of the **800-Treatise Landmark Milestone** and the attainment of **480,000,000 logged deductive mathematical proof steps** in the IMF MegaGym Grand Corpus. This milestone represents the consolidation of six comprehensive phases of autonomous machine intelligence research, unifying Lie-algebraic continuous state machines, sub-bit polytope quantization, 32 verified Mathlib modules, Blackwell SM 12.0 custom kernels, and zero-syscall Linux 6.18 DMA storage engines.
 
 
 ### 1. Comprehensive Milestone Summary
