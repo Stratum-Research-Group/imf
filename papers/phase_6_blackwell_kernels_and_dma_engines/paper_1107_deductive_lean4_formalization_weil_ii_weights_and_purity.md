@@ -9,7 +9,7 @@ We document the Lean 4 formalization within module `lean_pilot/Pilot/WeilIIMixed
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `weil_ii_purity_weight_shift`: Formally certifies the weight shift $w + i = w + i$ under pushforward.
 2. `frobenius_eigenvalue_modulus_pure_pos`: Proves positivity of the Weil II weight bound $q^k > 0$ for $q > 0$.
 3. `perverse_t_structure_duality_involution`: Verifies that Verdier duality is an involution on degrees: $-(-i) = i$.

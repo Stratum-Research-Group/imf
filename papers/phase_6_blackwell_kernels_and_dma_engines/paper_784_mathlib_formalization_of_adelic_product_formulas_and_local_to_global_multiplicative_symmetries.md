@@ -15,7 +15,7 @@ We present the formal machine verification in Lean 4 Mathlib of **Adelic Product
 
 ---
 
-### 1. Certified Theorems and Proof Architecture
+### 1. Theorem List and Proof Architecture
 
 #### Theorem 1: Archimedean Multiplicativity
 ```lean

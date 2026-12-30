@@ -181,7 +181,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Grand Corpus Axiomatic Integrity & Transfinite Scaling
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Block partition summation identity: 1,000 + 31,000 = 32,000
 2. Percentage completion ratio: 1,000 * 32 = 32,000
 3. Deductive step aggregation: 28 * 1,000,000 = 28,000,000
@@ -387,7 +387,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Grand Corpus Axiomatic Integrity & Transfinite Scaling
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Block partition summation identity: 1,000 + 31,000 = 32,000
 2. Percentage completion ratio: 1,000 * 32 = 32,000
 3. Deductive step aggregation: 28 * 1,000,000 = 28,000,000

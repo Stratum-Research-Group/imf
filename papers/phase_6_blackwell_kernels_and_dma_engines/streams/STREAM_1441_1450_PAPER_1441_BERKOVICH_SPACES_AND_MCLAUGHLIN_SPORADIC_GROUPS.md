@@ -57,7 +57,7 @@ The foundational results established by Berkovich state:
 
 ---
 
-## 4. Telemetry, Artifact & Ledger Certification
+## 4. Telemetry, Artifact and Ledger
 
 - **Lean 4 Proof Script:** `lean/MotivicBerkovichSpectrumProof.lean` (Structural scaffold model; deep formalization open).
 - **MegaGym Grand Corpus:** Blocks 2751–2800 logged in `dist/parquet_lake/blocks_2751_2800.parquet`.

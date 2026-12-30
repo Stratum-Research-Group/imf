@@ -41,7 +41,7 @@ Tested on a $256 \times 256$ spatial lattice (65,536 nodes):
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_blp_pack.py`:
 - Spatial dimension $= 2$,

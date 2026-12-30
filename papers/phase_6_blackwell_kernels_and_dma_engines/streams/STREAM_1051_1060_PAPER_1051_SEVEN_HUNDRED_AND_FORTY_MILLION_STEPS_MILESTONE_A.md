@@ -126,7 +126,7 @@ We detail the sovereign Linux 6.18 asynchronous I/O engine `csrc/fused_iouring_d
 We document the Lean 4 formalization within module `lean_pilot/Pilot/BeilinsonRegulatorConjecture.lean`, certified across 8,765 build targets with 0 sorry and 0 warnings.
 
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `deligne_cohomology_dimension_pos`: Proves Deligne cohomology dimension positivity for motives of rank $r \ge 1$.
 2. `beilinson_regulator_rank_match`: Formally certifies the rank equality $\dim H^i_{\mathcal{M}} = \dim H^i_{\mathcal{D}}$.
 3. `hodge_filtration_codimension`: Deductively validates Hodge filtration codimension $h^{p,q}$.

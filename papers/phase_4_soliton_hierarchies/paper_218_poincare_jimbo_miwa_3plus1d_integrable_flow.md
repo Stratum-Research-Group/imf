@@ -40,7 +40,7 @@ Tested on a $32 \times 64 \times 64$ 3D spatial grid (131,072 lattice nodes):
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_jimbo_miwa_pack.py`:
 - Spatial dimension $= 3$,

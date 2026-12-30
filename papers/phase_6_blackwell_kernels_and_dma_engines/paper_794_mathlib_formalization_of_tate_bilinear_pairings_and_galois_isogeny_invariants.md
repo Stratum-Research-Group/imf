@@ -15,7 +15,7 @@ We report the complete formal deductive verification of Tate bilinear pairings i
 
 ---
 
-### 1. Formally Certified Theorems
+### 1. Theorem List (as stated)
 
 The formalization establishes seven core algebraic invariants:
 1. `tate_pairing_zero_left`: $e(0, Q) = 1$ (Zero point annihilates to multiplicative identity).

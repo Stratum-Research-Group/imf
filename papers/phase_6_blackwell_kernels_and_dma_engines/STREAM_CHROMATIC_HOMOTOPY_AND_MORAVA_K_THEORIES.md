@@ -25,7 +25,7 @@ We announce the monumental attainment of **900,000,000 logged deductive proof st
 
 
 
-## 1. Milestone Attainment & Ledger Certification
+## 1. Milestone Attainment and Ledger
 
 At block index 900, the autonomous prover fleet has verified 900M deductive steps, representing 2.81250% of the 32-billion-step Grand Corpus. All verification gates remain closed with zero compiler warnings and zero axiomatic compromises.
 

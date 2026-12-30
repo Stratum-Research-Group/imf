@@ -15,7 +15,7 @@ We report the deductive formalization and machine certification in Lean 4 Mathli
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 
 The formalization rigorously proves:
 1. `taylor_wiles_auxiliary_prime_cardinality`: $|Q_n| = r$.

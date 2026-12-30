@@ -13,7 +13,7 @@ We report the deductive formalization and machine certification in Lean 4 Mathli
 
 ---
 
-### 1. Mathematical Structure & Certified Theorems
+### 1. Mathematical Structure and Theorems
 
 The formalization encapsulates Barry Mazur's universal deformation functors:
 1. `deformation_tangent_dimension_determines_generators`: Proof that the minimal number of generators $r$ equals $\dim H^1(G_{\mathbb{Q}, S}, \operatorname{ad} \bar{\rho})$.

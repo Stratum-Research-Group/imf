@@ -10,7 +10,7 @@
 **Author:** Nicholas Charles Mynhardt  
 **Organization:** Stratum Research Group (SRG)  
 **Date:** November 27, 2026  
-**Edition:** First Edition (Machine-Certified Sovereign Monograph)  
+**Edition:** First Edition  
 **Logged Proof Steps:** 1,000,000,000 Steps (1,000 Blocks / 3.125% of 32B Grand MegaGym)  
 **Formally Verified Lean 4 Modules:** 131 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
@@ -1827,7 +1827,7 @@ The three orthogonal components of the discrete Hodge-Helmholtz decomposition se
 
 
 
-## 11. Complete Chapter Formal Manifest and Structural Certifications
+## 11. Complete Chapter Formal Manifest and Structural Checks
 
 ```
 +----------------------------------------------------------------------------------------------------+

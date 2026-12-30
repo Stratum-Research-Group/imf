@@ -15,7 +15,7 @@ We report the deductive formalization and machine certification in Lean 4 Mathli
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 
 The formalization rigorously proves:
 1. `framed_deformation_dim_formula`: $\dim(R^\square) = 4 + 3d$.

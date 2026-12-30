@@ -57,7 +57,7 @@ The foundational results established by Scholze state:
 
 ---
 
-## 4. Telemetry, Artifact & Ledger Certification
+## 4. Telemetry, Artifact and Ledger
 
 - **Lean 4 Proof Script:** `lean/MotivicSmallVStackProof.lean` (Strictly `0 sorry`, `0 unproven axioms`).
 - **MegaGym Grand Corpus:** Blocks 2901–2950 logged in `dist/parquet_lake/blocks_2901_2950.parquet`.

@@ -20,7 +20,7 @@ Let $(V, J)$ be a symplectic phase space. The Poisson bracket of matrix observab
 $$\{A, B\} = A J B - B J A$$
 The time derivative of observable $G$ along the Hamiltonian trajectory of $H$ is $\frac{d}{dt} G = \{G, H\}$.
 
-### 2. Formally Certified Theorems in Mathlib
+### 2. Theorem List in Mathlib (as stated)
 1. `hamiltonian_energy_conservation`: $\{H, H\} = 0$.
 2. `noether_symmetry_conservation`: $\{H, G\} = 0 \implies \{G, H\} = 0$.
 3. `poisson_closed_symmetry_algebra`:

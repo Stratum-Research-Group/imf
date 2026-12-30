@@ -229,7 +229,7 @@ The engine manages high-density network transmission of mathematical proof block
 We report the deductive formalization and machine certification in Lean 4 Mathlib of Khare-Wintenberger modular lifting and framed deformation dimensions (`lean_pilot/Pilot/KhareWintenbergerLifting.lean`).
 
 
-### 1. Certified Theorems
+### 1. Theorem List
 
 The formalization rigorously proves:
 1. `framed_deformation_dim_formula`: $\dim(R^\square) = 4 + 3d$.

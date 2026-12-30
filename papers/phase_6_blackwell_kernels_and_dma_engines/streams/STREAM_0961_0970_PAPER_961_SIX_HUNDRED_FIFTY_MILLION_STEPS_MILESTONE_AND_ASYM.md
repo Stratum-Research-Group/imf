@@ -205,7 +205,7 @@ In sustained multi-socket testing, the engine achieves 8.3 GB/s inter-node compa
 We document the complete formalization and deductive certification of Coleman integration and the Chabauty-Coleman theorem in Lean 4 Mathlib (`lean_pilot/Pilot/ColemanIntegration.lean`). Every definition and theorem is verified with zero unproven clauses (`sorry`) and zero custom axioms, relying exclusively on standard Lean 4 foundational axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 
-### 1. Certified Theorems
+### 1. Theorem List
 
 The formal module certifies eight foundational theorems:
 1. `chabauty_condition_def`: Exact equivalence of rank defect $r < g$.

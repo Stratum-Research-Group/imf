@@ -9,7 +9,7 @@ We document the Lean 4 formalization within module `lean_pilot/Pilot/VoevodskyMo
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `higher_chow_offset_identity`: Formally certifies Spencer Bloch's offset $2q - p$.
 2. `motivic_chow_codimension_zero`: Proves classical Chow group recovery $2q - 2q = 0$.
 3. `picard_group_motivic_cohomology`: Verifies Picard group identification $H^{2,1}(X, \mathbb{Z})$ has offset 0.

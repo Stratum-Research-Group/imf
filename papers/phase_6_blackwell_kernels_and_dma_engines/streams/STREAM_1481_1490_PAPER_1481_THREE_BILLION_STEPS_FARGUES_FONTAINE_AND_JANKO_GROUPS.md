@@ -56,7 +56,7 @@ The foundational theorems established by Fargues and Fontaine state:
 
 ---
 
-## 4. Telemetry, Artifact & Ledger Certification
+## 4. Telemetry, Artifact and Ledger
 
 - **Lean 4 Proof Script:** `lean/MotivicFarguesFontaineCurveProof.lean` (Strictly `0 sorry`, `0 unproven axioms`).
 - **MegaGym Grand Corpus:** Blocks 2951–3000 logged in `dist/parquet_lake/blocks_2951_3000.parquet`.

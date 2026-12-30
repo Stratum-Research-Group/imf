@@ -126,7 +126,7 @@ The multi-ring workstealing architecture eliminates queue starvation across unev
 We present the formal machine verification in Lean 4 Mathlib of Selmer groups, Shafarevich-Tate groups, and Kummer exact sequences (`lean_pilot/Pilot/SelmerShafarevich.lean`).
 
 
-### 1. Formally Certified Theorems
+### 1. Theorem List (as stated)
 
 1. **`selmer_dimension_split`**: Formally proves that the dimension of the $p$-Selmer group decomposes into the sum of the weak Mordell-Weil dimension and the dimension of $\Sha[p]$.
 2. **`selmer_ge_mordell_weil`**: Proves that the $p$-Selmer dimension provides an unconditionally sound upper bound on the geometric Mordell-Weil group rank.

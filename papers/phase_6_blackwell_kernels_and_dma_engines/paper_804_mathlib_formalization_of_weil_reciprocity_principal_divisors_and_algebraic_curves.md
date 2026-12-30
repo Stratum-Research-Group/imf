@@ -15,7 +15,7 @@ We report the complete formal deductive verification of Weil reciprocity and alg
 
 ---
 
-### 1. Formally Certified Theorems
+### 1. Theorem List (as stated)
 
 1. `divisor_eval_zero`: $f(0) = 1$ (Zero divisor evaluates to multiplicative identity).
 2. `divisor_eval_add`: $f(D_1 + D_2) = f(D_1) * f(D_2)$ (Bi-multiplicativity across divisor sums).

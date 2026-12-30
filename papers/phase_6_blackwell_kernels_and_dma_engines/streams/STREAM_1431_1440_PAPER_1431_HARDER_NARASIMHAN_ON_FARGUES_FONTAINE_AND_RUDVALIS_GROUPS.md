@@ -56,7 +56,7 @@ The foundational results established by Fargues and Fontaine state:
 
 ---
 
-## 4. Telemetry, Artifact & Ledger Certification
+## 4. Telemetry, Artifact and Ledger
 
 - **Lean 4 Proof Script:** `lean/MotivicHarderNarasimhanFFProof.lean` (Strictly `0 sorry`, `0 unproven axioms`).
 - **MegaGym Grand Corpus:** Blocks 2701–2750 logged in `dist/parquet_lake/blocks_2701_2750.parquet`.

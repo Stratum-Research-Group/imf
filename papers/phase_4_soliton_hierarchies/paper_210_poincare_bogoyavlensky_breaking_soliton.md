@@ -45,7 +45,7 @@ In `imf/kernels/triton_fused_poincare_bogoyavlensky_breaking_soliton.py`:
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_bogoyavlensky_pack.py`:
 - Spatial dimension $\dim = 2$,

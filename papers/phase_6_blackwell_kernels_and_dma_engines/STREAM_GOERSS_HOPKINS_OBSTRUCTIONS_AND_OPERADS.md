@@ -29,7 +29,7 @@ We announce the attainment of **970,000,000 deductive proof steps** across 970 c
 
 
 
-## 1. Milestone Attainment & Ledger Certification
+## 1. Milestone Attainment and Ledger
 
 At block index 970, the autonomous prover fleet has verified 970M deductive steps, representing 3.03125% of the 32-billion-step Grand Corpus. All verification gates remain closed with zero compiler warnings and zero axiomatic compromises.
 

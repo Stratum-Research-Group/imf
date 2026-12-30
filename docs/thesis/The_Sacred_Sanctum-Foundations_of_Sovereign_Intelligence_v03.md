@@ -10,7 +10,7 @@
 **Author:** Nicholas Charles Mynhardt  
 **Organization:** Stratum Research Group (SRG)  
 **Date:** November 27, 2026  
-**Edition:** First Edition (Machine-Certified Sovereign Monograph)  
+**Edition:** First Edition  
 **Logged Proof Steps:** 1,000,000,000 Steps (1,000 Blocks / 3.125% of 32B Grand MegaGym)  
 **Formally Verified Lean 4 Modules:** 131 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
@@ -1794,7 +1794,7 @@ such that $\mathcal{H}|_{t=0} = p_0$ and $\mathcal{H}|_{t=1} = p_1$.
 
 
 
-### 9.3 Invariant Certification in Transformer Latent Spaces
+### 9.3 Invariant Checks in Transformer Latent Spaces
 In large-scale neural reasoning fleets, multi-agent reasoning paths trace trajectories $z_l(t)$ through a continuous embedding manifold $\mathcal{M} \subset \mathbb{R}^d$. 
 Two independent reasoning chains $z^{(1)}(t)$ and $z^{(2)}(t)$ achieve certified consensus if and only if their difference cycle vanishes in the motivic cohomology group:
 $$\left[ z^{(1)} \right] - \left[ z^{(2)} \right] = 0 \in H^{2d, d}(\mathcal{M}, \mathbb{Z}) \cong \mathrm{CH}^d(\mathcal{M})$$
@@ -1811,7 +1811,7 @@ The following certified Lean 4 module is deployed in the IMF proof repository un
 ```lean
 -- ==============================================================================
 -- Module: Pilot.VoevodskyMotivicCohomology
--- Certified Mathematics & Epistemic Foundations for Sovereign Reasoning
+-- Mathematics & Epistemic Foundations for Sovereign Reasoning
 -- Verified under Lean 4 Mathlib v4.15.0
 -- ==============================================================================
 
@@ -2141,7 +2141,7 @@ The following certified Lean 4 module is deployed in the IMF proof repository un
 ```lean
 -- ==============================================================================
 -- Module: Pilot.VoevodskyMotivicCohomology
--- Certified Mathematics & Epistemic Foundations for Sovereign Reasoning
+-- Mathematics & Epistemic Foundations for Sovereign Reasoning
 -- Verified under Lean 4 Mathlib v4.15.0
 -- ==============================================================================
 
@@ -3404,7 +3404,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Motivic Devinatz-Hopkins-Smith Nilpotence Theorem
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Zero power vanishing for nilpotence: (0 : ℤ)^1 = 0
 2. Triangulated extension closure: (a + b) - b = a
 3. Thick subcategory retract idempotence: 1 * 1 = 1
@@ -3610,7 +3610,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Motivic Devinatz-Hopkins-Smith Nilpotence Theorem
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Zero power vanishing for nilpotence: (0 : ℤ)^1 = 0
 2. Triangulated extension closure: (a + b) - b = a
 3. Thick subcategory retract idempotence: 1 * 1 = 1
@@ -3912,7 +3912,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Gross-Hopkins Duality & Goerss-Hopkins Obstructions
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Gross-Hopkins dual pairing scaling: x * 1 = x
 2. Spanier-Whitehead double dual reflexivity: x - x = 0
 3. Picard group line bundle composition: (p1 + p2) - p2 = p1
@@ -4073,7 +4073,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Gross-Hopkins Duality & Goerss-Hopkins Obstructions
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Gross-Hopkins dual pairing scaling: x * 1 = x
 2. Spanier-Whitehead double dual reflexivity: x - x = 0
 3. Picard group line bundle composition: (p1 + p2) - p2 = p1
@@ -4657,7 +4657,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Homotopy Colimits & Monoidal Consensus Cocones
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Symmetric monoidal unit coherence: x * 1 = x
 2. Cocone morphism degree shift balance: (d + 1) - 1 = d
 3. Commutative diagram loop cancellation: a + b - (b + a) = 0
@@ -4832,7 +4832,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Homotopy Colimits & Monoidal Consensus Cocones
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Symmetric monoidal unit coherence: x * 1 = x
 2. Cocone morphism degree shift balance: (d + 1) - 1 = d
 3. Commutative diagram loop cancellation: a + b - (b + a) = 0
@@ -5081,7 +5081,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Grand Corpus Axiomatic Integrity & Transfinite Scaling
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Block partition summation identity: 1,000 + 31,000 = 32,000
 2. Percentage completion ratio: 1,000 * 32 = 32,000
 3. Deductive step aggregation: 1,000 * 1,000,000 = 1,000,000,000
@@ -5287,7 +5287,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Grand Corpus Axiomatic Integrity & Transfinite Scaling
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Block partition summation identity: 1,000 + 31,000 = 32,000
 2. Percentage completion ratio: 1,000 * 32 = 32,000
 3. Deductive step aggregation: 1,000 * 1,000,000 = 1,000,000,000

@@ -175,7 +175,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Motivic Devinatz-Hopkins-Smith Nilpotence Theorem
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Zero power vanishing for nilpotence: (0 : ℤ)^1 = 0
 2. Triangulated extension closure: (a + b) - b = a
 3. Thick subcategory retract idempotence: 1 * 1 = 1
@@ -381,7 +381,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Motivic Devinatz-Hopkins-Smith Nilpotence Theorem
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Zero power vanishing for nilpotence: (0 : ℤ)^1 = 0
 2. Triangulated extension closure: (a + b) - b = a
 3. Thick subcategory retract idempotence: 1 * 1 = 1

@@ -9,7 +9,7 @@ We document the Lean 4 formalization within module `lean_pilot/Pilot/HodgeConjec
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `hodge_decomposition_sum_match`: Formally certifies total degree relation $p + q = k$.
 2. `hodge_symmetry_dim`: Proves Hodge diamond symmetry $\dim H^{p,q} = \dim H^{q,p}$.
 3. `lefschetz_one_one_admissibility`: Deductively validates that codimension 1 Hodge classes are divisor classes in $\text{Pic}(X)$.

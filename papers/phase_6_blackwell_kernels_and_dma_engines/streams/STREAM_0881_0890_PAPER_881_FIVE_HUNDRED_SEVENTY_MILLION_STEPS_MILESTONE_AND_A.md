@@ -127,7 +127,7 @@ The direct NVMe streaming engine sustains over 5.8 GB/s on consumer PCIe 4.0/5.0
 We present the formal machine verification in Lean 4 Mathlib of the Iwasawa Main Conjecture, characteristic ideals, and $p$-adic $L$-function invariants (`lean_pilot/Pilot/IwasawaMainConjecture.lean`).
 
 
-### 1. Formally Certified Theorems
+### 1. Theorem List (as stated)
 
 1. **`iwasawa_lambda_nonnegative`**: Formally proves that the Iwasawa $\lambda$-invariant is a non-negative integer.
 2. **`ferrero_washington_mu_zero`**: Proves that the $\mu$-invariant vanishes unconditionally for cyclotomic abelian extensions.

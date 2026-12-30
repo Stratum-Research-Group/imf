@@ -15,7 +15,7 @@ We present the complete formalization and deductive certification of the Gross-Z
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 
 The formal module certifies eight foundational theorems:
 1. `heegner_infinite_order_def`: Equivalence of infinite order and positive height numerator.

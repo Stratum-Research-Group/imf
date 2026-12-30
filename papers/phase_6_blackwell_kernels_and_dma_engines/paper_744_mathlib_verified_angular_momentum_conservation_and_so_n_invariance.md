@@ -34,7 +34,7 @@ The formal proofs in `Pilot.SpinningManifoldConservation` certify the foundation
    $$\frac{d}{dt} \|h\|^2 = 2 (h \cdot (\Omega h)) = 0$$
    Certified via `spinning_state_velocity_orthogonal` and `mul_zero`.
 
-### 2. Axiomatic Integrity and Build Certification
+### 2. Axiomatic Integrity and Build Status
 The module compiles under `lake build` with zero warnings:
 ```
 info: Pilot/SpinningManifoldConservation.lean:74:0: 'skew_symmetric_trace_zero' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -13,7 +13,7 @@ We report the deductive formalization and machine certification in Lean 4 Mathli
 
 ---
 
-### 1. Mathematical Structure & Certified Theorems
+### 1. Mathematical Structure and Theorems
 
 The formalization captures the foundations of Jean-Marc Fontaine and Barry Mazur's geometricity criteria:
 1. `derham_dimension_equals_representation_dim`: Proof that the de Rham module dimension $\dim D_{\mathrm{dR}}(\rho)$ equals representation rank $n$.

@@ -40,7 +40,7 @@ Tested on 524,288 lattice nodes:
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_wki_pack.py`:
 - Spatial dimension $= 1$,

@@ -41,7 +41,7 @@ Tested on 524,288 nodes (1,048,576 field variables):
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_broer_kaup_pack.py`:
 - Coupled fields $= 2$,

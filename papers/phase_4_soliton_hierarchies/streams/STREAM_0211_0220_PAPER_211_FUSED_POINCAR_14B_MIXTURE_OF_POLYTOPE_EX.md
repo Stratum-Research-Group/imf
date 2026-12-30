@@ -179,7 +179,7 @@ In `imf/kernels/triton_fused_poincare_zakharov_ito.py`:
 - Absolute Maximum Error: $2.98 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_zakharov_ito_pack.py`:
 - Envelope field components $= 2$,
@@ -296,7 +296,7 @@ Tested on $B=4$, context length $S=1024$, $H_Q=16$ heads, $d_h=128$, $d_c=256$:
 - Absolute Maximum Error: $1.43 \times 10^{-6}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_mla_pack.py`:
 - Query heads $= 16$,
@@ -353,7 +353,7 @@ Tested on a $256 \times 256$ spatial lattice (65,536 nodes):
 - Absolute Maximum Error: $7.45 \times 10^{-9}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_blp_pack.py`:
 - Spatial dimension $= 2$,
@@ -409,7 +409,7 @@ Tested on 524,288 nodes (1,048,576 field variables):
 - Absolute Maximum Error: $1.49 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_broer_kaup_pack.py`:
 - Coupled fields $= 2$,
@@ -463,7 +463,7 @@ Tested on a $32 \times 64 \times 64$ 3D spatial grid (131,072 lattice nodes):
 - Absolute Maximum Error: $1.49 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_jimbo_miwa_pack.py`:
 - Spatial dimension $= 3$,
@@ -519,7 +519,7 @@ Tested on a $256 \times 256$ spatial lattice (65,536 nodes):
 - Absolute Maximum Error: $1.49 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_kd_pack.py`:
 - Spatial dimension $= 2$,
@@ -575,7 +575,7 @@ Tested on 524,288 lattice nodes:
 - Absolute Maximum Error: $2.98 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_cd_pack.py`:
 - Spatial dimension $= 1$,

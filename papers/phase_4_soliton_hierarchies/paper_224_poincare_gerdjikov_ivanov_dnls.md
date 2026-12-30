@@ -41,7 +41,7 @@ Tested on 524,288 lattice nodes (1,048,576 real and imaginary variables):
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_gi_pack.py`:
 - Envelope field components $= 2$,

@@ -45,7 +45,7 @@ In `imf/kernels/triton_fused_poincare_zakharov_ito.py`:
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_zakharov_ito_pack.py`:
 - Envelope field components $= 2$,

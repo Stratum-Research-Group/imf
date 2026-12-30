@@ -135,7 +135,7 @@ The module formalizes the topological foundation for hierarchical $p$-adic neura
    $$d(x, z) \le r \land d(y, z) \le r \implies d(x, y) \le r$$
    Proved via distance symmetry and ball transitivity, certifying the fundamental tree-disjointness theorem: two balls of equal radius either coincide completely or have empty intersection.
 
-### 2. Axiomatic Integrity and Build Certification
+### 2. Axiomatic Integrity and Build Status
 The module compiles cleanly under Lean 4 v4.33.1:
 ```
 info: Pilot/UltrametricStrongTriangle.lean:94:0: 'ultrametric_implies_metric_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]

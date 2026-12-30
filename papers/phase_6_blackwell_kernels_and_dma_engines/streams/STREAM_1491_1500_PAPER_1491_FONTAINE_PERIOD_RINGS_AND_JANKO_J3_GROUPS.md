@@ -57,7 +57,7 @@ The foundational theorems established by Fontaine state:
 
 ---
 
-## 4. Telemetry, Artifact & Ledger Certification
+## 4. Telemetry, Artifact and Ledger
 
 - **Lean 4 Proof Script:** `lean/MotivicFontaineRingBdrProof.lean` (Strictly `0 sorry`, `0 unproven axioms`).
 - **MegaGym Grand Corpus:** Blocks 3001–3050 logged in `dist/parquet_lake/blocks_3001_3050.parquet`.

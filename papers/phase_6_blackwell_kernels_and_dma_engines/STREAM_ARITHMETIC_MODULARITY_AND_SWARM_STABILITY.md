@@ -291,7 +291,7 @@ We report the deductive formalization and machine certification in Lean 4 Mathli
 
 
 
-### 1. Mathematical Structure & Certified Theorems
+### 1. Mathematical Structure and Theorems
 
 
 

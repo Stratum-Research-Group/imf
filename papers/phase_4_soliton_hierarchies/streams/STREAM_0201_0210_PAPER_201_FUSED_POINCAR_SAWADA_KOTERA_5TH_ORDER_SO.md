@@ -405,7 +405,7 @@ into SRAM registers, DRAM round-trip memory bandwidth is eliminated.
 - Absolute Maximum Error: $7.63 \times 10^{-6}$ (FP32 precision limit).
 
 
-### 3. Formal Machine Certification in Lean 4
+### 3. Formalisation Status in Lean 4
 
 The algebraic invariants and Lax integrability were formalized in `imf/putnam_arithmetic_fuchsian_kaup_kupershmidt_pack.py` using Lean 4. All assertions:
 1. `kaup_kupershmidt_lax_integrability`
@@ -523,7 +523,7 @@ Implemented in `imf/kernels/triton_fused_poincare_davey_stewartson_integrable.py
 - Absolute Maximum Error: $1.19 \times 10^{-7}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_davey_stewartson_pack.py`, all core algebraic structures are machine-verified using Lean 4:
 - Spatial dimension $\dim = 2$,
@@ -705,7 +705,7 @@ In `imf/kernels/triton_fused_poincare_bogoyavlensky_breaking_soliton.py`:
 - Maximum Absolute Error: $1.49 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_bogoyavlensky_pack.py`:
 - Spatial dimension $\dim = 2$,

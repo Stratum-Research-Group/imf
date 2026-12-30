@@ -1763,7 +1763,7 @@ The three orthogonal components of the discrete Hodge-Helmholtz decomposition se
 
 
 
-## 11. Complete Chapter Formal Manifest and Structural Certifications
+## 11. Complete Chapter Formal Manifest and Structural Checks
 
 ```
 +----------------------------------------------------------------------------------------------------+

@@ -233,7 +233,7 @@ The engine implements user-space ring descriptors that decouple network packet h
 We report the deductive formalization and machine certification in Lean 4 Mathlib of Taylor-Wiles patching systems and complete intersection invariants (`lean_pilot/Pilot/TaylorWilesPatchingSystem.lean`).
 
 
-### 1. Certified Theorems
+### 1. Theorem List
 
 The formalization rigorously proves:
 1. `taylor_wiles_auxiliary_prime_cardinality`: $|Q_n| = r$.

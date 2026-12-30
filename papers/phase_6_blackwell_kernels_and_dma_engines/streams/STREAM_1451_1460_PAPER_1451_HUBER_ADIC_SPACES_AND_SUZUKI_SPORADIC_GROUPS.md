@@ -56,7 +56,7 @@ The fundamental theorems established by Huber state:
 
 ---
 
-## 4. Telemetry, Artifact & Ledger Certification
+## 4. Telemetry, Artifact and Ledger
 
 - **Lean 4 Proof Script:** `lean/MotivicHuberAdicSpacesProof.lean` (Structural scaffold model; deep formalization open).
 - **MegaGym Grand Corpus:** Blocks 2801–2850 logged in `dist/parquet_lake/blocks_2801_2850.parquet`.

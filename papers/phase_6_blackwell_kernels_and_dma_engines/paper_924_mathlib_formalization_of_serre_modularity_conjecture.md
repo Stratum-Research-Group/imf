@@ -13,7 +13,7 @@ We report the deductive formalization and machine certification in Lean 4 Mathli
 
 ---
 
-### 1. Mathematical Structure & Certified Theorems
+### 1. Mathematical Structure and Theorems
 
 The formalization captures the Khare-Wintenberger modularity theorem:
 1. `serre_oddness_det_minus_one`: Proof that odd representations satisfy $\det \rho(c) = -1$.

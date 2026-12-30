@@ -45,7 +45,7 @@ Implemented in `imf/kernels/triton_fused_poincare_davey_stewartson_integrable.py
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_davey_stewartson_pack.py`, all core algebraic structures are machine-verified using Lean 4:
 - Spatial dimension $\dim = 2$,

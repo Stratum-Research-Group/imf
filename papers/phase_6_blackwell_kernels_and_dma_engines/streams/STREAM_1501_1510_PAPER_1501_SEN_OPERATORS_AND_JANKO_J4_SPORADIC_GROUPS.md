@@ -53,7 +53,7 @@ The foundational theorems established by Sen state:
 
 ---
 
-## 4. Telemetry, Artifact & Ledger Certification
+## 4. Telemetry, Artifact and Ledger
 
 - **Lean 4 Proof Script:** `lean/MotivicSenTheoryProof.lean` (Strictly `0 sorry`, `0 unproven axioms`).
 - **MegaGym Grand Corpus:** Blocks 3051–3100 logged in `dist/parquet_lake/blocks_3051_3100.parquet`.

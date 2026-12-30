@@ -9,7 +9,7 @@ We document the Lean 4 formalization within module `lean_pilot/Pilot/StandardCon
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `kunneth_projector_idempotent`: Formally proves that Künneth projector $\pi^i$ is idempotent ($P \circ P = P$).
 2. `kunneth_projectors_orthogonal`: Deductively validates orthogonality of projectors for distinct degrees ($P_1 \circ P_2 = 0$).
 3. `kunneth_identity_decomposition`: Proves identity splitting $P + (1 - P) = 1$.

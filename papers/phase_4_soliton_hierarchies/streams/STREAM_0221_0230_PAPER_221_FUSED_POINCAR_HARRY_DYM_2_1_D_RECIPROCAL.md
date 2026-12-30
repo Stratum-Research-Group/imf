@@ -50,7 +50,7 @@ Tested on a $256 \times 256$ spatial lattice (65,536 nodes):
 - Absolute Maximum Error: $0.00$ (FP32 exact).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_hd2d_pack.py`:
 - Spatial dimension $= 2$,
@@ -108,7 +108,7 @@ Tested on 524,288 nodes (1,048,576 real and imaginary field variables):
 - Absolute Maximum Error: $2.98 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_kn_pack.py`:
 - Envelope field components $= 2$,
@@ -165,7 +165,7 @@ Tested on 524,288 nodes (1,048,576 real and imaginary variables):
 - Absolute Maximum Error: $2.98 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_cll_pack.py`:
 - Envelope field components $= 2$,
@@ -222,7 +222,7 @@ Tested on 524,288 lattice nodes (1,048,576 real and imaginary variables):
 - Absolute Maximum Error: $2.98 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_gi_pack.py`:
 - Envelope field components $= 2$,
@@ -278,7 +278,7 @@ Tested on 524,288 lattice nodes:
 - Absolute Maximum Error: $1.49 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_wki_pack.py`:
 - Spatial dimension $= 1$,

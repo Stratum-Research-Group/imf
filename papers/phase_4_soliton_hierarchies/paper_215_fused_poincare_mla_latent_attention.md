@@ -45,7 +45,7 @@ Tested on $B=4$, context length $S=1024$, $H_Q=16$ heads, $d_h=128$, $d_c=256$:
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_mla_pack.py`:
 - Query heads $= 16$,

@@ -15,7 +15,7 @@ We document the complete formalization and deductive certification of Coleman in
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 
 The formal module certifies eight foundational theorems:
 1. `chabauty_condition_def`: Exact equivalence of rank defect $r < g$.

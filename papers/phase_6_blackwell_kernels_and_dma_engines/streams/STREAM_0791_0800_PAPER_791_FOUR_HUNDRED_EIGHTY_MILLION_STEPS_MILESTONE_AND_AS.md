@@ -123,7 +123,7 @@ Measured against high-speed PCIe 5.0 NVMe SSD storage:
 We report the complete formal deductive verification of Tate bilinear pairings in Lean 4 Mathlib (`lean_pilot/Pilot/TateBilinearPairing.lean`). This constitutes Module 32 of the machine-certified IMF foundations, proving bi-additivity, zero annihilations, inversion symmetries, and integer scalar scaling laws with zero `sorry` clauses.
 
 
-### 1. Formally Certified Theorems
+### 1. Theorem List (as stated)
 
 The formalization establishes seven core algebraic invariants:
 1. `tate_pairing_zero_left`: $e(0, Q) = 1$ (Zero point annihilates to multiplicative identity).

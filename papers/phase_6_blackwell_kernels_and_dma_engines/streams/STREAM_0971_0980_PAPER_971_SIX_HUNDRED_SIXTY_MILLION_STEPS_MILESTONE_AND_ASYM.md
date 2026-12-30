@@ -197,7 +197,7 @@ The engine maintains physical page frame descriptors, evaluates fragmentation ra
 We present the complete formalization and deductive certification of the Gross-Zagier formula and Kolyvagin invariants in Lean 4 Mathlib (`lean_pilot/Pilot/GrossZagierFormula.lean`). Every definition, theorem, and logical implication is machine-checked with zero `sorry` clauses and zero custom axioms.
 
 
-### 1. Certified Theorems
+### 1. Theorem List
 
 The formal module certifies eight foundational theorems:
 1. `heegner_infinite_order_def`: Equivalence of infinite order and positive height numerator.

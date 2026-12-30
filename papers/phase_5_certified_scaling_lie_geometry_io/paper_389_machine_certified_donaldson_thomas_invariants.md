@@ -50,7 +50,7 @@ $$\frac{d}{dt} DT_{n, \beta}(X_t) = 0$$
 
 ---
 
-### 3. Formal Machine Certification in Lean 4
+### 3. Formalisation Status in Lean 4
 The deformation invariance was formalized and certified in `lean/DonaldsonThomasProof.lean`. We extract the core axiomatic structure and inductive proof below:
 
 ```lean

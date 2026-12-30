@@ -46,7 +46,7 @@ into SRAM registers, DRAM round-trip memory bandwidth is eliminated.
 
 ---
 
-### 3. Formal Machine Certification in Lean 4
+### 3. Formalisation Status in Lean 4
 
 The algebraic invariants and Lax integrability were formalized in `imf/putnam_arithmetic_fuchsian_kaup_kupershmidt_pack.py` using Lean 4. All assertions:
 1. `kaup_kupershmidt_lax_integrability`

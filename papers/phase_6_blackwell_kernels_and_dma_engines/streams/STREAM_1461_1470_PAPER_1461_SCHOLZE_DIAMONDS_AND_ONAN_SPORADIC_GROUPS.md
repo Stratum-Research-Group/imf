@@ -54,7 +54,7 @@ The foundational results established by Scholze state:
 
 ---
 
-## 4. Telemetry, Artifact & Ledger Certification
+## 4. Telemetry, Artifact and Ledger
 
 - **Lean 4 Proof Script:** `lean/MotivicDiamondsScholzeProof.lean` (Structural scaffold model; deep formalization open).
 - **MegaGym Grand Corpus:** Blocks 2851–2900 logged in `dist/parquet_lake/blocks_2851_2900.parquet`.

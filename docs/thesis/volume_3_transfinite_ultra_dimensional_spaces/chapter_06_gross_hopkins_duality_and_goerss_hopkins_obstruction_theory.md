@@ -225,7 +225,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Gross-Hopkins Duality & Goerss-Hopkins Obstructions
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Gross-Hopkins dual pairing scaling: x * 1 = x
 2. Spanier-Whitehead double dual reflexivity: x - x = 0
 3. Picard group line bundle composition: (p1 + p2) - p2 = p1
@@ -386,7 +386,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Gross-Hopkins Duality & Goerss-Hopkins Obstructions
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Gross-Hopkins dual pairing scaling: x * 1 = x
 2. Spanier-Whitehead double dual reflexivity: x - x = 0
 3. Picard group line bundle composition: (p1 + p2) - p2 = p1

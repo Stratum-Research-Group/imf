@@ -200,7 +200,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Homotopy Colimits & Monoidal Consensus Cocones
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Symmetric monoidal unit coherence: x * 1 = x
 2. Cocone morphism degree shift balance: (d + 1) - 1 = d
 3. Commutative diagram loop cancellation: a + b - (b + a) = 0
@@ -375,7 +375,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Homotopy Colimits & Monoidal Consensus Cocones
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Symmetric monoidal unit coherence: x * 1 = x
 2. Cocone morphism degree shift balance: (d + 1) - 1 = d
 3. Commutative diagram loop cancellation: a + b - (b + a) = 0
