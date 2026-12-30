@@ -104,4 +104,4 @@ We analyze `benchmark_warp_coxeter_reflector_sm120.py`. Evaluating simple root r
 *Source: `paper_1320_grand_prover_horizon_2_15_billion_step_scaling_epoch.md`*
 
 ## Abstract
-We consolidate the achievements of the IMF Prover Fleet at **2,150,000,000 logged steps** across 2,150 blocks (**6.71875%** of the 32B grand horizon). With 1,320 papers, 21 formal Lean 4 modules, and 17 Blackwell SM 12.0 benchmarks certified, the infrastructure maintains complete axiomatic purity.
+We consolidate the achievements of the IMF Prover Fleet at **2,150,000,000 logged steps** across 2,150 blocks (**6.71875%** of the 32B grand horizon). With 1,320 papers, 21 formal Lean 4 modules, and 17 Blackwell SM 12.0 benchmarks measured, the infrastructure maintains complete axiomatic purity.
