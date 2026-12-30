@@ -163,7 +163,7 @@ To ensure rigorous scientific integrity, MegaGym explicitly differentiates betwe
 
 # 3. THE END-TO-END MEGAGYM PIPELINE
 
-The progression from engineering problem to sealed Parquet block follows a rigorous 5-stage pipeline:
+The progression from engineering problem to a logged Parquet lake row follows a rigorous 5-stage pipeline:
 
 ```mermaid
 flowchart TD
