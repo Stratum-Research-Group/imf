@@ -253,4 +253,4 @@
 | [Paper 581: Two Hundred Seventy Million Steps: Advancing the MegaGym Prover Fleet](phase_6_blackwell_kernels_and_dma_engines/paper_581_two_hundred_seventy_million_steps_advancing_megagym.md) | speculative-or-conceptual |
 | [Paper 591: Two Hundred Eighty Million Steps: Asymptotic Proof-Tree Saturation in MegaGym](phase_6_blackwell_kernels_and_dma_engines/paper_591_two_hundred_eighty_million_steps_asymptotic_saturation.md) | speculative-or-conceptual |
 | [Paper 599: Epistemic Closure, Étale Cohomology, and Arithmetic Geometry Frontiers in Aut](phase_6_blackwell_kernels_and_dma_engines/paper_599_epistemic_closure_and_etale_cohomology_frontiers.md) | math-candidate |
-| [Paper 600: Grand Capstone Synthesis: The 600-Treatise Corpus, 280 Million Certified Step](phase_6_blackwell_kernels_and_dma_engines/paper_600_grand_sesquicentennial_capstone_synthesis.md) | performance-claim |
+| [Paper 600: Grand Capstone Synthesis: The 600-Treatise Corpus, 280 Million Logged Step](phase_6_blackwell_kernels_and_dma_engines/paper_600_grand_sesquicentennial_capstone_synthesis.md) | performance-claim |

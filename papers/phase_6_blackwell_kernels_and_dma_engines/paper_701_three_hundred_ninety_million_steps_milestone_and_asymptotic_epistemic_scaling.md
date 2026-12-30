@@ -14,10 +14,10 @@
 We detail the achievement of 390,000,000 certified deductive mathematical steps across 390 contiguous shards in the IMF MegaGym. We observe sustained sub-linear entropy growth and robust topological manifold invariants under continuous production execution.
 
 ### 1. Introduction and Architectural Framing
-The scaling to 390 Million certified steps demonstrates that the Interaction Model Foundations architecture retains full epistemic integrity across deep recursive search trees and prolonged deductive rollouts.
+The scaling to 390 Million logged steps demonstrates that the Interaction Model Foundations architecture retains full epistemic integrity across deep recursive search trees and prolonged deductive rollouts.
 
 ### 2. Methodological Realization
-Throughput analysis confirms that the MegaGym prover fleet maintains over 316,000 certified steps per second, corroborating the scaling predictions established in earlier empirical appendices.
+Throughput analysis confirms that the MegaGym prover fleet maintains over 316,000 logged steps per second, corroborating the scaling predictions established in earlier empirical appendices.
 
 ### 3. Verification and Empirical Findings
 Formal audit checks across the 390 shards confirm zero broken lemma links, zero duplicate sub-goals, and absolute kernel verification across all generated proof objects.

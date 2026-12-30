@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Milnor-Witt K-Theory & Quadratic Foundations
 **Paper Type:** Canonical Reference Treatise — Mathematical Formulation
-**Status:** Certified & Machine-Verified in Lean 4
+**Status:** Draft (Lean formalisation listed, unverified)
 
 ## Abstract
 This treatise provides a rigorous mathematical exposition of Milnor-Witt $K$-theory $\mathbf{K}^{MW}_*(k)$. We analyze its presentation by generators $[u]$ for $u \in k^\times$ and the Hopf element $\eta$, subject to the Steinberg relations, the commutativity relations, and the hyperbolic relation $\eta h = 0$ where $h = \langle 1 \rangle + \langle -1 \rangle$.

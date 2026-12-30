@@ -2,7 +2,7 @@
 ## Paper 331: Warp-Specialized FP4 In-Register Byte Permutation and Swizzling on Blackwell SM 12.0
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 331 through 340 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -319,7 +319,7 @@ We present empirical results from sealing seventy-five million ($75,000,000$) fo
 ### 1. Sealing Corpus Metrics (Blocks 71–75)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive SHA-256     |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive SHA-256     |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 71      | 1,000,000      | 2.82 s         | 354,610 step/s | Verified Immutable  |
 | Block 72      | 1,000,000      | 2.81 s         | 355,872 step/s | Verified Immutable  |
@@ -337,7 +337,7 @@ where $\lambda_2$ is the spectral gap of the normalized Laplacian on the Gosset 
 
 
 ### 3. Conclusion
-Reaching 75M certified steps establishes that the topological structure of formal proof graphs converges rapidly toward ergodic saturation under geometric state regularization.
+Reaching 75M logged steps establishes that the topological structure of formal proof graphs converges rapidly toward ergodic saturation under geometric state regularization.
 
 ### References
 

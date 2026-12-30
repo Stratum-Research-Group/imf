@@ -57,7 +57,7 @@ where $\dim(R_p^\square) = 4 + 3[F:\mathbb{Q}]$ fixes the dimension of the cryst
 
 
 ### 3. Conclusion
-Attaining 640,000,000 certified steps establishes the 2.0% milestone of the grand corpus, coupling crystalline modular lifting directly with Linux 6.18 zero-copy network TX burst engines.
+Attaining 640,000,000 logged steps establishes the 2.0% milestone of the grand corpus, coupling crystalline modular lifting directly with Linux 6.18 zero-copy network TX burst engines.
 
 ---
 
@@ -276,7 +276,7 @@ We document the production, cryptographic verification, and archive sealing of b
 
 
 ## Abstract
-We deliver the grand milestone synthesis of the IMF project at **640,000,000 certified deductive steps**, **960 formal scientific treatises**, and the historic **Two Percent Corpus Horizon**.
+We deliver the grand milestone synthesis of the IMF project at **640,000,000 logged deductive steps**, **960 formal scientific treatises**, and the historic **Two Percent Corpus Horizon**.
 
 
 ### 1. Cumulative Architectural Matrix

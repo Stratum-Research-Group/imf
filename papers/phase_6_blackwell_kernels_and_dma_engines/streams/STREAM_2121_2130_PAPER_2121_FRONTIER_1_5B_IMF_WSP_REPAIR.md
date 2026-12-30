@@ -1,4 +1,4 @@
-# Stream 2121–2130: Paper 2121 — Frontier 1.5B .imf v2 Scaling, WSP Row-Outlier Repair, and Block 23 Certification
+# Stream 2121–2130: Paper 2121 — Frontier 1.5B .imf v2 Scaling, WSP Row-Outlier Repair, and Block 23 Logging
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Epoch:** Intermediate Epoch XCII (`Blocks 6151–6200`, Logged Steps `6,150,000,001–6,200,000,000`)  

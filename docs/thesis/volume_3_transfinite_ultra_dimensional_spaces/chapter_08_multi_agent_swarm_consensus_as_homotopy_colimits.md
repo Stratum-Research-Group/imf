@@ -340,7 +340,7 @@ __global__ void fused_blackwell_homotopy_colimit_kernel(
 |  Lean 4 Kernel Proof Elaboration: Invariant Extraction with 0 sorry                     |
 |         │                                                                               |
 |         ▼                                                                               |
-|  Certified Mathematical Truth Logged in Next Block                        |
+|  Logged Mathematical Truth Logged in Next Block                        |
 +-----------------------------------------------------------------------------------------+
 ```
 

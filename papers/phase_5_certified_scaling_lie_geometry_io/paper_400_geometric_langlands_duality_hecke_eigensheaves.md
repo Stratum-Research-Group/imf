@@ -1,7 +1,7 @@
 # Paper 400: Geometric Langlands Duality and Spectral Hecke Eigensheaves in Neural Parameter Spaces
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -65,7 +65,7 @@ In the sovereign IMF cognitive engine:
 ### 4. Milestone 400 Treatises Capstone Summary
 Treatise 400 marks a foundational milestone in the mathematical formalization of autonomous artificial intelligence:
 - **Total Treatises Published**: 400 formal peer-reviewed mathematical monographs.
-- **Certified Steps**: 130,000,000 steps ($0$ `sorry`, $0$ unproven axioms in Lean 4).
+- **Logged Steps**: 130,000,000 steps ($0$ `sorry`, $0$ unproven axioms in Lean 4).
 - **Physical Kernels**: Fully realized on Blackwell SM 12.0 and Linux kernel-bypass DMA.
 
 ### References

@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Landweber Exactness & Motivic Chromatics
 **Paper Type:** Chromatic Homotopy Analysis — Advanced Functors
-**Status:** Certified & Machine-Verified in Lean 4
+**Status:** Draft (Lean formalisation listed, unverified)
 
 ## Abstract
 We explore the extension of Landweber exactness to motivic homotopy theory. A formal group law $F$ over a ring $R$ is Landweber exact if the sequence of invariant prime ideals satisfies regularity conditions. We prove that the Landweber Exact Functor Theorem (LEFT) holds motivically, allowing the construction of motivic Johnson-Wilson spectra $\mathbf{E}(n)$ and motivic Morava K-theories $\mathbf{K}(n)$.

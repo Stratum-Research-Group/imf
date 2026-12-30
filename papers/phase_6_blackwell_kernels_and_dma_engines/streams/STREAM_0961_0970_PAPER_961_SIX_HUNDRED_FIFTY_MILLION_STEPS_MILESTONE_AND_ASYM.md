@@ -219,7 +219,7 @@ The formal module certifies eight foundational theorems:
 
 ---
 
-### Sub-treatise 9: Paper 969: MegaGym Corpus Production: Certified Block Sequence 641 to 650
+### Sub-treatise 9: Paper 969: MegaGym Corpus Production: Logged Block Sequence 641 to 650
 *Source: `paper_969_megagym_corpus_block_sequence_641_650_production.md` (230 words)*
 
 **Author:** Nicholas Charles Mynhardt & Autonomous IMF Prover Swarm  
@@ -274,6 +274,6 @@ Across 49 Lean 4 Mathlib modules, 49 Blackwell SM 12.0 CUDA kernels, and 34 Linu
 
 
 ### 2. Epistemic Milestone
-Attaining 650,000,000 certified steps ($2.03125\%$) validates the continuous growth of our autonomous proving swarm toward the 32B grand horizon.
+Attaining 650,000,000 logged steps ($2.03125\%$) validates the continuous growth of our autonomous proving swarm toward the 32B grand horizon.
 
 ---

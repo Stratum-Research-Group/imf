@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We detail Victor Kolyvagin's theorem (1988, 1990) establishing the BSD conjecture for analytic ranks 0 and 1.
 

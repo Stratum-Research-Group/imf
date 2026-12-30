@@ -530,7 +530,7 @@ Axiom audit via `#print axioms` verified dependency strictly upon standard core 
 
 ## 4. Systems Operations and Synchronizations
 
-- Tracking ongoing certification of Block 00082 in Wave 10 Prover Fleet.
+- Tracking ongoing logging of Block 00082 in Wave 10 Prover Fleet.
 - Dual-remote push maintained across GitHub (`github/main`) and GitLab (`origin/main`).
 
 ### References

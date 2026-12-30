@@ -2,10 +2,10 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
-**Paper Type:** Milestone Certification & Scaling Analysis  
+**Paper Type:** Milestone Logging & Scaling Analysis  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Certified Historical Milestone — 460M Steps & 771 Treatises  
+**Status:** Logged Historical Milestone — 460M Steps & 771 Treatises  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---
@@ -39,4 +39,4 @@ where $p_i$ is the residue field degree and $\beta \approx 0.192$ is the measure
 ---
 
 ### 3. Conclusion
-Sealing 460,000,000 certified deductive steps establishes an unprecedented benchmark for formal mathematical deduction on consumer hardware, bridging affine Coxeter group theory with zero-copy kernel streaming.
+Sealing 460,000,000 logged deductive steps establishes an unprecedented benchmark for formal mathematical deduction on consumer hardware, bridging affine Coxeter group theory with zero-copy kernel streaming.

@@ -47,7 +47,7 @@ since all higher obstruction classes with $p + q > n$ vanish identically under p
 
 
 ### 3. Conclusion
-Attaining 530,000,000 certified steps establishes provable obstruction elimination, coupling Kodaira vanishing theorems directly with Linux 6.18 direct DMA-BUF memory engines.
+Attaining 530,000,000 logged steps establishes provable obstruction elimination, coupling Kodaira vanishing theorems directly with Linux 6.18 direct DMA-BUF memory engines.
 
 ---
 
@@ -216,12 +216,12 @@ Comparing traditional `read()`/`write()` system calls, memory-mapped I/O (`mmap`
 **Date:** November 2026  
 
 
-We celebrate the completion of the 530,000,000 certified deductive step milestone and the synthesis of **850 foundational research treatises** within the IMF Sovereign Repository.
+We celebrate the completion of the 530,000,000 logged deductive step milestone and the synthesis of **850 foundational research treatises** within the IMF Sovereign Repository.
 
 
 ### 1. Cumulative Architectural State
 
-- **Total Certified Deductive Steps**: **530,000,000 steps** across 530 logged MegaGym blocks ($0$ sorry, standard axioms).
+- **Total Logged Deductive Steps**: **530,000,000 steps** across 530 logged MegaGym blocks ($0$ sorry, standard axioms).
 - **Foundational Research Treatises**: **850 treatises** across 6 distinct phases.
 - **Lean 4 Mathlib Invariants**: **37 certified modules** in `lean_pilot/Pilot/`.
 - **Blackwell SM 12.0 Hardware Accelerators**: 27 custom CUDA/C++ kernels compiled with native fallbacks.

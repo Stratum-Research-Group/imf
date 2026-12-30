@@ -1,7 +1,7 @@
 # Paper 179: Fused Poincaré Non-Abelian Gauge Wilson Loops and Theoretical Formulation of Yang-Mills Connections
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  

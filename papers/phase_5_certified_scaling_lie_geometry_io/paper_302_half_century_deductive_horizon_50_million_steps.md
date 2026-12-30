@@ -1,7 +1,7 @@
 # Paper 302: Half-Century Deductive Horizon: Empirical Properties of 50 Million Theoretical Formulation of Lean 4 Theorems
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -20,15 +20,15 @@ Scaling automated formal theorem proving to tens of millions of machine-checked 
 
 ### 1. Cumulative Block Sealing Ledger (Blocks 01–50)
 
-| Block Range | Certified Steps Range | Mean Throughput | Total Size | Verification Status |
+| Block Range | Logged Steps Range | Mean Throughput | Total Size | Verification Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Blocks 01–10** | 1 to 10,000,000 | 345,120.44 steps/s | 199.0 MB | Certified (0 sorry) |
-| **Blocks 11–20** | 10,000,001 to 20,000,000 | 352,891.12 steps/s | 199.1 MB | Certified (0 sorry) |
-| **Blocks 21–30** | 20,000,001 to 30,000,000 | 346,844.73 steps/s | 199.0 MB | Certified (0 sorry) |
-| **Blocks 31–40** | 30,000,001 to 40,000,000 | 350,989.96 steps/s | 199.0 MB | Certified (0 sorry) |
-| **Blocks 41–50** | **40,000,001 to 50,000,000** | **354,845.89 steps/s** | **199.0 MB** | **Certified (0 sorry)** |
+| **Blocks 01–10** | 1 to 10,000,000 | 345,120.44 steps/s | 199.0 MB | Logged (0 sorry) |
+| **Blocks 11–20** | 10,000,001 to 20,000,000 | 352,891.12 steps/s | 199.1 MB | Logged (0 sorry) |
+| **Blocks 21–30** | 20,000,001 to 30,000,000 | 346,844.73 steps/s | 199.0 MB | Logged (0 sorry) |
+| **Blocks 31–40** | 30,000,001 to 40,000,000 | 350,989.96 steps/s | 199.0 MB | Logged (0 sorry) |
+| **Blocks 41–50** | **40,000,001 to 50,000,000** | **354,845.89 steps/s** | **199.0 MB** | **Logged (0 sorry)** |
 
-Total certified payload across 50 blocks comprises $995.1\text{ MB}$ of deduplicated formal proofs.
+Total logged payload across 50 blocks comprises $995.1\text{ MB}$ of deduplicated formal proofs.
 
 ---
 

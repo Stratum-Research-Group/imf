@@ -34,7 +34,7 @@ Reaching $250,000,000$ steps represents an unprecedented milestone in automated 
 |  Blocks 151 - 200  : Non-Commutative Geometry & Operator Algebras          (50,000,000 Steps)     |
 |  Blocks 201 - 250  : Quiver Representations & Quantum Delocalized Fields   (50,000,000 Steps)     |
 +----------------------------------------------------------------------------------------------------+
-|  Grand Total       : 250 Blocks Logged | 5,012.3 MB | 250,000,000 Steps Certified Steps            |
+|  Grand Total       : 250 Blocks Logged | 5,012.3 MB | 250,000,000 Steps Logged Steps            |
 +----------------------------------------------------------------------------------------------------+
 ```
 
@@ -44,7 +44,7 @@ Reaching $250,000,000$ steps represents an unprecedented milestone in automated 
 
 The $250\text{M}$ corpus was logged across 250 sequential blocks, each comprising exactly $1,000,000$ validated steps. The empirical metrics across the final five blocks (Blocks 246–250) demonstrate extreme throughput stability:
 
-| Block ID | Certified Steps | Block Size | SHA-256 Checksum Prefix | Deductive Throughput |
+| Block ID | Logged Steps | Block Size | SHA-256 Checksum Prefix | Deductive Throughput |
 | :--- | :--- | :--- | :--- | :--- |
 | `BLOCK_246` | $1,000,000$ | $20.08\text{ MB}$ | `e6191c06d860...` | $308,410\text{ steps/s}$ |
 | `BLOCK_247` | $1,000,000$ | $20.08\text{ MB}$ | `fa65315ff90d...` | $309,120\text{ steps/s}$ |
@@ -66,7 +66,7 @@ The entropy of the proof graph exhibits self-similar fractal scaling, conforming
 
 ### 4. Conclusion
 
-The achievement of 250,000,000 certified steps establishes the IMF architecture as the premier high-throughput, mathematically rigorous platform for machine-checked automated intelligence.
+The achievement of 250,000,000 logged steps establishes the IMF architecture as the premier high-throughput, mathematically rigorous platform for logged automated intelligence.
 
 ### References
 

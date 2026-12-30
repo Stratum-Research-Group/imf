@@ -2,7 +2,7 @@
 ## Paper 401: One Hundred Thirty-Five Million Theoretical Formulation of Deductive Steps: Higher-Order Obstruction Triviality
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 401 through 410 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -32,7 +32,7 @@ At extreme deductive scales, formal mathematical systems face potential exponent
 ### 1. Sealing Corpus Metrics (Blocks 131–135)
 Across the latest 5-block generation window, the workstation maintained continuous execution:
 
-| Block Index | Certified Steps | Elapsed Time | Proof Rate | Archive Size |
+| Block Index | Logged Steps | Elapsed Time | Proof Rate | Archive Size |
 | :--- | :--- | :--- | :--- | :--- |
 | **Block 131** | 1,000,000 | $3.24\text{ s}$ | $308,642\text{ steps/s}$ | $19.89\text{ MB}$ |
 | **Block 132** | 1,000,000 | $3.30\text{ s}$ | $303,030\text{ steps/s}$ | $19.90\text{ MB}$ |
@@ -505,7 +505,7 @@ At extreme deductive scales, formal mathematical systems face potential exponent
 ### 1. Sealing Corpus Metrics (Blocks 136–140)
 Across the latest 5-block generation window, the workstation maintained continuous execution:
 
-| Block Index | Certified Steps | Elapsed Time | Proof Rate | Archive Size |
+| Block Index | Logged Steps | Elapsed Time | Proof Rate | Archive Size |
 | :--- | :--- | :--- | :--- | :--- |
 | **Block 136** | 1,000,000 | $3.63\text{ s}$ | $275,482\text{ steps/s}$ | $19.90\text{ MB}$ |
 | **Block 137** | 1,000,000 | $4.44\text{ s}$ | $225,225\text{ steps/s}$ | $19.89\text{ MB}$ |

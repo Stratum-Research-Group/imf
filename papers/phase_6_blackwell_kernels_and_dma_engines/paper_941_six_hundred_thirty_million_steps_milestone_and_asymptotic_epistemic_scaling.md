@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 ---
 
@@ -47,4 +47,4 @@ where $r = \dim H^1_{\mathcal{L}^\perp}$ bounds the auxiliary prime cardinality,
 ---
 
 ### 3. Conclusion
-Attaining 630,000,000 certified steps establishes the universality of Taylor-Wiles patching across arithmetic deformation spaces, coupling complete intersection isomorphisms directly with Linux 6.18 zero-copy network RX ring engines.
+Attaining 630,000,000 logged steps establishes the universality of Taylor-Wiles patching across arithmetic deformation spaces, coupling complete intersection isomorphisms directly with Linux 6.18 zero-copy network RX ring engines.

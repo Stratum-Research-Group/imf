@@ -2,7 +2,7 @@
 ## Paper 381: Fused Blackwell Sub-Byte Bit-Parallel Max-Pooling and Spatial Subsampling
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 381 through 390 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -335,7 +335,7 @@ We present empirical and analytical results from sealing one hundred twenty-five
 ### 1. Sealing Corpus Metrics (Blocks 121–125)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive Size        |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive Size        |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 121     | 1,000,000      | 2.83 s         | 353,357 step/s | 19.89 MB            |
 | Block 122     | 1,000,000      | 2.81 s         | 355,872 step/s | 19.89 MB            |
@@ -354,7 +354,7 @@ which proves that any mathematical conjecture in our high-dimensional geometric 
 
 
 ### 3. Conclusion
-Reaching 125 million certified steps solidifies the scalability of non-Euclidean state routing, proving that formal verification graphs remain topologically compact at ultra-large scale.
+Reaching 125 million logged steps solidifies the scalability of non-Euclidean state routing, proving that formal verification graphs remain topologically compact at ultra-large scale.
 
 ### References
 

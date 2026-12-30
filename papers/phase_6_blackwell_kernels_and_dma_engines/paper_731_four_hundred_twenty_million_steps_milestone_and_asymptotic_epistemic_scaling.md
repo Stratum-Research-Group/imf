@@ -5,13 +5,13 @@
 **Paper Type:** Milestone Synthesis & Scaling Report  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Certified Historical Milestone — 420M Steps & 740 Treatises  
+**Status:** Logged Historical Milestone — 420M Steps & 740 Treatises  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---
 
 ### Abstract
-We record the achievement of **Cycle 420M**: 420,000,000 formally certified deductive mathematical steps across 420 consecutive blocks in the MegaGym corpus (1.3125% of the 32B grand target). We analyze empirical proof closure rates and power-law epistemic scaling, establishing that proof search entropy steadily decays ($H \propto N^{-0.082}$) as invariant Lie and polytope constraints guide theorem assembly.
+We record the achievement of **Cycle 420M**: 420,000,000 formally logged deductive mathematical steps across 420 consecutive blocks in the MegaGym corpus (1.3125% of the 32B grand target). We analyze empirical proof closure rates and power-law epistemic scaling, establishing that proof search entropy steadily decays ($H \propto N^{-0.082}$) as invariant Lie and polytope constraints guide theorem assembly.
 
 ---
 

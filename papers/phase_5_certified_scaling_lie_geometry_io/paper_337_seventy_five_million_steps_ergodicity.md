@@ -1,7 +1,7 @@
 # Paper 337: Seventy-Five Million Theoretical Formulation of Deductive Steps: Ergodicity and Universal Tactic Reachability
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -21,7 +21,7 @@ We present empirical results from sealing seventy-five million ($75,000,000$) fo
 ### 1. Sealing Corpus Metrics (Blocks 71–75)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive SHA-256     |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive SHA-256     |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 71      | 1,000,000      | 2.82 s         | 354,610 step/s | Verified Immutable  |
 | Block 72      | 1,000,000      | 2.81 s         | 355,872 step/s | Verified Immutable  |
@@ -41,7 +41,7 @@ where $\lambda_2$ is the spectral gap of the normalized Laplacian on the Gosset 
 ---
 
 ### 3. Conclusion
-Reaching 75M certified steps establishes that the topological structure of formal proof graphs converges rapidly toward ergodic saturation under geometric state regularization.
+Reaching 75M logged steps establishes that the topological structure of formal proof graphs converges rapidly toward ergodic saturation under geometric state regularization.
 
 ### References
 

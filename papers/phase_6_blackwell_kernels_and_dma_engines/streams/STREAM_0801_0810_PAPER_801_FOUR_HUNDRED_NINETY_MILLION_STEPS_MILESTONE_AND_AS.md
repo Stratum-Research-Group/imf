@@ -48,7 +48,7 @@ where $\delta \approx 0.214$ is the empirical scaling exponent measured on Black
 
 
 ### 3. Conclusion
-Attaining 490,000,000 certified steps establishes an unbroken chain of verified deduction, combining global Weil reciprocity with Linux 6.18 kernel-thread SQPOLL passthrough engines.
+Attaining 490,000,000 logged steps establishes an unbroken chain of verified deduction, combining global Weil reciprocity with Linux 6.18 kernel-thread SQPOLL passthrough engines.
 
 ---
 
@@ -218,7 +218,7 @@ We present a comprehensive latency and throughput audit of kernel-thread SQPOLL 
 
 
 ### Abstract
-We synthesize the theoretical, computational, and microarchitectural breakthroughs of the **810-Treatise Landmark Milestone** and the attainment of **490,000,000 certified deductive mathematical proof steps** in the IMF MegaGym Grand Corpus. This milestone cements the integration of algebraic curve geometry, Weil reciprocity, 33 verified Mathlib modules, and kernel-thread SQPOLL storage engines into consumer-grade sovereign silicon.
+We synthesize the theoretical, computational, and microarchitectural breakthroughs of the **810-Treatise Landmark Milestone** and the attainment of **490,000,000 logged deductive mathematical proof steps** in the IMF MegaGym Grand Corpus. This milestone cements the integration of algebraic curve geometry, Weil reciprocity, 33 verified Mathlib modules, and kernel-thread SQPOLL storage engines into consumer-grade sovereign silicon.
 
 
 ### 1. Comprehensive Milestone Summary

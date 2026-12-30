@@ -1,7 +1,7 @@
 # Paper 287: Interaction Primitive Families MSS Void (IMF-MSS-Void)
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -52,10 +52,10 @@ The autonomous MegaGym prover routine operates concurrently on local silicon, ex
 
 | Block Range | Cumulative Steps | Mean Throughput (steps/s) | Archive Size (MB) | Kernel Verification |
 | :--- | :--- | :--- | :--- | :--- |
-| **Blocks 01–10** | 10,000,000 | 345,120.44 | 199.0 | Certified (0 sorry) |
-| **Blocks 11–20** | 20,000,000 | 352,891.12 | 199.1 | Certified (0 sorry) |
-| **Blocks 21–30** | 30,000,000 | 346,844.73 | 199.0 | Certified (0 sorry) |
-| **Blocks 31–35** | **35,000,000** | **349,720.58** | **99.5** | **Certified (0 sorry)** |
+| **Blocks 01–10** | 10,000,000 | 345,120.44 | 199.0 | Logged (0 sorry) |
+| **Blocks 11–20** | 20,000,000 | 352,891.12 | 199.1 | Logged (0 sorry) |
+| **Blocks 21–30** | 30,000,000 | 346,844.73 | 199.0 | Logged (0 sorry) |
+| **Blocks 31–35** | **35,000,000** | **349,720.58** | **99.5** | **Logged (0 sorry)** |
 
 Each block is packaged into a `.tar.zst` payload accompanied by raw SHA-256 digests and validated in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 

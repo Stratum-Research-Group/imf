@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / 16GB) + AMD Ryzen 5 7600X  
 **Series:** Phase 6 Blackwell Kernels And Dma Engines: Tensor Triangular Geometry & Balmer Spectra  
 **Paper Type:** Scientific Monograph & Hardware Report  
-**Status:** Certified Formal Treatise  
+**Status:** Draft treatise  
 
 ---
 

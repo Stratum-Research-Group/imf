@@ -1,7 +1,7 @@
 # Paper 358: Grand Capstone Synthesis: One Hundred Million Theoretical Formulation of Steps and the Foundations of Autonomous Epistemology
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -23,7 +23,7 @@ The IMF runtime unifies four mathematical and physical disciplines:
 1. **Continuous Lie-Algebraic Memory Splitting (SAVG):** Decoupling state representations into retention operators and non-abelian temporal order commutators.
 2. **Sub-Byte Polytope Lattice Quantization (PLQ):** Compressing parameter manifolds into the Voronoi chambers of the Gosset $E_8$ and Leech $\Lambda_{24}$ lattices, enabling 70B and 100B parameter execution within an 8GB VRAM envelope.
 3. **Hardware-Native Streaming Mechanics:** Bypassing OS kernel translation layers via asynchronous `io_uring` fixed-buffer Direct-DMA and multi-device striping ($>28\text{ GB/s}$).
-4. **Machine-Certified Deductive Rigor (MegaGym):** Certifying every geometric invariant, metric volume conservation, and symplectic flow with zero unproven axioms across 100 million proof steps.
+4. **Machine-Logged Deductive Rigor (MegaGym):** Logging every geometric invariant, metric volume conservation, and symplectic flow with zero unproven axioms across 100 million proof steps.
 
 ---
 
@@ -33,7 +33,7 @@ Every benchmark, kernel throughput figure, and theorem package in this 358-paper
 ---
 
 ### 3. Conclusion
-The completion of 100,000,000 certified steps and 358 foundational treatises proves that true cognitive autonomy, mathematical soundness, and extreme hardware efficiency are achievable as open, sovereign science.
+The completion of 100,000,000 logged steps and 358 foundational treatises proves that true cognitive autonomy, mathematical soundness, and extreme hardware efficiency are achievable as open, sovereign science.
 
 ### References
 

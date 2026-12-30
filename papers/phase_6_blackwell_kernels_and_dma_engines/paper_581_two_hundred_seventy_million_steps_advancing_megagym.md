@@ -20,7 +20,7 @@ We document the achievement of the **270,000,000 Certified Deductive Steps Miles
 
 ### 1. Corpus Growth and Block Invariants
 
-Blocks 261 to 270 added 10,000,000 certified inference steps to the IMF grand corpus:
+Blocks 261 to 270 added 10,000,000 logged inference steps to the IMF grand corpus:
 
 | Block ID | Steps | Raw SHA-256 Digest Prefix | Archive File | Deductive Velocity |
 | :--- | :--- | :--- | :--- | :--- |

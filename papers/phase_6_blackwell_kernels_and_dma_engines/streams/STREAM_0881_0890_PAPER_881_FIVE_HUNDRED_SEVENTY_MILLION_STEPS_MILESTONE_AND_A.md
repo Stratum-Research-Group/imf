@@ -49,7 +49,7 @@ where under the Ferrero-Washington theorem $\mu = 0$, reducing entropy strictly 
 
 
 ### 3. Conclusion
-Attaining 570,000,000 certified steps establishes exact Iwasawa characteristic polynomial equivalence, coupling $p$-adic arithmetic geometry directly with Linux 6.18 direct NVMe streaming DMA engines.
+Attaining 570,000,000 logged steps establishes exact Iwasawa characteristic polynomial equivalence, coupling $p$-adic arithmetic geometry directly with Linux 6.18 direct NVMe streaming DMA engines.
 
 ---
 

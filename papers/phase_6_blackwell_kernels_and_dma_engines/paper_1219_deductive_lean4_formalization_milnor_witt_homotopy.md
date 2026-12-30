@@ -2,8 +2,8 @@
 
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Lean 4 Deductive Proof & Formal Verification
-**Paper Type:** Formal Mathematics — Machine-Checked Certification
-**Status:** Certified & Machine-Verified in Lean 4
+**Paper Type:** Formal Mathematics — Logged Logging
+**Status:** Draft (Lean formalisation listed, unverified)
 
 ## Abstract
 We report on the machine-checked deductive proof of the foundational Milnor-Witt and motivic sphere invariants in `lean_pilot/Pilot/MilnorWittHomotopy.lean`. Compiled within Lean 4 Mathlib under zero unproven axioms and zero `sorry` clauses, the formalization verifies the Grothendieck-Witt zero-stem dimension, the Hopf map degree, the hyperbolic plane rank, and the fundamental ideal gradings.

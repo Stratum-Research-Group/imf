@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 ---
 
@@ -39,4 +39,4 @@ where the obstruction suppression factor scales with empirical exponent $\delta 
 ---
 
 ### 3. Conclusion
-Attaining 560,000,000 certified steps establishes exact cohomological bounds on Mordell-Weil ranks, coupling arithmetic Selmer sequences directly with Linux 6.18 multi-ring workstealing DMA engines.
+Attaining 560,000,000 logged steps establishes exact cohomological bounds on Mordell-Weil ranks, coupling arithmetic Selmer sequences directly with Linux 6.18 multi-ring workstealing DMA engines.

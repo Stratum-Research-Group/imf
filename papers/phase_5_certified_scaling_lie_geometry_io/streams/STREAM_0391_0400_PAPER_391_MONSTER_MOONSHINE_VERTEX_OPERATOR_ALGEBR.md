@@ -2,7 +2,7 @@
 ## Paper 391: Monster Moonshine Vertex Operator Algebra Routing for Discrete Latent Spaces
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 391 through 400 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -352,7 +352,7 @@ This demonstrates that the proof graph has eliminated isolated clusters, disconn
 
 
 ### 3. Conclusion
-The 130,000,000 certified step milestone proves that autonomous mathematical deduction on local hardware operates with mathematical permanence, establishing a foundation for self-verifying autonomous agents.
+The 130,000,000 logged step milestone proves that autonomous mathematical deduction on local hardware operates with mathematical permanence, establishing a foundation for self-verifying autonomous agents.
 
 ### References
 
@@ -829,7 +829,7 @@ In the sovereign IMF cognitive engine:
 ### 4. Milestone 400 Treatises Capstone Summary
 Treatise 400 marks a foundational milestone in the mathematical formalization of autonomous artificial intelligence:
 - **Total Treatises Published**: 400 formal peer-reviewed mathematical monographs.
-- **Certified Steps**: 130,000,000 steps ($0$ `sorry`, $0$ unproven axioms in Lean 4).
+- **Logged Steps**: 130,000,000 steps ($0$ `sorry`, $0$ unproven axioms in Lean 4).
 - **Physical Kernels**: Fully realized on Blackwell SM 12.0 and Linux kernel-bypass DMA.
 
 ### References

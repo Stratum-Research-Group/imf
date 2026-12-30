@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 ---
 
@@ -62,4 +62,4 @@ The formal core encompasses 40 fully verified Lean 4 Mathlib modules:
 
 ### 2. Physical & Silicon Convergence
 
-With 560 blocks logged and 880 treatises published, IMF delivers sovereign, machine-verified, sub-bit intelligence operating on consumer silicon with zero cloud dependencies.
+With 560 blocks logged and 880 treatises published, IMF delivers sovereign, logged, sub-bit intelligence operating on consumer silicon with zero cloud dependencies.

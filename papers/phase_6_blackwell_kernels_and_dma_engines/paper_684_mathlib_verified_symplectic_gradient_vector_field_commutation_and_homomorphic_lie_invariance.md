@@ -5,7 +5,7 @@
 **Paper Type:** Formal Verification & Gauge Theory  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Evidence Included — Machine-Certified in Mathlib (0 sorry)  
+**Status:** Evidence Included — Lean formalisation (0 sorry)  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---

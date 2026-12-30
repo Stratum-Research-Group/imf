@@ -472,7 +472,7 @@ G8. Any failure stops that record; a block with any failed record is not sealed
        rename the existing cumulative column projected. The document then reads
        as a plan with a certified column that is mostly zero.
   (ii) Cut everything above 28M into a separate HORIZON document, and keep the
-       ledger as certified history only: one row per sealed block, generated
+       ledger as logged history only: one row per sealed block, generated
        from the block headers, never hand-written.
 
   I would take (ii). A hand-maintained ledger with 180 rows will drift from the
@@ -572,7 +572,7 @@ G8. Any failure stops that record; a block with any failed record is not sealed
 
 6.4 The formula for an honest claim
 
-  certified_steps(commit) = sum over blocks with status SEALED_VERIFIED of
+  logged_steps(commit) = sum over blocks with status SEALED_VERIFIED of
                             block.steps, where block.steps = count of records
                             that passed G1 to G7 in that block
 
@@ -777,7 +777,7 @@ APPENDIX C. WHAT I COULD NOT VERIFY
   - Any Lean-checked throughput on your hardware. The 233 to 1,106 records/s are
     for trivial checks with no Mathlib import; the Mathlib numbers in 6.2 are
     estimates and should be replaced by the calibration block.
-  - The 1,200,000 certified steps claimed by the three pass manifests. The
+  - The 1,200,000 logged steps claimed by the three pass manifests. The
     records lived in a gitignored directory and the archives were deleted this
     morning; nothing in the repository can confirm or refute them.
   - Whether blocks 1 to 11 were "physically measured" as MEGAGYM_BIBLE 4.1 says

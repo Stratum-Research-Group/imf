@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 
 We formally certify the attainment of **540,000,000 deductive mathematical steps** within the IMF MegaGym Grand Corpus across 540 sequentially archived blocks (1.6875% of the 32-billion grand target). Coinciding with this milestone, we present the empirical scaling laws governing epistemic entropy reduction across Hardy-Littlewood circle method arc dissections, major arc singular series, and minor arc Weyl cancellation bounds embedded in sub-bit parameter spaces.
@@ -37,4 +37,4 @@ where the minor arc suppression ratio scales as $\mathcal{O}(N^{-\delta})$ with 
 ---
 
 ### 3. Conclusion
-Attaining 540,000,000 certified steps establishes asymptotic harmonic positivity, coupling Hardy-Littlewood arc dissections directly with Linux 6.18 vectored futex waitv synchronization engines.
+Attaining 540,000,000 logged steps establishes asymptotic harmonic positivity, coupling Hardy-Littlewood arc dissections directly with Linux 6.18 vectored futex waitv synchronization engines.

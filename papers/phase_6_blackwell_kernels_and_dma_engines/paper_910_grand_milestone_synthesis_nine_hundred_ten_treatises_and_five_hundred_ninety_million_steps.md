@@ -4,12 +4,12 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / B200) & Linux 6.18+ io_uring
 **Series:** Interaction Model Foundations (IMF) Mathematical Compendium
 **Paper Type:** Primary Research Report & Formal Specification
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 ---
 
 ## Abstract
-We provide a comprehensive retrospective and synthesis of the IMF milestone at **590,000,000 certified deductive steps** and **910 formal scientific treatises**.
+We provide a comprehensive retrospective and synthesis of the IMF milestone at **590,000,000 logged deductive steps** and **910 formal scientific treatises**.
 
 ---
 

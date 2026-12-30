@@ -1,7 +1,7 @@
 # Paper 438: One-Hundred-Sixty Million Steps Certified: Kodaira Vanishing and Curvature Cohomology in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -20,7 +20,7 @@ We announce the cryptographic sealing of Milestone 160M in the Infinite Math Fra
 
 ### 1. Milestone 160M Verification Metrics
 
-Block 160 establishes a new high-water mark for machine-certified reasoning:
+Block 160 establishes a new high-water mark for logged reasoning:
 
 $$\text{Cumulative Deductive Steps} = \sum_{b=1}^{160} 1,000,000 = 160,000,000$$
 

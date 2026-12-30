@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Formal Group Laws & Quillen-Lazard Orientations
 **Paper Type:** Algebraic Geometry & Homotopy Synthesis
-**Status:** Certified & Machine-Verified in Lean 4
+**Status:** Draft (Lean formalisation listed, unverified)
 
 ## Abstract
 This paper analyzes the intimate synthesis between the theory of formal group laws and motivic homotopy theory. We contrast Quillen's classical theorem identifying $\pi_*(MU) \cong \mathbb{L}$ with the motivic counterpart for $\mathbf{MGL}$, demonstrating how additive, multiplicative, and elliptic formal group laws induce motivic cohomology, algebraic K-theory, and elliptic cohomology spectra.

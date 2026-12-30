@@ -11,10 +11,10 @@
 ---
 
 ### Abstract
-We celebrate the historic milestone of 300,000,000 certified deductive proof steps logged across 300 continuous blocks in the MegaGym prover corpus. This report details the complete physical silicon profile, sub-bit Voronoi lattice compression, and zero-sorry formal verification architecture.
+We celebrate the historic milestone of 300,000,000 logged deductive proof steps logged across 300 continuous blocks in the MegaGym prover corpus. This report details the complete physical silicon profile, sub-bit Voronoi lattice compression, and zero-sorry formal verification architecture.
 
 ### 1. Introduction and Architectural Framing
-At 300 million certified proof steps across 300 continuous blocks, the Infinite Mathematical Foundations (IMF) architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
+At 300 million logged proof steps across 300 continuous blocks, the Infinite Mathematical Foundations (IMF) architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
 
 ### 2. Methodological Realization
 All computational routines are realized via compiled CUDA and C++ kernels in `csrc/`, and formal deductions are verified in `lean_pilot/` using Lean 4 and Mathlib.

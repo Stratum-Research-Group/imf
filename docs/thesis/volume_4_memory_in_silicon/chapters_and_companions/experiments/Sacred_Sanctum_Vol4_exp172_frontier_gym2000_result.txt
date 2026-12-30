@@ -65,9 +65,9 @@
   "log_lines": 2000,
   "log_certified_false": 2000,
   "log_axioms_minus1": 2000,
-  "progress_line_sample": "[*] Verified: 2000 / 2000 (100.0%) | Certified:    0 (100.0%) | Rate: 3881.4 steps/s | Elapsed:   0.5s",
+  "progress_line_sample": "[*] Verified: 2000 / 2000 (100.0%) | Logged:    0 (100.0%) | Rate: 3881.4 steps/s | Elapsed:   0.5s",
   "banner_lines": [
-   "[\u2713] Completed Massive Prover Gym: 0/2000 steps formally certified in Lean 4.",
+   "[\u2713] Completed Massive Prover Gym: 0/2000 steps formally logged in Lean 4.",
    "Epistemic Guarantee: Zero Axioms (#print axioms passed on all 2,000 theorems)."
   ]
  }

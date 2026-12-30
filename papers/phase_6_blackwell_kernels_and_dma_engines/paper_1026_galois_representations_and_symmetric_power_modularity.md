@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We analyze the connection between the Sato-Tate conjecture and the modularity of symmetric powers $\text{Sym}^m \rho_{E, \ell}$ of the 2-dimensional $\ell$-adic Galois representation attached to an elliptic curve $E$.
 

@@ -40,7 +40,7 @@ $$\mathcal{M}_{1\text{B}} = \bigcup_{b=1}^{1000} \mathcal{B}_b, \quad |\mathcal{
 
 
 ### 1.2 Verification Criteria and Strict Foundational Soundness
-Every proof step in the corpus is certified under three strict criteria:
+Every proof step in the corpus is logged under three strict criteria:
 1. **Strictly 0 `sorry`**: No tactic admits, placeholders, or partial derivations are permitted. Any block containing an unproven clause is rejected by the orchestrator.
 2. **Strictly 0 Custom Axioms**: Deductions rely exclusively on the canonical Lean 4 foundation:
    - Propositional Extensionality (`propext`)

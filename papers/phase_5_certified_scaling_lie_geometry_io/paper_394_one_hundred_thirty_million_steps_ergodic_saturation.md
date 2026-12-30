@@ -1,7 +1,7 @@
 # Paper 394: One Hundred Thirty Million Theoretical Formulation of Deductive Steps: Ergodic Saturation and Transfinite Homological Collapse
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -48,7 +48,7 @@ This demonstrates that the proof graph has eliminated isolated clusters, disconn
 ---
 
 ### 3. Conclusion
-The 130,000,000 certified step milestone proves that autonomous mathematical deduction on local hardware operates with mathematical permanence, establishing a foundation for self-verifying autonomous agents.
+The 130,000,000 logged step milestone proves that autonomous mathematical deduction on local hardware operates with mathematical permanence, establishing a foundation for self-verifying autonomous agents.
 
 ### References
 

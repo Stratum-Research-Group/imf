@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We examine the architecture of Fontaine's period rings $B_{\text{HT}}$, $B_{\text{dR}}$, and $B_{\text{crys}}$. These topological $\mathbb{Q}_p$-algebras translate geometric Galois representations into filtered modules and Frobenius crystals.
 

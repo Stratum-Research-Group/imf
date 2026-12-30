@@ -3,7 +3,7 @@
 **Stream Identifier:** `STREAM_1571_1580`  
 **Phase:** 6 — Hardware Micro-Kernels, io_uring DMA Engines, and Motivic Geometry  
 **Global Step Range:** 3,400,000,001 – 3,450,000,000  
-**Status:** Certified & Sealed (`0 sorry`, `0 unproven axioms`)  
+**Status:** Unverified (`0 sorry`, `0 unproven axioms` as claimed)  
 **Target Hardware:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti GDDR7) | Linux 6.18+ io_uring Direct-DMA  
 
 ---

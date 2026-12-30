@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We investigate the mathematical foundation of the Sato-Tate Conjecture, proven by Clozel, Harris, Shepherd-Barron, and Taylor (2008). For any non-CM elliptic curve $E/\mathbb{Q}$, the normalized Frobenius traces $x_p = a_p / (2\sqrt{p}) \in [-1, 1]$ are equidistributed with respect to the Sato-Tate measure:
 $$d\mu_{ST} = \frac{2}{\pi}\sin^2(\theta)\,d\theta = \frac{2}{\pi}\sqrt{1 - x^2}\,dx$$

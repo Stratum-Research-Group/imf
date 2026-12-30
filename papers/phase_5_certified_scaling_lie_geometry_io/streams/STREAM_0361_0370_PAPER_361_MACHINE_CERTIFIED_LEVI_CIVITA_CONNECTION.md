@@ -2,7 +2,7 @@
 ## Paper 361: Machine-Certified Levi-Civita Connection Metric Compatibility and Torsion Invariance
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 361 through 370 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -277,7 +277,7 @@ We present empirical and analytical findings from sealing one hundred ten millio
 ### 1. Sealing Corpus Metrics (Blocks 106–110)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive Size        |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive Size        |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 106     | 1,000,000      | 2.85 s         | 350,877 step/s | 19.89 MB            |
 | Block 107     | 1,000,000      | 2.83 s         | 353,357 step/s | 19.89 MB            |

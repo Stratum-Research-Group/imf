@@ -2,7 +2,7 @@
 ## Paper 431: One-Hundred-Fifty-Five Million Steps Certified: Homological Mirror Symmetry and Pushforward Invariants in MegaGym
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 431 through 440 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -26,7 +26,7 @@ This unified development stream synthesizes the core investigations of Papers 43
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We announce the cryptographic sealing of Milestone 155M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 155 contiguous blocks ($155,000,000$ verified proof steps) and over $3.12\text{ GB}$ of Zstandard-compressed mathematical payload, this milestone establishes an empirical synthesis rate surpassing $346,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic geometry of relative pushforward functors and their role in stabilizing speculative proof tree trajectories, connecting Kontsevich homological mirror symmetry with categorical state representations in large-scale deductive search.
+We announce the cryptographic sealing of Milestone 155M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 155 contiguous blocks ($155,000,000$ logged proof steps) and over $3.12\text{ GB}$ of Zstandard-compressed mathematical payload, this milestone establishes an empirical synthesis rate surpassing $346,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic geometry of relative pushforward functors and their role in stabilizing speculative proof tree trajectories, connecting Kontsevich homological mirror symmetry with categorical state representations in large-scale deductive search.
 
 
 ### 1. Milestone 155M Verification Progress
@@ -618,7 +618,7 @@ We announce the cryptographic sealing of Milestone 160M in the Infinite Math Fra
 
 ### 1. Milestone 160M Verification Metrics
 
-Block 160 establishes a new high-water mark for machine-certified reasoning:
+Block 160 establishes a new high-water mark for logged reasoning:
 
 $$\text{Cumulative Deductive Steps} = \sum_{b=1}^{160} 1,000,000 = 160,000,000$$
 

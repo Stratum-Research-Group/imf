@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 
 We synthesize the mathematical, hardware, and epistemological achievements of **Cycle 500M**, marking **500,000,000 formally certified deductive proof steps** across 500 blocks, **820 foundational treatises**, and **34 certified Lean 4 Mathlib modules**.

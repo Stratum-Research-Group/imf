@@ -2,10 +2,10 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
-**Paper Type:** Machine-Certified Formal Proof (Lean 4 + Mathlib)  
+**Paper Type:** Formal Proof Draft (Lean 4 + Mathlib)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Evidence Included — Machine-Certified in Mathlib (0 sorry)  
+**Status:** Evidence Included — Lean formalisation (0 sorry)  
 **Verification Level:** Lean 4 v4.33.1 + Mathlib v4.33.1, no `sorry`, axioms: `propext`, `Classical.choice`, `Quot.sound` (`lean_pilot/Pilot/LieJacobiBCH.lean`)  
 
 ---

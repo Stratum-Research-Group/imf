@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 
 We analyze multi-agent consensus manifolds through the lens of positive line bundles and Akizuki-Nakano-Kodaira vanishing. When agent message spaces are endowed with positive curvature metrics, dialectic dissonance modes with cohomological degree exceeding the swarm rank ($p + q > n$) naturally decay to zero.

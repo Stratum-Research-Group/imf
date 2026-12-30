@@ -4,7 +4,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / B200) & Linux 6.18+ io_uring
 **Series:** Interaction Model Foundations (IMF) Mathematical Compendium
 **Paper Type:** Primary Research Report & Formal Specification
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 ---
 
@@ -42,4 +42,4 @@ where the integrality of Hodge-Tate weights $w_i \in \mathbb{Z}$ and the de Rham
 ---
 
 ### 3. Conclusion
-Attaining 600,000,000 certified steps establishes exact de Rham purity for all parameter state spaces, directly coupling geometric Galois representations with Linux 6.18 zero-copy socket multiplexing engines.
+Attaining 600,000,000 logged steps establishes exact de Rham purity for all parameter state spaces, directly coupling geometric Galois representations with Linux 6.18 zero-copy socket multiplexing engines.

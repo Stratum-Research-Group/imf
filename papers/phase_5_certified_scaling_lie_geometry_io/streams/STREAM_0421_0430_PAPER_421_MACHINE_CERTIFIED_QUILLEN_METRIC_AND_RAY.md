@@ -2,7 +2,7 @@
 ## Paper 421: Machine-Certified Quillen Metric and Ray-Singer Analytic Torsion on Determinant Line Bundles
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 421 through 430 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -387,7 +387,7 @@ Because canonical basis elements satisfy positive integral structure constants $
 
 ### 4. Conclusion and Roadmap
 
-The completion of 150M certified deductive steps firmly secures the foundation for next-generation geometric inference. Future scaling toward 200M steps will focus on continuous Deligne-Mumford compactifications and string field theoretic vertex operator algebras.
+The completion of 150M logged deductive steps firmly secures the foundation for next-generation geometric inference. Future scaling toward 200M steps will focus on continuous Deligne-Mumford compactifications and string field theoretic vertex operator algebras.
 
 ### References
 

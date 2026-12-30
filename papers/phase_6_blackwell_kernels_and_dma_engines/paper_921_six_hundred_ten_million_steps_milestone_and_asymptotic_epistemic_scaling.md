@@ -4,7 +4,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / B200) & Linux 6.18+ io_uring
 **Series:** Interaction Model Foundations (IMF) Mathematical Compendium
 **Paper Type:** Primary Research Report & Formal Specification
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 ---
 
@@ -43,4 +43,4 @@ where the oddness condition $\det \rho(c) = -1$ guarantees cusp form modularity 
 ---
 
 ### 3. Conclusion
-Attaining 610,000,000 certified steps establishes the universality of Serre modularity across residual state transitions, coupling modular forms directly with Linux 6.18 multishot buffer recycling engines.
+Attaining 610,000,000 logged steps establishes the universality of Serre modularity across residual state transitions, coupling modular forms directly with Linux 6.18 multishot buffer recycling engines.

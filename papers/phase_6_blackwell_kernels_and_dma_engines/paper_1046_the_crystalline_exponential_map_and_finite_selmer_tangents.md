@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We analyze the construction of the Bloch-Kato exponential map $\exp_{\text{BK}}: D_{\text{crys}}(V) \to H^1(\mathbb{Q}_p, V)$ and its connection to the Lie algebra of motivic Galois groups.
 

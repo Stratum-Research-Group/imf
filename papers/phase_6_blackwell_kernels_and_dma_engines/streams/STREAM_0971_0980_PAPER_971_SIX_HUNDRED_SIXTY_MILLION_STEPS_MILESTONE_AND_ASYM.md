@@ -211,7 +211,7 @@ The formal module certifies eight foundational theorems:
 
 ---
 
-### Sub-treatise 9: Paper 979: MegaGym Corpus Production: Certified Block Sequence 651 to 660
+### Sub-treatise 9: Paper 979: MegaGym Corpus Production: Logged Block Sequence 651 to 660
 *Source: `paper_979_megagym_corpus_block_sequence_651_660_production.md` (230 words)*
 
 **Author:** Nicholas Charles Mynhardt & Autonomous IMF Prover Swarm  

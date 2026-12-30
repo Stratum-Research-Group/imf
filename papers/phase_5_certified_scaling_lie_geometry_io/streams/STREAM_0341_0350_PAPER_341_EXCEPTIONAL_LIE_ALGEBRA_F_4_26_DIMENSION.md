@@ -2,7 +2,7 @@
 ## Paper 341: Exceptional Lie Algebra $F_4$ 26-Dimensional Jordan Routing in Albert Algebras
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 341 through 350 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -172,7 +172,7 @@ We announce the completion of eighty million ($80,000,000$) machine-certified fo
 ### 1. Milestone Sealing Metrics (Blocks 76–80)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive Size        |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive Size        |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 76      | 1,000,000      | 2.94 s         | 340,136 step/s | 19.90 MB            |
 | Block 77      | 1,000,000      | 2.91 s         | 343,643 step/s | 19.90 MB            |

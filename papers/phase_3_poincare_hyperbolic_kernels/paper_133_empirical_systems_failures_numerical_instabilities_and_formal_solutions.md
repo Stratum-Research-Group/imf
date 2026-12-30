@@ -1,7 +1,7 @@
-# Paper 133: Empirical Systems Failures, Numerical Instabilities, and Formal Solutions across 47 Million Certified Proof Steps
+# Paper 133: Empirical Systems Failures, Numerical Instabilities, and Formal Solutions across 47 Million Logged Proof Steps
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -83,7 +83,7 @@ Automated mathematical reasoning at scale presents extreme challenges at the bou
 
 ## 3. Grand Corpus Summary Table
 
-| Block Range | Certified Steps | Verification Engine | Axiom Count | Primary Failure Mode Addressed |
+| Block Range | Logged Steps | Verification Engine | Axiom Count | Primary Failure Mode Addressed |
 | :--- | :---: | :---: | :---: | :--- |
 | **Blocks 01–20** | $20,000,000$ | Lean 4.16.0 | 0 | Presburger non-linear hang |
 | **Blocks 21–35** | $15,000,000$ | Lean 4.16.0 | 0 | Multiprocessing memory exhaustion |

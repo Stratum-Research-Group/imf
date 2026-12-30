@@ -99,4 +99,4 @@ We analyze the compaction efficiency of blocks 2151–2200 into `dist/parquet_la
 *Source: `paper_1330_grand_prover_horizon_the_2_20_billion_step_landmark.md`*
 
 ## Abstract
-We synthesize the milestones of the IMF Grand Corpus at **2,200,000,000 certified steps** across 2,200 blocks (**6.8750%** of the 32B grand horizon) and **1,330 formal scientific treatises**.
+We synthesize the milestones of the IMF Grand Corpus at **2,200,000,000 logged steps** across 2,200 blocks (**6.8750%** of the 32B grand horizon) and **1,330 formal scientific treatises**.

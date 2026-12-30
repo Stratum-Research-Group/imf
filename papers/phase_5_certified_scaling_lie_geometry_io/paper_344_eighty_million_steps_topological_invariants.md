@@ -1,7 +1,7 @@
 # Paper 344: Eighty Million Theoretical Formulation of Deductive Steps: Topological Invariants and Global Lemma Saturation
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -21,7 +21,7 @@ We announce the completion of eighty million ($80,000,000$) machine-certified fo
 ### 1. Milestone Sealing Metrics (Blocks 76–80)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive Size        |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive Size        |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 76      | 1,000,000      | 2.94 s         | 340,136 step/s | 19.90 MB            |
 | Block 77      | 1,000,000      | 2.91 s         | 343,643 step/s | 19.90 MB            |

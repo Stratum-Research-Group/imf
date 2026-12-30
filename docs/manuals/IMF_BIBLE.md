@@ -144,7 +144,7 @@ The local inference engine (`scripts/serve_openai_compatible_api.py`) natively h
 The **MegaGym 32B Step Prover Fleet** represents an autonomous, silicon-bound automated theorem proving apparatus. It synthesizes formal Lean 4 theorems and machine-checked proofs through continuous forward inference.
 
 - **Grand Target**: $32,000,000,000$ ($32$ Billion) Certified Proof Steps.
-- **Current Certified Progress**: $11,000,000$ Proof Steps ($11$ Blocks Logged).
+- **Current Logged Progress**: $11,000,000$ Proof Steps ($11$ Blocks Logged).
 - **Invariants**:
   - `sorry` Count: Exactly $0$
   - Custom Axioms: Exactly $0$
@@ -358,7 +358,7 @@ Metis-VSCode is a customized IDE fork of VS Code and Void maintained by Stratum 
 
 The dedicated IMF Activity Bar container (`metisIMFCouncilViews.ts`) provides three integrated panes:
 1. **`🏛 IMF CouncilModel & Debate`**: Allows selecting the Speaker model, entering natural language requirements, viewing the multi-turn debate across the registered model fleet (`17` native `.imf`/`.weft` containers + `52` domain squad aliases), and executing code in the sandbox with a single click.
-2. **`🏋️ MegaGym 32B Prover Routine`**: Real-time progress tracker displaying cumulative certified proof steps, logged block count, and a live stream of the most recently logged blocks.
+2. **`🏋️ MegaGym 32B Prover Routine`**: Real-time progress tracker displaying cumulative logged proof steps, logged block count, and a live stream of the most recently logged blocks.
 3. **`🛠️ Troubleshooting Pipeline`**: Instant visibility into the health of the FastAPI daemon, GPU VRAM headroom, CUDA status, and one-click self-healing sweeps.
 
 ## 6.2 In-Editor FastApply & Diff Review Workflows

@@ -47,7 +47,7 @@ where $\delta \approx 0.219$ is the empirical scaling exponent measured on Black
 
 
 ### 3. Conclusion
-Attaining 500,000,000 certified steps establishes half a billion verified deductive steps on consumer silicon, linking global Arakelov arithmetic geometry directly with registered zero-syscall DMA pipelines.
+Attaining 500,000,000 logged steps establishes half a billion verified deductive steps on consumer silicon, linking global Arakelov arithmetic geometry directly with registered zero-syscall DMA pipelines.
 
 ---
 

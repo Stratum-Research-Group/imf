@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** The Motivic Hopf Map & Geometric Fibrations
 **Paper Type:** Foundational Geometric Monograph
-**Status:** Certified & Machine-Verified in Lean 4
+**Status:** Draft (Lean formalisation listed, unverified)
 
 ## Abstract
 This paper analyzes the geometric construction and topological consequences of the motivic Hopf map $\eta \in \pi_{1, 1}(\mathbf{1})$. Originating from the geometric projection $\mathbb{A}^2 \setminus \{0\} \to \mathbb{P}^1$, the motivic Hopf map encodes quadratic signatures and governs the non-torsion phenomena of motivic homotopy theory.

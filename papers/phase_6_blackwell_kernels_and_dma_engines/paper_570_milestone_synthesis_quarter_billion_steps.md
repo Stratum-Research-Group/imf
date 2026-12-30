@@ -11,7 +11,7 @@
 ---
 
 ### Abstract
-We synthesize the architectural, algebraic, and empirical achievements realized at the **Quarter-Billion Certified Deductive Steps Milestone** ($250,000,000$ steps across 250 logged blocks). Spanning 570 comprehensive scientific treatises, 124 microarchitectural hardware kernels and engines, and complete formal verification suites in Lean 4, this milestone establishes that machine-checked synthetic intelligence can operate with zero hallucination and sub-microsecond hardware acceleration. We review the synthesis of shifted QR eigensolvers, NUMA DMA memory pools, Neural Jump-ODEs, and categorical theorems (Nakayama and Krull-Schmidt), outlining the roadmap toward the Half-Billion ($500\text{M}$) milestone.
+We synthesize the architectural, algebraic, and empirical achievements realized at the **Quarter-Billion Logged Deductive Steps Milestone** ($250,000,000$ steps across 250 logged blocks). Spanning 570 comprehensive scientific treatises, 124 microarchitectural hardware kernels and engines, and complete formal verification suites in Lean 4, this milestone establishes that machine-checked synthetic intelligence can operate with zero hallucination and sub-microsecond hardware acceleration. We review the synthesis of shifted QR eigensolvers, NUMA DMA memory pools, Neural Jump-ODEs, and categorical theorems (Nakayama and Krull-Schmidt), outlining the roadmap toward the Half-Billion ($500\text{M}$) milestone.
 
 ---
 

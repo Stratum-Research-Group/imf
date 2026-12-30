@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 ---
 
@@ -40,4 +40,4 @@ where under the Ferrero-Washington theorem $\mu = 0$, reducing entropy strictly 
 ---
 
 ### 3. Conclusion
-Attaining 570,000,000 certified steps establishes exact Iwasawa characteristic polynomial equivalence, coupling $p$-adic arithmetic geometry directly with Linux 6.18 direct NVMe streaming DMA engines.
+Attaining 570,000,000 logged steps establishes exact Iwasawa characteristic polynomial equivalence, coupling $p$-adic arithmetic geometry directly with Linux 6.18 direct NVMe streaming DMA engines.

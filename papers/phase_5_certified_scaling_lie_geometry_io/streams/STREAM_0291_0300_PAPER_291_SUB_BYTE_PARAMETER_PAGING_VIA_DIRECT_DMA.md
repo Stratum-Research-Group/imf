@@ -2,7 +2,7 @@
 ## Paper 291: Sub-Byte Parameter Paging via Direct-DMA: Overcoming the Memory Wall for Consumer 100B Parameter Execution
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 291 through 300 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -276,7 +276,7 @@ The kernel compiles to `csrc/fused_blackwell_leech_mope.so` ($1.1\text{ MB}$) wi
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-Scaling automated formal deduction beyond tens of millions of proof steps exposes severe storage and index retrieval bottlenecks if AST representations are not factorized. We evaluate the memory footprint and retrieval latency of the MegaGym prover corpus as it scales to **45,000,000 certified deductive proof steps**. Using Zstandard dictionary compaction and deduplicated structural term indexing, the total compressed on-disk footprint across 45 blocks is constrained to $895.6\text{ MB}$, yielding an average of just $19.9\text{ bytes}$ per certified formal deductive step.
+Scaling automated formal deduction beyond tens of millions of proof steps exposes severe storage and index retrieval bottlenecks if AST representations are not factorized. We evaluate the memory footprint and retrieval latency of the MegaGym prover corpus as it scales to **45,000,000 logged deductive proof steps**. Using Zstandard dictionary compaction and deduplicated structural term indexing, the total compressed on-disk footprint across 45 blocks is constrained to $895.6\text{ MB}$, yielding an average of just $19.9\text{ bytes}$ per logged formal deductive step.
 
 
 ### 1. Longitudinal Corpus Metrics (Blocks 01 to 45)

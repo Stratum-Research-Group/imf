@@ -1,4 +1,4 @@
-# Paper 640: Grand Epoch Synthesis: 320 Million Certified Steps, Silicon Co-Design, and Sovereign Proof Frontiers
+# Paper 640: Grand Epoch Synthesis: 320 Million Logged Steps, Silicon Co-Design, and Sovereign Proof Frontiers
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -14,7 +14,7 @@
 We present the Grand Epoch Synthesis celebrating 320,000,000 certified deductive proof steps, unifying Blackwell SM 12.0 kernels, io_uring DMA engines, Mathlib Lean 4 proofs, and interactive non-Euclidean visualizers into a singular sovereign architecture.
 
 ### 1. Introduction and Architectural Framing
-The completion of 320 million certified proof steps marks the culmination of Phase VI in the Infinite Mathematical Foundations (IMF) program. Through meticulous co-design across hardware silicon, operating system DMA interfaces, formal mathematics, and differential geometry, IMF establishes a complete vertical stack for autonomous scientific deduction.
+The completion of 320 million logged proof steps marks the culmination of Phase VI in the Infinite Mathematical Foundations (IMF) program. Through meticulous co-design across hardware silicon, operating system DMA interfaces, formal mathematics, and differential geometry, IMF establishes a complete vertical stack for autonomous scientific deduction.
 
 ### 2. Methodological Realization
 The unified stack encompasses:

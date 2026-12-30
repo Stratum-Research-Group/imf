@@ -2,7 +2,7 @@
 ## Paper 321: Theoretical Formulation of Bijective Isometry and Determinant Preservation in Cayley Lie Group Maps
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 321 through 330 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -83,7 +83,7 @@ Autonomous formal verification at multi-million theorem scale requires bounded s
 
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive SHA-256     |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive SHA-256     |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 61      | 1,000,000      | 2.84 s         | 352,112 step/s | b8ae28cf3035...     |
 | Block 62      | 1,000,000      | 2.82 s         | 354,610 step/s | 11710378cf7d...     |

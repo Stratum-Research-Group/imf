@@ -14,7 +14,7 @@
 We present the implementation and hardware validation of `fused_blackwell_bit_dequant_gemv.cu`, demonstrating direct in-register 4-bit nibble dequantization and inner product accumulation matching PyTorch analytical baselines with sub-microsecond latency.
 
 ### 1. Introduction and Architectural Framing
-With 310 million certified proof steps logged across 310 continuous blocks, the Infinite Mathematical Foundations (IMF) cognitive architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
+With 310 million logged proof steps across 310 continuous blocks, the Infinite Mathematical Foundations (IMF) cognitive architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
 
 ### 2. Methodological Realization
 All computational routines are realized via compiled CUDA and C++ kernels in `csrc/`, and formal deductions are verified in `lean_pilot/` using Lean 4 and Mathlib.

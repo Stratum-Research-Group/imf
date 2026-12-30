@@ -1,7 +1,7 @@
 # Paper 177: Fused Poincaré Non-Linear Schrödinger Solitons and Theoretical Formulation of Gross-Pitaevskii Ground States
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -68,7 +68,7 @@ Axiom audit via `#print axioms` verified dependency strictly upon standard core 
 
 ## 4. Systems Operations and Synchronizations
 
-- Tracking ongoing certification of Block 00082 in Wave 10 Prover Fleet.
+- Tracking ongoing logging of Block 00082 in Wave 10 Prover Fleet.
 - Dual-remote push maintained across GitHub (`github/main`) and GitLab (`origin/main`).
 
 ### References

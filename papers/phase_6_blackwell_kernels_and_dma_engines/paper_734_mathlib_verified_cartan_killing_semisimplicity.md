@@ -5,7 +5,7 @@
 **Paper Type:** Formal Mathematical Logic & Lean 4 Mathlib Theorem Proving  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Machine-Checked Proof — Certified with Zero Sorry  
+**Status:** Proof Draft — Zero Sorry  
 **Verification Level:** Verified in Lean 4 (v4.33.1) & Mathlib (8,733 Modules)  
 
 ---

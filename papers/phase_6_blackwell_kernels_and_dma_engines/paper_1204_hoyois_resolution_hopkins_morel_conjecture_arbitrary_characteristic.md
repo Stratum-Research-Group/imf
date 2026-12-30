@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Hoyois' Resolution & General Base Schemes
 **Paper Type:** Advanced Motivic Synthesis — Modern Homotopy Theory
-**Status:** Certified & Machine-Verified in Lean 4
+**Status:** Draft (Lean formalisation listed, unverified)
 
 ## Abstract
 Marc Hoyois completed the Hopkins-Morel theorem by proving that the canonical morphism $\mathbb{L} \to \pi_{2*, *}(\mathbf{MGL})$ is an isomorphism over arbitrary Dedekind domains and general base schemes. This treatise analyzes Hoyois' equivariant techniques, the deformation to the normal cone, and the generation of $\mathbf{MGL}$-modules by Milnor hypersurfaces.

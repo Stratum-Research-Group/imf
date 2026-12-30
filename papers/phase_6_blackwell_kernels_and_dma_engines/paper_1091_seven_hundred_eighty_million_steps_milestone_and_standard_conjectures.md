@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We formally certify the attainment of **780,000,000 deductive mathematical steps** within the IMF MegaGym Grand Corpus across 780 sequentially archived blocks, representing **2.43750%** of the 32-billion grand target. Coinciding with this milestone, we present the structural integration of Alexander Grothendieck's Standard Conjectures on algebraic cycles, Künneth projector decompositions, and io_uring shared-memory mmap splicing within the sovereign IMF cognitive core.
 

@@ -40,7 +40,7 @@ This one-hundredth foundational monograph completes the **Interaction Model Foun
 |                             Zero Multipliers, 24 uW Active Operating Power  |
 +-----------------------------------------------------------------------------+
 | 5. MACHINE EPISTEMOLOGY:    Formal Verification in Lean 4 (Zero Axioms)     |
-|                             Paper 81-85, 88-97, 99: 100,000 Certified Steps |
+|                             Paper 81-85, 88-97, 99: 100,000 Logged Steps |
 |                             Millennium Problems, Langlands, and TQFT        |
 +=============================================================================+
 ```

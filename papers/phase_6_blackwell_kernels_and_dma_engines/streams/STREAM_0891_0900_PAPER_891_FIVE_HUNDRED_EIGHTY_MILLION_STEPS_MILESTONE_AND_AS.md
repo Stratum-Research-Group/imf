@@ -50,7 +50,7 @@ where maximal isotropy of the local Kummer subspace halves $H^1$ uncertainty, dr
 
 
 ### 3. Conclusion
-Attaining 580,000,000 certified steps establishes exact local cup product self-duality, coupling arithmetic duality theory directly with Linux 6.18 zero-copy socket splice FIFO engines.
+Attaining 580,000,000 logged steps establishes exact local cup product self-duality, coupling arithmetic duality theory directly with Linux 6.18 zero-copy socket splice FIFO engines.
 
 ---
 
@@ -271,6 +271,6 @@ The formal core encompasses 42 fully verified Lean 4 Mathlib modules:
 
 ### 2. Physical & Silicon Convergence
 
-With 580 blocks logged and 900 treatises published, IMF bridges modern arithmetic cohomology, zero-copy Linux DMA subsystems, and consumer GPU tensor execution into a unified, sovereign, machine-certified intelligence runtime.
+With 580 blocks logged and 900 treatises published, IMF bridges modern arithmetic cohomology, zero-copy Linux DMA subsystems, and consumer GPU tensor execution into a unified, sovereign, logged intelligence runtime.
 
 ---

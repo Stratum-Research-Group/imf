@@ -1,7 +1,7 @@
 # Paper 359: One Hundred Five Million Theoretical Formulation of Deductive Steps: Topological Entropy Bounds on Proof Search
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -25,7 +25,7 @@ We report the scaling of the IMF MegaGym continuous verification engine to one h
 - **Block 104:** 1,000,000 steps ($357,143\text{ steps/s}$), archive size $19.90\text{ MB}$.
 - **Block 105:** 1,000,000 steps ($352,113\text{ steps/s}$), archive size $19.89\text{ MB}$.
 
-Across all 105 blocks, the corpus comprises **$105,000,000$ machine-certified steps** with **zero unproven axioms** and **zero `sorry` placeholders**.
+Across all 105 blocks, the corpus comprises **$105,000,000$ machine-logged steps** with **zero unproven axioms** and **zero `sorry` placeholders**.
 
 ---
 

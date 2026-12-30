@@ -51,7 +51,7 @@ where the integrality of Hodge-Tate weights $w_i \in \mathbb{Z}$ and the de Rham
 
 
 ### 3. Conclusion
-Attaining 600,000,000 certified steps establishes exact de Rham purity for all parameter state spaces, directly coupling geometric Galois representations with Linux 6.18 zero-copy socket multiplexing engines.
+Attaining 600,000,000 logged steps establishes exact de Rham purity for all parameter state spaces, directly coupling geometric Galois representations with Linux 6.18 zero-copy socket multiplexing engines.
 
 ---
 
@@ -216,7 +216,7 @@ We benchmark the Linux 6.18 `io_uring` socket multiplexing hub across a syntheti
 
 
 ## Abstract
-We deliver the grand milestone synthesis of the IMF project at **600,000,000 certified deductive steps** and **920 formal scientific treatises**.
+We deliver the grand milestone synthesis of the IMF project at **600,000,000 logged deductive steps** and **920 formal scientific treatises**.
 
 
 ### 1. Cumulative Architectural Matrix
@@ -230,6 +230,6 @@ Across 44 Lean 4 Mathlib modules, 44 Blackwell SM 12.0 CUDA kernels, and 29 Linu
 
 
 ### 2. Silicon Epistemology
-With 600M certified steps logged, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.
+With 600M logged steps, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.
 
 ---

@@ -6,12 +6,12 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 ---
 
 ## Abstract
-We deliver the grand milestone synthesis of the IMF project at **630,000,000 certified deductive steps** and **950 formal scientific treatises**.
+We deliver the grand milestone synthesis of the IMF project at **630,000,000 logged deductive steps** and **950 formal scientific treatises**.
 
 ---
 
@@ -27,4 +27,4 @@ Across 47 Lean 4 Mathlib modules, 47 Blackwell SM 12.0 CUDA kernels, and 32 Linu
 ---
 
 ### 2. Silicon Epistemology
-With 630M certified steps logged, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.
+With 630M logged steps, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.

@@ -5,7 +5,7 @@
 **Paper Type:** Formal Verification & Lean 4 Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Formal Lean 4 / Mathlib Certification (0 sorry, 0 axioms beyond standard)  
+**Status:** Formal Lean 4 / Mathlib Draft (0 sorry, 0 axioms beyond standard)  
 **Verification Level:** Lean 4 v4.26.0 & Mathlib Lake Build Integrity  
 
 ---

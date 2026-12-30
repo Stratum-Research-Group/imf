@@ -168,7 +168,7 @@ We report the comprehensive microarchitectural validation of Phase VI components
 ### Sub-treatise 10: Paper 1110: Grand Corpus Synthesis: 790M Deductive Steps, 63 Verified Mathlib Modules, and the 1,110-Treatise Library
 *Source: `paper_1110_grand_corpus_synthesis_seven_hundred_ninety_million_steps.md` (132 words)*
 
-We present the formal synthesis of Milestone 790M. The IMF automated reasoning platform has certified 790,000,000 deductive mathematical steps (2.46875% of the 32B grand target) across 790 compressed blocks.
+We present the formal synthesis of Milestone 790M. The IMF automated reasoning platform has logged 790,000,000 deductive mathematical steps (2.46875% of the 32B grand target) across 790 compressed blocks.
 
 
 ### 1. Global System Inventory

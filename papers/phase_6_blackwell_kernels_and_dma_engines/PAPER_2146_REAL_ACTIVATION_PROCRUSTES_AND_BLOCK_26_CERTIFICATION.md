@@ -1,4 +1,4 @@
-# Paper 2146 — Real-Activation Procrustes Alignment & Block 26 Certification
+# Paper 2146 — Real-Activation Procrustes Alignment & Block 26 Logging
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** 2026-12-02  
@@ -31,7 +31,7 @@ Closed-form SVD Procrustes ($\mathbf{R}^* = \mathbf{U}\mathbf{V}^\top$) and Muon
 ---
 
 ## Stage 4: Critical Bottleneck & Physical Friction Diagnosis
-Pinning MegaGym to `--workers 6` sustains `1,000,000`-step certification per block while `pytest` and `.imf` v2 inference run on GPU.
+Pinning MegaGym to `--workers 6` sustains `1,000,000`-step logging per block while `pytest` and `.imf` v2 inference run on GPU.
 
 ---
 

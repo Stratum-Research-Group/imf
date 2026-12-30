@@ -1,7 +1,7 @@
 # Paper 380: One Hundred Twenty Million Theoretical Formulation of Deductive Steps: Transfinite Closure and Non-Trivial Homotopy
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -21,7 +21,7 @@ We report the scaling of the IMF MegaGym continuous verification engine to one h
 ### 1. Sealing Corpus Metrics (Blocks 116–120)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive Size        |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive Size        |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 116     | 1,000,000      | 2.84 s         | 352,113 step/s | 19.90 MB            |
 | Block 117     | 1,000,000      | 2.81 s         | 355,872 step/s | 19.89 MB            |

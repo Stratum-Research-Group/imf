@@ -14,7 +14,7 @@
 This treatise provides the comprehensive milestone synthesis for the **190 Million Step Milestone** of the Interaction Primitive Families (IMF) cognitive architecture. By linking stable homotopy theory (Adams Spectral Sequences, Thom Cobordism Rings) with custom Blackwell SM 12.0 bitplane microarchitecture and kernel-bypass Linux `io_uring` zero-copy spliced IPC buffers, we demonstrate an autonomous, sovereign computing framework capable of real-time formal deductive epistemology on consumer hardware.
 
 ### 1. Deductive Proof Scale and Theoretical Saturation
-With 190 consecutive 1M-step blocks logged on physical NVMe storage, the MegaGym prover corpus spans $190,000,000$ certified steps ($0$ sorry clauses, $0$ unproven axioms). Proof search across Blocks 186–190 establishes:
+With 190 consecutive 1M-step blocks logged on physical NVMe storage, the MegaGym prover corpus spans $190,000,000$ logged steps ($0$ sorry clauses, $0$ unproven axioms). Proof search across Blocks 186–190 establishes:
 1. **Stable Homotopy Bounds**: The Adams spectral sequence verification proves that high-frequency representation oscillations in cognitive state space vanish along a well-defined vanishing line.
 2. **Boundary-Consistent Cobordism**: Thom's cobordism classification guarantees that multi-agent consensus trajectories are topologically cobordant, preventing catastrophic topological tearing during recursive self-improvement.
 
@@ -27,7 +27,7 @@ Three production-grade kernels were developed, compiled, and benchmarked on an A
 ### 3. Sovereign Verification Baseline
 | Dimension | 185M Milestone | 190M Milestone | Delta / Progress |
 | :--- | :--- | :--- | :--- |
-| **Certified Prover Steps** | $185,000,000$ | $190,000,000$ | $+5,000,000$ steps (Blocks 186–190) |
+| **Logged Prover Steps** | $185,000,000$ | $190,000,000$ | $+5,000,000$ steps (Blocks 186–190) |
 | **Verified Research Treatises** | 479 published | 486 published | $+7$ new peer-review treatises |
 | **Lean 4 Topological Proofs** | Whitehead & Serre | Adams & Cobordism | Stable homotopy & cobordism rings |
 | **Microarchitectural Kernels** | Dynamic RoPE, Cross Gate | Flash-Decoding, SwiGLU | Fused sequence split & 3-way projection |

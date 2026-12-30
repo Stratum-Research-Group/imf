@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We investigate the mathematical architecture of the Tate Conjecture (1965). Let $X$ be a smooth projective algebraic variety over a finitely generated field $k$ (e.g. number field or finite field $\mathbb{F}_q$), with absolute Galois group $G_k = \text{Gal}(\bar{k}/k)$ and $\ell \ne \text{char}(k)$.
 

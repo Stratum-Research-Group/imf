@@ -220,7 +220,7 @@ By leveraging the optimal packing geometry of the Gosset $4_{21}$ polytope, IMF 
 
 ---
 
-### Sub-treatise 3: Paper 133: Empirical Systems Failures, Numerical Instabilities, and Formal Solutions across 47 Million Certified Proof Steps
+### Sub-treatise 3: Paper 133: Empirical Systems Failures, Numerical Instabilities, and Formal Solutions across 47 Million Logged Proof Steps
 *Source: `paper_133_empirical_systems_failures_numerical_instabilities_and_formal_solutions.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -294,7 +294,7 @@ Automated mathematical reasoning at scale presents extreme challenges at the bou
 
 ## 3. Grand Corpus Summary Table
 
-| Block Range | Certified Steps | Verification Engine | Axiom Count | Primary Failure Mode Addressed |
+| Block Range | Logged Steps | Verification Engine | Axiom Count | Primary Failure Mode Addressed |
 | :--- | :---: | :---: | :---: | :--- |
 | **Blocks 01–20** | $20,000,000$ | Lean 4.16.0 | 0 | Presburger non-linear hang |
 | **Blocks 21–35** | $15,000,000$ | Lean 4.16.0 | 0 | Multiprocessing memory exhaustion |
@@ -354,7 +354,7 @@ The MegaScale 32B Prover Gym operates as a distributed multi-core verification f
 - **Total Certified Steps**: $50,000,000$ steps
 - **Blocks Completed**: 50 blocks ($1,000,000$ steps per block)
 - **Mean Verification Throughput**: **$1,564.2\text{ steps/second}$** across the entire 50-block history
-- **Mean Wall-Clock Block Completion**: $639.3\text{ seconds}$ ($\approx 10.6\text{ minutes}$ per million certified steps)
+- **Mean Wall-Clock Block Completion**: $639.3\text{ seconds}$ ($\approx 10.6\text{ minutes}$ per million logged steps)
 - **Cryptographic Sealing**: Every block archive is hashed via SHA-256 and indexed in the persistent Grand Corpus Manifest (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`).
 
 

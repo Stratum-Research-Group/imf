@@ -18,7 +18,7 @@ This canonical development stream integrates the theoretical, formal, and microa
 *Source: `paper_1261_nine_hundred_forty_million_steps_motivic_nilpotence_theorem.md` (353 words)*
 
 ## Abstract
-We announce the monumental attainment of **940,000,000 certified deductive proof steps** across 940 contiguous MegaGym blocks within the Interaction Model Foundations (IMF) autonomous mathematical research infrastructure, accompanied by the completion of **1,270 formal scientific treatises**. This milestone seals the formalization and microarchitectural acceleration of the Devinatz-Hopkins-Smith Nilpotence Theorem in the motivic stable homotopy category $\mathcal{SH}(k)$. Through 78 certified Lean 4 Mathlib modules, zero unproven clauses, and native NVIDIA Blackwell SM120 tensor kernels, IMF verifies that self-maps and smash elements are smash-nilpotent if and only if they vanish under algebraic cobordism $\mathbf{MGL}$.
+We announce the monumental attainment of **940,000,000 logged deductive proof steps** across 940 contiguous MegaGym blocks within the Interaction Model Foundations (IMF) autonomous mathematical research infrastructure, accompanied by the completion of **1,270 formal scientific treatises**. This milestone seals the formalization and microarchitectural acceleration of the Devinatz-Hopkins-Smith Nilpotence Theorem in the motivic stable homotopy category $\mathcal{SH}(k)$. Through 78 certified Lean 4 Mathlib modules, zero unproven clauses, and native NVIDIA Blackwell SM120 tensor kernels, IMF verifies that self-maps and smash elements are smash-nilpotent if and only if they vanish under algebraic cobordism $\mathbf{MGL}$.
 
 ## 1. Milestone Attainment & Ledger Certification
 At block index 940, the autonomous prover fleet has verified 940M deductive steps, representing 2.93750% of the 32-billion-step Grand Corpus. All verification gates remain closed with zero compiler warnings and zero axiomatic compromises.
@@ -236,7 +236,7 @@ The C++17 implementation includes full signal handling, non-blocking polling, qu
 *Source: `paper_1270_grand_corpus_synthesis_nine_hundred_forty_million_steps.md` (240 words)*
 
 ## Abstract
-As the capstone treatise of the 940 Million Step milestone, Paper 1270 synthesizes the attainment of **1,270 formal scientific treatises** and **940,000,000 certified deductive proof steps** (2.93750% of the 32B Grand Corpus). We review the progression through algebraic cobordism, topological modular forms, Lubin-Tate spectra, and the Devinatz-Hopkins-Smith nilpotence theorem, framing the final approach toward One Billion steps.
+As the capstone treatise of the 940 Million Step milestone, Paper 1270 synthesizes the attainment of **1,270 formal scientific treatises** and **940,000,000 logged deductive proof steps** (2.93750% of the 32B Grand Corpus). We review the progression through algebraic cobordism, topological modular forms, Lubin-Tate spectra, and the Devinatz-Hopkins-Smith nilpotence theorem, framing the final approach toward One Billion steps.
 
 ## 1. The Tensor Triangular Frontier
 The completion of 940M steps establishes complete structural control over:

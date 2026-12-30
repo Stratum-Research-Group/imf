@@ -1,7 +1,7 @@
 # Paper 387: One Hundred Twenty-Five Million Theoretical Formulation of Deductive Steps: Super-Saturation and Fixed-Point Compactness
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -21,7 +21,7 @@ We present empirical and analytical results from sealing one hundred twenty-five
 ### 1. Sealing Corpus Metrics (Blocks 121–125)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive Size        |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive Size        |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 121     | 1,000,000      | 2.83 s         | 353,357 step/s | 19.89 MB            |
 | Block 122     | 1,000,000      | 2.81 s         | 355,872 step/s | 19.89 MB            |
@@ -42,7 +42,7 @@ which proves that any mathematical conjecture in our high-dimensional geometric 
 ---
 
 ### 3. Conclusion
-Reaching 125 million certified steps solidifies the scalability of non-Euclidean state routing, proving that formal verification graphs remain topologically compact at ultra-large scale.
+Reaching 125 million logged steps solidifies the scalability of non-Euclidean state routing, proving that formal verification graphs remain topologically compact at ultra-large scale.
 
 ### References
 

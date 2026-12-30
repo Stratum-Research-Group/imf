@@ -1,7 +1,7 @@
 # Paper 323: Sixty-Five Million Theoretical Formulation of Deductive Steps: Entropy Decay and Proof State Stabilization
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -23,7 +23,7 @@ Autonomous formal verification at multi-million theorem scale requires bounded s
 
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive SHA-256     |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive SHA-256     |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 61      | 1,000,000      | 2.84 s         | 352,112 step/s | b8ae28cf3035...     |
 | Block 62      | 1,000,000      | 2.82 s         | 354,610 step/s | 11710378cf7d...     |

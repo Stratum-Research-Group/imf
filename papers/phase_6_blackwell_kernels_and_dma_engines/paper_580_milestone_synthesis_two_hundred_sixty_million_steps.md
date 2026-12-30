@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-We synthesize the mathematical, algorithmic, and empirical achievements realized at the **260 Million Certified Deductive Steps Milestone** of the IMF project. Integrating 580 comprehensive research treatises, 128 registered microarchitectural hardware components, and a verified formal corpus spanning algebraic geometry and symplectic mechanics in Lean 4, this milestone establishes that machine-checked deductive reasoning can operate symbiotically with low-level GPU kernels and kernel-bypass DMA engines. We survey our latest additions—including Yoshida 6th-order symplectic integrators, Artin-Rees filtration stability, in-register Lanczos solvers, and Hilbert's Nullstellensatz—charting the trajectory toward the 300M milestone.
+We synthesize the mathematical, algorithmic, and empirical achievements realized at the **260 Million Logged Deductive Steps Milestone** of the IMF project. Integrating 580 comprehensive research treatises, 128 registered microarchitectural hardware components, and a verified formal corpus spanning algebraic geometry and symplectic mechanics in Lean 4, this milestone establishes that machine-checked deductive reasoning can operate symbiotically with low-level GPU kernels and kernel-bypass DMA engines. We survey our latest additions—including Yoshida 6th-order symplectic integrators, Artin-Rees filtration stability, in-register Lanczos solvers, and Hilbert's Nullstellensatz—charting the trajectory toward the 300M milestone.
 
 ---
 
@@ -25,7 +25,7 @@ We synthesize the mathematical, algorithmic, and empirical achievements realized
 |                         IMF 260M Steps Milestone Architectural Tier                                |
 +----------------------------------------------------------------------------------------------------+
 |  Formal Verification Tier (Lean 4 Core v4.18.0)                                                    |
-|  - 260,000,000 Verified Proof Steps across 260 Logged Blocks (5,220.8 MB)                          |
+|  - 260,000,000 Logged Proof Steps across 260 Logged Blocks (5,220.8 MB)                          |
 |  - Artin-Rees Lemma on Noetherian Modules (`lean/ArtinReesLemmaProof.lean`)                        |
 |  - Krull's Intersection Theorem (`lean/KrullsIntersectionTheoremProof.lean`)                      |
 |  - David Hilbert's Nullstellensatz (`lean/HilbertNullstellensatzProof.lean`)                       |

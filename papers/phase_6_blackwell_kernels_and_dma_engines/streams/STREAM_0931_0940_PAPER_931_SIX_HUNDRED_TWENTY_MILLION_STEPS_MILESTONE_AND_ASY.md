@@ -53,7 +53,7 @@ where the solvability of $P\rho(G_{\mathbb{Q}})$ guarantees automorphy on $\math
 
 
 ### 3. Conclusion
-Attaining 620,000,000 certified steps establishes the universality of cyclic base change across number fields, coupling automorphic representations directly with Linux 6.18 NUMA-aware page distributor engines.
+Attaining 620,000,000 logged steps establishes the universality of cyclic base change across number fields, coupling automorphic representations directly with Linux 6.18 NUMA-aware page distributor engines.
 
 ---
 
@@ -262,7 +262,7 @@ We document the production, cryptographic verification, and archive sealing of b
 
 
 ## Abstract
-We deliver the grand milestone synthesis of the IMF project at **620,000,000 certified deductive steps** and **940 formal scientific treatises**.
+We deliver the grand milestone synthesis of the IMF project at **620,000,000 logged deductive steps** and **940 formal scientific treatises**.
 
 
 ### 1. Cumulative Architectural Matrix
@@ -276,6 +276,6 @@ Across 46 Lean 4 Mathlib modules, 46 Blackwell SM 12.0 CUDA kernels, and 31 Linu
 
 
 ### 2. Silicon Epistemology
-With 620M certified steps logged, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.
+With 620M logged steps, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.
 
 ---

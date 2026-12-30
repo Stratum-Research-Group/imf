@@ -4,7 +4,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / B200) & Linux 6.18+ io_uring
 **Series:** Interaction Model Foundations (IMF) Mathematical Compendium
 **Paper Type:** Primary Research Report & Formal Specification
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 ---
 
@@ -44,4 +44,4 @@ where the solvability of $P\rho(G_{\mathbb{Q}})$ guarantees automorphy on $\math
 ---
 
 ### 3. Conclusion
-Attaining 620,000,000 certified steps establishes the universality of cyclic base change across number fields, coupling automorphic representations directly with Linux 6.18 NUMA-aware page distributor engines.
+Attaining 620,000,000 logged steps establishes the universality of cyclic base change across number fields, coupling automorphic representations directly with Linux 6.18 NUMA-aware page distributor engines.

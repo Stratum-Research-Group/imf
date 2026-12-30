@@ -55,7 +55,7 @@ We benchmark the Linux 6.18 `io_uring` socket multiplexing hub across a syntheti
 
 ## Abstract
 
-We deliver the grand milestone synthesis of the IMF project at **600,000,000 certified deductive steps** and **920 formal scientific treatises**.
+We deliver the grand milestone synthesis of the IMF project at **600,000,000 logged deductive steps** and **920 formal scientific treatises**.
 
 
 
@@ -83,7 +83,7 @@ Across 44 Lean 4 Mathlib modules, 44 Blackwell SM 12.0 CUDA kernels, and 29 Linu
 
 ### 2. Silicon Epistemology
 
-With 600M certified steps logged, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.
+With 600M logged steps, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.
 
 
 ## Section 4: Paper 921: Six Hundred Ten Million Steps Milestone and Asymptotic Epistemic Scaling
@@ -160,7 +160,7 @@ where the oddness condition $\det \rho(c) = -1$ guarantees cusp form modularity 
 
 ### 3. Conclusion
 
-Attaining 610,000,000 certified steps establishes the universality of Serre modularity across residual state transitions, coupling modular forms directly with Linux 6.18 multishot buffer recycling engines.
+Attaining 610,000,000 logged steps establishes the universality of Serre modularity across residual state transitions, coupling modular forms directly with Linux 6.18 multishot buffer recycling engines.
 
 
 ## Section 5: Paper 922: Blackwell SM 12.0 Serre Modularity Conductor Silicon Benchmark

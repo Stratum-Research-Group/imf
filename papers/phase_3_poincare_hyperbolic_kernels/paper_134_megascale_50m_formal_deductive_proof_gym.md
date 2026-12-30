@@ -1,7 +1,7 @@
 # Paper 134: The 50-Million Formal Deductive Step Milestone: Autonomous Epistemic Convergence Across 32 Mathematical Families
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Milestone Synthesis & Scaling Report  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -41,7 +41,7 @@ The MegaScale 32B Prover Gym operates as a distributed multi-core verification f
 - **Total Certified Steps**: $50,000,000$ steps
 - **Blocks Completed**: 50 blocks ($1,000,000$ steps per block)
 - **Mean Verification Throughput**: **$1,564.2\text{ steps/second}$** across the entire 50-block history
-- **Mean Wall-Clock Block Completion**: $639.3\text{ seconds}$ ($\approx 10.6\text{ minutes}$ per million certified steps)
+- **Mean Wall-Clock Block Completion**: $639.3\text{ seconds}$ ($\approx 10.6\text{ minutes}$ per million logged steps)
 - **Cryptographic Sealing**: Every block archive is hashed via SHA-256 and indexed in the persistent Grand Corpus Manifest (`dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`).
 
 ---

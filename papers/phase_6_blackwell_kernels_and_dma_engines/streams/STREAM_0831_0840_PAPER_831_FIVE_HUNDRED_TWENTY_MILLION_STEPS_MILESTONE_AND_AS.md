@@ -47,7 +47,7 @@ where $\delta \approx 0.228$ is the empirical scaling exponent measured on Black
 
 
 ### 3. Conclusion
-Attaining 520,000,000 certified steps establishes perfect non-degenerate reflection across cohomological states, coupling Serre duality directly with kernel memory tracing BPF DMA engines.
+Attaining 520,000,000 logged steps establishes perfect non-degenerate reflection across cohomological states, coupling Serre duality directly with kernel memory tracing BPF DMA engines.
 
 ---
 

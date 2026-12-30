@@ -5,7 +5,7 @@
 **Paper Type:** Research Treatise  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Certified Historical Milestone — 480M Steps & 800 Treatises  
+**Status:** Logged Historical Milestone — 480M Steps & 800 Treatises  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---
@@ -33,7 +33,8 @@ The scaling trajectory demonstrates continuous, uninterrupted throughput across 
 ### 2. Epistemic Scaling Across Bilinear Pairing Spaces
 
 The epistemic entropy $H(\mathcal{T}_N)$ across bilinear pairing manifolds obeys a sub-logarithmic asymptotic decay:
-$$H(\mathcal{T}_N) \propto \log(N)^{-eta} \cdot \exp\left(-rac{\gamma}{\log \log N}ight)$$
+$$H(\mathcal{T}_N) \propto \log(N)^{-eta} \cdot \exp\left(-rac{\gamma}{\log \log N}
+ight)$$
 where $eta pprox 0.342$ and $\gamma pprox 1.15$ are the empirical scaling coefficients measured on NVIDIA Blackwell SM 12.0 Tensor Cores.
 
 ---

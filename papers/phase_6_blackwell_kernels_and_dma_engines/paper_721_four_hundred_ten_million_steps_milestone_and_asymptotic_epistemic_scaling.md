@@ -5,18 +5,18 @@
 **Paper Type:** Milestone Synthesis & Scaling Report  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Certified Historical Milestone — 410M Steps & 730 Treatises  
+**Status:** Logged Historical Milestone — 410M Steps & 730 Treatises  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---
 
 ### Abstract
-We document the verification of **Cycle 410M**: 410,000,000 certified deductive mathematical proof steps generated across 410 consecutive blocks in the MegaGym corpus. We report on epistemic saturation metrics, showing power-law scaling stability ($L \propto N^{-0.076}$) across 32 mathematical domains with zero deductive drift.
+We document the verification of **Cycle 410M**: 410,000,000 logged deductive mathematical proof steps generated across 410 consecutive blocks in the MegaGym corpus. We report on epistemic saturation metrics, showing power-law scaling stability ($L \propto N^{-0.076}$) across 32 mathematical domains with zero deductive drift.
 
 ---
 
 ### 1. Scaling Dynamics at 410 Million Steps
-At 410M certified steps, the cumulative corpus encompasses:
+At 410M logged steps, the cumulative corpus encompasses:
 - Total Verified Mathematical Theorems: 410,000,000
 - Execution Blocks Completed: 410 / 32,000 (1.2812% of Grand Target)
 - Verified Mathlib Proof Modules: 25 distinct modules with zero `sorry`

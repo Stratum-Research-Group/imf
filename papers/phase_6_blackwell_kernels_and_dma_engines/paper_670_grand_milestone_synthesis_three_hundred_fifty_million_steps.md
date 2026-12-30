@@ -11,7 +11,7 @@
 ---
 
 ### Abstract
-We summarize the achievement of the 350 Million Certified Deductive Steps milestone, reviewing the complete integration of microarchitectural kernels, formal proofs, and cognitive architectures.
+We summarize the achievement of the 350 Million Logged Deductive Steps milestone, reviewing the complete integration of microarchitectural kernels, formal proofs, and cognitive architectures.
 
 ### 1. Introduction and Architectural Framing
 The completion of Treatises 661–670 and 350 million continuous deductive steps marks a monumental advancement in automated theorem proving, verified systems software, and neuromorphic geometry.

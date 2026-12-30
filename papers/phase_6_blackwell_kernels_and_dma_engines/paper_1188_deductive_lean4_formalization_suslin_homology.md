@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Interactive Formal Verification & Suslin Homology
 **Paper Type:** Technical Monograph
-**Status:** Machine-Checked Proof — Certified with Zero Sorry
+**Status:** Proof Draft — Zero Sorry
 
 ---
 

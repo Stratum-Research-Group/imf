@@ -14,7 +14,7 @@
 We evaluate multi-descriptor asynchronous DMA streaming across concurrent ring queues, demonstrating verified concurrent submission and reaping of multi-megabyte cognitive checkpoints with zero thread contention.
 
 ### 1. Introduction and Architectural Framing
-With 310 million certified proof steps logged across 310 continuous blocks, the Infinite Mathematical Foundations (IMF) cognitive architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
+With 310 million logged proof steps across 310 continuous blocks, the Infinite Mathematical Foundations (IMF) cognitive architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
 
 ### 2. Methodological Realization
 All computational routines are realized via compiled CUDA and C++ kernels in `csrc/`, and formal deductions are verified in `lean_pilot/` using Lean 4 and Mathlib.

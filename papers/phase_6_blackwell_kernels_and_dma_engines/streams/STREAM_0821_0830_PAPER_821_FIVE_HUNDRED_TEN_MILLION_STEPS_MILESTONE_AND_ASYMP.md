@@ -47,7 +47,7 @@ where $\delta \approx 0.224$ is the empirical scaling exponent measured on Black
 
 
 ### 3. Conclusion
-Attaining 510,000,000 certified steps expands machine verification to characteristic classes and index theorems, coupling algebraic K-theory directly with zero-syscall eventfd notification DMA subsystems.
+Attaining 510,000,000 logged steps expands machine verification to characteristic classes and index theorems, coupling algebraic K-theory directly with zero-syscall eventfd notification DMA subsystems.
 
 ---
 

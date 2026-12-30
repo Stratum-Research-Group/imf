@@ -204,10 +204,10 @@ Across 256 consecutive streaming passes (4,096 bytes per cycle packet, queue dep
 *Source: `paper_1180_grand_corpus_synthesis_eight_hundred_fifty_million_steps.md` (205 words)*
 
 ## Abstract
-This capstone monograph commemorates the completion of Milestone 850M (850,000,000 certified deductive proof steps across 850 blocks) and the expansion of the Interaction Model Foundations scientific compendium to **1,180 formal treatises**. Unifying Spencer Bloch's Higher Chow groups, the Bloch-Suslin complex, the full spectrum of dimensional transitions (from lower $D \le 4$ to ultra $D \ge 10^5$), and optimal activation sparsity scaling laws, IMF delivers the definitive architecture for scalable, formally certified artificial intelligence.
+This capstone monograph commemorates the completion of Milestone 850M (850,000,000 logged deductive proof steps across 850 blocks) and the expansion of the Interaction Model Foundations scientific compendium to **1,180 formal treatises**. Unifying Spencer Bloch's Higher Chow groups, the Bloch-Suslin complex, the full spectrum of dimensional transitions (from lower $D \le 4$ to ultra $D \ge 10^5$), and optimal activation sparsity scaling laws, IMF delivers the definitive architecture for scalable, formally certified artificial intelligence.
 
 ## 1. Grand Corpus Metric Summary
-* **Certified Deductive Steps**: 850,000,000 steps (850 blocks / 2.65625% of 32B Grand Corpus).
+* **Logged Deductive Steps**: 850,000,000 steps (850 blocks / 2.65625% of 32B Grand Corpus).
 * **Scientific Treatises**: 1,180 monographs across Phases I through VI.
 * **Lean 4 Mathlib Modules**: 69 certified modules (8,776 jobs, zero sorry, zero non-standard axioms).
 * **Hardware Kernels**: 69 fused NVIDIA Blackwell SM120 CUDA kernels + 26 Linux 6.18 io_uring DMA engines.

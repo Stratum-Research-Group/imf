@@ -2,7 +2,7 @@
 ## Paper 371: Machine-Certified Morse Index Theorem on Geodesic Focal Points in Parameter Spaces
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 371 through 380 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -126,7 +126,7 @@ We report the scaling of the IMF MegaGym continuous verification engine to one h
 ### 1. Sealing Corpus Metrics (Blocks 111–115)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive Size        |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive Size        |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 111     | 1,000,000      | 2.83 s         | 353,357 step/s | 19.89 MB            |
 | Block 112     | 1,000,000      | 2.84 s         | 352,113 step/s | 19.89 MB            |
@@ -473,7 +473,7 @@ We report the scaling of the IMF MegaGym continuous verification engine to one h
 ### 1. Sealing Corpus Metrics (Blocks 116–120)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive Size        |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive Size        |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 116     | 1,000,000      | 2.84 s         | 352,113 step/s | 19.90 MB            |
 | Block 117     | 1,000,000      | 2.81 s         | 355,872 step/s | 19.89 MB            |

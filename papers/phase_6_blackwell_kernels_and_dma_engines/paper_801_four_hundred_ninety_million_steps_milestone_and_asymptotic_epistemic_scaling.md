@@ -5,7 +5,7 @@
 **Paper Type:** Research Treatise  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Certified Historical Milestone — 490M Steps & 810 Treatises  
+**Status:** Logged Historical Milestone — 490M Steps & 810 Treatises  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---
@@ -39,4 +39,4 @@ where $\delta \approx 0.214$ is the empirical scaling exponent measured on Black
 ---
 
 ### 3. Conclusion
-Attaining 490,000,000 certified steps establishes an unbroken chain of verified deduction, combining global Weil reciprocity with Linux 6.18 kernel-thread SQPOLL passthrough engines.
+Attaining 490,000,000 logged steps establishes an unbroken chain of verified deduction, combining global Weil reciprocity with Linux 6.18 kernel-thread SQPOLL passthrough engines.

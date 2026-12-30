@@ -3,12 +3,12 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / 16GB) + AMD Ryzen 5 7600X  
 **Series:** Phase 6 Blackwell Kernels And Dma Engines: Grand Synthesis & The Chromatic Frontier  
 **Paper Type:** Scientific Monograph & Hardware Report  
-**Status:** Certified Formal Treatise  
+**Status:** Draft treatise  
 
 ---
 
 ## Abstract
-As the capstone treatise of the 920 Million Step milestone, Paper 1250 synthesizes the attainment of **1,250 formal scientific treatises** and **920,000,000 certified deductive proof steps** (2.87500% of the 32B Grand Corpus). We review the progression through algebraic cobordism, elliptic modular forms, and Brown-Peterson spectra, framing the final ascent toward One Billion steps.
+As the capstone treatise of the 920 Million Step milestone, Paper 1250 synthesizes the attainment of **1,250 formal scientific treatises** and **920,000,000 logged deductive proof steps** (2.87500% of the 32B Grand Corpus). We review the progression through algebraic cobordism, elliptic modular forms, and Brown-Peterson spectra, framing the final ascent toward One Billion steps.
 
 ## 1. Synthesis of the 920M Frontier
 The IMF research program has now achieved:

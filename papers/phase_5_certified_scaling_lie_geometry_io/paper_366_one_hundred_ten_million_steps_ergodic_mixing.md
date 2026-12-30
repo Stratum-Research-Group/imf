@@ -1,7 +1,7 @@
 # Paper 366: One Hundred Ten Million Theoretical Formulation of Deductive Steps: Ergodic Mixing and Fast Tactic Equipartition
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -21,7 +21,7 @@ We present empirical and analytical findings from sealing one hundred ten millio
 ### 1. Sealing Corpus Metrics (Blocks 106–110)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive Size        |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive Size        |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 106     | 1,000,000      | 2.85 s         | 350,877 step/s | 19.89 MB            |
 | Block 107     | 1,000,000      | 2.83 s         | 353,357 step/s | 19.89 MB            |

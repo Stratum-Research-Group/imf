@@ -1,7 +1,7 @@
 # Paper 431: One-Hundred-Fifty-Five Million Steps Certified: Homological Mirror Symmetry and Pushforward Invariants in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,7 +14,7 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We announce the cryptographic sealing of Milestone 155M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 155 contiguous blocks ($155,000,000$ verified proof steps) and over $3.12\text{ GB}$ of Zstandard-compressed mathematical payload, this milestone establishes an empirical synthesis rate surpassing $346,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic geometry of relative pushforward functors and their role in stabilizing speculative proof tree trajectories, connecting Kontsevich homological mirror symmetry with categorical state representations in large-scale deductive search.
+We announce the cryptographic sealing of Milestone 155M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 155 contiguous blocks ($155,000,000$ logged proof steps) and over $3.12\text{ GB}$ of Zstandard-compressed mathematical payload, this milestone establishes an empirical synthesis rate surpassing $346,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic geometry of relative pushforward functors and their role in stabilizing speculative proof tree trajectories, connecting Kontsevich homological mirror symmetry with categorical state representations in large-scale deductive search.
 
 ---
 

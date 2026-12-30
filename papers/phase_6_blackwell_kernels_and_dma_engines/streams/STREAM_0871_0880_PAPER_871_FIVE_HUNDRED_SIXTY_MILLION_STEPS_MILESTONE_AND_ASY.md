@@ -48,7 +48,7 @@ where the obstruction suppression factor scales with empirical exponent $\delta 
 
 
 ### 3. Conclusion
-Attaining 560,000,000 certified steps establishes exact cohomological bounds on Mordell-Weil ranks, coupling arithmetic Selmer sequences directly with Linux 6.18 multi-ring workstealing DMA engines.
+Attaining 560,000,000 logged steps establishes exact cohomological bounds on Mordell-Weil ranks, coupling arithmetic Selmer sequences directly with Linux 6.18 multi-ring workstealing DMA engines.
 
 ---
 
@@ -267,6 +267,6 @@ The formal core encompasses 40 fully verified Lean 4 Mathlib modules:
 
 ### 2. Physical & Silicon Convergence
 
-With 560 blocks logged and 880 treatises published, IMF delivers sovereign, machine-verified, sub-bit intelligence operating on consumer silicon with zero cloud dependencies.
+With 560 blocks logged and 880 treatises published, IMF delivers sovereign, logged, sub-bit intelligence operating on consumer silicon with zero cloud dependencies.
 
 ---

@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 ---
 
@@ -48,4 +48,4 @@ where $\dim(R_p^\square) = 4 + 3[F:\mathbb{Q}]$ fixes the dimension of the cryst
 ---
 
 ### 3. Conclusion
-Attaining 640,000,000 certified steps establishes the 2.0% milestone of the grand corpus, coupling crystalline modular lifting directly with Linux 6.18 zero-copy network TX burst engines.
+Attaining 640,000,000 logged steps establishes the 2.0% milestone of the grand corpus, coupling crystalline modular lifting directly with Linux 6.18 zero-copy network TX burst engines.

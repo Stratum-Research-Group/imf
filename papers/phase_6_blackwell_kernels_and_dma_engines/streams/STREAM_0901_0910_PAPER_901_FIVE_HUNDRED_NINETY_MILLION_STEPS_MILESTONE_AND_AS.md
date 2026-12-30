@@ -50,7 +50,7 @@ where the vanishing of the Taylor-Wiles defect $\Delta = \dim t_R - \operatornam
 
 
 ### 3. Conclusion
-Attaining 590,000,000 certified steps establishes the formal equivalence between universal deformation functors and Hecke algebras, linking modularity lifting theorems directly with Linux 6.18 page pool direct cache allocation.
+Attaining 590,000,000 logged steps establishes the formal equivalence between universal deformation functors and Hecke algebras, linking modularity lifting theorems directly with Linux 6.18 page pool direct cache allocation.
 
 ---
 
@@ -241,7 +241,7 @@ Results demonstrate $0$ TLB shootdowns and sub-10ns allocation latencies across 
 
 
 ## Abstract
-We provide a comprehensive retrospective and synthesis of the IMF milestone at **590,000,000 certified deductive steps** and **910 formal scientific treatises**.
+We provide a comprehensive retrospective and synthesis of the IMF milestone at **590,000,000 logged deductive steps** and **910 formal scientific treatises**.
 
 
 ### 1. Unified Theoretical Matrix
