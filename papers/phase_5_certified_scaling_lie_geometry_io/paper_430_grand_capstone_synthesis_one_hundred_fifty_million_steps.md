@@ -1,4 +1,4 @@
-# Paper 430: Grand Capstone Synthesis: One-Hundred-Fifty-Million Steps Certified, Discrete Bitplane Attention, and Quantum Group Crystal Routing
+# Paper 430: Grand Capstone Synthesis: One-Hundred-Fifty-Million Steps Logged, Discrete Bitplane Attention, and Quantum Group Crystal Routing
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -71,9 +71,9 @@ Expert routing across 128 Mixture-of-Polytope-Experts (MoPE) modules is formaliz
 
 ---
 
-### 3. Machine-Certified Formal Foundations
+### 3. Formal Foundations
 
-Milestone 150M is reinforced by two formal Lean 4 machine-verified proofs:
+Milestone 150M is reinforced by two formal Lean 4 proofs:
 1. **Hirzebruch-Riemann-Roch Theorem (`lean/HirzebruchRiemannRochProof.lean`)**: Formally verifies the topological index theorem equating the holomorphic Euler characteristic $\chi(X, E)$ to the top-degree cup product $\int_X \operatorname{ch}(E) \smile \operatorname{td}(T_X)$ with 0 `sorry` and 0 unproven axioms.
 2. **Hodge Index Theorem (`lean/HodgeIndexProof.lean`)**: Formally certifies that the intersection form on real primitive divisor classes orthogonal to an ample divisor on an algebraic surface is strictly negative-definite, establishing canonical signature $(1, h^{1,1} - 1)$ with 0 `sorry`.
 

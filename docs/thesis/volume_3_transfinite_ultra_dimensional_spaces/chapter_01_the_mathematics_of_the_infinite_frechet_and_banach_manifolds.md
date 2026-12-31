@@ -262,7 +262,7 @@ $$\langle F, \Phi \rangle = \int_{\Omega} \Phi(\omega) \exp\left( -\int_0^T \mat
 
 
 
-## 7. Formally Verified Deductive Foundations in Lean 4
+## 7. Deductive Foundations in Lean 4
 
 The following formal Lean 4 module establishes the algebraic invariants of continuous functional seminorm projections, inverse limits, and Cameron-Martin path shift preservation with zero unproven clauses (`0 sorry`).
 
@@ -444,7 +444,7 @@ The transition from finite Euclidean token activations $\mathbb{R}^d$ to infinit
 
 
 
-## 7. Machine-Certified Deductive Formalization in Lean 4
+## 7. Deductive Formalization in Lean 4
 
 The following formal Lean 4 module establishes the algebraic invariants of continuous functional seminorm projections, inverse limits, and Cameron-Martin path shift preservation with zero unproven clauses (`0 sorry`).
 

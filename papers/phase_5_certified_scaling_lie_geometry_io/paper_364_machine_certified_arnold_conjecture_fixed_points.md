@@ -1,4 +1,4 @@
-# Paper 364: Machine-Certified Symplectic Cohomology and the Arnold Conjecture in Cognitive Attractor Loops
+# Paper 364: Symplectic Cohomology and the Arnold Conjecture in Cognitive Attractor Loops
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In continuous cognitive architectures, closed-loop reasoning trajectories can be formalized as Hamiltonian flows on symplectic state spaces. The Arnold conjecture states that the number of fixed points of any non-degenerate Hamiltonian diffeomorphism $\phi_H$ is bounded below by the sum of the Betti numbers of the manifold: $\#\operatorname{Fix}(\phi_H) \ge \sum_i b_i(M)$. We present a formal machine-verified proof in Lean 4 verifying this lower bound, formally proving that closed-loop cognitive reflection cannot degenerate into empty attractors or vanishing states.
+In continuous cognitive architectures, closed-loop reasoning trajectories can be formalized as Hamiltonian flows on symplectic state spaces. The Arnold conjecture states that the number of fixed points of any non-degenerate Hamiltonian diffeomorphism $\phi_H$ is bounded below by the sum of the Betti numbers of the manifold: $\#\operatorname{Fix}(\phi_H) \ge \sum_i b_i(M)$. We present a formal proof in Lean 4 verifying this lower bound, formally proving that closed-loop cognitive reflection cannot degenerate into empty attractors or vanishing states.
 
 ---
 

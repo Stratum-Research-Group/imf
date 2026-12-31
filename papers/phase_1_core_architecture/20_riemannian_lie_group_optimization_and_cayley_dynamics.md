@@ -18,7 +18,7 @@ In this work, we propose and formally verify **LieRiemannianAdamW**, a dual-mani
    $$\text{Cayley}(-\eta \Omega) = \left(I + \frac{\eta}{2} \Omega\right)^{-1} \left(I - \frac{\eta}{2} \Omega\right)$$
    guaranteeing exact isometry ($R R^T = I$) and determinant preservation ($\det(R) = +1$) with zero norm divergence.
 2. **Lean 4 Formal Invariant Verification**: We formalize and prove that the Cayley transform preserves unit operator norm without external axioms (0 sorry, 0 axioms) in Lean 4 (`IMF.RiemannianAdamW`).
-3. **Formally Verified Fused 8-Bit Triton Engine**: Non-rotator parameters utilize our Cut-RSI 8-bit quantized AdamW kernel, storing first and second momentum in 2 bytes/param while avoiding dynamic range clipping via block-level scale factors.
+3. **Fused 8-Bit Triton Engine**: Non-rotator parameters utilize our Cut-RSI 8-bit quantized AdamW kernel, storing first and second momentum in 2 bytes/param while avoiding dynamic range clipping via block-level scale factors.
 4. **Gradient Activation Checkpointing**: Integrating re-entrant-free gradient activation checkpointing into `IMFOmniBlock` eliminates intermediate activation peaks, reducing backward pass VRAM overhead from $11.5\text{ GB}$ to under $2.1\text{ GB}$.
 
 ---

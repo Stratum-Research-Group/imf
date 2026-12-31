@@ -55,7 +55,7 @@ p_next = pi + dt * (force_i - damping * pi)
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the Degasperis-Procesi system parameters and Lax hierarchy are verified in `putnam_arithmetic_fuchsian_degasperis_procesi_shockpeakon_pack.py`:
 
@@ -79,7 +79,7 @@ Axiom verification confirms 0 external axioms:
 ---
 
 ## 5. Conclusion
-Cycle 197 sets an unprecedented throughput record (**$253.5\text{ Billion interactions/s}$**, **$64.61\times$ speedup**) for non-linear shockwave dynamics, machine-certified by Lean 4 Core.
+Cycle 197 sets an unprecedented throughput record (**$253.5\text{ Billion interactions/s}$**, **$64.61\times$ speedup**) for non-linear shockwave dynamics, by Lean 4 Core.
 
 ### References
 

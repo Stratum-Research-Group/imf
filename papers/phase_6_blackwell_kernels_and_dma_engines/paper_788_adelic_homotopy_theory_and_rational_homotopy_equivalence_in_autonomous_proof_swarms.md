@@ -33,7 +33,7 @@ where $X_p$ is the $p$-adic completion of $X$.
 In a distributed fleet of proof agents:
 1. **Rational Solver Swarm ($X_{\mathbb{Q}}$)**: Focuses on continuous, global relaxations, spectral approximations, and asymptotic bounds.
 2. **$p$-Adic Discrete Solvers ($X_p$)**: Focuses on discrete divisibility, congruence obstructions, and local combinatorial branches.
-3. **Adelic Pullback Reconstructor**: Merges the local solutions into a single machine-certified Lean 4 proof term by enforcing commutativity along the fracture square.
+3. **Adelic Pullback Reconstructor**: Merges the local solutions into a single Lean 4 proof term by enforcing commutativity along the fracture square.
 
 ---
 

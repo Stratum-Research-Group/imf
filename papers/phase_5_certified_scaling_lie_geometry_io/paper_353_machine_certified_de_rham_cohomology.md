@@ -1,4 +1,4 @@
-# Paper 353: Machine-Certified De Rham Cohomology Triviality in Convex Parameter Domains
+# Paper 353: De Rham Cohomology Triviality in Convex Parameter Domains
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In continuous geometric deep learning, conservative gradient fields require that every closed 1-form $df$ is exact. On topological manifolds with non-trivial holes, closed forms can fail to be exact, inducing spurious limit cycles in gradient dynamics. We present a formal machine-verified proof in Lean 4 verifying Poincaré's lemma in convex parameter regions: every closed differential form is exact ($d\omega = 0 \implies \omega = d\alpha$), proving the complete triviality of higher de Rham cohomology groups ($H^k_{\text{dR}} = 0$).
+In continuous geometric deep learning, conservative gradient fields require that every closed 1-form $df$ is exact. On topological manifolds with non-trivial holes, closed forms can fail to be exact, inducing spurious limit cycles in gradient dynamics. We present a formal proof in Lean 4 verifying Poincaré's lemma in convex parameter regions: every closed differential form is exact ($d\omega = 0 \implies \omega = d\alpha$), proving the complete triviality of higher de Rham cohomology groups ($H^k_{\text{dR}} = 0$).
 
 ---
 

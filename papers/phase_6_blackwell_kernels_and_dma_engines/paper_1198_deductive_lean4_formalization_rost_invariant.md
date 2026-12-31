@@ -1,4 +1,4 @@
-# Paper 1198: Deductive Lean 4 Formalization: Machine-Certified Invariants of the Rost Invariant and Exceptional Triality
+# Paper 1198: Deductive Lean 4 Formalization: Invariants of the Rost Invariant and Exceptional Triality
 
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Interactive Formal Verification & The Rost Invariant

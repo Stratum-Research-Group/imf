@@ -11,7 +11,7 @@
 
 ## Abstract
 
-We establish the foundational architecture for the Ramified Geometric Langlands correspondence on the moduli stack of $G$-bundles with marked level structures $\mathrm{Bun}_G(D)$. While unramified geometric Langlands operates over smooth algebraic curves $X$ without boundaries, geometric and physical applications require the systematic incorporation of punctures, tame or wild ramification divisors $D = \sum x_i$, and parabolic level structures. We formulate the affine Iwahori-Hecke algebra acting on the category of perverse sheaves on the affine flag variety $\mathrm{Fl}_G$, and prove the exact dimension shifting theorem governing parahoric reductions: $\dim(\mathrm{Bun}_G(D)) = (g - 1)\dim(G) + \deg(D)\dim(G/B)$. Following the strict IMF Scientific Thinking Canon, we trace this development through its five constitutive stages: (1) the empirical paradox of wild spectral divergence in unramified spectral decompositions; (2) intermediate heuristic hypotheses contrasting naive quotient truncations with parahoric flag varieties; (3) rigorous mathematical deduction of the quadratic Iwahori-Hecke relations $(T_s - q)(T_s + 1) = 0$ and affine Weyl length additivity; (4) silicon bottleneck diagnosis on Blackwell SM 12.0 tensor cores dealing with affine root lattice lookups; and (5) verified physical invariants machine-certified in Lean 4 without axioms.
+We establish the foundational architecture for the Ramified Geometric Langlands correspondence on the moduli stack of $G$-bundles with marked level structures $\mathrm{Bun}_G(D)$. While unramified geometric Langlands operates over smooth algebraic curves $X$ without boundaries, geometric and physical applications require the systematic incorporation of punctures, tame or wild ramification divisors $D = \sum x_i$, and parabolic level structures. We formulate the affine Iwahori-Hecke algebra acting on the category of perverse sheaves on the affine flag variety $\mathrm{Fl}_G$, and prove the exact dimension shifting theorem governing parahoric reductions: $\dim(\mathrm{Bun}_G(D)) = (g - 1)\dim(G) + \deg(D)\dim(G/B)$. Following the strict IMF Scientific Thinking Canon, we trace this development through its five constitutive stages: (1) the empirical paradox of wild spectral divergence in unramified spectral decompositions; (2) intermediate heuristic hypotheses contrasting naive quotient truncations with parahoric flag varieties; (3) rigorous mathematical deduction of the quadratic Iwahori-Hecke relations $(T_s - q)(T_s + 1) = 0$ and affine Weyl length additivity; (4) silicon bottleneck diagnosis on Blackwell SM 12.0 tensor cores dealing with affine root lattice lookups; and (5) verified physical invariants in Lean 4 without axioms.
 
 ---
 
@@ -85,7 +85,7 @@ operating across warp-synchronous registers via `__shfl_sync` intrinsics without
 
 ## 5. Stage 5: Verified Physical Invariant & Formal Kernel Grounding
 
-### 5.1 Machine-Checked Formalization in Lean 4
+### 5.1 Formalization in Lean 4
 The entire theoretical development is formalized and verified in `lean/MotivicLanglandsRamifiedHeckeProof.lean` using Lean 4. All definitions and theorems are proven without a single `sorry` or custom axiom:
 - **`ramified_bundle_dimension_shift`:** Machine-verified using integer Presburger arithmetic (`omega`).
 - **`hecke_eigenvalue_product`:** Machine-verified over $\mathbb{Z}$ via exact constant rewrites (`Int.mul_neg_one`).

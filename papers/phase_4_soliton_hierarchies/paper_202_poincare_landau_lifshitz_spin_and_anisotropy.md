@@ -66,7 +66,7 @@ s_next = s_next / norm(s_next)
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing continuous spin dimensionality and conserved charge hierarchies are verified in `putnam_arithmetic_fuchsian_landau_lifshitz_spin_pack.py`:
 

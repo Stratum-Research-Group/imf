@@ -43,7 +43,7 @@ The IMF paradigm restores mathematical discipline to neural computing by establi
    • Symmetric Associative Outer Product          • Lie-Algebraic Split (Sym² ⊕ ∧²)
    • Empirically Prone to Reversal Curse          • Structurally Phase-Inverted Flow
    • Unbounded Distractor Noise Accumulation      • Localized Virtual Grid Metric
-   • Heuristic Engineering / Unverified           • Formally Verified in Lean 4
+   • Heuristic Engineering / Unverified           • in Lean 4
 ```
 
 ---
@@ -82,7 +82,7 @@ Current agentic workflows suffer from degradation when attempting multi-step log
 ### 3.3 Automated Scientific Discovery and Theorem Proving
 Automated theorem proving in systems like Lean 4, Isabelle, and Coq requires exploring search trees where directionality is absolute:
 - **Proof Search Traversal**: By modeling directed transitions via skew-symmetric channels, proof-search models can evaluate goal-directed inference while penalizing backwards circular steps.
-- **Formally Verified Sector Algebra**: Because IMF's algebraic decomposition is formally verified in Lean 4 without external Mathlib dependencies, the formal properties of the operator are mathematically proven.
+- **Sector Algebra**: Because IMF's algebraic decomposition is formally verified in Lean 4 without external Mathlib dependencies, the formal properties of the operator are mathematically proven.
 
 ### 3.4 Hardware-Efficient Edge AI and Neuromorphic Computing
 Edge deployment requires disciplined compute and memory bounds:

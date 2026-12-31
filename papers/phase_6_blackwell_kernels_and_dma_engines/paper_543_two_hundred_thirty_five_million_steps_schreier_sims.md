@@ -1,4 +1,4 @@
-# Paper 543: Two-Hundred-Thirty-Five Million Steps Certified: Schreier-Sims Permutation Chains and Clifford Representation Bundles in MegaGym
+# Paper 543: Two-Hundred-Thirty-Five Million Steps Logged: Schreier-Sims Permutation Chains and Clifford Representation Bundles in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -14,7 +14,7 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We record the machine-verified formal certification of the 235-millionth deductive proof step within the IMF MegaGym continuous verification environment. Spanning 235 contiguous 1,000,000-step blocks stored under cryptographic SHA-256 Merkle chain verification on NVMe storage, this milestone establishes that finite permutation representations admit polynomial Schreier-Sims stabilizer towers and that irreducible group representations decompose under normal subgroup restriction into transitive Clifford orbits. Contextualized within Kevin Buzzard's Lean 4 formalization initiatives and the Liquid Tensor Experiment, we establish that cognitive parameter manifolds can be factorized into provably stable permutation chains.
+We record the formal certification of the 235-millionth deductive proof step within the IMF MegaGym continuous verification environment. Spanning 235 contiguous 1,000,000-step blocks stored under cryptographic SHA-256 Merkle chain verification on NVMe storage, this milestone establishes that finite permutation representations admit polynomial Schreier-Sims stabilizer towers and that irreducible group representations decompose under normal subgroup restriction into transitive Clifford orbits. Contextualized within Kevin Buzzard's Lean 4 formalization initiatives and the Liquid Tensor Experiment, we establish that cognitive parameter manifolds can be factorized into provably stable permutation chains.
 
 ### 1. Scale and Deductive Throughput
 The formal verification of Blocks 231 through 235 was executed on sovereign consumer hardware (AMD Ryzen 5 7600X, NVIDIA RTX 5060 Ti 16GB GDDR7, Linux 6.18, Lean 4 `v4.18.0`). Each block consists of exactly $1,000,000$ formalised theorems over Euclidean subgroup lattices, Schreier-Sims base points, and Clifford orbit dimensions:

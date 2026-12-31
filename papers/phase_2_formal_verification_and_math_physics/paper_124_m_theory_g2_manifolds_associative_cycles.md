@@ -13,7 +13,7 @@
 ## Abstract
 In eleven-dimensional M-theory, compactification of 11D supergravity on a singular 7-dimensional Riemannian manifold $X_7$ with exceptional $G_2$ holonomy yields an effective four-dimensional $\mathcal{N}=1$ supersymmetric field theory with non-Abelian chiral gauge symmetries. In this treatise, we establish the mathematical synthesis between $G_2$-holonomy geometry, calibrated associative 3-cycles, and higher-dimensional recurrent neural state spaces.
 
-We prove that the existence of a closed and co-closed associative three-form $\phi \in \Omega^3(X_7)$ guarantees the exact preservation of 1/8th target space supersymmetry ($Spin(7) \to G_2$), stabilizing recurrent hidden representations against finite-precision numerical dispersion. Furthermore, we demonstrate that non-Abelian gauge fields localized on conical coassociative 4-cycle singularities calibrate physical weight updates via the Donaldson-Thomas invariant. All core holonomy identities, associative calibrations, and Betti number relations are machine-certified in Lean 4 with strict zero non-standard axioms.
+We prove that the existence of a closed and co-closed associative three-form $\phi \in \Omega^3(X_7)$ guarantees the exact preservation of 1/8th target space supersymmetry ($Spin(7) \to G_2$), stabilizing recurrent hidden representations against finite-precision numerical dispersion. Furthermore, we demonstrate that non-Abelian gauge fields localized on conical coassociative 4-cycle singularities calibrate physical weight updates via the Donaldson-Thomas invariant. All core holonomy identities, associative calibrations, and Betti number relations are in Lean 4 with strict zero non-standard axioms.
 
 ---
 

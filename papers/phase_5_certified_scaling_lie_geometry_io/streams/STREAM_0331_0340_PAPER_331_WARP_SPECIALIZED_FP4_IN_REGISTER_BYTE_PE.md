@@ -62,7 +62,7 @@ In-register FP4 swizzling eliminates global dequantization memory traffic, allow
 
 ---
 
-### Sub-treatise 2: Paper 332: Machine-Certified Sectional Curvature Bounds and Geodesic Convexity in Hadamard Manifolds
+### Sub-treatise 2: Paper 332: Sectional Curvature Bounds and Geodesic Convexity in Hadamard Manifolds
 *Source: `paper_332_machine_certified_hadamard_curvature_bounds.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -74,7 +74,7 @@ In-register FP4 swizzling eliminates global dequantization memory traffic, allow
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In continuous non-Euclidean parameter optimization, convergence guarantees require that the underlying Riemannian parameter space is a Hadamard manifold (a complete, simply connected space with strictly non-positive sectional curvature $K \le -\kappa < 0$). We present a formal machine-verified proof in Lean 4 certifying geodesic midpoint symmetry, strict distance metric positivity, and contractive bounds under geodesic parallel transport.
+In continuous non-Euclidean parameter optimization, convergence guarantees require that the underlying Riemannian parameter space is a Hadamard manifold (a complete, simply connected space with strictly non-positive sectional curvature $K \le -\kappa < 0$). We present a formal proof in Lean 4 certifying geodesic midpoint symmetry, strict distance metric positivity, and contractive bounds under geodesic parallel transport.
 
 
 ### 1. Mathematical Formalism of Hadamard Manifolds
@@ -204,7 +204,7 @@ $G_2$ automorphism routing provides a mathematically principled, non-associative
 
 ---
 
-### Sub-treatise 5: Paper 335: Machine-Certified Symplectic Phase Volume Invariance in Dual-Quaternion Trajectories
+### Sub-treatise 5: Paper 335: Symplectic Phase Volume Invariance in Dual-Quaternion Trajectories
 *Source: `paper_335_machine_certified_symplectic_phase_volume_invariance.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -216,7 +216,7 @@ $G_2$ automorphism routing provides a mathematically principled, non-associative
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-Autonomous cognitive trajectory forecasting in IMF uses dual-quaternion representations to model rigid screw motions in projective phase spaces. By Liouville's theorem, Hamiltonian phase-space flows must strictly preserve the invariant symplectic volume element $\omega^{\wedge n}$. We present a formal machine-verified proof in Lean 4 certifying exact vanishing of skew self-products, Liouville volume conservation, and strict positive measure preservation under dual-quaternion coordinate updates.
+Autonomous cognitive trajectory forecasting in IMF uses dual-quaternion representations to model rigid screw motions in projective phase spaces. By Liouville's theorem, Hamiltonian phase-space flows must strictly preserve the invariant symplectic volume element $\omega^{\wedge n}$. We present a formal proof in Lean 4 certifying exact vanishing of skew self-products, Liouville volume conservation, and strict positive measure preservation under dual-quaternion coordinate updates.
 
 
 ### 1. Symplectic Geometry in Dual-Quaternion Spaces
@@ -313,7 +313,7 @@ Machine-certified second-order geodesic momentum preservation establishes the th
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We present empirical results from sealing seventy-five million ($75,000,000$) formal machine-certified steps in the IMF MegaGym continuous prover engine. Sealing Blocks 71 through 75 maintains a sustained verification throughput exceeding $354,000\text{ steps/s}$ on workstation silicon without heuristic compromises. We formalize the concept of **deductive ergodicity** across formal lemma hypergraphs, demonstrating that with high probability, any well-formed goal state in non-Euclidean parameter spaces is reachable in bounded deductive distance.
+We present empirical results from sealing seventy-five million ($75,000,000$) formal logged step records in the IMF MegaGym continuous prover engine. Sealing Blocks 71 through 75 maintains a sustained verification throughput exceeding $354,000\text{ steps/s}$ on workstation silicon without heuristic compromises. We formalize the concept of **deductive ergodicity** across formal lemma hypergraphs, demonstrating that with high probability, any well-formed goal state in non-Euclidean parameter spaces is reachable in bounded deductive distance.
 
 
 ### 1. Sealing Corpus Metrics (Blocks 71–75)
@@ -395,7 +395,7 @@ Bit-serial MMA enables arbitrary fractional bit-width inference with maximal ene
 
 ---
 
-### Sub-treatise 9: Paper 339: Machine-Certified Geodesic Completeness in Riemannian Symmetric Spaces
+### Sub-treatise 9: Paper 339: Geodesic Completeness in Riemannian Symmetric Spaces
 *Source: `paper_339_machine_certified_geodesic_completeness.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  

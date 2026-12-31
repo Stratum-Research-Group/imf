@@ -17,7 +17,7 @@ This grand synthesis celebrates the historic achievement of **Cycle 420M**: 420,
 
 ### 1. Corpus Telemetry at Cycle 420M
 Across 420 consecutive 1,000,000-step MegaGym execution blocks:
-- **Total Certified Proof Steps:** 420,000,000
+- **Total Logged Proof Steps:** 420,000,000
 - **Total Execution Blocks Completed:** 420 / 32,000 (1.3125%)
 - **Verified Mathlib Modules:** 26 certified modules with zero `sorry`
 - **Sustained Deductive Velocity:** 320,512 steps/sec on AMD Ryzen 5 7600X

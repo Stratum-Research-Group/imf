@@ -1,4 +1,4 @@
-# Paper 508: Two-Hundred-Ten Million Steps Certified: The Tits Alternative and Nielsen-Schreier Towers in MegaGym
+# Paper 508: Two-Hundred-Ten Million Steps Logged: The Tits Alternative and Nielsen-Schreier Towers in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  

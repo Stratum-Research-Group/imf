@@ -1,5 +1,5 @@
 # Unified Development Stream: Papers 631–640
-## Paper 631: Three Hundred Twenty Million Certified Steps Milestone and Asymptotic Epistemic Scaling
+## Paper 631: Three Hundred Twenty Million Logged Steps Milestone and Asymptotic Epistemic Scaling
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Document Type:** Unified Pairwise Consolidated Development Stream  
@@ -14,7 +14,7 @@ This canonical development stream integrates the theoretical, formal, and microa
 
 ---
 
-### Sub-treatise 1: Paper 631: Three Hundred Twenty Million Certified Steps Milestone and Asymptotic Epistemic Scaling
+### Sub-treatise 1: Paper 631: Three Hundred Twenty Million Logged Steps Milestone and Asymptotic Epistemic Scaling
 *Source: `paper_631_three_hundred_twenty_million_steps_milestone_and_asymptotic_epistemic_scaling.md` (297 words)*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -82,7 +82,7 @@ Monograph 632 validates the microarchitectural supremacy of fused rotary transfo
 
 ---
 
-### Sub-treatise 3: Paper 633: Machine-Certified Orthogonal Projector Decomposition in Mathlib
+### Sub-treatise 3: Paper 633: Orthogonal Projector Decomposition in Mathlib
 *Source: `paper_633_mathlib_verified_orthogonal_projector_decomposition.md` (289 words)*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -119,7 +119,7 @@ Monograph 633 formally verifies the algebraic bedrock governing subspace project
 
 ---
 
-### Sub-treatise 4: Paper 634: Machine-Certified Idempotent Projector Product Orthogonality and Trace Invariants
+### Sub-treatise 4: Paper 634: Idempotent Projector Product Orthogonality and Trace Invariants
 *Source: `paper_634_mathlib_verified_idempotent_trace_and_orthogonality.md` (276 words)*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  

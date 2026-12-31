@@ -38,7 +38,7 @@ The MegaScale 32B Prover Gym operates as a distributed multi-core verification f
 ```
 
 ### 1.1 Step-Rate Empirical Scaling Across Blocks 01–50
-- **Total Certified Steps**: $50,000,000$ steps
+- **Total Logged Steps**: $50,000,000$ steps
 - **Blocks Completed**: 50 blocks ($1,000,000$ steps per block)
 - **Mean Verification Throughput**: **$1,564.2\text{ steps/second}$** across the entire 50-block history
 - **Mean Wall-Clock Block Completion**: $639.3\text{ seconds}$ ($\approx 10.6\text{ minutes}$ per million logged steps)

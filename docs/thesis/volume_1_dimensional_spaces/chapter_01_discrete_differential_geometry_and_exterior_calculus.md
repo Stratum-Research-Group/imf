@@ -1480,7 +1480,7 @@ private:
 
 The fundamental algebraic structures of Discrete Exterior Calculus are modeled using the **Lean 4 Interactive Theorem Prover** and Mathlib. The code listing below serves as an illustrative structural specification (rather than a standalone committed kernel module), demonstrating:
 1. Exact nilpotency of boundary and coboundary operators $\partial^2 = 0$ and $\mathbf{d}^2 = 0$ under chain complex assumptions.
-2. Hodge star involutive sign duality in 4-dimensional Riemannian manifolds: $\star \circ \star = \operatorname{id}$ (fully kernel-certified in `Pilot.HodgeStarDuality` without custom axioms).
+2. Hodge star involutive sign duality in 4-dimensional Riemannian manifolds: $\star \circ \star = \operatorname{id}$ (fully in `Pilot.HodgeStarDuality` without custom axioms).
 3. Orthogonality of the discrete Hodge-Helmholtz direct sum decomposition, which takes the codifferential adjoint property and coboundary nilpotency ($d^2 = 0$) as assumed formal hypotheses.
 
 ```lean
@@ -1697,8 +1697,8 @@ We model directed token-to-token affinities as a **discrete 1-form** $A \in C^1(
 | Boundary Nilpotency (partial^2 = 0)| Chain Complex Axiom Schema | Relational Hypothesis (Lean 4)   |
 | Coboundary Nilpotency (d^2 = 0)    | Exact Machine Identity     | C++20 CSR Sparse Matrix Test     |
 | Discrete Stokes' Equality          | Algebraic Tautology        | Analytic Proof (Theorem 1.3)     |
-| Hodge Star Involution (4D)         | Formally Verified Theorem  | Lean 4 (`hodge_sign_four_two`)   |
-| Hodge Orthogonal Tri-Split         | Formally Verified Theorem  | Lean 4 (`self_dual_anti_self_dual_orthogonal`) |
+| Hodge Star Involution (4D)         | Theorem  | Lean 4 (`hodge_sign_four_two`)   |
+| Hodge Orthogonal Tri-Split         | Theorem  | Lean 4 (`self_dual_anti_self_dual_orthogonal`) |
 | Cotangent Positive Semi-Definite   | Verified Matrix Theorem    | Spectral Proof (Theorem 1.6)     |
 | Shared-Ring Direct DMA           | Operational Subsystem      | Linux 6.18 `io_uring` Zero-Copy  |
 | Hardware Warp Intrinsics           | SM 12.0 Blackwell Verified | CUDA 12.8 Warp Cooperative Asm   |

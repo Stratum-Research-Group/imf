@@ -14,7 +14,7 @@
 
 ## Abstract
 
-Langlands' *Beyond Endoscopy* proposal provides the grand architectural blueprint for establishing the principle of functoriality in its full generality. Rather than comparing trace formulas between different groups, Beyond Endoscopy inserts automorphic $L$-functions $L(s, \pi, r)$ into the trace formula as weight factors and applies Poisson summation over conjugacy classes to isolate representations possessing poles at $s = 1$—the exact spectral criterion certifying that $\pi$ originates via functorial lifting from an $L$-group homomorphism. In this paper, we establish the machine-certified foundations of Beyond Endoscopy and the Braverman-Kazhdan / Sakellaridis-Venkatesh geometric monodromy sieve on $\operatorname{Bun}_G$ in Lean 4 without custom axioms or approximations. We formally verify the functorial pole criterion $\pi \text{ functorial} \iff \operatorname{ord}_{s=1} L(s, \pi, r) \ge 1$, the geometric decomposition of Poisson-summed orbital integrals into unipotent residue terms and regular semisimple distributions, the exact vanishing of non-functorial residues, and the non-negativity of intersection cohomology degree shifts. On the physical silicon front, we implement a warp-synchronous Beyond Endoscopy orbital contraction kernel on NVIDIA Blackwell SM 12.0, achieving sustained compute throughput exceeding 46,050 GFLOPS and sub-microsecond io_uring direct-DMA ring throughput of 12.7 Million events/sec.
+Langlands' *Beyond Endoscopy* proposal provides the grand architectural blueprint for establishing the principle of functoriality in its full generality. Rather than comparing trace formulas between different groups, Beyond Endoscopy inserts automorphic $L$-functions $L(s, \pi, r)$ into the trace formula as weight factors and applies Poisson summation over conjugacy classes to isolate representations possessing poles at $s = 1$—the exact spectral criterion certifying that $\pi$ originates via functorial lifting from an $L$-group homomorphism. In this paper, we establish the foundations of Beyond Endoscopy and the Braverman-Kazhdan / Sakellaridis-Venkatesh geometric monodromy sieve on $\operatorname{Bun}_G$ in Lean 4 without custom axioms or approximations. We formally verify the functorial pole criterion $\pi \text{ functorial} \iff \operatorname{ord}_{s=1} L(s, \pi, r) \ge 1$, the geometric decomposition of Poisson-summed orbital integrals into unipotent residue terms and regular semisimple distributions, the exact vanishing of non-functorial residues, and the non-negativity of intersection cohomology degree shifts. On the physical silicon front, we implement a warp-synchronous Beyond Endoscopy orbital contraction kernel on NVIDIA Blackwell SM 12.0, achieving sustained compute throughput exceeding 46,050 GFLOPS and sub-microsecond io_uring direct-DMA ring throughput of 12.7 Million events/sec.
 
 ---
 
@@ -41,7 +41,7 @@ Truncate test functions $f_s$ outside a compact ball in the Lie algebra and eval
 - *Pros:* Avoids divergent non-tempered integrals.
 - *Cons:* Destroys the Poisson summation formula; violates functional equations; introduces artificial cutoff dependencies.
 
-### 2.2 Hypothesis B: Machine-Certified Braverman-Kazhdan Exotic Spherical Sieve
+### 2.2 Hypothesis B: Braverman-Kazhdan Exotic Spherical Sieve
 Replace classical test functions with exotic spherical Schwartz kernels $\Phi_s \in \mathcal{S}(G(\mathbb{A}))$ defined via geometric Langlands kernels on affine spherical embeddings $X \supset G$.
 The pole at $s = 1$ is extracted via intersection cohomology sheaves $\operatorname{IC}(X, \mathcal{L})$ with exact integer degree shifts.
 - *Pros:* Restores exact non-abelian Poisson summation; isolates unipotent boundary singularities into algebraic intersection numbers; fully verifiable in Lean 4.
@@ -97,7 +97,7 @@ acting on perverse sheaves on the affine Grassmannian $\operatorname{Gr}_G$. The
 
 ## 5. Stage 5: Verified Physical Invariant & Formal Kernel Grounding
 
-### 5.1 Lean 4 Machine-Checked Theorems
+### 5.1 Lean 4 Theorems
 
 All theorems in `lean/MotivicLanglandsBeyondEndoscopyProof.lean` compile with **0 axioms** and **0 sorry**:
 1. **Functorial Lifting Pole Equivalence:**

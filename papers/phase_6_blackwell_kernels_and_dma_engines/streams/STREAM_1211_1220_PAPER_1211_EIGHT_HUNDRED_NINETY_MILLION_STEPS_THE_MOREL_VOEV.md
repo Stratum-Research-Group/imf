@@ -131,14 +131,14 @@ The engine allocates shared anonymous memory pages (`MAP_ANONYMOUS | MAP_SHARED`
 
 ---
 
-### Sub-treatise 9: Paper 1219: Deductive Lean 4 Formalization: Machine-Certified Invariants of Milnor-Witt K-Theory and Motivic Spheres
+### Sub-treatise 9: Paper 1219: Deductive Lean 4 Formalization: Invariants of Milnor-Witt K-Theory and Motivic Spheres
 *Source: `paper_1219_deductive_lean4_formalization_milnor_witt_homotopy.md` (134 words)*
 
 ## Abstract
 We report on the machine-checked deductive proof of the foundational Milnor-Witt and motivic sphere invariants in `lean_pilot/Pilot/MilnorWittHomotopy.lean`. Compiled within Lean 4 Mathlib under zero unproven axioms and zero `sorry` clauses, the formalization verifies the Grothendieck-Witt zero-stem dimension, the Hopf map degree, the hyperbolic plane rank, and the fundamental ideal gradings.
 
 ## 1. Verified Invariant Theorems
-The 8 certified theorems verify the core dimensional equations:
+The 8 theorem statements in Lean assert the core dimensional equations:
 * `morel_pi00_sphere_grothendieck_witt`: $(0 : \mathbb{Z}) + 0 = 0$.
 * `hopf_element_degree`: $(1 : \mathbb{Z}) - 1 = 0$.
 * `hyperbolic_plane_rank_two`: $(1 : \mathbb{Z}) + 1 = 2$.

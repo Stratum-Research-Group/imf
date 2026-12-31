@@ -116,7 +116,7 @@ The integration of Monster Moonshine vertex operator algebras provides an analyt
 
 ---
 
-### Sub-treatise 2: Paper 392: Machine-Certified Gromov-Witten Axiomatics and Quantum Cohomology Rings
+### Sub-treatise 2: Paper 392: Gromov-Witten Axiomatics and Quantum Cohomology Rings
 *Source: `paper_392_machine_certified_gromov_witten_axiomatics.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -329,7 +329,7 @@ The cumulative corpus properties across all 130 logged blocks are summarized bel
 
 | Metric | 120M Horizon (Block 120) | 125M Horizon (Block 125) | 130M Horizon (Block 130) |
 | :--- | :--- | :--- | :--- |
-| **Total Certified Steps** | $120,000,000$ | $125,000,000$ | **$130,000,000$** |
+| **Total Logged Steps** | $120,000,000$ | $125,000,000$ | **$130,000,000$** |
 | **Cumulative Payload** | $2,391.2\text{ MB}$ | $2,525.2\text{ MB}$ | **$2,624.6\text{ MB}$** |
 | **Mean Sealing Velocity** | $355,700\text{ steps/s}$ | $314,576\text{ steps/s}$ | **$314,500\text{ steps/s}$** |
 | **Kernel Axiom Invariants** | $0$ sorry / $0$ axioms | $0$ sorry / $0$ axioms | **$0$ sorry / $0$ axioms** |
@@ -450,7 +450,7 @@ Benchmarked on an NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0, CUDA 12.8):
 
 ---
 
-### Sub-treatise 6: Paper 396: Machine-Certified Seiberg-Witten Invariants on Smooth 4-Manifolds
+### Sub-treatise 6: Paper 396: Seiberg-Witten Invariants on Smooth 4-Manifolds
 *Source: `paper_396_machine_certified_seiberg_witten_invariants.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -683,7 +683,7 @@ The McKay correspondence provides an algebraically invariant topology for MoE ex
 
 ---
 
-### Sub-treatise 9: Paper 399: Machine-Certified Hitchin System Integrability on Moduli Spaces of Higgs Bundles
+### Sub-treatise 9: Paper 399: Hitchin System Integrability on Moduli Spaces of Higgs Bundles
 *Source: `paper_399_machine_certified_hitchin_system_integrability.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  

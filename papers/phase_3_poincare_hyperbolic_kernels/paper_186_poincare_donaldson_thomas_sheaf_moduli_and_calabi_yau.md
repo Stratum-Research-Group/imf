@@ -50,7 +50,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Donaldson-Thomas Invariants
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_donaldson_thomas_calabi_yau_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_donaldson_thomas_calabi_yau_pack.py`:
 
 1. **`dt_moduli_index_pos`**: Strictly positive lower bound and non-degeneracy of the Donaldson-Thomas moduli index.
 2. **`behrend_weight_symmetry`**: Bilateral symmetry of Behrend micro-local Euler characteristic pairings.

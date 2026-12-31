@@ -56,7 +56,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Bogomol'nyi Bounds
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_skyrme_topological_solitons_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_skyrme_topological_solitons_pack.py`:
 
 1. **`skyrme_energy_pos`**: Strictly positive lower bound on Skyrme energy index on non-trivial topological field configurations.
 2. **`bogomolnyi_bound_monotonic`**: Monotonicity and positivity of the Bogomol'nyi lower bound $E \ge 12 |\mathcal{Q}|$.

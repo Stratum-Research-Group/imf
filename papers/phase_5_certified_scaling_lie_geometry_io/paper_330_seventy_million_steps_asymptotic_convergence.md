@@ -26,7 +26,7 @@ The continuous daemon executed and logged Blocks 66 through 70 into immutable zs
 - **Block 69:** 1,000,000 steps ($346,021\text{ steps/s}$), archive size $19.90\text{ MB}$.
 - **Block 70:** 1,000,000 steps ($350,877\text{ steps/s}$), archive size $19.90\text{ MB}$.
 
-Across all 70 blocks, the total verified corpus contains **$70,000,000$ machine-certified steps** with **zero `sorry` placeholders** and **zero unproven axioms**.
+Across all 70 blocks, the total verified corpus contains **$70,000,000$ logged step records** with **zero `sorry` placeholders** and **zero unproven axioms**.
 
 ---
 

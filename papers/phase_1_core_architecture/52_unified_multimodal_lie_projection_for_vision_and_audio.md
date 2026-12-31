@@ -152,7 +152,7 @@ theorem rotate2d_norm_scaled (v : Vec2) :
   dsimp
   ring
 
--- Zero Axioms, Zero Sorries Certified
+-- No `sorry`; axiom dependencies recorded in AXIOMS.md
 #print axioms rotate2d_norm_scaled
 
 end IMFMultimodalLie

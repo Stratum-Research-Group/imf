@@ -113,7 +113,7 @@ To overcome these bottlenecks, we architected:
 
 ## 5. Stage 5: Verified Physical Invariant & Formal Kernel Grounding
 
-### 5.1 Lean 4 Machine-Checked Theorems
+### 5.1 Lean 4 Theorems
 
 All structural and dimensional invariants have been mechanically proven in Lean 4 without axioms or approximations (`lean/MotivicLanglandsGeometricEisensteinProof.lean`):
 

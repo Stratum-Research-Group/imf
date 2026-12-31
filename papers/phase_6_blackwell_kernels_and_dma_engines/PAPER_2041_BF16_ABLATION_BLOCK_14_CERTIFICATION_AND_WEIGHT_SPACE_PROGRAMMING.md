@@ -28,7 +28,7 @@ Executed via `scripts/automate_megagym_epoch.py` (`imf.run_megagym_32b --blocks 
 - **Elapsed Time & Rate:** **`886.8s`** (**`1,127.6 steps/s`**).
 - **Archive:** `dist/gym_32b_corpus/block_00014.tar.zst` (`24.18 MB`), `SHA-256: 58e2ebfb6324e51dea12fc1ab5b5c8fb495d7708eddf1a8fa76225d204ab6079`.
 
-## 5. Stage 5: Machine-Checked Lean 4 Invariants (`lean/MotivicWildDeRhamStokesModuliProof.lean`)
+## 5. Stage 5: Lean 4 Invariants (`lean/MotivicWildDeRhamStokesModuliProof.lean`)
 Verified under `lean -j 1` (`0 sorry`, `-- imf:keep-core`):
 - `wild_moduli_ge_tame`: Proves wild de Rham moduli dimension bounds tame moduli dimension (`dim_curve * rank_bundle^2 <= moduli_dim`).
 - `tame_stokes_zero`: Proves exact reduction to tame moduli dimension when `stokes_jumps = 0`.

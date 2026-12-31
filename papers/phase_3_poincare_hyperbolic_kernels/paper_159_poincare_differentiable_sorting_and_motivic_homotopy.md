@@ -46,7 +46,7 @@ The stable motivic homotopy category $\mathcal{SH}(k)$ is endowed with the **sli
 
 1. **$\mathbb{A}^1$-Homotopy Invariance**:
    $$\forall c, d \in \mathbb{N}, \quad F(d + 1) = F(d) = c$$
-   *(Certified Zero Axioms)*
+   *(No `sorry`; axiom dependencies in AXIOMS.md)*
 
 2. **Motivic Cobordism $\text{MGL}$ Orientation**:
    $$2w = w + w \quad \land \quad \operatorname{orientation}(\text{MGL}) = \text{true}$$
@@ -58,11 +58,11 @@ The stable motivic homotopy category $\mathcal{SH}(k)$ is endowed with the **sli
 
 4. **Milnor $K$-Theory to Motivic Cohomology Isomorphism**:
    $$K_n^M(k) \otimes \mathbb{Z}/m \cong H^{n,n}(\operatorname{Spec} k, \mathbb{Z}/m)$$
-   *(Certified Zero Axioms)*
+   *(No `sorry`; axiom dependencies in AXIOMS.md)*
 
 5. **Motivic Steenrod Algebra Duality**:
    $$\operatorname{bidegree}(P^d) = (2d, d) \implies \operatorname{deg}_1 = 2 \operatorname{deg}_2$$
-   *(Certified Zero Axioms)*
+   *(No `sorry`; axiom dependencies in AXIOMS.md)*
 
 ---
 

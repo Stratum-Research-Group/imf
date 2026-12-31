@@ -49,7 +49,7 @@ By fusing the phase rotation, global cache commit, and causal slice dot-product 
 
 ---
 
-### 3. Lean 4 Core Machine-Certified Formal Deductions
+### 3. Lean 4 Core Formal Deductions
 
 In `imf/putnam_rigid_analytic_geometry_pack.py`, five cornerstone theorems in rigid analytic geometry and $p$-adic Hodge theory were certified under Lean 4 Core with 100% Zero External Axioms:
 

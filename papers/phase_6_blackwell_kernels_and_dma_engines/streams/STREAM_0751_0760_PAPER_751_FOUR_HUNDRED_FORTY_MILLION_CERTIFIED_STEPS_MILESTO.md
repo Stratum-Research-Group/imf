@@ -1,5 +1,5 @@
 # Unified Development Stream: Papers 751–760
-## Paper 751: Four Hundred Forty Million Certified Steps Milestone and Asymptotic Epistemic Scaling
+## Paper 751: Four Hundred Forty Million Logged Steps Milestone and Asymptotic Epistemic Scaling
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Document Type:** Unified Pairwise Consolidated Development Stream  
@@ -14,7 +14,7 @@ This canonical development stream integrates the theoretical, formal, and microa
 
 ---
 
-### Sub-treatise 1: Paper 751: Four Hundred Forty Million Certified Steps Milestone and Asymptotic Epistemic Scaling
+### Sub-treatise 1: Paper 751: Four Hundred Forty Million Logged Steps Milestone and Asymptotic Epistemic Scaling
 *Source: `paper_751_four_hundred_forty_million_steps_milestone_and_asymptotic_epistemic_scaling.md` (212 words)*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  

@@ -1,4 +1,4 @@
-# Paper 438: One-Hundred-Sixty Million Steps Certified: Kodaira Vanishing and Curvature Cohomology in MegaGym
+# Paper 438: One-Hundred-Sixty Million Steps Logged: Kodaira Vanishing and Curvature Cohomology in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -14,7 +14,7 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We announce the cryptographic sealing of Milestone 160M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 160 contiguous blocks containing exactly $160,000,000$ machine-verified deductive steps and $3,221.5\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $345,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the geometric connection between positive Ricci curvature, ample line bundle metrics, and the Kodaira vanishing theorem in preventing representation collapse within high-dimensional neural attention state spaces.
+We announce the cryptographic sealing of Milestone 160M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 160 contiguous blocks containing exactly $160,000,000$ deductive steps and $3,221.5\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $345,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the geometric connection between positive Ricci curvature, ample line bundle metrics, and the Kodaira vanishing theorem in preventing representation collapse within high-dimensional neural attention state spaces.
 
 ---
 
@@ -28,7 +28,7 @@ $$\mathcal{H}_{\text{block 160}} = \texttt{107a755d496e57973eb7f6d140e0149021e8d
 
 | Metric | Blocks 01–120 (120M) | Blocks 121–155 (155M) | Blocks 156–160 (160M) | Cumulative Total |
 | :--- | :--- | :--- | :--- | :--- |
-| **Certified Steps** | $120,000,000$ | $35,000,000$ | $5,000,000$ | **$160,000,000$** |
+| **Logged Steps** | $120,000,000$ | $35,000,000$ | $5,000,000$ | **$160,000,000$** |
 | **Payload Size** | $2,423.2\text{ MB}$ | $698.8\text{ MB}$ | $99.5\text{ MB}$ | **$3,221.5\text{ MB}$** |
 | **Mean Velocity** | $302,400\text{ steps/s}$ | $338,200\text{ steps/s}$ | $346,602\text{ steps/s}$ | **$346,602\text{ steps/s}$** |
 | **Kernel Verification**| $100\%$ Sealed | $100\%$ Sealed | $100\%$ Sealed | **100% Sealed** |

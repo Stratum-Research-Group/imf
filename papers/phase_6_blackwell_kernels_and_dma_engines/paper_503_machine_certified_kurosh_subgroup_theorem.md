@@ -1,4 +1,4 @@
-# Paper 503: Machine-Certified Kurosh Subgroup Theorem in Lean 4
+# Paper 503: Kurosh Subgroup Theorem in Lean 4
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -36,7 +36,7 @@ structure SubgroupDecomposition where
   free_subgroup_rank : Nat
   conjugate_factors_count : Nat
 ```
-Key certified theorems:
+Key theorems (stated in Lean):
 1. `kurosh_subgroup_decomposition_exists`: Confirms existence and dimension compatibility of the free group component and conjugated factor components.
 2. `kurosh_free_component_valid`: Formally verifies rank non-negativity for the free subgroup component.
 3. `kurosh_conjugate_subgroup_isomorphic`: Proves that inner automorphism conjugation preserves factor subgroup rank and isomorphism type.

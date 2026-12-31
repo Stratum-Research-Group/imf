@@ -151,7 +151,7 @@ This paper details the implementation and verification of `csrc/fused_iouring_ad
 The engine allocates shared anonymous memory pages (`MAP_ANONYMOUS | MAP_SHARED`) mapped directly into user space and registered with the io_uring submission/completion queue pair. Spectral sheet packets of 4,096 bytes are streamed at line-rate PCIe 5.0 speeds.
 
 
-## Section 9: Paper 1229: Deductive Lean 4 Formalization: Machine-Certified Invariants of the Motivic Adams-Novikov Spectral Sequence
+## Section 9: Paper 1229: Deductive Lean 4 Formalization: Invariants of the Motivic Adams-Novikov Spectral Sequence
 
 
 
@@ -165,7 +165,7 @@ We report on the machine-checked deductive proof of the foundational Motivic Ada
 
 ## 1. Verified Invariant Theorems
 
-The 8 certified theorems verify the core dimensional equations:
+The 8 theorem statements in Lean assert the core dimensional equations:
 
 * `adams_novikov_e2_filtration_step`: $r - 0 = r$.
 

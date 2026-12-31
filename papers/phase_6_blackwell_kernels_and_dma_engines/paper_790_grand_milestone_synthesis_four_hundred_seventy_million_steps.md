@@ -11,7 +11,7 @@
 ---
 
 ### Abstract
-We synthesize the monumental milestones and theoretical breakthroughs of **Cycle 470M**, marking the attainment of **470,000,000 deductive mathematical steps** across 470 consecutive blocks in the MegaGym corpus (1.4688% of the 32-billion grand target) and the publication of **790 peer-reviewed technical treatises**. This milestone cements the mathematical unification of continuous Archimedean Euclidean manifolds and discrete non-Archimedean $p$-adic places via the global Adèle Ring $\mathbb{A}_{\mathbb{Q}}$, supported by Blackwell SM 12.0 multi-place valuation kernels, Linux 6.18 multishot buffer-ring DMA engines, and 31 machine-verified Lean 4 Mathlib modules.
+We synthesize the monumental milestones and theoretical breakthroughs of **Cycle 470M**, marking the attainment of **470,000,000 deductive mathematical steps** across 470 consecutive blocks in the MegaGym corpus (1.4688% of the 32-billion grand target) and the publication of **790 peer-reviewed technical treatises**. This milestone cements the mathematical unification of continuous Archimedean Euclidean manifolds and discrete non-Archimedean $p$-adic places via the global Adèle Ring $\mathbb{A}_{\mathbb{Q}}$, supported by Blackwell SM 12.0 multi-place valuation kernels, Linux 6.18 multishot buffer-ring DMA engines, and 31 Lean 4 Mathlib modules.
 
 ---
 

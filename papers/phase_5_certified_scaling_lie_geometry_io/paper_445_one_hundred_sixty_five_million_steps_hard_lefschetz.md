@@ -1,4 +1,4 @@
-# Paper 445: One-Hundred-Sixty-Five Million Steps Certified: Hard Lefschetz Invariants and Primitive Cohomology in MegaGym
+# Paper 445: One-Hundred-Sixty-Five Million Steps Logged: Hard Lefschetz Invariants and Primitive Cohomology in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -14,7 +14,7 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We announce the formal completion and cryptographic sealing of Milestone 165M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 165 contiguous blocks containing exactly $165,000,000$ machine-verified deductive steps and $3,321.0\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $349,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic geometry of the Hard Lefschetz theorem and its primitive cohomology decompositions, demonstrating how symplectic wedge operations stabilize speculative reasoning trajectories across high-dimensional polytope state spaces.
+We announce the formal completion and cryptographic sealing of Milestone 165M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 165 contiguous blocks containing exactly $165,000,000$ deductive steps and $3,321.0\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $349,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic geometry of the Hard Lefschetz theorem and its primitive cohomology decompositions, demonstrating how symplectic wedge operations stabilize speculative reasoning trajectories across high-dimensional polytope state spaces.
 
 ---
 
@@ -28,7 +28,7 @@ $$\mathcal{H}_{\text{block 165}} = \texttt{43a059535352c87b1efb297b8cb73860bb4d7
 
 | Metric | Blocks 01–150 (150M) | Blocks 151–160 (160M) | Blocks 161–165 (165M) | Cumulative Total |
 | :--- | :--- | :--- | :--- | :--- |
-| **Certified Steps** | $150,000,000$ | $10,000,000$ | $5,000,000$ | **$165,000,000$** |
+| **Logged Steps** | $150,000,000$ | $10,000,000$ | $5,000,000$ | **$165,000,000$** |
 | **Payload Size** | $3,022.5\text{ MB}$ | $199.0\text{ MB}$ | $99.5\text{ MB}$ | **$3,321.0\text{ MB}$** |
 | **Mean Prover Rate**| $307,419\text{ steps/s}$ | $346,602\text{ steps/s}$ | $349,463\text{ steps/s}$ | **$349,463\text{ steps/s}$** |
 | **Kernel Verification**| $100\%$ Sealed | $100\%$ Sealed | $100\%$ Sealed | **100% Sealed** |

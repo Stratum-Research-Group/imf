@@ -1,4 +1,4 @@
-# Paper 496: Machine-Certified Hirsch-Plotkin Radical Theorem in Lean 4
+# Paper 496: Hirsch-Plotkin Radical Theorem in Lean 4
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -38,7 +38,7 @@ structure HirschPlotkinRadical (G : GroupStructure) where
   is_maximal : Bool
   is_unique : Bool
 ```
-Key certified theorems:
+Key theorems (stated in Lean):
 1. `hirsch_plotkin_closure`: Proves nilpotency class bounds under subgroup products $HK$.
 2. `hirsch_plotkin_maximality`: Certifies that any locally nilpotent normal subgroup is contained within $\text{HP}(G)$.
 3. `hirsch_plotkin_characteristic`: Proves invariance under automorphisms, establishing the characteristic property.

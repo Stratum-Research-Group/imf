@@ -110,7 +110,7 @@ Over discrete step $\Delta t$, the exact flow is given by the matrix exponential
 
 $$h_{t+1} = \exp(\Delta t \cdot \Omega_{t+1}) h_t$$
 
-Using the skew-symmetry $\Omega^T = -\Omega$, we formally certified in Lean 4 Mathlib (`Pilot.SpinningManifoldConservation`):
+Using the skew-symmetry $\Omega^T = -\Omega$, we in Lean 4 Mathlib (`Pilot.SpinningManifoldConservation`):
 1. **Vanishing Trace (Liouville Volume Conservation):**
    $$\operatorname{tr}(\Omega) = 0$$
    Phase space volume is strictly conserved; the model cannot undergo representation collapse or volume shrinkage.

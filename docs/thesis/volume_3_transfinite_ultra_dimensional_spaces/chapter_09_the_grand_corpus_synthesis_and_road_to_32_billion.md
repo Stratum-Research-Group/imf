@@ -169,7 +169,7 @@ Operating at the verified single-node baseline of $1,108\,\text{steps/sec}$:
 
 
 
-## 5. Formally Verified Formal Foundations in Lean 4
+## 5. Formal Foundations in Lean 4
 
 The entire 32-billion-step campaign rests on the mathematical solidity of Lean 4. Below is the overarching axiomatic integrity verification theorem formalizing the conservation of deductive validity across the transfinite continuum:
 
@@ -292,7 +292,7 @@ The completion of Volume III and the trajectory to 32 billion steps signal a fun
                           │
                           │  TRANSITION TO TRANSCENDENT EPISTEMICS
                           ▼
-  Formally Verified Sovereign Mathematics (The IMF Era)
+  Sovereign Mathematics (The IMF Era)
   - Planetary-scale deductive proof corpora (32,000,000,000 verified steps)
   - Strictly 0 unproven assumptions: propext, Classical.choice, Quot.sound
   - Continuous 1,100 steps/sec exploration of transfinite infinity-topoi
@@ -304,8 +304,8 @@ By grounding reasoning in the immutable foundations of higher topos theory, affi
 ---
 
 
-  Machine-Certified Sovereign Mathematics (The IMF Era)
-By grounding reasoning in the immutable foundations of higher topos theory, affine Kac-Moody algebras, and motivic homotopy categories, the Interaction Model Foundations project has constructed an eternal citadel of deductive truth—a machine-certified library of human and artificial mathematical wisdom that will endure across millennia.
+  Sovereign Mathematics (The IMF Era)
+By grounding reasoning in the immutable foundations of higher topos theory, affine Kac-Moody algebras, and motivic homotopy categories, the Interaction Model Foundations project has constructed an eternal citadel of deductive truth—a library of human and artificial mathematical wisdom that will endure across millennia.
 
 ### References
 1. Stratum Research Group. (2026). *The IMF Magnum Opus Trilogy (Volumes I, II, and III)*. IMF Press.
@@ -375,7 +375,7 @@ All Volume III formalizations are kernel-checked under Lean 4 (`v4.33.1`) and Ma
 ![Chromatic Tower Geometric Convergence](figures/vol3_chromatic_tower_truncation.svg)
 
 
-## 5. Machine-Certified Formal Foundations in Lean 4
+## 5. Formal Foundations in Lean 4
 
 The entire 32-billion-step campaign rests on the mathematical solidity of Lean 4. Below is the overarching axiomatic integrity verification theorem formalizing the conservation of deductive validity across the transfinite continuum:
 

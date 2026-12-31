@@ -52,7 +52,7 @@ The kernel was executed and validated directly on an NVIDIA GeForce RTX 5060 Ti 
 
 ## 3. Formal Lean 4 Core Deductions: Kontsevich-Zagier Periods
 
-We machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_periods_kontsevich_zagier_pack.py` under Lean 4 Core:
+We 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_periods_kontsevich_zagier_pack.py` under Lean 4 Core:
 
 1. **`period_dimension_non_degenerate`**: Non-degeneracy of periods arising from non-trivial algebraic varieties and cohomology cycles.
 2. **`stokes_period_boundary_vanishing`**: Exactness and topological boundary invariance under the algebraic Stokes formula.

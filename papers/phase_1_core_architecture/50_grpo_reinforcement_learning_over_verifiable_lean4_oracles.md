@@ -156,7 +156,7 @@ theorem reward_binary_bounds (r : KernelReward) :
   · apply Or.inl; rfl
   · apply Or.inr; rfl
 
--- Zero Axioms, Zero Sorries Certified
+-- No `sorry`; axiom dependencies recorded in AXIOMS.md
 #print axioms sum_diff_zero_exact
 #print axioms reward_binary_bounds
 

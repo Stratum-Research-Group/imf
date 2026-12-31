@@ -78,7 +78,7 @@ Under reflection $z \mapsto -z$, the radial flux flips sign: $B_r(r, -z) = -B_r(
 
 ---
 
-## 5. Machine-Checked Lean 4 Biot-Savart & Symmetry Proofs (`lean/RingMagnetNeutralPlaneProof.lean`)
+## 5. Lean 4 Biot-Savart & Symmetry Proofs (`lean/RingMagnetNeutralPlaneProof.lean`)
 Verified with `lake build RingMagnetNeutralPlaneProof` and audited under `scripts/verify_mathlib_proof_integrity.py --all --strict` (`0 sorry`, `import Mathlib`):
 - `axial_antipodal_radial_zero`: Exact antipodal cancellation $b_r + (-b_r) = 0$ on the $r = 0$ bore axis over $\mathbb{R}$.
 - `equatorial_odd_parity_zero`: Odd $z$-parity $B_r(r, 0) = -B_r(r, 0) \implies B_r(r, 0) = 0$ on the equatorial plane.

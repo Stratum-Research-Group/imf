@@ -1,4 +1,4 @@
-# Chapter 7: Deductive MegaGym — One Billion Certified Proof Steps
+# Chapter 7: Deductive MegaGym — One Billion Logged Proof Steps
 
 $$\mathcal{M}_{28} = \bigcup_{b=1}^{28} \mathcal{B}_b \quad \vert \quad |\mathcal{M}_{28}| = 28{,}000{,}000 \text{ Steps} \quad \vert \quad \text{Status: Strictly } 0 \text{ sorry}, \; 0 \text{ unproven axioms}$$
 
@@ -13,7 +13,7 @@ This chapter records what the manifest now holds: **28 blocks / 28,000,000 steps
 
 
 
-## 1. The One Billion Certified Steps Milestone
+## 1. The One Billion Logged Steps Milestone
 
 
 
@@ -27,7 +27,7 @@ This chapter records what the manifest now holds: **28 blocks / 28,000,000 steps
 [IMF STATUS TELEMETRY REPORT]
   * Total Generated Step Records: 28,000,000 (28 Blocks / 0.0875% Completed)
   * Total Scientific Treatises:      1,301 Treatises (Phases I - VI)
-  * Formally Verified Lean 4 Mathlib Modules: 305 Modules (Zero sorry, zero custom axioms; standard Mathlib axioms only)
+  * Lean 4 Mathlib Modules: 305 Modules (Zero sorry, zero custom axioms; standard Mathlib axioms only)
   * Hardware Target:                 NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
   * Linux Kernel DMA Subsystem:      io_uring 6.18 Motivic Goerss-Hopkins Splice Stream Engine
   * System Operational Status:       OPTIMAL - ALL VERIFICATION GATES CLOSED
@@ -287,7 +287,7 @@ The 28,000,000 generated step records show the pipeline can produce and seal Lea
 2. Stratum Research Group. (2026). *IMF 32-Billion Step Grand Corpus Manifest & Telemetry Specification*. IMF Technical Report 1301.
 3. Corbet, J. (2024). *Memory sealing with mseal()*. Linux Kernel Gazette, LWN.net.
 4. Mynhardt, N. C. (2026). *Autonomous Prover Fleet Architecture and Microarchitectural Acceleration*. Stratum Research Group Monograph Series.
-5. Stratum Research Group. (2026). *Phase 6 Compendium: The One Billion Certified Steps Horizon* (Treatises 1290–1301). IMF Press.
+5. Stratum Research Group. (2026). *Phase 6 Compendium: The One Billion Logged Steps Horizon* (Treatises 1290–1301). IMF Press.
 
 
 ---

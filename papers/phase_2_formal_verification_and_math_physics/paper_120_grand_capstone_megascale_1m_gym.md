@@ -91,7 +91,7 @@ The raw JSONL stream produced during the run has a size of **$172.0\text{ MB}$**
 ---
 
 ## 4. Conclusion
-The Grand Megascale 1,000,000-Step Formal Prover Gym proves that autonomous, formally grounded recursive self-improvement can operate at industrial scale without epistemic drift or axiomatic compromises. It serves as the training bedrock for distillation of speculative drafters and formally certified reasoning engines in the IMF ecosystem.
+The Grand Megascale 1,000,000-Step Formal Prover Gym proves that autonomous, formally grounded recursive self-improvement can operate at industrial scale without epistemic drift or axiomatic compromises. It serves as the training bedrock for distillation of speculative drafters and reasoning engines in the IMF ecosystem.
 
 ### References
 

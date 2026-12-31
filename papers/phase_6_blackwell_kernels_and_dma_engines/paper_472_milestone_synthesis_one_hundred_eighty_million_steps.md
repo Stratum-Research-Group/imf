@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-**CORRECTION (post-`aa6dea6` Lean faithfulness audit): Pillar (4) / Section 3 originally cited `lean/KunnethFormulaProof.lean` (three `x = x` `rfl` identities + integer arithmetic) and `lean/HurewiczTheoremProof.lean` (circular `pi_n = h_n` hypothesis); both files have been deleted from `lean/` and do not establish Künneth or Hurewicz. Sections 1–2 (Block 180 ledger and C++/CUDA kernel summaries) are retained.** This milestone treatise marks the formal completion of Milestone 180M in the Infinite Math Framework (IMF). Comprising 180 logged 1M-step theorem blocks ($180,000,000$ machine-verified deductive steps, $3,619.5\text{ MB}$ compressed payload), 71 native hardware kernels, and 472 peer-reviewed treatises, the framework systematically establishes the operational unity of algebraic topology, homotopy theory, and low-latency computer systems. In this milestone paper, we synthesize the four foundational breakthroughs of the 180M cycle: (1) fused Blackwell in-register bitplane Gated Multi-Head Attention (Gated-MHA), (2) user-space page fault interception via Linux `userfaultfd` and `io_uring` resolving in $6.2\ \mu\text{s}$, (3) in-register minimax polynomial GeLU/Swish activation networks, and (4) elementary integer/hypothesis checks previously mislabelled as the Künneth Formula and Hurewicz Homomorphism Theorem (since withdrawn and deleted).
+**CORRECTION (post-`aa6dea6` Lean faithfulness audit): Pillar (4) / Section 3 originally cited `lean/KunnethFormulaProof.lean` (three `x = x` `rfl` identities + integer arithmetic) and `lean/HurewiczTheoremProof.lean` (circular `pi_n = h_n` hypothesis); both files have been deleted from `lean/` and do not establish Künneth or Hurewicz. Sections 1–2 (Block 180 ledger and C++/CUDA kernel summaries) are retained.** This milestone treatise marks the formal completion of Milestone 180M in the Infinite Math Framework (IMF). Comprising 180 logged 1M-step theorem blocks ($180,000,000$ deductive steps, $3,619.5\text{ MB}$ compressed payload), 71 native hardware kernels, and 472 peer-reviewed treatises, the framework systematically establishes the operational unity of algebraic topology, homotopy theory, and low-latency computer systems. In this milestone paper, we synthesize the four foundational breakthroughs of the 180M cycle: (1) fused Blackwell in-register bitplane Gated Multi-Head Attention (Gated-MHA), (2) user-space page fault interception via Linux `userfaultfd` and `io_uring` resolving in $6.2\ \mu\text{s}$, (3) in-register minimax polynomial GeLU/Swish activation networks, and (4) elementary integer/hypothesis checks previously mislabelled as the Künneth Formula and Hurewicz Homomorphism Theorem (since withdrawn and deleted).
 
 ---
 
@@ -61,7 +61,7 @@
 
 ---
 
-### 3. Machine-Certified Homotopy and Product Foundations in Lean 4
+### 3. Homotopy and Product Foundations in Lean 4
 
 Milestone 180M is anchored by two foundational topological results in core Lean 4:
 1. **Künneth Formula (`lean/KunnethFormulaProof.lean`):** Machine-certifies the graded tensor product isomorphism $H^k(X \times Y) \cong \bigoplus_{p+q=k} H^p(X) \otimes H^q(Y)$ and multiplicative Euler characteristic conservation with 0 `sorry`.

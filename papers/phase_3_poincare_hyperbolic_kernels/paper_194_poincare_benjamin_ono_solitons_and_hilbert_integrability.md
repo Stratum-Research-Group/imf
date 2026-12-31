@@ -58,7 +58,7 @@ du_dt = -advection - acc - damping * u_i
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing multi-pole conservation and the skew-adjoint nature of the Hilbert kernel are verified in `putnam_arithmetic_fuchsian_benjamin_ono_integrability_pack.py`:
 

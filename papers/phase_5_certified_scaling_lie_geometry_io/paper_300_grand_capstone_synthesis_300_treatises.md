@@ -1,4 +1,4 @@
-# Paper 300: Grand Capstone Synthesis: The Geometric, Sub-Bit, and Formally Verified Foundations of Autonomous Machine Epistemology
+# Paper 300: Grand Capstone Synthesis: The Geometric, Sub-Bit, and Foundations of Autonomous Machine Epistemology
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -32,7 +32,7 @@ Tokens are embedded in continuous Lie-algebraic manifolds, factorized into discr
 
 ---
 
-### 2. Empirical & Machine-Certified Milestones
+### 2. Empirical & Milestones
 
 - **Grand Deductive Corpus**: 45,000,000 steps logged across 45 blocks ($895.6\text{ MB}$, SHA-256 verified).
 - **Inference Efficiency**: 100B Leech MoPE running at $8.28\text{ ms}$ per layer block within a $112\text{ MB}$ active footprint.

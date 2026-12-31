@@ -395,7 +395,7 @@ def generate_sub_fleet_council_report():
         {
             "direction": 1,
             "name": "Enterprise Sovereign On-Premise Cognitive Appliance",
-            "description": "Package IMF as a turnkey, air-gapped on-premise hardware/software server appliance for enterprise customers requiring 100% data sovereignty, zero cloud reliance, and machine-verified auditability.",
+            "description": "Package IMF as a turnkey, air-gapped on-premise hardware/software server appliance for enterprise customers requiring 100% data sovereignty, zero cloud reliance, and auditability.",
             "pros": [
                 "Total immunity from external cloud outages, subscription price hikes, and proprietary API deprecations.",
                 "Zero data leakage risk: proprietary code, legal files, and financial records never leave local memory.",

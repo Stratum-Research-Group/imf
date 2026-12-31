@@ -13,7 +13,7 @@ We present the architectural and formal mathematical foundations for the **Geome
 \[
 \mathcal{S} : \left( \mathrm{Perv}_{G(\mathcal{O})}(\mathrm{Gr}_G), \star \right) \xrightarrow{\sim} \left( \mathrm{Rep}(\check{G}), \otimes \right)
 \]
-between spherical perverse sheaves on the affine Grassmannian \(\mathrm{Gr}_G = G(\mathcal{K})/G(\mathcal{O})\) and finite-dimensional algebraic representations of the Langlands dual group \(\check{G}\). All foundational invariants—including dual group rank symmetry \(\mathrm{rank}(G) = \mathrm{rank}(\check{G})\), Schubert variety dimension formula \(\dim(\mathrm{Gr}_\lambda) = 2\langle \rho, \lambda \rangle\), perverse weight bounds, convolution dimension additivity, and fiber functor non-degeneracy—are machine-certified in Lean 4 with 0 sorry and 0 unproven axioms. On NVIDIA Blackwell SM 12.0 architecture, we scale mixed-radix NTTs to **66.0 Trillion virtual points** and benchmark spherical perverse convolution contractions at Tensor Core speeds.
+between spherical perverse sheaves on the affine Grassmannian \(\mathrm{Gr}_G = G(\mathcal{K})/G(\mathcal{O})\) and finite-dimensional algebraic representations of the Langlands dual group \(\check{G}\). All foundational invariants—including dual group rank symmetry \(\mathrm{rank}(G) = \mathrm{rank}(\check{G})\), Schubert variety dimension formula \(\dim(\mathrm{Gr}_\lambda) = 2\langle \rho, \lambda \rangle\), perverse weight bounds, convolution dimension additivity, and fiber functor non-degeneracy—are in Lean 4 with 0 sorry and 0 unproven axioms. On NVIDIA Blackwell SM 12.0 architecture, we scale mixed-radix NTTs to **66.0 Trillion virtual points** and benchmark spherical perverse convolution contractions at Tensor Core speeds.
 
 ---
 

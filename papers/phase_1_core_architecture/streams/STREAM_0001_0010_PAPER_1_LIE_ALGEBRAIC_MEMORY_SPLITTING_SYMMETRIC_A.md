@@ -496,7 +496,7 @@ The IMF paradigm restores mathematical discipline to neural computing by establi
    • Symmetric Associative Outer Product          • Lie-Algebraic Split (Sym² ⊕ ∧²)
    • Empirically Prone to Reversal Curse          • Structurally Phase-Inverted Flow
    • Unbounded Distractor Noise Accumulation      • Localized Virtual Grid Metric
-   • Heuristic Engineering / Unverified           • Formally Verified in Lean 4
+   • Heuristic Engineering / Unverified           • in Lean 4
 ```
 
 
@@ -533,7 +533,7 @@ Current agentic workflows suffer from degradation when attempting multi-step log
 ### 3.3 Automated Scientific Discovery and Theorem Proving
 Automated theorem proving in systems like Lean 4, Isabelle, and Coq requires exploring search trees where directionality is absolute:
 - **Proof Search Traversal**: By modeling directed transitions via skew-symmetric channels, proof-search models can evaluate goal-directed inference while penalizing backwards circular steps.
-- **Formally Verified Sector Algebra**: Because IMF's algebraic decomposition is formally verified in Lean 4 without external Mathlib dependencies, the formal properties of the operator are mathematically proven.
+- **Sector Algebra**: Because IMF's algebraic decomposition is formally verified in Lean 4 without external Mathlib dependencies, the formal properties of the operator are mathematically proven.
 
 ### 3.4 Hardware-Efficient Edge AI and Neuromorphic Computing
 Edge deployment requires disciplined compute and memory bounds:
@@ -600,7 +600,7 @@ The transition from empirical statistical correlation to symmetry-governed topol
 
 ## Abstract
 
-We present a unified geometric extension to the Interaction Model Foundations (IMF) paradigm addressing three critical limitations in continuous deep representations: (1) **Enantiomeric Blindness** in geometric molecular representations, (2) **Isotropic Manifold Rigidity** in static landmark frames, and (3) **Higher-Order Compositional Saturation** in binary pairwise attention. First, we prove that unconstrained pairwise Euclidean distances $d_{ij} = \|\mathbf{r}_i - \mathbf{r}_j\|$ are inherently blind to spatial reflections ($O(3) = SO(3) \times \mathbb{Z}_2$), assigning degenerate representations to non-superimposable mirror-image enantiomers. By formulating the Grassmann exterior tri-vector $\bigwedge^3(\mathbb{R}^3)$ as an oriented pseudoscalar volume form $\Omega(C^*) = \mathbf{v}_1 \wedge \mathbf{v}_2 \wedge \mathbf{v}_3 = \det([\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3])$, IMF achieves exact sign-reversing enantiomeric discrimination across critical drug pairs (Thalidomide, Ibuprofen, Ketamine) where standard Euclidean GNNs remain completely blind ($\Delta = 0.00000000$ vs. IMF $\Delta = 4.0419$). Second, we formulate dynamic Riemannian polytope re-meshing on the Lie group $\mathrm{SL}(D)$ parameterized via zero-trace algebra generators $\mathbf{A}_{\mathfrak{sl}} \in \mathfrak{sl}(D)$, guaranteeing exact unit determinant ($\det(\mathbf{W}) = 1.0000008$) and volume-preserving coordinate warping without dimensional collapse. Third, we generalize Canonical Polyadic (CP) rank-factored simplicial hyperfaces to 4-simplex cells ($m=4$), enabling quaternary compositional binding across four causal token streams. All core coordinate bounds and reflection antisymmetries are formally certified in Lean 4 without external Mathlib dependencies.
+We present a unified geometric extension to the Interaction Model Foundations (IMF) paradigm addressing three critical limitations in continuous deep representations: (1) **Enantiomeric Blindness** in geometric molecular representations, (2) **Isotropic Manifold Rigidity** in static landmark frames, and (3) **Higher-Order Compositional Saturation** in binary pairwise attention. First, we prove that unconstrained pairwise Euclidean distances $d_{ij} = \|\mathbf{r}_i - \mathbf{r}_j\|$ are inherently blind to spatial reflections ($O(3) = SO(3) \times \mathbb{Z}_2$), assigning degenerate representations to non-superimposable mirror-image enantiomers. By formulating the Grassmann exterior tri-vector $\bigwedge^3(\mathbb{R}^3)$ as an oriented pseudoscalar volume form $\Omega(C^*) = \mathbf{v}_1 \wedge \mathbf{v}_2 \wedge \mathbf{v}_3 = \det([\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3])$, IMF achieves exact sign-reversing enantiomeric discrimination across critical drug pairs (Thalidomide, Ibuprofen, Ketamine) where standard Euclidean GNNs remain completely blind ($\Delta = 0.00000000$ vs. IMF $\Delta = 4.0419$). Second, we formulate dynamic Riemannian polytope re-meshing on the Lie group $\mathrm{SL}(D)$ parameterized via zero-trace algebra generators $\mathbf{A}_{\mathfrak{sl}} \in \mathfrak{sl}(D)$, guaranteeing exact unit determinant ($\det(\mathbf{W}) = 1.0000008$) and volume-preserving coordinate warping without dimensional collapse. Third, we generalize Canonical Polyadic (CP) rank-factored simplicial hyperfaces to 4-simplex cells ($m=4$), enabling quaternary compositional binding across four causal token streams. All core coordinate bounds and reflection antisymmetries are in Lean 4 without external Mathlib dependencies.
 
 
 ## 1. Introduction & Motivation

@@ -70,7 +70,7 @@ Let two continuous manifolds rotate with equal and opposite angular velocity vec
 $$v_+(r) = \omega \times r, \quad v_-(r) = -\omega \times r$$
 At the exact spatial origin $r = 0$:
 $$v_{\text{net}}(0) = v_+(0) + v_-(0) \equiv 0$$
-This invariant is formally certified in Lean 4 without axioms:
+This invariant is in Lean 4 without axioms:
 ```lean
 theorem null_point_destructive_velocity_cancellation (v : Int) : v + (-v) = 0 := by
   rw [Int.add_right_neg]

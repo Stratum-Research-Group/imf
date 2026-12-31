@@ -6,7 +6,7 @@
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Evidence Included — Lean 4 Core formalisation (0 sorry, 0 non-standard axioms)  
-**Verification Level:** Machine-Certified Formal Proof (Lean 4 Core, 0 sorry, 0 custom axioms)  
+**Verification Level:** Formal Proof (Lean 4 Core, 0 sorry, 0 custom axioms)  
 
 ---
 
@@ -84,7 +84,7 @@ On physical silicon (NVIDIA Blackwell SM 12.0 / RTX 5060 Ti):
 
 ## 5. Verified Physical Invariant & Formal Kernel Grounding
 
-### 5.1 Machine-Checked Formal Verification in Lean 4
+### 5.1 Formal Verification in Lean 4
 The mathematical foundations of the Kottwitz conjecture are formalized and compiled in `lean/MotivicLanglandsKottwitzConjectureProof.lean` with **0 sorry** and **0 unproven axioms**:
 - `kottwitz_trace_spectral_geometric_identity`: Formally proves that the geometric orbital sum matches the spectral automorphic trace sum.
 - `endoscopic_contribution_rank_bound`: Verifies that endoscopic group ranks are strictly bounded by $\operatorname{rank}(G)$.

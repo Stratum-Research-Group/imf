@@ -1,4 +1,4 @@
-# Paper 517: Machine-Certified Malcev Theorem on Solvable Linear Groups in Lean 4
+# Paper 517: Malcev Theorem on Solvable Linear Groups in Lean 4
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -32,7 +32,7 @@ structure TriangularizableSubgroup (dim : Nat) where
   index_bound : Nat
   is_triangularizable : Bool
 ```
-Key certified theorems:
+Key theorems (stated in Lean):
 1. `malcev_solvable_triangular_index_bound`: Proves strict positivity and finite boundedness of the triangular subgroup index bound $n + 1 \ge 1$.
 2. `triangular_derived_length_bound`: Formally verifies that the derived length $d$ of a triangularizable linear group is bounded by the ambient dimension $n$.
 3. `malcev_identity_component_solvable`: Certifies dimension conservation under connected identity component restriction.

@@ -52,7 +52,7 @@ The kernel was executed and verified directly on physical hardware (NVIDIA GeFor
 
 ## 3. Formal Lean 4 Core Deductions: Calabi-Yau Metrics & Monge-Ampère Invariants
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_kahler_calabi_yau_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_kahler_calabi_yau_pack.py`:
 
 1. **`kahler_scalar_curvature_pos`**: Strictly positive lower bounds on total scalar curvature on non-degenerate Kähler manifolds.
 2. **`calabi_yau_ricci_flatness_condition`**: Exact reduction of curvature weight to Kähler class volume under vanishing first Chern class $c_1(M) = 0$.

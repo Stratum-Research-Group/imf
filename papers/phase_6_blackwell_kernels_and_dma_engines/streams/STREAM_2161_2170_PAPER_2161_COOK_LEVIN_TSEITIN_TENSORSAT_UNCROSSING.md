@@ -30,7 +30,7 @@ Across Blocks `6351–6400`, the formal invariants satisfy exact linear and Lege
 ## 4. Stage 4: Silicon Co-Design & Blackwell SM 12.0 Execution Notes
 - Multi-worker Lean 4 verification invokes pinned single-thread workers (`lean -j 1`) over deterministic ordered queues (`pool.imap`) to eliminate CPU thread oversubscription across 12 host hardware threads while keeping the RTX 5060 Ti GPU free for SM 12.0 polytope training kernels (`BlackwellFusedRoPE`, `BlackwellFusedSwiGLU`, `BlackwellDualVortexRMSNorm`, `BlackwellFusedCrossEntropy`, and `DebiasedE8ProductVoronoiRouter`).
 
-## 5. Stage 5: Machine-Checked Lean 4 Theorems (`lean/PvsNPDecomposition.lean`)
+## 5. Stage 5: Lean 4 Theorems (`lean/PvsNPDecomposition.lean`)
 Verified under `lean -j 1 lean/PvsNPDecomposition.lean` and `scripts/verify_mathlib_proof_integrity.py --all --strict`:
 - **`BoolCircuit`:** Machine-checked structural invariant in `lean/PvsNPDecomposition.lean` (`0 sorry`, `import Init`).
 - **`BoolCircuit`:** Machine-checked structural invariant in `lean/PvsNPDecomposition.lean` (`0 sorry`, `import Init`).

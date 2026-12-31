@@ -35,7 +35,7 @@ The 200M milestone encapsulates a production suite of fused bitplane CUDA kernel
 | **Storage & Swarm IPC** | Async VQ prefetch | Shm IPC ring with eventfd | Sub-300ns zero-copy inter-persona bus |
 
 ### 4. Epistemological Foundations and Formal Rigor
-As advocated by Kevin Buzzard in his landmark lectures on the future of mathematics, the transition from heuristic, empirical plausibility to foundational, machine-verified certainty requires formal proof systems that do not tolerate ambiguity. By embedding 200 million Lean 4 verified theorems and hardware-fused execution pipelines into a single sovereign workstation architecture, IMF proves that human-level formal rigor can be executed locally, autonomously, and indefinitely.
+As advocated by Kevin Buzzard in his landmark lectures on the future of mathematics, the transition from heuristic, empirical plausibility to foundational, certainty requires formal proof systems that do not tolerate ambiguity. By embedding 200 million Lean 4 verified theorems and hardware-fused execution pipelines into a single sovereign workstation architecture, IMF proves that human-level formal rigor can be executed locally, autonomously, and indefinitely.
 
 ### References
 1. Buzzard, K. (2020). *What is the Point of Computers in Pure Mathematics?* Royal Society Philosophical Transactions A, 378(2163).

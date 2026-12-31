@@ -246,7 +246,7 @@ In particular, $L_0^{\mathfrak{g}}$ coincides with the negative derivation opera
 
 
 
-## 6. Formally Verified Deductive Foundations in Lean 4
+## 6. Deductive Foundations in Lean 4
 
 The following Lean 4 module certifies the algebraic identities of affine Kac-Moody Lie brackets, central charge cancellation, and Virasoro commutators with zero unproven clauses (`0 sorry`).
 
@@ -419,7 +419,7 @@ By structuring recurrent and sliding-window attention mechanisms as representati
 
 
 
-## 6. Machine-Certified Deductive Formalization in Lean 4
+## 6. Deductive Formalization in Lean 4
 
 The following Lean 4 module certifies the algebraic identities of affine Kac-Moody Lie brackets, central charge cancellation, and Virasoro commutators with zero unproven clauses (`0 sorry`).
 

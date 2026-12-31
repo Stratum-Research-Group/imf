@@ -61,7 +61,7 @@
 
 ---
 
-### 3. Machine-Certified Formal Foundations in Lean 4
+### 3. Formal Foundations in Lean 4
 
 Milestone 170M is mathematically anchored by two foundational results in core Lean 4:
 1. **Bott Periodicity Theorem (`lean/BottPeriodicityProof.lean`):** Machine-certifies the 8-fold real periodicity $KO(X) \cong KO(X \times S^8)$ and 2-fold complex periodicity $K(X) \cong K(X \times S^2)$ with 0 `sorry`.

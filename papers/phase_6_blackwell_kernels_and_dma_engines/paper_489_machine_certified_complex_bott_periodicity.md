@@ -1,4 +1,4 @@
-# Paper 489: Machine-Certified Bott Periodicity and Complex Suspension in Lean 4
+# Paper 489: Bott Periodicity and Complex Suspension in Lean 4
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -32,7 +32,7 @@ structure ComplexKTheory where
 def standard_complex_k_theory : ComplexKTheory :=
   { periodicity := 2, is_complex := rfl }
 ```
-Key certified theorems:
+Key theorems (stated in Lean):
 1. `complex_bott_suspension_shift`: Proves that double suspension shifts the topological grading by exactly 2 while preserving representation rank.
 2. `complex_bott_periodicity_mod2`: Certifies the modulo-2 invariance of the stable unitary homotopy tower: $(k + 2) \equiv k \pmod 2$.
 3. `complex_bott_higher_suspension`: Proves that arbitrary even iterations of suspension preserve the underlying complex K-theory class.

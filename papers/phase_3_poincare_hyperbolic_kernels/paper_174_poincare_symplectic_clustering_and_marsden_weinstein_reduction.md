@@ -52,7 +52,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Marsden-Weinstein Symplectic Reduction
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_symplectic_reduction_marsden_weinstein_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_symplectic_reduction_marsden_weinstein_pack.py`:
 
 1. **`marsden_weinstein_dimension_conservation`**: Smooth manifold dimension conservation on the reduced phase quotient $M_{\text{red}} = J^{-1}(\mu) / G_\mu$ where $\dim M_{\text{red}} = \dim M - 2 \dim G$.
 2. **`canonical_symplectic_even_dim`**: Even dimensionality and non-degeneracy of canonical symplectic structures.

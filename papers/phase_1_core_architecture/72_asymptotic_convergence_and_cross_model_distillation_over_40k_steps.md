@@ -44,7 +44,7 @@ The student model—a Virtualized Polytope Russian-Doll network ($D=4$, $240^4 \
 - **Loss at Step 1,000**: $0.1842$
 - **Loss at Step 10,000**: $0.1132$
 - **Loss at Step 40,841**: **$0.0940$** ($68.5\%$ relative variance reduction)
-- **Lean 4 Pass Rate**: **$100.0\%$** ($40,841 / 40,841$ steps formally certified with 0 axioms).
+- **Lean 4 Pass Rate**: **$100.0\%$** ($40,841 / 40,841$ steps with 0 axioms).
 
 ### 2.2 Hardware Thermals & Memory Overhead
 Operating on a local single-GPU workstation (NVIDIA GeForce RTX 5060 Ti 16 GB):

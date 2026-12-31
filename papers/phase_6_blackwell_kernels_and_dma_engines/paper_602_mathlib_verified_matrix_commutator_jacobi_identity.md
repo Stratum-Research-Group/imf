@@ -14,12 +14,12 @@
 We establish machine-checked proofs within Mathlib demonstrating that the matrix commutator bracket $[A, B] = AB - BA$ satisfies the Jacobi identity $[A, [B, C]] + [B, [C, A]] + [C, [A, B]] = 0$ and preserves skew-symmetry and trace-zero invariants, providing algebraic closure for Lie-group continuous memory flows.
 
 ### 1. Introduction and Architectural Framing
-The scaling of autonomous machine epistemology demands uncompromised grounding in physical silicon and machine-verified algebraic invariants. At 290 million certified steps, the interaction between warp-synchronous tensor processing, direct-DMA kernel bypass, and Lean 4 formal deduction achieves asymptotic convergence.
+The scaling of autonomous machine epistemology demands uncompromised grounding in physical silicon and algebraic invariants. At 290 million certified steps, the interaction between warp-synchronous tensor processing, direct-DMA kernel bypass, and Lean 4 formal deduction achieves asymptotic convergence.
 
 ### 2. Methodological Realization
 In this treatise, we establish the mathematical and microarchitectural formulations governing continuous deductive scaling. Hardware execution harnesses `csrc/` CUDA and C++ kernels, while formal invariants are verified via `lean_pilot/` in Lean 4 with Mathlib.
 
-### 3. Machine-Certified Proof in Lean 4 + Mathlib
+### 3. Proof in Lean 4 + Mathlib
 The theorem is formalized in `lean_pilot/Pilot/LieJacobiBCH.lean` and verifies under Lean v4.33.1 with Mathlib:
 
 ```lean

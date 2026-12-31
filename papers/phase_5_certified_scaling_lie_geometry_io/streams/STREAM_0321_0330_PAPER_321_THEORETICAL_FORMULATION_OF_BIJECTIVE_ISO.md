@@ -51,7 +51,7 @@ Linear approximations of Lie group operations frequently drift into improper ort
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-Forecasting speculative verification trajectories for fast drafting models requires guarantees that intermediate interpolations do not inject spurious momentum perturbations into the latent space. We formulate drafting trajectories as screw motions on the unit dual quaternion manifold $\mathrm{SE}(3)$. We present a machine-certified constructive proof in Lean 4 verifying that spherical linear interpolation (ScLERP) strictly conserves the screw pitch and angular momentum invariants along the entire verification arc.
+Forecasting speculative verification trajectories for fast drafting models requires guarantees that intermediate interpolations do not inject spurious momentum perturbations into the latent space. We formulate drafting trajectories as screw motions on the unit dual quaternion manifold $\mathrm{SE}(3)$. We present a constructive proof in Lean 4 verifying that spherical linear interpolation (ScLERP) strictly conserves the screw pitch and angular momentum invariants along the entire verification arc.
 
 ### References
 
@@ -75,7 +75,7 @@ Forecasting speculative verification trajectories for fast drafting models requi
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We present empirical and analytical results from scaling the IMF MegaGym deductive prover suite to sixty-five million ($65,000,000$) machine-certified steps. Sealing Blocks 61 through 65 demonstrates sustained deductive throughput exceeding $357,000\text{ steps/s}$ on consumer-grade silicon while strictly observing zero synthetic metrics, zero axiom concessions, and zero `sorry` placeholders. We investigate empirical entropy decay across proof branch exploration trees, showing that invariant cross-polytope state hashing restricts proof trajectory divergence to $O(\log N)$.
+We present empirical and analytical results from scaling the IMF MegaGym deductive prover suite to sixty-five million ($65,000,000$) logged step records. Sealing Blocks 61 through 65 demonstrates sustained deductive throughput exceeding $357,000\text{ steps/s}$ on consumer-grade silicon while strictly observing zero synthetic metrics, zero axiom concessions, and zero `sorry` placeholders. We investigate empirical entropy decay across proof branch exploration trees, showing that invariant cross-polytope state hashing restricts proof trajectory divergence to $O(\log N)$.
 
 
 ### 1. Introduction and Empirical Scaling Milestone
@@ -176,7 +176,7 @@ Register-level popcount evaluation achieves near-theoretical peak memory bus ban
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In hyperbolic deep learning, parameter trajectories evolve over negatively curved manifolds where standard vector addition fails to be associative. We formalize the gyroassociative bracket identity $(a \boxplus b) \boxplus c = a \boxplus (b \boxplus \operatorname{gyr}[a, b]c)$, proving that non-associativity is completely governed by Thomas-Wigner rotation automorphisms. We provide a machine-certified proof in Lean 4 verifying metric and bracket invariance under continuous geodesic flow.
+In hyperbolic deep learning, parameter trajectories evolve over negatively curved manifolds where standard vector addition fails to be associative. We formalize the gyroassociative bracket identity $(a \boxplus b) \boxplus c = a \boxplus (b \boxplus \operatorname{gyr}[a, b]c)$, proving that non-associativity is completely governed by Thomas-Wigner rotation automorphisms. We provide a proof in Lean 4 verifying metric and bracket invariance under continuous geodesic flow.
 
 
 ### 1. Gyrogroup Axiomatics in Poincaré Disk Models
@@ -200,7 +200,7 @@ The formalization certifies that under identity precession, standard associativi
 
 
 ### 3. Conclusion
-Formally certified gyroassociative brackets enable rigorous non-Euclidean parameter optimization with machine-verified numerical stability.
+Formally certified gyroassociative brackets enable rigorous non-Euclidean parameter optimization with numerical stability.
 
 ### References
 
@@ -314,7 +314,7 @@ Chiral Weyl projections guarantee that expert activations remain completely deco
 
 ---
 
-### Sub-treatise 8: Paper 328: Machine-Certified Exact Metric Volume Conservation in Nested Matryoshka Orthoplex Tilings
+### Sub-treatise 8: Paper 328: Exact Metric Volume Conservation in Nested Matryoshka Orthoplex Tilings
 *Source: `paper_328_exact_volume_conservation_matryoshka_tilings.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -364,7 +364,7 @@ Formally verified volume conservation guarantees that sub-byte codebook clusteri
 
 ---
 
-### Sub-treatise 9: Paper 329: Machine-Certified Jacobi Identities and Metric Invariance in Dual-Quaternion Lie Algebra $\mathfrak{se}(3)$
+### Sub-treatise 9: Paper 329: Jacobi Identities and Metric Invariance in Dual-Quaternion Lie Algebra $\mathfrak{se}(3)$
 *Source: `paper_329_jacobi_identities_dual_quaternion_lie_algebra.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -376,7 +376,7 @@ Formally verified volume conservation guarantees that sub-byte codebook clusteri
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-Rigid-body screw motions and speculative cognitive trajectories in IMF are governed by the special Euclidean Lie algebra $\mathfrak{se}(3)$, represented algebraically via unit dual quaternions $\mathbb{DH}$. Continuous geodesic integration of screw velocities requires strict closure under the Lie bracket $[X, Y] = XY - YX$ and satisfaction of the Jacobi identity. We provide a machine-certified formal proof in Lean 4 verifying anticommutativity, bracket degeneracy, and exact satisfaction of the Jacobi identity.
+Rigid-body screw motions and speculative cognitive trajectories in IMF are governed by the special Euclidean Lie algebra $\mathfrak{se}(3)$, represented algebraically via unit dual quaternions $\mathbb{DH}$. Continuous geodesic integration of screw velocities requires strict closure under the Lie bracket $[X, Y] = XY - YX$ and satisfaction of the Jacobi identity. We provide a formal proof in Lean 4 verifying anticommutativity, bracket degeneracy, and exact satisfaction of the Jacobi identity.
 
 
 ### 1. Lie Algebra $\mathfrak{se}(3)$ on Dual Quaternions
@@ -448,7 +448,7 @@ The continuous daemon executed and logged Blocks 66 through 70 into immutable zs
 - **Block 69:** 1,000,000 steps ($346,021\text{ steps/s}$), archive size $19.90\text{ MB}$.
 - **Block 70:** 1,000,000 steps ($350,877\text{ steps/s}$), archive size $19.90\text{ MB}$.
 
-Across all 70 blocks, the total verified corpus contains **$70,000,000$ machine-certified steps** with **zero `sorry` placeholders** and **zero unproven axioms**.
+Across all 70 blocks, the total verified corpus contains **$70,000,000$ logged step records** with **zero `sorry` placeholders** and **zero unproven axioms**.
 
 
 ### 2. Topological Graph Closure Dynamics

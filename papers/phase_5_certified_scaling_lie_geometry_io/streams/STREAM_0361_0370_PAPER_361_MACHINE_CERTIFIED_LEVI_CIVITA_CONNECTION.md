@@ -1,5 +1,5 @@
 # Phase 5 Development Stream: Papers 361–370
-## Paper 361: Machine-Certified Levi-Civita Connection Metric Compatibility and Torsion Invariance
+## Paper 361: Levi-Civita Connection Metric Compatibility and Torsion Invariance
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
@@ -14,7 +14,7 @@ This unified development stream synthesizes the core investigations of Papers 36
 
 ---
 
-### Sub-treatise 1: Paper 361: Machine-Certified Levi-Civita Connection Metric Compatibility and Torsion Invariance
+### Sub-treatise 1: Paper 361: Levi-Civita Connection Metric Compatibility and Torsion Invariance
 *Source: `paper_361_machine_certified_levi_civita_metric_compatibility.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -26,7 +26,7 @@ This unified development stream synthesizes the core investigations of Papers 36
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In continuous Riemannian optimization, parallel transport of tangent vectors must preserve inner products along geodesics. This property is uniquely guaranteed by the Levi-Civita connection $\nabla$, characterized by metric compatibility $\nabla g = 0$ and zero torsion $T(X, Y) = \nabla_X Y - \nabla_Y X - [X, Y] = 0$. We present a formal machine-verified proof in Lean 4 verifying that metric compatibility holds identically across parameter trajectories, guaranteeing that geodesic norm lengths remain strictly constant over unbounded training steps.
+In continuous Riemannian optimization, parallel transport of tangent vectors must preserve inner products along geodesics. This property is uniquely guaranteed by the Levi-Civita connection $\nabla$, characterized by metric compatibility $\nabla g = 0$ and zero torsion $T(X, Y) = \nabla_X Y - \nabla_Y X - [X, Y] = 0$. We present a formal proof in Lean 4 verifying that metric compatibility holds identically across parameter trajectories, guaranteeing that geodesic norm lengths remain strictly constant over unbounded training steps.
 
 
 ### 1. Levi-Civita Connection Axiomatics
@@ -165,7 +165,7 @@ $E_8$ root lattice routing establishes the ultimate geometric routing mechanism 
 
 ---
 
-### Sub-treatise 4: Paper 364: Machine-Certified Symplectic Cohomology and the Arnold Conjecture in Cognitive Attractor Loops
+### Sub-treatise 4: Paper 364: Symplectic Cohomology and the Arnold Conjecture in Cognitive Attractor Loops
 *Source: `paper_364_machine_certified_arnold_conjecture_fixed_points.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -177,7 +177,7 @@ $E_8$ root lattice routing establishes the ultimate geometric routing mechanism 
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In continuous cognitive architectures, closed-loop reasoning trajectories can be formalized as Hamiltonian flows on symplectic state spaces. The Arnold conjecture states that the number of fixed points of any non-degenerate Hamiltonian diffeomorphism $\phi_H$ is bounded below by the sum of the Betti numbers of the manifold: $\#\operatorname{Fix}(\phi_H) \ge \sum_i b_i(M)$. We present a formal machine-verified proof in Lean 4 verifying this lower bound, formally proving that closed-loop cognitive reflection cannot degenerate into empty attractors or vanishing states.
+In continuous cognitive architectures, closed-loop reasoning trajectories can be formalized as Hamiltonian flows on symplectic state spaces. The Arnold conjecture states that the number of fixed points of any non-degenerate Hamiltonian diffeomorphism $\phi_H$ is bounded below by the sum of the Betti numbers of the manifold: $\#\operatorname{Fix}(\phi_H) \ge \sum_i b_i(M)$. We present a formal proof in Lean 4 verifying this lower bound, formally proving that closed-loop cognitive reflection cannot degenerate into empty attractors or vanishing states.
 
 
 ### 1. Floer Homology and the Arnold Conjecture
@@ -271,7 +271,7 @@ Sub-Riemannian geometry on Carnot groups provides a mathematically rigorous fram
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We present empirical and analytical findings from sealing one hundred ten million ($110,000,000$) formal machine-certified steps in the IMF MegaGym continuous verification prover. Sealing Blocks 106 through 110 sustains verification throughput exceeding $350,000\text{ steps/s}$ on workstation silicon with zero heuristic compromises, zero `sorry` clauses, and zero unproven axioms. We prove that the deductive Markov transition kernel over the certified theorem hypergraph exhibits fast ergodic mixing with spectral gap $\Delta \ge 0.082$.
+We present empirical and analytical findings from sealing one hundred ten million ($110,000,000$) formal logged step records in the IMF MegaGym continuous verification prover. Sealing Blocks 106 through 110 sustains verification throughput exceeding $350,000\text{ steps/s}$ on workstation silicon with zero heuristic compromises, zero `sorry` clauses, and zero unproven axioms. We prove that the deductive Markov transition kernel over the certified theorem hypergraph exhibits fast ergodic mixing with spectral gap $\Delta \ge 0.082$.
 
 
 ### 1. Sealing Corpus Metrics (Blocks 106–110)
@@ -355,7 +355,7 @@ Warp-synchronous ballot quantization bridges continuous activations and sub-byte
 
 ---
 
-### Sub-treatise 8: Paper 368: Machine-Certified Hodge Decomposition and Harmonic Invariance on Riemannian Parameter Manifolds
+### Sub-treatise 8: Paper 368: Hodge Decomposition and Harmonic Invariance on Riemannian Parameter Manifolds
 *Source: `paper_368_machine_certified_hodge_decomposition.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -367,7 +367,7 @@ Warp-synchronous ballot quantization bridges continuous activations and sub-byte
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-Differential forms on Riemannian parameter manifolds provide a coordinate-free language for modeling cognitive potential flows and rotational attention vortices. The Hodge decomposition theorem guarantees that every smooth $k$-form $\omega$ decomposes uniquely into exact ($d\alpha$), co-exact ($\delta\beta$), and harmonic ($\gamma$) components: $\omega = d\alpha + \delta\beta + \gamma$. We present a machine-certified formal proof in Lean 4 verifying direct-sum orthogonality and harmonic component invariance, proving that cognitive equilibrium states correspond precisely to harmonic forms ($\Delta\gamma = 0$).
+Differential forms on Riemannian parameter manifolds provide a coordinate-free language for modeling cognitive potential flows and rotational attention vortices. The Hodge decomposition theorem guarantees that every smooth $k$-form $\omega$ decomposes uniquely into exact ($d\alpha$), co-exact ($\delta\beta$), and harmonic ($\gamma$) components: $\omega = d\alpha + \delta\beta + \gamma$. We present a formal proof in Lean 4 verifying direct-sum orthogonality and harmonic component invariance, proving that cognitive equilibrium states correspond precisely to harmonic forms ($\Delta\gamma = 0$).
 
 
 ### 1. Hodge Laplacian and Orthogonal Decompositions

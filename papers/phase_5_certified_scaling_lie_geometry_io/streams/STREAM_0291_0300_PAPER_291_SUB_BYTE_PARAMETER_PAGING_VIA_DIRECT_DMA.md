@@ -151,7 +151,7 @@ Because each sweep strictly reduces remaining epistemic variance $\operatorname{
 
 ---
 
-### Sub-treatise 4: Paper 294: Machine-Certified Equivalence Between Matryoshka Cross-Polytopes and E8 Voronoi Partitions
+### Sub-treatise 4: Paper 294: Equivalence Between Matryoshka Cross-Polytopes and E8 Voronoi Partitions
 *Source: `paper_294_machine_certified_matryoshka_cross_polytope_e8.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -302,7 +302,7 @@ As theorem volume expands, lemma reuse curves follow a power-law distribution $f
 
 ---
 
-### Sub-treatise 7: Paper 297: Machine-Certified Unbiased Expectation Theorems for Sub-Bit Polytope Quantization Schemes
+### Sub-treatise 7: Paper 297: Unbiased Expectation Theorems for Sub-Bit Polytope Quantization Schemes
 *Source: `paper_297_machine_certified_unbiased_expectation_polytope_quantization.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -311,7 +311,7 @@ As theorem volume expands, lemma reuse curves follow a power-law distribution $f
 
 
 ### Abstract
-Aggressive parameter quantization often introduces asymmetric bias into weight distributions, causing systematic activation drift and degraded language modeling perplexity. We present a machine-certified constructive proof in Lean 4 establishing that centroid antipodal symmetry across the 4,096 Matryoshka cross-polytope chambers guarantees an exact zero-mean expectation for the quantization error: $\mathbb{E}[Q(x) - x] = 0$.
+Aggressive parameter quantization often introduces asymmetric bias into weight distributions, causing systematic activation drift and degraded language modeling perplexity. We present a constructive proof in Lean 4 establishing that centroid antipodal symmetry across the 4,096 Matryoshka cross-polytope chambers guarantees an exact zero-mean expectation for the quantization error: $\mathbb{E}[Q(x) - x] = 0$.
 
 
 ### 1. Antipodal Symmetry in Cross-Polytope Partitions
@@ -420,7 +420,7 @@ This guarantees exact orthogonality $R^T R = I$ and unit determinant $\det(R) = 
 
 ---
 
-### Sub-treatise 10: Paper 300: Grand Capstone Synthesis: The Geometric, Sub-Bit, and Formally Verified Foundations of Autonomous Machine Epistemology
+### Sub-treatise 10: Paper 300: Grand Capstone Synthesis: The Geometric, Sub-Bit, and Foundations of Autonomous Machine Epistemology
 *Source: `paper_300_grand_capstone_synthesis_300_treatises.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -448,7 +448,7 @@ $$\mathcal{M}_{\text{IMF}} = \frac{\operatorname{Spin}(8)}{\operatorname{Aut}(E_
 Tokens are embedded in continuous Lie-algebraic manifolds, factorized into discrete Voronoi cells, routed across Leech lattice expert spheres, and continuously verified against formal Lean 4 invariants.
 
 
-### 2. Empirical & Machine-Certified Milestones
+### 2. Empirical & Milestones
 
 - **Grand Deductive Corpus**: 45,000,000 steps logged across 45 blocks ($895.6\text{ MB}$, SHA-256 verified).
 - **Inference Efficiency**: 100B Leech MoPE running at $8.28\text{ ms}$ per layer block within a $112\text{ MB}$ active footprint.

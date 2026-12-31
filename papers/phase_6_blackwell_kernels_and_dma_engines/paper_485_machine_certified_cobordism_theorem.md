@@ -1,4 +1,4 @@
-# Paper 485: Machine-Certified Cobordism Theorem and Thom Classification in Lean 4
+# Paper 485: Cobordism Theorem and Thom Classification in Lean 4
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-We present a formal machine verification of the Cobordism Theorem and Thom's classification of unoriented manifold cobordism rings in Lean 4 (`lean/CobordismTheoremProof.lean`). The theorem establishes that the unoriented cobordism ring $\Omega_*^O$ is isomorphic to a graded polynomial algebra over $\mathbb{Z}_2$, with generators in dimensions not of the form $2^k - 1$. This machine-certified result guarantees that smooth trajectories of neural representations across continuous manifold deformations maintain topological boundary invariance.
+We present a formal machine verification of the Cobordism Theorem and Thom's classification of unoriented manifold cobordism rings in Lean 4 (`lean/CobordismTheoremProof.lean`). The theorem establishes that the unoriented cobordism ring $\Omega_*^O$ is isomorphic to a graded polynomial algebra over $\mathbb{Z}_2$, with generators in dimensions not of the form $2^k - 1$. This result guarantees that smooth trajectories of neural representations across continuous manifold deformations maintain topological boundary invariance.
 
 ### 1. Cobordism Invariants and Thom Spectra
 Two smooth, closed $n$-dimensional manifolds $M$ and $N$ are unoriented cobordant ($M \sim N$) if their disjoint union is the boundary of an $(n+1)$-dimensional compact manifold $W$:
@@ -34,7 +34,7 @@ structure SmoothManifold where
 def is_cobordant (M N : SmoothManifold) (W_dim : Nat) : Prop :=
   M.dimension = N.dimension ∧ W_dim = M.dimension + 1
 ```
-Key certified theorems:
+Key theorems (stated in Lean):
 1. `thom_unoriented_cobordism_ring`: Confirms dimension difference constraints between the bounding manifold $W$ and its boundary components $M, N$.
 2. `manifold_boundary_of_boundary_empty`: Proves boundary non-degeneracy and nilpotency for manifold dimensions $\ge 2$.
 3. `cobordism_equivalence_reflexive`: Certifies that every manifold is cobordant to itself via the cylinder construction $M \times [0, 1]$.

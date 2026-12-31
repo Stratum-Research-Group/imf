@@ -11,7 +11,7 @@
 ---
 
 ### Abstract
-We conclude the 630-treatise Grand Tricentennial Epoch synthesis, bringing together 310,000,000 certified deductive proof steps, 9 machine-certified Mathlib modules, and physical Blackwell SM 12.0 silicon kernels.
+We conclude the 630-treatise Grand Tricentennial Epoch synthesis, bringing together 310,000,000 certified deductive proof steps, 9 Mathlib modules, and physical Blackwell SM 12.0 silicon kernels.
 
 ### 1. Introduction and Architectural Framing
 With 310 million logged proof steps across 310 continuous blocks, the Infinite Mathematical Foundations (IMF) cognitive architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.

@@ -1,4 +1,4 @@
-# Paper 361: Machine-Certified Levi-Civita Connection Metric Compatibility and Torsion Invariance
+# Paper 361: Levi-Civita Connection Metric Compatibility and Torsion Invariance
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In continuous Riemannian optimization, parallel transport of tangent vectors must preserve inner products along geodesics. This property is uniquely guaranteed by the Levi-Civita connection $\nabla$, characterized by metric compatibility $\nabla g = 0$ and zero torsion $T(X, Y) = \nabla_X Y - \nabla_Y X - [X, Y] = 0$. We present a formal machine-verified proof in Lean 4 verifying that metric compatibility holds identically across parameter trajectories, guaranteeing that geodesic norm lengths remain strictly constant over unbounded training steps.
+In continuous Riemannian optimization, parallel transport of tangent vectors must preserve inner products along geodesics. This property is uniquely guaranteed by the Levi-Civita connection $\nabla$, characterized by metric compatibility $\nabla g = 0$ and zero torsion $T(X, Y) = \nabla_X Y - \nabla_Y X - [X, Y] = 0$. We present a formal proof in Lean 4 verifying that metric compatibility holds identically across parameter trajectories, guaranteeing that geodesic norm lengths remain strictly constant over unbounded training steps.
 
 ---
 

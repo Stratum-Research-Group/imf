@@ -1,4 +1,4 @@
-# Paper 49: Machine-Checked Ground Truth: Multi-Domain Formal Verification Benchmarks in Pure Lean 4 Core
+# Paper 49: Ground Truth: Multi-Domain Formal Verification Benchmarks in Pure Lean 4 Core
 
 **Hardware Target:** Parameterized | Dynamic Accelerator Configuration (Single-Node/Multi-Node Scalable Execution Substrates)  
 **Series:** Phase I: Core Architecture — Lie-Algebraic Memory, Polytope Lattices, Sub-Bit Inference & MoE  

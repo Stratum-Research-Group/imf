@@ -60,7 +60,7 @@ Under the graded super-algebra structure where $\mathcal{D}$ is an odd operator 
 
 ---
 
-## 3. Formal Lean 4 Machine-Checked Proof (0 Axioms)
+## 3. Formal Lean 4 Proof (0 Axioms)
 
 We formalize the non-commutative differential nilpotency, $C^*$-norm isometry, and cyclic trace invariance in Lean 4 without external axioms:
 

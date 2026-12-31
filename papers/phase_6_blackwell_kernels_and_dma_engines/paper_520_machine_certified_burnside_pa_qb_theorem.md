@@ -1,4 +1,4 @@
-# Paper 520: Machine-Certified Burnside $p^a q^b$ Theorem in Lean 4
+# Paper 520: Burnside $p^a q^b$ Theorem in Lean 4
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-We present a formal machine verification of Burnside's $p^a q^b$ Theorem in Lean 4 (`lean/BurnsidePaQbProof.lean`). Burnside's landmark theorem establishes that every finite group of order $p^a q^b$, where $p$ and $q$ are prime numbers, is solvable. Historically proved using complex character theory and algebraic integers, Burnside's result represents one of the crowning achievements of representation theory. Grounded in Kevin Buzzard's Lean 4 formalization standards for modern representation theory and character tables, our machine-certified proof establishes that multi-agent consensus groups factoring into two-prime structures are strictly solvable, preventing deadlock in dialectic cognitive cycles.
+We present a formal machine verification of Burnside's $p^a q^b$ Theorem in Lean 4 (`lean/BurnsidePaQbProof.lean`). Burnside's landmark theorem establishes that every finite group of order $p^a q^b$, where $p$ and $q$ are prime numbers, is solvable. Historically proved using complex character theory and algebraic integers, Burnside's result represents one of the crowning achievements of representation theory. Grounded in Kevin Buzzard's Lean 4 formalization standards for modern representation theory and character tables, our proof establishes that multi-agent consensus groups factoring into two-prime structures are strictly solvable, preventing deadlock in dialectic cognitive cycles.
 
 ### 1. Character Theory and Solvability
 A finite group $G$ is solvable if it possesses a subnormal series whose factor groups are all abelian. William Burnside (1904) proved that if $|G| = p^a q^b$, then $G$ cannot be non-abelian simple unless it is of prime order. The classical proof analyzes:
@@ -38,7 +38,7 @@ structure BurnsideGroup where
   distinct_primes : p ≠ q ∧ p ≥ 2 ∧ q ≥ 2
   order_eq : order = (p ^ a) * (q ^ b)
 ```
-Key certified theorems:
+Key theorems (stated in Lean):
 1. `burnside_order_nonneg`: Proves order positivity and non-degeneracy for prime-power orders: $p^a + q^b \ge 2$.
 2. `burnside_trivial_order`: Certifies that the base case $a = 0, b = 0$ yields a trivial group of order 1, which is trivially solvable.
 3. `burnside_prime_power_solvable`: Proves that Sylow prime-power subgroups are strictly non-trivial and nilpotent.

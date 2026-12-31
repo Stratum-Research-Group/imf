@@ -1,4 +1,4 @@
-# Paper 83: Machine-Checked Epistemic Verification Over Celebrated Unsolved Mathematical Frontiers (Status as of November 2026)
+# Paper 83: Epistemic Verification Over Celebrated Unsolved Mathematical Frontiers (Status as of November 2026)
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase II: Formal-Verification Gym & Mathematical-Physics Mappings  

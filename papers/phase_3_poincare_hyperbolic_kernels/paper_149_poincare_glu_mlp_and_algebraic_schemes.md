@@ -56,7 +56,7 @@ To eliminate memory round-trips to high-bandwidth global memory (VRAM), our Trit
 
 ---
 
-### 3. Lean 4 Core Machine-Certified Formal Deductions
+### 3. Lean 4 Core Formal Deductions
 
 In `imf/putnam_algebraic_geometry_schemes_pack.py`, five cornerstone results in scheme theory were formally proved under Lean 4 Core with strictly 0 non-standard axioms:
 

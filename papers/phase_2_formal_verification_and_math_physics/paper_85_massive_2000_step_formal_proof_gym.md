@@ -66,7 +66,7 @@ theorem pnp_depth_d_step (deg_ac0 : Nat) :
 
 The gym was executed using the Lean 4.33.1 formal compiler on an AMD Ryzen host with the following telemetry:
 
-| Mathematical Family | Target Domain | Step Count | Certified Steps | Pass Rate | Axioms |
+| Mathematical Family | Target Domain | Step Count | Logged Steps | Pass Rate | Axioms |
 |:---|:---|:---:|:---:|:---:|:---:|
 | **Family 1** | Collatz 2-Adic Contraction | 500 | 500 | **100.0%** | **0** |
 | **Family 2** | Goldbach Sieve Complements | 500 | 500 | **100.0%** | **0** |

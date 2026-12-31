@@ -65,7 +65,7 @@ p_next = pi + dt * (force_i - damping * pi)
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants of peakon wave speeds and $H^1$ Sobolev norms are certified in `putnam_arithmetic_fuchsian_camassa_holm_peakon_integrability_pack.py`:
 
@@ -89,7 +89,7 @@ Axiom verification confirms 0 external axioms:
 ---
 
 ## 5. Conclusion
-Cycle 195 delivers the highest GPU interaction rate achieved to date ($248.5\text{ Billion interactions/s}$, $58.48\times$ speedup) for non-smooth geodesic flows on $\operatorname{Diff}(S^1)$, backed by machine-certified foundation proofs in Lean 4.
+Cycle 195 delivers the highest GPU interaction rate achieved to date ($248.5\text{ Billion interactions/s}$, $58.48\times$ speedup) for non-smooth geodesic flows on $\operatorname{Diff}(S^1)$, backed by foundation proofs in Lean 4.
 
 ### References
 

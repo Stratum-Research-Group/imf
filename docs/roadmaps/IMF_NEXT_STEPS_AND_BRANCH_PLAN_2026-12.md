@@ -15,7 +15,7 @@
 - **Fused SRAM Triton WY Solver + Row-Strip Tensor-Core Inter-Chunk Scan (`imf/savg_wy_chunked.py`)**:
   - Linear $O(T)$ scaling across `T = 1024..8192` with exact 7-input gradient parity and **`5.05x–5.64x` fwd+bwd speedup at `d_head = 128`** (`578.97 ms -> 114.70 ms` compiled, `171.29 ms` eager at `T = 8192`).
 - **Quarantined Verifier-Guided Lean-4 SFT + ReST/STaR + `PreVision` Calibration (`scripts/run_mor_lean4_verifier_sft_eval.py`)**:
-  - Strict `0` overlap across `260` standalone kernel-verified training traces vs. `LeanBench-30` & `LeanBench-100`; `27/60` (`45.0%`) self-play proofs verified live via `lake env lean --stdin`.
+  - Strict `0` overlap across `260` standalone training traces vs. `LeanBench-30` & `LeanBench-100`; `27/60` (`45.0%`) self-play proofs verified live via `lake env lean --stdin`.
   - Constructive `Core-Lean-12` (`DomainExecutionVerifierRegistry.verify_lean4`): **`1/12 (8.3%) -> 8/12 (66.7%)`** greedy `pass@1`.
   - `LeanBench-100`: unassisted neural greedy `pass@1` **`0/100 -> 7/100`**, `pass@4` **`2/100 -> 9/100`**, closed-loop **`27/100`** (`30/30` on `LeanBench-30`), and `PreVision` calibrated **`accuracy = 0.9500`, `mean_brier = 0.0597` (`7.37x` Brier improvement)**.
 - **Physical Packed `FP8` / `INT8` / `INT4x2` Recurrent State (`imf/packed_recurrent_state.py`, `imf_rs/src/lib.rs`)**:

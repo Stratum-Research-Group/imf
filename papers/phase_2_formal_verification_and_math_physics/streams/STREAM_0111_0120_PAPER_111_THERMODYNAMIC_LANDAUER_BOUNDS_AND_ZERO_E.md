@@ -497,7 +497,7 @@ $$
 Over the entire 100,000-step trajectory, the proof engine achieved:
 - **0 backtracks or failed sub-goals**
 - **0 unverified axioms or `sorry` tokens**
-- **Sustained rate of $8.0$ certified theorems per second**
+- **Sustained rate of $8.0$ theorem statements per second (logged)**
 
 This stability is a direct mathematical consequence of IMF’s **Lie-group state space ($R \in SO(N)$)**:
 $$
@@ -778,7 +778,7 @@ The mathematical results discovered during Pass 2 have immediate physical conseq
 
 
 ## Conclusion
-The completion and documentation of the Pass 2 100K Gym in this treatise establishes a closed, machine-verified bridge between the deepest unsolved problems in mathematics and the physical stability of high-dimensional geometric computing. Every step is cryptographically sealed in `dist/imf_century_pass2_100k_gym.tar.zst` and cross-referenced in the Grand Century 200K Corpus.
+The completion and documentation of the Pass 2 100K Gym in this treatise establishes a closed, bridge between the deepest unsolved problems in mathematics and the physical stability of high-dimensional geometric computing. Every step is cryptographically sealed in `dist/imf_century_pass2_100k_gym.tar.zst` and cross-referenced in the Grand Century 200K Corpus.
 
 ### References
 
@@ -875,7 +875,7 @@ The raw JSONL stream produced during the run has a size of **$172.0\text{ MB}$**
 
 
 ## 4. Conclusion
-The Grand Megascale 1,000,000-Step Formal Prover Gym proves that autonomous, formally grounded recursive self-improvement can operate at industrial scale without epistemic drift or axiomatic compromises. It serves as the training bedrock for distillation of speculative drafters and formally certified reasoning engines in the IMF ecosystem.
+The Grand Megascale 1,000,000-Step Formal Prover Gym proves that autonomous, formally grounded recursive self-improvement can operate at industrial scale without epistemic drift or axiomatic compromises. It serves as the training bedrock for distillation of speculative drafters and reasoning engines in the IMF ecosystem.
 
 ### References
 

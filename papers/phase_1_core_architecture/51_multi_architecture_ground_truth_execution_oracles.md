@@ -147,7 +147,7 @@ theorem hamming_self (a : Nat) : hammingDistance a a = 0 := by
   rw [Nat.xor_self]
   rfl
 
--- Zero Axioms, Zero Sorries Certified
+-- No `sorry`; axiom dependencies recorded in AXIOMS.md
 #print axioms hamming_comm
 #print axioms hamming_self
 

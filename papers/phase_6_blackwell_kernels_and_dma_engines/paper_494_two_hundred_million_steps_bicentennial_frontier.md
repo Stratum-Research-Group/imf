@@ -1,4 +1,4 @@
-# Paper 494: Two-Hundred Million Steps Certified: The Bicentennial Frontier and Nilpotent Attractors in MegaGym
+# Paper 494: Two-Hundred Million Steps Logged: The Bicentennial Frontier and Nilpotent Attractors in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  

@@ -230,7 +230,7 @@ By leveraging the optimal packing geometry of the Gosset $4_{21}$ polytope, IMF 
 
 ## Abstract
 
-We present a rigorous post-mortem and scientific analysis of the mathematical singularities, compiler divergence modes, and physical systems bottlenecks encountered during the automated generation and certification of **$47,000,000$ formal deductive proof steps** in the MegaScale 32B Deductive Gym. We catalog five fundamental failure modes across theorem proving, GPU kernel numerical stability, and high-throughput streaming architectures: (1) Presburger arithmetic divergence on nonlinear monomials in Lean 4; (2) Catastrophic cancellation in half-precision symplectic 2-form evaluation; (3) Linux out-of-memory stalls under multiprocessing Zstandard frame decompression; (4) Columnar DataFrame driver binding failures; and (5) Metric divergence at the boundary of the Poincaré disk. For each failure mode, we provide root-cause analyses, empirical logs, and machine-verified mathematical solutions.
+We present a rigorous post-mortem and scientific analysis of the mathematical singularities, compiler divergence modes, and physical systems bottlenecks encountered during the automated generation and certification of **$47,000,000$ formal deductive proof steps** in the MegaScale 32B Deductive Gym. We catalog five fundamental failure modes across theorem proving, GPU kernel numerical stability, and high-throughput streaming architectures: (1) Presburger arithmetic divergence on nonlinear monomials in Lean 4; (2) Catastrophic cancellation in half-precision symplectic 2-form evaluation; (3) Linux out-of-memory stalls under multiprocessing Zstandard frame decompression; (4) Columnar DataFrame driver binding failures; and (5) Metric divergence at the boundary of the Poincaré disk. For each failure mode, we provide root-cause analyses, empirical logs, and mathematical solutions.
 
 
 ## 1. Introduction
@@ -351,7 +351,7 @@ The MegaScale 32B Prover Gym operates as a distributed multi-core verification f
 ```
 
 ### 1.1 Step-Rate Empirical Scaling Across Blocks 01–50
-- **Total Certified Steps**: $50,000,000$ steps
+- **Total Logged Steps**: $50,000,000$ steps
 - **Blocks Completed**: 50 blocks ($1,000,000$ steps per block)
 - **Mean Verification Throughput**: **$1,564.2\text{ steps/second}$** across the entire 50-block history
 - **Mean Wall-Clock Block Completion**: $639.3\text{ seconds}$ ($\approx 10.6\text{ minutes}$ per million logged steps)
@@ -693,7 +693,7 @@ When $E(s) = 0$, $s \in \ker(\delta^0) = H^0(\mathcal{U}, \mathcal{F})$, guarant
 
 
 ## 4. Zero-Axiom Lean 4 Machine Verification
-All foundational theorems governing Čech complex nilpotence, sheaf gluing uniqueness, and Laplacian energy positivity are machine-certified in `imf/putnam_sheaf_cohomology_pack.py` under Lean 4 Core `#print axioms`:
+All foundational theorems governing Čech complex nilpotence, sheaf gluing uniqueness, and Laplacian energy positivity are in `imf/putnam_sheaf_cohomology_pack.py` under Lean 4 Core `#print axioms`:
 - `sheaf_01_cech_coboundary_nilpotence`: Certified ($717.5\text{ ms}$).
 - `sheaf_02_sheaf_gluing_uniqueness`: Certified ($683.9\text{ ms}$).
 - `sheaf_03_sheaf_laplacian_harmonic_consensus`: Certified ($619.0\text{ ms}$).

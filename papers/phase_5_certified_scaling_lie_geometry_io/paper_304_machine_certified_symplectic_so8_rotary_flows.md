@@ -1,4 +1,4 @@
-# Paper 304: Machine-Certified Symplectic Structure Preservation in Continuous SO(8) Rotary Embedding Flows
+# Paper 304: Symplectic Structure Preservation in Continuous SO(8) Rotary Embedding Flows
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -27,7 +27,7 @@ $$R^T J R = (I + \Omega)^{-T} (I - \Omega)^T J (I - \Omega) (I + \Omega)^{-1} = 
 
 ---
 
-### 2. Machine-Checked Proof in Lean 4
+### 2. Proof in Lean 4
 
 In `lean/SymplecticGeodesicProof.lean`, the theorem `symplectic_skew_preservation` verifies the exact equality $\omega(Rv, Rw) = \omega(v, w)$ with 0 sorry clauses and 0 axioms.
 

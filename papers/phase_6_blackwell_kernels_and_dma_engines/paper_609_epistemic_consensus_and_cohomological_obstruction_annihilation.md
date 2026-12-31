@@ -14,7 +14,7 @@
 We prove that game-theoretic dialectic friction across decentralized cognitive swarms can be mapped to cohomological cocycles, where consensus convergence corresponds to the trivialization of obstruction classes in low-degree cohomology.
 
 ### 1. Introduction and Architectural Framing
-The scaling of autonomous machine epistemology demands uncompromised grounding in physical silicon and machine-verified algebraic invariants. At 290 million certified steps, the interaction between warp-synchronous tensor processing, direct-DMA kernel bypass, and Lean 4 formal deduction achieves asymptotic convergence.
+The scaling of autonomous machine epistemology demands uncompromised grounding in physical silicon and algebraic invariants. At 290 million certified steps, the interaction between warp-synchronous tensor processing, direct-DMA kernel bypass, and Lean 4 formal deduction achieves asymptotic convergence.
 
 ### 2. Methodological Realization
 In this treatise, we establish the mathematical and microarchitectural formulations governing continuous deductive scaling. Hardware execution harnesses `csrc/` CUDA and C++ kernels, while formal invariants are verified via `lean_pilot/` in Lean 4 with Mathlib.

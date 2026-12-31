@@ -13,7 +13,7 @@
 ## Abstract
 In sub-micron integrated circuit (IC) architectures, inter-wire capacitive and inductive crosstalk impose fundamental barriers on clock frequencies and signal integrity. In this treatise, we present the theoretical foundation for **Chern–Simons Topological Quantum Field Theory (TQFT) Interconnects** embedded on 3D toroidal systolic silicon manifolds. 
 
-By mapping the signal phase along closed routing boundaries to non-Abelian $SU(2)_k$ Chern–Simons gauge fields at integer level $k \ge 2$, we prove that routing loops host fractional quantum Hall anyons whose braid group representations $\rho(B_n)$ are topologically protected against electromagnetic parasitics. Specifically, we demonstrate that the topological invariant phase shift $\theta = 2\pi / (k + 2)$ enforces exact non-reciprocal signal transmission without arbitration logic or cross-talk leakage. All core topological braid relations and gauge invariance lemmas are formally machine-certified in Lean 4 with strict zero non-standard axioms.
+By mapping the signal phase along closed routing boundaries to non-Abelian $SU(2)_k$ Chern–Simons gauge fields at integer level $k \ge 2$, we prove that routing loops host fractional quantum Hall anyons whose braid group representations $\rho(B_n)$ are topologically protected against electromagnetic parasitics. Specifically, we demonstrate that the topological invariant phase shift $\theta = 2\pi / (k + 2)$ enforces exact non-reciprocal signal transmission without arbitration logic or cross-talk leakage. All core topological braid relations and gauge invariance lemmas are formally in Lean 4 with strict zero non-standard axioms.
 
 ---
 

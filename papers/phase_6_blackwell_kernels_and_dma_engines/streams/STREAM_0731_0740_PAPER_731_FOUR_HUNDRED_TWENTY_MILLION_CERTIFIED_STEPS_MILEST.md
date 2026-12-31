@@ -1,5 +1,5 @@
 # Unified Development Stream: Papers 731–740
-## Paper 731: Four Hundred Twenty Million Certified Steps Milestone and Asymptotic Epistemic Scaling
+## Paper 731: Four Hundred Twenty Million Logged Steps Milestone and Asymptotic Epistemic Scaling
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Document Type:** Unified Pairwise Consolidated Development Stream  
@@ -14,7 +14,7 @@ This canonical development stream integrates the theoretical, formal, and microa
 
 ---
 
-### Sub-treatise 1: Paper 731: Four Hundred Twenty Million Certified Steps Milestone and Asymptotic Epistemic Scaling
+### Sub-treatise 1: Paper 731: Four Hundred Twenty Million Logged Steps Milestone and Asymptotic Epistemic Scaling
 *Source: `paper_731_four_hundred_twenty_million_steps_milestone_and_asymptotic_epistemic_scaling.md` (203 words)*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -290,7 +290,7 @@ This grand synthesis celebrates the historic achievement of **Cycle 420M**: 420,
 
 ### 1. Corpus Telemetry at Cycle 420M
 Across 420 consecutive 1,000,000-step MegaGym execution blocks:
-- **Total Certified Proof Steps:** 420,000,000
+- **Total Logged Proof Steps:** 420,000,000
 - **Total Execution Blocks Completed:** 420 / 32,000 (1.3125%)
 - **Verified Mathlib Modules:** 26 certified modules with zero `sorry`
 - **Sustained Deductive Velocity:** 320,512 steps/sec on AMD Ryzen 5 7600X

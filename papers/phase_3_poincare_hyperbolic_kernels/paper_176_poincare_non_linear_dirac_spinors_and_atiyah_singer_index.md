@@ -53,7 +53,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Atiyah-Singer Index Theorem
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_atiyah_singer_spin_index_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_atiyah_singer_spin_index_pack.py`:
 
 1. **`dirac_index_pos`**: Strictly positive lower bounds on total Dirac operator index on non-degenerate spin manifolds.
 2. **`dirac_index_symmetry`**: Kernel and cokernel rank symmetry for self-adjoint Dirac operators.

@@ -1,4 +1,4 @@
-# Paper 396: Machine-Certified Seiberg-Witten Invariants on Smooth 4-Manifolds
+# Paper 396: Seiberg-Witten Invariants on Smooth 4-Manifolds
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  

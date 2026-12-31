@@ -8,7 +8,7 @@
 ---
 
 ## Abstract
-We document the machine-verified formalization of Motivic $\mathbf{BP}$ within Mathlib 4 (`lean_pilot/Pilot/MotivicBP.lean`). We present the type-theoretic definitions of Quillen idempotents, Hazewinkel generators, and chromatic height monotonicity, proving zero sorry clauses and zero non-standard axioms.
+We document the formalization of Motivic $\mathbf{BP}$ within Mathlib 4 (`lean_pilot/Pilot/MotivicBP.lean`). We present the type-theoretic definitions of Quillen idempotents, Hazewinkel generators, and chromatic height monotonicity, proving zero sorry clauses and zero non-standard axioms.
 
 ## 1. Formal Proof Architecture
 The formalization in `Pilot.MotivicBP` formalizes:

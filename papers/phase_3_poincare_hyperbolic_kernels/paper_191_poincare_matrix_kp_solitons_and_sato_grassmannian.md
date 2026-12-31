@@ -11,7 +11,7 @@
 ---
 
 ## 1. Abstract
-The Kadomtsev-Petviashvili II (KP-II) equation is a completely integrable partial differential equation describing two-dimensional non-linear wave dispersion and resonant line-soliton interactions (web solitons). In this monograph, we introduce a fused GPU kernel executing the 2D spatial finite-difference and third-order dispersion evolution on the Poincaré disk model. Our custom Triton kernel (`triton_fused_poincare_matrix_kp_soliton.py`) eliminates intermediate buffer round-trips by unrolling both spatial advection $6 u \partial_x u$ and dispersive terms $\partial_x^3 u$ in registers along grid rows. Benchmarked on a $256 \times 512$ lattice ($131,072$ nodes) on an NVIDIA GeForce RTX 5060 Ti, the kernel achieves a step latency of $25.61\,\mu\text{s}$ ($5.65\times$ speedup over eager PyTorch, $5,117.55\text{ M nodes/s}$, numerical error $< 1.20 \times 10^{-7}$). Furthermore, we provide a machine-certified Lean 4 formalization (`putnam_arithmetic_fuchsian_sato_grassmannian_kp_hierarchy_pack.py`) establishing the Wronskian structure of multi-soliton solutions and the non-degeneracy of Plücker relations in the Sato Grassmannian without external axioms.
+The Kadomtsev-Petviashvili II (KP-II) equation is a completely integrable partial differential equation describing two-dimensional non-linear wave dispersion and resonant line-soliton interactions (web solitons). In this monograph, we introduce a fused GPU kernel executing the 2D spatial finite-difference and third-order dispersion evolution on the Poincaré disk model. Our custom Triton kernel (`triton_fused_poincare_matrix_kp_soliton.py`) eliminates intermediate buffer round-trips by unrolling both spatial advection $6 u \partial_x u$ and dispersive terms $\partial_x^3 u$ in registers along grid rows. Benchmarked on a $256 \times 512$ lattice ($131,072$ nodes) on an NVIDIA GeForce RTX 5060 Ti, the kernel achieves a step latency of $25.61\,\mu\text{s}$ ($5.65\times$ speedup over eager PyTorch, $5,117.55\text{ M nodes/s}$, numerical error $< 1.20 \times 10^{-7}$). Furthermore, we provide a Lean 4 formalization (`putnam_arithmetic_fuchsian_sato_grassmannian_kp_hierarchy_pack.py`) establishing the Wronskian structure of multi-soliton solutions and the non-degeneracy of Plücker relations in the Sato Grassmannian without external axioms.
 
 ---
 
@@ -62,7 +62,7 @@ du_dt = -advection - d3u_dx3 - 0.5 * d2u_dy2
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants of the Sato Grassmannian and KP hierarchy are verified in `putnam_arithmetic_fuchsian_sato_grassmannian_kp_hierarchy_pack.py`:
 

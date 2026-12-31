@@ -161,7 +161,7 @@ Across 256 consecutive streaming passes (4,096 bytes per torsor packet, queue de
 
 ---
 
-### Sub-treatise 8: Paper 1198: Deductive Lean 4 Formalization: Machine-Certified Invariants of the Rost Invariant and Exceptional Triality
+### Sub-treatise 8: Paper 1198: Deductive Lean 4 Formalization: Invariants of the Rost Invariant and Exceptional Triality
 *Source: `paper_1198_deductive_lean4_formalization_rost_invariant.md` (186 words)*
 
 ## Abstract

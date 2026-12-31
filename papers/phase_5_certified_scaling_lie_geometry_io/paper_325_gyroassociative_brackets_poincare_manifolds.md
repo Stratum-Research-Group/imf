@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In hyperbolic deep learning, parameter trajectories evolve over negatively curved manifolds where standard vector addition fails to be associative. We formalize the gyroassociative bracket identity $(a \boxplus b) \boxplus c = a \boxplus (b \boxplus \operatorname{gyr}[a, b]c)$, proving that non-associativity is completely governed by Thomas-Wigner rotation automorphisms. We provide a machine-certified proof in Lean 4 verifying metric and bracket invariance under continuous geodesic flow.
+In hyperbolic deep learning, parameter trajectories evolve over negatively curved manifolds where standard vector addition fails to be associative. We formalize the gyroassociative bracket identity $(a \boxplus b) \boxplus c = a \boxplus (b \boxplus \operatorname{gyr}[a, b]c)$, proving that non-associativity is completely governed by Thomas-Wigner rotation automorphisms. We provide a proof in Lean 4 verifying metric and bracket invariance under continuous geodesic flow.
 
 ---
 
@@ -41,7 +41,7 @@ The formalization certifies that under identity precession, standard associativi
 ---
 
 ### 3. Conclusion
-Formally certified gyroassociative brackets enable rigorous non-Euclidean parameter optimization with machine-verified numerical stability.
+Formally certified gyroassociative brackets enable rigorous non-Euclidean parameter optimization with numerical stability.
 
 ### References
 

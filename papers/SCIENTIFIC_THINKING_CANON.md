@@ -111,7 +111,7 @@ When authoring or revising theoretical treatises in the IMF series, authors and 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** [Month Year]  
 **Status:** [Evidence Included — Lean formalisation in Mathlib (0 sorry) | Evidence Included — Not Independently Reviewed]  
-**Verification Level:** [Lean 4 abstract-model check (core Lean, no Mathlib) | Machine-Certified Formal Proof (Lean 4 + Mathlib)]  
+**Verification Level:** [Lean 4 abstract-model check (core Lean, no Mathlib) | Formal Proof (Lean 4 + Mathlib)]  
 
 ---
 
@@ -146,7 +146,7 @@ When authoring or revising theoretical treatises in the IMF series, authors and 
 [Warp execution, cache hierarchies, io_uring DMA, and register limits.]
 
 ## 5. Verified Physical Invariant & Formal Kernel Grounding
-### 5.1 Machine-Checked Formal Verification in Lean 4
+### 5.1 Formal Verification in Lean 4
 [Exact Lean 4 theorem statement, 0 sorry certification, and proof structure.]
 ### 5.2 Empirical Silicon Validation
 [Hardware measurement on RTX 5060 Ti / Blackwell SM120 confirming the invariant.]

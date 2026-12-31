@@ -143,14 +143,14 @@ The local inference engine (`scripts/serve_openai_compatible_api.py`) natively h
 
 The **MegaGym 32B Step Prover Fleet** represents an autonomous, silicon-bound automated theorem proving apparatus. It synthesizes formal Lean 4 theorems and machine-checked proofs through continuous forward inference.
 
-- **Grand Target**: $32,000,000,000$ ($32$ Billion) Certified Proof Steps.
+- **Grand Target**: $32,000,000,000$ ($32$ Billion) Logged Proof Steps.
 - **Current Logged Progress**: $11,000,000$ Proof Steps ($11$ Blocks Logged).
 - **Invariants**:
   - `sorry` Count: Exactly $0$
   - Custom Axioms: Exactly $0$
   - Verification Rate: $100\%$ Lean 4 Kernel Certified
 - **Hardware Telemetry During Prover Runs**:
-  - Sustained Throughput: $1,050 - 1,120$ certified proof steps per second across Ryzen 5 7600X CPU threads and RTX 5060 Ti CUDA cores.
+  - Sustained Throughput: $1,050 - 1,120$ logged step records per second across Ryzen 5 7600X CPU threads and RTX 5060 Ti CUDA cores.
 
 ## 4.2 Logged Block Ledger (Blocks 01–11)
 

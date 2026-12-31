@@ -63,7 +63,7 @@ The algebraic stability of the BLP Hamiltonian was certified in Lean 4 Core:
 
 
 ### 5. Conclusion
-The Fused Poincaré Discrete BLP Soliton flow kernel delivers high-throughput $(2+1)\text{D}$ sinh-Gordon wave interactions to geometric neural representations. Sustaining $843.70\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the architecture enables cross-dimensional wave modulation across hyperbolic manifolds.
+The Fused Poincaré Discrete BLP Soliton flow kernel delivers high-throughput $(2+1)\text{D}$ sinh-Gordon wave interactions to geometric neural representations. Sustaining $843.70\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the architecture enables cross-dimensional wave modulation across hyperbolic manifolds.
 
 ### References
 
@@ -212,7 +212,7 @@ The kernel was compiled into a native Linux shared object using NVIDIA CUDA 12.8
 
 ---
 
-### Sub-treatise 4: Paper 289: Forty Million Certified Steps: Empirical Limits of Non-Heuristic Deductive Saturation in Higher-Order Logic
+### Sub-treatise 4: Paper 289: Forty Million Logged Steps: Empirical Limits of Non-Heuristic Deductive Saturation in Higher-Order Logic
 *Source: `paper_289_forty_million_certified_steps_deductive_saturation.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -268,7 +268,7 @@ This establishes the feasibility of training sub-bit parameter models on mathema
 
 
 ### Abstract
-When optimizing neural architectures whose weights are constrained to discrete polytope lattices, standard Euclidean momentum accumulators accumulate uncontrolled geodesic drift along boundaries. We formulate momentum dynamics within a Riemannian Poincaré ball parameter manifold using Ungar's gyrovector spaces. We establish formal machine-certified proofs in Lean 4 verifying that gyrovector velocity addition satisfies left/right identities and maintains strictly bounded parameter norms, precluding parameter explosion in long-context inference regimes.
+When optimizing neural architectures whose weights are constrained to discrete polytope lattices, standard Euclidean momentum accumulators accumulate uncontrolled geodesic drift along boundaries. We formulate momentum dynamics within a Riemannian Poincaré ball parameter manifold using Ungar's gyrovector spaces. We establish formal proofs in Lean 4 verifying that gyrovector velocity addition satisfies left/right identities and maintains strictly bounded parameter norms, precluding parameter explosion in long-context inference regimes.
 
 
 ### 1. The Gyrovector Space Formulation
@@ -282,7 +282,7 @@ While gyrovector addition is non-commutative ($u \oplus v \neq v \oplus u$) and 
 $$\operatorname{gyr}[u, v]w = \ominus (u \oplus v) \oplus (u \oplus (v \oplus w))$$
 
 
-### 2. Machine-Certified Lean 4 Invariants
+### 2. Lean 4 Invariants
 
 In `lean/RiemannianLieGroup.lean`, we formally construct the 2D Poincaré model and certify:
 

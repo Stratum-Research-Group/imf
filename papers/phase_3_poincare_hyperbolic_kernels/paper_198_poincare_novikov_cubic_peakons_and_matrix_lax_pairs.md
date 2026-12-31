@@ -61,7 +61,7 @@ dp_dt = -2.0 * pi * u_i * s_i - damping * pi
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the Novikov cubic system parameters and $3 \times 3$ Lax pair are verified in `putnam_arithmetic_fuchsian_novikov_cubic_integrability_pack.py`:
 

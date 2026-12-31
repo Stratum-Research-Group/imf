@@ -14,7 +14,7 @@
 
 ## Abstract
 
-In the Langlands spectral decomposition of automorphic forms on reductive groups $G$, the discrete spectrum $L^2_{\text{disc}}(G(F)\backslash G(\mathbb{A}))$ is not exhausted by cuspidal representations alone; it contains non-cuspidal square-integrable components arising as multidimensional residues of continuous Eisenstein series along singular coroot hyperplanes $\langle s, \alpha^\vee \rangle = 1$. In the categorical setting over $\operatorname{Bun}_G$, these residues generate intermediate perverse sheaves and discrete motivic eigensheaves. In this paper, we establish the machine-certified foundations of residue Eisenstein series in Lean 4 without custom axioms or approximations. We formally verify the exact dimension conservation of the discrete spectral split $\dim(L^2_{\text{disc}}) = \dim(L^2_{\text{cusp}}) + \dim(L^2_{\text{res}})$, the existence of residual states when $\dim(L^2_{\text{disc}}) > \dim(L^2_{\text{cusp}})$, the unit winding number invariance of Cauchy contour integrals, and the square-integrability ($L^2$) norm bound of residual forms. On the physical silicon front, we implement a warp-synchronous residue contraction kernel on the NVIDIA Blackwell SM 12.0 architecture, achieving sustained compute throughput exceeding 45,990 GFLOPS and sub-microsecond io_uring direct-DMA ring throughput of 12.4 Million events/sec.
+In the Langlands spectral decomposition of automorphic forms on reductive groups $G$, the discrete spectrum $L^2_{\text{disc}}(G(F)\backslash G(\mathbb{A}))$ is not exhausted by cuspidal representations alone; it contains non-cuspidal square-integrable components arising as multidimensional residues of continuous Eisenstein series along singular coroot hyperplanes $\langle s, \alpha^\vee \rangle = 1$. In the categorical setting over $\operatorname{Bun}_G$, these residues generate intermediate perverse sheaves and discrete motivic eigensheaves. In this paper, we establish the foundations of residue Eisenstein series in Lean 4 without custom axioms or approximations. We formally verify the exact dimension conservation of the discrete spectral split $\dim(L^2_{\text{disc}}) = \dim(L^2_{\text{cusp}}) + \dim(L^2_{\text{res}})$, the existence of residual states when $\dim(L^2_{\text{disc}}) > \dim(L^2_{\text{cusp}})$, the unit winding number invariance of Cauchy contour integrals, and the square-integrability ($L^2$) norm bound of residual forms. On the physical silicon front, we implement a warp-synchronous residue contraction kernel on the NVIDIA Blackwell SM 12.0 architecture, achieving sustained compute throughput exceeding 45,990 GFLOPS and sub-microsecond io_uring direct-DMA ring throughput of 12.4 Million events/sec.
 
 ---
 
@@ -92,7 +92,7 @@ preserving exact integer scaling across all derived functors.
 
 ## 5. Stage 5: Verified Physical Invariant & Formal Kernel Grounding
 
-### 5.1 Lean 4 Machine-Checked Theorems
+### 5.1 Lean 4 Theorems
 
 All theorems in `lean/MotivicLanglandsResidueEisensteinProof.lean` compile with **0 axioms** and **0 sorry**:
 1. **Discrete Spectrum Residue Conservation:**

@@ -107,7 +107,7 @@ $$\zeta_F(1 - 2k) = \pm \frac{|K_{4k-2}(\mathcal{O}_F)|}{|K_{4k-1}(\mathcal{O}_F
 linking the orders of finite algebraic K-groups to analytic L-functions.
 
 
-### 2. Machine-Checked Arithmetic
+### 2. Arithmetic
 Provides exact numerical targets for formal verification engines executing modular arithmetic and regulator evaluation.
 
 ---

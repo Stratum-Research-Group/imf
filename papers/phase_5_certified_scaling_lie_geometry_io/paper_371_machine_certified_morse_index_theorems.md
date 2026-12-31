@@ -1,4 +1,4 @@
-# Paper 371: Machine-Certified Morse Index Theorem on Geodesic Focal Points in Parameter Spaces
+# Paper 371: Morse Index Theorem on Geodesic Focal Points in Parameter Spaces
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In speculative trajectory rollouts, identifying when a geodesic ceases to be length-minimizing is essential for pruning redundant lookahead paths. The Morse Index Theorem proves that the index of the second variation of geodesic energy $I(V, V)$ along a geodesic $\gamma: [0, T] \to M$ equals the number of conjugate points along $\gamma(0, T)$, counted with multiplicities. We present a formal machine-verified proof in Lean 4 verifying this equality and certifying the strict local minimizer condition when the index is zero.
+In speculative trajectory rollouts, identifying when a geodesic ceases to be length-minimizing is essential for pruning redundant lookahead paths. The Morse Index Theorem proves that the index of the second variation of geodesic energy $I(V, V)$ along a geodesic $\gamma: [0, T] \to M$ equals the number of conjugate points along $\gamma(0, T)$, counted with multiplicities. We present a formal proof in Lean 4 verifying this equality and certifying the strict local minimizer condition when the index is zero.
 
 ---
 

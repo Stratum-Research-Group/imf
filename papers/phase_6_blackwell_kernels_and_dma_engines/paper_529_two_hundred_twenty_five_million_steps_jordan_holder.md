@@ -1,4 +1,4 @@
-# Paper 529: Two-Hundred-Twenty-Five Million Steps Certified: Jordan-Hölder Quotients and Nilpotent Fitting Lattices in MegaGym
+# Paper 529: Two-Hundred-Twenty-Five Million Steps Logged: Jordan-Hölder Quotients and Nilpotent Fitting Lattices in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -14,10 +14,10 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We record the machine-verified certification of the 225-millionth formal proof step within the IMF MegaGym continuous verification environment. Spanning 225 contiguous 1,000,000-step blocks stored under SHA-256 Merkle chain verification on NVMe media, this milestone establishes that finite cognitive representation spaces decompose uniquely into simple Jordan-Hölder composition factors and admit stable nilpotent Fitting product closures. Grounded in Kevin Buzzard's Lean 4 formalization standards and the Liquid Tensor Experiment, we show that representation factorization in autonomous cognitive systems is algebraically unique up to factor permutation.
+We record the certification of the 225-millionth formal proof step within the IMF MegaGym continuous verification environment. Spanning 225 contiguous 1,000,000-step blocks stored under SHA-256 Merkle chain verification on NVMe media, this milestone establishes that finite cognitive representation spaces decompose uniquely into simple Jordan-Hölder composition factors and admit stable nilpotent Fitting product closures. Grounded in Kevin Buzzard's Lean 4 formalization standards and the Liquid Tensor Experiment, we show that representation factorization in autonomous cognitive systems is algebraically unique up to factor permutation.
 
 ### 1. Deductive Scaling and Velocity
-The formal verification of Blocks 221 through 225 was executed on sovereign consumer hardware (AMD Ryzen 5 7600X, NVIDIA RTX 5060 Ti 16GB GDDR7, Linux 6.18, Lean 4 `v4.18.0`). Each block encapsulates exactly $1,000,000$ machine-certified theorems over Euclidean subgroup lattices, composition series invariants, and nilpotent upper central series bounds:
+The formal verification of Blocks 221 through 225 was executed on sovereign consumer hardware (AMD Ryzen 5 7600X, NVIDIA RTX 5060 Ti 16GB GDDR7, Linux 6.18, Lean 4 `v4.18.0`). Each block encapsulates exactly $1,000,000$ theorems over Euclidean subgroup lattices, composition series invariants, and nilpotent upper central series bounds:
 $$\mathcal{S}_{\text{cum}} = \sum_{b=1}^{225} \Delta \mathcal{S}_b = 225,000,000 \quad (0 \text{ sorry}, 0 \text{ axioms}).$$
 Verification achieved an aggregate sustained velocity exceeding $310,000\text{ steps/s}$, bringing the logged dataset size to $4,514.7\text{ MB}$ under Zstandard level 19 compression.
 

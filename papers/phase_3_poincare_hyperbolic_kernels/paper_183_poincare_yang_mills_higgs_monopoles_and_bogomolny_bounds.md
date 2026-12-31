@@ -52,7 +52,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Bogomolny Monopole Invariants
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_yang_mills_higgs_monopoles_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_yang_mills_higgs_monopoles_pack.py`:
 
 1. **`bps_monopole_mass_pos`**: Strictly positive lower bound and non-degeneracy on BPS monopole mass.
 2. **`bogomolny_charge_monotonic`**: Strict lower bound coercivity $E \ge 4 M$ on magnetic charge configurations.

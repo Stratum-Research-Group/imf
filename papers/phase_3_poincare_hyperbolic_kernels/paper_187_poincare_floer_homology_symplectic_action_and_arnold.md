@@ -51,7 +51,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Floer Homology & Arnold Conjecture
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_floer_homology_arnold_conjecture_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_floer_homology_arnold_conjecture_pack.py`:
 
 1. **`floer_rank_pos`**: Strictly positive lower bound and non-degeneracy of total Floer homology rank.
 2. **`arnold_bound_monotonic`**: Arnold conjecture lower bound for non-degenerate Hamiltonian diffeomorphisms $\# \operatorname{Fix}(\phi) \ge \sum \dim H_k(M)$. Proved with zero axioms.

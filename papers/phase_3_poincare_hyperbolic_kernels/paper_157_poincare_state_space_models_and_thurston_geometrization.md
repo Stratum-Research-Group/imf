@@ -51,9 +51,9 @@ The optimal routing path is obtained via parallel reduction $\operatorname{argmi
 
 ---
 
-### 3. Machine-Certified Formal Deductions under Lean 4 Core
+### 3. Formal Deductions under Lean 4 Core
 
-We machine-certified 10 theorems across two formal packs with 100% Zero External Axioms:
+We stated 10 theorems in Lean across two formal packs with no `sorry`; axiom dependencies recorded in AXIOMS.md:
 
 #### Pack A: Thurston Geometrization & Hyperbolic 3-Manifolds (`imf/putnam_arithmetic_fuchsian_hyperbolic_3_manifolds_thurston_pack.py`)
 - Verified $5/5$ theorems in $1.56\,\text{s}$:

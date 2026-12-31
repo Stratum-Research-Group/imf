@@ -11,7 +11,7 @@
 ---
 
 ### Abstract
-The special orthogonal group in eight dimensions, $\mathrm{SO}(8)$, is unique among all simple Lie groups in possessing an outer automorphism group isomorphic to the symmetric group on three elements: $\operatorname{Out}(\operatorname{Spin}(8)) \cong S_3$. This phenomenon, known as triality, establishes an isometric isomorphism between its 8-dimensional vector representation $V$ and its two inequivalent 8-dimensional half-spinor representations $S^+$ and $S^-$. We present a machine-certified constructive proof in Lean 4 verifying that triality permutations preserve metric distances and inner products, providing a mathematical guarantee of symmetry preservation in multi-head polytopic attention networks.
+The special orthogonal group in eight dimensions, $\mathrm{SO}(8)$, is unique among all simple Lie groups in possessing an outer automorphism group isomorphic to the symmetric group on three elements: $\operatorname{Out}(\operatorname{Spin}(8)) \cong S_3$. This phenomenon, known as triality, establishes an isometric isomorphism between its 8-dimensional vector representation $V$ and its two inequivalent 8-dimensional half-spinor representations $S^+$ and $S^-$. We present a constructive proof in Lean 4 verifying that triality permutations preserve metric distances and inner products, providing a mathematical guarantee of symmetry preservation in multi-head polytopic attention networks.
 
 ---
 

@@ -5,13 +5,13 @@
   ],
   "only_timestamp_differs": true
  },
- "card_line_verification_integrity": "100% Machine-Checked (no `sorry` / no `admit`)",
+ "card_line_verification_integrity": "100% (no `sorry` / no `admit`)",
  "card_committed_in_dist": false,
  "packager_on_all_failed_stream": {
   "certified_records": 0,
   "zero_axiom_records": 0,
   "certification_rate": "0.00%",
-  "card_verification_integrity_line": "100% Machine-Checked (no `sorry` / no `admit`)",
+  "card_verification_integrity_line": "100% (no `sorry` / no `admit`)",
   "card_formal_environment_line": "Lean 4.33.1 (Mathlib Core)"
  },
  "sealer_on_all_failed_stream": {

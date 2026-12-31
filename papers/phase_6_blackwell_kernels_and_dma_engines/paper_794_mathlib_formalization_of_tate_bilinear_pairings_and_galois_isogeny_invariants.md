@@ -11,7 +11,7 @@
 ---
 
 ### Abstract
-We report the complete formal deductive verification of Tate bilinear pairings in Lean 4 Mathlib (`lean_pilot/Pilot/TateBilinearPairing.lean`). This constitutes Module 32 of the machine-certified IMF foundations, proving bi-additivity, zero annihilations, inversion symmetries, and integer scalar scaling laws with zero `sorry` clauses.
+We report the complete formal deductive verification of Tate bilinear pairings in Lean 4 Mathlib (`lean_pilot/Pilot/TateBilinearPairing.lean`). This constitutes Module 32 of the IMF foundations, proving bi-additivity, zero annihilations, inversion symmetries, and integer scalar scaling laws with zero `sorry` clauses.
 
 ---
 

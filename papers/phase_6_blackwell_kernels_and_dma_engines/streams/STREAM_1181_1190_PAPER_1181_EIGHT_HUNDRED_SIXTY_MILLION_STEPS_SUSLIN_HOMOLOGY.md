@@ -152,7 +152,7 @@ Evaluating 256 consecutive packet passes (4,096 bytes per cycle packet, queue de
 
 ---
 
-### Sub-treatise 8: Paper 1188: Deductive Lean 4 Formalization: Machine-Certified Invariants of Suslin Homology and Étale Realizations
+### Sub-treatise 8: Paper 1188: Deductive Lean 4 Formalization: Invariants of Suslin Homology and Étale Realizations
 *Source: `paper_1188_deductive_lean4_formalization_suslin_homology.md` (177 words)*
 
 ## Abstract

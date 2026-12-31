@@ -23,7 +23,7 @@ Development Stream 1311–1320 consolidates the formal verification of the Beili
 *Source: `paper_1311_the_beilinson_lichtenbaum_isomorphism_and_weight_truncations.md`*
 
 ## Abstract
-We codify the machine-verified proof of the Beilinson-Lichtenbaum conjecture in `Pilot.MotivicBeilinsonLichtenbaum`. We show that motivic cohomology with mod $l$ coefficients computes étale cohomology up to the diagonal $p \le q$.
+We codify the proof of the Beilinson-Lichtenbaum conjecture in `Pilot.MotivicBeilinsonLichtenbaum`. We show that motivic cohomology with mod $l$ coefficients computes étale cohomology up to the diagonal $p \le q$.
 
 #### Formal Invariant 1311.1 (Diagonal Weight Preservation)
 For all smooth varieties $X$ over a field $k$ containing $1/l$:

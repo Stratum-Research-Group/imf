@@ -18,7 +18,7 @@ Connecting these topological structures to computational intelligence, we model 
 ---
 
 
-This chapter develops the chromatic foundations of stable homotopy theory and machine-certified mathematical epistemology within the IMF autonomous architecture. We establish the complete chromatic stratification of the stable homotopy category $\mathcal{Sp}$, constructing the multi-scale spectral apparatus that decomposes the stable homotopy groups of spheres $\pi_*(\mathbb{S})$ into periodic, monochromatic layers governed by formal group laws and arithmetic algebraic geometry. We trace Daniel Quillen’s foundational theorem identifying the complex cobordism ring $MU_*$ with Lazard’s universal ring of 1-dimensional commutative formal group laws, followed by Cartier idempotent splitting onto the Brown-Peterson spectrum $BP$ with coefficient ring $\mathbb{Z}_{(p)}[v_1, v_2, \dots]$ and Hazewinkel logarithmic recursions.
+This chapter develops the chromatic foundations of stable homotopy theory and mathematical epistemology within the IMF autonomous architecture. We establish the complete chromatic stratification of the stable homotopy category $\mathcal{Sp}$, constructing the multi-scale spectral apparatus that decomposes the stable homotopy groups of spheres $\pi_*(\mathbb{S})$ into periodic, monochromatic layers governed by formal group laws and arithmetic algebraic geometry. We trace Daniel Quillen’s foundational theorem identifying the complex cobordism ring $MU_*$ with Lazard’s universal ring of 1-dimensional commutative formal group laws, followed by Cartier idempotent splitting onto the Brown-Peterson spectrum $BP$ with coefficient ring $\mathbb{Z}_{(p)}[v_1, v_2, \dots]$ and Hazewinkel logarithmic recursions.
 
 ## 1. Introduction and Pedagogical Motivation: The Prism of Homotopy Theory
 
@@ -630,7 +630,7 @@ When a distributed multi-agent swarm encounters a reasoning impasse (e.g., confl
 
 
 
-## 10. Formally Verified Formalization in Lean 4
+## 10. Formalization in Lean 4
 
 The degree-grading arithmetic for Section 10.1 is checked in Lean 4 (`Pilot/MotivicBP.lean`, now `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MotivicBP.lean`) with zero `sorry`. (An earlier companion arithmetic file for the chromatic tower indices, consisting of eight integer `ring` identities such as `(n + 1 : ℤ) - 1 = n` and `(n : ℤ) - n = 0`, was retired during the post-`aa6dea6` Lean faithfulness audit because it defined no spectrum, Bousfield localization, or homotopy limit.)
 
@@ -937,7 +937,7 @@ The chromatic decomposition of stable homotopy theory provides an architectural 
 ---
 
 
-   The Hopkins-Ravenel Chromatic Convergence Theorem guarantees that no information is permanently lost in the chromatic decomposition: the full sphere spectrum $\mathbb{S}$ is recovered as the homotopy inverse limit of its localizations. Similarly, in the IMF deductive engine, an autonomous multi-agent swarm converges to machine-certified universal truths by recombining locally verified chromatic projections into a unified, Lean 4 verified proof object.
+   The Hopkins-Ravenel Chromatic Convergence Theorem guarantees that no information is permanently lost in the chromatic decomposition: the full sphere spectrum $\mathbb{S}$ is recovered as the homotopy inverse limit of its localizations. Similarly, in the IMF deductive engine, an autonomous multi-agent swarm converges to universal truths by recombining locally verified chromatic projections into a unified, Lean 4 verified proof object.
 
 ### References
 1. Adams, J. F. (1969). *Lectures on Generalized Homology Theories*. Lecture Notes in Mathematics, Vol. 99, Springer-Verlag.
@@ -964,7 +964,7 @@ The chromatic decomposition of stable homotopy theory provides an architectural 
 
 
 
-## 10. Machine-Certified Formalization in Lean 4
+## 10. Formalization in Lean 4
 
 The degree-grading arithmetic for Section 10.1 is checked in Lean 4 (`Pilot/MotivicBP.lean`, now `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/MotivicBP.lean`) with zero `sorry`. (An earlier companion arithmetic file for the chromatic tower indices, consisting of eight integer `ring` identities such as `(n + 1 : ℤ) - 1 = n` and `(n : ℤ) - n = 0`, was retired during the post-`aa6dea6` Lean faithfulness audit because it defined no spectrum, Bousfield localization, or homotopy limit.)
 

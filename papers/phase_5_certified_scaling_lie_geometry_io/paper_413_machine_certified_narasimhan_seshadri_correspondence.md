@@ -1,4 +1,4 @@
-# Paper 413: Machine-Certified Narasimhan-Seshadri Correspondence and Unitary Holonomy Representations
+# Paper 413: Narasimhan-Seshadri Correspondence and Unitary Holonomy Representations
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  

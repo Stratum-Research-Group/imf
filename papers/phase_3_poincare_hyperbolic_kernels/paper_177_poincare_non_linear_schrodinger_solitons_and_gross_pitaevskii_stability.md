@@ -53,7 +53,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Gross-Pitaevskii Ground States
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_gross_pitaevskii_soliton_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_gross_pitaevskii_soliton_pack.py`:
 
 1. **`hamiltonian_index_pos`**: Strict positivity and non-degeneracy of the solitary wave Hamiltonian index.
 2. **`soliton_mass_conservation_symmetry`**: $L^2$ soliton mass conservation and symmetry under temporal unitary evolution.

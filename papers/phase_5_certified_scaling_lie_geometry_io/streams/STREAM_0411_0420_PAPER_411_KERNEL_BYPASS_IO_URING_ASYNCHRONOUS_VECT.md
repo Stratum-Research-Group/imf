@@ -131,7 +131,7 @@ Macdonald polynomial routing ensures representation orthogonality and uniform lo
 
 ---
 
-### Sub-treatise 3: Paper 413: Machine-Certified Narasimhan-Seshadri Correspondence and Unitary Holonomy Representations
+### Sub-treatise 3: Paper 413: Narasimhan-Seshadri Correspondence and Unitary Holonomy Representations
 *Source: `paper_413_machine_certified_narasimhan_seshadri_correspondence.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -509,7 +509,7 @@ Evaluated on $M = 4096, N = 4096$ token representations:
 
 ---
 
-### Sub-treatise 8: Paper 418: Machine-Certified Uhlenbeck Compactness and Gauge Moduli Bounds
+### Sub-treatise 8: Paper 418: Uhlenbeck Compactness and Gauge Moduli Bounds
 *Source: `paper_418_machine_certified_uhlenbeck_compactness.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  

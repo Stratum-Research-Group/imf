@@ -131,7 +131,7 @@ theorem bidirectional_step_bound (d : Nat) :
     (d / 2) + (d - d / 2) = d := by
   omega
 
--- Zero Axioms, Zero Sorries Certified
+-- No `sorry`; axiom dependencies recorded in AXIOMS.md
 #print axioms ill_typed_absorbing
 #print axioms bidirectional_step_bound
 

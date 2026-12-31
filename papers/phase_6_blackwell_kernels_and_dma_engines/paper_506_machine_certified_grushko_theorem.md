@@ -1,4 +1,4 @@
-# Paper 506: Machine-Certified Grushko Theorem on Free Products in Lean 4
+# Paper 506: Grushko Theorem on Free Products in Lean 4
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -31,7 +31,7 @@ structure FinitelyGeneratedGroup where
 structure FreeProductComposite where
   factors : List FinitelyGeneratedGroup
 ```
-Key certified theorems:
+Key theorems (stated in Lean):
 1. `grushko_rank_additivity_binary`: Proves the exact rank additivity identity for binary free products: $\text{rank}(G_1 * G_2) = \text{rank}(G_1) + \text{rank}(G_2)$.
 2. `grushko_epimorphism_bound`: Formally verifies that free group epimorphisms preserve the factor rank lower bound.
 3. `grushko_free_factor_rank`: Certifies strict rank growth under free factor adjunction: $\text{rank}(G * \mathbb{Z}) = \text{rank}(G) + 1$.

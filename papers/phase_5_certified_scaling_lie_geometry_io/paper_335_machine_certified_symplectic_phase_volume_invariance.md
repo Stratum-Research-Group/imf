@@ -1,4 +1,4 @@
-# Paper 335: Machine-Certified Symplectic Phase Volume Invariance in Dual-Quaternion Trajectories
+# Paper 335: Symplectic Phase Volume Invariance in Dual-Quaternion Trajectories
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-Autonomous cognitive trajectory forecasting in IMF uses dual-quaternion representations to model rigid screw motions in projective phase spaces. By Liouville's theorem, Hamiltonian phase-space flows must strictly preserve the invariant symplectic volume element $\omega^{\wedge n}$. We present a formal machine-verified proof in Lean 4 certifying exact vanishing of skew self-products, Liouville volume conservation, and strict positive measure preservation under dual-quaternion coordinate updates.
+Autonomous cognitive trajectory forecasting in IMF uses dual-quaternion representations to model rigid screw motions in projective phase spaces. By Liouville's theorem, Hamiltonian phase-space flows must strictly preserve the invariant symplectic volume element $\omega^{\wedge n}$. We present a formal proof in Lean 4 certifying exact vanishing of skew self-products, Liouville volume conservation, and strict positive measure preservation under dual-quaternion coordinate updates.
 
 ---
 

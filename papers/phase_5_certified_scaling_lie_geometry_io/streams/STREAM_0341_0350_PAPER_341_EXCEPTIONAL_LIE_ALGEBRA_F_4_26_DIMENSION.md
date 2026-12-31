@@ -59,7 +59,7 @@ $F_4$ Jordan routing guarantees that expert subspaces maintain exceptional symme
 
 ---
 
-### Sub-treatise 2: Paper 342: Machine-Certified Quadratic Casimir Invariant Conservation in Semisimple Lie Algebras
+### Sub-treatise 2: Paper 342: Quadratic Casimir Invariant Conservation in Semisimple Lie Algebras
 *Source: `paper_342_machine_certified_casimir_invariants.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -166,7 +166,7 @@ Non-holonomic parameter constraints guarantee that speculative lookahead explore
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We announce the completion of eighty million ($80,000,000$) machine-certified formal deductive steps within the IMF MegaGym continuous verification runtime. Sealing Blocks 76 through 80 sustains an uninterrupted generation and checking velocity of over $344,000\text{ steps/s}$ on consumer-grade silicon. We investigate higher-order Betti numbers of the proof state manifold, demonstrating that all first-order homology groups vanish ($H_1(\mathcal{M}_{\text{proof}}) = 0$), formally confirming the topological absence of circular reasoning loops.
+We announce the completion of eighty million ($80,000,000$) formal deductive steps within the IMF MegaGym continuous verification runtime. Sealing Blocks 76 through 80 sustains an uninterrupted generation and checking velocity of over $344,000\text{ steps/s}$ on consumer-grade silicon. We investigate higher-order Betti numbers of the proof state manifold, demonstrating that all first-order homology groups vanish ($H_1(\mathcal{M}_{\text{proof}}) = 0$), formally confirming the topological absence of circular reasoning loops.
 
 
 ### 1. Milestone Sealing Metrics (Blocks 76–80)
@@ -191,7 +191,7 @@ Vanishing of $H_1$ proves that the formal deductive complex is contractible and 
 
 
 ### 3. Conclusion
-Eighty million machine-certified steps demonstrate that deductive verification scaling remains strictly linear in compute and logarithmically bounded in memory complexity.
+Eighty million logged step records demonstrate that deductive verification scaling remains strictly linear in compute and logarithmically bounded in memory complexity.
 
 ### References
 
@@ -253,7 +253,7 @@ Warp-level butterfly transposition enables seamless layout transitions between b
 
 ---
 
-### Sub-treatise 6: Paper 346: Machine-Certified Maurer-Cartan Structural Equations in Lie-Algebraic Memory Spaces
+### Sub-treatise 6: Paper 346: Maurer-Cartan Structural Equations in Lie-Algebraic Memory Spaces
 *Source: `paper_346_machine_certified_maurer_cartan_forms.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -265,7 +265,7 @@ Warp-level butterfly transposition enables seamless layout transitions between b
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In continuous Lie-algebraic memory networks (SAVG), memory evolution is parameterized by paths on a Lie group $G$. The canonical left-invariant 1-form $\omega = g^{-1} dg \in \Omega^1(G, \mathfrak{g})$ captures infinitesimal displacements. We present a machine-certified formal proof in Lean 4 verifying that $\omega$ satisfies the Maurer-Cartan equation $d\omega + \frac{1}{2}[\omega, \omega] = 0$, guaranteeing the vanishing of intrinsic Riemannian curvature in left-invariant parallel transport frames.
+In continuous Lie-algebraic memory networks (SAVG), memory evolution is parameterized by paths on a Lie group $G$. The canonical left-invariant 1-form $\omega = g^{-1} dg \in \Omega^1(G, \mathfrak{g})$ captures infinitesimal displacements. We present a formal proof in Lean 4 verifying that $\omega$ satisfies the Maurer-Cartan equation $d\omega + \frac{1}{2}[\omega, \omega] = 0$, guaranteeing the vanishing of intrinsic Riemannian curvature in left-invariant parallel transport frames.
 
 
 ### 1. Maurer-Cartan Differential Forms
@@ -404,7 +404,7 @@ $E_6$ projective routing eliminates token routing imbalances naturally through c
 
 ---
 
-### Sub-treatise 9: Paper 349: Machine-Certified Pontryagin Maximum Principle on Speculative Geodesic Controls
+### Sub-treatise 9: Paper 349: Pontryagin Maximum Principle on Speculative Geodesic Controls
 *Source: `paper_349_pontryagin_optimal_geodesic_controls.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  

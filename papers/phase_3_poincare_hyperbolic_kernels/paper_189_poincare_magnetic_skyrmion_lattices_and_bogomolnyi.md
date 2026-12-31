@@ -63,9 +63,9 @@ dz = mx * ty - my * tx
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
-The algebraic properties of the discrete winding number and energy bounds are machine-certified in `imf/putnam_arithmetic_fuchsian_skyrmion_topological_charge_pack.py`:
+The algebraic properties of the discrete winding number and energy bounds are in `imf/putnam_arithmetic_fuchsian_skyrmion_topological_charge_pack.py`:
 
 ```lean
 theorem skyrmion_bogomolnyi_energy_scale (s : SkyrmionTexture) (h : s.winding_number ≠ 0) :

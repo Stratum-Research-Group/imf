@@ -124,7 +124,7 @@ Benchmarked across $M = 4096, N = 4096$ activation matrices:
 
 ---
 
-### Sub-treatise 3: Paper 403: Machine-Certified Kodaira-Spencer Deformation Invariance and Bogomolov-Tian-Todorov Unobstructedness
+### Sub-treatise 3: Paper 403: Kodaira-Spencer Deformation Invariance and Bogomolov-Tian-Todorov Unobstructedness
 *Source: `paper_403_machine_certified_kodaira_spencer_deformation_invariance.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -327,7 +327,7 @@ Deligne-Lusztig character varieties supply an analytically rigorous mechanism fo
 
 ---
 
-### Sub-treatise 6: Paper 406: Machine-Certified Verlinde Formula and Fusion Ring Invariants in Conformal Field Spaces
+### Sub-treatise 6: Paper 406: Verlinde Formula and Fusion Ring Invariants in Conformal Field Spaces
 *Source: `paper_406_machine_certified_verlinde_formula.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -591,7 +591,7 @@ Benchmarked across $M = 4096, N = 4096$ activation tensors:
 
 ---
 
-### Sub-treatise 10: Paper 410: Machine-Certified Grothendieck-Riemann-Roch Theorems on Smooth Algebraic Varieties
+### Sub-treatise 10: Paper 410: Grothendieck-Riemann-Roch Theorems on Smooth Algebraic Varieties
 *Source: `paper_410_machine_certified_grothendieck_riemann_roch.md`*
 
 **Status:** Retracted — Circular Lean 4 Hypothesis (`lean/GrothendieckRiemannRochProof.lean` deleted post-`aa6dea6`)  

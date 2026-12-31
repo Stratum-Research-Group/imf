@@ -52,7 +52,7 @@ In classical GPU implementations, evaluating the symplectic rotation $J \nabla H
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic and topological foundations of the contact manifold action spectrum are formalized in Lean 4 without using `sorry`, `admit`, or non-standard axioms:
 

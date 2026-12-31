@@ -1,5 +1,5 @@
 # Phase 5 Development Stream: Papers 461–470
-## Paper 461: Machine-Certified Thom Isomorphism Theorem and Euler Characteristic Invariants in Lean 4
+## Paper 461: Thom Isomorphism Theorem and Euler Characteristic Invariants in Lean 4
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
@@ -14,7 +14,7 @@ This unified development stream synthesizes the core investigations of Papers 46
 
 ---
 
-### Sub-treatise 1: Paper 461: Machine-Certified Thom Isomorphism Theorem and Euler Characteristic Invariants in Lean 4
+### Sub-treatise 1: Paper 461: Thom Isomorphism Theorem and Euler Characteristic Invariants in Lean 4
 *Source: `paper_461_machine_certified_thom_isomorphism.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -274,7 +274,7 @@ Fused in-register RoPE permutation proves that relative positional encoding can 
 
 ---
 
-### Sub-treatise 4: Paper 464: Machine-Certified Poincaré Duality Theorem and Manifold Homology Symmetry in Lean 4
+### Sub-treatise 4: Paper 464: Poincaré Duality Theorem and Manifold Homology Symmetry in Lean 4
 *Source: `paper_464_machine_certified_poincare_duality.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -377,7 +377,7 @@ In continuous recurrent neural networks, Poincaré duality ensures that forward 
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-This milestone treatise marks the formal attainment and verification of Milestone 175M in the Infinite Math Framework (IMF). Comprising 175 logged 1M-step theorem blocks ($175,000,000$ machine-verified deductive steps, $3,520.0\text{ MB}$ compressed payload), 68 hardware-accelerated kernels, and 465 research treatises, the framework systematically establishes the unity of algebraic topology, differential geometry, and sub-bit computer systems. In this milestone paper, we synthesize the four foundational technological breakthroughs of the 175M cycle: (1) fused Blackwell in-register residual RMSNorm and quantization, (2) single-pass joint RoPE permutation and bitplane attention, (3) kernel-bypass `io_uring` direct-drained memory barriers, and (4) formal machine verifications of the Thom Isomorphism and Poincaré Duality theorems in core Lean 4.
+This milestone treatise marks the formal attainment and verification of Milestone 175M in the Infinite Math Framework (IMF). Comprising 175 logged 1M-step theorem blocks ($175,000,000$ deductive steps, $3,520.0\text{ MB}$ compressed payload), 68 hardware-accelerated kernels, and 465 research treatises, the framework systematically establishes the unity of algebraic topology, differential geometry, and sub-bit computer systems. In this milestone paper, we synthesize the four foundational technological breakthroughs of the 175M cycle: (1) fused Blackwell in-register residual RMSNorm and quantization, (2) single-pass joint RoPE permutation and bitplane attention, (3) kernel-bypass `io_uring` direct-drained memory barriers, and (4) formal machine verifications of the Thom Isomorphism and Poincaré Duality theorems in core Lean 4.
 
 
 ### 1. Cumulative Prover Progress: Blocks 01 through 175
@@ -421,7 +421,7 @@ This milestone treatise marks the formal attainment and verification of Mileston
 3. **Kernel-Bypass Linked Drain Barrier (`csrc/fused_iouring_direct_barrier.cpp`):** Chains asynchronous writes with `IOSQE_IO_LINK` directly into a drained barrier (`IOSQE_IO_DRAIN`), guaranteeing NVMe memory consistency in $5.8\ \mu\text{s}$.
 
 
-### 3. Machine-Certified Topological Foundations in Lean 4
+### 3. Topological Foundations in Lean 4
 
 Milestone 175M is mathematically anchored by two foundational results in core Lean 4:
 1. **Thom Isomorphism Theorem (`lean/ThomIsomorphismProof.lean`):** Certifies the grading isomorphism $H^k(X) \cong \widetilde{H}^{k+r}(\operatorname{Th}(E))$ and Euler class non-vanishing conditions with 0 `sorry`.
@@ -447,7 +447,7 @@ Milestone 175M secures the three-quarter threshold toward 200M steps. Future sca
 
 ---
 
-### Sub-treatise 6: Paper 466: One-Hundred-Eighty Million Steps Certified: Künneth Products and Topological Tensor Algebras in MegaGym
+### Sub-treatise 6: Paper 466: One-Hundred-Eighty Million Steps Logged: Künneth Products and Topological Tensor Algebras in MegaGym
 *Source: `paper_466_one_hundred_eighty_million_steps_kunneth_products.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -459,7 +459,7 @@ Milestone 175M secures the three-quarter threshold toward 200M steps. Future sca
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We announce the cryptographic sealing of Milestone 180M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 180 contiguous blocks containing exactly $180,000,000$ machine-verified deductive steps and $3,619.5\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $353,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic topology of the Künneth product theorem for cohomology rings, demonstrating how graded tensor product representations preserve multi-modal cross-attention invariants across Cartesian product manifolds in large-scale deductive search.
+We announce the cryptographic sealing of Milestone 180M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 180 contiguous blocks containing exactly $180,000,000$ deductive steps and $3,619.5\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $353,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic topology of the Künneth product theorem for cohomology rings, demonstrating how graded tensor product representations preserve multi-modal cross-attention invariants across Cartesian product manifolds in large-scale deductive search.
 
 
 ### 1. Milestone 180M Verification Metrics
@@ -472,7 +472,7 @@ $$\mathcal{H}_{\text{block 180}} = \texttt{434f0c43666d62b1b3dc92a0650953f656041
 
 | Metric | Blocks 01–150 (150M) | Blocks 151–175 (175M) | Blocks 176–180 (180M) | Cumulative Total |
 | :--- | :--- | :--- | :--- | :--- |
-| **Certified Steps** | $150,000,000$ | $25,000,000$ | $5,000,000$ | **$180,000,000$** |
+| **Logged Steps** | $150,000,000$ | $25,000,000$ | $5,000,000$ | **$180,000,000$** |
 | **Payload Size** | $3,022.5\text{ MB}$ | $497.5\text{ MB}$ | $99.5\text{ MB}$ | **$3,619.5\text{ MB}$** |
 | **Peak Prover Rate**| $318,400\text{ steps/s}$ | $357,142\text{ steps/s}$ | $357,142\text{ steps/s}$ | **$357,142\text{ steps/s}$** |
 | **Kernel Verification**| $100\%$ Sealed | $100\%$ Sealed | $100\%$ Sealed | **100% Sealed** |
@@ -591,7 +591,7 @@ Fused bitplane Gated-MHA proves that fine-grained non-linear gating can be incor
 
 ---
 
-### Sub-treatise 8: Paper 468: Machine-Certified Künneth Formula and Cross-Product Polynomial Invariance in Lean 4
+### Sub-treatise 8: Paper 468: Künneth Formula and Cross-Product Polynomial Invariance in Lean 4
 *Source: `paper_468_machine_certified_kunneth_formula.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  

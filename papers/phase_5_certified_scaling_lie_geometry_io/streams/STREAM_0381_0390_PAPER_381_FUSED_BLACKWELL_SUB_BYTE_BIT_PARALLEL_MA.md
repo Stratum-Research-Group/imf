@@ -61,7 +61,7 @@ Bit-parallel max-pooling eliminates spatial downsampling bottlenecks, enabling u
 
 ---
 
-### Sub-treatise 2: Paper 382: Machine-Certified Chern-Weil Characteristic Class Invariance on Principle Gauge Bundles
+### Sub-treatise 2: Paper 382: Chern-Weil Characteristic Class Invariance on Principle Gauge Bundles
 *Source: `paper_382_machine_certified_chern_weil_invariance.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -73,7 +73,7 @@ Bit-parallel max-pooling eliminates spatial downsampling bottlenecks, enabling u
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In continuous Lie-algebraic parameter spaces, gauge-invariant quantities must be immune to the arbitrary choice of local coordinate frames or affine connections. The Chern-Weil homomorphism proves that evaluating an invariant polynomial $P \in I^k(\mathfrak{g})$ on the curvature 2-form $\Omega$ of a principal bundle $P(M, G)$ yields a closed differential form whose de Rham cohomology class $[P(\Omega)] \in H^{2k}(M)$ is strictly independent of the connection $A$. We present a formal machine-verified proof in Lean 4 verifying connection independence and topological integer quantization.
+In continuous Lie-algebraic parameter spaces, gauge-invariant quantities must be immune to the arbitrary choice of local coordinate frames or affine connections. The Chern-Weil homomorphism proves that evaluating an invariant polynomial $P \in I^k(\mathfrak{g})$ on the curvature 2-form $\Omega$ of a principal bundle $P(M, G)$ yields a closed differential form whose de Rham cohomology class $[P(\Omega)] \in H^{2k}(M)$ is strictly independent of the connection $A$. We present a formal proof in Lean 4 verifying connection independence and topological integer quantization.
 
 
 ### 1. Chern-Weil Homomorphism and Transgression Forms
@@ -213,7 +213,7 @@ The 24 Niemeier lattices provide an exhaustive, mathematically complete algebrai
 
 ---
 
-### Sub-treatise 5: Paper 385: Machine-Certified Gauss-Bonnet-Chern Curvature Integrals in Neural Topological Spaces
+### Sub-treatise 5: Paper 385: Gauss-Bonnet-Chern Curvature Integrals in Neural Topological Spaces
 *Source: `paper_385_machine_certified_gauss_bonnet_chern_invariance.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -225,7 +225,7 @@ The 24 Niemeier lattices provide an exhaustive, mathematically complete algebrai
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-Topological invariants provide global conservation laws that constrain continuous local parameter updates. The generalized Gauss-Bonnet-Chern theorem states that the integral of the Pfaffian of the curvature 2-form over a compact oriented $2n$-dimensional Riemannian manifold equals the topological Euler characteristic: $\int_M \operatorname{Pf}(\Omega) = (2\pi)^n \chi(M)$. We present a formal machine-verified proof in Lean 4 verifying this equality and certifying the strict invariance of the Euler-Poincaré index under continuous Riemannian metric deformations.
+Topological invariants provide global conservation laws that constrain continuous local parameter updates. The generalized Gauss-Bonnet-Chern theorem states that the integral of the Pfaffian of the curvature 2-form over a compact oriented $2n$-dimensional Riemannian manifold equals the topological Euler characteristic: $\int_M \operatorname{Pf}(\Omega) = (2\pi)^n \chi(M)$. We present a formal proof in Lean 4 verifying this equality and certifying the strict invariance of the Euler-Poincaré index under continuous Riemannian metric deformations.
 
 
 ### 1. Pfaffian Curvature and the Gauss-Bonnet-Chern Theorem
@@ -329,7 +329,7 @@ Finsler geometry provides a mathematically rigorous foundation for directional, 
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We present empirical and analytical results from sealing one hundred twenty-five million ($125,000,000$) formal machine-certified steps in the IMF MegaGym autonomous verification engine. Sealing Blocks 121 through 125 achieves sustained deductive throughput exceeding $356,000\text{ steps/s}$ on workstation silicon with zero heuristic approximations, zero unproven axioms, and zero `sorry` placeholders. We analyze the compactness of deductive fixed points, demonstrating that the global lemma citation graph contracts into a compact Hausdorff topology with finite topological diameter.
+We present empirical and analytical results from sealing one hundred twenty-five million ($125,000,000$) formal logged step records in the IMF MegaGym autonomous verification engine. Sealing Blocks 121 through 125 achieves sustained deductive throughput exceeding $356,000\text{ steps/s}$ on workstation silicon with zero heuristic approximations, zero unproven axioms, and zero `sorry` placeholders. We analyze the compactness of deductive fixed points, demonstrating that the global lemma citation graph contracts into a compact Hausdorff topology with finite topological diameter.
 
 
 ### 1. Sealing Corpus Metrics (Blocks 121–125)
@@ -411,7 +411,7 @@ In-register bitplane LayerNorm enables seamless statistical normalization of sub
 
 ---
 
-### Sub-treatise 9: Paper 389: Machine-Certified Donaldson-Thomas Invariants on Calabi-Yau 3-Folds
+### Sub-treatise 9: Paper 389: Donaldson-Thomas Invariants on Calabi-Yau 3-Folds
 *Source: `paper_389_machine_certified_donaldson_thomas_invariants.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  

@@ -49,7 +49,7 @@ neural Hecke eigensheaves correspond to flat connections on the dual group $^L G
 ---
 
 ### 3. Formal Zero-Axiom Lean 4 Verification
-We decompose the structural invariants into five machine-certified lemmas in Lean 4.33.1:
+We decompose the structural invariants into five lemmas in Lean 4.33.1:
 1. **Hitchin Base Dimension Conservation**: $\dim \mathcal{B} = n^2(g - 1) + 1$.
 2. **Riemann–Hurwitz Spectral Curve Genus**: $g_S = n^2(g - 1) + 1$.
 3. **Lagrangian Fibration Dimension Equipartition**: $\dim \mathcal{M} = 2 \dim \mathcal{B}$.

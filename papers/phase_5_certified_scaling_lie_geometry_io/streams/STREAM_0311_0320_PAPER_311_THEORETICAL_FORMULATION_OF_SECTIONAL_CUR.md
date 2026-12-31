@@ -26,7 +26,7 @@ This unified development stream synthesizes the core investigations of Papers 31
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-Optimizing neural networks on hyperbolic parameter manifolds requires strict mathematical guarantees that the sectional curvature $K$ remains bounded away from zero to ensure exponential separation of geodesics. We present a machine-certified constructive proof in Lean 4 verifying that parameter gyrogroups equipped with relativistic velocity addition exhibit uniform negative sectional curvature $-1 \le K < 0$. This ensures that gradient descent dynamics converge exponentially without stagnation or saddle-point oscillation.
+Optimizing neural networks on hyperbolic parameter manifolds requires strict mathematical guarantees that the sectional curvature $K$ remains bounded away from zero to ensure exponential separation of geodesics. We present a constructive proof in Lean 4 verifying that parameter gyrogroups equipped with relativistic velocity addition exhibit uniform negative sectional curvature $-1 \le K < 0$. This ensures that gradient descent dynamics converge exponentially without stagnation or saddle-point oscillation.
 
 ### References
 
@@ -225,7 +225,7 @@ During autoregressive token generation, the batch size is strictly $M = 1$, conv
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-When neural attention maps representations over closed loops in sequence context, standard Euclidean embeddings lose directional orientation due to commutative symmetry. We formulate sequential memory retention as parallel transport around closed loops in a parameter gyrogroup. We establish a machine-certified proof in Lean 4 demonstrating that parallel transport around non-degenerate loops induces a strictly non-zero Thomas-Wigner precession angle $\epsilon_{\text{Thomas}} > 0$, guaranteeing that sequence order is preserved invariant under cyclic context permutations.
+When neural attention maps representations over closed loops in sequence context, standard Euclidean embeddings lose directional orientation due to commutative symmetry. We formulate sequential memory retention as parallel transport around closed loops in a parameter gyrogroup. We establish a proof in Lean 4 demonstrating that parallel transport around non-degenerate loops induces a strictly non-zero Thomas-Wigner precession angle $\epsilon_{\text{Thomas}} > 0$, guaranteeing that sequence order is preserved invariant under cyclic context permutations.
 
 ### References
 

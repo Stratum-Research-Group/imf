@@ -118,7 +118,7 @@ Measured on PCIe 5.0 NVMe storage:
 
 
 ### Abstract
-We report the complete formal deductive verification of Weil reciprocity and algebraic divisor arithmetic in Lean 4 Mathlib (`lean_pilot/Pilot/WeilReciprocity.lean`). This constitutes Module 33 of the machine-certified IMF foundations, proving bi-multiplicativity, zero divisor annihilation, and reciprocity symmetry with zero `sorry` clauses.
+We report the complete formal deductive verification of Weil reciprocity and algebraic divisor arithmetic in Lean 4 Mathlib (`lean_pilot/Pilot/WeilReciprocity.lean`). This constitutes Module 33 of the IMF foundations, proving bi-multiplicativity, zero divisor annihilation, and reciprocity symmetry with zero `sorry` clauses.
 
 
 ### 1. Theorem List (as stated)

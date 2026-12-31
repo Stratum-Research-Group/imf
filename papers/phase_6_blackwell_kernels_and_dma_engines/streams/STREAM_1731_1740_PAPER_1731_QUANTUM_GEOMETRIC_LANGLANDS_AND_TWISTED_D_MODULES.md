@@ -9,7 +9,7 @@
 
 ## Abstract
 
-We present the architectural and machine-verified formalization of the **Quantum Geometric Langlands Correspondence** within the Inter-Manifold Framework (IMF). We construct the derived equivalence between categories of twisted differential operators (twisted D-modules) on the moduli stack of bundles \(\mathrm{Bun}_G\) across dual affine Kac-Moody levels:
+We present the architectural and formalization of the **Quantum Geometric Langlands Correspondence** within the Inter-Manifold Framework (IMF). We construct the derived equivalence between categories of twisted differential operators (twisted D-modules) on the moduli stack of bundles \(\mathrm{Bun}_G\) across dual affine Kac-Moody levels:
 \[
 \mathbb{L}_c : \mathcal{D}_c\text{-}\mathrm{mod}(\mathrm{Bun}_G) \xrightarrow{\sim} \mathcal{D}_{-1/c}\text{-}\mathrm{mod}(\mathrm{Bun}_{\check{G}})
 \]

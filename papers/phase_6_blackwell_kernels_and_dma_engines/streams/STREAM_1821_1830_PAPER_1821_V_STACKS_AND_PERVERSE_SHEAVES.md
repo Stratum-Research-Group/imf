@@ -6,7 +6,7 @@
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Evidence Included — Lean 4 Core formalisation (0 sorry, 0 non-standard axioms)  
-**Verification Level:** Machine-Certified Formal Proof (Lean 4 Core, 0 sorry, 0 custom axioms)  
+**Verification Level:** Formal Proof (Lean 4 Core, 0 sorry, 0 custom axioms)  
 
 ---
 
@@ -84,7 +84,7 @@ On physical silicon (NVIDIA Blackwell SM 12.0 / RTX 5060 Ti):
 
 ## 5. Verified Physical Invariant & Formal Kernel Grounding
 
-### 5.1 Machine-Checked Formal Verification in Lean 4
+### 5.1 Formal Verification in Lean 4
 The foundational theorems governing $v$-stack perversity and Verdier self-duality are formalized and verified in `lean/MotivicLanglandsVStacksPerversityProof.lean` with **0 sorry** and **0 unproven axioms**:
 - `perverse_shift_eq_neg_dim`: Proves that the perverse shift strictly equals $-\dim(X_s)$.
 - `support_condition_vanishing`: Formally proves that cohomology stalks vanish strictly above $-\dim(X_s)$.

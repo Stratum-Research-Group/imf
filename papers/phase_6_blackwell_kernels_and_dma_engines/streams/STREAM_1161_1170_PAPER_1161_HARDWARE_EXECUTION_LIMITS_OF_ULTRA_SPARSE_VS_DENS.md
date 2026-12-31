@@ -80,7 +80,7 @@ Evaluating 256 consecutive packet passes (4,096 bytes per patch, queue depth 64)
 
 ---
 
-### Sub-treatise 4: Paper 1164: Deductive Lean 4 Formalization: Machine-Certified Invariants of the Bass-Quillen Conjecture and Projective Rank
+### Sub-treatise 4: Paper 1164: Deductive Lean 4 Formalization: Invariants of the Bass-Quillen Conjecture and Projective Rank
 *Source: `paper_1164_deductive_lean4_formalization_bass_quillen.md` (205 words)*
 
 ## Abstract
@@ -133,7 +133,7 @@ $$\mathcal{M}_{850\text{M}} = \bigcup_{b=1}^{850} \mathcal{B}_b, \quad |\mathcal
 ## 2. Mathematical Architecture of the Bloch-Suslin Milestone
 The Bloch-Suslin complex formalizes the weight 2 motivic complex and the indecomposable algebraic $K_3$-group of fields:
 $$B_2(F) \xrightarrow{\delta} \bigwedge^2 F^\times \to K_3^{\text{ind}}(F)$$
-Together with Bloch's simplicial cycle complex $z^p(X, \bullet)$, this milestone enables machine-verified computation of higher regulators and special values of $L$-functions.
+Together with Bloch's simplicial cycle complex $z^p(X, \bullet)$, this milestone enables computation of higher regulators and special values of $L$-functions.
 
 ## 3. Microarchitectural Synergy
 The milestone integrates our 69th native Blackwell CUDA kernel (`csrc/fused_blackwell_bloch_suslin.cu`) and the Linux 6.18 io_uring Higher Chow Splice Stream Engine (`csrc/fused_iouring_higher_chow_splice_stream.cpp`), providing sub-microsecond motivic cycle reductions on PCIe 5.0 hardware.

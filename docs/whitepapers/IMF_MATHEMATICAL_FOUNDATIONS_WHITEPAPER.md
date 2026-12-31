@@ -79,7 +79,7 @@ Across the construction of the 47,000,000-step verified corpus, five major mathe
 
 All benchmarks reported below reflect empirical wall-clock measurements conducted on physical workstation hardware (NVIDIA GeForce RTX 5060 Ti, Linux 6.18, CUDA 12.8):
 
-- **MegaScale 32B Deductive Fleet**: **$47,000,000$ formally certified proof steps** logged across 47 blocks (100% zero-axiom in Lean 4 Core `#print axioms`).
+- **MegaScale 32B Deductive Fleet**: **$47,000,000$ formally logged step records** logged across 47 blocks (100% zero-axiom in Lean 4 Core `#print axioms`).
 - **Fused Symplectic Router Kernel**: **$294.8\,\mu\text{s}$** ($222.3\text{M tokens/sec}$, $3.56\text{B routing-pairs/sec}$).
 - **Fused Speculative Draft Kernel**: **$41.7\,\mu\text{s}$** ($1,572.4\text{M tokens/sec}$).
 - **Fused Polytope Dequantization Kernel**: **$0.315\text{ ms}$** ($50.72\text{B weights/sec}$).

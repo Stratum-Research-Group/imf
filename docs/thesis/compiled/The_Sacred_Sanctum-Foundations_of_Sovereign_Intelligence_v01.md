@@ -12,7 +12,7 @@
 **Date:** November 27, 2026  
 **Edition:** First Edition  
 **Logged Proof Steps:** 1,000,000,000 Steps (1,000 Blocks / 3.125% of 32B Grand MegaGym)  
-**Formally Verified Lean 4 Modules:** 131 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
+**Lean 4 Modules:** 131 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
 **Hardware Baseline:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti 16GB GDDR7 (Blackwell SM 12.0)  
 
@@ -34,7 +34,7 @@ For over half a century, the paradigm of artificial intelligence has remained sh
 3. **Discrete Lyapunov Energy Stability:** Unconditional proof that under the Cayley transform with non-negative dissipation, the internal recursive state energy sequence is monotonically non-increasing ($\Delta E \le 0$), guaranteeing total immunity to exploding or chaotic gradients.
 4. **Silicon Co-Design on NVIDIA Blackwell SM 12.0:** Direct mapping of the $32 \times 32$ state matrix into the 32 warp registers of Blackwell hardware, enabling register shuffle-based updates with zero global memory round-trips.
 5. **Kernel-Bypass Linux Direct-DMA I/O:** Eliminating POSIX VFS page-fault serialization via an `io_uring` direct submission pipeline, streaming parameters directly across the PCIe bus into pinned host RAM without CPU kernel intervention.
-6. **Machine-Certified Deductive Certainty:** Deductive machine proofs formalized in Lean 4 and Mathlib (`IMF.BasicMatrixLemmas`), certifying the matrix-level algebraic invariants with strictly zero unproven axioms (`0 sorry`), with the measured kernel claims kept separate from the formal ones.
+6. **Deductive Certainty:** Deductive machine proofs formalized in Lean 4 and Mathlib (`IMF.BasicMatrixLemmas`), certifying the matrix-level algebraic invariants with strictly zero unproven axioms (`0 sorry`), with the measured kernel claims kept separate from the formal ones.
 
 This volume serves as the conceptual and physical portal into the Sacred Sanctum, establishing the rigorous low-dimensional mechanics upon which the higher-dimensional and transfinite towers of intelligence are built.
 
@@ -1544,7 +1544,7 @@ private:
 
 The fundamental algebraic structures of Discrete Exterior Calculus are modeled using the **Lean 4 Interactive Theorem Prover** and Mathlib. The code listing below serves as an illustrative structural specification (rather than a standalone committed kernel module), demonstrating:
 1. Exact nilpotency of boundary and coboundary operators $\partial^2 = 0$ and $\mathbf{d}^2 = 0$ under chain complex assumptions.
-2. Hodge star involutive sign duality in 4-dimensional Riemannian manifolds: $\star \circ \star = \operatorname{id}$ (fully kernel-certified in `Pilot.HodgeStarDuality` without custom axioms).
+2. Hodge star involutive sign duality in 4-dimensional Riemannian manifolds: $\star \circ \star = \operatorname{id}$ (fully in `Pilot.HodgeStarDuality` without custom axioms).
 3. Orthogonality of the discrete Hodge-Helmholtz direct sum decomposition, which takes the codifferential adjoint property and coboundary nilpotency ($d^2 = 0$) as assumed formal hypotheses.
 
 ```lean
@@ -1761,8 +1761,8 @@ We model directed token-to-token affinities as a **discrete 1-form** $A \in C^1(
 | Boundary Nilpotency (partial^2 = 0)| Chain Complex Axiom Schema | Relational Hypothesis (Lean 4)   |
 | Coboundary Nilpotency (d^2 = 0)    | Exact Machine Identity     | C++20 CSR Sparse Matrix Test     |
 | Discrete Stokes' Equality          | Algebraic Tautology        | Analytic Proof (Theorem 1.3)     |
-| Hodge Star Involution (4D)         | Formally Verified Theorem  | Lean 4 (`hodge_sign_four_two`)   |
-| Hodge Orthogonal Tri-Split         | Formally Verified Theorem  | Lean 4 (`self_dual_anti_self_dual_orthogonal`) |
+| Hodge Star Involution (4D)         | Theorem  | Lean 4 (`hodge_sign_four_two`)   |
+| Hodge Orthogonal Tri-Split         | Theorem  | Lean 4 (`self_dual_anti_self_dual_orthogonal`) |
 | Cotangent Positive Semi-Definite   | Verified Matrix Theorem    | Spectral Proof (Theorem 1.6)     |
 | Shared-Ring Direct DMA           | Operational Subsystem      | Linux 6.18 `io_uring` Zero-Copy  |
 | Hardware Warp Intrinsics           | SM 12.0 Blackwell Verified | CUDA 12.8 Warp Cooperative Asm   |
@@ -5583,7 +5583,7 @@ The discipline that matters is not the number of theorems but the match between 
 |                 |       Lean 4 Mathematical Proof        |                                         |
 |                 |        (lean/BasicMatrixLemmas.lean)   |                                         |
 |                 |          ZERO "sorry" AXIOMS           |                                         |
-|                 |     Kernel-Certified Invariants        |                                         |
+|                 |     Invariants        |                                         |
 |                 +----------------------------------------+                                         |
 |                                     |                                                              |
 |                                     v                                                              |

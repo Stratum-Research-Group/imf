@@ -1,4 +1,4 @@
-# Paper 1301: The One Billion Certified Proof Steps Milestone: Sovereign Sub-Bit Fleet Architecture, 99% Polytope Activation Sparsity, and Chromatic Foundations
+# Paper 1301: The One Billion Logged Proof Steps Milestone: Sovereign Sub-Bit Fleet Architecture, 99% Polytope Activation Sparsity, and Chromatic Foundations
 
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / 16GB) + AMD Ryzen 5 7600X  
 **Series:** Phase 6 Blackwell Kernels And Dma Engines — High-Dimensional Continuous Foundations  
@@ -14,7 +14,7 @@ We announce the historic attainment of **1,000,000,000 logged deductive proof st
 
 ---
 
-## 1. The One Billion Certified Steps Milestone
+## 1. The One Billion Logged Steps Milestone
 
 At block index 1,000, the autonomous MegaGym prover fleet has logged one billion formal deductive steps:
 $$\mathcal{M}_{1\text{B}} = \bigcup_{b=1}^{1000} \mathcal{B}_b, \quad |\mathcal{M}_{1\text{B}}| = 1.0 \times 10^9 \text{ certified steps}$$
@@ -86,4 +86,4 @@ Verification results:
 
 ## 5. Conclusion & Forward Outlook
 
-With **One Billion Proof Steps** certified and Paper 1301 completed, the Interaction Model Foundations transition from rapid exploratory milestones into sustained, deep architectural synthesis. The shift to 100M reporting intervals eliminates publication churn, grounding all future treatises on substantive empirical breakthroughs and machine-verified mathematical truths.
+With **One Billion Proof Steps** certified and Paper 1301 completed, the Interaction Model Foundations transition from rapid exploratory milestones into sustained, deep architectural synthesis. The shift to 100M reporting intervals eliminates publication churn, grounding all future treatises on substantive empirical breakthroughs and mathematical truths.

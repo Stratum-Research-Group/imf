@@ -58,9 +58,9 @@ Only the first query thread in each group writes the rotated key $K_{\text{rot}}
 
 ---
 
-### 3. Machine-Certified Formal Deductions under Lean 4 Core
+### 3. Formal Deductions under Lean 4 Core
 
-We machine-certified 10 theorems across two formal packs with 100% Zero External Axioms:
+We stated 10 theorems in Lean across two formal packs with no `sorry`; axiom dependencies recorded in AXIOMS.md:
 
 #### Pack A: Tate-Shafarevich Groups (`imf/putnam_arithmetic_geometry_tate_shafarevich_pack.py`)
 - Verified $5/5$ theorems in $1.62\,\text{s}$:

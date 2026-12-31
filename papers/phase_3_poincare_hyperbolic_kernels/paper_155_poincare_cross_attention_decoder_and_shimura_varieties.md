@@ -53,9 +53,9 @@ Retraction via $\exp_0^c(v_{\text{comb}})$ guarantees that the recombined token 
 
 ---
 
-### 3. Machine-Certified Formal Deductions under Lean 4 Core
+### 3. Formal Deductions under Lean 4 Core
 
-We machine-certified 10 theorems across two formal packs with 100% Zero External Axioms:
+We stated 10 theorems in Lean across two formal packs with no `sorry`; axiom dependencies recorded in AXIOMS.md:
 
 #### Pack A: Shimura Varieties & Canonical Models (`imf/putnam_arithmetic_fuchsian_uniformization_shimura_pack.py`)
 - Verified $5/5$ theorems in $1.23\,\text{s}$:

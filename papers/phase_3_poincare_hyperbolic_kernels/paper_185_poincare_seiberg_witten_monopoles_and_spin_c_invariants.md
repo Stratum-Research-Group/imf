@@ -52,7 +52,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Seiberg-Witten Invariants
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_seiberg_witten_invariants_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_seiberg_witten_invariants_pack.py`:
 
 1. **`seiberg_witten_index_pos`**: Strictly positive lower bound and non-degeneracy of the total Seiberg-Witten index.
 2. **`spinor_quadratic_norm_symmetry`**: Bilateral symmetry and exact quadratic norm preservation of the spinor map $\sigma(\psi)$.

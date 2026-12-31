@@ -49,7 +49,7 @@ The Triton kernel maps each 3D spatial node to a dedicated program thread:
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the WRT quantum 3-manifold invariants and modular central charges are verified in `putnam_arithmetic_fuchsian_chern_simons_wrt_invariants_pack.py`:
 

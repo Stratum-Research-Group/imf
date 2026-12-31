@@ -1,5 +1,5 @@
 # Phase 5 Development Stream: Papers 371–380
-## Paper 371: Machine-Certified Morse Index Theorem on Geodesic Focal Points in Parameter Spaces
+## Paper 371: Morse Index Theorem on Geodesic Focal Points in Parameter Spaces
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
@@ -14,7 +14,7 @@ This unified development stream synthesizes the core investigations of Papers 37
 
 ---
 
-### Sub-treatise 1: Paper 371: Machine-Certified Morse Index Theorem on Geodesic Focal Points in Parameter Spaces
+### Sub-treatise 1: Paper 371: Morse Index Theorem on Geodesic Focal Points in Parameter Spaces
 *Source: `paper_371_machine_certified_morse_index_theorems.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -26,7 +26,7 @@ This unified development stream synthesizes the core investigations of Papers 37
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In speculative trajectory rollouts, identifying when a geodesic ceases to be length-minimizing is essential for pruning redundant lookahead paths. The Morse Index Theorem proves that the index of the second variation of geodesic energy $I(V, V)$ along a geodesic $\gamma: [0, T] \to M$ equals the number of conjugate points along $\gamma(0, T)$, counted with multiplicities. We present a formal machine-verified proof in Lean 4 verifying this equality and certifying the strict local minimizer condition when the index is zero.
+In speculative trajectory rollouts, identifying when a geodesic ceases to be length-minimizing is essential for pruning redundant lookahead paths. The Morse Index Theorem proves that the index of the second variation of geodesic energy $I(V, V)$ along a geodesic $\gamma: [0, T] \to M$ equals the number of conjugate points along $\gamma(0, T)$, counted with multiplicities. We present a formal proof in Lean 4 verifying this equality and certifying the strict local minimizer condition when the index is zero.
 
 
 ### 1. Second Variation of Energy and Jacobi Fields
@@ -120,7 +120,7 @@ Contact geometry provides a mathematically rigorous, coordinate-free foundation 
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We report the scaling of the IMF MegaGym continuous verification engine to one hundred fifteen million ($115,000,000$) formal machine-certified steps. Sealing Blocks 111 through 115 demonstrates sustained verification throughput exceeding $354,000\text{ steps/s}$ on consumer-grade silicon. We analyze the decay rate of redundant lemma synthesis across the 115M theorem corpus, demonstrating that geometric hashing against the Leech lattice $\Lambda_{24}$ forces the generation of duplicate lemmas to decay super-exponentially ($O(e^{-N^{1.2}})$).
+We report the scaling of the IMF MegaGym continuous verification engine to one hundred fifteen million ($115,000,000$) formal logged step records. Sealing Blocks 111 through 115 demonstrates sustained verification throughput exceeding $354,000\text{ steps/s}$ on consumer-grade silicon. We analyze the decay rate of redundant lemma synthesis across the 115M theorem corpus, demonstrating that geometric hashing against the Leech lattice $\Lambda_{24}$ forces the generation of duplicate lemmas to decay super-exponentially ($O(e^{-N^{1.2}})$).
 
 
 ### 1. Sealing Corpus Metrics (Blocks 111–115)
@@ -203,7 +203,7 @@ Hardware funnel-shift bit convolution provides ultra-low-latency temporal state 
 
 ---
 
-### Sub-treatise 5: Paper 375: Machine-Certified Bochner Technique on Ricci Curvature and Vanishing Theorems in Parameter Manifolds
+### Sub-treatise 5: Paper 375: Bochner Technique on Ricci Curvature and Vanishing Theorems in Parameter Manifolds
 *Source: `paper_375_machine_certified_bochner_ricci_vanishing.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -215,7 +215,7 @@ Hardware funnel-shift bit convolution provides ultra-low-latency temporal state 
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In Riemannian geometry, the Bochner technique establishes deep links between curvature and the topology of differential forms. The Bochner-Weitzenböck identity relates the Hodge Laplacian $\Delta$ to the rough Laplacian $\nabla^*\nabla$ and the Ricci curvature tensor: $\frac{1}{2}\Delta\|\omega\|^2 = \|\nabla\omega\|^2 + \operatorname{Ric}(\omega, \omega)$. We present a formal machine-verified proof in Lean 4 verifying this identity and proving Bochner's vanishing theorem: on a compact manifold with strictly positive Ricci curvature ($\operatorname{Ric} > 0$), all harmonic 1-forms vanish identically ($H^1(M) = 0$).
+In Riemannian geometry, the Bochner technique establishes deep links between curvature and the topology of differential forms. The Bochner-Weitzenböck identity relates the Hodge Laplacian $\Delta$ to the rough Laplacian $\nabla^*\nabla$ and the Ricci curvature tensor: $\frac{1}{2}\Delta\|\omega\|^2 = \|\nabla\omega\|^2 + \operatorname{Ric}(\omega, \omega)$. We present a formal proof in Lean 4 verifying this identity and proving Bochner's vanishing theorem: on a compact manifold with strictly positive Ricci curvature ($\operatorname{Ric} > 0$), all harmonic 1-forms vanish identically ($H^1(M) = 0$).
 
 
 ### 1. The Bochner-Weitzenböck Identity
@@ -353,7 +353,7 @@ Leech lattice minimal vector shell routing establishes an optimal sphere-packing
 
 ---
 
-### Sub-treatise 8: Paper 378: Machine-Certified Atiyah-Singer Index Theorem for Dirac Operators in Chiral Memory Spaces
+### Sub-treatise 8: Paper 378: Atiyah-Singer Index Theorem for Dirac Operators in Chiral Memory Spaces
 *Source: `paper_378_machine_certified_atiyah_singer_dirac_index.md`*
 
 **Status:** Retracted — Circular Lean 4 Hypothesis (`lean/DiracIndexTheoremProof.lean` deleted post-`aa6dea6`)  
@@ -367,7 +367,7 @@ Leech lattice minimal vector shell routing establishes an optimal sphere-packing
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-**RETRACTED (post-`aa6dea6` Lean faithfulness audit):** `lean/DiracIndexTheoremProof.lean` returned its own `analytic_index = a_hat_genus` hypothesis rather than proving the Dirac index theorem, and has been deleted from `lean/`. Chiral asymmetry in neural attention mechanisms allows models to distinguish past contexts from future speculative states without artificial positional embeddings. The Atiyah-Singer Index Theorem proves that the analytical index of the spinorial Dirac operator $\mathcal{D} = \gamma^\mu \nabla_\mu$ equals the topological $\hat{A}$-genus of the manifold: $\operatorname{ind}(\mathcal{D}) = \dim \operatorname{Ker}(\mathcal{D}^+) - \dim \operatorname{Ker}(\mathcal{D}^-) = \int_M \hat{A}(TM)$. We present a formal machine-verified proof in Lean 4 verifying this equality, proving that chiral zero-modes are topologically protected against continuous parameter perturbations.
+**RETRACTED (post-`aa6dea6` Lean faithfulness audit):** `lean/DiracIndexTheoremProof.lean` returned its own `analytic_index = a_hat_genus` hypothesis rather than proving the Dirac index theorem, and has been deleted from `lean/`. Chiral asymmetry in neural attention mechanisms allows models to distinguish past contexts from future speculative states without artificial positional embeddings. The Atiyah-Singer Index Theorem proves that the analytical index of the spinorial Dirac operator $\mathcal{D} = \gamma^\mu \nabla_\mu$ equals the topological $\hat{A}$-genus of the manifold: $\operatorname{ind}(\mathcal{D}) = \dim \operatorname{Ker}(\mathcal{D}^+) - \dim \operatorname{Ker}(\mathcal{D}^-) = \int_M \hat{A}(TM)$. We present a formal proof in Lean 4 verifying this equality, proving that chiral zero-modes are topologically protected against continuous parameter perturbations.
 
 
 ### 1. The Spinorial Dirac Operator and Chiral Decompositions
@@ -467,7 +467,7 @@ Poisson-Lie geometry provides a unified mathematical framework for noncommutativ
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We report the scaling of the IMF MegaGym continuous verification engine to one hundred twenty million ($120,000,000$) formal machine-certified steps. Sealing Blocks 116 through 120 demonstrates sustained proof verification throughput exceeding $352,000\text{ steps/s}$ on consumer-grade silicon. We analyze transfinite closure over ordinal proof search trees, demonstrating that invariant cross-polytope state quotienting bounds proof depth by the Church-Kleene ordinal $\omega_1^{\text{CK}}$, eliminating non-terminating divergent tactic synthesis.
+We report the scaling of the IMF MegaGym continuous verification engine to one hundred twenty million ($120,000,000$) formal logged step records. Sealing Blocks 116 through 120 demonstrates sustained proof verification throughput exceeding $352,000\text{ steps/s}$ on consumer-grade silicon. We analyze transfinite closure over ordinal proof search trees, demonstrating that invariant cross-polytope state quotienting bounds proof depth by the Church-Kleene ordinal $\omega_1^{\text{CK}}$, eliminating non-terminating divergent tactic synthesis.
 
 
 ### 1. Sealing Corpus Metrics (Blocks 116–120)

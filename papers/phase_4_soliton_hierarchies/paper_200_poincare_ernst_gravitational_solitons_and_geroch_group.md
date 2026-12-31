@@ -58,7 +58,7 @@ dpsi_dt = lap_psi - 2.0 * inv_f * dot_grad - damping * psi
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing stationary axisymmetric general relativity are verified in `putnam_arithmetic_fuchsian_ernst_geroch_group_pack.py`:
 

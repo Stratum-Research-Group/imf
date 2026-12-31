@@ -201,7 +201,7 @@ We synthesize the mathematical, hardware, and epistemological achievements of **
 
 ### 1. Cumulative Architectural State at 510M Steps
 
-1. **Certified Epistemology**: 510,000,000 Lean 4 kernel-verified proof steps, 510 logged archive blocks ($1.5938\%$ of 32B grand corpus), 0 `sorry`, standard axioms.
+1. **Certified Epistemology**: 510,000,000 Lean 4 proof steps, 510 logged archive blocks ($1.5938\%$ of 32B grand corpus), 0 `sorry`, standard axioms.
 2. **Formal Arithmetic & K-Theory Stack**: 35 complete Mathlib modules spanning Lie algebras, Bruhat-Tits buildings, Arakelov geometry, and Grothendieck-Riemann-Roch.
 3. **Consumer Silicon Performance**: Zero-copy execution on NVIDIA RTX 5060 Ti 16GB (Blackwell SM 12.0) and AMD Ryzen 5 7600X via Linux 6.18 io_uring direct eventfd notification engines.
 

@@ -1,4 +1,4 @@
-# Paper 329: Machine-Certified Jacobi Identities and Metric Invariance in Dual-Quaternion Lie Algebra $\mathfrak{se}(3)$
+# Paper 329: Jacobi Identities and Metric Invariance in Dual-Quaternion Lie Algebra $\mathfrak{se}(3)$
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-Rigid-body screw motions and speculative cognitive trajectories in IMF are governed by the special Euclidean Lie algebra $\mathfrak{se}(3)$, represented algebraically via unit dual quaternions $\mathbb{DH}$. Continuous geodesic integration of screw velocities requires strict closure under the Lie bracket $[X, Y] = XY - YX$ and satisfaction of the Jacobi identity. We provide a machine-certified formal proof in Lean 4 verifying anticommutativity, bracket degeneracy, and exact satisfaction of the Jacobi identity.
+Rigid-body screw motions and speculative cognitive trajectories in IMF are governed by the special Euclidean Lie algebra $\mathfrak{se}(3)$, represented algebraically via unit dual quaternions $\mathbb{DH}$. Continuous geodesic integration of screw velocities requires strict closure under the Lie bracket $[X, Y] = XY - YX$ and satisfaction of the Jacobi identity. We provide a formal proof in Lean 4 verifying anticommutativity, bracket degeneracy, and exact satisfaction of the Jacobi identity.
 
 ---
 

@@ -23,7 +23,7 @@ The cumulative corpus properties across all 130 logged blocks are summarized bel
 
 | Metric | 120M Horizon (Block 120) | 125M Horizon (Block 125) | 130M Horizon (Block 130) |
 | :--- | :--- | :--- | :--- |
-| **Total Certified Steps** | $120,000,000$ | $125,000,000$ | **$130,000,000$** |
+| **Total Logged Steps** | $120,000,000$ | $125,000,000$ | **$130,000,000$** |
 | **Cumulative Payload** | $2,391.2\text{ MB}$ | $2,525.2\text{ MB}$ | **$2,624.6\text{ MB}$** |
 | **Mean Sealing Velocity** | $355,700\text{ steps/s}$ | $314,576\text{ steps/s}$ | **$314,500\text{ steps/s}$** |
 | **Kernel Axiom Invariants** | $0$ sorry / $0$ axioms | $0$ sorry / $0$ axioms | **$0$ sorry / $0$ axioms** |

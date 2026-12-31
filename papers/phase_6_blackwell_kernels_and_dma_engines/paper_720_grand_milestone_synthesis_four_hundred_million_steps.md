@@ -44,7 +44,7 @@ The 720 treatises span six distinct phases of mathematical, computational, and m
 
 ---
 
-### 3. The 24 Formally Certified Lean 4 Mathlib Modules
+### 3. The 24 Lean 4 Mathlib Modules
 The `lean_pilot` repository now contains 24 fully proved modules with zero `sorry` and zero non-standard axioms:
 1. `Pilot.HodgeIndexCore`
 2. `Pilot.CayleyOrthogonal`

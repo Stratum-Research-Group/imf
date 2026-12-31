@@ -54,7 +54,7 @@ The algebraic stability of the BLP Hamiltonian was certified in Lean 4 Core:
 ---
 
 ### 5. Conclusion
-The Fused Poincaré Discrete BLP Soliton flow kernel delivers high-throughput $(2+1)\text{D}$ sinh-Gordon wave interactions to geometric neural representations. Sustaining $843.70\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the architecture enables cross-dimensional wave modulation across hyperbolic manifolds.
+The Fused Poincaré Discrete BLP Soliton flow kernel delivers high-throughput $(2+1)\text{D}$ sinh-Gordon wave interactions to geometric neural representations. Sustaining $843.70\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the architecture enables cross-dimensional wave modulation across hyperbolic manifolds.
 
 ### References
 

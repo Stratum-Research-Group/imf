@@ -53,7 +53,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 2,04
 
 ## 3. Formal Lean 4 Core Deductions: Belkin-Niyogi Spectral Theory
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_laplacian_eigenmaps_belkin_niyogi_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_laplacian_eigenmaps_belkin_niyogi_pack.py`:
 
 1. **`spectral_index_pos`**: Strictly positive lower bound on the spectral graph complexity index.
 2. **`heat_kernel_symmetry`**: Bilateral symmetry and self-adjointness of the Laplace-Beltrami heat kernel operator $W_{ij} = W_{ji}$.

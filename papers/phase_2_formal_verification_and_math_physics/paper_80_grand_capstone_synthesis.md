@@ -65,7 +65,7 @@ In dimension $N = 100,000$, Euclidean geometry experiences radical measure conce
 - **Borel Quasi-Orthogonality:** Two randomly sampled unit vectors exhibit an inner product variance of $\sigma^2 = 1/N = 0.00001$, preventing semantic cross-talk.
 - **Nested Leech Cosets ($D > 2$):** By nesting canonical 24D Leech lattice roots ($\Lambda_{24}$) to depth $D=4$, a $64\text{ KB}$ local SRAM scratchpad addresses over $1.10 \times 10^{12}$ discrete virtual states ($50.33\text{ TB}$ equivalent FP16).
 
-### 2.4 Epistemic Soundness via Lean 4 Machine-Checked Kernels
+### 2.4 Epistemic Soundness via Lean 4 Kernels
 Self-improvement is not guided by unconstrained reward hacking. Every step of the Recursive Self-Improvement (RSI) loop is verified against the Lean 4.33.1 formal kernel. Invariants must verify with **zero axioms** (`#print axioms`), strictly rejecting `sorry` and `admit`.
 
 ---

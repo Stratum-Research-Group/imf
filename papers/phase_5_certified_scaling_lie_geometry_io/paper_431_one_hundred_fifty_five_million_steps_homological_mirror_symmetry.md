@@ -1,4 +1,4 @@
-# Paper 431: One-Hundred-Fifty-Five Million Steps Certified: Homological Mirror Symmetry and Pushforward Invariants in MegaGym
+# Paper 431: One-Hundred-Fifty-Five Million Steps Logged: Homological Mirror Symmetry and Pushforward Invariants in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -28,7 +28,7 @@ $$\mathcal{H}_{\text{block 155}} = \texttt{76a5bf95a9754f7e2ef39d73d2a7c413e176b
 
 | Metric | Blocks 01–100 (100M) | Blocks 101–150 (150M) | Blocks 151–155 (155M) | Cumulative Total |
 | :--- | :--- | :--- | :--- | :--- |
-| **Certified Steps** | $100,000,000$ | $50,000,000$ | $5,000,000$ | **$155,000,000$** |
+| **Logged Steps** | $100,000,000$ | $50,000,000$ | $5,000,000$ | **$155,000,000$** |
 | **Payload Size** | $2,022.8\text{ MB}$ | $999.7\text{ MB}$ | $99.5\text{ MB}$ | **$3,122.0\text{ MB}$** |
 | **Peak Throughput** | $318,400\text{ steps/s}$ | $331,100\text{ steps/s}$ | $350,877\text{ steps/s}$ | **$350,877\text{ steps/s}$** |
 | **Kernel Verification** | $100\%$ Sealed | $100\%$ Sealed | $100\%$ Sealed | **100% Sealed** |

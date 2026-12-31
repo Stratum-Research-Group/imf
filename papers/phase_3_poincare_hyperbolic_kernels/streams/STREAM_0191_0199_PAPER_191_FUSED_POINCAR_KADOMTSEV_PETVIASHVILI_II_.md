@@ -23,7 +23,7 @@ This unified development stream synthesizes the core investigations of Papers 19
 
 
 ## 1. Abstract
-The Kadomtsev-Petviashvili II (KP-II) equation is a completely integrable partial differential equation describing two-dimensional non-linear wave dispersion and resonant line-soliton interactions (web solitons). In this monograph, we introduce a fused GPU kernel executing the 2D spatial finite-difference and third-order dispersion evolution on the Poincaré disk model. Our custom Triton kernel (`triton_fused_poincare_matrix_kp_soliton.py`) eliminates intermediate buffer round-trips by unrolling both spatial advection $6 u \partial_x u$ and dispersive terms $\partial_x^3 u$ in registers along grid rows. Benchmarked on a $256 \times 512$ lattice ($131,072$ nodes) on an NVIDIA GeForce RTX 5060 Ti, the kernel achieves a step latency of $25.61\,\mu\text{s}$ ($5.65\times$ speedup over eager PyTorch, $5,117.55\text{ M nodes/s}$, numerical error $< 1.20 \times 10^{-7}$). Furthermore, we provide a machine-certified Lean 4 formalization (`putnam_arithmetic_fuchsian_sato_grassmannian_kp_hierarchy_pack.py`) establishing the Wronskian structure of multi-soliton solutions and the non-degeneracy of Plücker relations in the Sato Grassmannian without external axioms.
+The Kadomtsev-Petviashvili II (KP-II) equation is a completely integrable partial differential equation describing two-dimensional non-linear wave dispersion and resonant line-soliton interactions (web solitons). In this monograph, we introduce a fused GPU kernel executing the 2D spatial finite-difference and third-order dispersion evolution on the Poincaré disk model. Our custom Triton kernel (`triton_fused_poincare_matrix_kp_soliton.py`) eliminates intermediate buffer round-trips by unrolling both spatial advection $6 u \partial_x u$ and dispersive terms $\partial_x^3 u$ in registers along grid rows. Benchmarked on a $256 \times 512$ lattice ($131,072$ nodes) on an NVIDIA GeForce RTX 5060 Ti, the kernel achieves a step latency of $25.61\,\mu\text{s}$ ($5.65\times$ speedup over eager PyTorch, $5,117.55\text{ M nodes/s}$, numerical error $< 1.20 \times 10^{-7}$). Furthermore, we provide a Lean 4 formalization (`putnam_arithmetic_fuchsian_sato_grassmannian_kp_hierarchy_pack.py`) establishing the Wronskian structure of multi-soliton solutions and the non-degeneracy of Plücker relations in the Sato Grassmannian without external axioms.
 
 
 ## 2. Mathematical Foundations
@@ -68,7 +68,7 @@ du_dt = -advection - d3u_dx3 - 0.5 * d2u_dy2
 - **Max Absolute Error vs Reference:** $1.192 \times 10^{-7}$
 
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants of the Sato Grassmannian and KP hierarchy are verified in `putnam_arithmetic_fuchsian_sato_grassmannian_kp_hierarchy_pack.py`:
 
@@ -156,7 +156,7 @@ pi_next = pi + dt * acc
 - **Numerical Discrepancy:** $1.192 \times 10^{-7}$ ($\phi$), $9.313 \times 10^{-10}$ ($\pi$)
 
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing topological winding and Bäcklund parameters are certified in `putnam_arithmetic_fuchsian_sine_gordon_backlund_transform_pack.py`:
 
@@ -185,7 +185,7 @@ Axiom verification via `#print axioms` outputs strictly foundational standard ax
 
 
 ## 5. Conclusion
-Cycle 192 formalizes relativistic soliton stability under metric deformation on GPU registers, establishing high-throughput numerical verification alongside machine-certified topological conservation.
+Cycle 192 formalizes relativistic soliton stability under metric deformation on GPU registers, establishing high-throughput numerical verification alongside topological conservation.
 
 ### References
 
@@ -253,7 +253,7 @@ for j in range(N):
 - **Max Absolute Error vs Reference:** $9.537 \times 10^{-7}$ ($q$), $1.132 \times 10^{-6}$ ($p$)
 
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the Calogero-Moser integrability and Liouville conservation are verified in `putnam_arithmetic_fuchsian_calogero_moser_lax_integrability_pack.py`:
 
@@ -341,7 +341,7 @@ du_dt = -advection - acc - damping * u_i
 - **Numerical Discrepancy:** $1.490 \times 10^{-8}$
 
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing multi-pole conservation and the skew-adjoint nature of the Hilbert kernel are verified in `putnam_arithmetic_fuchsian_benjamin_ono_integrability_pack.py`:
 
@@ -435,7 +435,7 @@ p_next = pi + dt * (force_i - damping * pi)
 - **Numerical Discrepancy:** $9.537 \times 10^{-7}$ ($q$), $2.384 \times 10^{-7}$ ($p$)
 
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants of peakon wave speeds and $H^1$ Sobolev norms are certified in `putnam_arithmetic_fuchsian_camassa_holm_peakon_integrability_pack.py`:
 
@@ -458,7 +458,7 @@ Axiom verification confirms 0 external axioms:
 
 
 ## 5. Conclusion
-Cycle 195 delivers the highest GPU interaction rate achieved to date ($248.5\text{ Billion interactions/s}$, $58.48\times$ speedup) for non-smooth geodesic flows on $\operatorname{Diff}(S^1)$, backed by machine-certified foundation proofs in Lean 4.
+Cycle 195 delivers the highest GPU interaction rate achieved to date ($248.5\text{ Billion interactions/s}$, $58.48\times$ speedup) for non-smooth geodesic flows on $\operatorname{Diff}(S^1)$, backed by foundation proofs in Lean 4.
 
 ### References
 
@@ -520,7 +520,7 @@ b_new = b + dt * db_dt
 - **Numerical Discrepancy:** $5.960 \times 10^{-8}$ ($a$), $5.960 \times 10^{-8}$ ($b$)
 
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the Flaschka system dimension and Lax trace counts are verified in `putnam_arithmetic_fuchsian_toda_lattice_flaschka_pack.py`:
 
@@ -543,7 +543,7 @@ Axiom verification confirms 0 external axioms:
 
 
 ## 5. Conclusion
-Cycle 196 demonstrates high-throughput register execution of isospectral Lax flows, combining multi-million variable per second execution with machine-certified Lie-algebraic invariants.
+Cycle 196 demonstrates high-throughput register execution of isospectral Lax flows, combining multi-million variable per second execution with Lie-algebraic invariants.
 
 ### References
 
@@ -604,7 +604,7 @@ p_next = pi + dt * (force_i - damping * pi)
 - **Numerical Discrepancy:** $9.537 \times 10^{-7}$ ($q$), $2.384 \times 10^{-7}$ ($p$)
 
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the Degasperis-Procesi system parameters and Lax hierarchy are verified in `putnam_arithmetic_fuchsian_degasperis_procesi_shockpeakon_pack.py`:
 
@@ -627,7 +627,7 @@ Axiom verification confirms 0 external axioms:
 
 
 ## 5. Conclusion
-Cycle 197 sets an unprecedented throughput record (**$253.5\text{ Billion interactions/s}$**, **$64.61\times$ speedup**) for non-linear shockwave dynamics, machine-certified by Lean 4 Core.
+Cycle 197 sets an unprecedented throughput record (**$253.5\text{ Billion interactions/s}$**, **$64.61\times$ speedup**) for non-linear shockwave dynamics, by Lean 4 Core.
 
 ### References
 
@@ -694,7 +694,7 @@ dp_dt = -2.0 * pi * u_i * s_i - damping * pi
 - **Numerical Discrepancy:** $9.537 \times 10^{-7}$ ($q$), $1.192 \times 10^{-7}$ ($p$)
 
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the Novikov cubic system parameters and $3 \times 3$ Lax pair are verified in `putnam_arithmetic_fuchsian_novikov_cubic_integrability_pack.py`:
 
@@ -781,7 +781,7 @@ acc = lap_u + 3.0 * lap_u_sq + alpha_biharm * biharm_u - damping * v
 - **Numerical Discrepancy:** $0.00000000$ ($u$), $2.171 \times 10^{-9}$ ($v$)
 
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the fourth-order dispersion and Zakharov-Shabat Lax order are verified in `putnam_arithmetic_fuchsian_boussinesq_biharmonic_pack.py`:
 
@@ -804,7 +804,7 @@ Axiom verification confirms 0 external axioms:
 
 
 ## 5. Conclusion
-Cycle 199 achieves a $15.79\times$ hardware acceleration for bi-directional 4th-order biharmonic wave equations, fully machine-certified by Lean 4 Core.
+Cycle 199 achieves a $15.79\times$ hardware acceleration for bi-directional 4th-order biharmonic wave equations, fully by Lean 4 Core.
 
 ### References
 

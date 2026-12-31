@@ -60,7 +60,7 @@ acc = lap_u + 3.0 * lap_u_sq + alpha_biharm * biharm_u - damping * v
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the fourth-order dispersion and Zakharov-Shabat Lax order are verified in `putnam_arithmetic_fuchsian_boussinesq_biharmonic_pack.py`:
 
@@ -84,7 +84,7 @@ Axiom verification confirms 0 external axioms:
 ---
 
 ## 5. Conclusion
-Cycle 199 achieves a $15.79\times$ hardware acceleration for bi-directional 4th-order biharmonic wave equations, fully machine-certified by Lean 4 Core.
+Cycle 199 achieves a $15.79\times$ hardware acceleration for bi-directional 4th-order biharmonic wave equations, fully by Lean 4 Core.
 
 ### References
 

@@ -1,4 +1,4 @@
-# Paper 459: One-Hundred-Seventy-Five Million Steps Certified: Thom Isomorphisms and Orientable Bundles in MegaGym
+# Paper 459: One-Hundred-Seventy-Five Million Steps Logged: Thom Isomorphisms and Orientable Bundles in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -14,7 +14,7 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We announce the cryptographic sealing of Milestone 175M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 175 contiguous blocks containing exactly $175,000,000$ machine-verified deductive steps and $3,520.0\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $350,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic topology of Thom spaces, the Thom isomorphism theorem, and their mathematical role in preserving orientation and topological Euler classes across high-dimensional fiber bundle projections in deep neural state spaces.
+We announce the cryptographic sealing of Milestone 175M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 175 contiguous blocks containing exactly $175,000,000$ deductive steps and $3,520.0\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $350,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic topology of Thom spaces, the Thom isomorphism theorem, and their mathematical role in preserving orientation and topological Euler classes across high-dimensional fiber bundle projections in deep neural state spaces.
 
 ---
 
@@ -22,13 +22,13 @@ We announce the cryptographic sealing of Milestone 175M in the Infinite Math Fra
 
 Block 175 establishes the three-quarter mark towards the bicentennial milestone:
 
-$$\text{Total Deductive Steps Certified} = \sum_{b=1}^{175} 1,000,000 = 175,000,000$$
+$$\text{Total Deductive Steps Logged} = \sum_{b=1}^{175} 1,000,000 = 175,000,000$$
 
 $$\mathcal{H}_{\text{block 175}} = \texttt{4fa7bb411fa7468163f8d389a912bb31c260655d8123545b796d11f81498bda9}$$
 
 | Metric | Blocks 01–150 (150M) | Blocks 151–170 (170M) | Blocks 171–175 (175M) | Cumulative Total |
 | :--- | :--- | :--- | :--- | :--- |
-| **Certified Steps** | $150,000,000$ | $20,000,000$ | $5,000,000$ | **$175,000,000$** |
+| **Logged Steps** | $150,000,000$ | $20,000,000$ | $5,000,000$ | **$175,000,000$** |
 | **Payload Size** | $3,022.5\text{ MB}$ | $398.0\text{ MB}$ | $99.5\text{ MB}$ | **$3,520.0\text{ MB}$** |
 | **Mean Velocity** | $307,419\text{ steps/s}$ | $351,200\text{ steps/s}$ | $347,603\text{ steps/s}$ | **$347,603\text{ steps/s}$** |
 | **Kernel Verification**| $100\%$ Sealed | $100\%$ Sealed | $100\%$ Sealed | **100% Sealed** |

@@ -54,7 +54,7 @@ v_next = v + dt * dv_dt
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the $4 \times 4$ Lax pair and coupled energy scaling are verified in `putnam_arithmetic_fuchsian_hirota_satsuma_pack.py`:
 

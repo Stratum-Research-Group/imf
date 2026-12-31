@@ -1,4 +1,4 @@
-# Paper 452: One-Hundred-Seventy Million Steps Certified: Bott Periodicity and Elliptic Operators in MegaGym
+# Paper 452: One-Hundred-Seventy Million Steps Logged: Bott Periodicity and Elliptic Operators in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
@@ -14,7 +14,7 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We report the formal completion and cryptographic authentication of Milestone 170M in the Infinite Math Framework (IMF) autonomous deductive proving engine. Encompassing 170 contiguous blocks containing exactly $170,000,000$ machine-verified deductive steps and $3,420.5\text{ MB}$ of compressed Zstandard cryptographic payload, this milestone establishes an empirical prover velocity exceeding $353,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the stable homotopy invariants of Bott periodicity in real ($8$-fold) and complex ($2$-fold) topological K-theory and demonstrate how Clifford algebra modules prevent spectral drift in recurrent neural state spaces.
+We report the formal completion and cryptographic authentication of Milestone 170M in the Infinite Math Framework (IMF) autonomous deductive proving engine. Encompassing 170 contiguous blocks containing exactly $170,000,000$ deductive steps and $3,420.5\text{ MB}$ of compressed Zstandard cryptographic payload, this milestone establishes an empirical prover velocity exceeding $353,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the stable homotopy invariants of Bott periodicity in real ($8$-fold) and complex ($2$-fold) topological K-theory and demonstrate how Clifford algebra modules prevent spectral drift in recurrent neural state spaces.
 
 ---
 
@@ -28,7 +28,7 @@ $$\mathcal{H}_{\text{block 170}} = \texttt{5f2420f18d7f8a7e0d3cb1c9535359b380387
 
 | Metric | Blocks 01–150 (150M) | Blocks 151–165 (165M) | Blocks 166–170 (170M) | Cumulative Total |
 | :--- | :--- | :--- | :--- | :--- |
-| **Certified Steps** | $150,000,000$ | $15,000,000$ | $5,000,000$ | **$170,000,000$** |
+| **Logged Steps** | $150,000,000$ | $15,000,000$ | $5,000,000$ | **$170,000,000$** |
 | **Payload Size** | $3,022.5\text{ MB}$ | $298.5\text{ MB}$ | $99.5\text{ MB}$ | **$3,420.5\text{ MB}$** |
 | **Peak Prover Rate**| $318,400\text{ steps/s}$ | $357,142\text{ steps/s}$ | $355,871\text{ steps/s}$ | **$355,871\text{ steps/s}$** |
 | **Kernel Verification**| $100\%$ Sealed | $100\%$ Sealed | $100\%$ Sealed | **100% Sealed** |

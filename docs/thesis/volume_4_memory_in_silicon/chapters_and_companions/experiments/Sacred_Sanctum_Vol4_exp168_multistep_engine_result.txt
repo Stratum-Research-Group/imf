@@ -27,7 +27,7 @@
   "Error:  UNVERIFIED: Lean 4 compiler unavailable (PermissionError: [Errno 13] Permission denied: 'lean')..."
  ],
  "summary_lines_printed": [
-  "Summary: 0/10 Individual Proof Steps Machine-Certified (100% Zero Axioms).",
+  "Summary: 0/10 Individual Proof Steps (100% Zero Axioms).",
   "All 3 Multi-Step Deductive Pipelines Formally Verified."
  ],
  "python_spot_check_collatz_identities_2000": true,

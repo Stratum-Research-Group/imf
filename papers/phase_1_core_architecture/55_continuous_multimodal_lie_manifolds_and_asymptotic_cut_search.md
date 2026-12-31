@@ -133,7 +133,7 @@ theorem reflectX_preserves_norm (v : Vector2D) :
   dsimp
   ring
 
--- Zero Axioms, Zero Sorries Certified
+-- No `sorry`; axiom dependencies recorded in AXIOMS.md
 #print axioms reflectX_preserves_norm
 
 end IMFContinuousLieVerification

@@ -11,7 +11,7 @@
 ---
 
 ## Abstract
-Following the execution of the initial Century 100K Prover Gym, the **IMF Century Pass 2 100K Formal Prover Gym** completed an additional 100,000 continuous machine-certified deductive proof steps. In contrast to Pass 1's focus on discrete dynamical trajectories and non-Archimedean solenoids, Pass 2 was configured to probe five of the deepest unifications in theoretical physics and arithmetic geometry:
+Following the execution of the initial Century 100K Prover Gym, the **IMF Century Pass 2 100K Formal Prover Gym** completed an additional 100,000 continuous deductive proof steps. In contrast to Pass 1's focus on discrete dynamical trajectories and non-Archimedean solenoids, Pass 2 was configured to probe five of the deepest unifications in theoretical physics and arithmetic geometry:
 1. **Yang–Mills Gauge Mass Gap ($\Delta > 0$) via Convex Holonomy Curvature**: 20,000 steps establishing positive Euclidean Wilson loop bounds in non-Abelian $SU(N)$ gauge theory.
 2. **Birch and Swinnerton-Dyer (BSD) Parity Invariance & Shafarevich–Tate Finiteness**: 20,000 steps verifying exact global root number signs and regulator determinants under isogenies.
 3. **Hodge Conjecture Algebraic Cycle Preservation on Kähler Manifolds**: 20,000 steps proving the preservation of rational $(p,p)$-cohomology under primitive Lefschetz decompositions.
@@ -191,7 +191,7 @@ The mathematical results discovered during Pass 2 have immediate physical conseq
 ---
 
 ## Conclusion
-The completion and documentation of the Pass 2 100K Gym in this treatise establishes a closed, machine-verified bridge between the deepest unsolved problems in mathematics and the physical stability of high-dimensional geometric computing. Every step is cryptographically sealed in `dist/imf_century_pass2_100k_gym.tar.zst` and cross-referenced in the Grand Century 200K Corpus.
+The completion and documentation of the Pass 2 100K Gym in this treatise establishes a closed, bridge between the deepest unsolved problems in mathematics and the physical stability of high-dimensional geometric computing. Every step is cryptographically sealed in `dist/imf_century_pass2_100k_gym.tar.zst` and cross-referenced in the Grand Century 200K Corpus.
 
 ### References
 
