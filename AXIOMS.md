@@ -153,6 +153,10 @@
 | `HodgeIndexCore` | `orthogonal_exp_skew` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `HodgeIndexTheoremProof` | `hodge_index_core` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `HodgeIndexTheoremProof` | `orthogonal_exp_skew` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `HolographicNormInvariant` | `dotProduct_add_le_two_mul` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `HolographicNormInvariant` | `holographic_damped_cayley_step_bound` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `HolographicNormInvariant` | `hrr_unitary_frequency_norm_preservation` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
+| `HolographicNormInvariant` | `hrr_unitary_frequency_round_trip` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `HomologicalComplexDifferentialFacts` | `differential_comp_zero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `HomologicalComplexDifferentialFacts` | `morphism_comp_differential_sq_zero` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
 | `HomologicalComplexDifferentialFacts` | `chain_map_commutes_with_d` | `propext`, `Classical.choice`, `Quot.sound` | **PASS** |
