@@ -64,6 +64,13 @@ jobs:
           print(f"AXIOMS.md allowlist verified ({rows} rows, 0 disallowed axioms)")
           PY
 
+      - name: Verify AXIOMS.md matches generated lakefile roots manifest
+        run: |
+          cp AXIOMS.md /tmp/AXIOMS.committed.md
+          python3 scripts/generate_axioms_manifest.py
+          diff -u <(grep -v '^\*\*Audit Timestamp:\*\*' /tmp/AXIOMS.committed.md) <(grep -v '^\*\*Audit Timestamp:\*\*' AXIOMS.md)
+          mv /tmp/AXIOMS.committed.md AXIOMS.md
+
 
   benchmark-and-suite:
     name: Numerical Benchmarks & Algorithms
