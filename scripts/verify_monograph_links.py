@@ -4,7 +4,7 @@
      files (v01-v03 and volume_{1,2,3} chapters) resolve on disk via PROOF_PATH_REDIRECTS.md.
   2. Section 4 of Volume III Chapter 7 (`## 4. The N Certified Mathlib Modules`, and its
      `v03.md` mirror) matches the deterministic table generated directly from `lakefile.lean`
-     roots (131 live modules, 0 phantom stems, 0 redirect-bridged retired names, 0 stale
+     roots (132 live modules, 0 phantom stems, 0 redirect-bridged retired names, 0 stale
      "83 modules" / `lean_pilot/Pilot/` strings). Pass `--write-ch7` to regenerate Section 4
      and synchronize the module counts in Chapter 7 and `v03.md`.
   3. Every module row in `docs/thesis/proofs/LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.md`
