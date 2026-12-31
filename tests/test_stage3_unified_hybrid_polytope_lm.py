@@ -107,6 +107,10 @@ def test_hybrid_3to1_schedule_init_and_streaming_forward_cached_parity():
     assert bytes_at_32 == bytes_at_72 and bytes_at_72 > 0
 
 
+@pytest.mark.skipif(
+    not (Path("data/frontier_corpus").exists() or Path("data/expanded_corpus").exists()),
+    reason="real token corpus not present in CI",
+)
 def test_hybrid_imf_and_leech24_2_67bpw_roundtrip_and_router_gate(tmp_path: Path):
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(202631)

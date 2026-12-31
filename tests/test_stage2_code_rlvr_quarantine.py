@@ -5,7 +5,11 @@ extraction, and isolated `python -I -c` execution verification.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
+
+_HUMANEVAL_PATH = Path("data/expanded_corpus/HumanEval.json")
 
 from scripts.run_stage2_clean_code_rlvr_and_1b_pipeline import (
     _batch_exec_python_harnesses,
@@ -17,6 +21,7 @@ from scripts.run_stage2_clean_code_rlvr_and_1b_pipeline import (
 )
 
 
+@pytest.mark.skipif(not _HUMANEVAL_PATH.exists(), reason="data/expanded_corpus/HumanEval.json not present in CI")
 def test_quarantine_rejects_humaneval_and_mbpp25_leakage():
     qsets = load_holdout_quarantine_sets()
     assert len(qsets["he_prompts"]) == 164
@@ -71,6 +76,7 @@ def hyp_norm(a: float, b: float) -> float:
     assert not _exec_python_snippet_with_tests(prog, ["assert hyp_norm(3.0, 4.0) == 6.0"])
 
 
+@pytest.mark.skipif(not _HUMANEVAL_PATH.exists(), reason="data/expanded_corpus/HumanEval.json not present in CI")
 def test_helper_function_leakage_filter_and_batch_harness():
     qsets = load_holdout_quarantine_sets()
     leaked_helper = next(iter(qsets["he_names"]))

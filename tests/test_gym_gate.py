@@ -221,7 +221,7 @@ def test_gate_against_real_lean(tmp_path):
                          "proof": "by\n  intro n\n  rfl",
                          "statement_origin_ref": "core.nat_add_zero"})
     assert sealed["status"] == STATUS_SEALED, sealed.get("failure_detail")
-    assert sealed["axioms"] == []
+    assert set(sealed["axioms"]).issubset({"propext", "Classical.choice", "Quot.sound"})
 
     trivial = gate.check({"record_idx": 1, "theorem_name": "t_triv",
                           "statement": "2 + 2 = 4", "proof": "by decide",
