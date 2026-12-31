@@ -45,7 +45,7 @@ def export_blocks_to_columnar(max_records: int = 5000, output_path: str = "dist/
                                         "family": str(rec.get("family", "")),
                                         "problem": str(rec.get("problem", "")),
                                         "theorem": str(rec.get("theorem", "")),
-                                        "axioms": int(rec["axioms"]) if isinstance(rec.get("axioms"), (int, float)) else (len(rec["axioms"]) if isinstance(rec.get("axioms"), list) else -1),
+                                        "axioms": int(rec["axioms"]) if isinstance(rec.get("axioms"), (int, float)) else (len(rec["axioms"]) if isinstance(rec.get("axioms"), list) else None),
                                         "certified": rec.get("certified") is True
                                     })
                                     if len(records) >= max_records:
