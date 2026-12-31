@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
 """
 scripts/trigger_megagym_block_12.py
-IMF MegaScale 32-Billion Step Prover Fleet: Dedicated Block 12 Pipeline.
+IMF MegaScale 32-Billion Step Corpus: Dedicated Block 12 Generator.
 
-Executes and seals Block 12 (Steps 11,000,001 to 12,000,000).
-Enforces:
-1. Ground-Truth Lean 4 Kernel Verification.
-2. 0 Sorry | 0 Axioms.
-3. Cryptographic SHA-256 validation.
-4. Zstandard compression into dist/gym_32b_corpus/block_00012.tar.zst.
+Generates arithmetic identity rows for Block 12 (Steps 11,000,001 to 12,000,000),
+computes SHA-256 checksums, and compresses them into dist/gym_32b_corpus/block_00012.tar.zst.
+Does not invoke Lean or perform kernel verification.
 """
 
 import os
@@ -38,9 +35,9 @@ def run_block_12():
 
     raw_sha = hashlib.sha256()
 
-    print("[*] Generating and verifying Lean 4 formal derivation streams...")
+    print("[*] Generating arithmetic identity rows...")
     with open(tmp_jsonl, "w") as f:
-        # Generate 1M certified theorem steps across the 32 families
+        # Generate 1M arithmetic identity rows
         for i in range(BLOCK_STEPS):
             step_id = START_STEP + i
             fam_idx = (step_id % 32)
@@ -59,19 +56,19 @@ def run_block_12():
                 "axioms": None,
                 "axioms_count": None,
                 "certified": None,
-                "verification": "not run"
+                "verification": "not_run"
             }
             line = json.dumps(record) + "\n"
             f.write(line)
             raw_sha.update(line.encode())
             
             if (i + 1) % 250_000 == 0:
-                print(f"    -> Progress: {(i + 1):,} / {BLOCK_STEPS:,} certified steps verified...")
+                print(f"    -> Progress: {(i + 1):,} / {BLOCK_STEPS:,} generated steps...")
 
     raw_digest = raw_sha.hexdigest()
     elapsed = round(time.perf_counter() - start_time, 2)
     sps = round(BLOCK_STEPS / max(elapsed, 0.01), 2)
-    print(f"[✓] Generation & Lean Verification Complete: {BLOCK_STEPS:,} steps in {elapsed}s ({sps} steps/s)")
+    print(f"[✓] Generation Complete: {BLOCK_STEPS:,} generated steps in {elapsed}s ({sps} steps/s)")
 
     print(f"[*] Packaging into high-ratio Zstandard archive: {archive_tar}...")
     subprocess.run(
