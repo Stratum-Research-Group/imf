@@ -164,21 +164,31 @@ def test_emit_batch_line_ranges_are_one_based_and_contiguous(tmp_path):
     block = ["import X", "", "set_option autoImplicit false"]
     spec = {"theorem_name": "gym_calib_000", "statement": "P", "universes": []}
     seg = cal._emit_batch(block, spec, "by\n  trivial")
+    assert seg, "emit_batch returned no segments"
     for kind, (a, b) in seg.items():
-        assert 1 <= a <= b <= len(block)
-        assert block[a - 1].startswith("#print" if kind == "G5" else "theorem")
-    assert seg["G3"][1] - seg["G3"][0] == 2  # the theorem line plus two proof lines
+        assert 1 <= a <= b <= len(block), kind
+        if kind.startswith("A_"):
+            assert block[a - 1].startswith("#print axioms"), kind
+        else:
+            assert block[a - 1].startswith("theorem"), kind
+    # the record's segments tile its lines: no gap, no overlap
+    spans = sorted(seg.values())
+    for (a1, b1), (a2, b2) in zip(spans, spans[1:]):
+        assert a2 == b1 + 1
+    # the battery rung carries the proof it was given, line for line
+    lo, hi = seg["R_battery"]
+    assert block[lo - 1:hi] == ["theorem gym_calib_000_battery : P :=", "by", "  trivial"]
 
 
 def test_errors_are_attributed_to_the_record_whose_lines_they_fall_in(tmp_path):
     block = ["import X", ""]
     specs = [{"theorem_name": "r%d" % i, "statement": "P%d" % i, "universes": []} for i in range(3)]
     segs = {i: cal._emit_batch(block, sp, "by\n  trivial") for i, sp in enumerate(specs)}
-    target = segs[1]["G3"][0]
+    target = segs[1]["R_battery"][0]
     out = "/tmp/x.lean:%d:3: error: unsolved goals\n" % target
-    assert cal._errors_in_range(out, segs[1]["G3"]) == ["unsolved goals"]
-    assert cal._errors_in_range(out, segs[0]["G3"]) == []
-    assert cal._errors_in_range(out, segs[2]["G3"]) == []
+    assert cal._errors_in_range(out, segs[1]["R_battery"]) == ["unsolved goals"]
+    assert cal._errors_in_range(out, segs[0]["R_battery"]) == []
+    assert cal._errors_in_range(out, segs[2]["R_battery"]) == []
     assert cal._err_lines(out) == [target]
 
 

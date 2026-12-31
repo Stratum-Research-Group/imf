@@ -236,8 +236,6 @@ def probe_elaborates(
 TRIVIAL_PROBES = (("decide", "by decide"), ("norm_num", "by norm_num"), ("rfl", "by rfl"))
 
 
-from gym_gate import TRIVIAL_PROBES
-
 def probe_trivial(
     project_root: Path,
     imports: List[str],
