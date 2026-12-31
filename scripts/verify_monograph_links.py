@@ -343,8 +343,11 @@ def check_ch7_taxonomy_tables(missing: list[tuple[str, str]]) -> int:
         for r in sorted(live_roots - set(doc_stems)):
             missing.append((rel, f"{r} (live lakefile.lean root omitted from Ch 7 Section 4 table)"))
 
-        if doc == V03_DOC and f"({vol3_expected} Mathlib-certified modules; {expected_total} repository-wide Lake root modules)." not in txt:
-            missing.append((rel, f"<Appendix T missing updated '({vol3_expected} Mathlib-certified modules; {expected_total} repository-wide Lake root modules).'>"))
+        if doc == V03_DOC and (
+            f"({vol3_expected} Lean 4 Mathlib modules; {expected_total} repository-wide Lake root modules)" not in txt
+            and f"({vol3_expected} Mathlib-certified modules; {expected_total} repository-wide Lake root modules)." not in txt
+        ):
+            missing.append((rel, f"<Appendix T missing updated '({vol3_expected} Lean 4 Mathlib modules; {expected_total} repository-wide Lake root modules)'>"))
 
     return total_stems
 
