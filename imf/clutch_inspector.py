@@ -1082,6 +1082,28 @@ def _load_real_validation_token_batches(
                 rows.append(toks[off : off + seq_len].clamp(0, vocab_size - 1))
             return torch.stack(rows, dim=0), f"real_corpus_tokens:{p.name}"
 
+    txt_rel = Path("data/frontier_corpus/frontier_technical_corpus.txt")
+    tok_rel = Path("checkpoints/hybrid_bpe_tokenizer_4k.json")
+    txt_p = txt_rel if txt_rel.exists() else (repo_root / txt_rel)
+    tok_p = tok_rel if tok_rel.exists() else (repo_root / tok_rel)
+    if txt_p.exists() and tok_p.exists():
+        from imf.code_bpe_tokenizer import CodeBPETokenizer
+
+        tokenizer = CodeBPETokenizer.load(str(tok_p))
+        prefix_chars = max(16384, num_tokens_target * 12)
+        with txt_p.open("r", encoding="utf-8", errors="ignore") as f:
+            text_prefix = f.read(prefix_chars)
+        ids = tokenizer.encode(text_prefix)
+        toks = torch.tensor(ids, dtype=torch.long).view(-1)
+        n_seqs = math.ceil(num_tokens_target / seq_len)
+        if toks.numel() > seq_len + 1:
+            stride = max(seq_len, (toks.numel() - seq_len - 1) // max(1, n_seqs + 4))
+            rows = []
+            for idx in range(n_seqs):
+                off = min(idx * stride, toks.numel() - seq_len - 1)
+                rows.append(toks[off : off + seq_len].clamp(0, vocab_size - 1))
+            return torch.stack(rows, dim=0), f"real_corpus_text:{txt_p.name}"
+
     raise FileNotFoundError(
         "No real token corpus found in data/frontier_corpus or data/expanded_corpus to draw real activation probes."
     )
