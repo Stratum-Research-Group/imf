@@ -1,9 +1,18 @@
 import copy
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_lakefile_roots() -> list[str]:
+    lakefile = (REPO_ROOT / "lakefile.lean").read_text(encoding="utf-8")
+    roots: list[str] = []
+    for block in re.findall(r"roots\s*:=\s*#\[(.*?)\]", lakefile, flags=re.DOTALL):
+        roots.extend(re.findall(r"`([A-Za-z0-9_.]+)", block))
+    return list(dict.fromkeys(roots))
 
 
 def _load_module(name: str, rel_path: str):
@@ -15,7 +24,7 @@ def _load_module(name: str, rel_path: str):
     return mod
 
 
-def test_ledger_covers_131_roots_and_rejects_weakened_signature():
+def test_ledger_covers_lakefile_roots_and_rejects_weakened_signature():
     ledger_dir = str(REPO_ROOT / "docs" / "reports" / "lean-faithfulness-ledger")
     if ledger_dir not in sys.path:
         sys.path.insert(0, ledger_dir)
@@ -26,8 +35,9 @@ def test_ledger_covers_131_roots_and_rejects_weakened_signature():
         str(REPO_ROOT / "docs" / "thesis"),
         str(REPO_ROOT / "proofs" / "lean" / "IMF"),
     ]
+    lakefile_roots = _load_lakefile_roots()
     entries, data = build_core.build(roots)
-    assert len(entries) == 131
+    assert len(entries) == len(lakefile_roots)
     assert all(e["status"] in ("FAITHFUL", "WRAPPER") for e in entries)
     assert all(len(e["sig_hash"]) == 16 for e in entries)
 
