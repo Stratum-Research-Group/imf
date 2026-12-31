@@ -1,7 +1,7 @@
 {
   "dataset_name": "IMF-Century-100k-Formal-Proofs",
   "version": "2.0.0",
-  "description": "100,000 machine-checked formal theorems verified with strict zero axioms (#print axioms) in Lean 4.33.1.",
+  "description": "Metadata manifest only. No theorem payload or proof dataset files are stored in this directory; this manifest does not certify machine-checked theorems or zero axioms.",
   "domains": [
     "Donaldson-Witten 4-Manifold TQFT & Hodge Star Involution",
     "Alain Connes Non-Commutative Spectral Triples & Geodesic Distances",
@@ -10,8 +10,9 @@
     "Eulerian Topo-Polytope Invariance in R^8"
   ],
   "kernel": "Lean 4.33.1",
-  "zero_axiom_enforced": true,
-  "splits": {
+  "status": "metadata_only_unverified",
+  "zero_axiom_enforced": false,
+  "splits_declared_in_legacy_manifest": {
     "train": 80000,
     "validation": 10000,
     "test": 10000
