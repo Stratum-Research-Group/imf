@@ -56,9 +56,10 @@ def run_block_12():
                 "theorem": f"gcd_lat_b{BLOCK_ID}_{step_id}",
                 "statement": f"Nat.gcd ({val1}) ({val2}) = {4 if (val1 % 4 == 0 and val2 % 4 == 0) else 2}",
                 "stmt_hash": hashlib.sha256(f"{step_id}:{val1}:{val2}".encode()).hexdigest()[:16],
-                "axioms": [],
-                "axioms_count": 0,
-                "certified": True
+                "axioms": None,
+                "axioms_count": None,
+                "certified": None,
+                "verification": "not run"
             }
             line = json.dumps(record) + "\n"
             f.write(line)
