@@ -173,7 +173,7 @@ registerAction2(class extends Action2 {
 		} else {
 			notificationService.notify({
 				severity: Severity.Info,
-				message: `IMF Lean Prover: Buffer invariant certified [0 sorry | 0 unproven axioms].`
+				message: `IMF Lean Prover: No literal 'sorry' found in active buffer (kernel and axioms not checked).`
 			});
 		}
 	}

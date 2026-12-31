@@ -489,12 +489,12 @@ export class IMFMegaGymViewPane extends ViewPane {
 
 				<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
 					<div style="background:var(--vscode-editor-background); padding:8px; border-radius:4px; border:1px solid var(--vscode-widget-border);">
-						<div style="font-size:10px; color:var(--vscode-descriptionForeground);">Certified Proof Steps</div>
-						<div style="font-size:15px; font-weight:700; color:var(--vscode-charts-green);">${(m.total_steps_logged || m.total_certified_theorems || 11000000).toLocaleString()}</div>
+						<div style="font-size:10px; color:var(--vscode-descriptionForeground);">Logged Proof Steps</div>
+						<div style="font-size:15px; font-weight:700; color:var(--vscode-charts-green);">${(m.total_steps_logged ?? m.total_certified_theorems ?? '—').toLocaleString()}</div>
 					</div>
 					<div style="background:var(--vscode-editor-background); padding:8px; border-radius:4px; border:1px solid var(--vscode-widget-border);">
-						<div style="font-size:10px; color:var(--vscode-descriptionForeground);">Blocks Sealed</div>
-						<div style="font-size:15px; font-weight:700; color:var(--vscode-charts-blue);">${m.blocks_completed || 11} / 32,000</div>
+						<div style="font-size:10px; color:var(--vscode-descriptionForeground);">Blocks Logged</div>
+						<div style="font-size:15px; font-weight:700; color:var(--vscode-charts-blue);">${m.blocks_completed ?? '—'} / 32,000</div>
 					</div>
 				</div>
 
