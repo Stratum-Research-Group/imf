@@ -1090,19 +1090,26 @@ def _load_real_validation_token_batches(
         from imf.code_bpe_tokenizer import CodeBPETokenizer
 
         tokenizer = CodeBPETokenizer.load(str(tok_p))
-        prefix_chars = max(16384, num_tokens_target * 12)
-        with txt_p.open("r", encoding="utf-8", errors="ignore") as f:
-            text_prefix = f.read(prefix_chars)
-        ids = tokenizer.encode(text_prefix)
+        slice_chars = max(16384, num_tokens_target * 12)
+        with txt_p.open("rb") as f:
+            f.seek(0, 2)
+            file_size = f.tell()
+            start = max(0, file_size - slice_chars)
+            f.seek(start)
+            text_slice = f.read(slice_chars).decode("utf-8", errors="ignore")
+        ids = tokenizer.encode(text_slice)
         toks = torch.tensor(ids, dtype=torch.long).view(-1)
         n_seqs = math.ceil(num_tokens_target / seq_len)
-        if toks.numel() > seq_len + 1:
-            stride = max(seq_len, (toks.numel() - seq_len - 1) // max(1, n_seqs + 4))
-            rows = []
-            for idx in range(n_seqs):
-                off = min(idx * stride, toks.numel() - seq_len - 1)
-                rows.append(toks[off : off + seq_len].clamp(0, vocab_size - 1))
-            return torch.stack(rows, dim=0), f"real_corpus_text:{txt_p.name}"
+        if toks.numel() <= seq_len + 1:
+            raise ValueError(
+                f"Real corpus text {txt_p} produced only {toks.numel()} tokens; need > {seq_len + 1}."
+            )
+        stride = max(seq_len, (toks.numel() - seq_len - 1) // max(1, n_seqs + 4))
+        rows = []
+        for idx in range(n_seqs):
+            off = min(idx * stride, toks.numel() - seq_len - 1)
+            rows.append(toks[off : off + seq_len].clamp(0, vocab_size - 1))
+        return torch.stack(rows, dim=0), f"real_corpus_text:{txt_p.name}"
 
     raise FileNotFoundError(
         "No real token corpus found in data/frontier_corpus or data/expanded_corpus to draw real activation probes."
