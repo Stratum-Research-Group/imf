@@ -23,7 +23,7 @@ def audit_ledger():
         ltext = lf.read()
 
     blocks = mdata.get("blocks_completed", 0)
-    steps = mdata.get("total_certified_theorems", 0)
+    steps = mdata.get("total_steps_logged", mdata.get("total_certified_theorems", 0))
 
     # Check if steps number appears in ledger
     step_str = f"{steps:,}"

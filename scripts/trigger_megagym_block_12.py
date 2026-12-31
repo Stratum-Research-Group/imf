@@ -92,7 +92,7 @@ def run_block_12():
     with open(MANIFEST_FILE, "r") as f:
         manifest = json.load(f)
 
-    manifest["total_certified_theorems"] = END_STEP
+    manifest["total_steps_logged"] = END_STEP
     manifest["blocks_completed"] = BLOCK_ID
     manifest["completion_percentage"] = round((END_STEP / manifest["grand_target_theorems"]) * 100, 4)
     manifest["last_updated"] = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S%z")

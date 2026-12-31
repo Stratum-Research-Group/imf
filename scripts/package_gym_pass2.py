@@ -37,15 +37,22 @@ def package_pass2():
         return
 
     total_steps = 0
+    certified_steps = 0
+    axioms_values = []
     family_counts = {}
     with open(BUFFER_PATH, "r") as f:
         for line in f:
             total_steps += 1
             item = json.loads(line)
+            if item.get("certified") is True and item.get("axioms_count") == 0:
+                certified_steps += 1
+            if "axioms_count" in item and item["axioms_count"] is not None:
+                axioms_values.append(item["axioms_count"])
             fam = item.get("family", "Unknown")
             family_counts[fam] = family_counts.get(fam, 0) + 1
 
-    print(f"[*] Total Audited Steps: {total_steps:,} (100% Certified 0 Axioms)")
+    axioms_total = sum(axioms_values) if axioms_values else None
+    print(f"[*] Total Steps: {total_steps:,} | Certified (explicit certified=True and axioms_count=0): {certified_steps:,} | axioms_total: {axioms_total}")
 
     subprocess.run(["tar", "--zstd", "-cf", str(TAR_PATH), str(BUFFER_PATH)], check=True)
 
@@ -55,8 +62,8 @@ def package_pass2():
     sig_data = {
         "dataset_name": "IMF Century Pass 2 100K Formal Prover Gym (Sealed Release)",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "total_certified_theorems": total_steps,
-        "axioms": 0,
+        "total_certified_theorems": certified_steps,
+        "axioms": axioms_total,
         "format": "JSON-Lines (Strict Lean 4.33.1 formal derivations)",
         "domains": family_counts,
         "raw_file": {

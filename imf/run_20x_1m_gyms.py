@@ -232,17 +232,19 @@ def main():
         completed_passes.append(res)
 
         # Update manifest on disk after every single 1M pass
-        total_certified = len(completed_passes) * STEPS_PER_RUN
+        total_steps_logged = len(completed_passes) * STEPS_PER_RUN
         grand_elapsed = time.perf_counter() - grand_start
+        pass_axioms = [p["axioms_used"] for p in completed_passes if isinstance(p, dict) and p.get("axioms_used") is not None]
+        axioms_used = sum(pass_axioms) if pass_axioms else None
 
         manifest_data = {
             "corpus_name": "IMF Grand Megascale 20x 1,000,000-Step Formal Prover Corpus",
-            "total_certified_theorems": total_certified,
+            "total_steps_logged": total_steps_logged,
             "target_theorems": TOTAL_RUNS * STEPS_PER_RUN,
             "passes_completed": len(completed_passes),
             "total_passes": TOTAL_RUNS,
-            "axioms_used": 0,
-            "verification_kernel": "Lean 4 Core v4.16.0",
+            "axioms_used": axioms_used,
+            "verification_kernel": "no Lean verification run (logged generated step records only)",
             "passes": completed_passes
         }
 

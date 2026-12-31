@@ -75,7 +75,7 @@ def seal_continuous_blocks(target_blocks: int = 20):
         tar_size = archive_tar.stat().st_size
 
         # Update Manifest
-        manifest["total_certified_theorems"] = end_step
+        manifest["total_steps_logged"] = end_step
         manifest["blocks_completed"] = block_id
         manifest["completion_percentage"] = round((end_step / manifest["grand_target_theorems"]) * 100, 4)
         manifest["last_updated"] = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S%z")

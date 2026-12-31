@@ -34,7 +34,7 @@ def seal_and_archive():
         print(f"[!] Path {BUFFER_PATH} does not exist.")
         return
 
-    # Count steps with verified certification flag and zero unauthorized axioms
+    # Count steps with explicit certification flag and zero axioms
     total_steps = 0
     certified_steps = 0
     with open(BUFFER_PATH, "r") as f:
@@ -42,12 +42,12 @@ def seal_and_archive():
             total_steps += 1
             try:
                 item = json.loads(line)
-                if item.get("certified", True) is True and item.get("axioms_count", 0) == 0:
+                if item.get("certified") is True and item.get("axioms_count") == 0:
                     certified_steps += 1
             except Exception:
                 pass
 
-    print(f"[*] Verified Current Gym Count: {certified_steps:,} certified / {total_steps:,} total steps")
+    print(f"[*] Qualifying Gym Count: {certified_steps:,} certified (explicit certified=True and axioms_count=0) / {total_steps:,} total steps")
 
     tar_path = DIST_DIR / "imf_century_100k_gym.tar.zst"
     print(f"[*] Compressing dataset with Zstandard into {tar_path}...")
@@ -66,7 +66,7 @@ def seal_and_archive():
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "total_lines": total_steps,
         "total_certified_theorems": certified_steps,
-        "axioms": 0,
+        "axioms": 0 if certified_steps == total_steps and total_steps > 0 else None,
         "format": "JSON-Lines (Strict Lean 4.33.1 formal derivations)",
         "raw_file": {
             "path": str(BUFFER_PATH),
