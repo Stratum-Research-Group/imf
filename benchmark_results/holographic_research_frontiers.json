@@ -1,0 +1,67 @@
+{
+  "dir1_2_parallel_and_causal_mera_ms": [
+    {
+      "seq_len": 128,
+      "parallel_complex_hrr_ms": 3.521,
+      "triton_seq_hrr_ms": 6.094,
+      "causal_mera_ms": 27.953
+    },
+    {
+      "seq_len": 512,
+      "parallel_complex_hrr_ms": 3.452,
+      "triton_seq_hrr_ms": 6.508,
+      "causal_mera_ms": 23.732
+    },
+    {
+      "seq_len": 1024,
+      "parallel_complex_hrr_ms": 4.18,
+      "triton_seq_hrr_ms": 13.448,
+      "causal_mera_ms": 24.611
+    },
+    {
+      "seq_len": 2048,
+      "parallel_complex_hrr_ms": 8.922,
+      "triton_seq_hrr_ms": 17.956,
+      "causal_mera_ms": 22.188
+    }
+  ],
+  "dir3_distractor_recall_acc": {
+    "pure_parallel_hrr": 0.3359,
+    "hybrid_hrr_literal_k8": 0.3516
+  },
+  "dir4_complex_e8_phase_error": {
+    "e8_phase_quantization": [
+      {
+        "phase_bits": 2,
+        "naive_real_e8_phase_err_rad": 0.4853,
+        "polar_complex_e8_phase_err_rad": 0.3849
+      },
+      {
+        "phase_bits": 3,
+        "naive_real_e8_phase_err_rad": 0.4853,
+        "polar_complex_e8_phase_err_rad": 0.1953
+      },
+      {
+        "phase_bits": 4,
+        "naive_real_e8_phase_err_rad": 0.4853,
+        "polar_complex_e8_phase_err_rad": 0.0926
+      }
+    ]
+  },
+  "dir5_noisy_modalities_ppl": [
+    {
+      "model": "IMFCayleyLM",
+      "clean_ppl": 13.12,
+      "asr_30pct_dropout_ppl": 13.12,
+      "ocr_20pct_substitution_ppl": 13.12,
+      "packet_25pct_burst_loss_ppl": 13.12
+    },
+    {
+      "model": "HolographicLM",
+      "clean_ppl": 12.87,
+      "asr_30pct_dropout_ppl": 13.17,
+      "ocr_20pct_substitution_ppl": 13.09,
+      "packet_25pct_burst_loss_ppl": 13.16
+    }
+  ]
+}

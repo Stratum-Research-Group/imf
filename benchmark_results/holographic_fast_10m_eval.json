@@ -1,0 +1,99 @@
+{
+  "model": {
+    "name": "HolographicLMFast-28M",
+    "params": 27830790,
+    "dim": 512,
+    "num_layers": 6,
+    "steps": 4000,
+    "tokens_seen": 10240000,
+    "elapsed_s": 872.01,
+    "tokens_per_sec": 11743.0,
+    "peak_vram_gb": 1.75,
+    "best_val_ppl": 10.11,
+    "checkpoint": "checkpoints/holographic_lm_fast_10m.pt"
+  },
+  "history": [
+    {
+      "step": 400,
+      "train_loss": 15.3687,
+      "val_ppl": 43.63,
+      "lr": 0.001188
+    },
+    {
+      "step": 800,
+      "train_loss": 3.3655,
+      "val_ppl": 20.46,
+      "lr": 0.001122
+    },
+    {
+      "step": 1200,
+      "train_loss": 2.7823,
+      "val_ppl": 14.88,
+      "lr": 0.001003
+    },
+    {
+      "step": 1600,
+      "train_loss": 2.3857,
+      "val_ppl": 11.93,
+      "lr": 0.000845
+    },
+    {
+      "step": 2000,
+      "train_loss": 2.0466,
+      "val_ppl": 10.39,
+      "lr": 0.000665
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.7218,
+      "val_ppl": 10.11,
+      "lr": 0.000481
+    },
+    {
+      "step": 2800,
+      "train_loss": 1.3856,
+      "val_ppl": 10.44,
+      "lr": 0.000312
+    },
+    {
+      "step": 3200,
+      "train_loss": 1.0691,
+      "val_ppl": 12.23,
+      "lr": 0.000177
+    },
+    {
+      "step": 3600,
+      "train_loss": 0.806,
+      "val_ppl": 17.21,
+      "lr": 9e-05
+    },
+    {
+      "step": 4000,
+      "train_loss": 0.6313,
+      "val_ppl": 24.47,
+      "lr": 6e-05
+    }
+  ],
+  "sample_completions": [
+    {
+      "prompt": "### Instruction:\nWhat are the three primary colors?\n### Response:\n",
+      "completion": "A regex is the economy of the Renomens in the feline ID-1ons, is the in woman and enresources the fast reach in the research.\n\n### Instruction:\nWrite a regex redients pattern with values from "
+    },
+    {
+      "prompt": "### Instruction:\nWrite a Python function to check if a number is even.\n### Response:\n",
+      "completion": "function isEven(num) {\n  if (number % 2 == 0) {\n    console.log(\"Enter(str.left);\n    }\n  }\n}\n\n### Instruction:\nExplain the concept of the following code that add the value \" to the value \" is \" present to the given value.\n"
+    },
+    {
+      "prompt": "### Question:\nTom has 5 apples and buys 7 more. How many apples does he have?\n### Reasoning:\n",
+      "completion": "First, we takes the cost of 5 pens and 5 pages so he has 6 packs and 6 pencils so he takes 3*3 = <<3*31=9 pot ballos and he needs to make 1 bat each so he takes 1*"
+    },
+    {
+      "prompt": "### Instruction:\nGive three tips for staying healthy.\n### Response:\n",
+      "completion": "I recently bought a liter story, Beneffs, and the bright flights in the fels and the fast llight in the fun farm. It is the benefit of the Unatural States processing the R"
+    },
+    {
+      "prompt": "### Instructn:\nGive 3 tips for stayng hlthy.\n### Respnse:\n",
+      "completion": "2. Brinns\n2. Beth: 6: 6 - 6 = <<6.6-13=6>>6 inches tall.\n#### 6\n\n### Instruction:\nCreate a function in Java that takes in two strings and prints out the numbers between 1 and their number in reverse"
+    }
+  ]
+}

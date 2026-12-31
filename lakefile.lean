@@ -122,6 +122,7 @@ lean_lib «IMF» where
     `GeodesicEnergyProof,
     `HilbertNullstellensatzProof,
     `HodgeIndexTheoremProof,
+    `HolographicNormInvariant,
     `HomologicalComplexDifferentialFacts,
     `IMF.Architecture70BSpec,
     `IMF.CognitiveFlowSpec,

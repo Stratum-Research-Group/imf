@@ -1,0 +1,99 @@
+{
+  "model": {
+    "name": "HolographicLMv3-107M",
+    "params": 107231721,
+    "dim": 672,
+    "num_layers": 8,
+    "steps": 2500,
+    "tokens_seen": 3200000,
+    "elapsed_s": 3750.24,
+    "tokens_per_sec": 853.3,
+    "peak_vram_gb": 3.46,
+    "best_val_ppl": 124.39,
+    "checkpoint": "checkpoints/holographic_lm_v3_107m.pt"
+  },
+  "history": [
+    {
+      "step": 250,
+      "train_loss": 33.0115,
+      "val_ppl": 10626.53,
+      "lr": 0.000794
+    },
+    {
+      "step": 500,
+      "train_loss": 6.6344,
+      "val_ppl": 408.49,
+      "lr": 0.000753
+    },
+    {
+      "step": 750,
+      "train_loss": 6.0207,
+      "val_ppl": 338.44,
+      "lr": 0.000676
+    },
+    {
+      "step": 1000,
+      "train_loss": 5.4754,
+      "val_ppl": 214.04,
+      "lr": 0.000571
+    },
+    {
+      "step": 1250,
+      "train_loss": 5.2897,
+      "val_ppl": 188.3,
+      "lr": 0.00045
+    },
+    {
+      "step": 1500,
+      "train_loss": 5.1537,
+      "val_ppl": 152.57,
+      "lr": 0.000326
+    },
+    {
+      "step": 1750,
+      "train_loss": 5.0973,
+      "val_ppl": 153.42,
+      "lr": 0.000211
+    },
+    {
+      "step": 2000,
+      "train_loss": 4.9815,
+      "val_ppl": 142.24,
+      "lr": 0.00012
+    },
+    {
+      "step": 2250,
+      "train_loss": 4.8577,
+      "val_ppl": 124.39,
+      "lr": 6.1e-05
+    },
+    {
+      "step": 2500,
+      "train_loss": 4.8092,
+      "val_ppl": 125.88,
+      "lr": 4e-05
+    }
+  ],
+  "sample_completions": [
+    {
+      "prompt": "### Instruction:\nWhat are the three primary colors?\n### Response:\n",
+      "completion": " to a      \n the          \n the Response:             \n    of    the                     b                      "
+    },
+    {
+      "prompt": "### Instruction:\nWrite a Python function to check if a number is even.\n### Response:\n",
+      "completion": " and thethe              \n                                  \n              \n                          "
+    },
+    {
+      "prompt": "### Question:\nTom has 5 apples and buys 7 more. How many apples does he have?\n### Reasoning:\n",
+      "completion": "              to                                                                       \n      \n  "
+    },
+    {
+      "prompt": "### Instruction:\nGive three tips for staying healthy.\n### Response:\n",
+      "completion": "   Input:          the                  \n.          the                                        \n        i"
+    },
+    {
+      "prompt": "### Instructn:\nGive 3 tips for stayng hlthy.\n### Respnse:\n",
+      "completion": "                        =    re             aes                      \n   \n            \n\n          "
+    }
+  ]
+}

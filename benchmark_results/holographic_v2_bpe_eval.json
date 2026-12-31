@@ -1,0 +1,32 @@
+{
+  "tokenizer": {
+    "path": "checkpoints/holographic_bpe_1024.json",
+    "vocab_size": 1024,
+    "train_time_s": 125.29,
+    "total_tokens": 361453,
+    "bytes_per_token": 2.047
+  },
+  "model": {
+    "params": 7027779,
+    "steps": 500,
+    "elapsed_s": 133.19,
+    "tokens_per_sec": 2883.2,
+    "final_train_loss": 3.7979,
+    "val_ppl": 50.57,
+    "checkpoint": "checkpoints/holographic_lm_v2_bpe_alpaca.pt"
+  },
+  "sample_completions": [
+    {
+      "prompt": "### Instruction:\nWhat are the three primary colors?\n### Response:\n",
+      "completion": "Fey and and an and to d from an a a it with to to extin and and a s to to "
+    },
+    {
+      "prompt": "### Instruction:\nGive three tips for staying healthy.\n### Response:\n",
+      "completion": "Oe are ba to to a d the s from prois and from for an from to to be an with to a"
+    },
+    {
+      "prompt": "### Instructn:\nGive 3 tips for stayng hlthy.\n### Respnse:\n",
+      "completion": "### Response:\nI the are of to a protior and e to and er to exti is and an and the and "
+    }
+  ]
+}

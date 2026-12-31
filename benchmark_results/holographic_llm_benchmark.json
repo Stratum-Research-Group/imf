@@ -1,0 +1,123 @@
+{
+  "environment": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+    "torch_version": "2.15.0+cu132",
+    "python_version": "3.13.15",
+    "os": "Linux-7.3.6-arch1-1-x86_64-with-glibc2.44"
+  },
+  "phase1_hrr_cut_in_half": [
+    {
+      "num_items": 4,
+      "dim": 1024,
+      "cosine_by_keep_frac": {
+        "1.0": 0.5061,
+        "0.75": 0.4339,
+        "0.5": 0.3567,
+        "0.25": 0.2583
+      }
+    },
+    {
+      "num_items": 8,
+      "dim": 1024,
+      "cosine_by_keep_frac": {
+        "1.0": 0.3597,
+        "0.75": 0.3071,
+        "0.5": 0.2509,
+        "0.25": 0.1729
+      }
+    },
+    {
+      "num_items": 16,
+      "dim": 1024,
+      "cosine_by_keep_frac": {
+        "1.0": 0.2541,
+        "0.75": 0.2219,
+        "0.5": 0.1842,
+        "0.25": 0.1254
+      }
+    }
+  ],
+  "phase1_2_sequence_layers": [
+    {
+      "seq_len": 128,
+      "batch_size": 4,
+      "dim": 256,
+      "imf_cayley_ms": 3.966,
+      "imf_cayley_vram_mb": 42.53,
+      "holographic_hrr_ms": 9.593,
+      "holographic_hrr_vram_mb": 44.53,
+      "holographic_mera_ms": 36.202,
+      "holographic_mera_vram_mb": 48.53,
+      "mera_25pct_masked_bulk_retention": 1.238
+    },
+    {
+      "seq_len": 512,
+      "batch_size": 4,
+      "dim": 256,
+      "imf_cayley_ms": 5.274,
+      "imf_cayley_vram_mb": 49.39,
+      "holographic_hrr_ms": 17.979,
+      "holographic_hrr_vram_mb": 61.44,
+      "holographic_mera_ms": 46.093,
+      "holographic_mera_vram_mb": 57.16,
+      "mera_25pct_masked_bulk_retention": 1.1939
+    },
+    {
+      "seq_len": 1024,
+      "batch_size": 4,
+      "dim": 256,
+      "imf_cayley_ms": 8.654,
+      "imf_cayley_vram_mb": 65.52,
+      "holographic_hrr_ms": 21.279,
+      "holographic_hrr_vram_mb": 89.52,
+      "holographic_mera_ms": 49.917,
+      "holographic_mera_vram_mb": 92.89,
+      "mera_25pct_masked_bulk_retention": 1.1712
+    }
+  ],
+  "phase3_golay_ecc": {
+    "dim": 384,
+    "num_blocks": 16,
+    "batch_size": 64,
+    "forward_ms": 0.702,
+    "vram_mb": 49.78,
+    "erasure_curve": [
+      {
+        "erased_coords_of_24": 0,
+        "erasure_pct": 0.0,
+        "exact_block_recovery_rate": 1.0,
+        "cosine_before": 1.0,
+        "cosine_after": 1.0
+      },
+      {
+        "erased_coords_of_24": 3,
+        "erasure_pct": 12.5,
+        "exact_block_recovery_rate": 1.0,
+        "cosine_before": 0.9354,
+        "cosine_after": 1.0
+      },
+      {
+        "erased_coords_of_24": 6,
+        "erasure_pct": 25.0,
+        "exact_block_recovery_rate": 1.0,
+        "cosine_before": 0.866,
+        "cosine_after": 1.0
+      },
+      {
+        "erased_coords_of_24": 8,
+        "erasure_pct": 33.3,
+        "exact_block_recovery_rate": 1.0,
+        "cosine_before": 0.8165,
+        "cosine_after": 1.0
+      },
+      {
+        "erased_coords_of_24": 10,
+        "erasure_pct": 41.7,
+        "exact_block_recovery_rate": 1.0,
+        "cosine_before": 0.7638,
+        "cosine_after": 1.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "tokenizer": {
+    "path": "checkpoints/holographic_bpe_2048.json",
+    "vocab_size": 2048,
+    "total_tokens": 3663193,
+    "bytes_per_token": 2.311
+  },
+  "model": {
+    "name": "HolographicLMv3",
+    "params": 26818183,
+    "steps": 3000,
+    "tokens_seen": 3072000,
+    "elapsed_s": 3284.16,
+    "tokens_per_sec": 935.4,
+    "best_val_ppl": 26.38,
+    "checkpoint": "checkpoints/holographic_lm_v3_reasoning.pt"
+  },
+  "history": [
+    {
+      "step": 300,
+      "train_loss": 16.7571,
+      "val_ppl": 161.64,
+      "lr": 0.001486
+    },
+    {
+      "step": 600,
+      "train_loss": 4.5442,
+      "val_ppl": 94.85,
+      "lr": 0.001405
+    },
+    {
+      "step": 900,
+      "train_loss": 4.22,
+      "val_ppl": 62.54,
+      "lr": 0.001257
+    },
+    {
+      "step": 1200,
+      "train_loss": 3.8972,
+      "val_ppl": 52.71,
+      "lr": 0.00106
+    },
+    {
+      "step": 1500,
+      "train_loss": 3.6023,
+      "val_ppl": 38.95,
+      "lr": 0.000834
+    },
+    {
+      "step": 1800,
+      "train_loss": 3.3262,
+      "val_ppl": 33.28,
+      "lr": 0.000603
+    },
+    {
+      "step": 2100,
+      "train_loss": 3.0596,
+      "val_ppl": 29.4,
+      "lr": 0.000392
+    },
+    {
+      "step": 2400,
+      "train_loss": 2.8161,
+      "val_ppl": 27.15,
+      "lr": 0.000222
+    },
+    {
+      "step": 2700,
+      "train_loss": 2.5892,
+      "val_ppl": 26.38,
+      "lr": 0.000113
+    },
+    {
+      "step": 3000,
+      "train_loss": 2.4097,
+      "val_ppl": 27.02,
+      "lr": 7.5e-05
+    }
+  ],
+  "sample_completions": [
+    {
+      "prompt": "### Instruction:\nWhat are the three primary colors?\n### Response:\n",
+      "completion": "A mop is a new sentence in a list and conpibous with the array of the sum of the second value of a given string in the list of integers in the sum of the squaverpame values"
+    },
+    {
+      "prompt": "### Instruction:\nWrite a Python function to check if a number is even.\n### Response:\n",
+      "completion": "A PON to be the first program as the list of the given number in the database of the array.\n### Input:\nArray: [2,4,6,7,6,7,7]\n### Response:\ndef find_sort_sort_numbers):\n    \"\"\"\n    result = []"
+    },
+    {
+      "prompt": "### Question:\nTom has 5 apples and buys 7 more. How many apples does he have?\n### Reasoning:\n",
+      "completion": "Rink has the total of the input in the following string. It can be the value of the elements of the list.\n### Input:\n\"The = 5, 4, 'a': 'b'}\n### Response:\nimport random\n\ndef is_"
+    },
+    {
+      "prompt": "### Instruction:\nGive three tips for staying healthy.\n### Response:\n",
+      "completion": "The purti of the banding as the pands is a number of the given string.\n### Response:\ndef remove_substring_word(numbers):\n    words_parg = 0\n  return arr_arr = x in Nency_char(x +"
+    },
+    {
+      "prompt": "### Instructn:\nGive 3 tips for stayng hlthy.\n### Respnse:\n",
+      "completion": "### Response:\nLo An l plum gors over a sof s fen and Matn brow for the a 2 more coremes to the pency of the rasing the the role of the "
+    }
+  ]
+}

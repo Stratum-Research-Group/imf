@@ -251,14 +251,17 @@ def sp_cross(rng, N, D):
     I = np.eye(D)
     P = np.concatenate([I, -I], axis=0)
     return _pick(rng, P, N) @ rot(rng, D).T
+_SIMPLEX = {}
 def sp_simplex(rng, N, D):
-    # Regular D-simplex vertices in R^D
-    K = np.zeros((D + 1, D))
-    for i in range(D):
-        K[i, i] = math.sqrt(max(1e-12, 1.0 - np.sum(K[i, :i] ** 2)))
-        for j in range(i + 1, D + 1):
-            K[j, i] = (-1.0 / D - np.dot(K[i, :i], K[j, :i])) / K[i, i]
-    return _pick(rng, nrm(K), N) @ rot(rng, D).T
+    # Regular D-simplex vertices in R^D (cached per D)
+    if D not in _SIMPLEX:
+        K = np.zeros((D + 1, D))
+        for i in range(D):
+            K[i, i] = math.sqrt(max(1e-12, 1.0 - np.sum(K[i, :i] ** 2)))
+            for j in range(i + 1, D + 1):
+                K[j, i] = (-1.0 / D - np.dot(K[i, :i], K[j, :i])) / K[i, i]
+        _SIMPLEX[D] = nrm(K)
+    return _pick(rng, _SIMPLEX[D], N) @ rot(rng, D).T
 def sp_torus(rng, N, D):
     m = max(1, D // 2)
     th = rng.uniform(0, 2 * math.pi, (N, m))
@@ -375,8 +378,9 @@ NOISES = [0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0]
 
 
 def nlist_for_dim(D: int):
+    cap_n = 2048 if D <= 64 else 1024
     raw = [1, max(2, D // 2), D, int(1.5 * D), 2 * D, 4 * D, 8 * D, 12 * D, 16 * D]
-    return sorted(set(min(2048, max(1, n)) for n in raw))
+    return sorted(set(min(cap_n, max(1, n)) for n in raw))
 
 
 def run_trial(rng, space, D, N, noise, read_name, bits):
@@ -455,33 +459,110 @@ def eval_dim(args):
         reads = READS
 
     rows = []
-    for sp in SPACES:
-        if D < SPACES[sp][2]:
+    eye_D = np.eye(D)
+    sqrt_D = math.sqrt(D)
+    for sp, (fn, mx, mind, _) in SPACES.items():
+        if D < mind:
             continue
         for N in Ns:
+            clamped = False
+            n_req = N
+            if mx is not None:
+                mval = mx(D)
+                if N > mval:
+                    clamped = True
+                    N = mval
+
+            # Prebuild per-seed keys/values/cores once across all noises
+            seed_data = []
+            for s in range(seeds):
+                rng = np.random.default_rng(H((D, sp, n_req, s, "v14_kv")))
+                K = fn(rng, N, D)
+                if K is None or len(K) == 0:
+                    continue
+                n = len(K)
+                V = nrm(rng.standard_normal((n, D)))
+                distract = max(32, n)
+                pool_T = nrm(np.concatenate([V, nrm(rng.standard_normal((distract, D)))])).T
+                gram = K @ K.T
+                np.fill_diagonal(gram, 0.0)
+                coh = float(np.abs(gram).max()) if n > 1 else 0.0
+                welch = math.sqrt(max(0.0, (n - D) / (D * max(1, n - 1)))) if n > D else 0.0
+
+                # Precompute linear core weights & quantized K per read mode
+                cores = {}
+                K_cache = {}
+                for rd, bits in reads:
+                    if bits not in K_cache:
+                        K_cache[bits] = quantize_uniform(K, bits) if bits < 64 else K
+                    K_op = K_cache[bits]
+                    if rd.startswith("matched"):
+                        M = V.T @ K_op
+                        if bits < 64:
+                            M = quantize_uniform(M, bits)
+                        cores[rd] = (M.T, 1.0)
+                    elif rd.startswith("pinv"):
+                        lam = 1e-4 if rd == "pinv_1e-4" else (1e-1 if rd == "pinv_1e-1" else 1e-2)
+                        G = K_op.T @ K_op + lam * eye_D
+                        ev = np.linalg.eigvalsh(G)
+                        cond = float(ev[-1] / max(ev[0], 1e-12))
+                        W = (V.T @ K_op) @ np.linalg.inv(G)
+                        if bits < 64:
+                            W = quantize_uniform(W, bits)
+                        cores[rd] = (W.T, cond)
+                seed_data.append((s, K, V, pool_T, coh, welch, n, cores))
+
+            if not seed_data:
+                continue
+
             for nz in noises:
+                # Precompute Q and Q@K.T per seed for this noise level
+                q_per_seed = []
+                for (s, K, V, pool_T, coh, welch, n, cores) in seed_data:
+                    rng_q = np.random.default_rng(H((D, sp, n_req, nz, s, "v14_q")))
+                    Q = nrm(K + nz * rng_q.standard_normal((n, D)) / sqrt_D)
+                    Q_cache = {64: Q}
+                    QK_T = Q @ K.T
+                    q_per_seed.append((Q_cache, QK_T, V, pool_T, coh, welch, n, cores))
+
+                idx_arr = np.arange(seed_data[0][6])
                 for rd, bits in reads:
                     tr = []
-                    for s in range(seeds):
-                        rng = np.random.default_rng(H((D, sp, N, nz, rd, s, "v14")))
-                        res = run_trial(rng, sp, D, N, nz, rd, bits)
-                        if res is not None:
-                            tr.append(res)
-                    if not tr:
-                        continue
+                    for (Q_cache, QK_T, V, pool_T, coh, welch, n, cores) in q_per_seed:
+                        if bits not in Q_cache:
+                            Q_cache[bits] = quantize_uniform(Q_cache[64], bits)
+                        Q_op = Q_cache[bits]
+                        cond = 1.0
+                        if rd.startswith(("matched", "pinv")):
+                            W_T, cond = cores[rd]
+                            out = Q_op @ W_T
+                        elif rd == "attn_sqrtD":
+                            out = softmax(sqrt_D * QK_T) @ V
+                        elif rd == "attn_D":
+                            out = softmax(float(D) * QK_T) @ V
+                        elif rd == "sparsemax":
+                            out = sparsemax(sqrt_D * QK_T) @ V
+                        elif rd == "top1":
+                            out = V[QK_T.argmax(axis=1)]
+                        else:
+                            raise ValueError(rd)
+                        sims = nrm(out) @ pool_T
+                        acc = float((sims.argmax(1) == idx_arr).mean())
+                        cos = float(sims[idx_arr, idx_arr].mean())
+                        tr.append((acc, cos, coh, welch, cond, n))
+
                     a_m, a_sd = agg([x[0] for x in tr])
-                    c_m, c_sd = agg([x[1] for x in tr])
+                    c_m, _ = agg([x[1] for x in tr])
                     coh_m, _ = agg([x[2] for x in tr])
                     welch_m, _ = agg([x[3] for x in tr])
                     cond_m, _ = agg([x[4] for x in tr])
                     n_st = int(round(np.mean([x[5] for x in tr])))
-                    clamped = any(x[6] for x in tr)
                     rows.append({
                         "D": D,
                         "space": sp,
                         "read": rd,
                         "bits": bits,
-                        "N_req": N,
+                        "N_req": n_req,
                         "n_stored": n_st,
                         "clamped": clamped,
                         "noise": nz,

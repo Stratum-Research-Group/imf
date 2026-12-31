@@ -1,0 +1,50 @@
+{
+  "head_to_head_real_text": [
+    {
+      "model": "IMFCayleyLM",
+      "params": 420864,
+      "tokens_per_sec": 27661.2,
+      "clean_val_ppl": 13.01,
+      "erased_20pct_val_ppl": 13.01
+    },
+    {
+      "model": "HolographicLM_v1",
+      "params": 1750274,
+      "tokens_per_sec": 7361.0,
+      "clean_val_ppl": 11.92,
+      "erased_20pct_val_ppl": 11.99
+    },
+    {
+      "model": "HolographicLM_v2",
+      "params": 2046338,
+      "tokens_per_sec": 7085.6,
+      "clean_val_ppl": 11.7,
+      "erased_20pct_val_ppl": 11.73
+    }
+  ],
+  "alpaca_v2_scaled_run": {
+    "corpus": "data/expanded_corpus/alpaca_instructions_2k.json",
+    "corpus_bytes": 739886,
+    "params": 6806595,
+    "steps": 400,
+    "elapsed_s": 79.74,
+    "tokens_per_sec": 3852.5,
+    "final_train_loss": 2.1648,
+    "val_ppl": 8.67,
+    "checkpoint": "checkpoints/holographic_lm_v2_alpaca.pt",
+    "sample_completions": [
+      {
+        "prompt": "### Instruction:\nWhat are the three primary colors?\n### Response:\n",
+        "completion": "Tringrrics\n\n### Response:\nWisiords the ortwitens inncterictions.\n\nIristrusion:\nRive a itriate le"
+      },
+      {
+        "prompt": "### Instruction:\nGive three tips for staying healthy.\n### Response:\n",
+        "completion": "The to rariting the taivent ifir congr thring the cand bean cand the stingng tho sprar to regrd "
+      },
+      {
+        "prompt": "### Instructn:\nGive 3 tips for stayng hlthy.\n### Respnse:\n",
+        "completion": "Ige and thering teresiald of ithe cor thingritions.\n\n\nSitre\n Winstionstiong the isprigiationd ti"
+      }
+    ]
+  }
+}

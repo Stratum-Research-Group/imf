@@ -1,0 +1,85 @@
+{
+  "model": {
+    "name": "HolographicLMFast-57M",
+    "params": 57375368,
+    "dim": 640,
+    "num_layers": 8,
+    "steps": 3000,
+    "tokens_seen": 6912000,
+    "elapsed_s": 293.53,
+    "tokens_per_sec": 23547.5,
+    "peak_vram_gb": 2.2,
+    "best_val_ppl": 22.64,
+    "checkpoint": "checkpoints/holographic_fast_multidomain.pt"
+  },
+  "history": [
+    {
+      "step": 300,
+      "train_loss": 4.698,
+      "val_ppl": 46.21
+    },
+    {
+      "step": 600,
+      "train_loss": 3.5634,
+      "val_ppl": 29.84
+    },
+    {
+      "step": 900,
+      "train_loss": 3.1555,
+      "val_ppl": 25.25
+    },
+    {
+      "step": 1200,
+      "train_loss": 2.8612,
+      "val_ppl": 23.61
+    },
+    {
+      "step": 1500,
+      "train_loss": 2.5808,
+      "val_ppl": 22.64
+    },
+    {
+      "step": 1800,
+      "train_loss": 2.2842,
+      "val_ppl": 23.48
+    },
+    {
+      "step": 2100,
+      "train_loss": 1.9785,
+      "val_ppl": 25.51
+    },
+    {
+      "step": 2400,
+      "train_loss": 1.6852,
+      "val_ppl": 28.05
+    },
+    {
+      "step": 2700,
+      "train_loss": 1.4326,
+      "val_ppl": 31.26
+    },
+    {
+      "step": 3000,
+      "train_loss": 1.2637,
+      "val_ppl": 33.46
+    }
+  ],
+  "sample_completions": [
+    {
+      "prompt": "### Instruction:\nWhat are the three primary colors?\n### Response:\n",
+      "completion": "def b: {\n  b * 6;\n    return 2\n    {\n\n# New Sep Time Test Twor\n\n### Instruction:\nWrite a Python program to create a dictionary to store a sentence and string and returns an words of numbers or order.\n### "
+    },
+    {
+      "prompt": "### Instruction:\nWrite a Python function to check if a number is even.\n### Response:\n",
+      "completion": "def string[chars):\n    return 1 + 1\n\ndef run_str(w):\n    return \"{\n    return \"The s4s\"\nprint(result\"\n\n# Instruction:\nWrite a Python program to find the sentence of words of numbers in the given array.\n### Input:\n# Generate random "
+    },
+    {
+      "prompt": "### Question:\nTom has 5 apples and buys 7 more. How many apples does he have?\n### Reasoning:\n",
+      "completion": "First months bought two prime than 5 10 hours = <<6*30=100>>4 gift is not even than 63 hours... So 30 = <<12+6>>12 square minutes.\n#### 25\n\n\n\n### Question:\nHow are 5 times 5 5 5 = "
+    },
+    {
+      "prompt": "### Instruction:\nExplain Newton's second law of motion.\n### Response:\n",
+      "completion": "import BeautifulSoup\n\n# Get the array of the number between the integers as and the sum of the number of the sum by the sum of the elements is equal to the left number of the number of values and the array is to the"
+    }
+  ]
+}
