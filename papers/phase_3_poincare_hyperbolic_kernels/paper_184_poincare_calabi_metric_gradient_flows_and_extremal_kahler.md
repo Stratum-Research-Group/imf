@@ -1,7 +1,7 @@
 # Paper 184: Fused Poincaré Calabi Metric Gradient Flows and Theoretical Formulation of Extremal Kähler Invariants
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -48,7 +48,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Extremal Kähler Invariants
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_calabi_extremal_kahler_metrics_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_calabi_extremal_kahler_metrics_pack.py`:
 
 1. **`calabi_functional_pos`**: Strictly positive lower bound and coercivity of the Calabi functional on non-degenerate Kähler manifolds.
 2. **`calabi_energy_symmetry`**: Bilateral symmetry of the quadratic Calabi energy deviation form.

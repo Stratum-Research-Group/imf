@@ -376,7 +376,7 @@ CHAPTER 9 - FORMAL VERIFICATION LEAN 4 MODULE PILOT.POLYTOPESPARSITY
 
 +------------------------------------------------------------------------------+
 | WORKED EXAMPLE 9.1 (Chapter 9, Section 2, lines 4419-4560)                   |
-| NumPy Arithmetic Mirroring of the Eight Lean 4 Formally Verified Theorems    |
+| NumPy Arithmetic Mirroring of the Eight Lean 4 Theorems    |
 +------------------------------------------------------------------------------+
 The 8 deductive theorems of `Pilot.PolytopeSparsity.lean` are mirrored as exact
 algebraic identities:

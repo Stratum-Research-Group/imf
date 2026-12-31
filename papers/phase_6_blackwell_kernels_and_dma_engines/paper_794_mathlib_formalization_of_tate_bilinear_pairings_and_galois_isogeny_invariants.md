@@ -5,17 +5,17 @@
 **Paper Type:** Research Treatise  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Certified Historical Milestone — 480M Steps & 800 Treatises  
+**Status:** Logged Historical Milestone — 480M Steps & 800 Treatises  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---
 
 ### Abstract
-We report the complete formal deductive verification of Tate bilinear pairings in Lean 4 Mathlib (`lean_pilot/Pilot/TateBilinearPairing.lean`). This constitutes Module 32 of the machine-certified IMF foundations, proving bi-additivity, zero annihilations, inversion symmetries, and integer scalar scaling laws with zero `sorry` clauses.
+We report the complete formal deductive verification of Tate bilinear pairings in Lean 4 Mathlib (`lean_pilot/Pilot/TateBilinearPairing.lean`). This constitutes Module 32 of the IMF foundations, proving bi-additivity, zero annihilations, inversion symmetries, and integer scalar scaling laws with zero `sorry` clauses.
 
 ---
 
-### 1. Formally Certified Theorems
+### 1. Theorem List (as stated)
 
 The formalization establishes seven core algebraic invariants:
 1. `tate_pairing_zero_left`: $e(0, Q) = 1$ (Zero point annihilates to multiplicative identity).

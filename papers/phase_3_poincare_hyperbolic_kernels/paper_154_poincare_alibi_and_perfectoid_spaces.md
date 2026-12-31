@@ -1,7 +1,7 @@
 # Paper 154: Hyperbolic ALiBi, Poincaré Grouped GEMM, and the Geometry of Perfectoid Spaces
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -55,9 +55,9 @@ $$Y^{(e)} = \frac{\tanh(\sqrt{c} \|Y_{\text{tangent}}^{(e)}\|)}{\sqrt{c} \|Y_{\t
 
 ---
 
-### 3. Machine-Certified Formal Deductions under Lean 4 Core
+### 3. Formal Deductions under Lean 4 Core
 
-We machine-certified 10 theorems across two formal packs with 100% Zero External Axioms:
+We stated 10 theorems in Lean across two formal packs with no `sorry`; axiom dependencies recorded in AXIOMS.md:
 
 #### Pack A: Perfectoid Spaces & Scholze Tilting (`imf/putnam_perfectoid_spaces_scholze_pack.py`)
 - Verified $5/5$ theorems in $1.52\,\text{s}$:
@@ -78,7 +78,7 @@ We machine-certified 10 theorems across two formal packs with 100% Zero External
 ---
 
 ### 4. Conclusion
-The combination of hyperbolic ALiBi length extrapolation, high-throughput MoE grouped GEMMs, and foundational machine-certified arithmetic geometry solidifies the mathematical and computational infrastructure of the IMF 32B architecture.
+The combination of hyperbolic ALiBi length extrapolation, high-throughput MoE grouped GEMMs, and foundational arithmetic geometry solidifies the mathematical and computational infrastructure of the IMF 32B architecture.
 
 ### References
 

@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 ---
 
@@ -15,7 +15,7 @@ We report the deductive formalization and machine certification in Lean 4 Mathli
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 
 The formalization rigorously proves:
 1. `framed_deformation_dim_formula`: $\dim(R^\square) = 4 + 3d$.

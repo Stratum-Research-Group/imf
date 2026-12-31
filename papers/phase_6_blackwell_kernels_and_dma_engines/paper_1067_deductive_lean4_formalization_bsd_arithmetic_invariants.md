@@ -3,13 +3,13 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We document the Lean 4 formalization within module `lean_pilot/Pilot/BirchSwinnertonDyerConjecture.lean`, certified across 8,766 build targets with 0 sorry and 0 warnings.
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `real_period_pos`: Proves strict positivity of the elliptic real period $\Omega_E > 0$.
 2. `bsd_rank_conjecture_match`: Formally certifies the rank equivalence $r_{\text{an}} = r_{\text{alg}}$.
 3. `neron_tate_regulator_pos`: Proves positive-definiteness and positivity of the regulator $\text{Reg}(E) > 0$.

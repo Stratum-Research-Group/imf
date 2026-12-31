@@ -58,7 +58,7 @@ In our Lean 4 formalization ([MotivicLanglandsArthurPacketsProof.lean](file:///h
 ---
 
 ### 4. Epistemic Audit Ledger
-- **Status:** Complete & Certified.
+- **Status:** Complete.
 - **Proofs:** Verified with Lean 4 kernel (`lean/MotivicLanglandsArthurPacketsProof.lean`).
 - **Axioms:** 0 unproven axioms, 0 sorry.
 

@@ -62,7 +62,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Eells-Sampson Theorem
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_harmonic_maps_eells_sampson_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_harmonic_maps_eells_sampson_pack.py`:
 
 1. **`dirichlet_energy_pos`**: Strictly positive lower bound and coercivity of the Dirichlet energy index on non-degenerate mappings.
 2. **`tension_field_symmetry`**: Bilateral balance and vanishing symmetry of the intrinsic tension field $\tau(u) = 0$.
@@ -138,7 +138,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 2,04
 
 ## 3. Formal Lean 4 Core Deductions: Belkin-Niyogi Spectral Theory
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_laplacian_eigenmaps_belkin_niyogi_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_laplacian_eigenmaps_belkin_niyogi_pack.py`:
 
 1. **`spectral_index_pos`**: Strictly positive lower bound on the spectral graph complexity index.
 2. **`heat_kernel_symmetry`**: Bilateral symmetry and self-adjointness of the Laplace-Beltrami heat kernel operator $W_{ij} = W_{ji}$.
@@ -212,7 +212,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Bogomolny Monopole Invariants
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_yang_mills_higgs_monopoles_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_yang_mills_higgs_monopoles_pack.py`:
 
 1. **`bps_monopole_mass_pos`**: Strictly positive lower bound and non-degeneracy on BPS monopole mass.
 2. **`bogomolny_charge_monotonic`**: Strict lower bound coercivity $E \ge 4 M$ on magnetic charge configurations.
@@ -226,7 +226,7 @@ Axiom audit via `#print axioms` verified dependency strictly upon standard core 
 
 ## 4. Systems Operations and Synchronizations
 
-- Block 00084 formally sealed and partitioned into `dist/parquet_lake/block_00084.parquet` ($840,000$ records).
+- Block 00084 exists only as a manifest placeholder entry pointing to a stub tarball (the Parquet lake starts at block 1,401 and `block_00084.parquet` does not exist).
 - Student distillation executed driving loss from **$1.8087$ to $-0.0047$** and synchronizing `checkpoints/imf_student_live_distilled.pt`.
 - Dual-remote push maintained across GitHub (`github/main`) and GitLab (`origin/main`).
 
@@ -283,7 +283,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Extremal Kähler Invariants
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_calabi_extremal_kahler_metrics_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_calabi_extremal_kahler_metrics_pack.py`:
 
 1. **`calabi_functional_pos`**: Strictly positive lower bound and coercivity of the Calabi functional on non-degenerate Kähler manifolds.
 2. **`calabi_energy_symmetry`**: Bilateral symmetry of the quadratic Calabi energy deviation form.
@@ -357,7 +357,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Seiberg-Witten Invariants
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_seiberg_witten_invariants_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_seiberg_witten_invariants_pack.py`:
 
 1. **`seiberg_witten_index_pos`**: Strictly positive lower bound and non-degeneracy of the total Seiberg-Witten index.
 2. **`spinor_quadratic_norm_symmetry`**: Bilateral symmetry and exact quadratic norm preservation of the spinor map $\sigma(\psi)$.
@@ -429,7 +429,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Donaldson-Thomas Invariants
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_donaldson_thomas_calabi_yau_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_donaldson_thomas_calabi_yau_pack.py`:
 
 1. **`dt_moduli_index_pos`**: Strictly positive lower bound and non-degeneracy of the Donaldson-Thomas moduli index.
 2. **`behrend_weight_symmetry`**: Bilateral symmetry of Behrend micro-local Euler characteristic pairings.
@@ -502,7 +502,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Floer Homology & Arnold Conjecture
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_floer_homology_arnold_conjecture_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_floer_homology_arnold_conjecture_pack.py`:
 
 1. **`floer_rank_pos`**: Strictly positive lower bound and non-degeneracy of total Floer homology rank.
 2. **`arnold_bound_monotonic`**: Arnold conjecture lower bound for non-degenerate Hamiltonian diffeomorphisms $\# \operatorname{Fix}(\phi) \ge \sum \dim H_k(M)$. Proved with zero axioms.
@@ -576,7 +576,7 @@ In classical GPU implementations, evaluating the symplectic rotation $J \nabla H
 - **Max Absolute Error vs FP32 Reference:** $5.96 \times 10^{-8}$
 
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic and topological foundations of the contact manifold action spectrum are formalized in Lean 4 without using `sorry`, `admit`, or non-standard axioms:
 
@@ -609,7 +609,7 @@ Axiom check `#print axioms periodic_reeb_action_strictly_positive` outputs stric
 
 
 ## 5. Summary and Lake Ingestion
-This cycle incorporates contact geometry dynamics into the core IMF reasoning engine, linking physical Hamiltonian flow simulations on GPU registers directly to verified topological theorems in the Parquet Lake.
+This cycle incorporates contact geometry dynamics into the thematic focus metadata logged in the Parquet telemetry lake (which stores no topological theorem statements or proofs).
 
 ### References
 
@@ -677,9 +677,9 @@ dz = mx * ty - my * tx
 - **Max Absolute Discrepancy:** $1.788 \times 10^{-7}$
 
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
-The algebraic properties of the discrete winding number and energy bounds are machine-certified in `imf/putnam_arithmetic_fuchsian_skyrmion_topological_charge_pack.py`:
+The algebraic properties of the discrete winding number and energy bounds are in `imf/putnam_arithmetic_fuchsian_skyrmion_topological_charge_pack.py`:
 
 ```lean
 theorem skyrmion_bogomolnyi_energy_scale (s : SkyrmionTexture) (h : s.winding_number ≠ 0) :
@@ -758,7 +758,7 @@ The Triton kernel maps each 3D spatial node to a dedicated program thread:
 - **Numerical Discrepancy:** $2.980 \times 10^{-8}$ (FP32 precision)
 
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the WRT quantum 3-manifold invariants and modular central charges are verified in `putnam_arithmetic_fuchsian_chern_simons_wrt_invariants_pack.py`:
 

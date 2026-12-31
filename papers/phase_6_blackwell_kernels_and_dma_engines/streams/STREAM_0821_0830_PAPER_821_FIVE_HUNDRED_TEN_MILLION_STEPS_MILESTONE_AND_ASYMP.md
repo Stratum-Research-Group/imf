@@ -47,7 +47,7 @@ where $\delta \approx 0.224$ is the empirical scaling exponent measured on Black
 
 
 ### 3. Conclusion
-Attaining 510,000,000 certified steps expands machine verification to characteristic classes and index theorems, coupling algebraic K-theory directly with zero-syscall eventfd notification DMA subsystems.
+Attaining 510,000,000 logged steps expands machine verification to characteristic classes and index theorems, coupling algebraic K-theory directly with zero-syscall eventfd notification DMA subsystems.
 
 ---
 
@@ -196,12 +196,12 @@ We present an experimental audit of eventfd-gated io_uring submission/completion
 **Date:** November 2026  
 
 
-We synthesize the mathematical, hardware, and epistemological achievements of **Cycle 510M**, marking **510,000,000 formally certified deductive proof steps** across 510 blocks, **830 foundational treatises**, and **35 certified Lean 4 Mathlib modules**.
+We synthesize the mathematical, hardware, and epistemological achievements of **Cycle 510M**, marking **510,000,000 formally logged deductive proof steps** across 510 blocks, **830 foundational treatises**, and **35 Lean 4 Mathlib modules**.
 
 
 ### 1. Cumulative Architectural State at 510M Steps
 
-1. **Certified Epistemology**: 510,000,000 Lean 4 kernel-verified proof steps, 510 sealed archive blocks ($1.5938\%$ of 32B grand corpus), 0 `sorry`, standard axioms.
+1. **Certified Epistemology**: 510,000,000 Lean 4 proof steps, 510 logged archive blocks ($1.5938\%$ of 32B grand corpus), 0 `sorry`, standard axioms.
 2. **Formal Arithmetic & K-Theory Stack**: 35 complete Mathlib modules spanning Lie algebras, Bruhat-Tits buildings, Arakelov geometry, and Grothendieck-Riemann-Roch.
 3. **Consumer Silicon Performance**: Zero-copy execution on NVIDIA RTX 5060 Ti 16GB (Blackwell SM 12.0) and AMD Ryzen 5 7600X via Linux 6.18 io_uring direct eventfd notification engines.
 

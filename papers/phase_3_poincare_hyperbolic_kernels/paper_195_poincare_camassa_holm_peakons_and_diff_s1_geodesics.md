@@ -1,7 +1,7 @@
 # Paper 195: Fused Poincaré Camassa-Holm Peakons, H^1 Geodesic Flows, and Diff(S^1) Integrability
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** GPU Kernel Design & Microbenchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -65,7 +65,7 @@ p_next = pi + dt * (force_i - damping * pi)
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants of peakon wave speeds and $H^1$ Sobolev norms are certified in `putnam_arithmetic_fuchsian_camassa_holm_peakon_integrability_pack.py`:
 
@@ -89,7 +89,7 @@ Axiom verification confirms 0 external axioms:
 ---
 
 ## 5. Conclusion
-Cycle 195 delivers the highest GPU interaction rate achieved to date ($248.5\text{ Billion interactions/s}$, $58.48\times$ speedup) for non-smooth geodesic flows on $\operatorname{Diff}(S^1)$, backed by machine-certified foundation proofs in Lean 4.
+Cycle 195 delivers the highest GPU interaction rate achieved to date ($248.5\text{ Billion interactions/s}$, $58.48\times$ speedup) for non-smooth geodesic flows on $\operatorname{Diff}(S^1)$, backed by foundation proofs in Lean 4.
 
 ### References
 

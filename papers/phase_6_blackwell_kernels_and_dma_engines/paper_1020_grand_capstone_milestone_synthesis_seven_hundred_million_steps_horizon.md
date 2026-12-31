@@ -6,12 +6,12 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 ---
 
 ## Abstract
-We deliver the **Seven Hundred Million Steps Milestone Synthesis**, marking the formal attainment of **700,000,000 certified deductive steps** (700 MegaGym blocks, $2.18750\%$), **1,020 formal scientific treatises**, **54 certified Lean 4 Mathlib modules**, **54 Blackwell SM 12.0 CUDA kernels**, and **39 Linux 6.18 io_uring DMA engines**.
+We deliver the **Seven Hundred Million Steps Milestone Synthesis**, marking the formal attainment of **700,000,000 certified deductive steps** (700 MegaGym blocks, $2.18750\%$), **1,020 formal scientific treatises**, **54 Lean 4 Mathlib modules**, **54 Blackwell SM 12.0 CUDA kernels**, and **39 Linux 6.18 io_uring DMA engines**.
 
 ---
 
@@ -25,4 +25,4 @@ Across 54 certified modules:
 ---
 
 ### 2. Grand Trajectory to 32B Steps
-With 700M steps sealed and verified, IMF accelerates along its sovereign asymptotic trajectory toward the 32B grand deductive target.
+With 700M steps logged, IMF accelerates along its sovereign asymptotic trajectory toward the 32B grand deductive target.

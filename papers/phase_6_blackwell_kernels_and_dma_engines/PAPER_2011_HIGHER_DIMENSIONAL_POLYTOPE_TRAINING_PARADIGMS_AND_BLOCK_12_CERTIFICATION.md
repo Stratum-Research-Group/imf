@@ -12,7 +12,7 @@
 
 Using the updated candidate pipeline ([imf/run_megagym_32b.py](../../../imf/run_megagym_32b.py), batch size 4,000 across 12 Lean 4 workers), **Block 12** (steps `11,000,001`–`12,000,000`) was executed from scratch, verified theorem-by-theorem by `lean` (`#print axioms` strictly within `{propext, Quot.sound}`, 0 `sorry`), and archived:
 
-- **Steps Certified:** `1,000,000` distinct theorems across 32 families (`imf/gym_32_families.py`)
+- **Steps Logged:** `1,000,000` distinct theorems across 32 families (`imf/gym_32_families.py`)
 - **Elapsed Wall Time:** `850.23 s` (**`1,176.16 steps/s`**)
 - **Archive Path:** `dist/gym_32b_corpus/block_00012.tar.zst` (`25,471,891` bytes / `24.29 MiB`)
 - **Raw Stream SHA-256:** `4f6a50d39fb97fa32b5ddb6ca01f1233a033636a0b5f1b41d3e26a48a60e2803`

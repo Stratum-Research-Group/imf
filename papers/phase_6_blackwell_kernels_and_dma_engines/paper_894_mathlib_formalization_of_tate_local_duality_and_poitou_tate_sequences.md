@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 ---
 
@@ -14,7 +14,7 @@ We present the formal machine verification in Lean 4 Mathlib of Tate Local Duali
 
 ---
 
-### 1. Formally Certified Theorems
+### 1. Theorem List (as stated)
 
 1. **`tate_local_euler_characteristic`**: Formally proves the decomposition $\dim H^1 = \dim H^0 + \dim H^2 + [K_v : \mathbb{Q}_p] \cdot \dim M$.
 2. **`kummer_maximal_isotropic_subspace`**: Proves that self-dual Kummer subspaces satisfy $\dim H^1 = 2 \cdot \dim V_v$.

@@ -131,7 +131,7 @@ We detail the sovereign Linux 6.18 asynchronous I/O engine `csrc/fused_iouring_k
 We document the Lean 4 formalization within module `lean_pilot/Pilot/StandardConjecturesGrothendieck.lean`, certified across 8,769 build targets with 0 sorry and 0 warnings.
 
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `kunneth_projector_idempotent`: Formally proves that Künneth projector $\pi^i$ is idempotent ($P \circ P = P$).
 2. `kunneth_projectors_orthogonal`: Deductively validates orthogonality of projectors for distinct degrees ($P_1 \circ P_2 = 0$).
 3. `kunneth_identity_decomposition`: Proves identity splitting $P + (1 - P) = 1$.
@@ -170,7 +170,7 @@ We report the comprehensive microarchitectural validation of Phase VI components
 ### Sub-treatise 10: Paper 1100: Grand Corpus Synthesis: 780M Deductive Steps, 62 Verified Mathlib Modules, and the 1,100-Treatise Century Library
 *Source: `paper_1100_grand_corpus_synthesis_seven_hundred_eighty_million_steps.md` (131 words)*
 
-We present the formal synthesis of Milestone 780M. The IMF automated reasoning platform has certified 780,000,000 deductive mathematical steps (2.43750% of the 32B grand target) across 780 compressed blocks.
+We present the formal synthesis of Milestone 780M. The IMF automated reasoning platform has logged 780,000,000 deductive mathematical steps (2.43750% of the 32B grand target) across 780 compressed blocks.
 
 
 ### 1. Global System Inventory

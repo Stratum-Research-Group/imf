@@ -14,7 +14,7 @@
 We report stress-test telemetry across 2,000 consecutive asynchronous direct-DMA rollbacks using `scripts/stress_test_iouring_dma.py`, demonstrating p50 latency of 8.04 us and p99 latency of 10.34 us with zero resource leakage.
 
 ### 1. Introduction and Architectural Framing
-At 300 million certified proof steps across 300 continuous blocks, the Infinite Mathematical Foundations (IMF) architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
+At 300 million logged proof steps across 300 continuous blocks, the Infinite Mathematical Foundations (IMF) architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
 
 ### 2. Methodological Realization
 All computational routines are realized via compiled CUDA and C++ kernels in `csrc/`, and formal deductions are verified in `lean_pilot/` using Lean 4 and Mathlib.

@@ -56,11 +56,11 @@ The foundational results established by Fargues and Fontaine state:
 
 ---
 
-## 4. Telemetry, Artifact & Ledger Certification
+## 4. Telemetry, Artifact and Ledger
 
 - **Lean 4 Proof Script:** `lean/MotivicHarderNarasimhanFFProof.lean` (Strictly `0 sorry`, `0 unproven axioms`).
-- **MegaGym Grand Corpus:** Blocks 2701–2750 certified in `dist/parquet_lake/blocks_2701_2750.parquet`.
-- **Cumulative Corpus Scale:** **2,750,000,000 deductive steps** across 2,750 sealed blocks (**8.5938%** completion towards 32B grand horizon).
+- **MegaGym Grand Corpus:** Blocks 2701–2750 logged in `dist/parquet_lake/blocks_2701_2750.parquet`.
+- **Parquet Lake Metadata:** Logged block metadata rows in `dist/parquet_lake/` (`step_count = 1,000,000` per row; no executed proof steps, theorem statements, or kernel outputs are stored in the lake).
 
 ---
 

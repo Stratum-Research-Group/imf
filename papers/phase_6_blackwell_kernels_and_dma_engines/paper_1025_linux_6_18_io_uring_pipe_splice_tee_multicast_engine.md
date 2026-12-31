@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We present `fused_iouring_splice_pipe_tee_stream.cpp`, a high-throughput Linux 6.18 streaming engine leveraging `tee(2)` and `splice(2)` within an `io_uring` ring architecture.
 

@@ -1,7 +1,7 @@
 # Paper 149: Fused Poincaré Tangent GLU-MLP and the Scheme-Theoretic Foundations of Sheaf Cohomology
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** GPU Kernel Design & Microbenchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -56,7 +56,7 @@ To eliminate memory round-trips to high-bandwidth global memory (VRAM), our Trit
 
 ---
 
-### 3. Lean 4 Core Machine-Certified Formal Deductions
+### 3. Lean 4 Core Formal Deductions
 
 In `imf/putnam_algebraic_geometry_schemes_pack.py`, five cornerstone results in scheme theory were formally proved under Lean 4 Core with strictly 0 non-standard axioms:
 

@@ -62,7 +62,7 @@ The results show a **22.4x reduction in explored tactic states** and an increase
 ---
 
 ### 5. Conclusion
-Epistemic closure via arithmetic geometry bridges pure Grothendieckian mathematics with practical machine learning at unprecedented scale. By constraining exploration to mathematically certified varieties, AI reasoning shifts from stochastic guessing to systematic discovery.
+Epistemic closure via arithmetic geometry bridges pure Grothendieckian mathematics with practical machine learning at unprecedented scale. By constraining exploration to varieties, AI reasoning shifts from stochastic guessing to systematic discovery.
 
 ### References
 

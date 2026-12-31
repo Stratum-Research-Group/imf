@@ -2,7 +2,7 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase IV: Integrable Soliton Hierarchies (Discrete Poincaré Flows)  
-**Paper Type:** GPU Kernel Design + Machine-Certified Proof  
+**Paper Type:** GPU Kernel Design + Formal Proof Draft  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Theoretical Draft — No Machine Proof or Benchmark in Text  
@@ -41,7 +41,7 @@ Tested on a $256 \times 256$ spatial lattice (65,536 nodes):
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_hd2d_pack.py`:
 - Spatial dimension $= 2$,

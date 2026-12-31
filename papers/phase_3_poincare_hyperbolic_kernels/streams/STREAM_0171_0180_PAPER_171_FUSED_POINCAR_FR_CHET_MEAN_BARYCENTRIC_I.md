@@ -142,7 +142,7 @@ The kernel was executed and validated directly on an NVIDIA GeForce RTX 5060 Ti 
 
 ## 3. Formal Lean 4 Core Deductions: Kontsevich-Zagier Periods
 
-We machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_periods_kontsevich_zagier_pack.py` under Lean 4 Core:
+We 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_periods_kontsevich_zagier_pack.py` under Lean 4 Core:
 
 1. **`period_dimension_non_degenerate`**: Non-degeneracy of periods arising from non-trivial algebraic varieties and cohomology cycles.
 2. **`stokes_period_boundary_vanishing`**: Exactness and topological boundary invariance under the algebraic Stokes formula.
@@ -217,7 +217,7 @@ The kernel was executed and verified directly on physical hardware (NVIDIA GeFor
 
 ## 3. Formal Lean 4 Core Deductions: Calabi-Yau Metrics & Monge-Ampère Invariants
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_kahler_calabi_yau_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_kahler_calabi_yau_pack.py`:
 
 1. **`kahler_scalar_curvature_pos`**: Strictly positive lower bounds on total scalar curvature on non-degenerate Kähler manifolds.
 2. **`calabi_yau_ricci_flatness_condition`**: Exact reduction of curvature weight to Kähler class volume under vanishing first Chern class $c_1(M) = 0$.
@@ -291,7 +291,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Marsden-Weinstein Symplectic Reduction
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_symplectic_reduction_marsden_weinstein_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_symplectic_reduction_marsden_weinstein_pack.py`:
 
 1. **`marsden_weinstein_dimension_conservation`**: Smooth manifold dimension conservation on the reduced phase quotient $M_{\text{red}} = J^{-1}(\mu) / G_\mu$ where $\dim M_{\text{red}} = \dim M - 2 \dim G$.
 2. **`canonical_symplectic_even_dim`**: Even dimensionality and non-degeneracy of canonical symplectic structures.
@@ -365,7 +365,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Harish-Chandra Plancherel Theorem
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_harish_chandra_plancherel_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_harish_chandra_plancherel_pack.py`:
 
 1. **`harish_chandra_weight_pos`**: Strictly positive spectral parameter bounds on Harish-Chandra spherical function spaces.
 2. **`weyl_involution_periodicity`**: Exact involution of the Weyl group reflection action on spectral parameters ($\mathbf{c}(\lambda)$-function invariance). Proved with 0 external axioms.
@@ -440,7 +440,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Atiyah-Singer Index Theorem
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_atiyah_singer_spin_index_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_atiyah_singer_spin_index_pack.py`:
 
 1. **`dirac_index_pos`**: Strictly positive lower bounds on total Dirac operator index on non-degenerate spin manifolds.
 2. **`dirac_index_symmetry`**: Kernel and cokernel rank symmetry for self-adjoint Dirac operators.
@@ -516,7 +516,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Gross-Pitaevskii Ground States
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_gross_pitaevskii_soliton_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_gross_pitaevskii_soliton_pack.py`:
 
 1. **`hamiltonian_index_pos`**: Strict positivity and non-degeneracy of the solitary wave Hamiltonian index.
 2. **`soliton_mass_conservation_symmetry`**: $L^2$ soliton mass conservation and symmetry under temporal unitary evolution.
@@ -530,7 +530,7 @@ Axiom audit via `#print axioms` verified dependency strictly upon standard core 
 
 ## 4. Systems Operations and Synchronizations
 
-- Tracking ongoing certification of Block 00082 in Wave 10 Prover Fleet.
+- Tracking ongoing processing of Block 00082 in Wave 10 Prover Fleet.
 - Dual-remote push maintained across GitHub (`github/main`) and GitLab (`origin/main`).
 
 ### References
@@ -592,7 +592,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Chern-Weil Theory
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_berry_phase_chern_weil_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_berry_phase_chern_weil_pack.py`:
 
 1. **`topological_bundle_pos`**: Strictly positive topological index for non-degenerate fiber bundles over hyperbolic bases.
 2. **`berry_curvature_symmetry`**: Skew-symmetry and bilateral pairing conservation of Berry curvature 2-forms.
@@ -666,7 +666,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Yang-Mills Connections
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_non_abelian_yang_mills_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_non_abelian_yang_mills_pack.py`:
 
 1. **`yang_mills_action_pos`**: Strictly positive lower bound on the Yang-Mills action index on non-trivial principal bundles.
 2. **`bianchi_identity_symmetry`**: Bilateral symmetry and closure of the non-Abelian Bianchi identity $D_A F = 0$.
@@ -744,7 +744,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Bogomol'nyi Bounds
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_skyrme_topological_solitons_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_skyrme_topological_solitons_pack.py`:
 
 1. **`skyrme_energy_pos`**: Strictly positive lower bound on Skyrme energy index on non-trivial topological field configurations.
 2. **`bogomolnyi_bound_monotonic`**: Monotonicity and positivity of the Bogomol'nyi lower bound $E \ge 12 |\mathcal{Q}|$.

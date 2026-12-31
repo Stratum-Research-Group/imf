@@ -2,7 +2,7 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase IV: Integrable Soliton Hierarchies (Discrete Poincaré Flows)  
-**Paper Type:** GPU Kernel Design + Machine-Certified Proof  
+**Paper Type:** GPU Kernel Design + Formal Proof Draft  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Theoretical Draft — No Machine Proof or Benchmark in Text  
@@ -45,7 +45,7 @@ Tested on $B=4$, context length $S=1024$, $H_Q=16$ heads, $d_h=128$, $d_c=256$:
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_mla_pack.py`:
 - Query heads $= 16$,

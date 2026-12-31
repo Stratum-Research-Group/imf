@@ -37,7 +37,7 @@ fn parse_manifest_progress() -> (u64, u64, usize) {
         let mut passes: usize = 0;
 
         for line in content.lines() {
-            if line.contains("\"total_certified_theorems\":") {
+            if line.contains("\"total_steps_logged\":") || line.contains("\"total_certified_theorems\":") {
                 if let Some(val) = line.split(':').nth(1) {
                     certified = val.trim().trim_end_matches(',').parse().unwrap_or(0);
                 }

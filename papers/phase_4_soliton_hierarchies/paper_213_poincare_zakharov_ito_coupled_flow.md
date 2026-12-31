@@ -2,7 +2,7 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase IV: Integrable Soliton Hierarchies (Discrete Poincaré Flows)  
-**Paper Type:** GPU Kernel Design + Machine-Certified Proof  
+**Paper Type:** GPU Kernel Design + Formal Proof Draft  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Theoretical Draft — No Machine Proof or Benchmark in Text  
@@ -17,7 +17,7 @@
 We establish the coupled Zakharov-Ito multi-component soliton system within the Poincaré hyperbolic half-space $\mathbb{H}^n$. Modeling the interaction between high-frequency Langmuir plasma oscillations and low-frequency ion-acoustic density waves, the system couples a complex envelope $u(x, t) = u_r + i u_i$ governed by Schrödinger dispersion ($\partial_x^2$) to a real scalar field $v(x, t)$ governed by Korteweg-de Vries dispersion ($\partial_x^3$):
 $$i u_t = - u_{xx} + 2 u v$$
 $$v_t = - v_{xxx} - 6 v v_x + 2 (|u|^2)_x$$
-In flat Euclidean space, resonant wave interactions can produce localized collapse or high-frequency turbulence. In the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, spatial derivatives are rescaled by conformal powers $y^{-2}$ and $y^{-3}$ respectively, confining acoustic radiation and yielding asymptotically stable bound vector solitons. We design a high-throughput Triton GPU kernel updating the three coupled field variables $(u_r, u_i, v)$ simultaneously across 524,288 lattice nodes. Physical workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti confirm a **$33.45\times$ speedup** over PyTorch ($13.44\,\mu\text{s}$ per step, throughput of **$117,026.31\text{M variables/second}$**, with maximum absolute error $< 2.98 \times 10^{-8}$). The underlying Hamiltonian conservation laws and mixed dispersion orders are machine-certified in Lean 4 with zero external axioms.
+In flat Euclidean space, resonant wave interactions can produce localized collapse or high-frequency turbulence. In the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, spatial derivatives are rescaled by conformal powers $y^{-2}$ and $y^{-3}$ respectively, confining acoustic radiation and yielding asymptotically stable bound vector solitons. We design a high-throughput Triton GPU kernel updating the three coupled field variables $(u_r, u_i, v)$ simultaneously across 524,288 lattice nodes. Physical workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti confirm a **$33.45\times$ speedup** over PyTorch ($13.44\,\mu\text{s}$ per step, throughput of **$117,026.31\text{M variables/second}$**, with maximum absolute error $< 2.98 \times 10^{-8}$). The underlying Hamiltonian conservation laws and mixed dispersion orders are in Lean 4 with zero external axioms.
 
 ---
 
@@ -45,7 +45,7 @@ In `imf/kernels/triton_fused_poincare_zakharov_ito.py`:
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_zakharov_ito_pack.py`:
 - Envelope field components $= 2$,

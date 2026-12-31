@@ -2,10 +2,10 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
-**Paper Type:** Machine-Certified Formal Proof (Lean 4 + Mathlib)  
+**Paper Type:** Formal Proof Draft (Lean 4 + Mathlib)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Evidence Included — Machine-Certified in Mathlib (0 sorry)  
+**Status:** Evidence Included — Lean formalisation (0 sorry)  
 **Verification Level:** Lean 4 v4.33.1 + Mathlib v4.33.1, no `sorry`, axioms: `propext`, `Classical.choice`, `Quot.sound` (`lean_pilot/Pilot/PadeExponential.lean`)  
 
 ---
@@ -14,7 +14,7 @@
 We prove within Mathlib that for any matrix $A$, $\exp(A) \exp(-A) = 1$, certifying inverse existence along matrix Lie group exponential flows without topological obstructions.
 
 ### 1. Introduction and Architectural Framing
-At 300 million certified proof steps across 300 continuous blocks, the Infinite Mathematical Foundations (IMF) architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
+At 300 million logged proof steps across 300 continuous blocks, the Infinite Mathematical Foundations (IMF) architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
 
 ### 2. Methodological Realization
 All computational routines are realized via compiled CUDA and C++ kernels in `csrc/`, and formal deductions are verified in `lean_pilot/` using Lean 4 and Mathlib.

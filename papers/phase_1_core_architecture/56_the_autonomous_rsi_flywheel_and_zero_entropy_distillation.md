@@ -158,7 +158,7 @@ theorem knowledge_monotonic (kb : KnowledgeBase) (isSound : Bool) :
   · omega
   · rfl
 
--- Zero Axioms, Zero Sorries Certified
+-- No `sorry`; axiom dependencies recorded in AXIOMS.md
 #print axioms knowledge_monotonic
 
 end IMFRSIFlywheelVerification

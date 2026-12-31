@@ -45,7 +45,7 @@ Restrict the continuous parameter $s$ strictly to the positive closed Weyl chamb
 - *Pros:* Eliminates redundant $|W|$-fold representations; avoids evaluating $M(w, s)$.
 - *Cons:* Destroys meromorphic continuation; breaks global Hecke eigenvalues across chamber boundaries; fails to resolve residue poles.
 
-### 2.2 Hypothesis B: Machine-Certified Intertwining Functorial Involution
+### 2.2 Hypothesis B: Intertwining Functorial Involution
 Model intertwining operators via local intertwining integrals along simple roots $s_\alpha$, enforcing the unitary involution $M(s_\alpha, s) M(s_\alpha, -s) = \operatorname{Id}$ and the cocycle factorization $M(w, s) = \prod_{i=1}^{\ell(w)} M(s_{\alpha_i}, s_i)$ at the hardware register level.
 - *Pros:* Preserves global meromorphic continuation; enables exact canonical normalization; strictly isolates residue poles along coroot hyperplanes.
 - *Cons:* Requires fast, warp-synchronous matrix permutations to execute Weyl reflections on tensor hardware.
@@ -97,7 +97,7 @@ where $s_j = (s_{\alpha_{j+1}} \cdots s_{\alpha_k})(s)$. This ensures that all p
 
 ## 5. Stage 5: Verified Physical Invariant & Formal Kernel Grounding
 
-### 5.1 Lean 4 Machine-Checked Theorems
+### 5.1 Lean 4 Theorems
 
 All theorems in `lean/MotivicLanglandsIntertwiningOperatorsProof.lean` compile with **0 axioms** and **0 sorry**:
 1. **Intertwining Involution Rank Preservation:**
@@ -130,7 +130,7 @@ All theorems in `lean/MotivicLanglandsIntertwiningOperatorsProof.lean` compile w
 
 ## 6. Conclusion & Integration into the 32B Grand Horizon
 
-With Paper 1931 completed and blocks 5,201 through 5,250 compacted in the MegaGym Parquet Lake, cumulative certified execution reaches **5,250,000,000 steps** (**16.40625%** of the 32B Grand Horizon). Formalizing intertwining operators and the Langlands functional equation closes the continuous spectral symmetry loop, guaranteeing that multi-agent reasoning over automorphic spaces is free of redundant Weyl representation overhead.
+With Paper 1931 completed and blocks 5,201 through 5,250 compacted in the MegaGym Parquet Lake, cumulative logged telemetry reaches **5,250,000,000 steps** (**16.40625%** of the 32B Grand Horizon). Formalizing intertwining operators and the Langlands functional equation closes the continuous spectral symmetry loop, guaranteeing that multi-agent reasoning over automorphic spaces is free of redundant Weyl representation overhead.
 
 ---
 

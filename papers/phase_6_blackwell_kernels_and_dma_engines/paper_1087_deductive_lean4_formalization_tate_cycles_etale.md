@@ -3,13 +3,13 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We document the Lean 4 formalization within module `lean_pilot/Pilot/TateConjectureEtale.lean`, certified across 8,768 build targets with 0 sorry and 0 warnings.
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `etale_degree_even`: Formally certifies that the étale cohomology containing codimension-$p$ cycles has even degree $2p$.
 2. `tate_twist_weight_shift`: Proves that the Tate twist $(p)$ shifts the Frobenius eigenvalue weight from $2p$ down to 0.
 3. `frobenius_eigenvalue_modulus_weil`: Proves the positivity of the Weil bound $q^p > 0$ for $q > 0$.

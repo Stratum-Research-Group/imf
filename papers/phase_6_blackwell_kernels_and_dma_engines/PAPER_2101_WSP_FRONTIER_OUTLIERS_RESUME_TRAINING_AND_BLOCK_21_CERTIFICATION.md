@@ -1,4 +1,4 @@
-# Paper 2101 — WSP Frontier Row-Outlier Diagnostics, Resume-Checkpoint Polytope Scaling, and Block 21 Certification
+# Paper 2101 — WSP Frontier Row-Outlier Diagnostics, Resume-Checkpoint Polytope Scaling, and Block 21 Seal
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** 2026-12-02  

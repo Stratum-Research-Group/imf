@@ -1,4 +1,4 @@
-# Paper 510: Machine-Certified Tits Alternative and Lie Representation Dichotomies in Lean 4
+# Paper 510: Tits Alternative and Lie Representation Dichotomies in Lean 4
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -28,7 +28,7 @@ inductive TitsDichotomy
   | ContainsNonAbelianFreeGroup (rank : Nat) (hr : rank ≥ 2)
   | VirtuallySolvable (derived_length : Nat)
 ```
-Key certified theorems:
+Key theorems (stated in Lean):
 1. `tits_alternative_dichotomy_valid`: Proves the completeness and validity of the dichotomy between free expansion and finite derived length.
 2. `ping_pong_free_group_rank`: Certifies rank non-degeneracy ($\ge 2$) for the non-abelian free component.
 3. `solvable_derived_series_step`: Proves strict termination progress along the derived series filtration.

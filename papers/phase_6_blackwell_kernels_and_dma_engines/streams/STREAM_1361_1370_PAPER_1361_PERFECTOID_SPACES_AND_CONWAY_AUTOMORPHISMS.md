@@ -75,10 +75,10 @@ The interactive visualizer `docs/visualizers/perfectoid_tilting_tate_curve.html`
 
 ## 5. Horizon Sign-Off & Ledger Parity
 
-| Metric | Certified State | Target Horizon |
+| Metric | Measured State | Target Horizon |
 | :--- | :--- | :--- |
 | **Cumulative Deductive Steps** | **2,400,000,000** | 32,000,000,000 |
-| **Blocks Sealed** | **2,400 Blocks** (Blocks 1–2400) | 32,000 Blocks |
+| **Blocks Logged** | **2,400 Blocks** (Blocks 1–2400) | 32,000 Blocks |
 | **Global Completion** | **7.5000%** | 100.0% |
 | **Lean 4 Proofs** | `0 sorry`, `0 axioms` | Enforced |
 | **Dual-Push Sync** | Lockstep parity across GitLab & GitHub | Active |

@@ -11,7 +11,7 @@
 ---
 
 ### Abstract
-We present a machine-certified proof of the non-Abelian Yang-Mills curvature differential Bianchi identity within Lean 4 and Mathlib.
+We present a proof of the non-Abelian Yang-Mills curvature differential Bianchi identity within Lean 4 and Mathlib.
 
 ### 1. Introduction and Architectural Framing
 For connection 1-forms A and curvature 2-forms F_A = dA + A ∧ A, the Bianchi identity D_A F_A = 0 governs the conservation laws of non-Abelian gauge fields. We formalize the associative matrix Lie commutator identity bracket A (A * A) = 0 and bracket A (A ^ k) = 0.

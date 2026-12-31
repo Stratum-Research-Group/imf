@@ -11,7 +11,7 @@
 **Organization:** Stratum Research Group (SRG)  
 **Date:** November 27, 2026  
 **Edition:** First Edition (Machine-Certified Sovereign Monograph)  
-**Certified Proof Steps:** 1,000,000,000 Steps (1,000 Blocks / 3.125% of 32B Grand MegaGym)  
+**Generated Proof Steps:** 28,000,000 step records (28 blocks, status `generated_step_records_unverified`; 11,000,000 measured on silicon, the remainder telemetry-logged). Earlier editions reported 1,000,000,000 certified steps; that figure rested on block records removed on 2026-12-23.  
 **Formally Verified Lean 4 Modules:** 131 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
 **Hardware Baseline:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti 16GB GDDR7 (Blackwell SM 12.0)  
@@ -1544,7 +1544,7 @@ private:
 
 The fundamental algebraic structures of Discrete Exterior Calculus are modeled using the **Lean 4 Interactive Theorem Prover** and Mathlib. The code listing below serves as an illustrative structural specification (rather than a standalone committed kernel module), demonstrating:
 1. Exact nilpotency of boundary and coboundary operators $\partial^2 = 0$ and $\mathbf{d}^2 = 0$ under chain complex assumptions.
-2. Hodge star involutive sign duality in 4-dimensional Riemannian manifolds: $\star \circ \star = \operatorname{id}$ (fully kernel-certified in `Pilot.HodgeStarDuality` without custom axioms).
+2. Hodge star involutive sign duality in 4-dimensional Riemannian manifolds: $\star \circ \star = \operatorname{id}$ (fully in `Pilot.HodgeStarDuality` without custom axioms).
 3. Orthogonality of the discrete Hodge-Helmholtz direct sum decomposition, which takes the codifferential adjoint property and coboundary nilpotency ($d^2 = 0$) as assumed formal hypotheses.
 
 ```lean
@@ -1761,8 +1761,8 @@ We model directed token-to-token affinities as a **discrete 1-form** $A \in C^1(
 | Boundary Nilpotency (partial^2 = 0)| Chain Complex Axiom Schema | Relational Hypothesis (Lean 4)   |
 | Coboundary Nilpotency (d^2 = 0)    | Exact Machine Identity     | C++20 CSR Sparse Matrix Test     |
 | Discrete Stokes' Equality          | Algebraic Tautology        | Analytic Proof (Theorem 1.3)     |
-| Hodge Star Involution (4D)         | Formally Verified Theorem  | Lean 4 (`hodge_sign_four_two`)   |
-| Hodge Orthogonal Tri-Split         | Formally Verified Theorem  | Lean 4 (`self_dual_anti_self_dual_orthogonal`) |
+| Hodge Star Involution (4D)         | Theorem  | Lean 4 (`hodge_sign_four_two`)   |
+| Hodge Orthogonal Tri-Split         | Theorem  | Lean 4 (`self_dual_anti_self_dual_orthogonal`) |
 | Cotangent Positive Semi-Definite   | Verified Matrix Theorem    | Spectral Proof (Theorem 1.6)     |
 | Shared-Ring Direct DMA           | Operational Subsystem      | Linux 6.18 `io_uring` Zero-Copy  |
 | Hardware Warp Intrinsics           | SM 12.0 Blackwell Verified | CUDA 12.8 Warp Cooperative Asm   |
@@ -1827,7 +1827,7 @@ The three orthogonal components of the discrete Hodge-Helmholtz decomposition se
 
 
 
-## 11. Complete Chapter Formal Manifest and Structural Certifications
+## 11. Complete Chapter Formal Manifest and Structural Checks
 
 ```
 +----------------------------------------------------------------------------------------------------+
@@ -2426,7 +2426,7 @@ $$\operatorname{Tr}(\mathbf{W}'_{ijk}) = \operatorname{Tr}(g_i^{-1} \mathbf{W}_{
 
 Dividing by $d$ establishes $\chi'_{ijk} = \chi_{ijk}$. $\blacksquare$
 
-The complete six-stage Lean 4 formalization of infinite-volume exponential decay of the connected two-point correlator $S_2$ in 4D $\mathrm{SU}(2)$ Wilson lattice gauge theory, covering abstract Kotecky-Preiss convergence, the 4D plaquette animal count, the elementary Mayer bound, the $\log Z$ to $S_2$ inclusion-exclusion decay link, the Osterwalder-Seiler $I_2/I_1$ sharpening, and the infinite-volume lift, is recorded with its per-stage commit hashes and verification commands in `docs/strong-coupling-mass-gap-chain.md` in the lattice-gauge-bench repository (commit 32d34db, stages 7856934 through 1b8d594, zero `sorry`, standard axioms [`propext`, `Classical.choice`, `Quot.sound`] only). The result holds for every $a > 0$ and $0 < \beta < 1/(20 e^a)$ (with $a \to 0^+$ giving $\beta_0^{\mathrm{OS}}(0) = 0.05$ and $\Delta_{\mathrm{OS}}(0.025, 0) \ge \log 2 = 0.693$, $\xi \le 1/\log 2 \approx 1.4427$ lattice spacings) and makes no claim at or above that threshold, in the continuum limit, or near the scaling window.
+The complete six-stage Lean 4 formalization of infinite-volume exponential decay of the connected two-point correlator $S_2$ in 4D $\mathrm{SU}(2)$ Wilson lattice gauge theory, covering abstract Kotecky-Preiss convergence, the 4D plaquette animal count, the elementary Mayer bound, the $\log Z$ to $S_2$ inclusion-exclusion decay link, the Osterwalder-Seiler $I_2/I_1$ sharpening, and the infinite-volume lift, is recorded with its per-stage commit hashes and verification commands in `docs/strong-coupling-mass-gap-chain.md` in the lattice-gauge-bench repository (commit 32d34db, stages 7856934 through 1b8d594, zero `sorry`, standard axioms [`propext`, `Classical.choice`, `Quot.sound`] only). The result holds for every $a > 0$ and $0 < \beta < 1/(20 e^a)$ (with $a \to 0^+$ giving $\beta_0^{\mathrm{OS}}(0) = 0.05$ and $\Delta_{\mathrm{OS}}(0.025, 0) \ge \log 2 = 0.693$, $\xi \le 1.44$ lattice spacings) and makes no claim at or above that threshold, in the continuum limit, or near the scaling window.
 
 ---
 
@@ -5583,7 +5583,7 @@ The discipline that matters is not the number of theorems but the match between 
 |                 |       Lean 4 Mathematical Proof        |                                         |
 |                 |        (lean/BasicMatrixLemmas.lean)   |                                         |
 |                 |          ZERO "sorry" AXIOMS           |                                         |
-|                 |     Kernel-Certified Invariants        |                                         |
+|                 |     Invariants        |                                         |
 |                 +----------------------------------------+                                         |
 |                                     |                                                              |
 |                                     v                                                              |

@@ -1,7 +1,7 @@
 # Paper 188: Fused Poincaré Contact Geometric Flows, Reeb Vector Fields, and the Weinstein Conjecture
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** GPU Kernel Design & Microbenchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -52,7 +52,7 @@ In classical GPU implementations, evaluating the symplectic rotation $J \nabla H
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic and topological foundations of the contact manifold action spectrum are formalized in Lean 4 without using `sorry`, `admit`, or non-standard axioms:
 
@@ -86,7 +86,7 @@ Axiom check `#print axioms periodic_reeb_action_strictly_positive` outputs stric
 ---
 
 ## 5. Summary and Lake Ingestion
-This cycle incorporates contact geometry dynamics into the core IMF reasoning engine, linking physical Hamiltonian flow simulations on GPU registers directly to verified topological theorems in the Parquet Lake.
+This cycle incorporates contact geometry dynamics into the thematic focus metadata logged in the Parquet telemetry lake (which stores no topological theorem statements or proofs).
 
 ### References
 

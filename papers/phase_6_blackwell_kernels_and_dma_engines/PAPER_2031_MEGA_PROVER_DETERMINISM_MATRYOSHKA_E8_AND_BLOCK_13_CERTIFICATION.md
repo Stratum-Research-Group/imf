@@ -44,4 +44,4 @@ Executed via `scripts/automate_megagym_epoch.py` (`imf.run_megagym_32b --blocks 
 
 ## 5. Stage 5: Automated MegaGym Horizon Summary
 - **Physically Measured Lean 4 Archives:** **`13` blocks / `13,000,000` certified steps**.
-- **Logged Parquet Lake Telemetry:** **`5,700` sealed blocks / `5,700,000,000` logged steps (`17.81250%`)** across `86` `zstd` Parquet partitions, including Epochs LXXXI (`STREAM_2011_2020`, `lean/MotivicRiemannHilbertIrregularProof.lean`) and LXXXII (`STREAM_2021_2030`, `lean/MotivicFourierLaplaceDeligneProof.lean`).
+- **Logged Parquet Lake Telemetry:** **`5,700` logged blocks / `5,700,000,000` logged steps (`17.81250%`)** across `86` `zstd` Parquet partitions, including Epochs LXXXI (`STREAM_2011_2020`, `lean/MotivicRiemannHilbertIrregularProof.lean`) and LXXXII (`STREAM_2021_2030`, `lean/MotivicFourierLaplaceDeligneProof.lean`).

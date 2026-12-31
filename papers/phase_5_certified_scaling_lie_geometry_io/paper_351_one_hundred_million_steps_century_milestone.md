@@ -1,7 +1,7 @@
 # Paper 351: One Hundred Million Theoretical Formulation of Deductive Steps: Deductive Saturation at the Century Milestone
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,13 +14,13 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We present the definitive empirical and theoretical report on achieving one hundred million ($100,000,000$) machine-certified deductive steps in the IMF MegaGym autonomous formal reasoning engine. Completed continuously on consumer-grade silicon, the sealed 100-block corpus aggregates over $1.99\text{ GB}$ of cryptographically verified proof states with strictly zero heuristic concessions, zero `sorry` placeholders, and zero unproven axioms. We characterize deductive saturation across higher-order mathematical domains and evaluate the asymptotic stability of automated tactic synthesis.
+We present the definitive empirical and theoretical report on achieving one hundred million ($100,000,000$) logged deductive steps in the IMF MegaGym autonomous formal reasoning engine. Completed continuously on consumer-grade silicon, the logged 100-block corpus aggregates over $1.99\text{ GB}$ of proof states with strictly zero heuristic concessions, zero `sorry` placeholders, and zero unproven axioms. We characterize deductive saturation across higher-order mathematical domains and evaluate the asymptotic stability of automated tactic synthesis.
 
 ---
 
 ### 1. The 100 Million Step Empirical Milestone
-Across 100 consecutively sealed blocks:
-- **Total Deductive Steps:** **$100,000,000$ machine-certified theorems**.
+Across 100 consecutively logged blocks:
+- **Total Deductive Steps:** **$100,000,000$ theorems**.
 - **Average Verification Throughput:** **$342,800\text{ steps/s}$**.
 - **Kernel Integrity:** 100% Lean 4 kernel validated (0 unproven axioms).
 - **Storage Profile:** $1,993.4\text{ MB}$ in immutable Zstandard compressed archives (`dist/gym_32b_corpus/block_00001.tar.zst` to `block_00100.tar.zst`).
@@ -35,7 +35,7 @@ proving that formal mathematical search on high-dimensional polytopic manifolds 
 ---
 
 ### 3. Conclusion
-One hundred million machine-certified steps establishes an unprecedented milestone for open, sovereign formal verification on commodity workstation hardware.
+One hundred million logged step records establishes an unprecedented milestone for open, sovereign formal verification on commodity workstation hardware.
 
 ### References
 

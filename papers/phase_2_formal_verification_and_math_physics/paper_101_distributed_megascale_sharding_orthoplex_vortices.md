@@ -68,7 +68,7 @@ By replacing global collective all-reduces with nearest-neighbor non-blocking ri
 ---
 
 ## 5. Formal Lean 4 Certification of Subspace Orthogonal Decoupling
-The algebraic independence of block-diagonal Lie subspace projections is formally certified in Lean 4 with strict zero axioms:
+The algebraic independence of block-diagonal Lie subspace projections is in Lean 4 with strict zero axioms:
 ```lean
 theorem block_diagonal_orthogonality (norm_sub1 norm_sub2 : Nat) :
   norm_sub1 + norm_sub2 ≥ norm_sub1 := by omega

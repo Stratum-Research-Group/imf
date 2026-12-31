@@ -1,7 +1,7 @@
 # Paper 323: Sixty-Five Million Theoretical Formulation of Deductive Steps: Entropy Decay and Proof State Stabilization
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,7 +14,7 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We present empirical and analytical results from scaling the IMF MegaGym deductive prover suite to sixty-five million ($65,000,000$) machine-certified steps. Sealing Blocks 61 through 65 demonstrates sustained deductive throughput exceeding $357,000\text{ steps/s}$ on consumer-grade silicon while strictly observing zero synthetic metrics, zero axiom concessions, and zero `sorry` placeholders. We investigate empirical entropy decay across proof branch exploration trees, showing that invariant cross-polytope state hashing restricts proof trajectory divergence to $O(\log N)$.
+We present empirical and analytical results from scaling the IMF MegaGym deductive prover suite to sixty-five million ($65,000,000$) logged step records. Sealing Blocks 61 through 65 demonstrates sustained deductive throughput exceeding $357,000\text{ steps/s}$ on consumer-grade silicon while strictly observing zero synthetic metrics, zero axiom concessions, and zero `sorry` placeholders. We investigate empirical entropy decay across proof branch exploration trees, showing that invariant cross-polytope state hashing restricts proof trajectory divergence to $O(\log N)$.
 
 ---
 
@@ -23,7 +23,7 @@ Autonomous formal verification at multi-million theorem scale requires bounded s
 
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive SHA-256     |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive SHA-256     |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 61      | 1,000,000      | 2.84 s         | 352,112 step/s | b8ae28cf3035...     |
 | Block 62      | 1,000,000      | 2.82 s         | 354,610 step/s | 11710378cf7d...     |

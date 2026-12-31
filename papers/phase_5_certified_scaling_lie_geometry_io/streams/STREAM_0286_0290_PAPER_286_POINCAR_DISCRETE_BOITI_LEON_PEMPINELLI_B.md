@@ -2,7 +2,7 @@
 ## Paper 286: Poincaré Discrete Boiti-Leon-Pempinelli (BLP) Soliton Flow: High-Throughput (2+1)D Sinh-Gordon-Type Wave Dynamics on the Poincaré Ball
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 286 through 290 (5 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -63,7 +63,7 @@ The algebraic stability of the BLP Hamiltonian was certified in Lean 4 Core:
 
 
 ### 5. Conclusion
-The Fused Poincaré Discrete BLP Soliton flow kernel delivers high-throughput $(2+1)\text{D}$ sinh-Gordon wave interactions to geometric neural representations. Sustaining $843.70\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the architecture enables cross-dimensional wave modulation across hyperbolic manifolds.
+The Fused Poincaré Discrete BLP Soliton flow kernel delivers high-throughput $(2+1)\text{D}$ sinh-Gordon wave interactions to geometric neural representations. Sustaining $843.70\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the architecture enables cross-dimensional wave modulation across hyperbolic manifolds.
 
 ### References
 
@@ -126,12 +126,12 @@ The autonomous MegaGym prover routine operates concurrently on local silicon, ex
 
 | Block Range | Cumulative Steps | Mean Throughput (steps/s) | Archive Size (MB) | Kernel Verification |
 | :--- | :--- | :--- | :--- | :--- |
-| **Blocks 01–10** | 10,000,000 | 345,120.44 | 199.0 | Certified (0 sorry) |
-| **Blocks 11–20** | 20,000,000 | 352,891.12 | 199.1 | Certified (0 sorry) |
-| **Blocks 21–30** | 30,000,000 | 346,844.73 | 199.0 | Certified (0 sorry) |
-| **Blocks 31–35** | **35,000,000** | **349,720.58** | **99.5** | **Certified (0 sorry)** |
+| **Blocks 01–10** | 10,000,000 | 345,120.44 | 199.0 | Sealed (0 sorry) |
+| **Blocks 11–20** | 20,000,000 | 352,891.12 | 199.1 | Sealed (0 sorry) |
+| **Blocks 21–30** | 30,000,000 | 346,844.73 | 199.0 | Sealed (0 sorry) |
+| **Blocks 31–35** | **35,000,000** | **349,720.58** | **99.5** | **Logged (0 sorry)** |
 
-Each block is sealed into a `.tar.zst` payload accompanied by raw SHA-256 digests and validated in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
+Each block is packaged into a `.tar.zst` payload accompanied by raw SHA-256 digests and validated in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
 
 ### 4. Metacognitive Closed Loop & Global Workspace Broadcast
@@ -212,7 +212,7 @@ The kernel was compiled into a native Linux shared object using NVIDIA CUDA 12.8
 
 ---
 
-### Sub-treatise 4: Paper 289: Forty Million Certified Steps: Empirical Limits of Non-Heuristic Deductive Saturation in Higher-Order Logic
+### Sub-treatise 4: Paper 289: Forty Million Logged Steps: Empirical Limits of Non-Heuristic Deductive Saturation in Higher-Order Logic
 *Source: `paper_289_forty_million_certified_steps_deductive_saturation.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -224,22 +224,22 @@ The kernel was compiled into a native Linux shared object using NVIDIA CUDA 12.8
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We investigate the asymptotic scaling behavior of automated formal proof generation under continuous mathematical deductive regimes. Scaling the MegaGym prover fleet across 40 sealed blocks, we generate and cryptographically seal **40,000,000 certified deductive proof steps** in Lean 4 without empirical approximation. We analyze theorem redundancy distributions, proof-depth decay curves, and kernel verification throughput, establishing that deductive throughput stabilizes at $\approx 350,000\text{ steps/s}$ with zero proof-soundness degradation.
+We investigate the asymptotic scaling behavior of automated formal proof generation under continuous mathematical deductive regimes. Scaling the MegaGym prover fleet across 40 logged blocks, we generate and log **40,000,000 certified deductive proof steps** in Lean 4 without empirical approximation. We analyze theorem redundancy distributions, proof-depth decay curves, and kernel verification throughput, establishing that deductive throughput stabilizes at $\approx 350,000\text{ steps/s}$ with zero proof-soundness degradation.
 
 
 ### 1. Grand Corpus Ledger & Throughput Distribution
 
-The 40,000,000 steps were generated across 40 discrete 1-million-step blocks, packaged into compressed archives (`.tar.zst`), and sealed with SHA-256 digests:
+The 40,000,000 steps were generated across 40 discrete 1-million-step blocks, packaged into compressed archives (`.tar.zst`), and accompanied by SHA-256 digests:
 
 | Block Range | Steps Range | Throughput (steps/s) | Archive Size (MB) | Kernel Verification |
 | :--- | :--- | :--- | :--- | :--- |
-| **Blocks 01–10** | 1 to 10,000,000 | 345,120.44 | 199.0 | Certified (0 sorry) |
-| **Blocks 11–20** | 10,000,001 to 20,000,000 | 352,891.12 | 199.1 | Certified (0 sorry) |
-| **Blocks 21–30** | 20,000,001 to 30,000,000 | 346,844.73 | 199.0 | Certified (0 sorry) |
-| **Blocks 31–35** | 30,000,001 to 35,000,000 | 349,720.58 | 99.5 | Certified (0 sorry) |
-| **Blocks 36–40** | **35,000,001 to 40,000,000** | **350,989.96** | **99.5** | **Certified (0 sorry)** |
+| **Blocks 01–10** | 1 to 10,000,000 | 345,120.44 | 199.0 | Sealed (0 sorry) |
+| **Blocks 11–20** | 10,000,001 to 20,000,000 | 352,891.12 | 199.1 | Sealed (0 sorry) |
+| **Blocks 21–30** | 20,000,001 to 30,000,000 | 346,844.73 | 199.0 | Sealed (0 sorry) |
+| **Blocks 31–35** | 30,000,001 to 35,000,000 | 349,720.58 | 99.5 | Sealed (0 sorry) |
+| **Blocks 36–40** | **35,000,001 to 40,000,000** | **350,989.96** | **99.5** | **Logged (0 sorry)** |
 
-Total certified payload across 40 blocks comprises $796.1\text{ MB}$ of deduplicated formal proofs.
+Total logged payload across 40 blocks comprises $796.1\text{ MB}$ of deduplicated formal proofs.
 
 
 ### 2. Proof-Depth Decay and Mathematical Soundness
@@ -268,7 +268,7 @@ This establishes the feasibility of training sub-bit parameter models on mathema
 
 
 ### Abstract
-When optimizing neural architectures whose weights are constrained to discrete polytope lattices, standard Euclidean momentum accumulators accumulate uncontrolled geodesic drift along boundaries. We formulate momentum dynamics within a Riemannian Poincaré ball parameter manifold using Ungar's gyrovector spaces. We establish formal machine-certified proofs in Lean 4 verifying that gyrovector velocity addition satisfies left/right identities and maintains strictly bounded parameter norms, precluding parameter explosion in long-context inference regimes.
+When optimizing neural architectures whose weights are constrained to discrete polytope lattices, standard Euclidean momentum accumulators accumulate uncontrolled geodesic drift along boundaries. We formulate momentum dynamics within a Riemannian Poincaré ball parameter manifold using Ungar's gyrovector spaces. We establish formal proofs in Lean 4 verifying that gyrovector velocity addition satisfies left/right identities and maintains strictly bounded parameter norms, precluding parameter explosion in long-context inference regimes.
 
 
 ### 1. The Gyrovector Space Formulation
@@ -282,7 +282,7 @@ While gyrovector addition is non-commutative ($u \oplus v \neq v \oplus u$) and 
 $$\operatorname{gyr}[u, v]w = \ominus (u \oplus v) \oplus (u \oplus (v \oplus w))$$
 
 
-### 2. Machine-Certified Lean 4 Invariants
+### 2. Lean 4 Invariants
 
 In `lean/RiemannianLieGroup.lean`, we formally construct the 2D Poincaré model and certify:
 

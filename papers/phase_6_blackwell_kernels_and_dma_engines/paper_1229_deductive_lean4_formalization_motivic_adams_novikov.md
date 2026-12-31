@@ -1,15 +1,15 @@
-# Paper 1229: Deductive Lean 4 Formalization: Machine-Certified Invariants of the Motivic Adams-Novikov Spectral Sequence
+# Paper 1229: Deductive Lean 4 Formalization: Invariants of the Motivic Adams-Novikov Spectral Sequence
 
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Lean 4 Deductive Proof & Formal Verification
-**Paper Type:** Formal Mathematics — Machine-Checked Certification
-**Status:** Certified & Machine-Verified in Lean 4
+**Paper Type:** Formal Mathematics — Formal Proof Draft
+**Status:** Draft (Lean formalisation listed, unverified)
 
 ## Abstract
 We report on the machine-checked deductive proof of the foundational Motivic Adams-Novikov invariants in `lean_pilot/Pilot/MotivicAdamsNovikov.lean`. Compiled within Lean 4 Mathlib under zero unproven axioms and zero `sorry` clauses, the formalization verifies the differential filtration degree shift, the topological degree shift, motivic weight conservation, and differential nilpotence.
 
 ## 1. Verified Invariant Theorems
-The 8 certified theorems verify the core dimensional equations:
+The 8 theorem statements in Lean assert the core dimensional equations:
 * `adams_novikov_e2_filtration_step`: $r - 0 = r$.
 * `adams_novikov_topological_shift`: $(t + r - 1) - t = r - 1$.
 * `motivic_weight_conservation`: $w - w = 0$.

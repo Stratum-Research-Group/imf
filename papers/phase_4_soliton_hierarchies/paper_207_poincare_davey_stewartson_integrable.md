@@ -2,7 +2,7 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase IV: Integrable Soliton Hierarchies (Discrete Poincaré Flows)  
-**Paper Type:** GPU Kernel Design + Machine-Certified Proof  
+**Paper Type:** GPU Kernel Design + Formal Proof Draft  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Theoretical Draft — No Machine Proof or Benchmark in Text  
@@ -17,7 +17,7 @@
 We formulate and accelerate the two-dimensional Davey-Stewartson (DS) integrable hierarchy within the Poincaré hyperbolic half-space $\mathbb{H}^2$. The DS system governs the coupled evolution of a complex wave envelope $A(x, y, t) = A_r + i A_i$ and a non-local mean flow potential $Q(x, y, t)$:
 $$i A_t + c_0 A_{xx} + A_{yy} = \alpha |A|^2 A + \beta A Q_x$$
 $$Q_{xx} + m Q_{yy} = (|A|^2)_x$$
-In contrast to 1D nonlinear Schrödinger solitons, the DS system supports "dromions" — 2D coherent exponentially localized structures decaying in all spatial directions driven by boundary tracks of the mean flow. We design an optimized Triton GPU kernel fusing the 2D Laplacian, cross-coupling phase rotations, and Poincaré hyperbolic metric damping ($y^{-2}$) into a single unified kernel invocation. Physical workstation testing on an NVIDIA GeForce RTX 5060 Ti demonstrates a **$27.62\times$ speedup** over PyTorch ($13.66\,\mu\text{s}$ per step, throughput of **$9,598.75\text{M variables/sec}$**) with maximum absolute error bounded by $1.19 \times 10^{-7}$. We accompany this with a machine-certified Lean 4 formal deduction demonstrating the structural $2 \times 2$ AKNS spectral problem and dromion quantum positivity with zero external axioms.
+In contrast to 1D nonlinear Schrödinger solitons, the DS system supports "dromions" — 2D coherent exponentially localized structures decaying in all spatial directions driven by boundary tracks of the mean flow. We design an optimized Triton GPU kernel fusing the 2D Laplacian, cross-coupling phase rotations, and Poincaré hyperbolic metric damping ($y^{-2}$) into a single unified kernel invocation. Physical workstation testing on an NVIDIA GeForce RTX 5060 Ti demonstrates a **$27.62\times$ speedup** over PyTorch ($13.66\,\mu\text{s}$ per step, throughput of **$9,598.75\text{M variables/sec}$**) with maximum absolute error bounded by $1.19 \times 10^{-7}$. We accompany this with a Lean 4 formal deduction demonstrating the structural $2 \times 2$ AKNS spectral problem and dromion quantum positivity with zero external axioms.
 
 ---
 
@@ -45,9 +45,9 @@ Implemented in `imf/kernels/triton_fused_poincare_davey_stewartson_integrable.py
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
-In `imf/putnam_arithmetic_fuchsian_davey_stewartson_pack.py`, all core algebraic structures are machine-verified using Lean 4:
+In `imf/putnam_arithmetic_fuchsian_davey_stewartson_pack.py`, all core algebraic structures are using Lean 4:
 - Spatial dimension $\dim = 2$,
 - Envelope decomposition into 2 real fields,
 - Second-order dispersion,

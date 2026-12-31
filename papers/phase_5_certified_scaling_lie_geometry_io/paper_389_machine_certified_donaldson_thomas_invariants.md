@@ -1,7 +1,7 @@
-# Paper 389: Machine-Certified Donaldson-Thomas Invariants on Calabi-Yau 3-Folds
+# Paper 389: Donaldson-Thomas Invariants on Calabi-Yau 3-Folds
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Abstract-Model Formal Check (Lean 4, core only)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -50,7 +50,7 @@ $$\frac{d}{dt} DT_{n, \beta}(X_t) = 0$$
 
 ---
 
-### 3. Formal Machine Certification in Lean 4
+### 3. Formalisation Status in Lean 4
 The deformation invariance was formalized and certified in `lean/DonaldsonThomasProof.lean`. We extract the core axiomatic structure and inductive proof below:
 
 ```lean

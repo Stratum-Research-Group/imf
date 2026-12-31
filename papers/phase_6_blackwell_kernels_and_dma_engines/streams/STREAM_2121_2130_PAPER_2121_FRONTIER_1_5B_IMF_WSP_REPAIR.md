@@ -1,4 +1,4 @@
-# Stream 2121–2130: Paper 2121 — Frontier 1.5B .imf v2 Scaling, WSP Row-Outlier Repair, and Block 23 Certification
+# Stream 2121–2130: Paper 2121 — Frontier 1.5B .imf v2 Scaling, WSP Row-Outlier Repair, and Block 23 Seal
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Epoch:** Intermediate Epoch XCII (`Blocks 6151–6200`, Logged Steps `6,150,000,001–6,200,000,000`)  
@@ -30,7 +30,7 @@ Across Blocks `6151–6200`, the formal invariants satisfy exact linear and Lege
 ## 4. Stage 4: Silicon Co-Design & Blackwell SM 12.0 Execution Notes
 - Multi-worker Lean 4 verification invokes pinned single-thread workers (`lean -j 1`) over deterministic ordered queues (`pool.imap`) to eliminate CPU thread oversubscription across 12 host hardware threads while keeping the RTX 5060 Ti GPU free for SM 12.0 polytope training kernels (`BlackwellFusedRoPE`, `BlackwellFusedSwiGLU`, `BlackwellDualVortexRMSNorm`, `BlackwellFusedCrossEntropy`, and `DebiasedE8ProductVoronoiRouter`).
 
-## 5. Stage 5: Machine-Checked Lean 4 Theorems (`lean/MotivicDeligneMalgrangeSlopeProof.lean`)
+## 5. Stage 5: Lean 4 Theorems (`lean/MotivicDeligneMalgrangeSlopeProof.lean`)
 Verified under `lean -j 1 lean/MotivicDeligneMalgrangeSlopeProof.lean` and `scripts/verify_mathlib_proof_integrity.py --all --strict`:
 - **`subbundle_rank_le_total`:** Machine-checked structural invariant in `lean/MotivicDeligneMalgrangeSlopeProof.lean` (`0 sorry`, `import Init`).
 - **`slope_den_pos`:** Machine-checked structural invariant in `lean/MotivicDeligneMalgrangeSlopeProof.lean` (`0 sorry`, `import Init`).

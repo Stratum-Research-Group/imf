@@ -73,10 +73,10 @@ The interactive visualizer `docs/visualizers/condensed_stone_spectrum.html` feat
 
 ## 5. Horizon Sign-Off & Ledger Parity
 
-| Metric | Certified State | Target Horizon |
+| Metric | Measured State | Target Horizon |
 | :--- | :--- | :--- |
 | **Cumulative Deductive Steps** | **2,450,000,000** | 32,000,000,000 |
-| **Blocks Sealed** | **2,450 Blocks** (Blocks 1–2450) | 32,000 Blocks |
+| **Blocks Logged** | **2,450 Blocks** (Blocks 1–2450) | 32,000 Blocks |
 | **Global Completion** | **7.6563%** | 100.0% |
 | **Lean 4 Proofs** | `0 sorry`, `0 axioms` | Enforced |
 | **Dual-Push Sync** | Lockstep parity across GitLab & GitHub | Active |

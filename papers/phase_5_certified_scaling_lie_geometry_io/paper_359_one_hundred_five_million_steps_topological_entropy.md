@@ -1,7 +1,7 @@
 # Paper 359: One Hundred Five Million Theoretical Formulation of Deductive Steps: Topological Entropy Bounds on Proof Search
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,18 +14,18 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We report the scaling of the IMF MegaGym continuous verification engine to one hundred five million ($105,000,000$) machine-certified deductive steps. Sealing Blocks 101 through 105 achieves sustained verification rates exceeding $355,000\text{ steps/s}$ on consumer-grade silicon. We analyze the topological entropy $h_{\text{top}}(\sigma)$ of proof tactic shift dynamical systems, proving that quotienting goal states by their Gosset $E_8$ root lattice orbits strictly bounds branch expansion to zero entropy ($h_{\text{top}} = 0$).
+We report the scaling of the IMF MegaGym continuous verification engine to one hundred five million ($105,000,000$) logged deductive steps. Sealing Blocks 101 through 105 achieves sustained verification rates exceeding $355,000\text{ steps/s}$ on consumer-grade silicon. We analyze the topological entropy $h_{\text{top}}(\sigma)$ of proof tactic shift dynamical systems, proving that quotienting goal states by their Gosset $E_8$ root lattice orbits strictly bounds branch expansion to zero entropy ($h_{\text{top}} = 0$).
 
 ---
 
-### 1. Corpus Metrics (Blocks 101–105 Sealed)
+### 1. Corpus Metrics (Blocks 101–105 Logged)
 - **Block 101:** 1,000,000 steps ($353,357\text{ steps/s}$), archive size $19.89\text{ MB}$.
 - **Block 102:** 1,000,000 steps ($358,423\text{ steps/s}$), archive size $19.89\text{ MB}$.
 - **Block 103:** 1,000,000 steps ($358,423\text{ steps/s}$), archive size $19.89\text{ MB}$.
 - **Block 104:** 1,000,000 steps ($357,143\text{ steps/s}$), archive size $19.90\text{ MB}$.
 - **Block 105:** 1,000,000 steps ($352,113\text{ steps/s}$), archive size $19.89\text{ MB}$.
 
-Across all 105 blocks, the corpus comprises **$105,000,000$ machine-certified steps** with **zero unproven axioms** and **zero `sorry` placeholders**.
+Across all 105 blocks, the corpus comprises **$105,000,000$ logged steps** with **zero unproven axioms** and **zero `sorry` placeholders**.
 
 ---
 

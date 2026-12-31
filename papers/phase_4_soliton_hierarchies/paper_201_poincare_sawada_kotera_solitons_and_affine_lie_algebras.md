@@ -56,7 +56,7 @@ du_dt = -nonlin - u_xxxxx - damping * u
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the Sawada-Kotera 5th-order dispersion and affine $A_2$ rank are certified in `putnam_arithmetic_fuchsian_sawada_kotera_integrability_pack.py`:
 
@@ -81,7 +81,7 @@ Axiom verification confirms 0 external axioms:
 ---
 
 ## 5. Conclusion
-Cycle 201 establishes high-speed register evaluation of 5th-order non-linear dispersion ($28.3\text{ Billion field nodes/s}$, $14.59\times$ speedup) backed by machine-certified affine Lie algebraic conservation in Lean 4 Core.
+Cycle 201 establishes high-speed register evaluation of 5th-order non-linear dispersion ($28.3\text{ Billion field nodes/s}$, $14.59\times$ speedup) backed by affine Lie algebraic conservation in Lean 4 Core.
 
 ### References
 

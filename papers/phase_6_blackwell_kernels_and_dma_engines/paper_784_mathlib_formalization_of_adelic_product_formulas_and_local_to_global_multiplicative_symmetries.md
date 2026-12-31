@@ -5,7 +5,7 @@
 **Paper Type:** Formal Verification & Interactive Theorem Proving  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Certified in Lean 4 Mathlib (0 sorry, standard axioms)  
+**Status:** Lean 4 Mathlib formalisation (0 sorry, standard axioms)  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---
@@ -15,7 +15,7 @@ We present the formal machine verification in Lean 4 Mathlib of **Adelic Product
 
 ---
 
-### 1. Certified Theorems and Proof Architecture
+### 1. Theorem List and Proof Architecture
 
 #### Theorem 1: Archimedean Multiplicativity
 ```lean

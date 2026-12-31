@@ -84,7 +84,7 @@ $$
 Over the entire 100,000-step trajectory, the proof engine achieved:
 - **0 backtracks or failed sub-goals**
 - **0 unverified axioms or `sorry` tokens**
-- **Sustained rate of $8.0$ certified theorems per second**
+- **Sustained rate of $8.0$ theorem statements per second (logged)**
 
 This stability is a direct mathematical consequence of IMF’s **Lie-group state space ($R \in SO(N)$)**:
 $$

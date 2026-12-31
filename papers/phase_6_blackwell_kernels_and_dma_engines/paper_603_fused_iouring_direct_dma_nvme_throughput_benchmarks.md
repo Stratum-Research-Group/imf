@@ -14,7 +14,7 @@
 We report physical host benchmarks of fused io_uring vector scatter-gather page hydration and zero-copy checkpoint restoration, showing sustained non-contiguous page hydration exceeding 21 GB/s and sub-200 microsecond latency for multi-megabyte cognitive state buffers.
 
 ### 1. Introduction and Architectural Framing
-The scaling of autonomous machine epistemology demands uncompromised grounding in physical silicon and machine-verified algebraic invariants. At 290 million certified steps, the interaction between warp-synchronous tensor processing, direct-DMA kernel bypass, and Lean 4 formal deduction achieves asymptotic convergence.
+The scaling of autonomous machine epistemology demands uncompromised grounding in physical silicon and algebraic invariants. At 290 million certified steps, the interaction between warp-synchronous tensor processing, direct-DMA kernel bypass, and Lean 4 formal deduction achieves asymptotic convergence.
 
 ### 2. Methodological Realization
 In this treatise, we establish the mathematical and microarchitectural formulations governing continuous deductive scaling. Hardware execution harnesses `csrc/` CUDA and C++ kernels, while formal invariants are verified via `lean_pilot/` in Lean 4 with Mathlib.

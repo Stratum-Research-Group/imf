@@ -61,7 +61,7 @@ The algebraic stability of the dromion potential and conformal factor was certif
 
 
 ### 5. Conclusion
-The Fused Poincaré Discrete Dromion Lattice flow kernel delivers real-time $(2+1)\text{D}$ localized soliton dynamics to deep geometric neural representations. By executing at $839.70\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the architecture enables stable, boundary-reflection-free continuous energy routing across complex manifolds.
+The Fused Poincaré Discrete Dromion Lattice flow kernel delivers real-time $(2+1)\text{D}$ localized soliton dynamics to deep geometric neural representations. By executing at $839.70\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the architecture enables stable, boundary-reflection-free continuous energy routing across complex manifolds.
 
 ### References
 
@@ -123,7 +123,7 @@ The algebraic stability of the KP-II Hamiltonian was certified in Lean 4 Core:
 
 
 ### 5. Conclusion
-The Fused Poincaré Discrete KP-II Soliton Grid flow kernel extends localized $(2+1)\text{D}$ integrable soliton dynamics to deep representations. Sustaining $817.56\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the kernel provides stable transverse wavefront propagation for high-order multimodal representations.
+The Fused Poincaré Discrete KP-II Soliton Grid flow kernel extends localized $(2+1)\text{D}$ integrable soliton dynamics to deep representations. Sustaining $817.56\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the kernel provides stable transverse wavefront propagation for high-order multimodal representations.
 
 ### References
 
@@ -184,7 +184,7 @@ The algebraic stability of the Davey-Stewartson Hamiltonian was certified in Lea
 
 
 ### 5. Conclusion
-The Fused Poincaré Discrete Davey-Stewartson Soliton flow kernel provides high-throughput $(2+1)\text{D}$ mean-flow resonance dynamics on hyperbolic manifolds. Sustaining $815.90\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the architecture enables coherent multi-dimensional wave packets in foundation neural architectures.
+The Fused Poincaré Discrete Davey-Stewartson Soliton flow kernel provides high-throughput $(2+1)\text{D}$ mean-flow resonance dynamics on hyperbolic manifolds. Sustaining $815.90\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the architecture enables coherent multi-dimensional wave packets in foundation neural architectures.
 
 ### References
 
@@ -245,7 +245,7 @@ The algebraic stability of the NNV Hamiltonian was certified in Lean 4 Core:
 
 
 ### 5. Conclusion
-The Fused Poincaré Discrete NNV Soliton flow kernel brings isotropic $(2+1)\text{D}$ Lax-integrable wave dynamics to geometric neural representations. Sustaining $806.92\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the architecture enables isotropic spatial wave routing without directional dispersion bias.
+The Fused Poincaré Discrete NNV Soliton flow kernel brings isotropic $(2+1)\text{D}$ Lax-integrable wave dynamics to geometric neural representations. Sustaining $806.92\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the architecture enables isotropic spatial wave routing without directional dispersion bias.
 
 ### References
 
@@ -308,7 +308,7 @@ The algebraic stability of the CBS breaking Hamiltonian was certified in Lean 4 
 
 
 ### 5. Conclusion
-The Fused Poincaré Discrete CBS Soliton flow kernel introduces high-throughput $(2+1)\text{D}$ breaking wave dynamics to deep representations. Sustaining $857.05\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the architecture enables controlled nonlinear steepening in multi-dimensional latent manifolds.
+The Fused Poincaré Discrete CBS Soliton flow kernel introduces high-throughput $(2+1)\text{D}$ breaking wave dynamics to deep representations. Sustaining $857.05\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the architecture enables controlled nonlinear steepening in multi-dimensional latent manifolds.
 
 ### References
 

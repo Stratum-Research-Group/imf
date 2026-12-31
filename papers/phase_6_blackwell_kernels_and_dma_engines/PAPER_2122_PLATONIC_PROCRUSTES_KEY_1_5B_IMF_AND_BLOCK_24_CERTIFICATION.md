@@ -1,4 +1,4 @@
-# Paper 2122 — Platonic Procrustes Key Alignment, 1.5B `.imf` v2 Inference, and Block 24 Certification
+# Paper 2122 — Platonic Procrustes Key Alignment, 1.5B `.imf` v2 Inference, and Block 24 Seal
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** 2026-12-02  

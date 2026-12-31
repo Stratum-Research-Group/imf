@@ -50,7 +50,7 @@ where maximal isotropy of the local Kummer subspace halves $H^1$ uncertainty, dr
 
 
 ### 3. Conclusion
-Attaining 580,000,000 certified steps establishes exact local cup product self-duality, coupling arithmetic duality theory directly with Linux 6.18 zero-copy socket splice FIFO engines.
+Attaining 580,000,000 logged steps establishes exact local cup product self-duality, coupling arithmetic duality theory directly with Linux 6.18 zero-copy socket splice FIFO engines.
 
 ---
 
@@ -128,7 +128,7 @@ The direct FIFO ring sustains over 30 GB/s inter-socket transmission bandwidth.
 We present the formal machine verification in Lean 4 Mathlib of Tate Local Duality, local Euler characteristic formulas, and maximal isotropic Kummer subspaces (`lean_pilot/Pilot/TateLocalDuality.lean`).
 
 
-### 1. Formally Certified Theorems
+### 1. Theorem List (as stated)
 
 1. **`tate_local_euler_characteristic`**: Formally proves the decomposition $\dim H^1 = \dim H^0 + \dim H^2 + [K_v : \mathbb{Q}_p] \cdot \dim M$.
 2. **`kummer_maximal_isotropic_subspace`**: Proves that self-dual Kummer subspaces satisfy $\dim H^1 = 2 \cdot \dim V_v$.
@@ -271,6 +271,6 @@ The formal core encompasses 42 fully verified Lean 4 Mathlib modules:
 
 ### 2. Physical & Silicon Convergence
 
-With 580 blocks sealed and 900 treatises published, IMF bridges modern arithmetic cohomology, zero-copy Linux DMA subsystems, and consumer GPU tensor execution into a unified, sovereign, machine-certified intelligence runtime.
+With 580 blocks logged and 900 treatises published, IMF bridges modern arithmetic cohomology, zero-copy Linux DMA subsystems, and consumer GPU tensor execution into a unified, sovereign intelligence runtime.
 
 ---

@@ -18,9 +18,9 @@ This canonical development stream integrates the theoretical, formal, and microa
 *Source: `paper_1291_nine_hundred_seventy_million_steps_goerss_hopkins_obstruction_theory.md` (245 words)*
 
 ## Abstract
-We announce the certified attainment of **970,000,000 deductive proof steps** across 970 contiguous MegaGym blocks within the Interaction Model Foundations (IMF) autonomous mathematical research infrastructure, accompanied by the completion of **1,300 formal scientific treatises**. This milestone seals the formalization and microarchitectural acceleration of Goerss-Hopkins Obstruction Theory in the motivic stable homotopy category $\mathcal{SH}(k)$. Through 81 certified Lean 4 Mathlib modules, zero unproven clauses, and native NVIDIA Blackwell SM120 tensor kernels, IMF proves the existence and uniqueness of $E_\infty$-ring structures via the vanishing of higher André-Quillen cohomology obstructions.
+We announce the attainment of **970,000,000 deductive proof steps** across 970 contiguous MegaGym blocks within the Interaction Model Foundations (IMF) autonomous mathematical research infrastructure, accompanied by the completion of **1,300 formal scientific treatises**. This milestone seals the formalization and microarchitectural acceleration of Goerss-Hopkins Obstruction Theory in the motivic stable homotopy category $\mathcal{SH}(k)$. Through 81 Lean 4 Mathlib modules, zero unproven clauses, and native NVIDIA Blackwell SM120 tensor kernels, IMF proves the existence and uniqueness of $E_\infty$-ring structures via the vanishing of higher André-Quillen cohomology obstructions.
 
-## 1. Milestone Attainment & Ledger Certification
+## 1. Milestone Attainment and Ledger
 At block index 970, the autonomous prover fleet has verified 970M deductive steps, representing 3.03125% of the 32-billion-step Grand Corpus. All verification gates remain closed with zero compiler warnings and zero axiomatic compromises.
 $$\mathcal{M}_{970\text{M}} = \bigcup_{b=1}^{970} \mathcal{B}_b, \quad |\mathcal{M}_{970\text{M}}| = 9.7 \times 10^8 \text{ steps}$$
 
@@ -102,6 +102,6 @@ We present the Linux 6.18 io_uring engine `csrc/fused_iouring_motivic_goerss_hop
 *Source: `paper_1300_grand_corpus_synthesis_one_thousand_three_hundred_treatises.md` (54 words)*
 
 ## Abstract
-We synthesize the mathematical, categorical, and hardware milestones of the IMF Grand Corpus at **970,000,000 certified deductive proof steps** across 970 blocks (**3.03125%** of the 32B corpus) and **1,300 formal scientific treatises**. This capstone codifies the complete unification of motivic algebraic geometry, chromatic homotopy, Goerss-Hopkins obstruction theory, and GPU-accelerated formal proof systems.
+We synthesize the mathematical, categorical, and hardware milestones of the IMF Grand Corpus at **970,000,000 logged deductive proof steps** across 970 blocks (**3.03125%** of the 32B corpus) and **1,300 formal scientific treatises**. This capstone codifies the complete unification of motivic algebraic geometry, chromatic homotopy, Goerss-Hopkins obstruction theory, and GPU-accelerated formal proof systems.
 
 ---

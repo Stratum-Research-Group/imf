@@ -61,7 +61,7 @@ where $W$ is the array width and $\xi$ is the magnetic penetration depth, the ba
 
 ## 3. Lean 4 Formal Verification (Zero Axioms)
 
-The core algebraic foundations of chiral edge velocity non-zero propagation ($v > 0$), topological defect orthogonality ($\langle L | V | R \rangle = 0$), and bulk-boundary invariant integer conservation are formally certified in Lean 4 with strictly zero axioms in `imf/topological_edge_pipeline.py`.
+The core algebraic foundations of chiral edge velocity non-zero propagation ($v > 0$), topological defect orthogonality ($\langle L | V | R \rangle = 0$), and bulk-boundary invariant integer conservation are in Lean 4 with strictly zero axioms in `imf/topological_edge_pipeline.py`.
 
 ### References
 

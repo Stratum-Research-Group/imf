@@ -2,10 +2,10 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
-**Paper Type:** Machine-Certified Formal Proof (Lean 4 + Mathlib)  
+**Paper Type:** Formal Proof Draft (Lean 4 + Mathlib)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Evidence Included — Machine-Certified in Mathlib (0 sorry)  
+**Status:** Evidence Included — Lean formalisation (0 sorry)  
 **Verification Level:** Lean 4 v4.33.1 + Mathlib v4.33.1, no `sorry`, axioms: `propext`, `Classical.choice`, `Quot.sound` (`lean_pilot/Pilot/GroupInvariants.lean`)  
 
 ---
@@ -14,12 +14,12 @@
 We formalize and machine-certify in Mathlib the fundamental Lagrange subgroup divisibility theorem $|H| \mid |G|$ and the order exponentiation identity $g^{|G|} = 1$ for all elements in a finite group $G$, establishing algebraic subgroup boundaries for discrete cognitive routing lattices.
 
 ### 1. Introduction and Architectural Framing
-The scaling of autonomous machine epistemology demands uncompromised grounding in physical silicon and machine-verified algebraic invariants. At 290 million certified steps, the interaction between warp-synchronous tensor processing, direct-DMA kernel bypass, and Lean 4 formal deduction achieves asymptotic convergence.
+The scaling of autonomous machine epistemology demands uncompromised grounding in physical silicon and algebraic invariants. At 290 million certified steps, the interaction between warp-synchronous tensor processing, direct-DMA kernel bypass, and Lean 4 formal deduction achieves asymptotic convergence.
 
 ### 2. Methodological Realization
 In this treatise, we establish the mathematical and microarchitectural formulations governing continuous deductive scaling. Hardware execution harnesses `csrc/` CUDA and C++ kernels, while formal invariants are verified via `lean_pilot/` in Lean 4 with Mathlib.
 
-### 3. Machine-Certified Proof in Lean 4 + Mathlib
+### 3. Proof in Lean 4 + Mathlib
 Formalized in `lean_pilot/Pilot/GroupInvariants.lean` without axioms beyond core:
 
 ```lean

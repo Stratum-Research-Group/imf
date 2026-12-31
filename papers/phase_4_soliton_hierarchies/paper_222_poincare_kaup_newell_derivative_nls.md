@@ -2,7 +2,7 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase IV: Integrable Soliton Hierarchies (Discrete Poincaré Flows)  
-**Paper Type:** GPU Kernel Design + Machine-Certified Proof  
+**Paper Type:** GPU Kernel Design + Formal Proof Draft  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Theoretical Draft — No Machine Proof or Benchmark in Text  
@@ -16,7 +16,7 @@
 ### Abstract
 We formulate and accelerate the Kaup-Newell (KN) derivative nonlinear Schrödinger equation within the Poincaré hyperbolic half-space $\mathbb{H}^n$. Modeling circularly polarized nonlinear Alfvén waves in magnetized plasmas and sub-picosecond optical pulses, the Kaup-Newell equation features a derivative cubic nonlinearity:
 $$i u_t + u_{xx} + i (|u|^2 u)_x = 0$$
-where $u(x, t) = u_r + i u_i$ is the complex wave envelope. In flat space, the derivative nonlinearity causes self-steepening and optical shock formation. When coupled to the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the spatial derivatives are rescaled by $y^{-2}$, inducing asymptotic boundary regularization and preserving the infinite hierarchy of conservation laws. We develop a high-throughput Triton GPU kernel updating 524,288 lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti confirm a **$24.52\times$ speedup** over PyTorch ($11.71\,\mu\text{s}$ per step, throughput of **$89,524.40\text{M variables/sec}$**, error $< 2.98 \times 10^{-8}$). Dispersion orders and derivative power invariants are formally certified in Lean 4 without external axioms.
+where $u(x, t) = u_r + i u_i$ is the complex wave envelope. In flat space, the derivative nonlinearity causes self-steepening and optical shock formation. When coupled to the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the spatial derivatives are rescaled by $y^{-2}$, inducing asymptotic boundary regularization and preserving the infinite hierarchy of conservation laws. We develop a high-throughput Triton GPU kernel updating 524,288 lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti confirm a **$24.52\times$ speedup** over PyTorch ($11.71\,\mu\text{s}$ per step, throughput of **$89,524.40\text{M variables/sec}$**, error $< 2.98 \times 10^{-8}$). Dispersion orders and derivative power invariants are in Lean 4 without external axioms.
 
 ---
 
@@ -43,7 +43,7 @@ Tested on 524,288 nodes (1,048,576 real and imaginary field variables):
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_kn_pack.py`:
 - Envelope field components $= 2$,

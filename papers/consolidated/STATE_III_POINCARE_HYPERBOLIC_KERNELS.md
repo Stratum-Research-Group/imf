@@ -17,7 +17,7 @@ This authoritative treatise consolidates all theoretical breakthroughs, microarc
 
 ### Paper 135 Compendium Of 18 Scientific And Systems Discoveries At 50M
 ***Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)...*
 

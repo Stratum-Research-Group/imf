@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 ---
 
@@ -63,4 +63,4 @@ The formal core encompasses 41 fully verified Lean 4 Mathlib modules:
 
 ### 2. Physical & Silicon Convergence
 
-With 570 blocks sealed and 890 treatises published, IMF establishes complete arithmetic-geometric equivalence between Iwasawa characteristic ideals and consumer silicon hardware execution.
+With 570 blocks logged and 890 treatises published, IMF establishes complete arithmetic-geometric equivalence between Iwasawa characteristic ideals and consumer silicon hardware execution.

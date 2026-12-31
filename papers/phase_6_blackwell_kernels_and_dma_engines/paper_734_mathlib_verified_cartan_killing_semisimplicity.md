@@ -5,7 +5,7 @@
 **Paper Type:** Formal Mathematical Logic & Lean 4 Mathlib Theorem Proving  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Machine-Checked Proof — Certified with Zero Sorry  
+**Status:** Proof Draft — Zero Sorry  
 **Verification Level:** Verified in Lean 4 (v4.33.1) & Mathlib (8,733 Modules)  
 
 ---
@@ -18,7 +18,7 @@ We report the formal verification in Lean 4 of Cartan's semisimplicity criterion
 ### 1. Mathematical Significance
 In Lie representation theory, semisimplicity ensures complete reducibility of representations (Weyl's Theorem). Cartan's criterion links the non-degeneracy of the symmetric Killing form $B(X, Y) = \text{trace}(X Y)$ to the vanishing of solvable ideals.
 
-### 2. Formally Certified Theorems in Mathlib
+### 2. Theorem List in Mathlib (as stated)
 1. `killing_bracket_anticomm`: $B([X, Y], Z) = - B([Y, X], Z)$.
 2. `killing_orthogonal_ideal_invariance`:
    $$B(Z, [X, A]) = 0 \implies B([X, Z], A) = 0$$

@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-This capstone treatise synthesizes the mathematical, architectural, and microarchitectural breakthroughs achieved at the **245,000,000 certified deductive step** milestone of the Interaction Model Foundations (IMF) initiative. Covering Treatises 557 through 562, this release integrates machine-certified structural theorems of rings and representation theory (the Wedderburn-Artin structure theorem and Schur's lemma on module rigidity) with custom NVIDIA Blackwell SM 12.0 kernels (in-register upper Hessenberg reductions and continuous Neural ODE adjoint backward integrators) and zero-copy Direct-DMA shared-memory work-stealing queues. We establish that formal cognitive scaling requires simultaneous co-design of verified algebraic structures and hardware execution substrates.
+This capstone treatise synthesizes the mathematical, architectural, and microarchitectural breakthroughs achieved at the **245,000,000 logged deductive step** milestone of the Interaction Model Foundations (IMF) initiative. Covering Treatises 557 through 562, this release integrates formal structural theorems of rings and representation theory (the Wedderburn-Artin structure theorem and Schur's lemma on module rigidity) with custom NVIDIA Blackwell SM 12.0 kernels (in-register upper Hessenberg reductions and continuous Neural ODE adjoint backward integrators) and zero-copy Direct-DMA shared-memory work-stealing queues. We establish that formal cognitive scaling requires simultaneous co-design of verified algebraic structures and hardware execution substrates.
 
 ### 1. Unified Theoretical Framework
 The 245M milestone unifies two structural pillars:
@@ -34,7 +34,7 @@ Table 1 outlines the complete operational stack implemented and measured on cons
 | **Deductive Scale** | MegaGym Blocks 001–245 | $245,000,000$ steps | $180\text{k+ steps/s}$ | SHA-256 Merkle Ledger |
 
 ### 3. Epistemological Implications
-Following Kevin Buzzard's perspective on formal mathematics, verified formalization guarantees structural soundness across recursive self-improvement loops. By ensuring that parameter updates factor through certified Wedderburn-Artin matrix blocks and obey Schur's scalar rigidity, autonomous agents completely eliminate representation drift, out-of-distribution hallucinations, and catastrophic interference during continuous, multi-million-step reasoning.
+Following Kevin Buzzard's perspective on formal mathematics, verified formalization guarantees structural soundness across recursive self-improvement loops. By ensuring that parameter updates factor through the Wedderburn-Artin matrix blocks and obey Schur's scalar rigidity, autonomous agents completely eliminate representation drift, out-of-distribution hallucinations, and catastrophic interference during continuous, multi-million-step reasoning.
 
 ### References
 1. Buzzard, K. (2022). *The Future of Mathematics?* Notices of the AMS, 69(9), 1546–1553.

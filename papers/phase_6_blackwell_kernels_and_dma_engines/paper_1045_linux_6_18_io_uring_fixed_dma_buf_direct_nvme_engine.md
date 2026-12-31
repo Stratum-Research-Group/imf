@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We present `csrc/fused_iouring_fixed_dma_buf_direct_nvme.cpp`, a high-throughput Linux 6.18 storage streaming engine leveraging pre-registered fixed DMA buffers (`IORING_REGISTER_BUFFERS`).
 

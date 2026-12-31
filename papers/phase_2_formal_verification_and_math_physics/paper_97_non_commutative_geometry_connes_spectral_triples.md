@@ -49,7 +49,7 @@ $$
 ---
 
 ### 3. Machine Certification in Lean 4
-We decompose the non-commutative metric foundations into five machine-certified lemmas in Lean 4.33.1:
+We decompose the non-commutative metric foundations into five lemmas in Lean 4.33.1:
 1. **Dirac Commutator Bounded Triangle Inequality**: $\|[D, f + g]\| \le \|[D, f]\| + \|[D, g]\|$.
 2. **Adjoint Commutator Involution**: $[D, f]^* = -[D, f^*]$ for self-adjoint $D = D^*$.
 3. **Dixmier Trace Dimension Linearization**: Exact scaling of trace invariants under tensor products.

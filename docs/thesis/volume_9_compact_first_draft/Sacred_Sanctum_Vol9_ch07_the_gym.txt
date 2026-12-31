@@ -34,7 +34,7 @@ endpoint code:
 These strings are computed from nothing. They also disagree with
 the committed manifest the same handler reads: the manifest as
 committed at this pin (a static repository artifact, not a
-measurement of live deployment state) carries 5,600 sealed blocks
+measurement of live deployment state) carries 5,600 blocks recorded as sealed
 and 5,600,000,000 logged steps, figures the literal's
 "11,000,000 certified steps" matches in neither field. The
 certification surface is decoupled from the certifying machinery
@@ -68,7 +68,7 @@ The eight stages, as implemented (all IMF @ d35ba310):
      then prints "Dynamic lake discovery matches sealed boundary
      (Block 5600)" - a success message with no comparison behind
      it. FM-3 observed exactly this: success printed in a run
-     where the stage had read 5,600 sealed blocks from the
+     where the stage had read 5,600 blocks recorded as sealed from the
      manifest and globbed 75 partition files, without validating
      any mapping between the two. Whether those numbers SHOULD
      correspond under some partition scheme is precisely the

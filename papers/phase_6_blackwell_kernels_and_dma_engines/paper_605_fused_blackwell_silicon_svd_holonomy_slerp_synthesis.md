@@ -14,7 +14,7 @@
 We synthesize the hardware performance characteristics of three fused Blackwell SM 12.0 kernels executing on NVIDIA GeForce RTX 5060 Ti hardware: in-register Hestenes-Stiefel polar SVD (5.8 MOps/s), spinor Berry phase holonomy (159.5 MOps/s), and quaternionic Clifford SLERP (27,302 M Rotors/s).
 
 ### 1. Introduction and Architectural Framing
-The scaling of autonomous machine epistemology demands uncompromised grounding in physical silicon and machine-verified algebraic invariants. At 290 million certified steps, the interaction between warp-synchronous tensor processing, direct-DMA kernel bypass, and Lean 4 formal deduction achieves asymptotic convergence.
+The scaling of autonomous machine epistemology demands uncompromised grounding in physical silicon and algebraic invariants. At 290 million certified steps, the interaction between warp-synchronous tensor processing, direct-DMA kernel bypass, and Lean 4 formal deduction achieves asymptotic convergence.
 
 ### 2. Methodological Realization
 In this treatise, we establish the mathematical and microarchitectural formulations governing continuous deductive scaling. Hardware execution harnesses `csrc/` CUDA and C++ kernels, while formal invariants are verified via `lean_pilot/` in Lean 4 with Mathlib.

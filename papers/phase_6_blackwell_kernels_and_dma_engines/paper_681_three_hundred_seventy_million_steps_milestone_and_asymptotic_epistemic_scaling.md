@@ -1,4 +1,4 @@
-# Paper 681: Three Hundred Seventy Million Certified Steps Milestone and Asymptotic Epistemic Scaling
+# Paper 681: Three Hundred Seventy Million Logged Steps Milestone and Asymptotic Epistemic Scaling
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -23,7 +23,7 @@ We profile deduplicated proof structures across 370 shards, demonstrating that t
 Hardware telemetry on Blackwell SM 12.0 architecture demonstrates sustained 314,000+ deductive steps per second, corroborating theoretical throughput boundaries established in prior monographs.
 
 ### 4. Conclusion and Architectural Integration
-This milestone validates the feasibility of achieving the grand target of 32 Billion certified steps, establishing IMF as an empirical paradigm for autonomous mathematical discovery.
+This milestone validates the feasibility of achieving the grand target of 32 Billion logged steps, establishing IMF as an empirical paradigm for autonomous mathematical discovery.
 
 ---
 *Infinite Mathematical Foundations (IMF) Research Series — Stratum Research Group (2026)*

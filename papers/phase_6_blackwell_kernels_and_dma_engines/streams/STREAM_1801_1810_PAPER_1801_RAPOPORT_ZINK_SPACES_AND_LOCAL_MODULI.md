@@ -5,8 +5,8 @@
 **Paper Type:** Theoretical Monograph & Hardware-Accelerated Microbenchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Evidence Included — Machine-Certified in Lean 4 Core (0 sorry, 0 non-standard axioms)  
-**Verification Level:** Machine-Certified Formal Proof (Lean 4 Core, 0 sorry, 0 custom axioms)  
+**Status:** Evidence Included — Lean 4 Core formalisation (0 sorry, 0 non-standard axioms)  
+**Verification Level:** Formal Proof (Lean 4 Core, 0 sorry, 0 custom axioms)  
 
 ---
 
@@ -78,7 +78,7 @@ On physical silicon (NVIDIA Blackwell SM 12.0 / RTX 5060 Ti):
 
 ## 5. Verified Physical Invariant & Formal Kernel Grounding
 
-### 5.1 Machine-Checked Formal Verification in Lean 4
+### 5.1 Formal Verification in Lean 4
 The foundational theorems governing Rapoport-Zink spaces are formalized and compiled in `lean/MotivicLanglandsRapoportZinkSpacesProof.lean` with **0 sorry** and **0 unproven axioms**:
 - `rz_rigid_dim_bounded`: Proves $\dim(\mathcal{M}^{\mathrm{rig}}) \le \mathrm{height}(\mathbb{X}) \cdot \dim(\mathbb{X})$.
 - `newton_slope_bounded`: Proves that all isogeny slopes satisfy $\lambda = \mathrm{num}/\mathrm{den} \le 1$.

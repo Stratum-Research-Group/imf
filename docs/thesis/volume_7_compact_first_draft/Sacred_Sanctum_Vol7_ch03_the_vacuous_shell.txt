@@ -32,7 +32,7 @@ because the file is short and its shortness is the evidence:
     import Mathlib.Algebra.Order.Ring.Defs
 
     /-!
-    # Machine-Certified Bijective Isometry and Determinant Preservation
+    # Bijective Isometry and Determinant Preservation
       in Cayley Maps
 
     Formal verification in Lean 4 proving that the rational Cayley
@@ -66,7 +66,7 @@ because the file is short and its shortness is the evidence:
 
     end IMF.CayleyUnitarity
 
-The docstring claims machine-certified verification of the rational
+The docstring claims verification of the rational
 Cayley transform, of skew-symmetric Lie algebra generators, of
 orthogonality, and of exact determinant preservation. The code contains
 no matrix, no skew-symmetry hypothesis, no transform, and no

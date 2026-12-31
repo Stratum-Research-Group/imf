@@ -56,7 +56,7 @@ The algebraic stability of the CBS breaking Hamiltonian was certified in Lean 4 
 ---
 
 ### 5. Conclusion
-The Fused Poincaré Discrete CBS Soliton flow kernel introduces high-throughput $(2+1)\text{D}$ breaking wave dynamics to deep representations. Sustaining $857.05\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the architecture enables controlled nonlinear steepening in multi-dimensional latent manifolds.
+The Fused Poincaré Discrete CBS Soliton flow kernel introduces high-throughput $(2+1)\text{D}$ breaking wave dynamics to deep representations. Sustaining $857.05\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the architecture enables controlled nonlinear steepening in multi-dimensional latent manifolds.
 
 ### References
 

@@ -1,8 +1,8 @@
-# Paper 297: Machine-Certified Unbiased Expectation Theorems for Sub-Bit Polytope Quantization Schemes
+# Paper 297: Unbiased Expectation Theorems for Sub-Bit Polytope Quantization Schemes
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
-**Paper Type:** Machine-Certified Formal Proof (Lean 4)  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Paper Type:** Formal Proof Draft (Lean 4)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Evidence Included — Not Independently Reviewed  
@@ -11,7 +11,7 @@
 ---
 
 ### Abstract
-Aggressive parameter quantization often introduces asymmetric bias into weight distributions, causing systematic activation drift and degraded language modeling perplexity. We present a machine-certified constructive proof in Lean 4 establishing that centroid antipodal symmetry across the 4,096 Matryoshka cross-polytope chambers guarantees an exact zero-mean expectation for the quantization error: $\mathbb{E}[Q(x) - x] = 0$.
+Aggressive parameter quantization often introduces asymmetric bias into weight distributions, causing systematic activation drift and degraded language modeling perplexity. We present a constructive proof in Lean 4 establishing that centroid antipodal symmetry across the 4,096 Matryoshka cross-polytope chambers guarantees an exact zero-mean expectation for the quantization error: $\mathbb{E}[Q(x) - x] = 0$.
 
 ---
 

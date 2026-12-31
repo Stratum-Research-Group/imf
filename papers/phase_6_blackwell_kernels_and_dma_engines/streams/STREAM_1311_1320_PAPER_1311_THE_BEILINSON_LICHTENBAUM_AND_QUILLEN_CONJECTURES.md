@@ -5,7 +5,7 @@
 **Phase Context:** Phase 6: Blackwell Kernels, io_uring DMA Engines, and Trans-Billion Motivic Homotopy  
 **Stream Designation:** `STREAM_1311_1320`  
 **Covered Papers:** Papers 1311–1320  
-**Cumulative Prover Telemetry:** 2,150,000,000 Certified Proof Steps (2,150 Sealed Blocks / 6.719% Grand Horizon)  
+**Cumulative Prover Telemetry:** 2,150,000,000 Logged Proof Steps (2,150 Logged Blocks / 6.719% Grand Horizon)  
 
 ---
 
@@ -23,7 +23,7 @@ Development Stream 1311–1320 consolidates the formal verification of the Beili
 *Source: `paper_1311_the_beilinson_lichtenbaum_isomorphism_and_weight_truncations.md`*
 
 ## Abstract
-We codify the machine-verified proof of the Beilinson-Lichtenbaum conjecture in `Pilot.MotivicBeilinsonLichtenbaum`. We show that motivic cohomology with mod $l$ coefficients computes étale cohomology up to the diagonal $p \le q$.
+We codify the proof of the Beilinson-Lichtenbaum conjecture in `Pilot.MotivicBeilinsonLichtenbaum`. We show that motivic cohomology with mod $l$ coefficients computes étale cohomology up to the diagonal $p \le q$.
 
 #### Formal Invariant 1311.1 (Diagonal Weight Preservation)
 For all smooth varieties $X$ over a field $k$ containing $1/l$:
@@ -104,4 +104,4 @@ We analyze `benchmark_warp_coxeter_reflector_sm120.py`. Evaluating simple root r
 *Source: `paper_1320_grand_prover_horizon_2_15_billion_step_scaling_epoch.md`*
 
 ## Abstract
-We consolidate the achievements of the IMF Prover Fleet at **2,150,000,000 certified steps** across 2,150 blocks (**6.71875%** of the 32B grand horizon). With 1,320 papers, 21 formal Lean 4 modules, and 17 Blackwell SM 12.0 benchmarks certified, the infrastructure maintains complete axiomatic purity.
+We consolidate the achievements of the IMF Prover Fleet at **2,150,000,000 logged steps** across 2,150 blocks (**6.71875%** of the 32B grand horizon). With 1,320 papers, 21 formal Lean 4 modules, and 17 Blackwell SM 12.0 benchmarks measured, the infrastructure maintains complete axiomatic purity.

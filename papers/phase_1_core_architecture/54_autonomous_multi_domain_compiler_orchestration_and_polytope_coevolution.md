@@ -133,7 +133,7 @@ theorem metric_strictly_monotonic (g : MetricScale) (reward : Nat) :
   dsimp [updateMetric]
   omega
 
--- Zero Axioms, Zero Sorries Certified
+-- No `sorry`; axiom dependencies recorded in AXIOMS.md
 #print axioms updateMetric
 #print axioms metric_strictly_monotonic
 

@@ -2,7 +2,7 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase IV: Integrable Soliton Hierarchies (Discrete Poincaré Flows)  
-**Paper Type:** GPU Kernel Design + Machine-Certified Proof  
+**Paper Type:** GPU Kernel Design + Formal Proof Draft  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Theoretical Draft — No Machine Proof or Benchmark in Text  
@@ -16,7 +16,7 @@
 ### Abstract
 We establish the Wadati-Konno-Ichikawa (WKI) integrable equation within the Poincaré hyperbolic half-space $\mathbb{H}^n$. Modeling the propagation of transverse loop solitons in flexible elastic filaments, the WKI equation incorporates geometric curvature into a nonlinear dispersive framework:
 $$u_t + \left[ \frac{u_{xx}}{(1 + u_x^2)^{3/2}} \right]_x = 0$$
-where $\kappa = \frac{u_{xx}}{(1 + u_x^2)^{3/2}}$ represents the local Frenet-Serret planar curvature of the filament. In Euclidean space, the denominator $(1 + u_x^2)^{3/2}$ permits multi-valued loop solitons that undergo self-intersection and elastic reflection. When coupled to the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the third-order spatial operator is rescaled by $y^{-3}$, regularizing curvature singularities near horizon boundaries. We develop a high-throughput Triton GPU kernel processing 524,288 lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$14.04\times$ speedup** over PyTorch ($12.27\,\mu\text{s}$ latency, throughput of **$42,719.44\text{M nodes/sec}$**, error $< 1.49 \times 10^{-8}$). Curvature powers and dispersion invariants are formally certified in Lean 4 without external axioms.
+where $\kappa = \frac{u_{xx}}{(1 + u_x^2)^{3/2}}$ represents the local Frenet-Serret planar curvature of the filament. In Euclidean space, the denominator $(1 + u_x^2)^{3/2}$ permits multi-valued loop solitons that undergo self-intersection and elastic reflection. When coupled to the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the third-order spatial operator is rescaled by $y^{-3}$, regularizing curvature singularities near horizon boundaries. We develop a high-throughput Triton GPU kernel processing 524,288 lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$14.04\times$ speedup** over PyTorch ($12.27\,\mu\text{s}$ latency, throughput of **$42,719.44\text{M nodes/sec}$**, error $< 1.49 \times 10^{-8}$). Curvature powers and dispersion invariants are in Lean 4 without external axioms.
 
 ---
 
@@ -40,7 +40,7 @@ Tested on 524,288 lattice nodes:
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_wki_pack.py`:
 - Spatial dimension $= 1$,

@@ -447,7 +447,7 @@ By unifying topological lattice metrics with interactive theorem proving, IMF tr
 
 ## Abstract
 
-We present a unified synthesis of the **Interaction Model Foundations (IMF)** research compendium, spanning 45 technical monographs, machine-verified Lean 4 theorem bases, hardware-fused sub-byte tensor execution, and empirical multi-domain cognitive swarms. We resolve the core epistemological deficiencies of traditional neural architectures—directional conflation, catastrophic forgetting, uncontrolled representation drift, and severe bandwidth throttling—by establishing that foundation intelligence fundamentally resides on compact Riemannian Lie groups ($\text{SO}(d)$) and the extremal kissing configurations of exceptional lattices ($E_8$ Gosset and $\Lambda_{24}$ Leech). We document the verified milestones of the IMF engine: (1) native in-register dequantization achieving $12.8\times$ memory bandwidth elimination; (2) $O(1)$ constant recurrent memory across $>131\text{K}$ context horizons; (3) consumer GPU feasibility for 70-billion parameter models in $10.94\text{ GB}$ VRAM; and (4) complete formal grounding with 29 machine-checked proof modules under zero external axioms.
+We present a unified synthesis of the **Interaction Model Foundations (IMF)** research compendium, spanning 45 technical monographs, Lean 4 theorem bases, hardware-fused sub-byte tensor execution, and empirical multi-domain cognitive swarms. We resolve the core epistemological deficiencies of traditional neural architectures—directional conflation, catastrophic forgetting, uncontrolled representation drift, and severe bandwidth throttling—by establishing that foundation intelligence fundamentally resides on compact Riemannian Lie groups ($\text{SO}(d)$) and the extremal kissing configurations of exceptional lattices ($E_8$ Gosset and $\Lambda_{24}$ Leech). We document the verified milestones of the IMF engine: (1) native in-register dequantization achieving $12.8\times$ memory bandwidth elimination; (2) $O(1)$ constant recurrent memory across $>131\text{K}$ context horizons; (3) consumer GPU feasibility for 70-billion parameter models in $10.94\text{ GB}$ VRAM; and (4) complete formal grounding with 29 machine-checked proof modules under zero external axioms.
 
 
 ## 1. The Architectural Arc of IMF (Papers 1–45)
@@ -863,7 +863,7 @@ By pairing the 1.14B Polytope MoPE foundation model with a distilled 3.5M drafte
 
 ---
 
-### Sub-treatise 9: Paper 49: Machine-Checked Ground Truth: Multi-Domain Formal Verification Benchmarks in Pure Lean 4 Core
+### Sub-treatise 9: Paper 49: Ground Truth: Multi-Domain Formal Verification Benchmarks in Pure Lean 4 Core
 *Source: `49_multi_domain_formal_verification_benchmarks_in_lean4.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -887,7 +887,7 @@ Modern language models trained on massive text corpora develop sophisticated syn
 [ Conventional Pipeline ]
 Prompt -> Transformer Output -> Regex / Unit Test Match -> (Susceptible to False Positives)
 
-[ IMF Machine-Checked Formal Pipeline ]
+[ IMF Formal Pipeline ]
 Prompt -> Polytope MoPE Model -> Interactive Lean 4 Kernel -> #print axioms -> Certified Ground Truth
 ```
 
@@ -989,7 +989,7 @@ The IMF Multi-Domain Formal Verification Suite establishes a rigorous benchmark 
 
 ---
 
-### Sub-treatise 10: Paper 50: Verifiable Policy Optimization: Grounding GRPO Reinforcement Learning in Machine-Checked Lean 4 Oracles
+### Sub-treatise 10: Paper 50: Verifiable Policy Optimization: Grounding GRPO Reinforcement Learning in Lean 4 Oracles
 *Source: `50_grpo_reinforcement_learning_over_verifiable_lean4_oracles.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  

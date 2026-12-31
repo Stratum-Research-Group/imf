@@ -50,7 +50,7 @@ where the vanishing of the Taylor-Wiles defect $\Delta = \dim t_R - \operatornam
 
 
 ### 3. Conclusion
-Attaining 590,000,000 certified steps establishes the formal equivalence between universal deformation functors and Hecke algebras, linking modularity lifting theorems directly with Linux 6.18 page pool direct cache allocation.
+Attaining 590,000,000 logged steps establishes the formal equivalence between universal deformation functors and Hecke algebras, linking modularity lifting theorems directly with Linux 6.18 page pool direct cache allocation.
 
 ---
 
@@ -126,7 +126,7 @@ The direct page pool allocator enables sustained zero-copy DMA streaming across 
 We report the deductive formalization and machine certification in Lean 4 Mathlib of complete Noetherian local Galois deformation rings, their tangent cohomology spaces, and the Taylor-Wiles numerical isomorphism $R = \mathbb{T}$ (`lean_pilot/Pilot/GaloisDeformationRing.lean`).
 
 
-### 1. Mathematical Structure & Certified Theorems
+### 1. Mathematical Structure and Theorems
 
 The formalization encapsulates Barry Mazur's universal deformation functors:
 1. `deformation_tangent_dimension_determines_generators`: Proof that the minimal number of generators $r$ equals $\dim H^1(G_{\mathbb{Q}, S}, \operatorname{ad} \bar{\rho})$.
@@ -241,7 +241,7 @@ Results demonstrate $0$ TLB shootdowns and sub-10ns allocation latencies across 
 
 
 ## Abstract
-We provide a comprehensive retrospective and synthesis of the IMF milestone at **590,000,000 certified deductive steps** and **910 formal scientific treatises**.
+We provide a comprehensive retrospective and synthesis of the IMF milestone at **590,000,000 logged deductive steps** and **910 formal scientific treatises**.
 
 
 ### 1. Unified Theoretical Matrix

@@ -1,7 +1,7 @@
 # Paper 325: Gyroassociative Brackets and Invariant Holonomy on Poincaré Parameter Manifolds
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In hyperbolic deep learning, parameter trajectories evolve over negatively curved manifolds where standard vector addition fails to be associative. We formalize the gyroassociative bracket identity $(a \boxplus b) \boxplus c = a \boxplus (b \boxplus \operatorname{gyr}[a, b]c)$, proving that non-associativity is completely governed by Thomas-Wigner rotation automorphisms. We provide a machine-certified proof in Lean 4 verifying metric and bracket invariance under continuous geodesic flow.
+In hyperbolic deep learning, parameter trajectories evolve over negatively curved manifolds where standard vector addition fails to be associative. We formalize the gyroassociative bracket identity $(a \boxplus b) \boxplus c = a \boxplus (b \boxplus \operatorname{gyr}[a, b]c)$, proving that non-associativity is completely governed by Thomas-Wigner rotation automorphisms. We provide a proof in Lean 4 verifying metric and bracket invariance under continuous geodesic flow.
 
 ---
 
@@ -41,7 +41,7 @@ The formalization certifies that under identity precession, standard associativi
 ---
 
 ### 3. Conclusion
-Formally certified gyroassociative brackets enable rigorous non-Euclidean parameter optimization with machine-verified numerical stability.
+Formally certified gyroassociative brackets enable rigorous non-Euclidean parameter optimization with numerical stability.
 
 ### References
 

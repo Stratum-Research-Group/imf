@@ -1,7 +1,7 @@
 # Paper 156: Poincaré Gated Residual Networks, Continuous ODE Flows, and Tate Cycles on Shimura Varieties
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Integrable-Systems Theory & Kernel Benchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -57,9 +57,9 @@ Executing all 4 RK stages within registers eliminates 4 global memory round-trip
 
 ---
 
-### 3. Machine-Certified Formal Deductions under Lean 4 Core
+### 3. Formal Deductions under Lean 4 Core
 
-We machine-certified 10 theorems across two formal packs with 100% Zero External Axioms:
+We stated 10 theorems in Lean across two formal packs with no `sorry`; axiom dependencies recorded in AXIOMS.md:
 
 #### Pack A: Tate Cycles & Shimura Varieties (`imf/putnam_arithmetic_fuchsian_shimura_tate_cycles_pack.py`)
 - Verified $5/5$ theorems in $1.34\,\text{s}$:

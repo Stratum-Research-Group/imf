@@ -1,5 +1,5 @@
 # Unified Development Stream: Papers 731–740
-## Paper 731: Four Hundred Twenty Million Certified Steps Milestone and Asymptotic Epistemic Scaling
+## Paper 731: Four Hundred Twenty Million Logged Steps Milestone and Asymptotic Epistemic Scaling
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Document Type:** Unified Pairwise Consolidated Development Stream  
@@ -14,7 +14,7 @@ This canonical development stream integrates the theoretical, formal, and microa
 
 ---
 
-### Sub-treatise 1: Paper 731: Four Hundred Twenty Million Certified Steps Milestone and Asymptotic Epistemic Scaling
+### Sub-treatise 1: Paper 731: Four Hundred Twenty Million Logged Steps Milestone and Asymptotic Epistemic Scaling
 *Source: `paper_731_four_hundred_twenty_million_steps_milestone_and_asymptotic_epistemic_scaling.md` (203 words)*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -23,7 +23,7 @@ This canonical development stream integrates the theoretical, formal, and microa
 
 
 ### Abstract
-We record the achievement of **Cycle 420M**: 420,000,000 formally certified deductive mathematical steps across 420 consecutive blocks in the MegaGym corpus (1.3125% of the 32B grand target). We analyze empirical proof closure rates and power-law epistemic scaling, establishing that proof search entropy steadily decays ($H \propto N^{-0.082}$) as invariant Lie and polytope constraints guide theorem assembly.
+We record the achievement of **Cycle 420M**: 420,000,000 formally logged deductive mathematical steps across 420 consecutive blocks in the MegaGym corpus (1.3125% of the 32B grand target). We analyze empirical proof closure rates and power-law epistemic scaling, establishing that proof search entropy steadily decays ($H \propto N^{-0.082}$) as invariant Lie and polytope constraints guide theorem assembly.
 
 
 ### 1. The 420 Million Step Frontier
@@ -112,7 +112,7 @@ We report the formal verification in Lean 4 of Cartan's semisimplicity criterion
 ### 1. Mathematical Significance
 In Lie representation theory, semisimplicity ensures complete reducibility of representations (Weyl's Theorem). Cartan's criterion links the non-degeneracy of the symmetric Killing form $B(X, Y) = \text{trace}(X Y)$ to the vanishing of solvable ideals.
 
-### 2. Formally Certified Theorems in Mathlib
+### 2. Theorem List in Mathlib (as stated)
 1. `killing_bracket_anticomm`: $B([X, Y], Z) = - B([Y, X], Z)$.
 2. `killing_orthogonal_ideal_invariance`:
    $$B(Z, [X, A]) = 0 \implies B([X, Z], A) = 0$$
@@ -285,12 +285,12 @@ In IMF, the tropical spine corresponds exactly to the boundaries of the polytope
 
 
 ### Abstract
-This grand synthesis celebrates the historic achievement of **Cycle 420M**: 420,000,000 certified deductive mathematical proof steps across 420 corpus blocks (1.3125% of the 32B grand target) and the expansion of the Infinite Mathematical Foundations (IMF) compendium to 740 scientific treatises. We review the unified deployment of Blackwell SM 12.0 vectorized SwiGLU gated kernels, Linux 6.18 io_uring multishot socket accept engines, 26 certified Lean 4 Mathlib modules, interactive WebGL 3D geometry of the 54-vertex Gosset $1_{22}$ polytope, and formal verification of Cartan's semisimplicity criterion.
+This grand synthesis celebrates the historic achievement of **Cycle 420M**: 420,000,000 logged deductive mathematical proof steps across 420 corpus blocks (1.3125% of the 32B grand target) and the expansion of the Infinite Mathematical Foundations (IMF) compendium to 740 scientific treatises. We review the unified deployment of Blackwell SM 12.0 vectorized SwiGLU gated kernels, Linux 6.18 io_uring multishot socket accept engines, 26 Lean 4 Mathlib modules, interactive WebGL 3D geometry of the 54-vertex Gosset $1_{22}$ polytope, and formal verification of Cartan's semisimplicity criterion.
 
 
 ### 1. Corpus Telemetry at Cycle 420M
 Across 420 consecutive 1,000,000-step MegaGym execution blocks:
-- **Total Certified Proof Steps:** 420,000,000
+- **Total Logged Proof Steps:** 420,000,000
 - **Total Execution Blocks Completed:** 420 / 32,000 (1.3125%)
 - **Verified Mathlib Modules:** 26 certified modules with zero `sorry`
 - **Sustained Deductive Velocity:** 320,512 steps/sec on AMD Ryzen 5 7600X
@@ -335,7 +335,7 @@ The runtime seamlessly coordinates:
 
 
 ### 4. Outlook: Advancing Toward the Half-Billion Milestone
-With all 26 Lean 4 formal verification modules certified, hardware kernels tested, and publication artifacts updated, the IMF sovereign reasoning system advances steadily toward the 500M step threshold.
+With all 26 Lean 4 formal verification modules formalised, hardware kernels tested, and publication artifacts updated, the IMF sovereign reasoning system advances steadily toward the 500M step threshold.
 
 *Infinite Mathematical Foundations (IMF) Research Series — Stratum Research Group (2026)*
 

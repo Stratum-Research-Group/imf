@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 ---
 
@@ -41,4 +41,4 @@ where maximal isotropy of the local Kummer subspace halves $H^1$ uncertainty, dr
 ---
 
 ### 3. Conclusion
-Attaining 580,000,000 certified steps establishes exact local cup product self-duality, coupling arithmetic duality theory directly with Linux 6.18 zero-copy socket splice FIFO engines.
+Attaining 580,000,000 logged steps establishes exact local cup product self-duality, coupling arithmetic duality theory directly with Linux 6.18 zero-copy socket splice FIFO engines.

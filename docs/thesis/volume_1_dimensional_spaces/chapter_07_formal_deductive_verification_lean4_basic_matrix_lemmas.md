@@ -31,7 +31,7 @@ The discipline that matters is not the number of theorems but the match between 
 |                 |       Lean 4 Mathematical Proof        |                                         |
 |                 |        (lean/BasicMatrixLemmas.lean)   |                                         |
 |                 |          ZERO "sorry" AXIOMS           |                                         |
-|                 |     Kernel-Certified Invariants        |                                         |
+|                 |     Invariants        |                                         |
 |                 +----------------------------------------+                                         |
 |                                     |                                                              |
 |                                     v                                                              |

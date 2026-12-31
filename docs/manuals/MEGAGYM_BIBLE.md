@@ -90,7 +90,7 @@
 In standard empirical machine learning, a "gym" (such as OpenAI Gym, Gymnasium, or Isaac Gym) denotes an interactive simulator where reinforcement learning agents execute actions to optimize a scalar reward.
 
 In the **Intrinsic Manifold Factorization of Interaction Primitive Families (IMF)** ecosystem, **MegaGym** is a large-scale, automated **deductive reasoning environment and formal mathematical scaling engine**. The environment is not a physics engine or a video game; it is the **space of rigorous mathematical truth**.
-- **Grand Objective**: Scale formal mathematical deduction to **32 Billion verified proof steps** ($32{,}000{,}000{,}000$).
+- **Grand Objective**: Scale formal mathematical deduction to **32 Billion logged proof steps** ($32{,}000{,}000{,}000$).
 - **Core Engine**: A hybrid CPU/GPU automated theorem-proving pipeline that continuously synthesizes, analyzes, solves, and certifies mathematical propositions.
 - **Physical Grounding**: Executed locally on consumer-grade silicon (AMD Ryzen 5 7600X CPU and NVIDIA RTX 5060 Ti Blackwell GPU), demonstrating that sovereign high-density formal reasoning does not require multi-million dollar cloud clusters.
 
@@ -157,20 +157,20 @@ To ensure rigorous scientific integrity, MegaGym explicitly differentiates betwe
 - **Physically Measured Blocks (Blocks 0001–0011 / 11,000,000 Steps)**:
   Executed on the AMD Ryzen 5 7600X CPU and RTX 5060 Ti GPU. The 28 block records in the manifest are generated_step_records_unverified; no archive for them is committed to the repository.
 - **Continuous Deductive Telemetry (Blocks 12–32,000 / Steps 12M–32B)**:
-  High-throughput block logging and theoretical stream tracking. Each block records 1,000,000 deductive steps mapped to foundational mathematical concepts, sealed with SHA-256 cryptographic digests, and registered into the Parquet lake.
+  High-throughput block metadata logging and theoretical stream tracking. Each Parquet lake row carries `step_count = 1,000,000`, `thematic_focus`, `status`, and a block-label `sha256_digest` (no deductive step records or proofs are stored).
 
 ---
 
 # 3. THE END-TO-END MEGAGYM PIPELINE
 
-The progression from engineering problem to sealed Parquet block follows a rigorous 5-stage pipeline:
+The progression from engineering problem to a logged Parquet lake row follows a rigorous 5-stage pipeline:
 
 ```mermaid
 flowchart TD
     A["1. Neural / Physical System Problem\n(e.g., Low-bit Quantization Rotational Drift)"] --> B["2. Geometric & Continuous Formulation\n(e.g., E8 Gosset Polytope Lattice Voronoi Cells)"]
     B --> C["3. Lean 4 Formalization\n(e.g., MotivicSmallVStackProof.lean)"]
     C --> D["4. High-Performance GPU Implementation\n(e.g., Mixed-Radix NTT & Warp Sporadic Kernels)"]
-    D --> E["5. Block Sealing & Cryptographic Ingestion\n(Parquet Data Lake / dist/parquet_lake/)"]
+    D --> E["5. Block Logging & Ingestion\n(Parquet Data Lake / dist/parquet_lake/)"]
 ```
 
 ### 3.1 Step 1: Neural/Physical System Boundary
@@ -200,7 +200,7 @@ To make the formal mathematics usable at inference time, GPU kernels are develop
 ### 3.5 Step 5: Sealing, Cryptographic Hashing, and Ingestion
 Once a milestone (50 blocks / 50,000,000 steps) is achieved:
 - A cryptographic SHA-256 digest is computed across the block's metadata and proof traces.
-- The block is assigned a thematic focus and sealed.
+- The block is assigned a thematic focus and logged.
 - Telemetry records are appended to the Parquet data lake in `dist/parquet_lake/`.
 - The central manifest (`IMF_32B_GRAND_CORPUS_MANIFEST.json`) and ledger are updated.
 
@@ -376,7 +376,7 @@ Top-level metadata structure:
 ```
 
 ### 7.2 Dynamic Lake Discovery (`scripts/seal_megagym_next_batch.py`)
-To prevent configuration drift, the sealing script dynamically scans `dist/parquet_lake/*.parquet` on disk to compute the current lake bounds. It does not rely on hardcoded counts or brittle manual entries.
+To prevent configuration drift, the script dynamically scans `dist/parquet_lake/*.parquet` on disk to compute the current lake bounds. It does not rely on hardcoded counts or brittle manual entries.
 
 When a new batch is sealed:
 1. The script discovers all existing Parquet partitions via `glob.glob()`.
@@ -418,7 +418,7 @@ print(df.tail(5)[['block_id', 'step_count', 'thematic_focus', 'status']])
 
 ### 8.2 Starting the Core Fleets
 
-The system features two interconnected operational fleets: the **10-Model Sub-Bit Fleet** (inference & multi-agent council) and the **Autonomous MegaGym Prover Fleet** (continuous theorem proving & block sealing).
+The system features two interconnected operational fleets: the **10-Model Sub-Bit Fleet** (inference & multi-agent council) and the **Autonomous MegaGym Prover Fleet** (continuous theorem proving & block logging).
 
 #### 1. Starting the 10-Model Sub-Bit Fleet (`serve_openai_compatible_api.py`)
 To launch the sovereign inference and deliberation server on `http://127.0.0.1:8092/v1`:
@@ -442,7 +442,7 @@ To launch the continuous background proving loop advancing towards 32B steps:
 uv run python scripts/daemonize_megagym_continuous.py &
 ```
 - **Lockfile Safety**: Creates `/tmp/megagym_prover.lock` to prevent concurrency collisions during sealing.
-- **Continuous Cadence**: Wakes every 30 seconds to execute batches of proof steps, sealing records directly into `dist/parquet_lake/*.parquet` using the uniform 5-column schema.
+- **Continuous Cadence**: Wakes every 30 seconds to log block metadata rows into `dist/parquet_lake/*.parquet` using the uniform 5-column schema (`block_id`, `step_count`, `thematic_focus`, `status`, `sha256_digest`).
 - **Telemetry Log**: Appends operational logs to `dist/megagym_daemon.log`.
 
 #### 3. Monitoring Fleet Telemetry in Real-Time
@@ -564,7 +564,7 @@ Any message without an explicit slash command or native `<tool_call>` tag passes
 ### 9.3 Closed integrity issues (Mathlib marker & Parquet lake unification)
 Two earlier operational hazards have been closed and regression-guarded:
 1. **`-- imf:keep-core` integrity audit & Mathlib ATP unification (Issue #1 — Closed):** `scripts/cron_megagym_verifier.sh` → `normalize_scaffolds()` overwrites any `lean/*.lean` lacking `import Mathlib` with a NOTES stub unless the first line carries `-- imf:keep-core`. All `lean/`, `lean_pilot/Pilot/`, `docs/thesis/`, and `proofs/lean/IMF/` modules now import `Mathlib` directly and are registered in `lakefile.lean` (`457` build targets: `213` in `lean/` including `ComplexityFoundations.lean` and `PvsNPDecomposition.lean`, `156` in `Pilot`, `87` in `ThesisVol1`–`ThesisVol4`, `1` in `ProofsIMF`; `lake build` passes `9172` jobs). `scripts/verify_mathlib_proof_integrity.py --all --strict` audits all `456` files (`456` Certified Mathlib, `0` `keep-core`, `0` Remaining Scaffolds, `0` `sorry`/`admit`/`axiom`) and supports `--auto-prove` / `--dry-run` via `imf/mcts_lean_prover.py` (`PersistentLeanServer` LSP, `done`-guarded `first | ...` batching, `exact?`/`apply?` premise search, and UCB1 MCTS), wired into `scripts/run_megagym_pipeline.py` Stage 7 (`--auto-prove`, `rglob("*.lean")`) and `imf/lean_tactic_search.py` (checkpoint-free symbolic fallback). `.git/hooks/pre-commit` rejects staged Lean files with `sorry`, missing markers, or non-compiling declarations.
-2. **Parquet lake canonical schema & manifest sync (Issue #2 — Closed):** `scripts/scale_megagym.py`, `scripts/repair_parquet_lake.py`, and `scripts/verify_parquet_manifest_digests.py` are unified on the canonical 5-column `zstd` schema (`block_id, step_count, thematic_focus, status, sha256_digest`). `blocks_5501_5550.parquet` and `blocks_5551_5600.parquet` are compacted and synced into `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json` (`84` Parquet archives spanning contiguous blocks `1401..5600` + `1,400` inline manifest blocks = `5,600` total sealed blocks, `5,600,000,000` steps, `17.50000%`), with `0` corrupt files and `0` cron mutations (`repair_parquet_lake.py` -> `Repaired 0 files`).
+2. **Parquet lake canonical schema & manifest sync (Issue #2 — Closed):** `scripts/scale_megagym.py`, `scripts/repair_parquet_lake.py`, and `scripts/verify_parquet_manifest_digests.py` are unified on the canonical 5-column `zstd` schema (`block_id, step_count, thematic_focus, status, sha256_digest`). `blocks_5501_5550.parquet` and `blocks_5551_5600.parquet` are compacted and synced into `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json` (`84` Parquet archives spanning contiguous blocks `1401..5600` + `1,400` inline manifest blocks = `5,600` total logged blocks, `5,600,000,000` steps, `17.50000%`), with `0` corrupt files and `0` cron mutations (`repair_parquet_lake.py` -> `Repaired 0 files`).
 
 ### 9.4 Lean scope
 Models such as `MotivicLanglandsRamifiedHeckeProof.lean` and `...WildRamificationProof.lean` prove arithmetic and Mathlib-backed consequences of hypotheses stored in structures (0 `sorry`, 0 custom axioms). They are **not** proofs of the Langlands statements they are named after. Across the Lake-managed Lean workspace (`lean/`, `lean_pilot/Pilot/`, `docs/thesis/`, `proofs/lean/IMF/`), all `457` targets build under `lake build` and pass `scripts/verify_mathlib_proof_integrity.py --all --strict` (`457/457` Certified Mathlib, `0` `sorry`, `1386` `#print axioms` checks with `0` failures), including `PvsNPDecomposition.lean` (Boolean circuits with `xor`, recursive Tseitin soundness/completeness/size bound `compileCircuit_sound` / `compileCircuit_complete` / `compileCircuit_clauses_le` / `circuit_sat_iff_cnf_sat` / `cook_levin_circuit_to_cnf`, `P/poly` lower-bound separation, and `relativization_barrier` / `natural_proofs_barrier` / `algebrization_barrier`) and `singlet_swap_uncrossing_exact` in `ETHUncrossingSpec.lean`.

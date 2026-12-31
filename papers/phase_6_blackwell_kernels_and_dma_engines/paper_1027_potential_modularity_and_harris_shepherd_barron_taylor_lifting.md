@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We examine the proof architecture of Clozel-Harris-Shepherd-Barron-Taylor. Rather than proving full modularity over $\mathbb{Q}$ directly, the proof establishes *potential modularity*: $\text{Sym}^m \rho_E$ becomes modular when restricted to the Galois group of a totally real Galois extension $F/\mathbb{Q}$.
 

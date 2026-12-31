@@ -54,7 +54,7 @@ The algebraic stability of the NNV Hamiltonian was certified in Lean 4 Core:
 ---
 
 ### 5. Conclusion
-The Fused Poincaré Discrete NNV Soliton flow kernel brings isotropic $(2+1)\text{D}$ Lax-integrable wave dynamics to geometric neural representations. Sustaining $806.92\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the architecture enables isotropic spatial wave routing without directional dispersion bias.
+The Fused Poincaré Discrete NNV Soliton flow kernel brings isotropic $(2+1)\text{D}$ Lax-integrable wave dynamics to geometric neural representations. Sustaining $806.92\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the architecture enables isotropic spatial wave routing without directional dispersion bias.
 
 ### References
 

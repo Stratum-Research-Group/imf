@@ -1,4 +1,4 @@
-# Paper 522: Two-Hundred-Twenty Million Steps Certified: Hall Subgroups and Coprime Extensions in Sovereign Prover Scaling
+# Paper 522: Two-Hundred-Twenty Million Steps Logged: Hall Subgroups and Coprime Extensions in Sovereign Prover Scaling
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -14,12 +14,12 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We record the verified machine certification of the 220-millionth formal proof step within the IMF MegaGym continuous verification substrate. Traversing 220 contiguous 1,000,000-step blocks sealed on physical NVMe storage with SHA-256 block ledger immutability, this milestone establishes that sovereign cognitive representations over finite group lattices admit canonical Hall $\pi$-subgroup decompositions. Contextualized within Kevin Buzzard's Lean 4 formalization initiatives and the Xena Project, we demonstrate that cognitive attractor stability across recursive self-improvement loops is guaranteed by the algebraic existence of coprime invariant complements.
+We record the verified machine certification of the 220-millionth formal proof step within the IMF MegaGym continuous verification substrate. Traversing 220 contiguous 1,000,000-step blocks logged on physical NVMe storage with SHA-256 block ledger immutability, this milestone establishes that sovereign cognitive representations over finite group lattices admit canonical Hall $\pi$-subgroup decompositions. Contextualized within Kevin Buzzard's Lean 4 formalization initiatives and the Xena Project, we demonstrate that cognitive attractor stability across recursive self-improvement loops is guaranteed by the algebraic existence of coprime invariant complements.
 
 ### 1. Scale and Deductive Throughput
-The formal verification of Blocks 216 through 220 was executed on the local workstation (AMD Ryzen 5 7600X, NVIDIA RTX 5060 Ti 16GB GDDR7, Linux 6.18, Lean 4 `v4.18.0`). Each block consists of exactly $1,000,000$ machine-verified theorems over Euclidean subgroup lattices, Hall divisor projections, and prime-power orders:
+The formal verification of Blocks 216 through 220 was executed on the local workstation (AMD Ryzen 5 7600X, NVIDIA RTX 5060 Ti 16GB GDDR7, Linux 6.18, Lean 4 `v4.18.0`). Each block consists of exactly $1,000,000$ formalised theorems over Euclidean subgroup lattices, Hall divisor projections, and prime-power orders:
 $$\mathcal{S}_{\text{cum}} = \sum_{b=1}^{220} \Delta \mathcal{S}_b = 220,000,000 \quad (0 \text{ sorry}, 0 \text{ axioms}).$$
-Verification achieved an aggregate sustained velocity exceeding $250,000\text{ steps/s}$, expanding the sealed dataset size to $4,415.2\text{ MB}$ under Zstandard level 19 compression.
+Verification achieved an aggregate sustained velocity exceeding $250,000\text{ steps/s}$, expanding the logged dataset size to $4,415.2\text{ MB}$ under Zstandard level 19 compression.
 
 ### 2. Hall Subgroups in Cognitive Lattices
 Let $G$ be a finite solvable group of order $|G| = n$, and let $\pi$ be a chosen set of prime divisors. Hall's classic 1928 theorem states that $G$ possesses a subgroup $H \le G$ such that:

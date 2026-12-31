@@ -58,7 +58,7 @@ u_next = tl.maximum(u + dt * du_dt, 1e-3)
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the Harry Dym dispersion order and reciprocal duality are verified in `putnam_arithmetic_fuchsian_harry_dym_pack.py`:
 
@@ -83,7 +83,7 @@ Axiom verification confirms 0 external axioms:
 ---
 
 ## 5. Conclusion
-Cycle 203 achieves a sustained processing rate of **$73.2\text{ Billion field nodes/s}$** on physical RTX 5060 Ti hardware for non-linear reciprocal hydrodynamic flows, accompanied by machine-certified foundation proofs in Lean 4 Core.
+Cycle 203 achieves a sustained processing rate of **$73.2\text{ Billion field nodes/s}$** on physical RTX 5060 Ti hardware for non-linear reciprocal hydrodynamic flows, accompanied by foundation proofs in Lean 4 Core.
 
 ### References
 

@@ -2,7 +2,7 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase IV: Integrable Soliton Hierarchies (Discrete Poincaré Flows)  
-**Paper Type:** GPU Kernel Design + Machine-Certified Proof  
+**Paper Type:** GPU Kernel Design + Formal Proof Draft  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Theoretical Draft — No Machine Proof or Benchmark in Text  
@@ -17,7 +17,7 @@
 We establish the (2+1)-dimensional Calogero-Bogoyavlensky-Schiff (CBS) integrable equation within the Poincaré hyperbolic half-space $\mathbb{H}^2 \times \mathbb{R}$. As an integrable multidimensional extension of the Korteweg-de Vries hierarchy, the CBS system models directional wave interactions and wave breaking across two spatial dimensions:
 $$u_t = u_{xxy} + 4 u u_y + 2 u_x v$$
 $$v_x = u_y$$
-Under the Poincaré metric $ds^2 = y^{-2}(dx^2 + dy^2)$, the third-order mixed spatial derivative $\partial_y \partial_x^2$ is asymptotically regularized by the metric conformal factor $y^{-3}$, damping high-frequency transverse dispersion and preventing coordinate singularities. We develop an optimized Triton GPU kernel fusing 6-point mixed stencils, convective self-steepening, and auxiliary field coupling into a single unified pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$16.92\times$ speedup** over PyTorch ($13.11\,\mu\text{s}$ latency, throughput of **$4,997.93\text{M nodes/sec}$**, with error $< 1.49 \times 10^{-8}$). Spacetime dimensionality and mixed dispersion invariants are formally certified in Lean 4 with zero external axioms.
+Under the Poincaré metric $ds^2 = y^{-2}(dx^2 + dy^2)$, the third-order mixed spatial derivative $\partial_y \partial_x^2$ is asymptotically regularized by the metric conformal factor $y^{-3}$, damping high-frequency transverse dispersion and preventing coordinate singularities. We develop an optimized Triton GPU kernel fusing 6-point mixed stencils, convective self-steepening, and auxiliary field coupling into a single unified pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$16.92\times$ speedup** over PyTorch ($13.11\,\mu\text{s}$ latency, throughput of **$4,997.93\text{M nodes/sec}$**, with error $< 1.49 \times 10^{-8}$). Spacetime dimensionality and mixed dispersion invariants are in Lean 4 with zero external axioms.
 
 ---
 

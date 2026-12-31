@@ -3,13 +3,13 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We document the Lean 4 formalization within module `lean_pilot/Pilot/VoevodskyMotivicCohomology.lean`, certified across 8,771 build targets with 0 sorry and 0 warnings.
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `higher_chow_offset_identity`: Formally certifies Spencer Bloch's offset $2q - p$.
 2. `motivic_chow_codimension_zero`: Proves classical Chow group recovery $2q - 2q = 0$.
 3. `picard_group_motivic_cohomology`: Verifies Picard group identification $H^{2,1}(X, \mathbb{Z})$ has offset 0.

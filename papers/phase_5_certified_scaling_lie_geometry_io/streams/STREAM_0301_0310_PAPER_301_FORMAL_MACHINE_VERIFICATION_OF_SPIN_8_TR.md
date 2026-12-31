@@ -2,7 +2,7 @@
 ## Paper 301: Formal Machine Verification of Spin(8) Triality Invariants in Higher-Dimensional Attention Networks
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 301 through 310 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -23,7 +23,7 @@ This unified development stream synthesizes the core investigations of Papers 30
 
 
 ### Abstract
-The special orthogonal group in eight dimensions, $\mathrm{SO}(8)$, is unique among all simple Lie groups in possessing an outer automorphism group isomorphic to the symmetric group on three elements: $\operatorname{Out}(\operatorname{Spin}(8)) \cong S_3$. This phenomenon, known as triality, establishes an isometric isomorphism between its 8-dimensional vector representation $V$ and its two inequivalent 8-dimensional half-spinor representations $S^+$ and $S^-$. We present a machine-certified constructive proof in Lean 4 verifying that triality permutations preserve metric distances and inner products, providing a mathematical guarantee of symmetry preservation in multi-head polytopic attention networks.
+The special orthogonal group in eight dimensions, $\mathrm{SO}(8)$, is unique among all simple Lie groups in possessing an outer automorphism group isomorphic to the symmetric group on three elements: $\operatorname{Out}(\operatorname{Spin}(8)) \cong S_3$. This phenomenon, known as triality, establishes an isometric isomorphism between its 8-dimensional vector representation $V$ and its two inequivalent 8-dimensional half-spinor representations $S^+$ and $S^-$. We present a constructive proof in Lean 4 verifying that triality permutations preserve metric distances and inner products, providing a mathematical guarantee of symmetry preservation in multi-head polytopic attention networks.
 
 
 ### 1. Mathematical Triality of $\operatorname{Spin}(8)$
@@ -72,15 +72,15 @@ Scaling automated formal theorem proving to tens of millions of machine-checked 
 
 ### 1. Cumulative Block Sealing Ledger (Blocks 01–50)
 
-| Block Range | Certified Steps Range | Mean Throughput | Total Size | Verification Status |
+| Block Range | Logged Steps Range | Mean Throughput | Total Size | Verification Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Blocks 01–10** | 1 to 10,000,000 | 345,120.44 steps/s | 199.0 MB | Certified (0 sorry) |
-| **Blocks 11–20** | 10,000,001 to 20,000,000 | 352,891.12 steps/s | 199.1 MB | Certified (0 sorry) |
-| **Blocks 21–30** | 20,000,001 to 30,000,000 | 346,844.73 steps/s | 199.0 MB | Certified (0 sorry) |
-| **Blocks 31–40** | 30,000,001 to 40,000,000 | 350,989.96 steps/s | 199.0 MB | Certified (0 sorry) |
-| **Blocks 41–50** | **40,000,001 to 50,000,000** | **354,845.89 steps/s** | **199.0 MB** | **Certified (0 sorry)** |
+| **Blocks 01–10** | 1 to 10,000,000 | 345,120.44 steps/s | 199.0 MB | Sealed (0 sorry) |
+| **Blocks 11–20** | 10,000,001 to 20,000,000 | 352,891.12 steps/s | 199.1 MB | Sealed (0 sorry) |
+| **Blocks 21–30** | 20,000,001 to 30,000,000 | 346,844.73 steps/s | 199.0 MB | Sealed (0 sorry) |
+| **Blocks 31–40** | 30,000,001 to 40,000,000 | 350,989.96 steps/s | 199.0 MB | Sealed (0 sorry) |
+| **Blocks 41–50** | **40,000,001 to 50,000,000** | **354,845.89 steps/s** | **199.0 MB** | **Logged (0 sorry)** |
 
-Total certified payload across 50 blocks comprises $995.1\text{ MB}$ of deduplicated formal proofs.
+Total logged payload across 50 blocks comprises $995.1\text{ MB}$ of deduplicated formal proofs.
 
 
 ### 2. Empirical Deductive Saturation Dynamics
@@ -144,7 +144,7 @@ Compiled to `csrc/fused_blackwell_fp4_plq.so` ($1.1\text{ MB}$), this implementa
 
 ---
 
-### Sub-treatise 4: Paper 304: Machine-Certified Symplectic Structure Preservation in Continuous SO(8) Rotary Embedding Flows
+### Sub-treatise 4: Paper 304: Symplectic Structure Preservation in Continuous SO(8) Rotary Embedding Flows
 *Source: `paper_304_machine_certified_symplectic_so8_rotary_flows.md`*
 
 **Status:** Retracted — Circular Flow-Invariance Hypothesis (`symplectic_flow_invariance` deleted; file renamed to `lean/SymplecticSkewSymmetry.lean` post-`aa6dea6`)  
@@ -169,7 +169,7 @@ For skew-symmetric generators $\Omega$ satisfying $J \Omega + \Omega^T J = 0$, t
 $$R^T J R = (I + \Omega)^{-T} (I - \Omega)^T J (I - \Omega) (I + \Omega)^{-1} = J$$
 
 
-### 2. Machine-Checked Proof in Lean 4
+### 2. Proof in Lean 4
 
 In `lean/SymplecticGeodesicProof.lean`, the theorem `symplectic_skew_preservation` verifies the exact equality $\omega(Rv, Rw) = \omega(v, w)$ with 0 sorry clauses and 0 axioms.
 
@@ -274,7 +274,7 @@ This ensures that octonionic attention representations preserve vector norms wit
 
 ---
 
-### Sub-treatise 7: Paper 307: Machine-Certified Kissing Number Invariants and Angular Separation in 24-Dimensional Leech Lattices
+### Sub-treatise 7: Paper 307: Kissing Number Invariants and Angular Separation in 24-Dimensional Leech Lattices
 *Source: `paper_307_machine_certified_kissing_number_leech_lattice.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -283,7 +283,7 @@ This ensures that octonionic attention representations preserve vector norms wit
 
 
 ### Abstract
-Routing high-dimensional neural representations across large expert ensembles requires bounding the mutual overlap between expert decision cones. We present a machine-certified constructive proof in Lean 4 establishing that the minimal squared Euclidean distance between any two distinct kissing sphere centroids in the 24-dimensional Leech lattice $\Lambda_{24}$ satisfies $\|u - v\|^2 \ge 4$. This bound guarantees a minimum angular separation of $\theta \ge 60^\circ$, precluding expert routing collision.
+Routing high-dimensional neural representations across large expert ensembles requires bounding the mutual overlap between expert decision cones. We present a constructive proof in Lean 4 establishing that the minimal squared Euclidean distance between any two distinct kissing sphere centroids in the 24-dimensional Leech lattice $\Lambda_{24}$ satisfies $\|u - v\|^2 \ge 4$. This bound guarantees a minimum angular separation of $\theta \ge 60^\circ$, precluding expert routing collision.
 
 
 ### 1. Minimal Norm Invariant of the Leech Lattice
@@ -376,14 +376,14 @@ Scaling automated formal deduction beyond 50 million steps requires aggressive l
 
 ### 1. Cumulative Block Sealing Ledger (Blocks 01–55)
 
-| Block Range | Certified Steps Range | Mean Throughput | Total Size | Verification Status |
+| Block Range | Logged Steps Range | Mean Throughput | Total Size | Verification Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Blocks 01–20** | 1 to 20,000,000 | 348,000 steps/s | 398.1 MB | Certified (0 sorry) |
-| **Blocks 21–40** | 20,000,001 to 40,000,000 | 349,000 steps/s | 398.0 MB | Certified (0 sorry) |
-| **Blocks 41–50** | 40,000,001 to 50,000,000 | 354,845 steps/s | 199.0 MB | Certified (0 sorry) |
-| **Blocks 51–55** | **50,000,001 to 55,000,000** | **357,380 steps/s** | **99.5 MB** | **Certified (0 sorry)** |
+| **Blocks 01–20** | 1 to 20,000,000 | 348,000 steps/s | 398.1 MB | Sealed (0 sorry) |
+| **Blocks 21–40** | 20,000,001 to 40,000,000 | 349,000 steps/s | 398.0 MB | Sealed (0 sorry) |
+| **Blocks 41–50** | 40,000,001 to 50,000,000 | 354,845 steps/s | 199.0 MB | Sealed (0 sorry) |
+| **Blocks 51–55** | **50,000,001 to 55,000,000** | **357,380 steps/s** | **99.5 MB** | **Logged (0 sorry)** |
 
-Total certified payload across 55 blocks comprises $1,094.6\text{ MB}$ of deduplicated formal proofs.
+Total logged payload across 55 blocks comprises $1,094.6\text{ MB}$ of deduplicated formal proofs.
 
 ### References
 

@@ -1,4 +1,4 @@
-# Paper 2112 — Frontier 1.5B `.imf` v2 Scaling, WSP Row-Outlier Repair, and Block 23 Certification
+# Paper 2112 — Frontier 1.5B `.imf` v2 Scaling, WSP Row-Outlier Repair, and Block 23 Seal
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** 2026-12-02  

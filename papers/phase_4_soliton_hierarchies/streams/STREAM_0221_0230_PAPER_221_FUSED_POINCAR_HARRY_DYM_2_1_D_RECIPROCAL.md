@@ -50,7 +50,7 @@ Tested on a $256 \times 256$ spatial lattice (65,536 nodes):
 - Absolute Maximum Error: $0.00$ (FP32 exact).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_hd2d_pack.py`:
 - Spatial dimension $= 2$,
@@ -84,7 +84,7 @@ Compilation confirmed **0 external axioms**.
 ### Abstract
 We formulate and accelerate the Kaup-Newell (KN) derivative nonlinear Schrödinger equation within the Poincaré hyperbolic half-space $\mathbb{H}^n$. Modeling circularly polarized nonlinear Alfvén waves in magnetized plasmas and sub-picosecond optical pulses, the Kaup-Newell equation features a derivative cubic nonlinearity:
 $$i u_t + u_{xx} + i (|u|^2 u)_x = 0$$
-where $u(x, t) = u_r + i u_i$ is the complex wave envelope. In flat space, the derivative nonlinearity causes self-steepening and optical shock formation. When coupled to the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the spatial derivatives are rescaled by $y^{-2}$, inducing asymptotic boundary regularization and preserving the infinite hierarchy of conservation laws. We develop a high-throughput Triton GPU kernel updating 524,288 lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti confirm a **$24.52\times$ speedup** over PyTorch ($11.71\,\mu\text{s}$ per step, throughput of **$89,524.40\text{M variables/sec}$**, error $< 2.98 \times 10^{-8}$). Dispersion orders and derivative power invariants are formally certified in Lean 4 without external axioms.
+where $u(x, t) = u_r + i u_i$ is the complex wave envelope. In flat space, the derivative nonlinearity causes self-steepening and optical shock formation. When coupled to the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the spatial derivatives are rescaled by $y^{-2}$, inducing asymptotic boundary regularization and preserving the infinite hierarchy of conservation laws. We develop a high-throughput Triton GPU kernel updating 524,288 lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti confirm a **$24.52\times$ speedup** over PyTorch ($11.71\,\mu\text{s}$ per step, throughput of **$89,524.40\text{M variables/sec}$**, error $< 2.98 \times 10^{-8}$). Dispersion orders and derivative power invariants are in Lean 4 without external axioms.
 
 
 ### 1. Mathematical Structure & The Kaup-Newell Spectral Problem
@@ -108,7 +108,7 @@ Tested on 524,288 nodes (1,048,576 real and imaginary field variables):
 - Absolute Maximum Error: $2.98 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_kn_pack.py`:
 - Envelope field components $= 2$,
@@ -143,7 +143,7 @@ Compilation confirmed **0 external axioms**.
 ### Abstract
 We establish the Chen-Lee-Liu (CLL) derivative nonlinear Schrödinger equation within the Poincaré hyperbolic manifold $\mathbb{H}^n$. As the second canonical integrable member of the DNLS hierarchy, the Chen-Lee-Liu equation governs optical pulse propagation in nonlinear fibers under self-steepening:
 $$i u_t + u_{xx} + i |u|^2 u_x = 0$$
-Unlike the Kaup-Newell equation where the spatial derivative acts on the complete cubic product $(|u|^2 u)_x$, the Chen-Lee-Liu system couples the modulus $|u|^2$ directly to the field gradient $u_x$. While both systems are related through an intricate non-local gauge transformation, their numerical and geometric behavior diverges in curved manifolds. Under the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the dispersion and nonlinear convection are scaled by $y^{-2}$, stabilizing pulse steepening and preventing singularity formation. We implement an optimized Triton GPU kernel executing 524,288 lattice nodes in parallel. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$21.23\times$ speedup** over PyTorch ($11.88\,\mu\text{s}$ per step, throughput of **$88,281.36\text{M variables/sec}$**, error $< 2.98 \times 10^{-8}$). Structural invariants are formally certified in Lean 4 without external axioms.
+Unlike the Kaup-Newell equation where the spatial derivative acts on the complete cubic product $(|u|^2 u)_x$, the Chen-Lee-Liu system couples the modulus $|u|^2$ directly to the field gradient $u_x$. While both systems are related through an intricate non-local gauge transformation, their numerical and geometric behavior diverges in curved manifolds. Under the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the dispersion and nonlinear convection are scaled by $y^{-2}$, stabilizing pulse steepening and preventing singularity formation. We implement an optimized Triton GPU kernel executing 524,288 lattice nodes in parallel. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$21.23\times$ speedup** over PyTorch ($11.88\,\mu\text{s}$ per step, throughput of **$88,281.36\text{M variables/sec}$**, error $< 2.98 \times 10^{-8}$). Structural invariants are in Lean 4 without external axioms.
 
 
 ### 1. Mathematical Structure & Gauge Invariance
@@ -165,7 +165,7 @@ Tested on 524,288 nodes (1,048,576 real and imaginary variables):
 - Absolute Maximum Error: $2.98 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_cll_pack.py`:
 - Envelope field components $= 2$,
@@ -200,7 +200,7 @@ Machine verification confirmed **0 external axioms**.
 ### Abstract
 We establish the Gerdjikov-Ivanov (GI) derivative nonlinear Schrödinger equation within the Poincaré hyperbolic half-space $\mathbb{H}^n$. As the third canonical member of the derivative NLS hierarchy (alongside Kaup-Newell and Chen-Lee-Liu), the Gerdjikov-Ivanov equation incorporates conjugate derivative interactions and quintic self-focusing:
 $$i u_t + u_{xx} - i u^2 u_x^* + \frac{1}{2} |u|^4 u = 0$$
-where $u(x, t) = u_r + i u_i$ is the complex wave envelope. In flat space, the competition between quadratic derivative steepening and quintic self-focusing generates rogue waves and modulation instabilities. When embedded into the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the spatial derivatives are rescaled by $y^{-2}$, inducing asymptotic boundary regularization and preserving the infinite hierarchy of Hamiltonian invariants. We construct an optimized Triton GPU kernel updating 524,288 lattice nodes in parallel. Physical workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$36.05\times$ speedup** over PyTorch ($10.41\,\mu\text{s}$ per step, throughput of **$100,744.99\text{M variables/sec}$**, error $< 2.98 \times 10^{-8}$). Dispersion orders, conjugate coupling, and quintic powers are formally certified in Lean 4 without external axioms.
+where $u(x, t) = u_r + i u_i$ is the complex wave envelope. In flat space, the competition between quadratic derivative steepening and quintic self-focusing generates rogue waves and modulation instabilities. When embedded into the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the spatial derivatives are rescaled by $y^{-2}$, inducing asymptotic boundary regularization and preserving the infinite hierarchy of Hamiltonian invariants. We construct an optimized Triton GPU kernel updating 524,288 lattice nodes in parallel. Physical workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$36.05\times$ speedup** over PyTorch ($10.41\,\mu\text{s}$ per step, throughput of **$100,744.99\text{M variables/sec}$**, error $< 2.98 \times 10^{-8}$). Dispersion orders, conjugate coupling, and quintic powers are in Lean 4 without external axioms.
 
 
 ### 1. Mathematical Structure & The DNLS Triad
@@ -222,7 +222,7 @@ Tested on 524,288 lattice nodes (1,048,576 real and imaginary variables):
 - Absolute Maximum Error: $2.98 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_gi_pack.py`:
 - Envelope field components $= 2$,
@@ -257,7 +257,7 @@ Machine verification confirmed **0 external axioms**.
 ### Abstract
 We establish the Wadati-Konno-Ichikawa (WKI) integrable equation within the Poincaré hyperbolic half-space $\mathbb{H}^n$. Modeling the propagation of transverse loop solitons in flexible elastic filaments, the WKI equation incorporates geometric curvature into a nonlinear dispersive framework:
 $$u_t + \left[ \frac{u_{xx}}{(1 + u_x^2)^{3/2}} \right]_x = 0$$
-where $\kappa = \frac{u_{xx}}{(1 + u_x^2)^{3/2}}$ represents the local Frenet-Serret planar curvature of the filament. In Euclidean space, the denominator $(1 + u_x^2)^{3/2}$ permits multi-valued loop solitons that undergo self-intersection and elastic reflection. When coupled to the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the third-order spatial operator is rescaled by $y^{-3}$, regularizing curvature singularities near horizon boundaries. We develop a high-throughput Triton GPU kernel processing 524,288 lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$14.04\times$ speedup** over PyTorch ($12.27\,\mu\text{s}$ latency, throughput of **$42,719.44\text{M nodes/sec}$**, error $< 1.49 \times 10^{-8}$). Curvature powers and dispersion invariants are formally certified in Lean 4 without external axioms.
+where $\kappa = \frac{u_{xx}}{(1 + u_x^2)^{3/2}}$ represents the local Frenet-Serret planar curvature of the filament. In Euclidean space, the denominator $(1 + u_x^2)^{3/2}$ permits multi-valued loop solitons that undergo self-intersection and elastic reflection. When coupled to the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the third-order spatial operator is rescaled by $y^{-3}$, regularizing curvature singularities near horizon boundaries. We develop a high-throughput Triton GPU kernel processing 524,288 lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$14.04\times$ speedup** over PyTorch ($12.27\,\mu\text{s}$ latency, throughput of **$42,719.44\text{M nodes/sec}$**, error $< 1.49 \times 10^{-8}$). Curvature powers and dispersion invariants are in Lean 4 without external axioms.
 
 
 ### 1. Mathematical Structure & Loop Soliton Dynamics
@@ -278,7 +278,7 @@ Tested on 524,288 lattice nodes:
 - Absolute Maximum Error: $1.49 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_wki_pack.py`:
 - Spatial dimension $= 1$,

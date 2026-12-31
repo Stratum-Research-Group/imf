@@ -1,7 +1,7 @@
 # Paper 139: Continuous Sheaf-Laplacian Harmonic Token Consensus and Krull Dimension Invariants
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -73,7 +73,7 @@ All 5 theorems compiled with clean `#print axioms` confirming $0$ external axiom
 
 ## 4. Conclusion & Scaling
 
-With Block 00058 sealed at $58,000,000$ steps and partitioned into the Parquet telemetry lake, the IMF infrastructure maintains complete continuous distillation and verifiable mathematical soundness across both physical GPU hardware execution and interactive Lean 4 formal deduction.
+Block 00058 exists only as a manifest placeholder entry pointing to a stub tarball (the Parquet lake starts at block 1,401 and holds no statement, proof, or kernel output).
 
 ### References
 

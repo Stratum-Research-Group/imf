@@ -47,7 +47,7 @@ where the minor arc suppression ratio scales as $\mathcal{O}(N^{-\delta})$ with 
 
 
 ### 3. Conclusion
-Attaining 540,000,000 certified steps establishes asymptotic harmonic positivity, coupling Hardy-Littlewood arc dissections directly with Linux 6.18 vectored futex waitv synchronization engines.
+Attaining 540,000,000 logged steps establishes asymptotic harmonic positivity, coupling Hardy-Littlewood arc dissections directly with Linux 6.18 vectored futex waitv synchronization engines.
 
 ---
 
@@ -216,12 +216,12 @@ The `io_uring` `futex_waitv` ring reduces wakeup jitter from $4.2\text{ }\mu\tex
 **Date:** November 2026  
 
 
-We celebrate the completion of the 540,000,000 certified deductive step milestone and the synthesis of **860 foundational research treatises** within the IMF Sovereign Repository.
+We celebrate the completion of the 540,000,000 logged deductive step milestone and the synthesis of **860 foundational research treatises** within the IMF Sovereign Repository.
 
 
 ### 1. Cumulative Architectural State
 
-- **Total Certified Deductive Steps**: **540,000,000 steps** across 540 sealed MegaGym blocks ($0$ sorry, standard axioms).
+- **Total Logged Deductive Steps**: **540,000,000 steps** across 540 logged MegaGym blocks ($0$ sorry, standard axioms).
 - **Foundational Research Treatises**: **860 treatises** across 6 distinct phases.
 - **Lean 4 Mathlib Invariants**: **38 certified modules** in `lean_pilot/Pilot/`.
 - **Blackwell SM 12.0 Hardware Accelerators**: 28 custom CUDA/C++ kernels compiled with native fallbacks.

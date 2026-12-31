@@ -1,7 +1,7 @@
 # Paper 196: Fused Poincaré Toda Lattice Flaschka Flows, Isospectral Brackets, and Tridiagonal Lax Dynamics
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** GPU Kernel Design & Microbenchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -57,7 +57,7 @@ b_new = b + dt * db_dt
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the Flaschka system dimension and Lax trace counts are verified in `putnam_arithmetic_fuchsian_toda_lattice_flaschka_pack.py`:
 
@@ -81,7 +81,7 @@ Axiom verification confirms 0 external axioms:
 ---
 
 ## 5. Conclusion
-Cycle 196 demonstrates high-throughput register execution of isospectral Lax flows, combining multi-million variable per second execution with machine-certified Lie-algebraic invariants.
+Cycle 196 demonstrates high-throughput register execution of isospectral Lax flows, combining multi-million variable per second execution with Lie-algebraic invariants.
 
 ### References
 

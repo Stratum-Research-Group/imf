@@ -1,7 +1,7 @@
 # Paper 458: Milestone Synthesis 170M: From Topological K-Theory to Real-Time Sub-Bit Quantization
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Milestone Synthesis & Scaling Report  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -22,7 +22,7 @@
 
 ```
                   CUMULATIVE DEDUCTIVE STEPS SCALING (IMF 2026)
-  170M ─────────────────────────────────────────────────────────────● (Block 170 Sealed)
+  170M ─────────────────────────────────────────────────────────────● (Block 170 Logged)
        │                                                      . '
   165M ─────────────────────────────────────────────●       . '
        │                                      . '
@@ -61,7 +61,7 @@
 
 ---
 
-### 3. Machine-Certified Formal Foundations in Lean 4
+### 3. Formal Foundations in Lean 4
 
 Milestone 170M is mathematically anchored by two foundational results in core Lean 4:
 1. **Bott Periodicity Theorem (`lean/BottPeriodicityProof.lean`):** Machine-certifies the 8-fold real periodicity $KO(X) \cong KO(X \times S^8)$ and 2-fold complex periodicity $K(X) \cong K(X \times S^2)$ with 0 `sorry`.

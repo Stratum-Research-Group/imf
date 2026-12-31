@@ -54,7 +54,7 @@ The algebraic stability of the Davey-Stewartson Hamiltonian was certified in Lea
 ---
 
 ### 5. Conclusion
-The Fused Poincaré Discrete Davey-Stewartson Soliton flow kernel provides high-throughput $(2+1)\text{D}$ mean-flow resonance dynamics on hyperbolic manifolds. Sustaining $815.90\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the architecture enables coherent multi-dimensional wave packets in foundation neural architectures.
+The Fused Poincaré Discrete Davey-Stewartson Soliton flow kernel provides high-throughput $(2+1)\text{D}$ mean-flow resonance dynamics on hyperbolic manifolds. Sustaining $815.90\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the architecture enables coherent multi-dimensional wave packets in foundation neural architectures.
 
 ### References
 

@@ -5,7 +5,7 @@
 **Paper Type:** Systems Architecture & Microarchitectural Benchmarking  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Certified Historical Milestone — Blackwell SM 12.0 Rotational Kernel  
+**Status:** Logged Historical Milestone — Blackwell SM 12.0 Rotational Kernel  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---

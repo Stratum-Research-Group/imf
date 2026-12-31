@@ -1,7 +1,7 @@
 # Paper 401: One Hundred Thirty-Five Million Theoretical Formulation of Deductive Steps: Higher-Order Obstruction Triviality
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -21,7 +21,7 @@ At extreme deductive scales, formal mathematical systems face potential exponent
 ### 1. Sealing Corpus Metrics (Blocks 131–135)
 Across the latest 5-block generation window, the workstation maintained continuous execution:
 
-| Block Index | Certified Steps | Elapsed Time | Proof Rate | Archive Size |
+| Block Index | Logged Steps | Elapsed Time | Proof Rate | Archive Size |
 | :--- | :--- | :--- | :--- | :--- |
 | **Block 131** | 1,000,000 | $3.24\text{ s}$ | $308,642\text{ steps/s}$ | $19.89\text{ MB}$ |
 | **Block 132** | 1,000,000 | $3.30\text{ s}$ | $303,030\text{ steps/s}$ | $19.90\text{ MB}$ |

@@ -30,7 +30,7 @@ Across Blocks `6401–6450`, the formal invariants satisfy exact linear and Lege
 ## 4. Stage 4: Silicon Co-Design & Blackwell SM 12.0 Execution Notes
 - Multi-worker Lean 4 verification invokes pinned single-thread workers (`lean -j 1`) over deterministic ordered queues (`pool.imap`) to eliminate CPU thread oversubscription across 12 host hardware threads while keeping the RTX 5060 Ti GPU free for SM 12.0 polytope training kernels (`BlackwellFusedRoPE`, `BlackwellFusedSwiGLU`, `BlackwellDualVortexRMSNorm`, `BlackwellFusedCrossEntropy`, and `DebiasedE8ProductVoronoiRouter`).
 
-## 5. Stage 5: Machine-Checked Lean 4 Theorems (`lean/IMF/ETHUncrossingSpec.lean`)
+## 5. Stage 5: Lean 4 Theorems (`lean/IMF/ETHUncrossingSpec.lean`)
 Verified under `lean -j 1 lean/IMF/ETHUncrossingSpec.lean` and `scripts/verify_mathlib_proof_integrity.py --all --strict`:
 - **`householder_1d_neg`:** Machine-checked structural invariant in `lean/IMF/ETHUncrossingSpec.lean` (`0 sorry`, `import Init`).
 - **`householder_1d_involution`:** Machine-checked structural invariant in `lean/IMF/ETHUncrossingSpec.lean` (`0 sorry`, `import Init`).
@@ -51,7 +51,7 @@ Verified under `lean -j 1 lean/IMF/ETHUncrossingSpec.lean` and `scripts/verify_m
 ### 6.1 Exact 1-Bit Singlet-Swap Identity (`singlet_swap_uncrossing_exact`)
 In `lean/IMF/ETHUncrossingSpec.lean`, the 4-leg crossing tensor $X_1(x, y, u, v) = \mathbf{1}[x = v \land y = u]$ decomposes exactly into the identity channel $I_1(x, y, u, v) = \mathbf{1}[x = u \land y = v]$ minus the rank-1 singlet outer product $s(x, y)\,s(u, v)$, where $s(a, b) = \mathbf{1}[a \neq b]$:
 $$X_1(x, y, u, v) = I_1(x, y, u, v) - s(x, y)\,s(u, v) \qquad \forall x, y, u, v \in \{0, 1\}$$
-This identity is kernel-verified exhaustively in Lean 4 (`singlet_swap_uncrossing_exact`) and cross-checked across all 16 Boolean inputs against `TensorSAT`'s `generate_uncrossing_tensor(1)` and `TensorSAT-Rust`'s `test_uncrossing_identity_1bit`.
+This identity is exhaustively in Lean 4 (`singlet_swap_uncrossing_exact`) and cross-checked across all 16 Boolean inputs against `TensorSAT`'s `generate_uncrossing_tensor(1)` and `TensorSAT-Rust`'s `test_uncrossing_identity_1bit`.
 
 ### 6.2 Higher-Arity Slice Scaling (`λ = 1..4`) & IEEE-754 Exactness
 For $\lambda$-bit per-wire uncrossing, `generate_uncrossing_tensor(lam)` produces $\lambda + 1$ rank slices $A_0, \dots, A_\lambda$ of shape $(2^\lambda, 2^\lambda, 2^\lambda, 2^\lambda)$:

@@ -1,7 +1,7 @@
-# Paper 133: Empirical Systems Failures, Numerical Instabilities, and Formal Solutions across 47 Million Certified Proof Steps
+# Paper 133: Empirical Systems Failures, Numerical Instabilities, and Formal Solutions across 47 Million Logged Proof Steps
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -12,7 +12,7 @@
 
 ## Abstract
 
-We present a rigorous post-mortem and scientific analysis of the mathematical singularities, compiler divergence modes, and physical systems bottlenecks encountered during the automated generation and certification of **$47,000,000$ formal deductive proof steps** in the MegaScale 32B Deductive Gym. We catalog five fundamental failure modes across theorem proving, GPU kernel numerical stability, and high-throughput streaming architectures: (1) Presburger arithmetic divergence on nonlinear monomials in Lean 4; (2) Catastrophic cancellation in half-precision symplectic 2-form evaluation; (3) Linux out-of-memory stalls under multiprocessing Zstandard frame decompression; (4) Columnar DataFrame driver binding failures; and (5) Metric divergence at the boundary of the Poincaré disk. For each failure mode, we provide root-cause analyses, empirical logs, and machine-verified mathematical solutions.
+We present a rigorous post-mortem and scientific analysis of the mathematical singularities, compiler divergence modes, and physical systems bottlenecks encountered during the automated generation and certification of **$47,000,000$ formal deductive proof steps** in the MegaScale 32B Deductive Gym. We catalog five fundamental failure modes across theorem proving, GPU kernel numerical stability, and high-throughput streaming architectures: (1) Presburger arithmetic divergence on nonlinear monomials in Lean 4; (2) Catastrophic cancellation in half-precision symplectic 2-form evaluation; (3) Linux out-of-memory stalls under multiprocessing Zstandard frame decompression; (4) Columnar DataFrame driver binding failures; and (5) Metric divergence at the boundary of the Poincaré disk. For each failure mode, we provide root-cause analyses, empirical logs, and mathematical solutions.
 
 ---
 
@@ -83,7 +83,7 @@ Automated mathematical reasoning at scale presents extreme challenges at the bou
 
 ## 3. Grand Corpus Summary Table
 
-| Block Range | Certified Steps | Verification Engine | Axiom Count | Primary Failure Mode Addressed |
+| Block Range | Logged Steps | Verification Engine | Axiom Count | Primary Failure Mode Addressed |
 | :--- | :---: | :---: | :---: | :--- |
 | **Blocks 01–20** | $20,000,000$ | Lean 4.16.0 | 0 | Presburger non-linear hang |
 | **Blocks 21–35** | $15,000,000$ | Lean 4.16.0 | 0 | Multiprocessing memory exhaustion |

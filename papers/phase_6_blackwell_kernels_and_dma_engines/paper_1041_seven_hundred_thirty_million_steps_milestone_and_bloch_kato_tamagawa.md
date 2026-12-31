@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We formally certify the attainment of **730,000,000 deductive mathematical steps** within the IMF MegaGym Grand Corpus across 730 sequentially archived blocks, representing **2.28125%** of the 32-billion grand target. Coinciding with this milestone, we present the structural integration of the Bloch-Kato Tamagawa Number Conjecture for motives, motivic Selmer groups $H^1_f(\mathbb{Q}, M_p)$, and pre-registered fixed DMA-BUF NVMe direct streaming within the sovereign IMF cognitive core.
 

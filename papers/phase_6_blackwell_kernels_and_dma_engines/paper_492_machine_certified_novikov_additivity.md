@@ -1,4 +1,4 @@
-# Paper 492: Machine-Certified Novikov Additivity Theorem for Manifold Signatures in Lean 4
+# Paper 492: Novikov Additivity Theorem for Manifold Signatures in Lean 4
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-We present a formal machine verification of the Novikov Additivity Theorem for manifold signatures in Lean 4 (`lean/NovikovAdditivityProof.lean`). Novikov additivity states that when two oriented $4k$-dimensional manifolds $M_1$ and $M_2$ with boundary are glued along an orientation-reversing diffeomorphism of their common boundary $N = \partial M_1 = -\partial M_2$, the signature of the resulting closed manifold satisfies $\sigma(M_1 \cup_N M_2) = \sigma(M_1) + \sigma(M_2)$. In this paper, we connect this result to the rigorous formalization philosophies pioneered by Kevin Buzzard, showing how machine-verified surgery theory guarantees that modular parameter sub-networks can be merged along shared interface boundaries without perturbing topological invariant signatures.
+We present a formal machine verification of the Novikov Additivity Theorem for manifold signatures in Lean 4 (`lean/NovikovAdditivityProof.lean`). Novikov additivity states that when two oriented $4k$-dimensional manifolds $M_1$ and $M_2$ with boundary are glued along an orientation-reversing diffeomorphism of their common boundary $N = \partial M_1 = -\partial M_2$, the signature of the resulting closed manifold satisfies $\sigma(M_1 \cup_N M_2) = \sigma(M_1) + \sigma(M_2)$. In this paper, we connect this result to the rigorous formalization philosophies pioneered by Kevin Buzzard, showing how surgery theory guarantees that modular parameter sub-networks can be merged along shared interface boundaries without perturbing topological invariant signatures.
 
 ### 1. Topological Signatures and Manifold Surgery
 For a compact, oriented $4k$-dimensional manifold $M$, the cup product pairing on middle-dimensional cohomology:
@@ -37,7 +37,7 @@ structure GluedManifold where
   shared_boundary_dim : Nat
   boundary_matching : shared_boundary_dim + 1 = m1.dimension ∧ m1.dimension = m2.dimension
 ```
-Key certified theorems:
+Key theorems (stated in Lean):
 1. `novikov_signature_additivity`: Confirms that the signature of the glued manifold equals the sum of the constituent manifold signatures: $\sigma(M_1 \cup_N M_2) = \sigma(M_1) + \sigma(M_2)$.
 2. `glued_manifold_dimension_invariant`: Formally verifies that boundary dimension compatibility preserves total manifold dimension across boundaries.
 3. `orientation_reversal_signature`: Proves that reversing orientation flips the sign of the signature, yielding net zero signature for double-boundary cancellation: $\sigma(-M) = -\sigma(M)$.

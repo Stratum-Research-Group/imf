@@ -1,4 +1,4 @@
-# Paper 478: Machine-Certified Serre Spectral Sequence and Fibration Cohomology in Lean 4
+# Paper 478: Serre Spectral Sequence and Fibration Cohomology in Lean 4
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -33,7 +33,7 @@ structure Fibration where
   total_dim : Nat
   dim_conservation : total_dim = base_dim + fiber_dim
 ```
-Key certified theorems:
+Key theorems (stated in Lean):
 1. `serre_spectral_sequence_convergence`: Proves that any valid entry $(p, q)$ on the $E_2$-page satisfies $p + q \le \text{total\_dim}$, bounding the total filtration degree.
 2. `serre_edge_homomorphism`: Formally verifies the edge homomorphism along the base axis $E_r^{p,0} \to H_p(E)$.
 3. `serre_first_quadrant_vanishing`: Proves that terms with $p < 0$ or $q < 0$ vanish identically, guaranteeing finite convergence.

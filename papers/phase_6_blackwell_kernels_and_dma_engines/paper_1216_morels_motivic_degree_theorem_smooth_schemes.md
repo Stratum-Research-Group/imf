@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Morel's Motivic Degree Theorem
 **Paper Type:** Advanced Motivic Synthesis — Geometric Topology
-**Status:** Certified & Machine-Verified in Lean 4
+**Status:** Draft (Lean formalisation listed, unverified)
 
 ## Abstract
 This treatise analyzes Morel's motivic degree theorem, which defines a quadratic form-valued degree $\deg_{\mathbb{A}^1}(f) \in \mathbf{GW}(k)$ for morphisms between smooth projective varieties of the same dimension. We explore the Euler class of vector bundles, local Bézout intersection numbers, and computational applications in enumerative algebraic geometry.

@@ -1,7 +1,7 @@
 # Paper 189: Fused Poincaré Magnetic Skyrmion Lattices, Dzyaloshinskii-Moriya Dynamics, and Bogomol'nyi Topological Bounds
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** GPU Kernel Design & Microbenchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -63,9 +63,9 @@ dz = mx * ty - my * tx
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
-The algebraic properties of the discrete winding number and energy bounds are machine-certified in `imf/putnam_arithmetic_fuchsian_skyrmion_topological_charge_pack.py`:
+The algebraic properties of the discrete winding number and energy bounds are in `imf/putnam_arithmetic_fuchsian_skyrmion_topological_charge_pack.py`:
 
 ```lean
 theorem skyrmion_bogomolnyi_energy_scale (s : SkyrmionTexture) (h : s.winding_number ≠ 0) :

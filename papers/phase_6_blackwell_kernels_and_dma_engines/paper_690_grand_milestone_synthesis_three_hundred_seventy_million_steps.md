@@ -11,7 +11,7 @@
 ---
 
 ### Abstract
-We synthesize the achievement of 370 Million Certified Deductive Steps across 370 continuous blocks, providing an exhaustive evaluation of the 690 treatises comprising the IMF research corpus. We review the synergistic integration of Blackwell chunked linear attention, Linux io_uring socket engines, Mathlib-certified symplectic invariants, and interactive hyperbolic geometry.
+We synthesize the achievement of 370 Million Logged Deductive Steps across 370 continuous blocks, providing an exhaustive evaluation of the 690 treatises comprising the IMF research corpus. We review the synergistic integration of Blackwell chunked linear attention, Linux io_uring socket engines, Mathlib-formalised symplectic invariants, and interactive hyperbolic geometry.
 
 ### 1. Introduction and Architectural Framing
 The completion of Treatises 681–690 consolidates the integration of Blackwell microarchitectural kernels, direct registered-buffer DMA engines, zero-sorry Lean 4 algebraic proofs, and interactive hyperbolic geometry.

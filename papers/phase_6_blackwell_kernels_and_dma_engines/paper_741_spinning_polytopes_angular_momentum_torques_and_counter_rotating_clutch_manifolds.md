@@ -5,7 +5,7 @@
 **Paper Type:** Foundational Monograph & Theoretical Architecture Manual  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Certified Historical Monograph — Foundation of Continuous Lie Polytope Dynamics  
+**Status:** Historical Monograph — Foundation of Continuous Lie Polytope Dynamics  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---
@@ -110,7 +110,7 @@ Over discrete step $\Delta t$, the exact flow is given by the matrix exponential
 
 $$h_{t+1} = \exp(\Delta t \cdot \Omega_{t+1}) h_t$$
 
-Using the skew-symmetry $\Omega^T = -\Omega$, we formally certified in Lean 4 Mathlib (`Pilot.SpinningManifoldConservation`):
+Using the skew-symmetry $\Omega^T = -\Omega$, we in Lean 4 Mathlib (`Pilot.SpinningManifoldConservation`):
 1. **Vanishing Trace (Liouville Volume Conservation):**
    $$\operatorname{tr}(\Omega) = 0$$
    Phase space volume is strictly conserved; the model cannot undergo representation collapse or volume shrinkage.

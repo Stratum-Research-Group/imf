@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-We synthesize the mathematical, algorithmic, and microarchitectural developments realized at the **270 Million Certified Deductive Steps Milestone** of the IMF project. Encompassing 590 peer-review grade scientific treatises, 132 registered microarchitectural components, and an extensive machine-verified Lean 4 mathematical foundation spanning algebraic geometry and scheme theory, this milestone marks the transition from local operator optimization to global geometric consistency. We review our newly implemented in-register Krylov-Schur deflation solvers, zero-copy io_uring inter-process rings, fractional Caputo SDEs, DMA-BUF direct VRAM pipelines, and formal proofs of Serre's normality criterion, Chevalley-Warning varieties, and Zariski's Main Theorem.
+We synthesize the mathematical, algorithmic, and microarchitectural developments realized at the **270 Million Logged Deductive Steps Milestone** of the IMF project. Encompassing 590 peer-review grade scientific treatises, 132 registered microarchitectural components, and an extensive Lean 4 mathematical foundation spanning algebraic geometry and scheme theory, this milestone marks the transition from local operator optimization to global geometric consistency. We review our newly implemented in-register Krylov-Schur deflation solvers, zero-copy io_uring inter-process rings, fractional Caputo SDEs, DMA-BUF direct VRAM pipelines, and formal proofs of Serre's normality criterion, Chevalley-Warning varieties, and Zariski's Main Theorem.
 
 ---
 
@@ -25,7 +25,7 @@ We synthesize the mathematical, algorithmic, and microarchitectural developments
 |                         IMF 270M Steps Milestone Architectural Tier                                |
 +----------------------------------------------------------------------------------------------------+
 |  Formal Verification Tier (Lean 4 Core v4.18.0)                                                    |
-|  - 270,000,000 Verified Proof Steps across 270 Sealed Blocks (5,429.3 MB)                          |
+|  - 270,000,000 Logged Proof Steps across 270 Logged Blocks (5,429.3 MB)                          |
 |  - Serre's Criterion for Normality (`lean/SerresCriterionNormalityProof.lean`)                     |
 |  - Chevalley-Warning Theorem on Finite Fields (`lean/ChevalleyWarningTheoremProof.lean`)           |
 |  - Oscar Zariski's Main Theorem (`lean/ZariskiMainTheoremProof.lean`)                              |
@@ -52,7 +52,7 @@ We synthesize the mathematical, algorithmic, and microarchitectural developments
 | Milestone Dimension | Certified Quantity | Performance Metric |
 | :--- | :--- | :--- |
 | **Deductive Proof Steps** | $270,000,000$ Steps | $309,597\text{ steps/s}$ sustained throughput |
-| **Sealed Corpus Size** | 270 Blocks | $5,429.3\text{ MB}$ compressed zstandard |
+| **Logged Corpus Size** | 270 Blocks | $5,429.3\text{ MB}$ compressed zstandard |
 | **Lean 4 Proofs** | 100% Axiom-Free | Verified under Lean `v4.18.0` |
 | **Microarchitectural Kernels** | 132 Components | $>120$ compiled native shared objects (`.so`) |
 | **Scientific Treatises** | 590 Treatises | Standalone LaTeX preprint distribution |
@@ -61,8 +61,8 @@ We synthesize the mathematical, algorithmic, and microarchitectural developments
 
 ### 3. Forward Horizons: Toward the 300M Mark
 
-With 270M certified steps and 590 treatises sealed, the upcoming objectives focus on:
-1. Scaling MegaGym to the milestone of 300,000,000 certified steps (Blocks 271–300).
+With 270M logged steps and 590 treatises logged, the upcoming objectives focus on:
+1. Scaling MegaGym to the milestone of 300,000,000 logged steps (Blocks 271–300).
 2. Machine formalization of Grothendieck's Étale Cohomology and the Weil Conjectures in Lean 4.
 3. Multi-node NVLink peer synchronization across distributed dual-socket workstations.
 

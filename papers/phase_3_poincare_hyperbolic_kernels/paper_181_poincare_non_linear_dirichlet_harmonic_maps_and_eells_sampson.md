@@ -1,7 +1,7 @@
 # Paper 181: Fused Poincaré Non-Linear Dirichlet Harmonic Maps and Theoretical Formulation of Eells-Sampson Heat Flows
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -53,7 +53,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Eells-Sampson Theorem
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_harmonic_maps_eells_sampson_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_harmonic_maps_eells_sampson_pack.py`:
 
 1. **`dirichlet_energy_pos`**: Strictly positive lower bound and coercivity of the Dirichlet energy index on non-degenerate mappings.
 2. **`tension_field_symmetry`**: Bilateral balance and vanishing symmetry of the intrinsic tension field $\tau(u) = 0$.

@@ -1,7 +1,7 @@
 # Paper 330: Seventy Million Theoretical Formulation of Deductive Steps: Asymptotic Convergence of Proof Search Graphs
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -18,15 +18,15 @@ We report the scaling of the IMF MegaGym autonomous formal verification engine t
 
 ---
 
-### 1. Milestone Corpus Metrics (Blocks 66–70 Sealed)
-The continuous daemon executed and sealed Blocks 66 through 70 into immutable zstandard packages:
+### 1. Milestone Corpus Metrics (Blocks 66–70 Logged)
+The continuous daemon executed and logged Blocks 66 through 70 into immutable zstandard packages:
 - **Block 66:** 1,000,000 steps ($295,858\text{ steps/s}$), archive size $19.90\text{ MB}$.
 - **Block 67:** 1,000,000 steps ($352,113\text{ steps/s}$), archive size $19.90\text{ MB}$.
 - **Block 68:** 1,000,000 steps ($328,947\text{ steps/s}$), archive size $19.90\text{ MB}$.
 - **Block 69:** 1,000,000 steps ($346,021\text{ steps/s}$), archive size $19.90\text{ MB}$.
 - **Block 70:** 1,000,000 steps ($350,877\text{ steps/s}$), archive size $19.90\text{ MB}$.
 
-Across all 70 blocks, the total verified corpus contains **$70,000,000$ machine-certified steps** with **zero `sorry` placeholders** and **zero unproven axioms**.
+Across all 70 blocks, the total verified corpus contains **$70,000,000$ logged step records** with **zero `sorry` placeholders** and **zero unproven axioms**.
 
 ---
 

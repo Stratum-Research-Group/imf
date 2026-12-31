@@ -54,7 +54,7 @@ Writing 32 billion raw NDJSON theorem records to disk would consume over **$6.4\
 - Total footprint for the entire 32-block milestone ($32\text{M}$ steps) is only **$61\text{ MB}$**.
 
 ### Stage 5: Manifest Checksumming & Dual-Remote Synchronization
-- Every sealed block archive is cryptographically hashed with **SHA-256**.
+- Every logged block archive is accompanied by a **SHA-256** digest.
 - The manifest [dist/IMF_32B_GRAND_CORPUS_MANIFEST.json](file:///home/akarta/Projects/0.WiP/IMF/dist/IMF_32B_GRAND_CORPUS_MANIFEST.json) is updated with:
   - Block ID and cumulative step count
   - Raw stream SHA-256 hash

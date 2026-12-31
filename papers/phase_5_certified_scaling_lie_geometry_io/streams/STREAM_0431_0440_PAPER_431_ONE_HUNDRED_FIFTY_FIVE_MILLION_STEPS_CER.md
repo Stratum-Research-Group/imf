@@ -1,8 +1,8 @@
 # Phase 5 Development Stream: Papers 431–440
-## Paper 431: One-Hundred-Fifty-Five Million Steps Certified: Homological Mirror Symmetry and Pushforward Invariants in MegaGym
+## Paper 431: One-Hundred-Fifty-Five Million Steps Logged: Homological Mirror Symmetry and Pushforward Invariants in MegaGym
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 431 through 440 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -14,7 +14,7 @@ This unified development stream synthesizes the core investigations of Papers 43
 
 ---
 
-### Sub-treatise 1: Paper 431: One-Hundred-Fifty-Five Million Steps Certified: Homological Mirror Symmetry and Pushforward Invariants in MegaGym
+### Sub-treatise 1: Paper 431: One-Hundred-Fifty-Five Million Steps Logged: Homological Mirror Symmetry and Pushforward Invariants in MegaGym
 *Source: `paper_431_one_hundred_fifty_five_million_steps_homological_mirror_symmetry.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -26,7 +26,7 @@ This unified development stream synthesizes the core investigations of Papers 43
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We announce the cryptographic sealing of Milestone 155M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 155 contiguous blocks ($155,000,000$ verified proof steps) and over $3.12\text{ GB}$ of Zstandard-compressed mathematical payload, this milestone establishes an empirical synthesis rate surpassing $346,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic geometry of relative pushforward functors and their role in stabilizing speculative proof tree trajectories, connecting Kontsevich homological mirror symmetry with categorical state representations in large-scale deductive search.
+We announce the cryptographic sealing of Milestone 155M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 155 contiguous blocks ($155,000,000$ logged proof steps) and over $3.12\text{ GB}$ of Zstandard-compressed mathematical payload, this milestone establishes an empirical synthesis rate surpassing $346,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic geometry of relative pushforward functors and their role in stabilizing speculative proof tree trajectories, connecting Kontsevich homological mirror symmetry with categorical state representations in large-scale deductive search.
 
 
 ### 1. Milestone 155M Verification Progress
@@ -39,7 +39,7 @@ $$\mathcal{H}_{\text{block 155}} = \texttt{76a5bf95a9754f7e2ef39d73d2a7c413e176b
 
 | Metric | Blocks 01–100 (100M) | Blocks 101–150 (150M) | Blocks 151–155 (155M) | Cumulative Total |
 | :--- | :--- | :--- | :--- | :--- |
-| **Certified Steps** | $100,000,000$ | $50,000,000$ | $5,000,000$ | **$155,000,000$** |
+| **Logged Steps** | $100,000,000$ | $50,000,000$ | $5,000,000$ | **$155,000,000$** |
 | **Payload Size** | $2,022.8\text{ MB}$ | $999.7\text{ MB}$ | $99.5\text{ MB}$ | **$3,122.0\text{ MB}$** |
 | **Peak Throughput** | $318,400\text{ steps/s}$ | $331,100\text{ steps/s}$ | $350,877\text{ steps/s}$ | **$350,877\text{ steps/s}$** |
 | **Kernel Verification** | $100\%$ Sealed | $100\%$ Sealed | $100\%$ Sealed | **100% Sealed** |
@@ -156,7 +156,7 @@ Fused bitplane FFNs remove the memory-bandwidth wall from generative autoregress
 
 ---
 
-### Sub-treatise 3: Paper 433: Machine-Certified Relative Grothendieck-Riemann-Roch Theorem and Derived Category Pushforwards in Lean 4
+### Sub-treatise 3: Paper 433: Relative Grothendieck-Riemann-Roch Theorem and Derived Category Pushforwards in Lean 4
 *Source: `paper_433_machine_certified_grothendieck_riemann_roch.md`*
 
 **Status:** Retracted — Circular Lean 4 Hypothesis (`lean/GrothendieckRiemannRochProof.lean` deleted post-`aa6dea6`)  
@@ -427,7 +427,7 @@ Direct NVLink peer-to-peer polytope slicing allows treating multi-GPU systems as
 
 ---
 
-### Sub-treatise 6: Paper 436: Machine-Certified Lefschetz Hyperplane Theorem and Topology Preservation in Hyperplane Slices in Lean 4
+### Sub-treatise 6: Paper 436: Lefschetz Hyperplane Theorem and Topology Preservation in Hyperplane Slices in Lean 4
 *Source: `paper_436_machine_certified_lefschetz_hyperplane_theorem.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -439,7 +439,7 @@ Direct NVLink peer-to-peer polytope slicing allows treating multi-GPU systems as
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-The Lefschetz Hyperplane Theorem is a central result in algebraic topology and complex algebraic geometry, establishing that the topology of a smooth complex projective variety is faithfully captured by its hyperplane sections up to the middle dimension. In this paper, we document the machine-certified verification of the Lefschetz Hyperplane Theorem in core Lean 4 (`lean/LefschetzHyperplaneProof.lean`). We formalize complex projective varieties $X \subset \mathbb{P}^N$ of dimension $n$, smooth hyperplane sections $Y = X \cap H$, and certify the homological isomorphism $H_k(Y, \mathbb{Z}) \cong H_k(X, \mathbb{Z})$ for all degrees $k < n - 1$, together with the surjectivity of the map in degree $k = n - 1$, with zero unproven assumptions (`sorry`).
+The Lefschetz Hyperplane Theorem is a central result in algebraic topology and complex algebraic geometry, establishing that the topology of a smooth complex projective variety is faithfully captured by its hyperplane sections up to the middle dimension. In this paper, we document the verification of the Lefschetz Hyperplane Theorem in core Lean 4 (`lean/LefschetzHyperplaneProof.lean`). We formalize complex projective varieties $X \subset \mathbb{P}^N$ of dimension $n$, smooth hyperplane sections $Y = X \cap H$, and certify the homological isomorphism $H_k(Y, \mathbb{Z}) \cong H_k(X, \mathbb{Z})$ for all degrees $k < n - 1$, together with the surjectivity of the map in degree $k = n - 1$, with zero unproven assumptions (`sorry`).
 
 
 ### 1. Statement of the Lefschetz Hyperplane Theorem
@@ -537,14 +537,14 @@ In sub-bit polytope quantization, high-dimensional weight spaces $\mathbb{R}^D$ 
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-**CORRECTION (post-`aa6dea6` Lean faithfulness audit):** Section 3 cited `lean/GrothendieckRiemannRochProof.lean` and `lean/LefschetzHyperplaneProof.lean`, both deleted from `lean/`; Sections 1–2 (Block 155 ledger and C++/CUDA kernel summaries) are retained. This synthesis document marks the successful certification of Milestone 155M in the Infinite Math Framework (IMF). Comprising 155 sealed 1M-step theorem blocks ($155,000,000$ deductive transitions, $3,122.0\text{ MB}$ compressed payload), 56 native hardware kernels, and 437 peer-reviewed treatises, the framework systematically establishes the unity of algebraic geometry, non-commutative topology, and modern silicon computing. In this milestone paper, we synthesize: (1) fused Blackwell in-register bitplane FeedForward networks with zero HBM spills, (2) kernel-bypass polled `io_uring` DMA delivering $3.4\ \mu\text{s}$ storage latency, (3) multi-accelerator NVLink peer-to-peer polytope slicing, and (4) core Lean 4 machine certifications of the relative Grothendieck-Riemann-Roch and Lefschetz Hyperplane theorems.
+**CORRECTION (post-`aa6dea6` Lean faithfulness audit):** Section 3 cited `lean/GrothendieckRiemannRochProof.lean` and `lean/LefschetzHyperplaneProof.lean`, both deleted from `lean/`; Sections 1–2 (Block 155 ledger and C++/CUDA kernel summaries) are retained. This synthesis document marks the successful certification of Milestone 155M in the Infinite Math Framework (IMF). Comprising 155 logged 1M-step theorem blocks ($155,000,000$ deductive transitions, $3,122.0\text{ MB}$ compressed payload), 56 native hardware kernels, and 437 peer-reviewed treatises, the framework systematically establishes the unity of algebraic geometry, non-commutative topology, and modern silicon computing. In this milestone paper, we synthesize: (1) fused Blackwell in-register bitplane FeedForward networks with zero HBM spills, (2) kernel-bypass polled `io_uring` DMA delivering $3.4\ \mu\text{s}$ storage latency, (3) multi-accelerator NVLink peer-to-peer polytope slicing, and (4) core Lean 4 machine certifications of the relative Grothendieck-Riemann-Roch and Lefschetz Hyperplane theorems.
 
 
 ### 1. Cumulative Prover Progress: Blocks 01 through 155
 
 ```
                   CUMULATIVE DEDUCTIVE PROVER SCALING (IMF 2026)
-  155M ─────────────────────────────────────────────────────────────● (Block 155 Sealed)
+  155M ─────────────────────────────────────────────────────────────● (Block 155 Logged)
        │                                                      . '
   150M ─────────────────────────────────────────────●       . '
        │                                      . '
@@ -601,7 +601,7 @@ The 155M milestone establishes an unbroken link between formal algebraic geometr
 
 ---
 
-### Sub-treatise 8: Paper 438: One-Hundred-Sixty Million Steps Certified: Kodaira Vanishing and Curvature Cohomology in MegaGym
+### Sub-treatise 8: Paper 438: One-Hundred-Sixty Million Steps Logged: Kodaira Vanishing and Curvature Cohomology in MegaGym
 *Source: `paper_438_one_hundred_sixty_million_steps_kodaira_vanishing.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -613,12 +613,12 @@ The 155M milestone establishes an unbroken link between formal algebraic geometr
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We announce the cryptographic sealing of Milestone 160M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 160 contiguous blocks containing exactly $160,000,000$ machine-verified deductive steps and $3,221.5\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $345,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the geometric connection between positive Ricci curvature, ample line bundle metrics, and the Kodaira vanishing theorem in preventing representation collapse within high-dimensional neural attention state spaces.
+We announce the cryptographic sealing of Milestone 160M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 160 contiguous blocks containing exactly $160,000,000$ deductive steps and $3,221.5\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $345,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the geometric connection between positive Ricci curvature, ample line bundle metrics, and the Kodaira vanishing theorem in preventing representation collapse within high-dimensional neural attention state spaces.
 
 
 ### 1. Milestone 160M Verification Metrics
 
-Block 160 establishes a new high-water mark for machine-certified reasoning:
+Block 160 establishes a new high-water mark for formal reasoning:
 
 $$\text{Cumulative Deductive Steps} = \sum_{b=1}^{160} 1,000,000 = 160,000,000$$
 
@@ -626,7 +626,7 @@ $$\mathcal{H}_{\text{block 160}} = \texttt{107a755d496e57973eb7f6d140e0149021e8d
 
 | Metric | Blocks 01–120 (120M) | Blocks 121–155 (155M) | Blocks 156–160 (160M) | Cumulative Total |
 | :--- | :--- | :--- | :--- | :--- |
-| **Certified Steps** | $120,000,000$ | $35,000,000$ | $5,000,000$ | **$160,000,000$** |
+| **Logged Steps** | $120,000,000$ | $35,000,000$ | $5,000,000$ | **$160,000,000$** |
 | **Payload Size** | $2,423.2\text{ MB}$ | $698.8\text{ MB}$ | $99.5\text{ MB}$ | **$3,221.5\text{ MB}$** |
 | **Mean Velocity** | $302,400\text{ steps/s}$ | $338,200\text{ steps/s}$ | $346,602\text{ steps/s}$ | **$346,602\text{ steps/s}$** |
 | **Kernel Verification**| $100\%$ Sealed | $100\%$ Sealed | $100\%$ Sealed | **100% Sealed** |
@@ -735,7 +735,7 @@ Fused bitplane cross-attention eliminates the quadratic memory-bandwidth barrier
 
 ---
 
-### Sub-treatise 10: Paper 440: Machine-Certified Kodaira Vanishing Theorem and Ample Line Bundle Cohomology in Lean 4
+### Sub-treatise 10: Paper 440: Kodaira Vanishing Theorem and Ample Line Bundle Cohomology in Lean 4
 *Source: `paper_440_machine_certified_kodaira_vanishing.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  

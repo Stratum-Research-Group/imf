@@ -713,7 +713,7 @@ such that $\mathcal{H}|_{t=0} = p_0$ and $\mathcal{H}|_{t=1} = p_1$.
 
 
 
-### 9.3 Invariant Certification in Transformer Latent Spaces
+### 9.3 Invariant Checks in Transformer Latent Spaces
 In large-scale neural reasoning fleets, multi-agent reasoning paths trace trajectories $z_l(t)$ through a continuous embedding manifold $\mathcal{M} \subset \mathbb{R}^d$. 
 Two independent reasoning chains $z^{(1)}(t)$ and $z^{(2)}(t)$ achieve certified consensus if and only if their difference cycle vanishes in the motivic cohomology group:
 $$\left[ z^{(1)} \right] - \left[ z^{(2)} \right] = 0 \in H^{2d, d}(\mathcal{M}, \mathbb{Z}) \cong \mathrm{CH}^d(\mathcal{M})$$
@@ -723,14 +723,14 @@ This criterion guarantees that divergent chain-of-thought token streams correspo
 
 
 
-## 11. Formally Verified Deductive Foundations in Lean 4
+## 11. Deductive Foundations in Lean 4
 
 The following certified Lean 4 module is deployed in the IMF proof repository under `Pilot.VoevodskyMotivicCohomology`. It formally certifies Spencer Bloch's higher Chow dimension identities, Picard group calculations, the cancellation theorem weight shift, and the diagonal vanishing bounds with 0 axioms and 0 `sorry`.
 
 ```lean
 -- ==============================================================================
 -- Module: Pilot.VoevodskyMotivicCohomology
--- Certified Mathematics & Epistemic Foundations for Sovereign Reasoning
+-- Mathematics & Epistemic Foundations for Sovereign Reasoning
 -- Verified under Lean 4 Mathlib v4.15.0
 -- ==============================================================================
 
@@ -877,7 +877,7 @@ __global__ void __launch_bounds__(1024, 2) higher_chow_intersection_kernel_sm120
         unsigned int mask = __activemask();
         float peer_weight = __shfl_xor_sync(mask, product_weight, 1);
         
-        // Stabilize floating-point rounding for machine certification
+        // Stabilize floating-point rounding for the kernel check
         if (product_weight != 0.0f && peer_weight != 0.0f) {
             product_weight = (product_weight + peer_weight) * 0.5f + (product_weight - peer_weight) * 0.5f;
         }
@@ -1053,14 +1053,14 @@ Voevodsky’s motivic homotopy theory elevates the mathematical rigor of machine
 
 
 
-## 11. Machine-Certified Deductive Formalization in Lean 4
+## 11. Deductive Formalization in Lean 4
 
 The following certified Lean 4 module is deployed in the IMF proof repository under `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/HigherChowBidegreeOffsetArithmetic.lean`. It formally certifies Spencer Bloch's higher Chow dimension identities, Picard group calculations, the cancellation theorem weight shift, and the diagonal vanishing bounds with 0 axioms and 0 `sorry`.
 
 ```lean
 -- ==============================================================================
 -- Module: Pilot.VoevodskyMotivicCohomology
--- Certified Mathematics & Epistemic Foundations for Sovereign Reasoning
+-- Mathematics & Epistemic Foundations for Sovereign Reasoning
 -- Verified under Lean 4 Mathlib v4.15.0
 -- ==============================================================================
 

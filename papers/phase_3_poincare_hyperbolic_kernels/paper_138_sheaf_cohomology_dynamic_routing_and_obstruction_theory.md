@@ -1,7 +1,7 @@
 # Paper 138: Technical Monograph 138: Cellular Sheaf Cohomology as a Dynamic Router: Eliminating Representation Collapse and Obstruction in Mixture-of-Experts
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -56,7 +56,7 @@ When $E(s) = 0$, $s \in \ker(\delta^0) = H^0(\mathcal{U}, \mathcal{F})$, guarant
 ---
 
 ## 4. Zero-Axiom Lean 4 Machine Verification
-All foundational theorems governing Čech complex nilpotence, sheaf gluing uniqueness, and Laplacian energy positivity are machine-certified in `imf/putnam_sheaf_cohomology_pack.py` under Lean 4 Core `#print axioms`:
+All foundational theorems governing Čech complex nilpotence, sheaf gluing uniqueness, and Laplacian energy positivity are in `imf/putnam_sheaf_cohomology_pack.py` under Lean 4 Core `#print axioms`:
 - `sheaf_01_cech_coboundary_nilpotence`: Certified ($717.5\text{ ms}$).
 - `sheaf_02_sheaf_gluing_uniqueness`: Certified ($683.9\text{ ms}$).
 - `sheaf_03_sheaf_laplacian_harmonic_consensus`: Certified ($619.0\text{ ms}$).

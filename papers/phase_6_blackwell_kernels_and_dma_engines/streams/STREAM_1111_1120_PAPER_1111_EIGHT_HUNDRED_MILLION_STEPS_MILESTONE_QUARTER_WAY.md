@@ -131,7 +131,7 @@ We detail the sovereign Linux 6.18 asynchronous I/O engine `csrc/fused_iouring_m
 We document the Lean 4 formalization within module `lean_pilot/Pilot/VoevodskyMotivicCohomology.lean`, certified across 8,771 build targets with 0 sorry and 0 warnings.
 
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `higher_chow_offset_identity`: Formally certifies Spencer Bloch's offset $2q - p$.
 2. `motivic_chow_codimension_zero`: Proves classical Chow group recovery $2q - 2q = 0$.
 3. `picard_group_motivic_cohomology`: Verifies Picard group identification $H^{2,1}(X, \mathbb{Z})$ has offset 0.
@@ -170,7 +170,7 @@ We report the comprehensive microarchitectural validation of Phase VI components
 ### Sub-treatise 10: Paper 1120: Grand Corpus Synthesis: 800M Deductive Steps, 64 Verified Mathlib Modules, and the 1,120-Treatise Library
 *Source: `paper_1120_grand_corpus_synthesis_eight_hundred_million_steps.md` (139 words)*
 
-We present the formal synthesis of Milestone 800M. The IMF automated reasoning platform has certified 800,000,000 deductive mathematical steps (2.50000% of the 32B grand target) across 800 compressed blocks, completing the monumental quarter-way mark toward 10% total coverage.
+We present the formal synthesis of Milestone 800M. The IMF automated reasoning platform has logged 800,000,000 deductive mathematical steps (2.50000% of the 32B grand target) across 800 compressed blocks, completing the monumental quarter-way mark toward 10% total coverage.
 
 
 ### 1. Global System Inventory

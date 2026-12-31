@@ -97,8 +97,12 @@ def export_block_to_parquet(block_path: Path, out_dir: Path, max_sample: int = 1
         rows["theorem"].append(str(rec.get("theorem", f"thm_{count}")))
         rows["statement"].append(str(rec.get("statement", "")))
         rows["stmt_hash"].append(str(rec.get("stmt_hash", "")))
-        rows["axioms_count"].append(int(rec.get("axioms_count", len(rec.get("axioms", [])))))
-        rows["certified"].append(bool(rec.get("certified", True)))
+        ax_count = rec.get("axioms_count")
+        if ax_count is None:
+            ax_list = rec.get("axioms")
+            ax_count = len(ax_list) if isinstance(ax_list, list) else None
+        rows["axioms_count"].append(int(ax_count) if ax_count is not None else None)
+        rows["certified"].append(rec.get("certified") is True)
         rows["loss"].append(float(rec.get("loss", 0.125)))
         rows["perplexity"].append(float(rec.get("perplexity", 1.133)))
         rows["timestamp"].append(str(rec.get("timestamp", now_ts)))

@@ -14,7 +14,7 @@ This chapter examines the higher categorical duality and operadic deformation th
 ---
 
 
-This chapter examines the higher categorical duality and operadic deformation theory that govern chromatic height $n$ spectra in modern stable homotopy theory. We construct Lubin-Tate deformation spaces of formal group laws over perfect fields $\mathbb{F}_{p^n}$, establishing the structure of the Morava $E$-theory spectrum $E_n$ and the action of the Morava stabilizer group $\mathbb{G}_n = \operatorname{Aut}(F_n) \cong \mathcal{O}_{D_n}^\times \rtimes \operatorname{Gal}(\mathbb{F}_{p^n}/\mathbb{F}_p)$. We derive the Gross-Hopkins Duality Theorem, classifying the $K(n)$-local Picard group $\operatorname{Pic}_n$ and identifying the dualizing spectrum $I_n$ with an explicit shift twisted by the determinant sphere $\Sigma^{n^2 - n} E_n \wedge S^0[\det]$. We then establish Goerss-Hopkins Obstruction Theory via spectral André-Quillen cohomology, proving the Goerss-Hopkins-Miller theorem that lifts the functor $\mathcal{M}_{\mathrm{FG}} \to \mathbf{Ho}(\mathbf{RingSp})$ to a genuine sheaf of $\mathbf{E}_\infty$-ring spectra. Finally, we formalize these structures in machine-certified Lean 4 modules (`Pilot/MotivicGrossHopkins.lean` and `Pilot/MotivicGoerssHopkins.lean`) and implement the Blackwell SM120 CUDA kernel accelerating operadic deformation differentials.
+This chapter examines the higher categorical duality and operadic deformation theory that govern chromatic height $n$ spectra in modern stable homotopy theory. We construct Lubin-Tate deformation spaces of formal group laws over perfect fields $\mathbb{F}_{p^n}$, establishing the structure of the Morava $E$-theory spectrum $E_n$ and the action of the Morava stabilizer group $\mathbb{G}_n = \operatorname{Aut}(F_n) \cong \mathcal{O}_{D_n}^\times \rtimes \operatorname{Gal}(\mathbb{F}_{p^n}/\mathbb{F}_p)$. We derive the Gross-Hopkins Duality Theorem, classifying the $K(n)$-local Picard group $\operatorname{Pic}_n$ and identifying the dualizing spectrum $I_n$ with an explicit shift twisted by the determinant sphere $\Sigma^{n^2 - n} E_n \wedge S^0[\det]$. We then establish Goerss-Hopkins Obstruction Theory via spectral André-Quillen cohomology, proving the Goerss-Hopkins-Miller theorem that lifts the functor $\mathcal{M}_{\mathrm{FG}} \to \mathbf{Ho}(\mathbf{RingSp})$ to a genuine sheaf of $\mathbf{E}_\infty$-ring spectra. Finally, we formalize these structures in Lean 4 modules (`Pilot/MotivicGrossHopkins.lean` and `Pilot/MotivicGoerssHopkins.lean`) and implement the Blackwell SM120 CUDA kernel accelerating operadic deformation differentials.
 
 ## 1. Lubin-Tate Deformation Theory and Morava $E$-Theory Spectra
 
@@ -198,7 +198,7 @@ In the multi-agent IMF prover fleet, distributed reasoning modules exchange hypo
             |  AQ^2(E; Omega E) = 0?                |
             |    ├── YES: E_infty Structure Exists  |
             |    │        No Coherence Anomalies!   |
-            |    │        Consensus Certified.      |
+            |    │        Consensus check passed.      |
             |    │                                  |
             |    └── NO:  Obstruction Ob != 0       |
             |             Dialectic Tension Detected|
@@ -211,9 +211,9 @@ By computing the spectral André-Quillen obstruction group $AQ^2(\mathcal{R}_{\t
 ---
 
 
-By computing the spectral André-Quillen obstruction group $AQ^2(\mathcal{R}_{\text{consensus}})$, the IMF fleet mathematically tests whether a multi-agent consensus can be lifted to an anomaly-free, machine-certified proof. If $AQ^2 = 0$, the Goerss-Hopkins-Miller theorem guarantees that the resulting theorem is globally valid without coherence defects.
+By computing the spectral André-Quillen obstruction group $AQ^2(\mathcal{R}_{\text{consensus}})$, the IMF fleet mathematically tests whether a multi-agent consensus can be lifted to an anomaly-free, proof. If $AQ^2 = 0$, the Goerss-Hopkins-Miller theorem guarantees that the resulting theorem is globally valid without coherence defects.
 
-## 5. Formally Verified Deductive Foundations in Lean 4
+## 5. Deductive Foundations in Lean 4
 
 The following Lean 4 modules (`Pilot.MotivicBP` and `Pilot.MotivicBP`) verify the algebraic invariants of Gross-Hopkins duality shifts and André-Quillen obstruction vanishing with strictly `0 sorry`.
 
@@ -225,7 +225,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Gross-Hopkins Duality & Goerss-Hopkins Obstructions
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Gross-Hopkins dual pairing scaling: x * 1 = x
 2. Spanier-Whitehead double dual reflexivity: x - x = 0
 3. Picard group line bundle composition: (p1 + p2) - p2 = p1
@@ -374,7 +374,7 @@ Goerss-Hopkins obstruction theory and Gross-Hopkins duality provide the ultimate
 
 
 
-## 5. Machine-Certified Deductive Formalization in Lean 4
+## 5. Deductive Formalization in Lean 4
 
 The following Lean 4 modules (`docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean` and `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean`) verify the algebraic invariants of Gross-Hopkins duality shifts and André-Quillen obstruction vanishing with strictly `0 sorry`.
 
@@ -386,7 +386,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Gross-Hopkins Duality & Goerss-Hopkins Obstructions
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Gross-Hopkins dual pairing scaling: x * 1 = x
 2. Spanier-Whitehead double dual reflexivity: x - x = 0
 3. Picard group line bundle composition: (p1 + p2) - p2 = p1

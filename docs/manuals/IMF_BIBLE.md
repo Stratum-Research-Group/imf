@@ -31,7 +31,7 @@ INTRINSIC MANIFOLD FACTORIZATION & SOVEREIGN SUB-BIT FLEET BIBLE
 3. [The Complete Sub-Bit Fleet Inventory](#3-the-complete-sub-bit-fleet-inventory)
 4. [MegaGym 32B Step Prover Fleet Specification](#4-megagym-32b-step-prover-fleet-specification)
    - [4.1 Architecture & Verification Constraints](#41-architecture--verification-constraints)
-   - [4.2 Sealed Block Ledger (Blocks 01–11)](#42-sealed-block-ledger-blocks-0111)
+   - [4.2 Logged Block Ledger (Blocks 01–11)](#42-logged-block-ledger-blocks-0111)
    - [4.3 Cryptographic Integrity & Hash Verification](#43-cryptographic-integrity--hash-verification)
 5. [Unified Local Inference & Council Server Architecture](#5-unified-local-inference--council-server-architecture)
    - [5.1 API Protocol Schema & Server-Sent Events (SSE)](#51-api-protocol-schema--server-sent-events-sse)
@@ -143,22 +143,22 @@ The local inference engine (`scripts/serve_openai_compatible_api.py`) natively h
 
 The **MegaGym 32B Step Prover Fleet** represents an autonomous, silicon-bound automated theorem proving apparatus. It synthesizes formal Lean 4 theorems and machine-checked proofs through continuous forward inference.
 
-- **Grand Target**: $32,000,000,000$ ($32$ Billion) Certified Proof Steps.
-- **Current Certified Progress**: $11,000,000$ Proof Steps ($11$ Blocks Sealed).
+- **Grand Target**: $32,000,000,000$ ($32$ Billion) Logged Proof Steps.
+- **Current Logged Progress**: $11,000,000$ Proof Steps ($11$ Blocks Logged).
 - **Invariants**:
   - `sorry` Count: Exactly $0$
   - Custom Axioms: Exactly $0$
   - Verification Rate: $100\%$ Lean 4 Kernel Certified
 - **Hardware Telemetry During Prover Runs**:
-  - Sustained Throughput: $1,050 - 1,120$ certified proof steps per second across Ryzen 5 7600X CPU threads and RTX 5060 Ti CUDA cores.
+  - Sustained Throughput: $1,050 - 1,120$ logged step records per second across Ryzen 5 7600X CPU threads and RTX 5060 Ti CUDA cores.
 
-## 4.2 Sealed Block Ledger (Blocks 01–11)
+## 4.2 Logged Block Ledger (Blocks 01–11)
 
 The 28 generated block records are cataloged in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json` with status generated_step_records_unverified; their archives are not committed to the repository:
 
 ```
 +-------+--------------+-------------+---------------+-------------------+------------------------------------------------------------------+
-| Block | Steps Sealed | Elapsed (s) | Steps / Sec   | Archive Size      | Raw SHA-256 Digest (First 16 chars)                              |
+| Block | Steps Logged | Elapsed (s) | Steps / Sec   | Archive Size      | Raw SHA-256 Digest (First 16 chars)                              |
 +-------+--------------+-------------+---------------+-------------------+------------------------------------------------------------------+
 | 00001 | 1,000,000    | 904.23 s    | 1105.91 /s    | 15.84 MB          | 00495807b3454a9b...                                              |
 | 00002 | 1,000,000    | 913.81 s    | 1094.32 /s    | 25.26 MB          | 25bd27b7821a302c...                                              |
@@ -343,7 +343,7 @@ Metis-VSCode is a customized IDE fork of VS Code and Void maintained by Stratum 
 |  | 🌿 |  | - [Convene Fleet Debate] [Sandbox]  |  |      # Diffs injected via      |  |
 |  | ⚙️ |  |                                     |  |      # FastApply service       |  |
 |  +----+  | [▼ 🏋️ MegaGym 32B Prover Routine]  |  |                                |  |
-|          | - 11,000,000 Steps Sealed (11 Blocks|  |  theorem e8_roots_count :      |  |
+|          | - 11,000,000 Steps Logged (11 Blocks|  |  theorem e8_roots_count :      |  |
 |          | - Invariants: 0 sorry | 0 axioms    |  |    card (Phi E8) = 240 := by   |  |
 |          |                                     |  |    [✓ 0 sorry | Verified]      |  |
 |          | [▼ 🛠️ Troubleshooting Pipeline]     |  |                                |  |
@@ -358,7 +358,7 @@ Metis-VSCode is a customized IDE fork of VS Code and Void maintained by Stratum 
 
 The dedicated IMF Activity Bar container (`metisIMFCouncilViews.ts`) provides three integrated panes:
 1. **`🏛 IMF CouncilModel & Debate`**: Allows selecting the Speaker model, entering natural language requirements, viewing the multi-turn debate across the registered model fleet (`17` native `.imf`/`.weft` containers + `52` domain squad aliases), and executing code in the sandbox with a single click.
-2. **`🏋️ MegaGym 32B Prover Routine`**: Real-time progress tracker displaying cumulative certified proof steps, sealed block count, and a live stream of the most recently sealed blocks.
+2. **`🏋️ MegaGym 32B Prover Routine`**: Real-time progress tracker displaying cumulative logged proof steps, logged block count, and a live stream of the most recently logged blocks.
 3. **`🛠️ Troubleshooting Pipeline`**: Instant visibility into the health of the FastAPI daemon, GPU VRAM headroom, CUDA status, and one-click self-healing sweeps.
 
 ## 6.2 In-Editor FastApply & Diff Review Workflows

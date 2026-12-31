@@ -126,7 +126,7 @@ We detail the sovereign Linux 6.18 asynchronous I/O engine `csrc/fused_iouring_d
 We document the Lean 4 formalization within module `lean_pilot/Pilot/BeilinsonRegulatorConjecture.lean`, certified across 8,765 build targets with 0 sorry and 0 warnings.
 
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `deligne_cohomology_dimension_pos`: Proves Deligne cohomology dimension positivity for motives of rank $r \ge 1$.
 2. `beilinson_regulator_rank_match`: Formally certifies the rank equality $\dim H^i_{\mathcal{M}} = \dim H^i_{\mathcal{D}}$.
 3. `hodge_filtration_codimension`: Deductively validates Hodge filtration codimension $h^{p,q}$.
@@ -162,7 +162,7 @@ We report the comprehensive microarchitectural validation of Phase VI components
 ### Sub-treatise 10: Paper 1060: Grand Corpus Synthesis: 740M Deductive Steps, 58 Verified Mathlib Modules, and the 1,060-Treatise Library
 *Source: `paper_1060_grand_corpus_synthesis_seven_hundred_forty_million_steps.md` (131 words)*
 
-We present the formal synthesis of Milestone 740M. The IMF automated reasoning platform has certified 740,000,000 deductive mathematical steps (2.31250% of the 32B grand target) across 740 compressed blocks.
+We present the formal synthesis of Milestone 740M. The IMF automated reasoning platform has logged 740,000,000 deductive mathematical steps (2.31250% of the 32B grand target) across 740 compressed blocks.
 
 
 ### 1. Global System Inventory

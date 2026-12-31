@@ -1,7 +1,7 @@
 # Paper 151: Fused Poincaré Key-Value Cache Decoding and the Rigid Analytic Geometry of Tate Affinoid Spaces
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** GPU Kernel Design & Microbenchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -49,7 +49,7 @@ By fusing the phase rotation, global cache commit, and causal slice dot-product 
 
 ---
 
-### 3. Lean 4 Core Machine-Certified Formal Deductions
+### 3. Lean 4 Core Formal Deductions
 
 In `imf/putnam_rigid_analytic_geometry_pack.py`, five cornerstone theorems in rigid analytic geometry and $p$-adic Hodge theory were certified under Lean 4 Core with 100% Zero External Axioms:
 

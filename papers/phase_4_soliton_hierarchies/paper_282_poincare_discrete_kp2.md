@@ -55,7 +55,7 @@ The algebraic stability of the KP-II Hamiltonian was certified in Lean 4 Core:
 ---
 
 ### 5. Conclusion
-The Fused Poincaré Discrete KP-II Soliton Grid flow kernel extends localized $(2+1)\text{D}$ integrable soliton dynamics to deep representations. Sustaining $817.56\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the kernel provides stable transverse wavefront propagation for high-order multimodal representations.
+The Fused Poincaré Discrete KP-II Soliton Grid flow kernel extends localized $(2+1)\text{D}$ integrable soliton dynamics to deep representations. Sustaining $817.56\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the kernel provides stable transverse wavefront propagation for high-order multimodal representations.
 
 ### References
 

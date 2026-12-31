@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We investigate the mathematical architecture of the Birch and Swinnerton-Dyer Conjecture (1965). Let $E$ be an elliptic curve over $\mathbb{Q}$ with conductor $N$ and Hasse-Weil $L$-function $L(E, s)$.
 

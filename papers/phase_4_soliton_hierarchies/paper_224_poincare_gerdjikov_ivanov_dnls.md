@@ -2,7 +2,7 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase IV: Integrable Soliton Hierarchies (Discrete Poincaré Flows)  
-**Paper Type:** GPU Kernel Design + Machine-Certified Proof  
+**Paper Type:** GPU Kernel Design + Formal Proof Draft  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Theoretical Draft — No Machine Proof or Benchmark in Text  
@@ -16,7 +16,7 @@
 ### Abstract
 We establish the Gerdjikov-Ivanov (GI) derivative nonlinear Schrödinger equation within the Poincaré hyperbolic half-space $\mathbb{H}^n$. As the third canonical member of the derivative NLS hierarchy (alongside Kaup-Newell and Chen-Lee-Liu), the Gerdjikov-Ivanov equation incorporates conjugate derivative interactions and quintic self-focusing:
 $$i u_t + u_{xx} - i u^2 u_x^* + \frac{1}{2} |u|^4 u = 0$$
-where $u(x, t) = u_r + i u_i$ is the complex wave envelope. In flat space, the competition between quadratic derivative steepening and quintic self-focusing generates rogue waves and modulation instabilities. When embedded into the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the spatial derivatives are rescaled by $y^{-2}$, inducing asymptotic boundary regularization and preserving the infinite hierarchy of Hamiltonian invariants. We construct an optimized Triton GPU kernel updating 524,288 lattice nodes in parallel. Physical workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$36.05\times$ speedup** over PyTorch ($10.41\,\mu\text{s}$ per step, throughput of **$100,744.99\text{M variables/sec}$**, error $< 2.98 \times 10^{-8}$). Dispersion orders, conjugate coupling, and quintic powers are formally certified in Lean 4 without external axioms.
+where $u(x, t) = u_r + i u_i$ is the complex wave envelope. In flat space, the competition between quadratic derivative steepening and quintic self-focusing generates rogue waves and modulation instabilities. When embedded into the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the spatial derivatives are rescaled by $y^{-2}$, inducing asymptotic boundary regularization and preserving the infinite hierarchy of Hamiltonian invariants. We construct an optimized Triton GPU kernel updating 524,288 lattice nodes in parallel. Physical workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$36.05\times$ speedup** over PyTorch ($10.41\,\mu\text{s}$ per step, throughput of **$100,744.99\text{M variables/sec}$**, error $< 2.98 \times 10^{-8}$). Dispersion orders, conjugate coupling, and quintic powers are in Lean 4 without external axioms.
 
 ---
 
@@ -41,7 +41,7 @@ Tested on 524,288 lattice nodes (1,048,576 real and imaginary variables):
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_gi_pack.py`:
 - Envelope field components $= 2$,

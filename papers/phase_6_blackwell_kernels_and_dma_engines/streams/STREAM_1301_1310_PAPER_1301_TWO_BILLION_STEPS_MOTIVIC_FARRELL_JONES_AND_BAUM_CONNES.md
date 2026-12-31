@@ -5,7 +5,7 @@
 **Phase Context:** Phase 6: Blackwell Kernels, io_uring DMA Engines, and Trans-Billion Motivic Homotopy  
 **Stream Designation:** `STREAM_1301_1310`  
 **Covered Papers:** Papers 1301–1310  
-**Cumulative Prover Telemetry:** 2,050,000,000 Certified Proof Steps (2,050 Sealed Blocks / 6.406% Grand Horizon)  
+- **Parquet Lake Metadata:** Logged block metadata rows in `dist/parquet_lake/` (`step_count = 1,000,000` per row; no executed proof steps, theorem statements, or kernel outputs are stored in the lake).
 
 ---
 
@@ -23,7 +23,7 @@ The trajectory from 1,000,000,000 to 2,050,000,000 deductive proof steps represe
 *Source: `paper_1301_two_billion_step_capstone_and_motivic_surgery_invariance.md`*
 
 ## Abstract
-We codify the formal achievement of 2,000,000,000 certified deductive proof steps across 2,000 compacted Parquet lake blocks. We establish the categorical framework connecting Voevodsky's slice spectral sequence directly with surgery obstruction groups $L_n(R[\Gamma])$.
+We outline the thematic scope of the motivic Farrell-Jones and Baum-Connes stream alongside the Parquet lake metadata schema (`block_id`, `step_count`, `thematic_focus`, `status`, `sha256_digest`).
 
 #### Formal Invariant 1301.1 (Surgery Dimension Preservation)
 For any orientable closed $4k$-dimensional smooth manifold $M$ with fundamental group $\pi_1(M) = \Gamma$, the higher signature assembly image satisfies:

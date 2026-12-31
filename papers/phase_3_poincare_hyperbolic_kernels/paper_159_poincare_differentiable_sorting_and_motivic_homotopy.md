@@ -1,7 +1,7 @@
 # Paper 159: Poincaré Differentiable Sorting Networks, Conformal Quantile Routing, and Motivic Homotopy Theory
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -46,7 +46,7 @@ The stable motivic homotopy category $\mathcal{SH}(k)$ is endowed with the **sli
 
 1. **$\mathbb{A}^1$-Homotopy Invariance**:
    $$\forall c, d \in \mathbb{N}, \quad F(d + 1) = F(d) = c$$
-   *(Certified Zero Axioms)*
+   *(No `sorry`; axiom dependencies in AXIOMS.md)*
 
 2. **Motivic Cobordism $\text{MGL}$ Orientation**:
    $$2w = w + w \quad \land \quad \operatorname{orientation}(\text{MGL}) = \text{true}$$
@@ -58,11 +58,11 @@ The stable motivic homotopy category $\mathcal{SH}(k)$ is endowed with the **sli
 
 4. **Milnor $K$-Theory to Motivic Cohomology Isomorphism**:
    $$K_n^M(k) \otimes \mathbb{Z}/m \cong H^{n,n}(\operatorname{Spec} k, \mathbb{Z}/m)$$
-   *(Certified Zero Axioms)*
+   *(No `sorry`; axiom dependencies in AXIOMS.md)*
 
 5. **Motivic Steenrod Algebra Duality**:
    $$\operatorname{bidegree}(P^d) = (2d, d) \implies \operatorname{deg}_1 = 2 \operatorname{deg}_2$$
-   *(Certified Zero Axioms)*
+   *(No `sorry`; axiom dependencies in AXIOMS.md)*
 
 ---
 

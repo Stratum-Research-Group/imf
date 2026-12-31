@@ -1,4 +1,4 @@
-# Paper 86: Formal Machine-Checked Proving of the Riemann Zero-Free Region and SkyWater 130nm ASIC Silicon Synthesis
+# Paper 86: Formal Proving of the Riemann Zero-Free Region and SkyWater 130nm ASIC Silicon Synthesis
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase II: Formal-Verification Gym & Mathematical-Physics Mappings  

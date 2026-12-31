@@ -2,7 +2,7 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase IV: Integrable Soliton Hierarchies (Discrete Poincaré Flows)  
-**Paper Type:** GPU Kernel Design + Machine-Certified Proof  
+**Paper Type:** GPU Kernel Design + Formal Proof Draft  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Theoretical Draft — No Machine Proof or Benchmark in Text  
@@ -17,7 +17,7 @@
 We establish the Boiti-Leon-Pempinelli (BLP) integrable hierarchy within the Poincaré hyperbolic manifold $\mathbb{H}^2$. Originating as a multidimensional generalization of the Korteweg-de Vries and sine-Gordon equations, the BLP system features cubic self-interactions and mixed dispersion $\partial_y \partial_x^2$:
 $$u_t = u_{xxy} - 4 u^2 u_y - 2 u_x v$$
 $$v_x = (u^2)_y$$
-In Euclidean geometry, the cubic term $-4 u^2 u_y$ can induce severe self-steepening and transverse wave collapse. When coupled to the Poincaré half-space metric $ds^2 = y^{-2}(dx^2 + dy^2)$, the metric conformal factor $y^{-3}$ provides asymptotic boundary regularization, transforming wave steepening into stabilized, coherent 2D solitary structures. We develop an optimized Triton GPU kernel fusing 6-point mixed stencils, cubic convection, and auxiliary potential coupling in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$28.64\times$ speedup** over PyTorch ($9.09\,\mu\text{s}$ per step, throughput of **$7,210.53\text{M nodes/sec}$**, with error $< 7.45 \times 10^{-9}$). Invariants are machine-certified in Lean 4 without external axioms.
+In Euclidean geometry, the cubic term $-4 u^2 u_y$ can induce severe self-steepening and transverse wave collapse. When coupled to the Poincaré half-space metric $ds^2 = y^{-2}(dx^2 + dy^2)$, the metric conformal factor $y^{-3}$ provides asymptotic boundary regularization, transforming wave steepening into stabilized, coherent 2D solitary structures. We develop an optimized Triton GPU kernel fusing 6-point mixed stencils, cubic convection, and auxiliary potential coupling in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$28.64\times$ speedup** over PyTorch ($9.09\,\mu\text{s}$ per step, throughput of **$7,210.53\text{M nodes/sec}$**, with error $< 7.45 \times 10^{-9}$). Invariants are in Lean 4 without external axioms.
 
 ---
 
@@ -41,7 +41,7 @@ Tested on a $256 \times 256$ spatial lattice (65,536 nodes):
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_blp_pack.py`:
 - Spatial dimension $= 2$,

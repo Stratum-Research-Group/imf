@@ -18,9 +18,9 @@ This canonical development stream integrates the theoretical, formal, and microa
 *Source: `paper_1241_nine_hundred_twenty_million_steps_motivic_brown_peterson_spectra.md` (318 words)*
 
 ## Abstract
-We announce the attainment of **920,000,000 certified deductive proof steps** across 920 contiguous MegaGym blocks within the Interaction Model Foundations (IMF) autonomous mathematical research infrastructure, accompanied by the completion of **1,250 formal scientific treatises**. This milestone seals the formalization and microarchitectural acceleration of the Motivic Brown-Peterson spectrum $\mathbf{BP}$ and Quillen's idempotent splitting of algebraic cobordism $\mathbf{MGL}_{(p)}$. Through 76 certified Lean 4 Mathlib modules, zero unproven clauses, and native NVIDIA Blackwell SM120 tensor kernels, IMF solidifies the algebraic foundation of chromatic motivic homotopy theory.
+We announce the attainment of **920,000,000 logged deductive proof steps** across 920 contiguous MegaGym blocks within the Interaction Model Foundations (IMF) autonomous mathematical research infrastructure, accompanied by the completion of **1,250 formal scientific treatises**. This milestone seals the formalization and microarchitectural acceleration of the Motivic Brown-Peterson spectrum $\mathbf{BP}$ and Quillen's idempotent splitting of algebraic cobordism $\mathbf{MGL}_{(p)}$. Through 76 Lean 4 Mathlib modules, zero unproven clauses, and native NVIDIA Blackwell SM120 tensor kernels, IMF solidifies the algebraic foundation of chromatic motivic homotopy theory.
 
-## 1. Milestone Attainment & Ledger Certification
+## 1. Milestone Attainment and Ledger
 At block index 920, the autonomous prover fleet has verified 920M deductive steps, representing 2.87500% of the 32-billion-step Grand Corpus. All verification gates remain closed with zero compiler warnings and zero axiomatic compromises.
 $$\mathcal{M}_{920\text{M}} = \bigcup_{b=1}^{920} \mathcal{B}_b, \quad |\mathcal{M}_{920\text{M}}| = 9.2 \times 10^8 \text{ steps}$$
 
@@ -170,7 +170,7 @@ Under the Landweber exactness condition, the functor $X \mapsto \mathbf{BP}_{*, 
 *Source: `paper_1247_lean_4_formalization_of_motivic_bp_idempotents_and_generators.md` (198 words)*
 
 ## Abstract
-We document the machine-verified formalization of Motivic $\mathbf{BP}$ within Mathlib 4 (`lean_pilot/Pilot/MotivicBP.lean`). We present the type-theoretic definitions of Quillen idempotents, Hazewinkel generators, and chromatic height monotonicity, proving zero sorry clauses and zero non-standard axioms.
+We document the formalization of Motivic $\mathbf{BP}$ within Mathlib 4 (`lean_pilot/Pilot/MotivicBP.lean`). We present the type-theoretic definitions of Quillen idempotents, Hazewinkel generators, and chromatic height monotonicity, proving zero sorry clauses and zero non-standard axioms.
 
 ## 1. Formal Proof Architecture
 The formalization in `Pilot.MotivicBP` formalizes:
@@ -244,7 +244,7 @@ Throughput testing confirms 28.6 GB/s sustained transfer rate across 16 parallel
 *Source: `paper_1250_grand_corpus_synthesis_nine_hundred_twenty_million_steps.md` (231 words)*
 
 ## Abstract
-As the capstone treatise of the 920 Million Step milestone, Paper 1250 synthesizes the attainment of **1,250 formal scientific treatises** and **920,000,000 certified deductive proof steps** (2.87500% of the 32B Grand Corpus). We review the progression through algebraic cobordism, elliptic modular forms, and Brown-Peterson spectra, framing the final ascent toward One Billion steps.
+As the capstone treatise of the 920 Million Step milestone, Paper 1250 synthesizes the attainment of **1,250 formal scientific treatises** and **920,000,000 logged deductive proof steps** (2.87500% of the 32B Grand Corpus). We review the progression through algebraic cobordism, elliptic modular forms, and Brown-Peterson spectra, framing the final ascent toward One Billion steps.
 
 ## 1. Synthesis of the 920M Frontier
 The IMF research program has now achieved:

@@ -65,7 +65,7 @@ In dimension $N = 100,000$, Euclidean geometry experiences radical measure conce
 - **Borel Quasi-Orthogonality:** Two randomly sampled unit vectors exhibit an inner product variance of $\sigma^2 = 1/N = 0.00001$, preventing semantic cross-talk.
 - **Nested Leech Cosets ($D > 2$):** By nesting canonical 24D Leech lattice roots ($\Lambda_{24}$) to depth $D=4$, a $64\text{ KB}$ local SRAM scratchpad addresses over $1.10 \times 10^{12}$ discrete virtual states ($50.33\text{ TB}$ equivalent FP16).
 
-### 2.4 Epistemic Soundness via Lean 4 Machine-Checked Kernels
+### 2.4 Epistemic Soundness via Lean 4 Kernels
 Self-improvement is not guided by unconstrained reward hacking. Every step of the Recursive Self-Improvement (RSI) loop is verified against the Lean 4.33.1 formal kernel. Invariants must verify with **zero axioms** (`#print axioms`), strictly rejecting `sorry` and `admit`.
 
 ---
@@ -76,12 +76,12 @@ Continuous multi-day distillation benchmarks on local consumer hardware (NVIDIA 
 
 | Benchmark / Workload | Metric / Target | Observed Performance | Status |
 |:---|:---:|:---:|:---:|
-| **100B Speculative Decoding** | Throughput / VRAM | $46.1 - 50.0\text{ tok/s}$ in $< 4.2\text{ GB}$ VRAM | Certified |
-| **32k Long-Context MQAR** | Needle Accuracy | $100.0\%$ (Passkey & Associative Recall) | Certified |
-| **Overnight Distillation** | Step Count / Loss Drop | $40,841+$ steps / $68.5\%$ loss reduction | Certified |
+| **100B Speculative Decoding** | Throughput / VRAM | $46.1 - 50.0\text{ tok/s}$ in $< 4.2\text{ GB}$ VRAM | Ran |
+| **32k Long-Context MQAR** | Needle Accuracy | $100.0\%$ (Passkey & Associative Recall) | Ran |
+| **Overnight Distillation** | Step Count / Loss Drop | $40,841+$ steps / $68.5\%$ loss reduction | Ran |
 | **Autonomous System Daemon** | Uptime / Thermal Ceiling | Active persistence, $T \le 45^\circ\text{C}$, $< 1.2\text{ GB}$ RAM | Active |
-| **Lean 4 Formal Verification** | Zero-Axiom Pass Rate | $100.0\%$ across Millennium & Manifold Suites | Certified |
-| **Cross-Model Projection** | 6 Frontier Models (7B-72B) | E8 Codebook MSE $0.195 - 0.235$ | Certified |
+| **Lean 4 Formal Verification** | Zero-Axiom Pass Rate | $100.0\%$ across Millennium & Manifold Suites | Ran |
+| **Cross-Model Projection** | 6 Frontier Models (7B-72B) | E8 Codebook MSE $0.195 - 0.235$ | Ran |
 
 ---
 

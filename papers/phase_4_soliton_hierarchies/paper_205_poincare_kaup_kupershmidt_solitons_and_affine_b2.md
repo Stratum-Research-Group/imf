@@ -2,7 +2,7 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase IV: Integrable Soliton Hierarchies (Discrete Poincaré Flows)  
-**Paper Type:** Machine-Certified Formal Proof (Lean 4)  
+**Paper Type:** Formal Proof Draft (Lean 4)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Theoretical Draft — No Machine Proof or Benchmark in Text  
@@ -14,7 +14,7 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We establish the fifth-order integrable Kaup-Kupershmidt (KK) nonlinear evolution equation within the Poincaré hyperbolic half-space $\mathbb{H}^n$. In contrast to the Sawada-Kotera hierarchy associated with affine $\mathrm{A}_2^{(2)}$ symmetry, the Kaup-Kupershmidt equation arises as a non-standard reduction of the $\mathrm{B}_2^{(1)}$ affine Kac-Moody Lie algebra. We construct a Triton-fused GPU kernel executing the full fifth-order spatial operator with Poincaré hyperbolic metric scaling in a single streaming multiprocessor pass. Physical workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a $14.34\times$ speedup ($16.92\,\mu\text{s}$ per step) with peak throughput of $30.98\times 10^9$ lattice nodes/second while maintaining strict numerical precision ($\|u_{\text{triton}} - u_{\text{ref}}\|_\infty < 7.63 \times 10^{-6}$). Furthermore, we provide a complete, machine-certified Lean 4 deduction establishing the existence of infinite local conservation laws, the non-equivalence of the KK and SK Hamiltonians, and the Lax integrability under the third-order spectral operator without external axioms.
+We establish the fifth-order integrable Kaup-Kupershmidt (KK) nonlinear evolution equation within the Poincaré hyperbolic half-space $\mathbb{H}^n$. In contrast to the Sawada-Kotera hierarchy associated with affine $\mathrm{A}_2^{(2)}$ symmetry, the Kaup-Kupershmidt equation arises as a non-standard reduction of the $\mathrm{B}_2^{(1)}$ affine Kac-Moody Lie algebra. We construct a Triton-fused GPU kernel executing the full fifth-order spatial operator with Poincaré hyperbolic metric scaling in a single streaming multiprocessor pass. Physical workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a $14.34\times$ speedup ($16.92\,\mu\text{s}$ per step) with peak throughput of $30.98\times 10^9$ lattice nodes/second while maintaining strict numerical precision ($\|u_{\text{triton}} - u_{\text{ref}}\|_\infty < 7.63 \times 10^{-6}$). Furthermore, we provide a complete, Lean 4 deduction establishing the existence of infinite local conservation laws, the non-equivalence of the KK and SK Hamiltonians, and the Lax integrability under the third-order spectral operator without external axioms.
 
 ---
 
@@ -46,7 +46,7 @@ into SRAM registers, DRAM round-trip memory bandwidth is eliminated.
 
 ---
 
-### 3. Formal Machine Certification in Lean 4
+### 3. Formalisation Status in Lean 4
 
 The algebraic invariants and Lax integrability were formalized in `imf/putnam_arithmetic_fuchsian_kaup_kupershmidt_pack.py` using Lean 4. All assertions:
 1. `kaup_kupershmidt_lax_integrability`

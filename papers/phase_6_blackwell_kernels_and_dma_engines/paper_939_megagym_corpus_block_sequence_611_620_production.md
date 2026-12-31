@@ -4,7 +4,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / B200) & Linux 6.18+ io_uring
 **Series:** Interaction Model Foundations (IMF) Mathematical Compendium
 **Paper Type:** Primary Research Report & Formal Specification
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 ---
 
@@ -17,5 +17,5 @@ We document the production, cryptographic verification, and archive sealing of b
 
 - **Blocks Added**: Block 611 through Block 620 ($10,000,000$ deductive steps).
 - **Cumulative Corpus**: $620,000,000$ steps across 620 blocks ($1.9375\%$ of 32B target).
-- **Archive Compression**: Sealed with zstd level 19 dictionary compression (~20.94 MB per block).
+- **Archive Compression**: Compressed with zstd level 19 dictionary compression (~20.94 MB per block).
 - **Integrity Verification**: SHA-256 dual checksums validated for all raw tensor streams and compressed archives.

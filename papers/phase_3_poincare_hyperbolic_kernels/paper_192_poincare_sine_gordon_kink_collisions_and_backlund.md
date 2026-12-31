@@ -1,7 +1,7 @@
 # Paper 192: Fused Poincaré Sine-Gordon Kink Collisions, Bäcklund Transformations, and Relativistic Topologies
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** GPU Kernel Design & Microbenchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -59,7 +59,7 @@ pi_next = pi + dt * acc
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing topological winding and Bäcklund parameters are certified in `putnam_arithmetic_fuchsian_sine_gordon_backlund_transform_pack.py`:
 
@@ -89,7 +89,7 @@ Axiom verification via `#print axioms` outputs strictly foundational standard ax
 ---
 
 ## 5. Conclusion
-Cycle 192 formalizes relativistic soliton stability under metric deformation on GPU registers, establishing high-throughput numerical verification alongside machine-certified topological conservation.
+Cycle 192 formalizes relativistic soliton stability under metric deformation on GPU registers, establishing high-throughput numerical verification alongside topological conservation.
 
 ### References
 

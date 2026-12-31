@@ -46,7 +46,7 @@ In our Lean 4 formalization ([MotivicLanglandsShimuraCohomologyProof.lean](file:
 ---
 
 ### 3. Epistemic Audit Ledger
-- **Status:** Complete & Certified.
+- **Status:** Complete.
 - **Proofs:** Verified with Lean 4 kernel (`lean/MotivicLanglandsShimuraCohomologyProof.lean`).
 - **Axioms:** 0 unproven axioms, 0 sorry.
 

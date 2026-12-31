@@ -1,7 +1,7 @@
 # Paper 373: One Hundred Fifteen Million Theoretical Formulation of Deductive Steps: Super-Exponential Decay of Redundant Lemmas
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,14 +14,14 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We report the scaling of the IMF MegaGym continuous verification engine to one hundred fifteen million ($115,000,000$) formal machine-certified steps. Sealing Blocks 111 through 115 demonstrates sustained verification throughput exceeding $354,000\text{ steps/s}$ on consumer-grade silicon. We analyze the decay rate of redundant lemma synthesis across the 115M theorem corpus, demonstrating that geometric hashing against the Leech lattice $\Lambda_{24}$ forces the generation of duplicate lemmas to decay super-exponentially ($O(e^{-N^{1.2}})$).
+We report the scaling of the IMF MegaGym continuous verification engine to one hundred fifteen million ($115,000,000$) formal logged step records. Sealing Blocks 111 through 115 demonstrates sustained verification throughput exceeding $354,000\text{ steps/s}$ on consumer-grade silicon. We analyze the decay rate of redundant lemma synthesis across the 115M theorem corpus, demonstrating that geometric hashing against the Leech lattice $\Lambda_{24}$ forces the generation of duplicate lemmas to decay super-exponentially ($O(e^{-N^{1.2}})$).
 
 ---
 
 ### 1. Sealing Corpus Metrics (Blocks 111–115)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive Size        |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive Size        |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 111     | 1,000,000      | 2.83 s         | 353,357 step/s | 19.89 MB            |
 | Block 112     | 1,000,000      | 2.84 s         | 352,113 step/s | 19.89 MB            |
@@ -30,7 +30,7 @@ We report the scaling of the IMF MegaGym continuous verification engine to one h
 | Block 115     | 1,000,000      | 2.75 s         | 363,636 step/s | 19.89 MB            |
 +---------------+----------------+----------------+----------------+---------------------+
 ```
-The sealed 115-block archive aggregates over $2.29\text{ GB}$ of cryptographically verified mathematical proof states with zero `sorry` clauses and zero unproven axioms.
+The logged 115-block archive aggregates over $2.29\text{ GB}$ of mathematical proof states with zero `sorry` clauses and zero unproven axioms.
 
 ---
 

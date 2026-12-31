@@ -1,11 +1,11 @@
-# Paper 654: Machine-Certified Grassmann 1-Form Wedge Product Alternation in Mathlib
+# Paper 654: Grassmann 1-Form Wedge Product Alternation in Mathlib
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
 **Paper Type:** Formal Verification & Lean 4 Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Formal Lean 4 / Mathlib Certification (0 sorry, 0 axioms beyond standard)  
+**Status:** Formal Lean 4 / Mathlib Draft (0 sorry, 0 axioms beyond standard)  
 **Verification Level:** Lean 4 v4.26.0 & Mathlib Lake Build Integrity  
 
 ---

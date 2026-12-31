@@ -123,7 +123,7 @@ We detail the sovereign Linux 6.18 asynchronous I/O engine `csrc/fused_iouring_d
 We document the Lean 4 formalization within module `lean_pilot/Pilot/BirchSwinnertonDyerConjecture.lean`, certified across 8,766 build targets with 0 sorry and 0 warnings.
 
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `real_period_pos`: Proves strict positivity of the elliptic real period $\Omega_E > 0$.
 2. `bsd_rank_conjecture_match`: Formally certifies the rank equivalence $r_{\text{an}} = r_{\text{alg}}$.
 3. `neron_tate_regulator_pos`: Proves positive-definiteness and positivity of the regulator $\text{Reg}(E) > 0$.
@@ -160,7 +160,7 @@ We report the comprehensive microarchitectural validation of Phase VI components
 ### Sub-treatise 10: Paper 1070: Grand Corpus Synthesis: 750M Deductive Steps, 59 Verified Mathlib Modules, and the 1,070-Treatise Library
 *Source: `paper_1070_grand_corpus_synthesis_seven_hundred_fifty_million_steps.md` (128 words)*
 
-We present the formal synthesis of Milestone 750M. The IMF automated reasoning platform has certified 750,000,000 deductive mathematical steps (2.34375% of the 32B grand target) across 750 compressed blocks.
+We present the formal synthesis of Milestone 750M. The IMF automated reasoning platform has logged 750,000,000 deductive mathematical steps (2.34375% of the 32B grand target) across 750 compressed blocks.
 
 
 ### 1. Global System Inventory

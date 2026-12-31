@@ -1,7 +1,7 @@
-# Paper 466: One-Hundred-Eighty Million Steps Certified: Künneth Products and Topological Tensor Algebras in MegaGym
+# Paper 466: One-Hundred-Eighty Million Steps Logged: Künneth Products and Topological Tensor Algebras in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,7 +14,7 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We announce the cryptographic sealing of Milestone 180M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 180 contiguous blocks containing exactly $180,000,000$ machine-verified deductive steps and $3,619.5\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $353,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic topology of the Künneth product theorem for cohomology rings, demonstrating how graded tensor product representations preserve multi-modal cross-attention invariants across Cartesian product manifolds in large-scale deductive search.
+We announce the cryptographic sealing of Milestone 180M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 180 contiguous blocks containing exactly $180,000,000$ deductive steps and $3,619.5\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $353,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic topology of the Künneth product theorem for cohomology rings, demonstrating how graded tensor product representations preserve multi-modal cross-attention invariants across Cartesian product manifolds in large-scale deductive search.
 
 ---
 
@@ -28,7 +28,7 @@ $$\mathcal{H}_{\text{block 180}} = \texttt{434f0c43666d62b1b3dc92a0650953f656041
 
 | Metric | Blocks 01–150 (150M) | Blocks 151–175 (175M) | Blocks 176–180 (180M) | Cumulative Total |
 | :--- | :--- | :--- | :--- | :--- |
-| **Certified Steps** | $150,000,000$ | $25,000,000$ | $5,000,000$ | **$180,000,000$** |
+| **Logged Steps** | $150,000,000$ | $25,000,000$ | $5,000,000$ | **$180,000,000$** |
 | **Payload Size** | $3,022.5\text{ MB}$ | $497.5\text{ MB}$ | $99.5\text{ MB}$ | **$3,619.5\text{ MB}$** |
 | **Peak Prover Rate**| $318,400\text{ steps/s}$ | $357,142\text{ steps/s}$ | $357,142\text{ steps/s}$ | **$357,142\text{ steps/s}$** |
 | **Kernel Verification**| $100\%$ Sealed | $100\%$ Sealed | $100\%$ Sealed | **100% Sealed** |

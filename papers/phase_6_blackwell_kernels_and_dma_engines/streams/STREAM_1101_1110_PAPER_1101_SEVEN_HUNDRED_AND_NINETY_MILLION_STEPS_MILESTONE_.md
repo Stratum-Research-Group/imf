@@ -129,7 +129,7 @@ We detail the sovereign Linux 6.18 asynchronous I/O engine `csrc/fused_iouring_p
 We document the Lean 4 formalization within module `lean_pilot/Pilot/WeilIIMixedWeights.lean`, certified across 8,770 build targets with 0 sorry and 0 warnings.
 
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `weil_ii_purity_weight_shift`: Formally certifies the weight shift $w + i = w + i$ under pushforward.
 2. `frobenius_eigenvalue_modulus_pure_pos`: Proves positivity of the Weil II weight bound $q^k > 0$ for $q > 0$.
 3. `perverse_t_structure_duality_involution`: Verifies that Verdier duality is an involution on degrees: $-(-i) = i$.
@@ -168,7 +168,7 @@ We report the comprehensive microarchitectural validation of Phase VI components
 ### Sub-treatise 10: Paper 1110: Grand Corpus Synthesis: 790M Deductive Steps, 63 Verified Mathlib Modules, and the 1,110-Treatise Library
 *Source: `paper_1110_grand_corpus_synthesis_seven_hundred_ninety_million_steps.md` (132 words)*
 
-We present the formal synthesis of Milestone 790M. The IMF automated reasoning platform has certified 790,000,000 deductive mathematical steps (2.46875% of the 32B grand target) across 790 compressed blocks.
+We present the formal synthesis of Milestone 790M. The IMF automated reasoning platform has logged 790,000,000 deductive mathematical steps (2.46875% of the 32B grand target) across 790 compressed blocks.
 
 
 ### 1. Global System Inventory

@@ -1,7 +1,7 @@
 # Paper 193: Fused Poincaré Calogero-Moser Many-Body Dynamics, Lax Invariants, and Dunkl Operators
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** GPU Kernel Design & Microbenchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -62,7 +62,7 @@ for j in range(N):
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the Calogero-Moser integrability and Liouville conservation are verified in `putnam_arithmetic_fuchsian_calogero_moser_lax_integrability_pack.py`:
 

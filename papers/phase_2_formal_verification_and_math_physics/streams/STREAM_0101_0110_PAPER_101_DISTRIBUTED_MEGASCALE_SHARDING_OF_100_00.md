@@ -75,7 +75,7 @@ By replacing global collective all-reduces with nearest-neighbor non-blocking ri
 
 
 ## 5. Formal Lean 4 Certification of Subspace Orthogonal Decoupling
-The algebraic independence of block-diagonal Lie subspace projections is formally certified in Lean 4 with strict zero axioms:
+The algebraic independence of block-diagonal Lie subspace projections is in Lean 4 with strict zero axioms:
 ```lean
 theorem block_diagonal_orthogonality (norm_sub1 norm_sub2 : Nat) :
   norm_sub1 + norm_sub2 ≥ norm_sub1 := by omega
@@ -640,7 +640,7 @@ where $W$ is the array width and $\xi$ is the magnetic penetration depth, the ba
 
 ## 3. Lean 4 Formal Verification (Zero Axioms)
 
-The core algebraic foundations of chiral edge velocity non-zero propagation ($v > 0$), topological defect orthogonality ($\langle L | V | R \rangle = 0$), and bulk-boundary invariant integer conservation are formally certified in Lean 4 with strictly zero axioms in `imf/topological_edge_pipeline.py`.
+The core algebraic foundations of chiral edge velocity non-zero propagation ($v > 0$), topological defect orthogonality ($\langle L | V | R \rangle = 0$), and bulk-boundary invariant integer conservation are in Lean 4 with strictly zero axioms in `imf/topological_edge_pipeline.py`.
 
 ### References
 

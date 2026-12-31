@@ -1,7 +1,7 @@
-# Paper 332: Machine-Certified Sectional Curvature Bounds and Geodesic Convexity in Hadamard Manifolds
+# Paper 332: Sectional Curvature Bounds and Geodesic Convexity in Hadamard Manifolds
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Abstract-Model Formal Check (Lean 4, core only)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In continuous non-Euclidean parameter optimization, convergence guarantees require that the underlying Riemannian parameter space is a Hadamard manifold (a complete, simply connected space with strictly non-positive sectional curvature $K \le -\kappa < 0$). We present a formal machine-verified proof in Lean 4 certifying geodesic midpoint symmetry, strict distance metric positivity, and contractive bounds under geodesic parallel transport.
+In continuous non-Euclidean parameter optimization, convergence guarantees require that the underlying Riemannian parameter space is a Hadamard manifold (a complete, simply connected space with strictly non-positive sectional curvature $K \le -\kappa < 0$). We present a formal proof in Lean 4 certifying geodesic midpoint symmetry, strict distance metric positivity, and contractive bounds under geodesic parallel transport.
 
 ---
 

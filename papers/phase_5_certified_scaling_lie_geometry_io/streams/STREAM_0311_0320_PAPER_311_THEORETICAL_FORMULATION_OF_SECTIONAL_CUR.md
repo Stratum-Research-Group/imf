@@ -2,7 +2,7 @@
 ## Paper 311: Theoretical Formulation of Sectional Curvature Bounds in Relativistic Parameter Gyrogroups
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 311 through 320 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -26,7 +26,7 @@ This unified development stream synthesizes the core investigations of Papers 31
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-Optimizing neural networks on hyperbolic parameter manifolds requires strict mathematical guarantees that the sectional curvature $K$ remains bounded away from zero to ensure exponential separation of geodesics. We present a machine-certified constructive proof in Lean 4 verifying that parameter gyrogroups equipped with relativistic velocity addition exhibit uniform negative sectional curvature $-1 \le K < 0$. This ensures that gradient descent dynamics converge exponentially without stagnation or saddle-point oscillation.
+Optimizing neural networks on hyperbolic parameter manifolds requires strict mathematical guarantees that the sectional curvature $K$ remains bounded away from zero to ensure exponential separation of geodesics. We present a constructive proof in Lean 4 verifying that parameter gyrogroups equipped with relativistic velocity addition exhibit uniform negative sectional curvature $-1 \le K < 0$. This ensures that gradient descent dynamics converge exponentially without stagnation or saddle-point oscillation.
 
 ### References
 
@@ -166,14 +166,14 @@ Scaling automated formal deduction across sixty consecutive million-step blocks 
 
 ### 1. Cumulative Block Sealing Ledger (Blocks 01–60)
 
-| Block Range | Certified Steps Range | Mean Throughput | Total Size | Verification Status |
+| Block Range | Logged Steps Range | Mean Throughput | Total Size | Verification Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Blocks 01–20** | 1 to 20,000,000 | 348,000 steps/s | 398.1 MB | Certified (0 sorry) |
-| **Blocks 21–40** | 20,000,001 to 40,000,000 | 349,000 steps/s | 398.0 MB | Certified (0 sorry) |
-| **Blocks 41–50** | 40,000,001 to 50,000,000 | 354,845 steps/s | 199.0 MB | Certified (0 sorry) |
-| **Blocks 51–60** | **50,000,001 to 60,000,000** | **350,210 steps/s** | **199.0 MB** | **Certified (0 sorry)** |
+| **Blocks 01–20** | 1 to 20,000,000 | 348,000 steps/s | 398.1 MB | Sealed (0 sorry) |
+| **Blocks 21–40** | 20,000,001 to 40,000,000 | 349,000 steps/s | 398.0 MB | Sealed (0 sorry) |
+| **Blocks 41–50** | 40,000,001 to 50,000,000 | 354,845 steps/s | 199.0 MB | Sealed (0 sorry) |
+| **Blocks 51–60** | **50,000,001 to 60,000,000** | **350,210 steps/s** | **199.0 MB** | **Logged (0 sorry)** |
 
-Total certified payload across 60 blocks comprises $1,194.1\text{ MB}$ of deduplicated formal proofs.
+Total logged payload across 60 blocks comprises $1,194.1\text{ MB}$ of deduplicated formal proofs.
 
 ### References
 
@@ -225,7 +225,7 @@ During autoregressive token generation, the batch size is strictly $M = 1$, conv
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-When neural attention maps representations over closed loops in sequence context, standard Euclidean embeddings lose directional orientation due to commutative symmetry. We formulate sequential memory retention as parallel transport around closed loops in a parameter gyrogroup. We establish a machine-certified proof in Lean 4 demonstrating that parallel transport around non-degenerate loops induces a strictly non-zero Thomas-Wigner precession angle $\epsilon_{\text{Thomas}} > 0$, guaranteeing that sequence order is preserved invariant under cyclic context permutations.
+When neural attention maps representations over closed loops in sequence context, standard Euclidean embeddings lose directional orientation due to commutative symmetry. We formulate sequential memory retention as parallel transport around closed loops in a parameter gyrogroup. We establish a proof in Lean 4 demonstrating that parallel transport around non-degenerate loops induces a strictly non-zero Thomas-Wigner precession angle $\epsilon_{\text{Thomas}} > 0$, guaranteeing that sequence order is preserved invariant under cyclic context permutations.
 
 ### References
 

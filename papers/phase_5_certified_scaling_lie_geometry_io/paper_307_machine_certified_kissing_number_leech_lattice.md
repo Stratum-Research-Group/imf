@@ -1,8 +1,8 @@
-# Paper 307: Machine-Certified Kissing Number Invariants and Angular Separation in 24-Dimensional Leech Lattices
+# Paper 307: Kissing Number Invariants and Angular Separation in 24-Dimensional Leech Lattices
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
-**Paper Type:** Machine-Certified Formal Proof (Lean 4)  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Paper Type:** Formal Proof Draft (Lean 4)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Evidence Included — Not Independently Reviewed  
@@ -11,7 +11,7 @@
 ---
 
 ### Abstract
-Routing high-dimensional neural representations across large expert ensembles requires bounding the mutual overlap between expert decision cones. We present a machine-certified constructive proof in Lean 4 establishing that the minimal squared Euclidean distance between any two distinct kissing sphere centroids in the 24-dimensional Leech lattice $\Lambda_{24}$ satisfies $\|u - v\|^2 \ge 4$. This bound guarantees a minimum angular separation of $\theta \ge 60^\circ$, precluding expert routing collision.
+Routing high-dimensional neural representations across large expert ensembles requires bounding the mutual overlap between expert decision cones. We present a constructive proof in Lean 4 establishing that the minimal squared Euclidean distance between any two distinct kissing sphere centroids in the 24-dimensional Leech lattice $\Lambda_{24}$ satisfies $\|u - v\|^2 \ge 4$. This bound guarantees a minimum angular separation of $\theta \ge 60^\circ$, precluding expert routing collision.
 
 ---
 

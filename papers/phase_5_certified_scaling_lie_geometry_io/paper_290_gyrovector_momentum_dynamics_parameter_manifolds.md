@@ -1,7 +1,7 @@
 # Paper 290: Gyrovector Momentum Dynamics: Preserving Isometry on Negatively Curved Parameter Manifolds
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -11,7 +11,7 @@
 ---
 
 ### Abstract
-When optimizing neural architectures whose weights are constrained to discrete polytope lattices, standard Euclidean momentum accumulators accumulate uncontrolled geodesic drift along boundaries. We formulate momentum dynamics within a Riemannian Poincaré ball parameter manifold using Ungar's gyrovector spaces. We establish formal machine-certified proofs in Lean 4 verifying that gyrovector velocity addition satisfies left/right identities and maintains strictly bounded parameter norms, precluding parameter explosion in long-context inference regimes.
+When optimizing neural architectures whose weights are constrained to discrete polytope lattices, standard Euclidean momentum accumulators accumulate uncontrolled geodesic drift along boundaries. We formulate momentum dynamics within a Riemannian Poincaré ball parameter manifold using Ungar's gyrovector spaces. We establish formal proofs in Lean 4 verifying that gyrovector velocity addition satisfies left/right identities and maintains strictly bounded parameter norms, precluding parameter explosion in long-context inference regimes.
 
 ---
 
@@ -27,7 +27,7 @@ $$\operatorname{gyr}[u, v]w = \ominus (u \oplus v) \oplus (u \oplus (v \oplus w)
 
 ---
 
-### 2. Machine-Certified Lean 4 Invariants
+### 2. Lean 4 Invariants
 
 In `lean/RiemannianLieGroup.lean`, we formally construct the 2D Poincaré model and certify:
 

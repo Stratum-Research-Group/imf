@@ -5,13 +5,13 @@
 **Paper Type:** Grand Milestone Synthesis & Corpus Architecture  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Certified Historical Milestone — 400M Steps & 720 Treatises  
+**Status:** Logged Historical Milestone — 400M Steps & 720 Treatises  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---
 
 ### Abstract
-This synthesis celebrates the historic achievement of **Cycle 400M**: 400,000,000 certified deductive mathematical steps across 400 corpus blocks (1.2500% of the 32B grand target) and the completion of 720 comprehensive treatises in the Infinite Mathematical Foundations (IMF) research program. We review the architectural convergence of SM 12.0 Blackwell kernels, Linux 6.18 io_uring zero-copy DMA engines, 24 formally verified Lean 4 Mathlib modules, interactive WebGL ultra-dimensional geometry, and the publication of the five foundational manuals on Blackwell microarchitecture, LLM pathologies, Sanctuary space topology, Polytope MoE (MoPE), and Polytope Language Models (PLMs).
+This synthesis celebrates the historic achievement of **Cycle 400M**: 400,000,000 logged deductive mathematical steps across 400 corpus blocks (1.2500% of the 32B grand target) and the completion of 720 comprehensive treatises in the Infinite Mathematical Foundations (IMF) research program. We review the architectural convergence of SM 12.0 Blackwell kernels, Linux 6.18 io_uring zero-copy DMA engines, 24 formally verified Lean 4 Mathlib modules, interactive WebGL ultra-dimensional geometry, and the publication of the five foundational manuals on Blackwell microarchitecture, LLM pathologies, Sanctuary space topology, Polytope MoE (MoPE), and Polytope Language Models (PLMs).
 
 ---
 
@@ -22,7 +22,7 @@ Across 400 consecutive 1,000,000-step MegaGym execution blocks, the corpus has m
 - **Total Certified Theorems / Steps:** 400,000,000
 - **Total Blocks Completed:** 400 / 32,000 (1.2500%)
 - **Deductive Throughput:** Sustained >315,000 steps/sec on AMD Ryzen 5 7600X.
-- **Deductive Integrity:** Cryptographically verified via SHA-256 block chains in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
+- **Deductive Integrity:** SHA-256 digests recorded per block in `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
 ---
 
@@ -44,7 +44,7 @@ The 720 treatises span six distinct phases of mathematical, computational, and m
 
 ---
 
-### 3. The 24 Formally Certified Lean 4 Mathlib Modules
+### 3. The 24 Lean 4 Mathlib Modules
 The `lean_pilot` repository now contains 24 fully proved modules with zero `sorry` and zero non-standard axioms:
 1. `Pilot.HodgeIndexCore`
 2. `Pilot.CayleyOrthogonal`

@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We detail the implementation of `fused_blackwell_fontaine_mazur_rep.cu`, an NVIDIA Blackwell SM 12.0 kernel calculating Hodge-Tate weight gaps and testing crystalline Weil Frobenius bounds in warp registers.
 

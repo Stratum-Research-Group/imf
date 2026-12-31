@@ -1,4 +1,4 @@
-# Paper 513: Machine-Certified Nielsen-Schreier Subgroup Theorem and Index Formulas in Lean 4
+# Paper 513: Nielsen-Schreier Subgroup Theorem and Index Formulas in Lean 4
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -34,7 +34,7 @@ structure SubgroupOfFreeGroup (n : Nat) where
   index : Nat
   subgroup_rank : Nat
 ```
-Key certified theorems:
+Key theorems (stated in Lean):
 1. `nielsen_schreier_rank_formula`: Proves that for rank $n \ge 1$ and index $i \ge 1$, the resulting subgroup rank $1 + i(n - 1)$ is strictly non-zero ($\ge 1$).
 2. `nielsen_schreier_index_one`: Certifies that index $i = 1$ recovers the ambient rank $n$ identically: $1 + 1(n - 1) = n$.
 3. `nielsen_schreier_rank_one`: Proves that any subgroup of the infinite cyclic group $\mathbb{Z} \cong F_1$ has rank 1 (or 0), as $1 + i(1 - 1) = 1$.

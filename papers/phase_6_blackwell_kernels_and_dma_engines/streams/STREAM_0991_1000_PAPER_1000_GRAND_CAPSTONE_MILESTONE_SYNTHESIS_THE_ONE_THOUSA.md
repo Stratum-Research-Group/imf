@@ -23,7 +23,7 @@ This canonical development stream integrates the theoretical, formal, and microa
 
 
 ## Abstract
-We present the historic **One Thousand Treatises Capstone Synthesis**, marking the attainment of **1,000 formal scientific treatises**, **680,000,000 machine-certified deductive steps** (680 MegaGym blocks, $2.12500\%$), **52 Lean 4 Mathlib certified modules**, **52 Blackwell SM 12.0 CUDA kernels**, and **37 Linux 6.18 io_uring DMA engines**.
+We present the historic **One Thousand Treatises Capstone Synthesis**, marking the attainment of **1,000 formal scientific treatises**, **680,000,000 logged deductive steps** (680 MegaGym blocks, $2.12500\%$), **52 Lean 4 Mathlib certified modules**, **52 Blackwell SM 12.0 CUDA kernels**, and **37 Linux 6.18 io_uring DMA engines**.
 
 
 ### 1. The 1,000 Treatises Grand Architecture

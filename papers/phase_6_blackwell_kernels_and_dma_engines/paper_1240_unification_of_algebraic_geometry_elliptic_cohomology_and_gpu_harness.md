@@ -3,12 +3,12 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / 16GB) + AMD Ryzen 5 7600X  
 **Series:** Phase 6 Blackwell Kernels And Dma Engines: Grand Synthesis & Future Outlook  
 **Paper Type:** Scientific Monograph & Hardware Report  
-**Status:** Certified Formal Treatise  
+**Status:** Draft treatise  
 
 ---
 
 ## Abstract
-As the capstone monograph of the 910 Million Step milestone, Paper 1240 synthesizes the convergence of motivic algebraic geometry, algebraic elliptic cohomology, formal proof verification in Lean 4, and hardware acceleration on modern GPU microarchitectures. We delineate the mathematical and algorithmic blueprint guiding the progression toward 1 Billion certified steps and beyond.
+As the capstone monograph of the 910 Million Step milestone, Paper 1240 synthesizes the convergence of motivic algebraic geometry, algebraic elliptic cohomology, formal proof verification in Lean 4, and hardware acceleration on modern GPU microarchitectures. We delineate the mathematical and algorithmic blueprint guiding the progression toward 1 Billion logged steps and beyond.
 
 ## 1. The Quadruple Synthesis
 The IMF framework establishes an unbroken chain of rigor spanning four previously distinct domains:
@@ -18,7 +18,7 @@ The IMF framework establishes an unbroken chain of rigor spanning four previousl
 4. **Systems Engineering**: Zero-copy Linux kernel I/O engines maximizing hardware throughput.
 
 ## 2. Roadmap to One Billion Steps
-With 910M certified steps completed (2.84375%), IMF enters the final approach to the historic 1,000,000,000-step frontier. Upcoming modules will address Motivic Brown-Peterson Spectra $\mathbf{BP}$, Formal Group Laws via Quillen's Theorem, and Morava $E$-theories.
+With 910M logged steps completed (2.84375%), IMF enters the final approach to the historic 1,000,000,000-step frontier. Upcoming modules will address Motivic Brown-Peterson Spectra $\mathbf{BP}$, Formal Group Laws via Quillen's Theorem, and Morava $E$-theories.
 
 
 ## References

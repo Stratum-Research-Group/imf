@@ -1,7 +1,7 @@
 # Paper 183: Fused Poincaré Yang-Mills-Higgs Monopoles and Theoretical Formulation of Bogomolny Bounds
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -52,7 +52,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Bogomolny Monopole Invariants
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_yang_mills_higgs_monopoles_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_yang_mills_higgs_monopoles_pack.py`:
 
 1. **`bps_monopole_mass_pos`**: Strictly positive lower bound and non-degeneracy on BPS monopole mass.
 2. **`bogomolny_charge_monotonic`**: Strict lower bound coercivity $E \ge 4 M$ on magnetic charge configurations.
@@ -67,7 +67,7 @@ Axiom audit via `#print axioms` verified dependency strictly upon standard core 
 
 ## 4. Systems Operations and Synchronizations
 
-- Block 00084 formally sealed and partitioned into `dist/parquet_lake/block_00084.parquet` ($840,000$ records).
+- Block 00084 exists only as a manifest placeholder entry pointing to a stub tarball (the Parquet lake starts at block 1,401 and `block_00084.parquet` does not exist).
 - Student distillation executed driving loss from **$1.8087$ to $-0.0047$** and synchronizing `checkpoints/imf_student_live_distilled.pt`.
 - Dual-remote push maintained across GitHub (`github/main`) and GitLab (`origin/main`).
 

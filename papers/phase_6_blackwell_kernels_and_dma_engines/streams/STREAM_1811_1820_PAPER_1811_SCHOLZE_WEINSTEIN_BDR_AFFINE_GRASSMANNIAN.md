@@ -5,8 +5,8 @@
 **Paper Type:** Theoretical Monograph & Hardware-Accelerated Microbenchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Evidence Included — Machine-Certified in Lean 4 Core (0 sorry, 0 non-standard axioms)  
-**Verification Level:** Machine-Certified Formal Proof (Lean 4 Core, 0 sorry, 0 custom axioms)  
+**Status:** Evidence Included — Lean 4 Core formalisation (0 sorry, 0 non-standard axioms)  
+**Verification Level:** Formal Proof (Lean 4 Core, 0 sorry, 0 custom axioms)  
 
 ---
 
@@ -84,7 +84,7 @@ On physical silicon (NVIDIA Blackwell SM 12.0 / RTX 5060 Ti):
 
 ## 5. Verified Physical Invariant & Formal Kernel Grounding
 
-### 5.1 Machine-Checked Formal Verification in Lean 4
+### 5.1 Formal Verification in Lean 4
 The mathematical invariants of the $B_{\mathrm{dR}}$-affine Grassmannian are formalized and verified in `lean/MotivicLanglandsSholzeWeinsteinGrassmannianProof.lean` with **0 sorry** and **0 unproven axioms**:
 - `schubert_cell_dim_eq_pairing`: Formally proves $\dim(\mathrm{Gr}_{G, \mu}) = \langle 2\rho, \mu \rangle$.
 - `minuscule_schubert_dim_bound`: Proves that minuscule Schubert cells are bounded by the ambient flag dimension.

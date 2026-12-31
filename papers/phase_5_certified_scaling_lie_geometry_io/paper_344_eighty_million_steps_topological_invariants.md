@@ -1,7 +1,7 @@
 # Paper 344: Eighty Million Theoretical Formulation of Deductive Steps: Topological Invariants and Global Lemma Saturation
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,14 +14,14 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We announce the completion of eighty million ($80,000,000$) machine-certified formal deductive steps within the IMF MegaGym continuous verification runtime. Sealing Blocks 76 through 80 sustains an uninterrupted generation and checking velocity of over $344,000\text{ steps/s}$ on consumer-grade silicon. We investigate higher-order Betti numbers of the proof state manifold, demonstrating that all first-order homology groups vanish ($H_1(\mathcal{M}_{\text{proof}}) = 0$), formally confirming the topological absence of circular reasoning loops.
+We announce the completion of eighty million ($80,000,000$) formal deductive steps within the IMF MegaGym continuous verification runtime. Sealing Blocks 76 through 80 sustains an uninterrupted generation and checking velocity of over $344,000\text{ steps/s}$ on consumer-grade silicon. We investigate higher-order Betti numbers of the proof state manifold, demonstrating that all first-order homology groups vanish ($H_1(\mathcal{M}_{\text{proof}}) = 0$), formally confirming the topological absence of circular reasoning loops.
 
 ---
 
 ### 1. Milestone Sealing Metrics (Blocks 76–80)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive Size        |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive Size        |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 76      | 1,000,000      | 2.94 s         | 340,136 step/s | 19.90 MB            |
 | Block 77      | 1,000,000      | 2.91 s         | 343,643 step/s | 19.90 MB            |
@@ -30,7 +30,7 @@ We announce the completion of eighty million ($80,000,000$) machine-certified fo
 | Block 80      | 1,000,000      | 2.93 s         | 341,297 step/s | 19.90 MB            |
 +---------------+----------------+----------------+----------------+---------------------+
 ```
-The aggregated archive across 80 blocks represents over $1.59\text{ GB}$ of sealed, tamper-evident formal proof steps.
+The aggregated archive across 80 blocks represents over $1.59\text{ GB}$ of logged formal proof steps.
 
 ---
 
@@ -42,7 +42,7 @@ Vanishing of $H_1$ proves that the formal deductive complex is contractible and 
 ---
 
 ### 3. Conclusion
-Eighty million machine-certified steps demonstrate that deductive verification scaling remains strictly linear in compute and logarithmically bounded in memory complexity.
+Eighty million logged step records demonstrate that deductive verification scaling remains strictly linear in compute and logarithmically bounded in memory complexity.
 
 ### References
 

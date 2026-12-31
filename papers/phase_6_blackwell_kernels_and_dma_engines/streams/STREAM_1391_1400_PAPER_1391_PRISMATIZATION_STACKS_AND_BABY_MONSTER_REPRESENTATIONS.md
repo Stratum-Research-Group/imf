@@ -76,10 +76,10 @@ The interactive visualizer `docs/visualizers/prismatization_cartier_witt.html` r
 
 ## 5. Horizon Sign-Off & Ledger Parity
 
-| Metric | Certified State | Target Horizon |
+| Metric | Measured State | Target Horizon |
 | :--- | :--- | :--- |
 | **Cumulative Deductive Steps** | **2,550,000,000** | 32,000,000,000 |
-| **Blocks Sealed** | **2,550 Blocks** (Blocks 1–2550) | 32,000 Blocks |
+| **Blocks Logged** | **2,550 Blocks** (Blocks 1–2550) | 32,000 Blocks |
 | **Global Completion** | **7.9688%** | 100.0% |
 | **Lean 4 Proofs** | `0 sorry`, `0 axioms` | Enforced |
 | **Dual-Push Sync** | Lockstep parity across GitLab & GitHub | Active |

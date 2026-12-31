@@ -1,4 +1,4 @@
-# Paper 2103 — Frontier `.imf` v2 Inference, 113 tok/s Reasoning Verification, and Block 22 Certification
+# Paper 2103 — Frontier `.imf` v2 Inference, 113 tok/s Reasoning Verification, and Block 22 Seal
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** 2026-12-02  

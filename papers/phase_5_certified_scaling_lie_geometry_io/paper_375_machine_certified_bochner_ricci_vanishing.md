@@ -1,7 +1,7 @@
-# Paper 375: Machine-Certified Bochner Technique on Ricci Curvature and Vanishing Theorems in Parameter Manifolds
+# Paper 375: Bochner Technique on Ricci Curvature and Vanishing Theorems in Parameter Manifolds
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Abstract-Model Formal Check (Lean 4, core only)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-In Riemannian geometry, the Bochner technique establishes deep links between curvature and the topology of differential forms. The Bochner-Weitzenböck identity relates the Hodge Laplacian $\Delta$ to the rough Laplacian $\nabla^*\nabla$ and the Ricci curvature tensor: $\frac{1}{2}\Delta\|\omega\|^2 = \|\nabla\omega\|^2 + \operatorname{Ric}(\omega, \omega)$. We present a formal machine-verified proof in Lean 4 verifying this identity and proving Bochner's vanishing theorem: on a compact manifold with strictly positive Ricci curvature ($\operatorname{Ric} > 0$), all harmonic 1-forms vanish identically ($H^1(M) = 0$).
+In Riemannian geometry, the Bochner technique establishes deep links between curvature and the topology of differential forms. The Bochner-Weitzenböck identity relates the Hodge Laplacian $\Delta$ to the rough Laplacian $\nabla^*\nabla$ and the Ricci curvature tensor: $\frac{1}{2}\Delta\|\omega\|^2 = \|\nabla\omega\|^2 + \operatorname{Ric}(\omega, \omega)$. We present a formal proof in Lean 4 verifying this identity and proving Bochner's vanishing theorem: on a compact manifold with strictly positive Ricci curvature ($\operatorname{Ric} > 0$), all harmonic 1-forms vanish identically ($H^1(M) = 0$).
 
 ---
 

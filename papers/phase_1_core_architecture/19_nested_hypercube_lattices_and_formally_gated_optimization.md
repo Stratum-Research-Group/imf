@@ -36,7 +36,7 @@ $$\Theta = D \cdot 2^m \cdot \frac{d}{D} = 2^m \cdot d$$
 
 ---
 
-## 2. Formal Machine-Checked Verification (Lean 4 Core)
+## 2. Formal Verification (Lean 4 Core)
 
 All foundational invariants of the nested hypercube cell and 8-bit quantization bounds were proved in Lean 4 core ([lean/IMF/NestedHypercubeCell.lean](file:///home/akarta/Projects/0.WiP/IMF/lean/IMF/NestedHypercubeCell.lean) and [lean/IMF/CutRSIAdamW.lean](file:///home/akarta/Projects/0.WiP/IMF/lean/IMF/CutRSIAdamW.lean)):
 

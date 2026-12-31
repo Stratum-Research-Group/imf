@@ -1,7 +1,7 @@
 # Paper 198: Fused Poincaré Novikov Cubic Peakons, 3x3 Matrix Lax Pairs, and Integrable Hamiltonian Flows
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** GPU Kernel Design & Microbenchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -61,7 +61,7 @@ dp_dt = -2.0 * pi * u_i * s_i - damping * pi
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the Novikov cubic system parameters and $3 \times 3$ Lax pair are verified in `putnam_arithmetic_fuchsian_novikov_cubic_integrability_pack.py`:
 

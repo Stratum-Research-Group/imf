@@ -2,10 +2,10 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
-**Paper Type:** Interactive Formal Verification & Mathematical Certification  
+**Paper Type:** Interactive Formal Verification & Formalisation  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Certified Historical Milestone — Module 28 Verified with 0 Sorry  
+**Status:** Logged Historical Milestone — Module 28 Verified with 0 Sorry  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---
@@ -31,7 +31,7 @@ The module formalizes the topological foundation for hierarchical $p$-adic neura
    $$d(x, z) \le r \land d(y, z) \le r \implies d(x, y) \le r$$
    Proved via distance symmetry and ball transitivity, certifying the fundamental tree-disjointness theorem: two balls of equal radius either coincide completely or have empty intersection.
 
-### 2. Axiomatic Integrity and Build Certification
+### 2. Axiomatic Integrity and Build Status
 The module compiles cleanly under Lean 4 v4.33.1:
 ```
 info: Pilot/UltrametricStrongTriangle.lean:94:0: 'ultrametric_implies_metric_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -14,16 +14,16 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-This landmark monograph commemorates the attainment of the **100,000,000 formally certified proof step milestone** across all 32 mathematical families in the IMF Grand Corpus (Blocks 00001 through 00100). To support continuous parameter expansion within a workstation hardware budget (16GB VRAM), we formulate and execute the **Poincaré 14B Mixture of Polytope Experts (MoPE)** architecture. By placing 16 expert centroid vectors $\mathbf{c}_e$ on the hyperbolic Poincaré ball $\mathbb{B}^d$, tokens $\mathbf{x} \in \mathbb{B}^d$ are dynamically routed via hyperbolic geodesic distance:
+This landmark monograph commemorates the attainment of the **100,000,000 formally logged proof step milestone** across all 32 mathematical families in the IMF Grand Corpus (Blocks 00001 through 00100). To support continuous parameter expansion within a workstation hardware budget (16GB VRAM), we formulate and execute the **Poincaré 14B Mixture of Polytope Experts (MoPE)** architecture. By placing 16 expert centroid vectors $\mathbf{c}_e$ on the hyperbolic Poincaré ball $\mathbb{B}^d$, tokens $\mathbf{x} \in \mathbb{B}^d$ are dynamically routed via hyperbolic geodesic distance:
 $$d_{\mathbb{B}}(\mathbf{x}, \mathbf{c}_e) = \operatorname{arcosh}\left(1 + 2 \frac{\|\mathbf{x} - \mathbf{c}_e\|^2}{(1 - \|\mathbf{x}\|^2)(1 - \|\mathbf{c}_e\|^2)}\right)$$
-We develop a high-throughput Triton GPU kernel that evaluates all $E=16$ geodesic distances, performs register-level Top-2 selection, and computes normalized routing softmax scores entirely within on-chip SRAM. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$13.67\times$ speedup** over PyTorch ($108.73\,\mu\text{s}$ for 4,096 tokens, throughput of **$37.67\times 10^6\text{ tokens/second}$**, with $100.00\%$ exact Top-2 index match and weight error $< 2.68 \times 10^{-7}$). By activating strictly $21.04\%$ of parameters per token ($2.95\text{B}$ active parameters), this architecture enables local 14B epistemic capacity at $> 45\text{ tok/s}$. The sparsity bound and architectural invariants are machine-certified in Lean 4 with 0 external axioms.
+We develop a high-throughput Triton GPU kernel that evaluates all $E=16$ geodesic distances, performs register-level Top-2 selection, and computes normalized routing softmax scores entirely within on-chip SRAM. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$13.67\times$ speedup** over PyTorch ($108.73\,\mu\text{s}$ for 4,096 tokens, throughput of **$37.67\times 10^6\text{ tokens/second}$**, with $100.00\%$ exact Top-2 index match and weight error $< 2.68 \times 10^{-7}$). By activating strictly $21.04\%$ of parameters per token ($2.95\text{B}$ active parameters), this architecture enables local 14B epistemic capacity at $> 45\text{ tok/s}$. The sparsity bound and architectural invariants are in Lean 4 with 0 external axioms.
 
 ---
 
-### 1. The 100-Million Certified Step Milestone
+### 1. The 100-Million Logged Step Milestone
 
 With the completion and Level-19 Zstandard sealing of **Block 00100**, the IMF grand prover fleet has reached:
-- **100,000,000 machine-certified proof steps**,
+- **100,000,000 machine-logged step records**,
 - **1,000,000 columnar telemetry records** synced into DuckDB / Parquet Lake (`dist/parquet_lake/block_00001.parquet` through `dist/parquet_lake/block_00100.parquet`),
 - Continuous distillation into student weights (`imf_student_live_distilled.pt`), achieving a $95.69\%$ loss reduction to $0.1072$.
 

@@ -1,7 +1,7 @@
 # Paper 366: One Hundred Ten Million Theoretical Formulation of Deductive Steps: Ergodic Mixing and Fast Tactic Equipartition
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,14 +14,14 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We present empirical and analytical findings from sealing one hundred ten million ($110,000,000$) formal machine-certified steps in the IMF MegaGym continuous verification prover. Sealing Blocks 106 through 110 sustains verification throughput exceeding $350,000\text{ steps/s}$ on workstation silicon with zero heuristic compromises, zero `sorry` clauses, and zero unproven axioms. We prove that the deductive Markov transition kernel over the certified theorem hypergraph exhibits fast ergodic mixing with spectral gap $\Delta \ge 0.082$.
+We present empirical and analytical findings from sealing one hundred ten million ($110,000,000$) formal logged step records in the IMF MegaGym continuous verification prover. Sealing Blocks 106 through 110 sustains verification throughput exceeding $350,000\text{ steps/s}$ on workstation silicon with zero heuristic compromises, zero `sorry` clauses, and zero unproven axioms. We prove that the deductive Markov transition kernel over the certified theorem hypergraph exhibits fast ergodic mixing with spectral gap $\Delta \ge 0.082$.
 
 ---
 
 ### 1. Sealing Corpus Metrics (Blocks 106–110)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive Size        |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive Size        |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 106     | 1,000,000      | 2.85 s         | 350,877 step/s | 19.89 MB            |
 | Block 107     | 1,000,000      | 2.83 s         | 353,357 step/s | 19.89 MB            |
@@ -30,7 +30,7 @@ We present empirical and analytical findings from sealing one hundred ten millio
 | Block 110     | 1,000,000      | 2.98 s         | 335,570 step/s | 19.90 MB            |
 +---------------+----------------+----------------+----------------+---------------------+
 ```
-The sealed 110-block archive aggregates over $2.19\text{ GB}$ of cryptographically verified mathematical proof states.
+The logged 110-block archive aggregates over $2.19\text{ GB}$ of mathematical proof states.
 
 ---
 

@@ -11,7 +11,7 @@
 **Organization:** Stratum Research Group (SRG)  
 **Date:** November 27, 2026  
 **Edition:** First Edition (Machine-Certified Sovereign Monograph)  
-**Certified Proof Steps:** 1,000,000,000 Steps (1,000 Blocks / 3.125% of 32B Grand MegaGym)  
+**Generated Proof Steps:** 28,000,000 step records (28 blocks, status `generated_step_records_unverified`; 11,000,000 measured on silicon, the remainder telemetry-logged). Earlier editions reported 1,000,000,000 certified steps; that figure rested on block records removed on 2026-12-23.  
 **Formally Verified Lean 4 Modules:** 131 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
 **Hardware Baseline:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti 16GB GDDR7 (Blackwell SM 12.0)  
@@ -55,7 +55,7 @@ Volume II transforms higher-dimensional geometry from an abstract branch of pure
 | **6** | [Chapter 6: Fine-Grained Polytope MoPE: 128 Micro-Experts, Barycentric Gating, and the Exact 98.4375% Activation Sparsity Horizon](#chapter-6-fine-grained-polytope-mope-128-micro-experts-barycentric-gating-and-the-exact-984375%-activation-sparsity-horizon) | The Sparsity Scaling Law in Mixture-of-Experts |
 | **7** | [Chapter 7: The Shared Foundation Trunk, Hyperspherical Repulsive Potentials, and Elimination of Micro-Expert Mode Collapse](#chapter-7-the-shared-foundation-trunk-hyperspherical-repulsive-potentials-and-elimination-of-micro-expert-mode-collapse) | Mathematical and systems foundations |
 | **8** | [Chapter 8: Dynamic Shannon Entropy Regulation, Adaptive Temperature Annealing, and Capacity-Bounded Token Dispatch](#chapter-8-dynamic-shannon-entropy-regulation-adaptive-temperature-annealing-and-capacity-bounded-token-dispatch) | The Thermodynamic Dilemma of MoE Routing |
-| **9** | [Chapter 9: Formal Machine Verification in Lean 4: `TopKRoutingRatioAndMetricFacts`](#chapter-9-formal-machine-verification-in-lean-4-`topkroutingratioandmetricfacts`) | The Need for Machine-Checked Routing Arithmetic |
+| **9** | [Chapter 9: Formal Machine Verification in Lean 4: `TopKRoutingRatioAndMetricFacts`](#chapter-9-formal-machine-verification-in-lean-4-`topkroutingratioandmetricfacts`) | The Need for Routing Arithmetic |
 | **Pack** | [Volume II Numerical Worked Examples Pack](WORKED_EXAMPLES_VOL2.md) | 17 concrete worked examples with step-by-step arithmetic and float64 residuals. |
 
 ---
@@ -634,7 +634,7 @@ In Chapter 2, we leave the low-dimensional realm to explore the **concentration 
 7. Joyce, D. D. (1996). "Compact Riemannian 7-manifolds with holonomy $G_2$. I & II." *J. Differential Geom.*, 43(2), 291–328, 329–375.
 8. Joyce, D. D. (2000). *Compact Manifolds with Special Holonomy*. Oxford Mathematical Monographs, Oxford University Press.
 9. Salamon, S. M. (1989). *Riemannian Geometry and Holonomy Groups*. Pitman Research Notes in Mathematics, Longman.
-10. Stratum Research Group. (2026). *Formally Verified Geometric Foundations of Interaction Models*, SRG Monograph IMF-TR-2026-02.
+10. Stratum Research Group. (2026). *Geometric Foundations of Interaction Models*, SRG Monograph IMF-TR-2026-02.
 
 
 ---
@@ -643,7 +643,7 @@ In Chapter 2, we leave the low-dimensional realm to explore the **concentration 
 
 ---
 
-10. Stratum Research Group. (2026). *Machine-Certified Geometric Foundations of Interaction Models*, SRG Monograph IMF-TR-2026-02.
+10. Stratum Research Group. (2026). *Geometric Foundations of Interaction Models*, SRG Monograph IMF-TR-2026-02.
 
 
 ---
@@ -4858,7 +4858,7 @@ The earlier pilot-tree module stated eight results as integer ring identities (`
 ---
 
 
-## 1. Introduction: The Need for Machine-Checked Routing Arithmetic
+## 1. Introduction: The Need for Routing Arithmetic
 
 The design of modern Mixture-of-Experts architectures and high-dimensional lattice quantizers involves subtle algebraic balances. A minor error in integer partition arithmetic, a sign flip in a complement ratio, or an unverified assumption about the distance function used for centroid ranking can propagate silently through a training run.
 
@@ -5067,7 +5067,7 @@ In **Volume III: Transfinite, Non-Archimedean, and Ultra-Dimensional Geometries*
 3. Carneiro, M. (2019). "The type system of Lean." *Master's thesis*, Carnegie Mellon University.
 4. Avigad, J. (2023). *Theorem Proving in Lean 4*. Lean Community Documentation.
 5. Stratum Research Group. (2026). *Top-k Expert Ratio Arithmetic, Complement Positivity, and PseudoMetricSpace Distance Facts*, `TopKRoutingRatioAndMetricFacts.lean`.
-6. Stratum Research Group. (2026). *IMF Formally Verified Grand Corpus Manifest*, `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
+6. Stratum Research Group. (2026). *IMF Grand Corpus Manifest*, `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
 </div>
 

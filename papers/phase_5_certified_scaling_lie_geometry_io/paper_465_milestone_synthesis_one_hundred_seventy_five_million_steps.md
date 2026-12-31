@@ -1,7 +1,7 @@
 # Paper 465: Milestone Synthesis 175M: From Thom Suspension Invariants to Fused Positional Bitplane Silicon
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Milestone Synthesis & Scaling Report  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-This milestone treatise marks the formal attainment and verification of Milestone 175M in the Infinite Math Framework (IMF). Comprising 175 sealed 1M-step theorem blocks ($175,000,000$ machine-verified deductive steps, $3,520.0\text{ MB}$ compressed payload), 68 hardware-accelerated kernels, and 465 research treatises, the framework systematically establishes the unity of algebraic topology, differential geometry, and sub-bit computer systems. In this milestone paper, we synthesize the four foundational technological breakthroughs of the 175M cycle: (1) fused Blackwell in-register residual RMSNorm and quantization, (2) single-pass joint RoPE permutation and bitplane attention, (3) kernel-bypass `io_uring` direct-drained memory barriers, and (4) formal machine verifications of the Thom Isomorphism and Poincaré Duality theorems in core Lean 4.
+This milestone treatise marks the formal attainment and verification of Milestone 175M in the Infinite Math Framework (IMF). Comprising 175 logged 1M-step theorem blocks ($175,000,000$ deductive steps, $3,520.0\text{ MB}$ compressed payload), 68 hardware-accelerated kernels, and 465 research treatises, the framework systematically establishes the unity of algebraic topology, differential geometry, and sub-bit computer systems. In this milestone paper, we synthesize the four foundational technological breakthroughs of the 175M cycle: (1) fused Blackwell in-register residual RMSNorm and quantization, (2) single-pass joint RoPE permutation and bitplane attention, (3) kernel-bypass `io_uring` direct-drained memory barriers, and (4) formal machine verifications of the Thom Isomorphism and Poincaré Duality theorems in core Lean 4.
 
 ---
 
@@ -22,7 +22,7 @@ This milestone treatise marks the formal attainment and verification of Mileston
 
 ```
                   CUMULATIVE DEDUCTIVE STEPS SCALING (IMF 2026)
-  175M ─────────────────────────────────────────────────────────────● (Block 175 Sealed)
+  175M ─────────────────────────────────────────────────────────────● (Block 175 Logged)
        │                                                      . '
   170M ─────────────────────────────────────────────●       . '
        │                                      . '
@@ -61,7 +61,7 @@ This milestone treatise marks the formal attainment and verification of Mileston
 
 ---
 
-### 3. Machine-Certified Topological Foundations in Lean 4
+### 3. Topological Foundations in Lean 4
 
 Milestone 175M is mathematically anchored by two foundational results in core Lean 4:
 1. **Thom Isomorphism Theorem (`lean/ThomIsomorphismProof.lean`):** Certifies the grading isomorphism $H^k(X) \cong \widetilde{H}^{k+r}(\operatorname{Th}(E))$ and Euler class non-vanishing conditions with 0 `sorry`.

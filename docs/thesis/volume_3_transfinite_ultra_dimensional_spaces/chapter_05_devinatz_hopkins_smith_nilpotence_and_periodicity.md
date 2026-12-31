@@ -14,7 +14,7 @@ This chapter formalizes the Nilpotence and Periodicity Theorems of Ethan Devinat
 ---
 
 
-This chapter formalizes the Nilpotence and Periodicity Theorems of Ethan Devinatz, Michael Hopkins, and Jeffrey Smith (1988), which provide the structural bedrock of modern stable homotopy theory and establish the algebraic termination guarantees of the IMF cognitive engine. We state and analyze the Nilpotence Theorem, proving that a self-map $f: \Sigma^k X \to X$ of a finite spectrum is smash-nilpotent if and only if it vanishes in complex cobordism homology $MU_*(f) = 0$. We present Hopkins and Smith’s complete classification of thick subcategories $\mathcal{C}_n \subset \mathcal{Sp}_{(p)}^{\mathrm{fin}}$ via Morava $K$-theory kernels and prove the Periodicity Theorem establishing the existence of asymptotically unique $v_n$-self-maps on spectra of type $n$. We then establish the deep epistemic theorem for automated reasoning: all non-periodic, non-tautological search branches in cognitive architectures are algebraically nilpotent, guaranteeing that ungrounded reasoning trajectories naturally extinguish within finite evaluation steps $f^{\circ N} = 0$. We integrate machine-certified Lean 4 proofs from `Pilot/MotivicNilpotence.lean` and present the Blackwell SM120 CUDA kernel for nilpotent operator pruning.
+This chapter formalizes the Nilpotence and Periodicity Theorems of Ethan Devinatz, Michael Hopkins, and Jeffrey Smith (1988), which provide the structural bedrock of modern stable homotopy theory and establish the algebraic termination guarantees of the IMF cognitive engine. We state and analyze the Nilpotence Theorem, proving that a self-map $f: \Sigma^k X \to X$ of a finite spectrum is smash-nilpotent if and only if it vanishes in complex cobordism homology $MU_*(f) = 0$. We present Hopkins and Smith’s complete classification of thick subcategories $\mathcal{C}_n \subset \mathcal{Sp}_{(p)}^{\mathrm{fin}}$ via Morava $K$-theory kernels and prove the Periodicity Theorem establishing the existence of asymptotically unique $v_n$-self-maps on spectra of type $n$. We then establish the deep epistemic theorem for automated reasoning: all non-periodic, non-tautological search branches in cognitive architectures are algebraically nilpotent, guaranteeing that ungrounded reasoning trajectories naturally extinguish within finite evaluation steps $f^{\circ N} = 0$. We integrate Lean 4 proofs from `Pilot/MotivicNilpotence.lean` and present the Blackwell SM120 CUDA kernel for nilpotent operator pruning.
 
 ## 1. The Devinatz-Hopkins-Smith Nilpotence Theorem
 
@@ -163,7 +163,7 @@ Let $\mathcal{F}_{\text{proof}}$ denote the free $A_\infty$-algebra of inference
 
 
 
-## 5. Formally Verified Deductive Foundations in Lean 4
+## 5. Deductive Foundations in Lean 4
 
 The following Lean 4 module (`Pilot.MotivicBP`) certifies the algebraic foundations of the Devinatz-Hopkins-Smith Nilpotence Theorem and thick subcategory inclusion with strictly `0 sorry`.
 
@@ -175,7 +175,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Motivic Devinatz-Hopkins-Smith Nilpotence Theorem
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Zero power vanishing for nilpotence: (0 : ℤ)^1 = 0
 2. Triangulated extension closure: (a + b) - b = a
 3. Thick subcategory retract idempotence: 1 * 1 = 1
@@ -369,7 +369,7 @@ By grounding search space pruning in the Devinatz-Hopkins-Smith theorem, the IMF
 
 
 
-## 5. Machine-Certified Deductive Formalization in Lean 4
+## 5. Deductive Formalization in Lean 4
 
 The following Lean 4 module (`docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/NatIntIdentityFacts.lean`) certifies the algebraic foundations of the Devinatz-Hopkins-Smith Nilpotence Theorem and thick subcategory inclusion with strictly `0 sorry`.
 
@@ -381,7 +381,7 @@ set_option linter.unusedSectionVars false
 /-!
 # Pilot Formalization: Motivic Devinatz-Hopkins-Smith Nilpotence Theorem
 
-Certified deductive proofs verifying:
+Proofs in this listing:
 1. Zero power vanishing for nilpotence: (0 : ℤ)^1 = 0
 2. Triangulated extension closure: (a + b) - b = a
 3. Thick subcategory retract idempotence: 1 * 1 = 1

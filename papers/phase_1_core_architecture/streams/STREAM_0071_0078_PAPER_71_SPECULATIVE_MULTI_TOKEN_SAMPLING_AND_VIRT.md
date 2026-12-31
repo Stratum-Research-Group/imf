@@ -175,7 +175,7 @@ The student model—a Virtualized Polytope Russian-Doll network ($D=4$, $240^4 \
 - **Loss at Step 1,000**: $0.1842$
 - **Loss at Step 10,000**: $0.1132$
 - **Loss at Step 40,841**: **$0.0940$** ($68.5\%$ relative variance reduction)
-- **Lean 4 Pass Rate**: **$100.0\%$** ($40,841 / 40,841$ steps formally certified with 0 axioms).
+- **Lean 4 Pass Rate**: **$100.0\%$** ($40,841 / 40,841$ steps with 0 axioms).
 
 ### 2.2 Hardware Thermals & Memory Overhead
 Operating on a local single-GPU workstation (NVIDIA GeForce RTX 5060 Ti 16 GB):
@@ -212,9 +212,9 @@ $$\tilde{w}_i = \sum_{d=0}^{D-1} \gamma^d \cdot \arg\max_{v \in \Phi_{E_8}} \lan
 
 | Model Identifier | Parameter Count | Consolidated File Size | Spectral Variance $\sigma_w$ | $E_8$ Lattice Reconstruction MSE | Status |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Goedel-Prover-32B** | $32.0\text{B}$ | $148.6\text{ MB}$ | $68.41$ | **$0.203642$** | Ingested & Certified |
-| **Qwen2.5-Math-72B** | $72.0\text{B}$ | $229.5\text{ MB}$ | $69.12$ | **$0.212083$** | Ingested & Certified |
-| **DeepSeek-R1-Distill-32B** | $32.0\text{B}$ | $147.9\text{ MB}$ | $68.95$ | **$0.235831$** | Ingested & Certified |
+| **Goedel-Prover-32B** | $32.0\text{B}$ | $148.6\text{ MB}$ | $68.41$ | **$0.203642$** | Ingested |
+| **Qwen2.5-Math-72B** | $72.0\text{B}$ | $229.5\text{ MB}$ | $69.12$ | **$0.212083$** | Ingested |
+| **DeepSeek-R1-Distill-32B** | $32.0\text{B}$ | $147.9\text{ MB}$ | $68.95$ | **$0.235831$** | Ingested |
 
 The high geometric alignment ($\text{MSE} \approx 0.20$) demonstrates that disparate open frontier reasoning weights share a universal spectral distribution that can be losslessly represented by low-rank Gosset and Leech lattice coordinate frames.
 

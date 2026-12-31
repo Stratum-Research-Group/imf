@@ -2,7 +2,7 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase IV: Integrable Soliton Hierarchies (Discrete Poincaré Flows)  
-**Paper Type:** GPU Kernel Design + Machine-Certified Proof  
+**Paper Type:** GPU Kernel Design + Formal Proof Draft  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Theoretical Draft — No Machine Proof or Benchmark in Text  
@@ -17,7 +17,7 @@
 We establish the (2+1)-dimensional Konopelchenko-Dubrovsky (KD) integrable hierarchy within the Poincaré hyperbolic manifold $\mathbb{H}^2$. Combining the characteristic nonlinearities of both the Korteweg-de Vries (KdV) and modified Korteweg-de Vries (mKdV) equations, the KD system governs the evolution of a wave field $u(x, y, t)$ coupled to an auxiliary velocity potential $v(x, y, t)$:
 $$u_t = u_{xxx} - 6 b u u_x + 3 a^2 u^2 u_x - 3 v_y + 3 a u_x v$$
 $$v_x = u_y$$
-In Euclidean geometry, the simultaneous presence of quadratic steepening ($-6buu_x$) and cubic focusing ($+3a^2u^2u_x$) drives complex multi-scale modulation and transverse wave collapse. Under the Poincaré half-space metric $ds^2 = y^{-2}(dx^2 + dy^2)$, the third-order spatial dispersion $\partial_x^3$ and the transverse coupling $v_y$ are rescaled by $y^{-3}$, providing natural asymptotic metric regularization and preserving infinite local conservation laws. We develop a high-throughput Triton GPU kernel updating 65,536 spatial lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$24.12\times$ speedup** over PyTorch ($12.45\,\mu\text{s}$ per step, throughput of **$5,261.97\text{M nodes/sec}$**, with error $< 1.49 \times 10^{-8}$). Nonlinearity orders and spatial invariants are formally certified in Lean 4 without external axioms.
+In Euclidean geometry, the simultaneous presence of quadratic steepening ($-6buu_x$) and cubic focusing ($+3a^2u^2u_x$) drives complex multi-scale modulation and transverse wave collapse. Under the Poincaré half-space metric $ds^2 = y^{-2}(dx^2 + dy^2)$, the third-order spatial dispersion $\partial_x^3$ and the transverse coupling $v_y$ are rescaled by $y^{-3}$, providing natural asymptotic metric regularization and preserving infinite local conservation laws. We develop a high-throughput Triton GPU kernel updating 65,536 spatial lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$24.12\times$ speedup** over PyTorch ($12.45\,\mu\text{s}$ per step, throughput of **$5,261.97\text{M nodes/sec}$**, with error $< 1.49 \times 10^{-8}$). Nonlinearity orders and spatial invariants are in Lean 4 without external axioms.
 
 ---
 
@@ -41,7 +41,7 @@ Tested on a $256 \times 256$ spatial lattice (65,536 nodes):
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_kd_pack.py`:
 - Spatial dimension $= 2$,

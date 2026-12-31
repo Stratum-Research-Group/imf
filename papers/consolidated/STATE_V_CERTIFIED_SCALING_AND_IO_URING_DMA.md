@@ -74,7 +74,7 @@ This authoritative treatise consolidates all theoretical breakthroughs, microarc
 - **Paper 286 Poincare Discrete Blp** (`paper_286_poincare_discrete_blp.md`)
 - **Paper 287 Interaction Primitive Families Mss Void** (`paper_287_interaction_primitive_families_mss_void.md`)
 - **Paper 288 Fused Asymmetric Polytope Gemm Blackwell** (`paper_288_fused_asymmetric_polytope_gemm_blackwell.md`)
-- **Paper 289 Forty Million Certified Steps Deductive Saturation** (`paper_289_forty_million_certified_steps_deductive_saturation.md`)
+- **Paper 289 Forty Million Logged Steps Deductive Saturation** (`paper_289_forty_million_certified_steps_deductive_saturation.md`)
 - **Paper 290 Gyrovector Momentum Dynamics Parameter Manifolds** (`paper_290_gyrovector_momentum_dynamics_parameter_manifolds.md`)
 - **Paper 291 Sub Byte Parameter Paging Direct Dma** (`paper_291_sub_byte_parameter_paging_direct_dma.md`)
 - **Paper 292 Orthogonal Expert Isolation Leech Lattice** (`paper_292_orthogonal_expert_isolation_leech_lattice.md`)

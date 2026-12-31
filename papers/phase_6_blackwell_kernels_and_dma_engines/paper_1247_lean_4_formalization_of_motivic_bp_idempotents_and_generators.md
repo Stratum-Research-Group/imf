@@ -3,12 +3,12 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / 16GB) + AMD Ryzen 5 7600X  
 **Series:** Phase 6 Blackwell Kernels And Dma Engines: Formalization & Lean 4 Architecture  
 **Paper Type:** Scientific Monograph & Hardware Report  
-**Status:** Certified Formal Treatise  
+**Status:** Draft treatise  
 
 ---
 
 ## Abstract
-We document the machine-verified formalization of Motivic $\mathbf{BP}$ within Mathlib 4 (`lean_pilot/Pilot/MotivicBP.lean`). We present the type-theoretic definitions of Quillen idempotents, Hazewinkel generators, and chromatic height monotonicity, proving zero sorry clauses and zero non-standard axioms.
+We document the formalization of Motivic $\mathbf{BP}$ within Mathlib 4 (`lean_pilot/Pilot/MotivicBP.lean`). We present the type-theoretic definitions of Quillen idempotents, Hazewinkel generators, and chromatic height monotonicity, proving zero sorry clauses and zero non-standard axioms.
 
 ## 1. Formal Proof Architecture
 The formalization in `Pilot.MotivicBP` formalizes:

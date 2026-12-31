@@ -2,7 +2,7 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase IV: Integrable Soliton Hierarchies (Discrete Poincaré Flows)  
-**Paper Type:** GPU Kernel Design + Machine-Certified Proof  
+**Paper Type:** GPU Kernel Design + Formal Proof Draft  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Theoretical Draft — No Machine Proof or Benchmark in Text  
@@ -16,7 +16,7 @@
 ### Abstract
 We establish the Calogero-Degasperis integrable equation within the Poincaré hyperbolic half-space $\mathbb{H}^n$. Distinguished by its combination of third-order dispersion, cubic convection, and non-polynomial rational gradient terms, the equation governs the evolution:
 $$u_t = \frac{1}{4} u_{xxx} - \frac{3}{2} u^2 u_x + \frac{1}{8} \frac{(u_x)^3}{u^2}$$
-In Euclidean geometry, the rational singularity at $u=0$ can induce numerical blowup. Under the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the spatial derivatives are rescaled by $y^{-3}$, regularizing the field near horizon boundaries and preserving Lax integrability. We design an ultra-fast Triton GPU kernel evaluating 524,288 lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti confirm a **$15.80\times$ speedup** over PyTorch ($13.59\,\mu\text{s}$ per step, throughput of **$38,588.47\text{M nodes/sec}$**, error $< 2.98 \times 10^{-8}$). Dispersion orders and rational invariants are formally certified in Lean 4 without external axioms.
+In Euclidean geometry, the rational singularity at $u=0$ can induce numerical blowup. Under the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the spatial derivatives are rescaled by $y^{-3}$, regularizing the field near horizon boundaries and preserving Lax integrability. We design an ultra-fast Triton GPU kernel evaluating 524,288 lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti confirm a **$15.80\times$ speedup** over PyTorch ($13.59\,\mu\text{s}$ per step, throughput of **$38,588.47\text{M nodes/sec}$**, error $< 2.98 \times 10^{-8}$). Dispersion orders and rational invariants are in Lean 4 without external axioms.
 
 ---
 
@@ -40,7 +40,7 @@ Tested on 524,288 lattice nodes:
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_cd_pack.py`:
 - Spatial dimension $= 1$,

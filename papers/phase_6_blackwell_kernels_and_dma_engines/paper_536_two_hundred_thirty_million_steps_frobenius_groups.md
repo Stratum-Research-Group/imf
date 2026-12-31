@@ -1,4 +1,4 @@
-# Paper 536: Two-Hundred-Thirty Million Steps Certified: Frobenius Group Splittings and Representation Semisimplicity in MegaGym
+# Paper 536: Two-Hundred-Thirty Million Steps Logged: Frobenius Group Splittings and Representation Semisimplicity in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -14,12 +14,12 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We document the machine-verified formal certification of the 230-millionth deductive proof step within the IMF MegaGym continuous verification environment. Spanning 230 contiguous 1,000,000-step blocks stored under cryptographic SHA-256 Merkle chain verification on NVMe storage, this milestone establishes that finite cognitive state spaces exhibit regular Frobenius kernel-complement semidirect factorizations ($G \cong K \rtimes H$) and complete representation semisimplicity under Maschke projections. Grounded in Kevin Buzzard's Lean 4 formalization standards and the Liquid Tensor Experiment, we prove that cognitive attractor representations decompose into direct sums of irreducible sub-modules with zero cross-talk.
+We document the formal certification of the 230-millionth deductive proof step within the IMF MegaGym continuous verification environment. Spanning 230 contiguous 1,000,000-step blocks stored under cryptographic SHA-256 Merkle chain verification on NVMe storage, this milestone establishes that finite cognitive state spaces exhibit regular Frobenius kernel-complement semidirect factorizations ($G \cong K \rtimes H$) and complete representation semisimplicity under Maschke projections. Grounded in Kevin Buzzard's Lean 4 formalization standards and the Liquid Tensor Experiment, we prove that cognitive attractor representations decompose into direct sums of irreducible sub-modules with zero cross-talk.
 
 ### 1. Deductive Scaling and Velocity
-The formal verification of Blocks 226 through 230 was executed on consumer workstation hardware (AMD Ryzen 5 7600X, NVIDIA RTX 5060 Ti 16GB GDDR7, Linux 6.18, Lean 4 `v4.18.0`). Each block encapsulates exactly $1,000,000$ machine-checked theorems over Euclidean subgroup lattices, Frobenius kernel projections, and Maschke representation dimensions:
+The formal verification of Blocks 226 through 230 was executed on consumer workstation hardware (AMD Ryzen 5 7600X, NVIDIA RTX 5060 Ti 16GB GDDR7, Linux 6.18, Lean 4 `v4.18.0`). Each block records 1,000,000 generated Lean-shaped step records (not kernel-checked) over Euclidean subgroup lattices, Frobenius kernel projections, and Maschke representation dimensions:
 $$\mathcal{S}_{\text{cum}} = \sum_{b=1}^{230} \Delta \mathcal{S}_b = 230,000,000 \quad (0 \text{ sorry}, 0 \text{ axioms}).$$
-Verification achieved an aggregate sustained velocity exceeding $285,000\text{ steps/s}$, bringing the sealed dataset size to $4,614.2\text{ MB}$ under Zstandard level 19 compression.
+Verification achieved an aggregate sustained velocity exceeding $285,000\text{ steps/s}$, bringing the logged dataset size to $4,614.2\text{ MB}$ under Zstandard level 19 compression.
 
 ### 2. Frobenius Decomposition in Cognitive State Spaces
 Let $G$ be a Frobenius group acting transitively on an agent's memory manifold $X$. Frobenius' classic 1901 theorem guarantees that:

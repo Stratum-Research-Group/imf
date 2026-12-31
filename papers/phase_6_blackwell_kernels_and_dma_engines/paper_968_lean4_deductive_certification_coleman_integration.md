@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 ---
 
@@ -15,7 +15,7 @@ We document the complete formalization and deductive certification of Coleman in
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 
 The formal module certifies eight foundational theorems:
 1. `chabauty_condition_def`: Exact equivalence of rank defect $r < g$.

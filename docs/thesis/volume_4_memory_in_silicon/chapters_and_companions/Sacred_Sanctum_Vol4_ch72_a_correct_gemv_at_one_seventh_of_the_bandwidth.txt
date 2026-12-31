@@ -68,7 +68,7 @@ found.
 72.6  Check 4: the paper (K-141)
 --------------------------------
 Paper 622 has a body of boilerplate: sections 1 to 4 describe the "310
-million certified proof steps", Lean 4 proofs and io_uring in general terms.
+million logged step records", Lean 4 proofs and io_uring in general terms.
 Searching the paper for nibble, gemv, latency or microsecond finds the
 words only in the title line and the abstract (2 lines). The paper's body
 reports no measurement and no kernel detail. The abstract's

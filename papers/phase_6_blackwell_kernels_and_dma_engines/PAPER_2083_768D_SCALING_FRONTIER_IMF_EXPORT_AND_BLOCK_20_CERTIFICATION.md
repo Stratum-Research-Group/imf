@@ -1,4 +1,4 @@
-# Paper 2083 — 768d 12-Layer Polytope Scaling, Frontier `.imf` v2 Export, and Block 20 Certification
+# Paper 2083 — 768d 12-Layer Polytope Scaling, Frontier `.imf` v2 Export, and Block 20 Seal
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** 2026-12-02  

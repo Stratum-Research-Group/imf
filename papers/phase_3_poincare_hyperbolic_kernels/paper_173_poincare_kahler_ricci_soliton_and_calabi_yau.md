@@ -1,7 +1,7 @@
 # Paper 173: Fused Poincaré Kähler-Ricci Soliton Flows and Theoretical Formulation of Calabi-Yau Monge-Ampère Invariants
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -52,7 +52,7 @@ The kernel was executed and verified directly on physical hardware (NVIDIA GeFor
 
 ## 3. Formal Lean 4 Core Deductions: Calabi-Yau Metrics & Monge-Ampère Invariants
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_kahler_calabi_yau_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_kahler_calabi_yau_pack.py`:
 
 1. **`kahler_scalar_curvature_pos`**: Strictly positive lower bounds on total scalar curvature on non-degenerate Kähler manifolds.
 2. **`calabi_yau_ricci_flatness_condition`**: Exact reduction of curvature weight to Kähler class volume under vanishing first Chern class $c_1(M) = 0$.

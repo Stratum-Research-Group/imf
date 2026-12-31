@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Microarchitecture & Blackwell SM120 Pipeline
 **Paper Type:** Hardware Acceleration — SM 12.0 Implementation
-**Status:** Certified & Machine-Verified in Lean 4
+**Status:** Draft (Lean formalisation listed, unverified)
 
 ## Abstract
 We present the architectural design and benchmarking of the 72nd native CUDA kernel in the IMF microarchitectural library: `csrc/fused_blackwell_algebraic_cobordism.cu`. Optimized for NVIDIA Blackwell SM 12.0 tensor cores, this kernel accelerates the evaluation of formal group laws, Lazard ring polynomial projections, and Conner-Floyd orientations directly within GPU register files.

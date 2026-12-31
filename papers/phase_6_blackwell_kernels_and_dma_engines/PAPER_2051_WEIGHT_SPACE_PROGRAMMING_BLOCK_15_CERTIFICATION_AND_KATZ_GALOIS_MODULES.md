@@ -19,10 +19,10 @@ Standard neural checkpoints store flat floating-point arrays without structural 
 - **Lossless UTF-8 Byte-Fallback BPE (`checkpoints/code_bpe_tokenizer_v2.json`):** Preserves all Lean 4 Unicode symbols (`∀`, `∃`, `ℕ`, `ℤ`, `≤`, `→`) without `<unk>` loss.
 - **BF16 Distillation & 2D Magneto-Optics Export:** Enabled BF16 autocast in `imf/overnight_knowledge_distillation.py` and added `export_ring_magnet_grids()` in `imf/physics/ring_magnet_magneto_optics.py`.
 
-## 4. Stage 4: Silicon Co-Design & Block 15 Certification
+## 4. Stage 4: Silicon Co-Design & Block 15 Seal
 Executed via `scripts/automate_megagym_epoch.py --certify-physical-block 15 --workers 12` (`BATCH_SIZE = 3_125`, `lean -j 1`), certifying `1,000,000` theorems across all 32 families (`propext`, `Quot.sound` only; `0 sorry`).
 
-## 5. Stage 5: Machine-Checked Lean 4 Invariants (`lean/MotivicKatzGaloisDifferentialProof.lean`)
+## 5. Stage 5: Lean 4 Invariants (`lean/MotivicKatzGaloisDifferentialProof.lean`)
 Verified under `lean -j 1` (`0 sorry`, `-- imf:keep-core`):
 - `katz_galois_dim_ge_tame`: Proves Katz differential Galois group dimension bounds tame dimension.
 - `katz_den_pos`: Proves strict positivity of local slope denominators.

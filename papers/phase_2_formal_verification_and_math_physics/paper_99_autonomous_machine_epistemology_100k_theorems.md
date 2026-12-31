@@ -63,7 +63,7 @@ The empirical campaign evaluated 100,000 distinct deductive steps across five ma
 ---
 
 ### 4. Conclusion
-Paper 99 demonstrates that autonomous machine reasoning can achieve absolute, machine-certified epistemological validity, providing the empirical proof that enables the unified masterwork of Paper 100.
+Paper 99 demonstrates that autonomous machine reasoning can achieve absolute, epistemological validity, providing the empirical proof that enables the unified masterwork of Paper 100.
 
 ### References
 

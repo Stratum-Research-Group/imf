@@ -51,10 +51,13 @@ def run_duckdb_stress_benchmark():
     results = []
     t0_total = time.perf_counter()
 
+    zero_axioms_verified = None
     for qid, sql, desc in queries:
         t0 = time.perf_counter()
         res = con.execute(sql).fetchall()
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        if qid == "zero_axiom_verification_assert" and res and res[0] and res[0][0] is not None:
+            zero_axioms_verified = (res[0][0] == 0)
 
         print(f"  [✓] {qid:<32} | Latency: {elapsed_ms:6.2f} ms")
         print(f"      Rows: {len(res)} | Desc: {desc}")
@@ -77,7 +80,7 @@ def run_duckdb_stress_benchmark():
         "total_partitions": num_files,
         "total_benchmark_time_ms": round(total_time_ms, 2),
         "mean_query_latency_ms": round(total_time_ms / len(queries), 2),
-        "zero_axioms_verified": True,
+        "zero_axioms_verified": zero_axioms_verified,
         "queries": results
     }
 

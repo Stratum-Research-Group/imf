@@ -8,7 +8,7 @@
 
 ## Abstract
 
-We execute full 8-stage pipeline verification (`scripts/run_megagym_pipeline.py --fast --skip-lean`) across Parquet lake schema integrity, Volumes I–IV mathematical worked examples, Blackwell SM 12.0 GPU benchmarks (Janko $J_1$, 245,760-pt NTT, $E_8$ Heterotic Gram, Leech Norm-4 Sieve), and `21/21` thesis SHA-256/SHA-512 checksums while Block 26 Lean 4 certification completes concurrently.
+We execute sequential 8-stage pipeline validation (`scripts/run_megagym_pipeline.py --fast --skip-lean`) across the Parquet lake metadata schema, Volumes I–II mathematical workers, 24/24 SHA-256 and 24/24 SHA-512 manifest checksums, and GPU benchmark telemetry (with `--skip-lean` skipping Stage 7 Lean 4 auditing).
 
 ---
 

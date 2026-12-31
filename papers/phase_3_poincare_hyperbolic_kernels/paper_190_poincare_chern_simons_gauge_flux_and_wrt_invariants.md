@@ -1,7 +1,7 @@
 # Paper 190: Fused Poincaré Non-Abelian Chern-Simons Gauge Flux, WRT Invariants, and Framing Anomalies
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** GPU Kernel Design & Microbenchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -49,7 +49,7 @@ The Triton kernel maps each 3D spatial node to a dedicated program thread:
 
 ---
 
-## 4. Machine-Certified Zero-Axiom Lean 4 Deductions
+## 4. Zero-Axiom Lean 4 Deductions
 
 The algebraic invariants governing the WRT quantum 3-manifold invariants and modular central charges are verified in `putnam_arithmetic_fuchsian_chern_simons_wrt_invariants_pack.py`:
 

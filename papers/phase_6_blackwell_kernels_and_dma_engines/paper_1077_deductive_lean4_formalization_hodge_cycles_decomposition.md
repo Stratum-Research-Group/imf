@@ -3,13 +3,13 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / RTX 5060 Ti | AMD Ryzen 5 7600X | Linux 6.18 io_uring
 **Series:** IMF Sovereign Autonomous Prover & Lean 4 Mathlib Formalization
 **Paper Type:** Formal Scientific Treatise
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 We document the Lean 4 formalization within module `lean_pilot/Pilot/HodgeConjectureCycles.lean`, certified across 8,767 build targets with 0 sorry and 0 warnings.
 
 ---
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `hodge_decomposition_sum_match`: Formally certifies total degree relation $p + q = k$.
 2. `hodge_symmetry_dim`: Proves Hodge diamond symmetry $\dim H^{p,q} = \dim H^{q,p}$.
 3. `lefschetz_one_one_admissibility`: Deductively validates that codimension 1 Hodge classes are divisor classes in $\text{Pic}(X)$.

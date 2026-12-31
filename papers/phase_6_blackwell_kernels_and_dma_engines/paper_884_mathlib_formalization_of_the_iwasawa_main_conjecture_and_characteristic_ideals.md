@@ -6,7 +6,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) & Linux 6.18 io_uring  
 **Series:** Phase VI: Blackwell Microarchitecture & Sub-Bit Verification  
 **Paper Type:** Mathematical Foundations, Silicon Benchmarking & DMA Audits  
-**Status:** Formally Verified & Machine-Certified (0 Sorry, Zero Axiom)  
+**Status:** Draft (no kernel check committed)  
 
 ---
 
@@ -14,7 +14,7 @@ We present the formal machine verification in Lean 4 Mathlib of the Iwasawa Main
 
 ---
 
-### 1. Formally Certified Theorems
+### 1. Theorem List (as stated)
 
 1. **`iwasawa_lambda_nonnegative`**: Formally proves that the Iwasawa $\lambda$-invariant is a non-negative integer.
 2. **`ferrero_washington_mu_zero`**: Proves that the $\mu$-invariant vanishes unconditionally for cyclotomic abelian extensions.

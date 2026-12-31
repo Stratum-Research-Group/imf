@@ -568,7 +568,7 @@ In Chapter 2, we leave the low-dimensional realm to explore the **concentration 
 7. Joyce, D. D. (1996). "Compact Riemannian 7-manifolds with holonomy $G_2$. I & II." *J. Differential Geom.*, 43(2), 291–328, 329–375.
 8. Joyce, D. D. (2000). *Compact Manifolds with Special Holonomy*. Oxford Mathematical Monographs, Oxford University Press.
 9. Salamon, S. M. (1989). *Riemannian Geometry and Holonomy Groups*. Pitman Research Notes in Mathematics, Longman.
-10. Stratum Research Group. (2026). *Formally Verified Geometric Foundations of Interaction Models*, SRG Monograph IMF-TR-2026-02.
+10. Stratum Research Group. (2026). *Geometric Foundations of Interaction Models*, SRG Monograph IMF-TR-2026-02.
 
 
 ---
@@ -577,4 +577,4 @@ In Chapter 2, we leave the low-dimensional realm to explore the **concentration 
 
 ---
 
-10. Stratum Research Group. (2026). *Machine-Certified Geometric Foundations of Interaction Models*, SRG Monograph IMF-TR-2026-02.
+10. Stratum Research Group. (2026). *Geometric Foundations of Interaction Models*, SRG Monograph IMF-TR-2026-02.

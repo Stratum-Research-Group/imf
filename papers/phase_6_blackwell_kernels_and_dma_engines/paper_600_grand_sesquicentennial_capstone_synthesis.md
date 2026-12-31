@@ -1,4 +1,4 @@
-# Paper 600: Grand Capstone Synthesis: The 600-Treatise Corpus, 280 Million Certified Steps, and the Blackwell Microarchitectural Epoch
+# Paper 600: Grand Capstone Synthesis: The 600-Treatise Corpus, 280 Million Logged Steps, and the Blackwell Microarchitectural Epoch
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -26,19 +26,19 @@ The completion of 600 treatises represents an unprecedented synthesis of theory,
 1. **Mathematical Foundations (Treatises 1–150):** Algebraic topology, Grothendieck topologies, derived categories, Clifford algebras $\mathcal{C}\ell(p, q)$, and Lean 4 certified formal mathematics.
 2. **Cognitive & Manifold Geometry (Treatises 151–300):** Hyperbolic embeddings, Voronoi tessellations, Lie group dynamics, Berry phase holonomy, and non-Euclidean latent representations.
 3. **Microarchitectural Acceleration & Systems (Treatises 301–450):** Blackwell SM 12.0 CUDA kernels, warp-synchronous bit manipulation, FP8/FP4 quantization, and Linux 6.18 `io_uring` direct DMA storage engines.
-4. **Epistemic Scale & Autonomous Discovery (Treatises 451–600):** MegaGym distributed scaling, multi-agent game-theoretic consensus, 280 million certified proof steps, and automated mathematical exploration.
+4. **Epistemic Scale & Autonomous Discovery (Treatises 451–600):** MegaGym distributed scaling, multi-agent game-theoretic consensus, 280 million logged proof steps, and automated mathematical exploration.
 
 ---
 
 ### 2. Milestone Metrics: The 280,000,000 Step Milestone
-The transition from block 270 to block 280 represents the successful completion of 280 million verified proof steps.
+The transition from block 270 to block 280 represents the successful completion of 280 million logged proof steps.
 
 ```
 +--------------------------------------------------------------------------+
 |                  MegaGym Grand Corpus Manifest (v280M)                   |
 +--------------------------------------------------------------------------+
-|  Total Certified Steps:    280,000,000 steps                             |
-|  Sealed Archive Blocks:    280 continuous blocks (271-280 newly sealed)  |
+|  Total Logged Steps:    280,000,000 steps                             |
+|  Logged Archive Blocks:    280 continuous blocks (271-280 newly logged)  |
 |  Corpus Disk Footprint:    5,637.8 MB                                    |
 |  Sustained Velocity:       310,559 steps/second                          |
 |  Formal Proof Solves:      100% Lean 4 kernel validated (0 sorry)        |
@@ -66,7 +66,7 @@ The IMF architecture stands as a proof-of-concept for the future of synthetic in
 ---
 
 ### 5. Conclusion
-With the sealing of Treatise 600 and the certification of 280 million steps, the foundational phase of the Infinite Mathematical Foundations architecture reaches completion. The platform is primed for autonomous, continuous mathematical discovery at planetary scale.
+With the sealing of Treatise 600 and the logging of 280 million steps, the foundational phase of the Infinite Mathematical Foundations architecture reaches completion. The platform is primed for autonomous, continuous mathematical discovery at planetary scale.
 
 ### References
 

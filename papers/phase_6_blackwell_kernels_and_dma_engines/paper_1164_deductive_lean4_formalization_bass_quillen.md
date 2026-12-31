@@ -1,9 +1,9 @@
-# Paper 1164: Deductive Lean 4 Formalization: Machine-Certified Invariants of the Bass-Quillen Conjecture and Projective Rank
+# Paper 1164: Deductive Lean 4 Formalization: Invariants of the Bass-Quillen Conjecture and Projective Rank
 
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Interactive Formal Verification & Bass-Quillen
 **Paper Type:** Technical Monograph
-**Status:** Machine-Checked Proof — Certified with Zero Sorry
+**Status:** Proof Draft — Zero Sorry
 
 ---
 

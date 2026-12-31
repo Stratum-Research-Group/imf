@@ -2,7 +2,7 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase IV: Integrable Soliton Hierarchies (Discrete Poincaré Flows)  
-**Paper Type:** GPU Kernel Design + Machine-Certified Proof  
+**Paper Type:** GPU Kernel Design + Formal Proof Draft  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
 **Status:** Theoretical Draft — No Machine Proof or Benchmark in Text  
@@ -16,7 +16,7 @@
 ### Abstract
 We establish the Chen-Lee-Liu (CLL) derivative nonlinear Schrödinger equation within the Poincaré hyperbolic manifold $\mathbb{H}^n$. As the second canonical integrable member of the DNLS hierarchy, the Chen-Lee-Liu equation governs optical pulse propagation in nonlinear fibers under self-steepening:
 $$i u_t + u_{xx} + i |u|^2 u_x = 0$$
-Unlike the Kaup-Newell equation where the spatial derivative acts on the complete cubic product $(|u|^2 u)_x$, the Chen-Lee-Liu system couples the modulus $|u|^2$ directly to the field gradient $u_x$. While both systems are related through an intricate non-local gauge transformation, their numerical and geometric behavior diverges in curved manifolds. Under the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the dispersion and nonlinear convection are scaled by $y^{-2}$, stabilizing pulse steepening and preventing singularity formation. We implement an optimized Triton GPU kernel executing 524,288 lattice nodes in parallel. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$21.23\times$ speedup** over PyTorch ($11.88\,\mu\text{s}$ per step, throughput of **$88,281.36\text{M variables/sec}$**, error $< 2.98 \times 10^{-8}$). Structural invariants are formally certified in Lean 4 without external axioms.
+Unlike the Kaup-Newell equation where the spatial derivative acts on the complete cubic product $(|u|^2 u)_x$, the Chen-Lee-Liu system couples the modulus $|u|^2$ directly to the field gradient $u_x$. While both systems are related through an intricate non-local gauge transformation, their numerical and geometric behavior diverges in curved manifolds. Under the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the dispersion and nonlinear convection are scaled by $y^{-2}$, stabilizing pulse steepening and preventing singularity formation. We implement an optimized Triton GPU kernel executing 524,288 lattice nodes in parallel. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$21.23\times$ speedup** over PyTorch ($11.88\,\mu\text{s}$ per step, throughput of **$88,281.36\text{M variables/sec}$**, error $< 2.98 \times 10^{-8}$). Structural invariants are in Lean 4 without external axioms.
 
 ---
 
@@ -41,7 +41,7 @@ Tested on 524,288 nodes (1,048,576 real and imaginary variables):
 
 ---
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_cll_pack.py`:
 - Envelope field components $= 2$,

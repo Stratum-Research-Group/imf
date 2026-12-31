@@ -1,7 +1,7 @@
 # Paper 178: Fused Poincaré Berry Curvature Topological Routing and Theoretical Formulation of Chern-Weil Invariants
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase III: Poincaré/Hyperbolic Kernels & Machine-Certified Geometry  
+**Series:** Phase III: Poincaré/Hyperbolic Kernels & Formal Geometry  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -54,7 +54,7 @@ Physical execution on an NVIDIA GeForce RTX 5060 Ti GPU (SM 12.0) with $B = 8,19
 
 ## 3. Formal Lean 4 Core Deductions: Chern-Weil Theory
 
-We formalized and machine-certified 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_berry_phase_chern_weil_pack.py`:
+We formalized and 5 foundational theorems within `imf/putnam_arithmetic_fuchsian_berry_phase_chern_weil_pack.py`:
 
 1. **`topological_bundle_pos`**: Strictly positive topological index for non-degenerate fiber bundles over hyperbolic bases.
 2. **`berry_curvature_symmetry`**: Skew-symmetry and bilateral pairing conservation of Berry curvature 2-forms.

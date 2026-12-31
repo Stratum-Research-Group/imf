@@ -1,7 +1,7 @@
-# Paper 368: Machine-Certified Hodge Decomposition and Harmonic Invariance on Riemannian Parameter Manifolds
+# Paper 368: Hodge Decomposition and Harmonic Invariance on Riemannian Parameter Manifolds
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Abstract-Model Formal Check (Lean 4, core only)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,7 +14,7 @@
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-Differential forms on Riemannian parameter manifolds provide a coordinate-free language for modeling cognitive potential flows and rotational attention vortices. The Hodge decomposition theorem guarantees that every smooth $k$-form $\omega$ decomposes uniquely into exact ($d\alpha$), co-exact ($\delta\beta$), and harmonic ($\gamma$) components: $\omega = d\alpha + \delta\beta + \gamma$. We present a machine-certified formal proof in Lean 4 verifying direct-sum orthogonality and harmonic component invariance, proving that cognitive equilibrium states correspond precisely to harmonic forms ($\Delta\gamma = 0$).
+Differential forms on Riemannian parameter manifolds provide a coordinate-free language for modeling cognitive potential flows and rotational attention vortices. The Hodge decomposition theorem guarantees that every smooth $k$-form $\omega$ decomposes uniquely into exact ($d\alpha$), co-exact ($\delta\beta$), and harmonic ($\gamma$) components: $\omega = d\alpha + \delta\beta + \gamma$. We present a formal proof in Lean 4 verifying direct-sum orthogonality and harmonic component invariance, proving that cognitive equilibrium states correspond precisely to harmonic forms ($\Delta\gamma = 0$).
 
 ---
 

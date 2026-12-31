@@ -132,7 +132,7 @@ sequenceDiagram
         Kernel-->>Lake: Error: unsolved goals or missing proofs
         Lake-->>Agent: REJECT: Automated proof repair triggered
     else Clean Compilation
-        Kernel-->>Lake: OK: Proof certified
+        Kernel-->>Lake: OK: Proof accepted
         Lake->>Kernel: Run print axioms TheoremName
         Kernel-->>Agent: Axiom report: [propext, Classical.choice, Quot.sound]
         Agent->>Ledger: Record theorem in AXIOMS.md as PASS

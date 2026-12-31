@@ -22,7 +22,7 @@ The earlier pilot-tree module stated eight results as integer ring identities (`
 ---
 
 
-## 1. Introduction: The Need for Machine-Checked Routing Arithmetic
+## 1. Introduction: The Need for Routing Arithmetic
 
 The design of modern Mixture-of-Experts architectures and high-dimensional lattice quantizers involves subtle algebraic balances. A minor error in integer partition arithmetic, a sign flip in a complement ratio, or an unverified assumption about the distance function used for centroid ranking can propagate silently through a training run.
 
@@ -231,7 +231,7 @@ In **Volume III: Transfinite, Non-Archimedean, and Ultra-Dimensional Geometries*
 3. Carneiro, M. (2019). "The type system of Lean." *Master's thesis*, Carnegie Mellon University.
 4. Avigad, J. (2023). *Theorem Proving in Lean 4*. Lean Community Documentation.
 5. Stratum Research Group. (2026). *Top-k Expert Ratio Arithmetic, Complement Positivity, and PseudoMetricSpace Distance Facts*, `TopKRoutingRatioAndMetricFacts.lean`.
-6. Stratum Research Group. (2026). *IMF Formally Verified Grand Corpus Manifest*, `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
+6. Stratum Research Group. (2026). *IMF Grand Corpus Manifest*, `dist/IMF_32B_GRAND_CORPUS_MANIFEST.json`.
 
 </div>
 

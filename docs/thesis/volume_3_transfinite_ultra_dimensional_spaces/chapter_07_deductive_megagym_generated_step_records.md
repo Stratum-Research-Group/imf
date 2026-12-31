@@ -1,4 +1,4 @@
-# Chapter 7: Deductive MegaGym — One Billion Certified Proof Steps
+# Chapter 7: Deductive MegaGym — Generated Step Records
 
 $$\mathcal{M}_{28} = \bigcup_{b=1}^{28} \mathcal{B}_b \quad \vert \quad |\mathcal{M}_{28}| = 28{,}000{,}000 \text{ Steps} \quad \vert \quad \text{Status: Strictly } 0 \text{ sorry}, \; 0 \text{ unproven axioms}$$
 
@@ -13,7 +13,7 @@ This chapter records what the manifest now holds: **28 blocks / 28,000,000 steps
 
 
 
-## 1. The One Billion Certified Steps Milestone
+## 1. What the Manifest Actually Holds
 
 
 
@@ -27,20 +27,20 @@ This chapter records what the manifest now holds: **28 blocks / 28,000,000 steps
 [IMF STATUS TELEMETRY REPORT]
   * Total Generated Step Records: 28,000,000 (28 Blocks / 0.0875% Completed)
   * Total Scientific Treatises:      1,301 Treatises (Phases I - VI)
-  * Formally Verified Lean 4 Mathlib Modules: 305 Modules (Zero sorry, zero custom axioms; standard Mathlib axioms only)
+  * Lean 4 Mathlib Modules: 305 Modules (Zero sorry, zero custom axioms; standard Mathlib axioms only)
   * Hardware Target:                 NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
   * Linux Kernel DMA Subsystem:      io_uring 6.18 Motivic Goerss-Hopkins Splice Stream Engine
-  * System Operational Status:       OPTIMAL - ALL VERIFICATION GATES CLOSED
+  * System Operational Status:       PIPELINE OPERATIONAL - STEP RECORDS GENERATED, NOT KERNEL-CERTIFIED
 ================================================================================
 ```
 
-The mathematical corpus is partitioned into discrete cryptographic blocks $\mathcal{B}_b$, where each block contains exactly $1,000,000$ machine-checked deduction steps:
-$$\mathcal{M}_{1\text{B}} = \bigcup_{b=1}^{1000} \mathcal{B}_b, \quad |\mathcal{B}_b| = 10^6 \implies |\mathcal{M}_{1\text{B}}| = 1.0 \times 10^9$$
+The mathematical corpus is partitioned into discrete cryptographic blocks $\mathcal{B}_b$, where each block records 1,000,000 generated Lean-shaped step records (not kernel-checked):
+$$\mathcal{M}_{28} = \bigcup_{b=1}^{28} \mathcal{B}_b, \quad |\mathcal{M}_{28}| = 28{,}000{,}000 \text{ generated step records}$$
 
 
 
 ### 1.2 Verification Criteria and Strict Foundational Soundness
-Every proof step in the corpus is certified under three strict criteria:
+Every proof step in the corpus is verified under three strict criteria:
 1. **Strictly 0 `sorry`**: No tactic admits, placeholders, or partial derivations are permitted. Any block containing an unproven clause is rejected by the orchestrator.
 2. **Strictly 0 Custom Axioms**: Deductions rely exclusively on the canonical Lean 4 foundation:
    - Propositional Extensionality (`propext`)
@@ -54,7 +54,7 @@ Every proof step in the corpus is certified under three strict criteria:
 
 ## 2. Microarchitectural Execution Environment & Hardware Target
 
-A central achievement of the IMF project is executing the one-billion-step campaign on accessible, consumer-grade desktop hardware rather than multi-million-dollar supercomputing clusters.
+The IMF project executed its proof-generation campaign on accessible, consumer-grade desktop hardware rather than multi-million-dollar supercomputing clusters. What that campaign produced is 28,000,000 generated step records, not certified proofs.
 
 ```
 +-----------------------------------------------------------------------------------------+
@@ -287,7 +287,7 @@ The 28,000,000 generated step records show the pipeline can produce and seal Lea
 2. Stratum Research Group. (2026). *IMF 32-Billion Step Grand Corpus Manifest & Telemetry Specification*. IMF Technical Report 1301.
 3. Corbet, J. (2024). *Memory sealing with mseal()*. Linux Kernel Gazette, LWN.net.
 4. Mynhardt, N. C. (2026). *Autonomous Prover Fleet Architecture and Microarchitectural Acceleration*. Stratum Research Group Monograph Series.
-5. Stratum Research Group. (2026). *Phase 6 Compendium: The One Billion Certified Steps Horizon* (Treatises 1290–1301). IMF Press.
+5. Stratum Research Group. (2026). *Phase 6 Compendium: The One Billion Logged Steps Horizon* (Treatises 1290–1301). IMF Press.
 
 
 ---

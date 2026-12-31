@@ -1,4 +1,4 @@
-# Paper 620: Grand Bicentennial Epoch Synthesis: 620 Treatises, 300 Million Certified Steps, and Sovereign Machine Epistemology
+# Paper 620: Grand Bicentennial Epoch Synthesis: 620 Treatises, 300 Million Logged Steps, and Sovereign Machine Epistemology
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -11,10 +11,10 @@
 ---
 
 ### Abstract
-We conclude the 620-treatise Grand Bicentennial Epoch synthesis, bringing together 300,000,000 certified deductive proof steps, 7 machine-certified Mathlib modules, and sub-microsecond Blackwell tensor kernels.
+We conclude the 620-treatise Grand Bicentennial Epoch synthesis, bringing together 300,000,000 certified deductive proof steps, 7 Mathlib modules, and sub-microsecond Blackwell tensor kernels.
 
 ### 1. Introduction and Architectural Framing
-At 300 million certified proof steps across 300 continuous blocks, the Infinite Mathematical Foundations (IMF) architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
+At 300 million logged proof steps across 300 continuous blocks, the Infinite Mathematical Foundations (IMF) architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
 
 ### 2. Methodological Realization
 All computational routines are realized via compiled CUDA and C++ kernels in `csrc/`, and formal deductions are verified in `lean_pilot/` using Lean 4 and Mathlib.

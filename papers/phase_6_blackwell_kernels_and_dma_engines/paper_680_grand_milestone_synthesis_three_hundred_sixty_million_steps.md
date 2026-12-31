@@ -11,7 +11,7 @@
 ---
 
 ### Abstract
-We synthesize the achievement of 360 Million Certified Deductive Steps across 360 continuous blocks, providing an exhaustive evaluation of the 680 treatises comprising the IMF research corpus.
+We synthesize the achievement of 360 Million Logged Deductive Steps across 360 continuous blocks, providing an exhaustive evaluation of the 680 treatises comprising the IMF research corpus.
 
 ### 1. Introduction and Architectural Framing
 The completion of Treatises 671–680 consolidates the integration of Blackwell microarchitectural kernels, direct registered-buffer DMA engines, zero-sorry Lean 4 algebraic proofs, and interactive hyperkähler geometry.

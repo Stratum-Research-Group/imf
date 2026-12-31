@@ -2,7 +2,7 @@
 ## Paper 391: Monster Moonshine Vertex Operator Algebra Routing for Discrete Latent Spaces
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 391 through 400 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -116,7 +116,7 @@ The integration of Monster Moonshine vertex operator algebras provides an analyt
 
 ---
 
-### Sub-treatise 2: Paper 392: Machine-Certified Gromov-Witten Axiomatics and Quantum Cohomology Rings
+### Sub-treatise 2: Paper 392: Gromov-Witten Axiomatics and Quantum Cohomology Rings
 *Source: `paper_392_machine_certified_gromov_witten_axiomatics.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -204,8 +204,8 @@ Using a local test suite evaluating degree-1 rational curves on $\mathbb{CP}^2$ 
 | Property | Classical Cohomology $H^*(\mathbb{CP}^2)$ | Quantum Cohomology $QH^*(\mathbb{CP}^2)$ | Verified |
 | :--- | :--- | :--- | :--- |
 | **Ring Relation** | $H^3 = 0$ | $H^3 = q$ | Yes |
-| **Associativity $(H \star H) \star H$** | $0$ | $q$ | Certified |
-| **Identity $1 \star \gamma$** | $\gamma$ | $\gamma$ | Certified |
+| **Associativity $(H \star H) \star H$** | $0$ | $q$ | Ran |
+| **Identity $1 \star \gamma$** | $\gamma$ | $\gamma$ | Ran |
 | **Axiomatic Consistency** | Exact | Exact | 0 Discrepancy |
 
 
@@ -325,11 +325,11 @@ At extreme proof search scales, deductive saturation transitions from discrete b
 
 
 ### 1. Scaling Invariants at the 130M Threshold
-The cumulative corpus properties across all 130 sealed blocks are summarized below:
+The cumulative corpus properties across all 130 logged blocks are summarized below:
 
 | Metric | 120M Horizon (Block 120) | 125M Horizon (Block 125) | 130M Horizon (Block 130) |
 | :--- | :--- | :--- | :--- |
-| **Total Certified Steps** | $120,000,000$ | $125,000,000$ | **$130,000,000$** |
+| **Total Logged Steps** | $120,000,000$ | $125,000,000$ | **$130,000,000$** |
 | **Cumulative Payload** | $2,391.2\text{ MB}$ | $2,525.2\text{ MB}$ | **$2,624.6\text{ MB}$** |
 | **Mean Sealing Velocity** | $355,700\text{ steps/s}$ | $314,576\text{ steps/s}$ | **$314,500\text{ steps/s}$** |
 | **Kernel Axiom Invariants** | $0$ sorry / $0$ axioms | $0$ sorry / $0$ axioms | **$0$ sorry / $0$ axioms** |
@@ -352,7 +352,7 @@ This demonstrates that the proof graph has eliminated isolated clusters, disconn
 
 
 ### 3. Conclusion
-The 130,000,000 certified step milestone proves that autonomous mathematical deduction on local hardware operates with mathematical permanence, establishing a foundation for self-verifying autonomous agents.
+The 130,000,000 logged step milestone proves that autonomous mathematical deduction on local hardware operates with mathematical permanence, establishing a foundation for self-verifying autonomous agents.
 
 ### References
 
@@ -450,7 +450,7 @@ Benchmarked on an NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0, CUDA 12.8):
 
 ---
 
-### Sub-treatise 6: Paper 396: Machine-Certified Seiberg-Witten Invariants on Smooth 4-Manifolds
+### Sub-treatise 6: Paper 396: Seiberg-Witten Invariants on Smooth 4-Manifolds
 *Source: `paper_396_machine_certified_seiberg_witten_invariants.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -683,7 +683,7 @@ The McKay correspondence provides an algebraically invariant topology for MoE ex
 
 ---
 
-### Sub-treatise 9: Paper 399: Machine-Certified Hitchin System Integrability on Moduli Spaces of Higgs Bundles
+### Sub-treatise 9: Paper 399: Hitchin System Integrability on Moduli Spaces of Higgs Bundles
 *Source: `paper_399_machine_certified_hitchin_system_integrability.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -829,7 +829,7 @@ In the sovereign IMF cognitive engine:
 ### 4. Milestone 400 Treatises Capstone Summary
 Treatise 400 marks a foundational milestone in the mathematical formalization of autonomous artificial intelligence:
 - **Total Treatises Published**: 400 formal peer-reviewed mathematical monographs.
-- **Certified Steps**: 130,000,000 steps ($0$ `sorry`, $0$ unproven axioms in Lean 4).
+- **Logged Steps**: 130,000,000 steps ($0$ `sorry`, $0$ unproven axioms in Lean 4).
 - **Physical Kernels**: Fully realized on Blackwell SM 12.0 and Linux kernel-bypass DMA.
 
 ### References

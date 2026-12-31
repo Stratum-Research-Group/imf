@@ -2,7 +2,7 @@
 ## Paper 411: Kernel-Bypass io_uring Asynchronous Vectorized Fallocate and Truncate DMA
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 411 through 420 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -131,7 +131,7 @@ Macdonald polynomial routing ensures representation orthogonality and uniform lo
 
 ---
 
-### Sub-treatise 3: Paper 413: Machine-Certified Narasimhan-Seshadri Correspondence and Unitary Holonomy Representations
+### Sub-treatise 3: Paper 413: Narasimhan-Seshadri Correspondence and Unitary Holonomy Representations
 *Source: `paper_413_machine_certified_narasimhan_seshadri_correspondence.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -425,7 +425,7 @@ At extreme deductive frontiers, formal mathematical systems require combinatoria
 ### 1. Sealing Corpus Metrics (Blocks 141–145)
 Across the latest 5-block generation window, the workstation maintained continuous execution:
 
-| Block Index | Certified Steps | Elapsed Time | Proof Rate | Archive Size |
+| Block Index | Logged Steps | Elapsed Time | Proof Rate | Archive Size |
 | :--- | :--- | :--- | :--- | :--- |
 | **Block 141** | 1,000,000 | $3.29\text{ s}$ | $303,951\text{ steps/s}$ | $19.89\text{ MB}$ |
 | **Block 142** | 1,000,000 | $3.22\text{ s}$ | $310,559\text{ steps/s}$ | $19.89\text{ MB}$ |
@@ -509,7 +509,7 @@ Evaluated on $M = 4096, N = 4096$ token representations:
 
 ---
 
-### Sub-treatise 8: Paper 418: Machine-Certified Uhlenbeck Compactness and Gauge Moduli Bounds
+### Sub-treatise 8: Paper 418: Uhlenbeck Compactness and Gauge Moduli Bounds
 *Source: `paper_418_machine_certified_uhlenbeck_compactness.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  

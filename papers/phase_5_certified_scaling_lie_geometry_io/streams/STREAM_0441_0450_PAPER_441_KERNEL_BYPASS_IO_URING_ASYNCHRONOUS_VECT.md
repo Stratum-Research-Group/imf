@@ -2,7 +2,7 @@
 ## Paper 441: Kernel-Bypass io_uring Asynchronous Vectorized Gather-Scatter Streaming for Disjoint Weight Tensors
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
-**Phase Context:** Certified Scaling, Lie Geometry & io_uring DMA  
+**Phase Context:** Step Scaling, Lie Geometry & io_uring DMA  
 **Consolidated Range:** Papers 441 through 450 (10 treatises)  
 **Formal Verification:** Lean 4 Mathlib (`0 sorry`, standard Mathlib axioms per `AXIOMS.md`)  
 **Hardware Target:** NVIDIA Blackwell SM 12.0 / Linux 6.18 Direct-DMA  
@@ -168,7 +168,7 @@ Fused bitplane Grouped-Query Attention demonstrates that combining architectural
 
 ---
 
-### Sub-treatise 3: Paper 443: Machine-Certified Serre Duality Theorem and Canonical Pairing Isomorphisms in Lean 4
+### Sub-treatise 3: Paper 443: Serre Duality Theorem and Canonical Pairing Isomorphisms in Lean 4
 *Source: `paper_443_machine_certified_serre_duality.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -287,14 +287,14 @@ In bidirectional associative memory networks, forward state transitions in degre
 > **ℹ FORMALIZATION SCOPE.** The Lean 4 files referenced by this paper contain no `sorry`, but they import core Lean only (no Mathlib definitions of the objects named in the title). They check statements about a simplified, abstract model; they do **not** establish the full classical theorem or physical claim named in the title.
 
 ### Abstract
-This milestone document marks the formal completion of Milestone 160M in the Infinite Math Framework (IMF). Encompassing 160 cryptographically authenticated 1M-step theorem blocks ($160,000,000$ machine-verified deductive steps, $3,221.5\text{ MB}$ compressed payload), 59 native C++/CUDA hardware kernels, and 444 research treatises, the framework bridges projective algebraic geometry, homological algebra, and modern sub-bit computer systems. In this milestone paper, we synthesize the core architectural advances of the 160M cycle: (1) fused Blackwell in-register bitplane cross-attention, (2) fused bitplane Grouped-Query Attention (GQA) with shared KV warp registers, (3) kernel-bypass `io_uring` vectorized gather-scatter storage streaming, and (4) formal machine verifications of the Kodaira Vanishing and Serre Duality theorems in core Lean 4.
+This milestone document marks the formal completion of Milestone 160M in the Infinite Math Framework (IMF). Encompassing 160 cryptographically authenticated 1M-step theorem blocks ($160,000,000$ deductive steps, $3,221.5\text{ MB}$ compressed payload), 59 native C++/CUDA hardware kernels, and 444 research treatises, the framework bridges projective algebraic geometry, homological algebra, and modern sub-bit computer systems. In this milestone paper, we synthesize the core architectural advances of the 160M cycle: (1) fused Blackwell in-register bitplane cross-attention, (2) fused bitplane Grouped-Query Attention (GQA) with shared KV warp registers, (3) kernel-bypass `io_uring` vectorized gather-scatter storage streaming, and (4) formal machine verifications of the Kodaira Vanishing and Serre Duality theorems in core Lean 4.
 
 
 ### 1. Milestone 160M Prover Scaling Architecture
 
 ```
                   CUMULATIVE DEDUCTIVE STEPS SCALING (IMF 2026)
-  160M ─────────────────────────────────────────────────────────────● (Block 160 Sealed)
+  160M ─────────────────────────────────────────────────────────────● (Block 160 Logged)
        │                                                      . '
   155M ─────────────────────────────────────────────●       . '
        │                                      . '
@@ -331,7 +331,7 @@ This milestone document marks the formal completion of Milestone 160M in the Inf
 3. **Vectorized Gather-Scatter Streaming (`csrc/fused_iouring_gather_scatter.cpp`):** Asynchronously streams non-contiguous sub-byte weight slices across multiple model expert layers via a single `io_uring_prep_readv` SQE, sustaining $7.18\text{ GB/s}$ line-rate NVMe paging.
 
 
-### 3. Machine-Certified Duality and Vanishing Foundations
+### 3. Duality and Vanishing Foundations
 
 Milestone 160M establishes two foundational results in core Lean 4:
 1. **Kodaira Vanishing Theorem (`lean/KodairaVanishingProof.lean`):** Certifies the cohomological vanishing $H^i(X, K_X \otimes L) = 0$ for all $i > 0$ when $L$ is ample with 0 `sorry`, providing the topological guarantee against representation collapse in curved latent manifolds.
@@ -352,7 +352,7 @@ Milestone 160M completes the unification of discrete bitplane attention primitiv
 
 ---
 
-### Sub-treatise 5: Paper 445: One-Hundred-Sixty-Five Million Steps Certified: Hard Lefschetz Invariants and Primitive Cohomology in MegaGym
+### Sub-treatise 5: Paper 445: One-Hundred-Sixty-Five Million Steps Logged: Hard Lefschetz Invariants and Primitive Cohomology in MegaGym
 *Source: `paper_445_one_hundred_sixty_five_million_steps_hard_lefschetz.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -364,7 +364,7 @@ Milestone 160M completes the unification of discrete bitplane attention primitiv
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We announce the formal completion and cryptographic sealing of Milestone 165M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 165 contiguous blocks containing exactly $165,000,000$ machine-verified deductive steps and $3,321.0\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $349,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic geometry of the Hard Lefschetz theorem and its primitive cohomology decompositions, demonstrating how symplectic wedge operations stabilize speculative reasoning trajectories across high-dimensional polytope state spaces.
+We announce the formal completion and cryptographic sealing of Milestone 165M in the Infinite Math Framework (IMF) autonomous deductive reasoning engine. Spanning 165 contiguous blocks containing exactly $165,000,000$ deductive steps and $3,321.0\text{ MB}$ of compressed Zstandard payload, this milestone establishes an empirical synthesis rate exceeding $349,000\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic geometry of the Hard Lefschetz theorem and its primitive cohomology decompositions, demonstrating how symplectic wedge operations stabilize speculative reasoning trajectories across high-dimensional polytope state spaces.
 
 
 ### 1. Milestone 165M Verification Metrics
@@ -377,7 +377,7 @@ $$\mathcal{H}_{\text{block 165}} = \texttt{43a059535352c87b1efb297b8cb73860bb4d7
 
 | Metric | Blocks 01–150 (150M) | Blocks 151–160 (160M) | Blocks 161–165 (165M) | Cumulative Total |
 | :--- | :--- | :--- | :--- | :--- |
-| **Certified Steps** | $150,000,000$ | $10,000,000$ | $5,000,000$ | **$165,000,000$** |
+| **Logged Steps** | $150,000,000$ | $10,000,000$ | $5,000,000$ | **$165,000,000$** |
 | **Payload Size** | $3,022.5\text{ MB}$ | $199.0\text{ MB}$ | $99.5\text{ MB}$ | **$3,321.0\text{ MB}$** |
 | **Mean Prover Rate**| $307,419\text{ steps/s}$ | $346,602\text{ steps/s}$ | $349,463\text{ steps/s}$ | **$349,463\text{ steps/s}$** |
 | **Kernel Verification**| $100\%$ Sealed | $100\%$ Sealed | $100\%$ Sealed | **100% Sealed** |
@@ -505,7 +505,7 @@ Fused bitplane sliding-window attention achieves true linear time and constant a
 
 ---
 
-### Sub-treatise 7: Paper 447: Machine-Certified Hard Lefschetz Theorem and Primitive Cohomology Decompositions in Lean 4
+### Sub-treatise 7: Paper 447: Hard Lefschetz Theorem and Primitive Cohomology Decompositions in Lean 4
 *Source: `paper_447_machine_certified_hard_lefschetz.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -759,7 +759,7 @@ Fused in-register speculative decoding eliminates host-device latency barriers, 
 
 ---
 
-### Sub-treatise 10: Paper 450: Machine-Certified Hodge Decomposition and Dolbeault Symmetry on Kähler Manifolds in Lean 4
+### Sub-treatise 10: Paper 450: Hodge Decomposition and Dolbeault Symmetry on Kähler Manifolds in Lean 4
 *Source: `paper_450_machine_certified_hodge_decomposition.md`*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  

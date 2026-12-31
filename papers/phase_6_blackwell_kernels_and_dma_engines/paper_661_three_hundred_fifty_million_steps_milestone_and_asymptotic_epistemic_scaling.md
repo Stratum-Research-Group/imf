@@ -1,4 +1,4 @@
-# Paper 661: Three Hundred Fifty Million Certified Steps Milestone and Asymptotic Epistemic Scaling
+# Paper 661: Three Hundred Fifty Million Logged Steps Milestone and Asymptotic Epistemic Scaling
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -11,10 +11,10 @@
 ---
 
 ### Abstract
-We celebrate reaching 350,000,000 verified proof steps across 350 continuous blocks in the MegaGym deductive prover fleet, detailing the unified hardware telemetry, memory-bounded sub-bit quantization, and zero-sorry formal verification architecture.
+We celebrate reaching 350,000,000 logged proof steps across 350 continuous blocks in the MegaGym deductive prover fleet, detailing the unified hardware telemetry, memory-bounded sub-bit quantization, and zero-sorry formal verification architecture.
 
 ### 1. Introduction and Architectural Framing
-With 350 million certified proof steps sealed across 350 continuous blocks, the Infinite Mathematical Foundations (IMF) cognitive architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
+With 350 million logged proof steps across 350 continuous blocks, the Infinite Mathematical Foundations (IMF) cognitive architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
 
 ### 2. Methodological Realization
 All computational routines are realized via compiled CUDA and C++ kernels in `csrc/`, and formal deductions are verified in `lean_pilot/` using Lean 4 and Mathlib. The system demonstrates a sustained deductive throughput exceeding 313,000 steps per second on an AMD Ryzen 5 7600X CPU and NVIDIA GeForce RTX 5060 Ti GPU.

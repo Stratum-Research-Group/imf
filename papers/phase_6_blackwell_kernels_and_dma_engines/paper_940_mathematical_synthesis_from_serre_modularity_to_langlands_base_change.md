@@ -4,12 +4,12 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / B200) & Linux 6.18+ io_uring
 **Series:** Interaction Model Foundations (IMF) Mathematical Compendium
 **Paper Type:** Primary Research Report & Formal Specification
-**Status:** Certified & Machine-Verified
+**Status:** Unverified
 
 ---
 
 ## Abstract
-We deliver the grand milestone synthesis of the IMF project at **620,000,000 certified deductive steps** and **940 formal scientific treatises**.
+We deliver the grand milestone synthesis of the IMF project at **620,000,000 logged deductive steps** and **940 formal scientific treatises**.
 
 ---
 
@@ -25,4 +25,4 @@ Across 46 Lean 4 Mathlib modules, 46 Blackwell SM 12.0 CUDA kernels, and 31 Linu
 ---
 
 ### 2. Silicon Epistemology
-With 620M certified steps sealed, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.
+With 620M logged steps, the IMF paradigm demonstrates that machine verification and sovereign silicon co-design achieve asymptotic mathematical ground truth.

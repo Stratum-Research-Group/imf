@@ -131,7 +131,7 @@ We detail the sovereign Linux 6.18 asynchronous I/O engine `csrc/fused_iouring_e
 We document the Lean 4 formalization within module `lean_pilot/Pilot/TateConjectureEtale.lean`, certified across 8,768 build targets with 0 sorry and 0 warnings.
 
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `etale_degree_even`: Formally certifies that the étale cohomology containing codimension-$p$ cycles has even degree $2p$.
 2. `tate_twist_weight_shift`: Proves that the Tate twist $(p)$ shifts the Frobenius eigenvalue weight from $2p$ down to 0.
 3. `frobenius_eigenvalue_modulus_weil`: Proves the positivity of the Weil bound $q^p > 0$ for $q > 0$.
@@ -170,7 +170,7 @@ We report the comprehensive microarchitectural validation of Phase VI components
 ### Sub-treatise 10: Paper 1090: Grand Corpus Synthesis: 770M Deductive Steps, 61 Verified Mathlib Modules, and the 1,090-Treatise Library
 *Source: `paper_1090_grand_corpus_synthesis_seven_hundred_seventy_million_steps.md` (129 words)*
 
-We present the formal synthesis of Milestone 770M. The IMF automated reasoning platform has certified 770,000,000 deductive mathematical steps (2.40625% of the 32B grand target) across 770 compressed blocks.
+We present the formal synthesis of Milestone 770M. The IMF automated reasoning platform has logged 770,000,000 deductive mathematical steps (2.40625% of the 32B grand target) across 770 compressed blocks.
 
 
 ### 1. Global System Inventory

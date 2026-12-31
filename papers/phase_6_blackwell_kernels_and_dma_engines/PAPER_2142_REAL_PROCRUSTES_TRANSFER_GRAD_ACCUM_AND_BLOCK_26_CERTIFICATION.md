@@ -1,4 +1,4 @@
-# Paper 2142 — Real Donor-Recipient Procrustes Transfer, Gradient Accumulation, and Block 26 Certification
+# Paper 2142 — Real Donor-Recipient Procrustes Transfer, Gradient Accumulation, and Block 26 Seal
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** 2026-12-02  

@@ -13,7 +13,7 @@ We formalize Dennis Gaitsgory and Nick Rozenblyum's proof of the **Global Catego
 \[
 \mathbb{L}_G : \mathrm{D}\text{-}\mathrm{mod}(\mathrm{Bun}_G) \xrightarrow{\sim} \mathrm{IndCoh}_{\mathrm{Nilp}}(\mathrm{LocSys}_{\check{G}})
 \]
-between the DG-category of crystalline D-modules on the moduli stack of \(G\)-bundles \(\mathrm{Bun}_G\) and ind-coherent sheaves with singular support bounded by the global Nilpotent Cone \(\mathrm{Nilp} \subset \mathrm{LocSys}_{\check{G}}\). All structural theorems—including moduli stack dimension formulas \(\dim(\mathrm{Bun}_G) = (g - 1)\dim(G)\), group-dual dimension equality, nilpotent cone bounds, and Whittaker sheaf normalization positivity—are machine-certified in Lean 4 with 0 sorry and 0 unproven axioms. On NVIDIA Blackwell SM 12.0 architecture, we scale mixed-radix NTTs to **8.25 Trillion virtual points** and benchmark singular support projection kernels on Tensor Cores.
+between the DG-category of crystalline D-modules on the moduli stack of \(G\)-bundles \(\mathrm{Bun}_G\) and ind-coherent sheaves with singular support bounded by the global Nilpotent Cone \(\mathrm{Nilp} \subset \mathrm{LocSys}_{\check{G}}\). All structural theorems—including moduli stack dimension formulas \(\dim(\mathrm{Bun}_G) = (g - 1)\dim(G)\), group-dual dimension equality, nilpotent cone bounds, and Whittaker sheaf normalization positivity—are in Lean 4 with 0 sorry and 0 unproven axioms. On NVIDIA Blackwell SM 12.0 architecture, we scale mixed-radix NTTs to **8.25 Trillion virtual points** and benchmark singular support projection kernels on Tensor Cores.
 
 ---
 

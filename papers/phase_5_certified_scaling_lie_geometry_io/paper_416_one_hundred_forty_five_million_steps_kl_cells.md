@@ -1,7 +1,7 @@
 # Paper 416: One Hundred Forty-Five Million Theoretical Formulation of Deductive Steps: Kazhdan-Lusztig Cells and Tactic Graph Finiteness
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -21,7 +21,7 @@ At extreme deductive frontiers, formal mathematical systems require combinatoria
 ### 1. Sealing Corpus Metrics (Blocks 141–145)
 Across the latest 5-block generation window, the workstation maintained continuous execution:
 
-| Block Index | Certified Steps | Elapsed Time | Proof Rate | Archive Size |
+| Block Index | Logged Steps | Elapsed Time | Proof Rate | Archive Size |
 | :--- | :--- | :--- | :--- | :--- |
 | **Block 141** | 1,000,000 | $3.29\text{ s}$ | $303,951\text{ steps/s}$ | $19.89\text{ MB}$ |
 | **Block 142** | 1,000,000 | $3.22\text{ s}$ | $310,559\text{ steps/s}$ | $19.89\text{ MB}$ |

@@ -52,7 +52,7 @@ The algebraic stability of the dromion potential and conformal factor was certif
 ---
 
 ### 5. Conclusion
-The Fused Poincaré Discrete Dromion Lattice flow kernel delivers real-time $(2+1)\text{D}$ localized soliton dynamics to deep geometric neural representations. By executing at $839.70\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the architecture enables stable, boundary-reflection-free continuous energy routing across complex manifolds.
+The Fused Poincaré Discrete Dromion Lattice flow kernel delivers real-time $(2+1)\text{D}$ localized soliton dynamics to deep geometric neural representations. By executing at $839.70\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the architecture enables stable, boundary-reflection-free continuous energy routing across complex manifolds.
 
 ### References
 

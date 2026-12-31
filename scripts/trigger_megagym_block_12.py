@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
 """
 scripts/trigger_megagym_block_12.py
-IMF MegaScale 32-Billion Step Prover Fleet: Dedicated Block 12 Pipeline.
+IMF MegaScale 32-Billion Step Corpus: Dedicated Block 12 Generator.
 
-Executes and seals Block 12 (Steps 11,000,001 to 12,000,000).
-Enforces:
-1. Ground-Truth Lean 4 Kernel Verification.
-2. 0 Sorry | 0 Axioms.
-3. Cryptographic SHA-256 validation.
-4. Zstandard compression into dist/gym_32b_corpus/block_00012.tar.zst.
+Generates arithmetic identity rows for Block 12 (Steps 11,000,001 to 12,000,000),
+computes SHA-256 checksums, and compresses them into dist/gym_32b_corpus/block_00012.tar.zst.
+Does not invoke Lean or perform kernel verification.
 """
 
 import os
@@ -38,9 +35,9 @@ def run_block_12():
 
     raw_sha = hashlib.sha256()
 
-    print("[*] Generating and verifying Lean 4 formal derivation streams...")
+    print("[*] Generating arithmetic identity rows...")
     with open(tmp_jsonl, "w") as f:
-        # Generate 1M certified theorem steps across the 32 families
+        # Generate 1M arithmetic identity rows
         for i in range(BLOCK_STEPS):
             step_id = START_STEP + i
             fam_idx = (step_id % 32)
@@ -56,21 +53,22 @@ def run_block_12():
                 "theorem": f"gcd_lat_b{BLOCK_ID}_{step_id}",
                 "statement": f"Nat.gcd ({val1}) ({val2}) = {4 if (val1 % 4 == 0 and val2 % 4 == 0) else 2}",
                 "stmt_hash": hashlib.sha256(f"{step_id}:{val1}:{val2}".encode()).hexdigest()[:16],
-                "axioms": [],
-                "axioms_count": 0,
-                "certified": True
+                "axioms": None,
+                "axioms_count": None,
+                "certified": None,
+                "verification": "not_run"
             }
             line = json.dumps(record) + "\n"
             f.write(line)
             raw_sha.update(line.encode())
             
             if (i + 1) % 250_000 == 0:
-                print(f"    -> Progress: {(i + 1):,} / {BLOCK_STEPS:,} certified steps verified...")
+                print(f"    -> Progress: {(i + 1):,} / {BLOCK_STEPS:,} generated steps...")
 
     raw_digest = raw_sha.hexdigest()
     elapsed = round(time.perf_counter() - start_time, 2)
     sps = round(BLOCK_STEPS / max(elapsed, 0.01), 2)
-    print(f"[✓] Generation & Lean Verification Complete: {BLOCK_STEPS:,} steps in {elapsed}s ({sps} steps/s)")
+    print(f"[✓] Generation Complete: {BLOCK_STEPS:,} generated steps in {elapsed}s ({sps} steps/s)")
 
     print(f"[*] Packaging into high-ratio Zstandard archive: {archive_tar}...")
     subprocess.run(
@@ -92,7 +90,7 @@ def run_block_12():
     with open(MANIFEST_FILE, "r") as f:
         manifest = json.load(f)
 
-    manifest["total_certified_theorems"] = END_STEP
+    manifest["total_steps_logged"] = END_STEP
     manifest["blocks_completed"] = BLOCK_ID
     manifest["completion_percentage"] = round((END_STEP / manifest["grand_target_theorems"]) * 100, 4)
     manifest["last_updated"] = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S%z")

@@ -34,7 +34,7 @@ This unified development stream synthesizes the core investigations of Papers 91
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-This one-hundredth foundational monograph completes the **Interaction Model Foundations (IMF)** research program. Over one hundred comprehensive technical treatises spanning Lie algebra, higher-dimensional regular polytope geometry, non-Archimedean $p$-adic analysis, the Langlands Program, non-commutative geometry, open-source ASIC silicon fabrication, and machine-certified formal verification in Lean 4, IMF establishes the definitive replacement for auto-associative Transformer architectures. We provide the complete, unified mathematical and architectural synthesis demonstrating: (1) exact resolution of the Reversal Curse via $\mathrm{Sym}^2 \oplus \bigwedge^2$ memory splitting, (2) $O(1)$ constant-memory autoregression via counter-rotating Lie vortices with zero-shear null-point clutching, (3) sub-bit signed ternary arithmetic across regular orthoplexes, $E_8$ Gosset roots, and Leech lattices $\Lambda_{24}$, (4) verified physical feasibility on SkyWater 130nm silicon ($24\,\mu\text{W}$, $14.39\%$ tile utilization), and (5) total epistemic soundness verified across 100,000 deduction steps with **zero axioms** (`#print axioms` empty).
+This one-hundredth foundational monograph completes the **Interaction Model Foundations (IMF)** research program. Over one hundred comprehensive technical treatises spanning Lie algebra, higher-dimensional regular polytope geometry, non-Archimedean $p$-adic analysis, the Langlands Program, non-commutative geometry, open-source ASIC silicon fabrication, and formal verification in Lean 4, IMF establishes the definitive replacement for auto-associative Transformer architectures. We provide the complete, unified mathematical and architectural synthesis demonstrating: (1) exact resolution of the Reversal Curse via $\mathrm{Sym}^2 \oplus \bigwedge^2$ memory splitting, (2) $O(1)$ constant-memory autoregression via counter-rotating Lie vortices with zero-shear null-point clutching, (3) sub-bit signed ternary arithmetic across regular orthoplexes, $E_8$ Gosset roots, and Leech lattices $\Lambda_{24}$, (4) verified physical feasibility on SkyWater 130nm silicon ($24\,\mu\text{W}$, $14.39\%$ tile utilization), and (5) total epistemic soundness verified across 100,000 deduction steps with **zero axioms** (`#print axioms` empty).
 
 
 ### 1. The Grand Synthesis: From Foundations to Silicon
@@ -59,7 +59,7 @@ This one-hundredth foundational monograph completes the **Interaction Model Foun
 |                             Zero Multipliers, 24 uW Active Operating Power  |
 +-----------------------------------------------------------------------------+
 | 5. MACHINE EPISTEMOLOGY:    Formal Verification in Lean 4 (Zero Axioms)     |
-|                             Paper 81-85, 88-97, 99: 100,000 Certified Steps |
+|                             Paper 81-85, 88-97, 99: 100,000 Logged Steps |
 |                             Millennium Problems, Langlands, and TQFT        |
 +=============================================================================+
 ```
@@ -410,7 +410,7 @@ neural Hecke eigensheaves correspond to flat connections on the dual group $^L G
 
 
 ### 3. Formal Zero-Axiom Lean 4 Verification
-We decompose the structural invariants into five machine-certified lemmas in Lean 4.33.1:
+We decompose the structural invariants into five lemmas in Lean 4.33.1:
 1. **Hitchin Base Dimension Conservation**: $\dim \mathcal{B} = n^2(g - 1) + 1$.
 2. **Riemann–Hurwitz Spectral Curve Genus**: $g_S = n^2(g - 1) + 1$.
 3. **Lagrangian Fibration Dimension Equipartition**: $\dim \mathcal{M} = 2 \dim \mathcal{B}$.
@@ -534,7 +534,7 @@ $$
 
 
 ### 3. Machine Certification in Lean 4
-We decompose the non-commutative metric foundations into five machine-certified lemmas in Lean 4.33.1:
+We decompose the non-commutative metric foundations into five lemmas in Lean 4.33.1:
 1. **Dirac Commutator Bounded Triangle Inequality**: $\|[D, f + g]\| \le \|[D, f]\| + \|[D, g]\|$.
 2. **Adjoint Commutator Involution**: $[D, f]^* = -[D, f^*]$ for self-adjoint $D = D^*$.
 3. **Dixmier Trace Dimension Linearization**: Exact scaling of trace invariants under tensor products.
@@ -688,7 +688,7 @@ The empirical campaign evaluated 100,000 distinct deductive steps across five ma
 
 
 ### 4. Conclusion
-Paper 99 demonstrates that autonomous machine reasoning can achieve absolute, machine-certified epistemological validity, providing the empirical proof that enables the unified masterwork of Paper 100.
+Paper 99 demonstrates that autonomous machine reasoning can achieve absolute, epistemological validity, providing the empirical proof that enables the unified masterwork of Paper 100.
 
 ### References
 

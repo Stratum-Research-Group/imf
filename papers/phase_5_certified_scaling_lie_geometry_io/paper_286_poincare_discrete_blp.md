@@ -1,7 +1,7 @@
 # Paper 286: Poincaré Discrete Boiti-Leon-Pempinelli (BLP) Soliton Flow: High-Throughput (2+1)D Sinh-Gordon-Type Wave Dynamics on the Poincaré Ball
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Integrable-Systems Theory & Kernel Benchmark  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -54,7 +54,7 @@ The algebraic stability of the BLP Hamiltonian was certified in Lean 4 Core:
 ---
 
 ### 5. Conclusion
-The Fused Poincaré Discrete BLP Soliton flow kernel delivers high-throughput $(2+1)\text{D}$ sinh-Gordon wave interactions to geometric neural representations. Sustaining $843.70\text{M nodes/s}$ on the RTX 5060 Ti with formal zero-axiom certification, the architecture enables cross-dimensional wave modulation across hyperbolic manifolds.
+The Fused Poincaré Discrete BLP Soliton flow kernel delivers high-throughput $(2+1)\text{D}$ sinh-Gordon wave interactions to geometric neural representations. Sustaining $843.70\text{M nodes/s}$ on the RTX 5060 Ti with axiom dependencies recorded in AXIOMS.md, the architecture enables cross-dimensional wave modulation across hyperbolic manifolds.
 
 ### References
 

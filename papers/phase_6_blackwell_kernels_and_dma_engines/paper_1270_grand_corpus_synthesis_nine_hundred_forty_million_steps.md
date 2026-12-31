@@ -3,12 +3,12 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / 16GB) + AMD Ryzen 5 7600X  
 **Series:** Phase 6 Blackwell Kernels And Dma Engines: Grand Synthesis & The Tensor Triangular Frontier  
 **Paper Type:** Scientific Monograph & Hardware Report  
-**Status:** Certified Formal Treatise  
+**Status:** Draft treatise  
 
 ---
 
 ## Abstract
-As the capstone treatise of the 940 Million Step milestone, Paper 1270 synthesizes the attainment of **1,270 formal scientific treatises** and **940,000,000 certified deductive proof steps** (2.93750% of the 32B Grand Corpus). We review the progression through algebraic cobordism, topological modular forms, Lubin-Tate spectra, and the Devinatz-Hopkins-Smith nilpotence theorem, framing the final approach toward One Billion steps.
+As the capstone treatise of the 940 Million Step milestone, Paper 1270 synthesizes the attainment of **1,270 formal scientific treatises** and **940,000,000 logged deductive proof steps** (2.93750% of the 32B Grand Corpus). We review the progression through algebraic cobordism, topological modular forms, Lubin-Tate spectra, and the Devinatz-Hopkins-Smith nilpotence theorem, framing the final approach toward One Billion steps.
 
 ## 1. The Tensor Triangular Frontier
 The completion of 940M steps establishes complete structural control over:

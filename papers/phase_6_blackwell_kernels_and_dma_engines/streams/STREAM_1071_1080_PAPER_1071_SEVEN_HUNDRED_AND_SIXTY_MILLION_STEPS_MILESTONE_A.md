@@ -124,7 +124,7 @@ We detail the sovereign Linux 6.18 asynchronous I/O engine `csrc/fused_iouring_r
 We document the Lean 4 formalization within module `lean_pilot/Pilot/HodgeConjectureCycles.lean`, certified across 8,767 build targets with 0 sorry and 0 warnings.
 
 
-### 1. Certified Theorems
+### 1. Theorem List
 1. `hodge_decomposition_sum_match`: Formally certifies total degree relation $p + q = k$.
 2. `hodge_symmetry_dim`: Proves Hodge diamond symmetry $\dim H^{p,q} = \dim H^{q,p}$.
 3. `lefschetz_one_one_admissibility`: Deductively validates that codimension 1 Hodge classes are divisor classes in $\text{Pic}(X)$.
@@ -161,7 +161,7 @@ We report the comprehensive microarchitectural validation of Phase VI components
 ### Sub-treatise 10: Paper 1080: Grand Corpus Synthesis: 760M Deductive Steps, 60 Verified Mathlib Modules, and the 1,080-Treatise Library
 *Source: `paper_1080_grand_corpus_synthesis_seven_hundred_sixty_million_steps.md` (132 words)*
 
-We present the formal synthesis of Milestone 760M. The IMF automated reasoning platform has certified 760,000,000 deductive mathematical steps (2.37500% of the 32B grand target) across 760 compressed blocks.
+We present the formal synthesis of Milestone 760M. The IMF automated reasoning platform has logged 760,000,000 deductive mathematical steps (2.37500% of the 32B grand target) across 760 compressed blocks.
 
 
 ### 1. Global System Inventory

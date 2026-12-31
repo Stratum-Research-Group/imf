@@ -3,12 +3,12 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti / 16GB) + AMD Ryzen 5 7600X  
 **Series:** Phase 6 Blackwell Kernels And Dma Engines: Grand Synthesis & The Chromatic Convergence Horizon  
 **Paper Type:** Scientific Monograph & Hardware Report  
-**Status:** Certified Formal Treatise  
+**Status:** Draft treatise  
 
 ---
 
 ## Abstract
-As the capstone treatise of the 950 Million Step milestone, Paper 1280 synthesizes the attainment of **1,280 formal scientific treatises** and **950,000,000 certified deductive proof steps** (2.96875% of the 32B Grand Corpus). We review the progression through algebraic cobordism, topological modular forms, Lubin-Tate spectra, nilpotence, and the Hopkins-Ravenel smash product theorem, framing the final approach toward One Billion steps.
+As the capstone treatise of the 950 Million Step milestone, Paper 1280 synthesizes the attainment of **1,280 formal scientific treatises** and **950,000,000 logged deductive proof steps** (2.96875% of the 32B Grand Corpus). We review the progression through algebraic cobordism, topological modular forms, Lubin-Tate spectra, nilpotence, and the Hopkins-Ravenel smash product theorem, framing the final approach toward One Billion steps.
 
 ## 1. The Chromatic Convergence Horizon
 The completion of 950M steps establishes complete structural control over:

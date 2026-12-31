@@ -1,7 +1,7 @@
 # Paper 408: One Hundred Forty Million Theoretical Formulation of Deductive Steps: Grothendieck Motives and Tactic Cohomological Vanishing
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -21,7 +21,7 @@ At extreme deductive scales, formal mathematical systems face potential exponent
 ### 1. Sealing Corpus Metrics (Blocks 136–140)
 Across the latest 5-block generation window, the workstation maintained continuous execution:
 
-| Block Index | Certified Steps | Elapsed Time | Proof Rate | Archive Size |
+| Block Index | Logged Steps | Elapsed Time | Proof Rate | Archive Size |
 | :--- | :--- | :--- | :--- | :--- |
 | **Block 136** | 1,000,000 | $3.63\text{ s}$ | $275,482\text{ steps/s}$ | $19.90\text{ MB}$ |
 | **Block 137** | 1,000,000 | $4.44\text{ s}$ | $225,225\text{ steps/s}$ | $19.89\text{ MB}$ |

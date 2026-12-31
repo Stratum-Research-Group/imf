@@ -57,7 +57,7 @@ where $\dim(R_p^\square) = 4 + 3[F:\mathbb{Q}]$ fixes the dimension of the cryst
 
 
 ### 3. Conclusion
-Attaining 640,000,000 certified steps establishes the 2.0% milestone of the grand corpus, coupling crystalline modular lifting directly with Linux 6.18 zero-copy network TX burst engines.
+Attaining 640,000,000 logged steps establishes the 2.0% milestone of the grand corpus, coupling crystalline modular lifting directly with Linux 6.18 zero-copy network TX burst engines.
 
 ---
 
@@ -229,7 +229,7 @@ The engine manages high-density network transmission of mathematical proof block
 We report the deductive formalization and machine certification in Lean 4 Mathlib of Khare-Wintenberger modular lifting and framed deformation dimensions (`lean_pilot/Pilot/KhareWintenbergerLifting.lean`).
 
 
-### 1. Certified Theorems
+### 1. Theorem List
 
 The formalization rigorously proves:
 1. `framed_deformation_dim_formula`: $\dim(R^\square) = 4 + 3d$.
@@ -262,7 +262,7 @@ We document the production, cryptographic verification, and archive sealing of b
 
 - **Blocks Added**: Block 631 through Block 640 ($10,000,000$ deductive steps).
 - **Cumulative Corpus**: $640,000,000$ steps across 640 blocks (**exactly 2.00000%** of the 32B target).
-- **Archive Compression**: Sealed with zstd level 19 dictionary compression (~20.94 MB per block).
+- **Archive Compression**: Compressed with zstd level 19 dictionary compression (~20.94 MB per block).
 - **Integrity Verification**: SHA-256 dual checksums validated for all raw tensor streams and compressed archives.
 
 ---
@@ -276,7 +276,7 @@ We document the production, cryptographic verification, and archive sealing of b
 
 
 ## Abstract
-We deliver the grand milestone synthesis of the IMF project at **640,000,000 certified deductive steps**, **960 formal scientific treatises**, and the historic **Two Percent Corpus Horizon**.
+We deliver the grand milestone synthesis of the IMF project at **640,000,000 logged deductive steps**, **960 formal scientific treatises**, and the historic **Two Percent Corpus Horizon**.
 
 
 ### 1. Cumulative Architectural Matrix

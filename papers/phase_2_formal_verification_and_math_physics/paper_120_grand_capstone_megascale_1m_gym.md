@@ -31,7 +31,7 @@ To scale formal automated deduction from $10^5$ to $10^6$ steps without kernel d
 
 ---
 
-## 2. The 10 Certified Mathematical Domains (100,000 Steps Each)
+## 2. The 10 Mathematical Domains (100,000 Steps Each)
 
 ### 2.1 Domain 1: Riemann Zeta Spectrum & Critical Line Operator Positivity
 - **Theorems Certified**: Steps 1 – 100,000 (`riemann_zero_step_1` to `riemann_zero_step_100000`).
@@ -91,7 +91,7 @@ The raw JSONL stream produced during the run has a size of **$172.0\text{ MB}$**
 ---
 
 ## 4. Conclusion
-The Grand Megascale 1,000,000-Step Formal Prover Gym proves that autonomous, formally grounded recursive self-improvement can operate at industrial scale without epistemic drift or axiomatic compromises. It serves as the training bedrock for distillation of speculative drafters and formally certified reasoning engines in the IMF ecosystem.
+The Grand Megascale 1,000,000-Step Formal Prover Gym proves that autonomous, formally grounded recursive self-improvement can operate at industrial scale without epistemic drift or axiomatic compromises. It serves as the training bedrock for distillation of speculative drafters and reasoning engines in the IMF ecosystem.
 
 ### References
 

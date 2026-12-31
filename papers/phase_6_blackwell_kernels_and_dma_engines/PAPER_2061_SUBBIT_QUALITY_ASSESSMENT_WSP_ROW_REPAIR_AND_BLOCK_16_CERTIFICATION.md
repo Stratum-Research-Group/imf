@@ -1,4 +1,4 @@
-# Paper 2061 — True Quality Assessment of IMF Sub-Bit Models, WSP Row-Scale Diagnostics, and Block 16 Certification
+# Paper 2061 — True Quality Assessment of IMF Sub-Bit Models, WSP Row-Scale Diagnostics, and Block 16 Seal
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** 2026-12-01  
@@ -63,7 +63,7 @@ Three concrete systems bottlenecks were diagnosed and resolved:
 
 1. **Tokenizer Vocabulary Alignment (`IMFCoprocessorBridge`):** Wiring `checkpoints/code_bpe_tokenizer_v2.json` initially exposed a vocabulary mismatch (`370` vs. `4096`) against `imf_fluency_lm_4k.pt`. We added a 4096-vocab compatibility guard in `imf/coprocessor_bridge.py` and retrained `code_bpe_tokenizer_v2.json` to `vocab_size = 4096`.
 2. **Grouped MoPE Dispatch Throughput:** Benchmarking `PolytopeMixtureOfExperts` in BF16 on Blackwell SM 12.0 (`RTX 5060 Ti`) achieved **`108,878 tok/s`**.
-3. **Physical Lean 4 Block 16 Certification:** `scripts/automate_megagym_epoch.py --certify-physical-block 16 --workers 12` certified `1,000,000` formal proof steps in `2319.0s` (`431.2 steps/s`), sealing `dist/gym_32b_corpus/block_00016.tar.zst` (`24.18 MB`, SHA-256 `3cd6cee0d5b5a2fe0c6c208e80d75a6fe5806da6b1b888e1a94c7d5669ddaf81`).
+3. **Physical Lean 4 Block 16 Seal:** `scripts/automate_megagym_epoch.py --certify-physical-block 16 --workers 12` logged `1,000,000` formal proof steps in `2319.0s` (`431.2 steps/s`), sealing `dist/gym_32b_corpus/block_00016.tar.zst` (`24.18 MB`, SHA-256 `3cd6cee0d5b5a2fe0c6c208e80d75a6fe5806da6b1b888e1a94c7d5669ddaf81`).
 
 ---
 

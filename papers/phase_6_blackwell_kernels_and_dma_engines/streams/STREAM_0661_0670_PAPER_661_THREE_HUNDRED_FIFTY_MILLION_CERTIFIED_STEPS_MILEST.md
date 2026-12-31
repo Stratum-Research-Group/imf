@@ -1,5 +1,5 @@
 # Unified Development Stream: Papers 661–670
-## Paper 661: Three Hundred Fifty Million Certified Steps Milestone and Asymptotic Epistemic Scaling
+## Paper 661: Three Hundred Fifty Million Logged Steps Milestone and Asymptotic Epistemic Scaling
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Document Type:** Unified Pairwise Consolidated Development Stream  
@@ -14,7 +14,7 @@ This canonical development stream integrates the theoretical, formal, and microa
 
 ---
 
-### Sub-treatise 1: Paper 661: Three Hundred Fifty Million Certified Steps Milestone and Asymptotic Epistemic Scaling
+### Sub-treatise 1: Paper 661: Three Hundred Fifty Million Logged Steps Milestone and Asymptotic Epistemic Scaling
 *Source: `paper_661_three_hundred_fifty_million_steps_milestone_and_asymptotic_epistemic_scaling.md` (231 words)*
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
@@ -23,10 +23,10 @@ This canonical development stream integrates the theoretical, formal, and microa
 
 
 ### Abstract
-We celebrate reaching 350,000,000 verified proof steps across 350 continuous blocks in the MegaGym deductive prover fleet, detailing the unified hardware telemetry, memory-bounded sub-bit quantization, and zero-sorry formal verification architecture.
+We celebrate reaching 350,000,000 logged proof steps across 350 continuous blocks in the MegaGym deductive prover fleet, detailing the unified hardware telemetry, memory-bounded sub-bit quantization, and zero-sorry formal verification architecture.
 
 ### 1. Introduction and Architectural Framing
-With 350 million certified proof steps sealed across 350 continuous blocks, the Infinite Mathematical Foundations (IMF) cognitive architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
+With 350 million logged proof steps across 350 continuous blocks, the Infinite Mathematical Foundations (IMF) cognitive architecture establishes an immutable standard for co-designed neural memory, formal mathematics, and microarchitectural acceleration.
 
 ### 2. Methodological Realization
 All computational routines are realized via compiled CUDA and C++ kernels in `csrc/`, and formal deductions are verified in `lean_pilot/` using Lean 4 and Mathlib. The system demonstrates a sustained deductive throughput exceeding 313,000 steps per second on an AMD Ryzen 5 7600X CPU and NVIDIA GeForce RTX 5060 Ti GPU.
@@ -104,7 +104,7 @@ This treatise cements another foundational pillar in the IMF research roadmap, c
 
 
 ### Abstract
-We present a machine-certified proof of the non-Abelian Yang-Mills curvature differential Bianchi identity within Lean 4 and Mathlib.
+We present a proof of the non-Abelian Yang-Mills curvature differential Bianchi identity within Lean 4 and Mathlib.
 
 ### 1. Introduction and Architectural Framing
 For connection 1-forms A and curvature 2-forms F_A = dA + A ∧ A, the Bianchi identity D_A F_A = 0 governs the conservation laws of non-Abelian gauge fields. We formalize the associative matrix Lie commutator identity bracket A (A * A) = 0 and bracket A (A ^ k) = 0.
@@ -266,7 +266,7 @@ This treatise cements another foundational pillar in the IMF research roadmap, c
 
 
 ### Abstract
-We summarize the achievement of the 350 Million Certified Deductive Steps milestone, reviewing the complete integration of microarchitectural kernels, formal proofs, and cognitive architectures.
+We summarize the achievement of the 350 Million Logged Deductive Steps milestone, reviewing the complete integration of microarchitectural kernels, formal proofs, and cognitive architectures.
 
 ### 1. Introduction and Architectural Framing
 The completion of Treatises 661–670 and 350 million continuous deductive steps marks a monumental advancement in automated theorem proving, verified systems software, and neuromorphic geometry.

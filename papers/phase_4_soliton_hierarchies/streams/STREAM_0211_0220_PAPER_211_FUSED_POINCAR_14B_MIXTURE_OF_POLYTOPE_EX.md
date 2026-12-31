@@ -26,15 +26,15 @@ This unified development stream synthesizes the core investigations of Papers 21
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-This landmark monograph commemorates the attainment of the **100,000,000 formally certified proof step milestone** across all 32 mathematical families in the IMF Grand Corpus (Blocks 00001 through 00100). To support continuous parameter expansion within a workstation hardware budget (16GB VRAM), we formulate and execute the **Poincaré 14B Mixture of Polytope Experts (MoPE)** architecture. By placing 16 expert centroid vectors $\mathbf{c}_e$ on the hyperbolic Poincaré ball $\mathbb{B}^d$, tokens $\mathbf{x} \in \mathbb{B}^d$ are dynamically routed via hyperbolic geodesic distance:
+This landmark monograph commemorates the attainment of the **100,000,000 formally logged proof step milestone** across all 32 mathematical families in the IMF Grand Corpus (Blocks 00001 through 00100). To support continuous parameter expansion within a workstation hardware budget (16GB VRAM), we formulate and execute the **Poincaré 14B Mixture of Polytope Experts (MoPE)** architecture. By placing 16 expert centroid vectors $\mathbf{c}_e$ on the hyperbolic Poincaré ball $\mathbb{B}^d$, tokens $\mathbf{x} \in \mathbb{B}^d$ are dynamically routed via hyperbolic geodesic distance:
 $$d_{\mathbb{B}}(\mathbf{x}, \mathbf{c}_e) = \operatorname{arcosh}\left(1 + 2 \frac{\|\mathbf{x} - \mathbf{c}_e\|^2}{(1 - \|\mathbf{x}\|^2)(1 - \|\mathbf{c}_e\|^2)}\right)$$
-We develop a high-throughput Triton GPU kernel that evaluates all $E=16$ geodesic distances, performs register-level Top-2 selection, and computes normalized routing softmax scores entirely within on-chip SRAM. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$13.67\times$ speedup** over PyTorch ($108.73\,\mu\text{s}$ for 4,096 tokens, throughput of **$37.67\times 10^6\text{ tokens/second}$**, with $100.00\%$ exact Top-2 index match and weight error $< 2.68 \times 10^{-7}$). By activating strictly $21.04\%$ of parameters per token ($2.95\text{B}$ active parameters), this architecture enables local 14B epistemic capacity at $> 45\text{ tok/s}$. The sparsity bound and architectural invariants are machine-certified in Lean 4 with 0 external axioms.
+We develop a high-throughput Triton GPU kernel that evaluates all $E=16$ geodesic distances, performs register-level Top-2 selection, and computes normalized routing softmax scores entirely within on-chip SRAM. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$13.67\times$ speedup** over PyTorch ($108.73\,\mu\text{s}$ for 4,096 tokens, throughput of **$37.67\times 10^6\text{ tokens/second}$**, with $100.00\%$ exact Top-2 index match and weight error $< 2.68 \times 10^{-7}$). By activating strictly $21.04\%$ of parameters per token ($2.95\text{B}$ active parameters), this architecture enables local 14B epistemic capacity at $> 45\text{ tok/s}$. The sparsity bound and architectural invariants are in Lean 4 with 0 external axioms.
 
 
-### 1. The 100-Million Certified Step Milestone
+### 1. The 100-Million Logged Step Milestone
 
 With the completion and Level-19 Zstandard sealing of **Block 00100**, the IMF grand prover fleet has reached:
-- **100,000,000 machine-certified proof steps**,
+- **100,000,000 machine-logged step records**,
 - **1,000,000 columnar telemetry records** synced into DuckDB / Parquet Lake (`dist/parquet_lake/block_00001.parquet` through `dist/parquet_lake/block_00100.parquet`),
 - Continuous distillation into student weights (`imf_student_live_distilled.pt`), achieving a $95.69\%$ loss reduction to $0.1072$.
 
@@ -154,7 +154,7 @@ Compilation confirmed **0 external axioms**.
 We establish the coupled Zakharov-Ito multi-component soliton system within the Poincaré hyperbolic half-space $\mathbb{H}^n$. Modeling the interaction between high-frequency Langmuir plasma oscillations and low-frequency ion-acoustic density waves, the system couples a complex envelope $u(x, t) = u_r + i u_i$ governed by Schrödinger dispersion ($\partial_x^2$) to a real scalar field $v(x, t)$ governed by Korteweg-de Vries dispersion ($\partial_x^3$):
 $$i u_t = - u_{xx} + 2 u v$$
 $$v_t = - v_{xxx} - 6 v v_x + 2 (|u|^2)_x$$
-In flat Euclidean space, resonant wave interactions can produce localized collapse or high-frequency turbulence. In the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, spatial derivatives are rescaled by conformal powers $y^{-2}$ and $y^{-3}$ respectively, confining acoustic radiation and yielding asymptotically stable bound vector solitons. We design a high-throughput Triton GPU kernel updating the three coupled field variables $(u_r, u_i, v)$ simultaneously across 524,288 lattice nodes. Physical workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti confirm a **$33.45\times$ speedup** over PyTorch ($13.44\,\mu\text{s}$ per step, throughput of **$117,026.31\text{M variables/second}$**, with maximum absolute error $< 2.98 \times 10^{-8}$). The underlying Hamiltonian conservation laws and mixed dispersion orders are machine-certified in Lean 4 with zero external axioms.
+In flat Euclidean space, resonant wave interactions can produce localized collapse or high-frequency turbulence. In the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, spatial derivatives are rescaled by conformal powers $y^{-2}$ and $y^{-3}$ respectively, confining acoustic radiation and yielding asymptotically stable bound vector solitons. We design a high-throughput Triton GPU kernel updating the three coupled field variables $(u_r, u_i, v)$ simultaneously across 524,288 lattice nodes. Physical workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti confirm a **$33.45\times$ speedup** over PyTorch ($13.44\,\mu\text{s}$ per step, throughput of **$117,026.31\text{M variables/second}$**, with maximum absolute error $< 2.98 \times 10^{-8}$). The underlying Hamiltonian conservation laws and mixed dispersion orders are in Lean 4 with zero external axioms.
 
 
 ### 1. Coupled Soliton Physics & Geometric Regularization
@@ -179,7 +179,7 @@ In `imf/kernels/triton_fused_poincare_zakharov_ito.py`:
 - Absolute Maximum Error: $2.98 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_zakharov_ito_pack.py`:
 - Envelope field components $= 2$,
@@ -215,7 +215,7 @@ Compilation verified with **0 external axioms**.
 We establish the (2+1)-dimensional Calogero-Bogoyavlensky-Schiff (CBS) integrable equation within the Poincaré hyperbolic half-space $\mathbb{H}^2 \times \mathbb{R}$. As an integrable multidimensional extension of the Korteweg-de Vries hierarchy, the CBS system models directional wave interactions and wave breaking across two spatial dimensions:
 $$u_t = u_{xxy} + 4 u u_y + 2 u_x v$$
 $$v_x = u_y$$
-Under the Poincaré metric $ds^2 = y^{-2}(dx^2 + dy^2)$, the third-order mixed spatial derivative $\partial_y \partial_x^2$ is asymptotically regularized by the metric conformal factor $y^{-3}$, damping high-frequency transverse dispersion and preventing coordinate singularities. We develop an optimized Triton GPU kernel fusing 6-point mixed stencils, convective self-steepening, and auxiliary field coupling into a single unified pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$16.92\times$ speedup** over PyTorch ($13.11\,\mu\text{s}$ latency, throughput of **$4,997.93\text{M nodes/sec}$**, with error $< 1.49 \times 10^{-8}$). Spacetime dimensionality and mixed dispersion invariants are formally certified in Lean 4 with zero external axioms.
+Under the Poincaré metric $ds^2 = y^{-2}(dx^2 + dy^2)$, the third-order mixed spatial derivative $\partial_y \partial_x^2$ is asymptotically regularized by the metric conformal factor $y^{-3}$, damping high-frequency transverse dispersion and preventing coordinate singularities. We develop an optimized Triton GPU kernel fusing 6-point mixed stencils, convective self-steepening, and auxiliary field coupling into a single unified pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$16.92\times$ speedup** over PyTorch ($13.11\,\mu\text{s}$ latency, throughput of **$4,997.93\text{M nodes/sec}$**, with error $< 1.49 \times 10^{-8}$). Spacetime dimensionality and mixed dispersion invariants are in Lean 4 with zero external axioms.
 
 
 ### 1. The (2+1)D CBS Hierarchy
@@ -296,7 +296,7 @@ Tested on $B=4$, context length $S=1024$, $H_Q=16$ heads, $d_h=128$, $d_c=256$:
 - Absolute Maximum Error: $1.43 \times 10^{-6}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_mla_pack.py`:
 - Query heads $= 16$,
@@ -332,7 +332,7 @@ Machine certification confirmed **0 external axioms** (`propext`, `Quot.sound` o
 We establish the Boiti-Leon-Pempinelli (BLP) integrable hierarchy within the Poincaré hyperbolic manifold $\mathbb{H}^2$. Originating as a multidimensional generalization of the Korteweg-de Vries and sine-Gordon equations, the BLP system features cubic self-interactions and mixed dispersion $\partial_y \partial_x^2$:
 $$u_t = u_{xxy} - 4 u^2 u_y - 2 u_x v$$
 $$v_x = (u^2)_y$$
-In Euclidean geometry, the cubic term $-4 u^2 u_y$ can induce severe self-steepening and transverse wave collapse. When coupled to the Poincaré half-space metric $ds^2 = y^{-2}(dx^2 + dy^2)$, the metric conformal factor $y^{-3}$ provides asymptotic boundary regularization, transforming wave steepening into stabilized, coherent 2D solitary structures. We develop an optimized Triton GPU kernel fusing 6-point mixed stencils, cubic convection, and auxiliary potential coupling in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$28.64\times$ speedup** over PyTorch ($9.09\,\mu\text{s}$ per step, throughput of **$7,210.53\text{M nodes/sec}$**, with error $< 7.45 \times 10^{-9}$). Invariants are machine-certified in Lean 4 without external axioms.
+In Euclidean geometry, the cubic term $-4 u^2 u_y$ can induce severe self-steepening and transverse wave collapse. When coupled to the Poincaré half-space metric $ds^2 = y^{-2}(dx^2 + dy^2)$, the metric conformal factor $y^{-3}$ provides asymptotic boundary regularization, transforming wave steepening into stabilized, coherent 2D solitary structures. We develop an optimized Triton GPU kernel fusing 6-point mixed stencils, cubic convection, and auxiliary potential coupling in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$28.64\times$ speedup** over PyTorch ($9.09\,\mu\text{s}$ per step, throughput of **$7,210.53\text{M nodes/sec}$**, with error $< 7.45 \times 10^{-9}$). Invariants are in Lean 4 without external axioms.
 
 
 ### 1. Mathematical Structure & Integrability
@@ -353,7 +353,7 @@ Tested on a $256 \times 256$ spatial lattice (65,536 nodes):
 - Absolute Maximum Error: $7.45 \times 10^{-9}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_blp_pack.py`:
 - Spatial dimension $= 2$,
@@ -409,7 +409,7 @@ Tested on 524,288 nodes (1,048,576 field variables):
 - Absolute Maximum Error: $1.49 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_broer_kaup_pack.py`:
 - Coupled fields $= 2$,
@@ -442,7 +442,7 @@ Machine verification confirmed **0 external axioms**.
 ### Abstract
 We establish the (3+1)-dimensional Jimbo-Miwa integrable equation within the Poincaré hyperbolic manifold $\mathbb{H}^3 \times \mathbb{R}$. As the second non-trivial member of the Kadomtsev-Petviashvili (KP) hierarchy, the Jimbo-Miwa equation generalizes 2D soliton dynamics to three spatial dimensions $(x, y, z)$:
 $$2 u_{yt} - u_{xxxy} - 3 (u_x u_y)_x - 3 u_{zz} = 0$$
-Unlike the standard KP equation which is restricted to $(2+1)\text{D}$, the Jimbo-Miwa equation incorporates transverse wave curvature along the $z$-axis. When embedded into the Poincaré metric $ds^2 = y^{-2}(dx^2 + dy^2 + dz^2)$, the mixed fourth-order spatial dispersion $\partial_y \partial_x^3$ and the transverse Laplacian $\partial_z^2$ are rescaled by $y^{-3}$ and $y^{-2}$ respectively, suppressing high-frequency coordinate singularities and stabilizing 3D solitary waves. We implement an ultra-high performance Triton GPU kernel processing 131,072 3D lattice nodes in parallel. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$31.08\times$ speedup** over PyTorch ($11.73\,\mu\text{s}$ per step, throughput of **$11,170.95\text{M nodes/sec}$**, error $< 1.49 \times 10^{-8}$). Spacetime dimensionality and fourth-order dispersion invariants are formally certified in Lean 4 without external axioms.
+Unlike the standard KP equation which is restricted to $(2+1)\text{D}$, the Jimbo-Miwa equation incorporates transverse wave curvature along the $z$-axis. When embedded into the Poincaré metric $ds^2 = y^{-2}(dx^2 + dy^2 + dz^2)$, the mixed fourth-order spatial dispersion $\partial_y \partial_x^3$ and the transverse Laplacian $\partial_z^2$ are rescaled by $y^{-3}$ and $y^{-2}$ respectively, suppressing high-frequency coordinate singularities and stabilizing 3D solitary waves. We implement an ultra-high performance Triton GPU kernel processing 131,072 3D lattice nodes in parallel. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$31.08\times$ speedup** over PyTorch ($11.73\,\mu\text{s}$ per step, throughput of **$11,170.95\text{M nodes/sec}$**, error $< 1.49 \times 10^{-8}$). Spacetime dimensionality and fourth-order dispersion invariants are in Lean 4 without external axioms.
 
 
 ### 1. Mathematical Structure & The KP Hierarchy
@@ -463,7 +463,7 @@ Tested on a $32 \times 64 \times 64$ 3D spatial grid (131,072 lattice nodes):
 - Absolute Maximum Error: $1.49 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_jimbo_miwa_pack.py`:
 - Spatial dimension $= 3$,
@@ -498,7 +498,7 @@ Compilation confirmed **0 external axioms**.
 We establish the (2+1)-dimensional Konopelchenko-Dubrovsky (KD) integrable hierarchy within the Poincaré hyperbolic manifold $\mathbb{H}^2$. Combining the characteristic nonlinearities of both the Korteweg-de Vries (KdV) and modified Korteweg-de Vries (mKdV) equations, the KD system governs the evolution of a wave field $u(x, y, t)$ coupled to an auxiliary velocity potential $v(x, y, t)$:
 $$u_t = u_{xxx} - 6 b u u_x + 3 a^2 u^2 u_x - 3 v_y + 3 a u_x v$$
 $$v_x = u_y$$
-In Euclidean geometry, the simultaneous presence of quadratic steepening ($-6buu_x$) and cubic focusing ($+3a^2u^2u_x$) drives complex multi-scale modulation and transverse wave collapse. Under the Poincaré half-space metric $ds^2 = y^{-2}(dx^2 + dy^2)$, the third-order spatial dispersion $\partial_x^3$ and the transverse coupling $v_y$ are rescaled by $y^{-3}$, providing natural asymptotic metric regularization and preserving infinite local conservation laws. We develop a high-throughput Triton GPU kernel updating 65,536 spatial lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$24.12\times$ speedup** over PyTorch ($12.45\,\mu\text{s}$ per step, throughput of **$5,261.97\text{M nodes/sec}$**, with error $< 1.49 \times 10^{-8}$). Nonlinearity orders and spatial invariants are formally certified in Lean 4 without external axioms.
+In Euclidean geometry, the simultaneous presence of quadratic steepening ($-6buu_x$) and cubic focusing ($+3a^2u^2u_x$) drives complex multi-scale modulation and transverse wave collapse. Under the Poincaré half-space metric $ds^2 = y^{-2}(dx^2 + dy^2)$, the third-order spatial dispersion $\partial_x^3$ and the transverse coupling $v_y$ are rescaled by $y^{-3}$, providing natural asymptotic metric regularization and preserving infinite local conservation laws. We develop a high-throughput Triton GPU kernel updating 65,536 spatial lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti demonstrate a **$24.12\times$ speedup** over PyTorch ($12.45\,\mu\text{s}$ per step, throughput of **$5,261.97\text{M nodes/sec}$**, with error $< 1.49 \times 10^{-8}$). Nonlinearity orders and spatial invariants are in Lean 4 without external axioms.
 
 
 ### 1. Mathematical Structure & The KD Hierarchy
@@ -519,7 +519,7 @@ Tested on a $256 \times 256$ spatial lattice (65,536 nodes):
 - Absolute Maximum Error: $1.49 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_kd_pack.py`:
 - Spatial dimension $= 2$,
@@ -554,7 +554,7 @@ Verification confirmed **0 external axioms**.
 ### Abstract
 We establish the Calogero-Degasperis integrable equation within the Poincaré hyperbolic half-space $\mathbb{H}^n$. Distinguished by its combination of third-order dispersion, cubic convection, and non-polynomial rational gradient terms, the equation governs the evolution:
 $$u_t = \frac{1}{4} u_{xxx} - \frac{3}{2} u^2 u_x + \frac{1}{8} \frac{(u_x)^3}{u^2}$$
-In Euclidean geometry, the rational singularity at $u=0$ can induce numerical blowup. Under the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the spatial derivatives are rescaled by $y^{-3}$, regularizing the field near horizon boundaries and preserving Lax integrability. We design an ultra-fast Triton GPU kernel evaluating 524,288 lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti confirm a **$15.80\times$ speedup** over PyTorch ($13.59\,\mu\text{s}$ per step, throughput of **$38,588.47\text{M nodes/sec}$**, error $< 2.98 \times 10^{-8}$). Dispersion orders and rational invariants are formally certified in Lean 4 without external axioms.
+In Euclidean geometry, the rational singularity at $u=0$ can induce numerical blowup. Under the Poincaré metric $ds^2 = y^{-2}(dx_1^2 + \dots + dx_n^2)$, the spatial derivatives are rescaled by $y^{-3}$, regularizing the field near horizon boundaries and preserving Lax integrability. We design an ultra-fast Triton GPU kernel evaluating 524,288 lattice nodes in a single pass. Workstation benchmarks on an NVIDIA GeForce RTX 5060 Ti confirm a **$15.80\times$ speedup** over PyTorch ($13.59\,\mu\text{s}$ per step, throughput of **$38,588.47\text{M nodes/sec}$**, error $< 2.98 \times 10^{-8}$). Dispersion orders and rational invariants are in Lean 4 without external axioms.
 
 
 ### 1. Mathematical Formulation & Spectral Invariants
@@ -575,7 +575,7 @@ Tested on 524,288 lattice nodes:
 - Absolute Maximum Error: $2.98 \times 10^{-8}$ (FP32).
 
 
-### 3. Formal Machine Certification
+### 3. Formalisation Status
 
 In `imf/putnam_arithmetic_fuchsian_cd_pack.py`:
 - Spatial dimension $= 1$,

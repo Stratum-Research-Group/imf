@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Algebraic Cobordism & Motivic Orientations
 **Paper Type:** Canonical Reference Treatise — Mathematical Formulation
-**Status:** Certified & Machine-Verified in Lean 4
+**Status:** Draft (Lean formalisation listed, unverified)
 
 ## Abstract
 This treatise provides a rigorous mathematical exposition of algebraic cobordism $\mathbf{MGL}$ as constructed by Voevodsky and developed by Levine-Morel. We examine the Thom space construction over Grassmannian varieties, the Conner-Floyd Chern classes, and the universal property of $\mathbf{MGL}$ among oriented motivic ring spectra.

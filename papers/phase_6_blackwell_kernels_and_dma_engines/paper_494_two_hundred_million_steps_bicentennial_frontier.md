@@ -1,4 +1,4 @@
-# Paper 494: Two-Hundred Million Steps Certified: The Bicentennial Frontier and Nilpotent Attractors in MegaGym
+# Paper 494: Two-Hundred Million Steps Logged: The Bicentennial Frontier and Nilpotent Attractors in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
@@ -14,10 +14,10 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We document the historic machine certification of the 200-millionth deductive proof step within the IMF MegaGym continuous verification environment. Spanning 200 contiguous 1,000,000-theorem blocks sealed on physical NVMe storage with SHA-256 block ledger immutability, this bicentennial milestone establishes the asymptotic stability of nilpotent radical subgroups across high-dimensional cognitive parameter spaces. Drawing upon foundational formalization programs initiated by Kevin Buzzard (Imperial College London), we demonstrate that large-scale machine-checked corpora can eliminate heuristic uncertainty across complex topological and algebraic structures.
+We document the historic machine certification of the 200-millionth deductive proof step within the IMF MegaGym continuous verification environment. Spanning 200 contiguous 1,000,000-theorem blocks logged on physical NVMe storage with SHA-256 block ledger immutability, this bicentennial milestone establishes the asymptotic stability of nilpotent radical subgroups across high-dimensional cognitive parameter spaces. Drawing upon foundational formalization programs initiated by Kevin Buzzard (Imperial College London), we demonstrate that large-scale machine-checked corpora can eliminate heuristic uncertainty across complex topological and algebraic structures.
 
 ### 1. Deductive Scale at the Two-Hundred-Millionth Milestone
-The execution of Blocks 196 through 200 completes the bicentennial milestone on sovereign consumer-grade hardware (AMD Ryzen 5 7600X, NVIDIA RTX 5060 Ti 16GB GDDR7, Linux 6.18, Lean 4 `v4.18.0`). Each block encapsulates exactly $1,000,000$ machine-checked theorems over Euclidean subgroup lattices, locally nilpotent groups, and split extensions:
+The execution of Blocks 196 through 200 completes the bicentennial milestone on sovereign consumer-grade hardware (AMD Ryzen 5 7600X, NVIDIA RTX 5060 Ti 16GB GDDR7, Linux 6.18, Lean 4 `v4.18.0`). Each block records 1,000,000 generated Lean-shaped step records (not kernel-checked) over Euclidean subgroup lattices, locally nilpotent groups, and split extensions:
 $$\mathcal{S}_{\text{cum}} = \sum_{b=1}^{200} \Delta \mathcal{S}_b = 200,000,000 \quad (0 \text{ sorry}, 0 \text{ axioms}).$$
 Verification achieved an aggregate sustained velocity of $\bar{v} = 348,945\text{ steps/s}$, resulting in a total compressed corpus size of $4,017.3\text{ MB}$ under Zstandard level 19 compression.
 

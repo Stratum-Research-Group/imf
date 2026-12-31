@@ -3,7 +3,7 @@
 **Hardware Target:** NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
 **Series:** Morel's Endomorphism Theorem & Grothendieck-Witt Rings
 **Paper Type:** Theoretical Homotopy Analysis — Foundational Theorem
-**Status:** Certified & Machine-Verified in Lean 4
+**Status:** Draft (Lean formalisation listed, unverified)
 
 ## Abstract
 We examine the proof of Fabien Morel's theorem establishing that the endomorphism ring of the motivic sphere spectrum $\pi_{0, 0}(\mathbf{1}) = [S^0, S^0]_{\mathcal{SH}(k)}$ is canonically isomorphic to the Grothendieck-Witt ring $\mathbf{GW}(k)$ of non-degenerate symmetric bilinear forms. We trace the stable connectivity theorems, the Rost nilpotence theorem, and geometric transfers.

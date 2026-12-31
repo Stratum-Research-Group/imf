@@ -1,7 +1,7 @@
-# Paper 424: One-Hundred-Fifty-Million Steps Certified: Lusztig Canonical Crystal Bases and Quantum Enveloping Algebras in MegaGym
+# Paper 424: One-Hundred-Fifty-Million Steps Logged: Lusztig Canonical Crystal Bases and Quantum Enveloping Algebras in MegaGym
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,7 +14,7 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We report the formal completion and sealing of Milestone 150M in the Infinite Math Framework (IMF) MegaGym autonomous deductive theorem proving pipeline. Spanning 150 contiguous blocks containing exactly $150,000,000$ machine-verified deductive steps and $3,022.5\text{ MB}$ of compressed Zstandard cryptographic payload, this milestone establishes an empirical prover velocity of $307,419\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic foundation of token representation at this scale: the convergence of discrete expert routing to Lusztig canonical crystal bases within quantized universal enveloping algebras $U_q(\mathfrak{g})$. At the $q \to 0$ crystal limit, continuous weight manifolds collapse into combinatorial crystal graphs, completely preventing representation collapse across high-dimensional polytope routing lattices.
+We report the formal completion and sealing of Milestone 150M in the Infinite Math Framework (IMF) MegaGym autonomous deductive theorem proving pipeline. Spanning 150 contiguous blocks containing exactly $150,000,000$ deductive steps and $3,022.5\text{ MB}$ of compressed Zstandard cryptographic payload, this milestone establishes an empirical prover velocity of $307,419\text{ steps/s}$ on consumer-tier Blackwell silicon. We examine the algebraic foundation of token representation at this scale: the convergence of discrete expert routing to Lusztig canonical crystal bases within quantized universal enveloping algebras $U_q(\mathfrak{g})$. At the $q \to 0$ crystal limit, continuous weight manifolds collapse into combinatorial crystal graphs, completely preventing representation collapse across high-dimensional polytope routing lattices.
 
 ---
 
@@ -22,7 +22,7 @@ We report the formal completion and sealing of Milestone 150M in the Infinite Ma
 
 The sealing of Block 150 concludes the sesquicentennial cycle of deductive proof synthesis:
 
-$$\text{Steps Certified} = \sum_{b=1}^{150} 1,000,000 = 150,000,000$$
+$$\text{Steps Logged} = \sum_{b=1}^{150} 1,000,000 = 150,000,000$$
 
 $$\mathcal{H}_{\text{block 150}} = \texttt{583d2165550bc05cc27f271a8b535e2614f9e5cb8453e8eabad3ad678eac5d8f}$$
 
@@ -30,7 +30,7 @@ $$\mathcal{H}_{\text{archive 150}} = \texttt{7a6211e8387ba0bdce3b82cc8e07b88d7a9
 
 | Metric | Blocks 01–50 (50M) | Blocks 51–100 (100M) | Blocks 101–150 (150M) | Cumulative Total |
 | :--- | :--- | :--- | :--- | :--- |
-| **Certified Steps** | $50,000,000$ | $50,000,000$ | $50,000,000$ | **$150,000,000$** |
+| **Logged Steps** | $50,000,000$ | $50,000,000$ | $50,000,000$ | **$150,000,000$** |
 | **Payload Size** | $1,024.1\text{ MB}$ | $998.7\text{ MB}$ | $999.7\text{ MB}$ | **$3,022.5\text{ MB}$** |
 | **Mean Rate** | $298,400\text{ steps/s}$ | $304,110\text{ steps/s}$ | $311,850\text{ steps/s}$ | **$307,419\text{ steps/s}$** |
 | **Verification State**| $100\%$ Sealed | $100\%$ Sealed | $100\%$ Sealed | **100% Sealed** |
@@ -76,7 +76,7 @@ Because canonical basis elements satisfy positive integral structure constants $
 
 ### 4. Conclusion and Roadmap
 
-The completion of 150M certified deductive steps firmly secures the foundation for next-generation geometric inference. Future scaling toward 200M steps will focus on continuous Deligne-Mumford compactifications and string field theoretic vertex operator algebras.
+The completion of 150M logged deductive steps firmly secures the foundation for next-generation geometric inference. Future scaling toward 200M steps will focus on continuous Deligne-Mumford compactifications and string field theoretic vertex operator algebras.
 
 ### References
 

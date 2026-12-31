@@ -4,7 +4,7 @@
 **Hardware Target:** NVIDIA Blackwell SM120 / Linux 6.18 io_uring  
 **Series:** Interaction Primitive Families (IMF) Technical Compendium  
 **Paper Type:** Primary Research Treatise  
-**Status:** Certified / Complete  
+**Status:** Complete (unverified)  
 
 ---
 
@@ -19,5 +19,5 @@ linking the orders of finite algebraic K-groups to analytic L-functions.
 
 ---
 
-### 2. Machine-Checked Arithmetic
+### 2. Arithmetic
 Provides exact numerical targets for formal verification engines executing modular arithmetic and regulator evaluation.

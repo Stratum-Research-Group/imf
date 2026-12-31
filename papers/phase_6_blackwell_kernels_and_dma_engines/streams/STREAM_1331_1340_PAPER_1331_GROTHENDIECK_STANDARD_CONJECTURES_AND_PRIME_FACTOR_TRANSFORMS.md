@@ -5,7 +5,7 @@
 **Phase Context:** Phase 6: Blackwell Kernels, io_uring DMA Engines, and Trans-Billion Motivic Homotopy  
 **Stream Designation:** `STREAM_1331_1340`  
 **Covered Papers:** Papers 1331–1340  
-**Cumulative Prover Telemetry:** 2,250,000,000 Certified Proof Steps (2,250 Sealed Blocks / 7.031% Grand Horizon)  
+**Cumulative Prover Telemetry:** 2,250,000,000 Logged Proof Steps (2,250 Logged Blocks / 7.031% Grand Horizon)  
 
 ---
 
@@ -100,4 +100,4 @@ We verify the structural formatting of all mathematical formulas across the 116 
 *Source: `paper_1340_grand_horizon_consolidation_the_2_25_billion_step_epoch.md`*
 
 ## Abstract
-We synthesize the milestones of the IMF Grand Corpus at **2,250,000,000 certified deductive proof steps** across 2,250 blocks (**7.03125%** of the 32B grand horizon). With 1,340 formal treatises, 23 Lean 4 modules, and 19 Blackwell SM 12.0 kernels verified, the system achieves unprecedented mathematical depth and execution throughput.
+We synthesize the milestones of the IMF Grand Corpus at **2,250,000,000 logged deductive proof steps** across 2,250 blocks (**7.03125%** of the 32B grand horizon). With 1,340 formal treatises, 23 Lean 4 modules, and 19 Blackwell SM 12.0 kernels verified, the system achieves unprecedented mathematical depth and execution throughput.

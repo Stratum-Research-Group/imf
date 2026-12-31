@@ -1,7 +1,7 @@
-# Paper 392: Machine-Certified Gromov-Witten Axiomatics and Quantum Cohomology Rings
+# Paper 392: Gromov-Witten Axiomatics and Quantum Cohomology Rings
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Abstract-Model Formal Check (Lean 4, core only)  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -93,8 +93,8 @@ Using a local test suite evaluating degree-1 rational curves on $\mathbb{CP}^2$ 
 | Property | Classical Cohomology $H^*(\mathbb{CP}^2)$ | Quantum Cohomology $QH^*(\mathbb{CP}^2)$ | Verified |
 | :--- | :--- | :--- | :--- |
 | **Ring Relation** | $H^3 = 0$ | $H^3 = q$ | Yes |
-| **Associativity $(H \star H) \star H$** | $0$ | $q$ | Certified |
-| **Identity $1 \star \gamma$** | $\gamma$ | $\gamma$ | Certified |
+| **Associativity $(H \star H) \star H$** | $0$ | $q$ | Ran |
+| **Identity $1 \star \gamma$** | $\gamma$ | $\gamma$ | Ran |
 | **Axiomatic Consistency** | Exact | Exact | 0 Discrepancy |
 
 ---

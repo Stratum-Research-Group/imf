@@ -1,7 +1,7 @@
 # Paper 387: One Hundred Twenty-Five Million Theoretical Formulation of Deductive Steps: Super-Saturation and Fixed-Point Compactness
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
-**Series:** Phase V: Certified-Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
+**Series:** Phase V: Step Scaling, Lie-Group Geometry & Kernel-Bypass I/O  
 **Paper Type:** Theoretical Monograph  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
@@ -14,14 +14,14 @@
 > **⚠ THEORETICAL DRAFT.** This paper contains no machine-checked proof (Lean 4) and no reported benchmark or kernel source. Its claims are theoretical derivations or design proposals and have **not** been formally verified, experimentally validated, or independently reviewed. Treat all results as unverified.
 
 ### Abstract
-We present empirical and analytical results from sealing one hundred twenty-five million ($125,000,000$) formal machine-certified steps in the IMF MegaGym autonomous verification engine. Sealing Blocks 121 through 125 achieves sustained deductive throughput exceeding $356,000\text{ steps/s}$ on workstation silicon with zero heuristic approximations, zero unproven axioms, and zero `sorry` placeholders. We analyze the compactness of deductive fixed points, demonstrating that the global lemma citation graph contracts into a compact Hausdorff topology with finite topological diameter.
+We present empirical and analytical results from sealing one hundred twenty-five million ($125,000,000$) formal logged step records in the IMF MegaGym autonomous verification engine. Sealing Blocks 121 through 125 achieves sustained deductive throughput exceeding $356,000\text{ steps/s}$ on workstation silicon with zero heuristic approximations, zero unproven axioms, and zero `sorry` placeholders. We analyze the compactness of deductive fixed points, demonstrating that the global lemma citation graph contracts into a compact Hausdorff topology with finite topological diameter.
 
 ---
 
 ### 1. Sealing Corpus Metrics (Blocks 121–125)
 ```
 +---------------+----------------+----------------+----------------+---------------------+
-| Block Index   | Certified Steps| Elapsed Time   | Proof Rate     | Archive Size        |
+| Block Index   | Logged Steps| Elapsed Time   | Proof Rate     | Archive Size        |
 +---------------+----------------+----------------+----------------+---------------------+
 | Block 121     | 1,000,000      | 2.83 s         | 353,357 step/s | 19.89 MB            |
 | Block 122     | 1,000,000      | 2.81 s         | 355,872 step/s | 19.89 MB            |
@@ -42,7 +42,7 @@ which proves that any mathematical conjecture in our high-dimensional geometric 
 ---
 
 ### 3. Conclusion
-Reaching 125 million certified steps solidifies the scalability of non-Euclidean state routing, proving that formal verification graphs remain topologically compact at ultra-large scale.
+Reaching 125 million logged steps solidifies the scalability of non-Euclidean state routing, proving that formal verification graphs remain topologically compact at ultra-large scale.
 
 ### References
 

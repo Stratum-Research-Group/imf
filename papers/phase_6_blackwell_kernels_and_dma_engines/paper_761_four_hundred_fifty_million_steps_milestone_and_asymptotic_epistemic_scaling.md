@@ -2,10 +2,10 @@
 
 **Hardware Target:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell / SM 12.0 / 16GB) | CUDA 12.8, Triton 3.9  
 **Series:** Phase VI: Blackwell Kernels, Algebraic Theorems & Direct-DMA Engines  
-**Paper Type:** Milestone Certification & Scaling Analysis  
+**Paper Type:** Milestone Synthesis & Scaling Analysis  
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Date:** November 2026  
-**Status:** Certified Historical Milestone — 450M Steps & 761 Treatises  
+**Status:** Logged Historical Milestone — 450M Steps & 761 Treatises  
 **Verification Level:** Verified on NVIDIA RTX 5060 Ti, Linux Kernel 6.18 & Lean 4 Mathlib  
 
 ---
@@ -38,4 +38,4 @@ where $W$ is the Coxeter reflection group, $\ell(w)$ is the Coxeter length funct
 ---
 
 ### 3. Conclusion
-The completion of 450,000,000 certified steps establishes the bedrock for infinite-horizon mathematical deduction on consumer hardware, bridging hyper-efficient non-blocking io_uring DMA pipelines with formal Mathlib verification.
+The completion of 450,000,000 logged steps establishes the bedrock for infinite-horizon mathematical deduction on consumer hardware, bridging hyper-efficient non-blocking io_uring DMA pipelines with formal Mathlib verification.
