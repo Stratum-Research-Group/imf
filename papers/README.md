@@ -1,6 +1,8 @@
 # IMF Scientific Papers & Formal Monographs Compendium (1,301 Treatises)
 
-> **Scientific Audit & Consolidation Notice (1,000,000,000 Steps Landmark)**:  
+> **Correction Notice (2026-12-31):** The 1,000,000,000-step ("one billion certified steps") landmark cited in this index and in individual treatises (including Paper 1301) was withdrawn on 2026-12-23. That figure rested on block records removed on that date. The manifest currently holds 28 blocks / 28,000,000 generated step records with status `generated_step_records_unverified` (11,000,000 measured on silicon, the remainder telemetry-logged); no Lean 4 kernel certification was performed on those block records.
+
+> **Scientific Audit & Consolidation Notice (1,000,000,000 Steps Landmark — withdrawn, see above)**:  
 > For the comprehensive batch audit, measured silicon latencies, and Lean 4 formalization cross-index across all 9 architectural build batches, consult:
 > - **Consolidated Audit Report**: [`docs/PAPER_CORPUS_CONSOLIDATION_AUDIT.md`](../docs/PAPER_CORPUS_CONSOLIDATION_AUDIT.md)
 > - **Interactive Corpus Metrics Dashboard**: [`docs/assets/paper_corpus_metrics_dashboard.html`](../docs/assets/paper_corpus_metrics_dashboard.html)
