@@ -99,9 +99,9 @@ The ultimate frontier of foundational intelligence lies not in finite Euclidean 
 1. **Fréchet and Banach Manifolds of Sequence States:** Rigorous mathematical formulations of autoregressive sequence histories as smooth sections over infinite-dimensional Fréchet manifolds, governed by the Nash-Moser inverse function theorem.
 2. **Loop Groups and Affine Kac-Moody Central Extensions:** Mapping the temporal evolution of multi-agent cognitive swarms to centrally extended loop algebras $\widehat{\mathfrak{g}} = \mathfrak{g} \otimes \mathbb{C}[t, t^{-1}] \oplus \mathbb{C} c$, establishing topological conservation laws for collective cognition.
 3. **Voevodsky Motivic Homotopy & Chromatic Stable Homotopy Theory:** Leveraging the chromatic tower ($E(n)$-localizations), Lubin-Tate spectra $E_n$, and Goerss-Hopkins obstruction theory to classify cognitive state transitions through higher homotopy categories.
-4. **The Deductive MegaGym (One Billion Machine-Certified Proof Steps):** The empirical and mechanical triumph of the IMF project: **1,000,000,000 formally verified proof steps** across 1,000 blocks, certified with strictly zero unproven axioms (`0 sorry`) in Lean 4 and Mathlib.
+4. **The Deductive MegaGym (28 Million Generated Step Records):** The empirical and mechanical core of the IMF project: 28 blocks / 28,000,000 generated step records, of which 11,000,000 were measured on silicon and the remainder telemetry-logged. The records carry status `generated_step_records_unverified`; no Lean 4 kernel certification was performed on them.
 5. **Multi-Agent Dialectic Swarms as Homotopy Colimits:** Formulating collective reasoning, consensus arbitration, and dialectic debate as homotopy colimits over derived infinity-topoi.
-6. **The Complete 1,302 Treatise Corpus Synthesis & the 32-Billion Step Horizon:** An exhaustive retrospective across all six phases of the IMF scientific corpus, defining the grand roadmap for executing the remaining 31,000 blocks to achieve 32 billion machine-certified proof steps.
+6. **The Complete 1,302 Treatise Corpus Synthesis & the 32-Billion Step Horizon:** An exhaustive retrospective across all six phases of the IMF scientific corpus, defining the grand roadmap for executing the remaining blocks to achieve 32 billion generated proof steps.
 
 Volume III is an eternal monument to sovereign artificial intelligence: an epistemic framework where every computation is a theorem, every state transition is an isometry, and every deduction is certified by mechanical proof.
 """,
@@ -167,7 +167,7 @@ def compile_volume(vol):
 **Organization:** Stratum Research Group (SRG)  
 **Date:** November 27, 2026  
 **Edition:** First Edition (Machine-Certified Sovereign Monograph)  
-**Certified Proof Steps:** 1,000,000,000 Steps (1,000 Blocks / 3.125% of 32B Grand MegaGym)  
+**Generated Proof Steps:** 28,000,000 step records (28 blocks, status `generated_step_records_unverified`; 11,000,000 measured on silicon, the remainder telemetry-logged). Earlier editions reported 1,000,000,000 certified steps; that figure rested on block records removed on 2026-12-23.  
 **Formally Verified Lean 4 Modules:** 131 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
 **Hardware Baseline:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti 16GB GDDR7 (Blackwell SM 12.0)  
