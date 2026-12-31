@@ -1,4 +1,4 @@
-# Chapter 7: Deductive MegaGym — One Billion Logged Proof Steps
+# Chapter 7: Deductive MegaGym — Generated Step Records
 
 $$\mathcal{M}_{28} = \bigcup_{b=1}^{28} \mathcal{B}_b \quad \vert \quad |\mathcal{M}_{28}| = 28{,}000{,}000 \text{ Steps} \quad \vert \quad \text{Status: Strictly } 0 \text{ sorry}, \; 0 \text{ unproven axioms}$$
 
@@ -13,7 +13,7 @@ This chapter records what the manifest now holds: **28 blocks / 28,000,000 steps
 
 
 
-## 1. The One Billion Logged Steps Milestone
+## 1. What the Manifest Actually Holds
 
 
 
@@ -30,12 +30,12 @@ This chapter records what the manifest now holds: **28 blocks / 28,000,000 steps
   * Lean 4 Mathlib Modules: 305 Modules (Zero sorry, zero custom axioms; standard Mathlib axioms only)
   * Hardware Target:                 NVIDIA Blackwell SM 12.0 (RTX 5060 Ti) + AMD Ryzen 5 7600X
   * Linux Kernel DMA Subsystem:      io_uring 6.18 Motivic Goerss-Hopkins Splice Stream Engine
-  * System Operational Status:       OPTIMAL - ALL VERIFICATION GATES CLOSED
+  * System Operational Status:       PIPELINE OPERATIONAL - STEP RECORDS GENERATED, NOT KERNEL-CERTIFIED
 ================================================================================
 ```
 
 The mathematical corpus is partitioned into discrete cryptographic blocks $\mathcal{B}_b$, where each block records 1,000,000 generated Lean-shaped step records (not kernel-checked):
-$$\mathcal{M}_{1\text{B}} = \bigcup_{b=1}^{1000} \mathcal{B}_b, \quad |\mathcal{B}_b| = 10^6 \implies |\mathcal{M}_{1\text{B}}| = 1.0 \times 10^9$$
+$$\mathcal{M}_{28} = \bigcup_{b=1}^{28} \mathcal{B}_b, \quad |\mathcal{M}_{28}| = 28{,}000{,}000 \text{ generated step records}$$
 
 
 
@@ -54,7 +54,7 @@ Every proof step in the corpus is verified under three strict criteria:
 
 ## 2. Microarchitectural Execution Environment & Hardware Target
 
-A central achievement of the IMF project is executing the one-billion-step campaign on accessible, consumer-grade desktop hardware rather than multi-million-dollar supercomputing clusters.
+The IMF project executed its proof-generation campaign on accessible, consumer-grade desktop hardware rather than multi-million-dollar supercomputing clusters. What that campaign produced is 28,000,000 generated step records, not certified proofs.
 
 ```
 +-----------------------------------------------------------------------------------------+

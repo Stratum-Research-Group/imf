@@ -11,7 +11,7 @@
 **Organization:** Stratum Research Group (SRG)  
 **Date:** November 27, 2026  
 **Edition:** First Edition  
-**Logged Proof Steps:** 1,000,000,000 Steps (1,000 Blocks / 3.125% of 32B Grand MegaGym)  
+**Generated Proof Steps:** 28,000,000 step records (28 blocks, status `generated_step_records_unverified`; 11,000,000 measured on silicon, the remainder telemetry-logged). Earlier editions reported 1,000,000,000 certified steps; that figure rested on block records removed on 2026-12-23.  
 **Lean 4 Modules:** 131 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
 **Hardware Baseline:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti 16GB GDDR7 (Blackwell SM 12.0)  
@@ -32,7 +32,7 @@ The ultimate frontier of foundational intelligence lies not in finite Euclidean 
 1. **Fréchet and Banach Manifolds of Sequence States:** Rigorous mathematical formulations of autoregressive sequence histories as smooth sections over infinite-dimensional Fréchet manifolds, governed by the Nash-Moser inverse function theorem.
 2. **Loop Groups and Affine Kac-Moody Central Extensions:** Mapping the temporal evolution of multi-agent cognitive swarms to centrally extended loop algebras $\widehat{\mathfrak{g}} = \mathfrak{g} \otimes \mathbb{C}[t, t^{-1}] \oplus \mathbb{C} c$, establishing topological conservation laws for collective cognition.
 3. **Voevodsky Motivic Homotopy & Chromatic Stable Homotopy Theory:** Leveraging the chromatic tower ($E(n)$-localizations), Lubin-Tate spectra $E_n$, and Goerss-Hopkins obstruction theory to classify cognitive state transitions through higher homotopy categories.
-4. **The Deductive MegaGym (One Billion Machine-Logged Proof Steps):** The empirical and mechanical triumph of the IMF project: **1,000,000,000 formally verified proof steps** across 1,000 blocks, certified with strictly zero unproven axioms (`0 sorry`) in Lean 4 and Mathlib.
+4. **The Deductive MegaGym (28 Million Generated Step Records):** The empirical and mechanical core of the IMF project: 28 blocks / 28,000,000 generated step records, of which 11,000,000 were measured on silicon and the remainder telemetry-logged. The records carry status `generated_step_records_unverified`; no Lean 4 kernel certification was performed on them.
 5. **Multi-Agent Dialectic Swarms as Homotopy Colimits:** Formulating collective reasoning, consensus arbitration, and dialectic debate as homotopy colimits over derived infinity-topoi.
 6. **The Complete 1,302 Treatise Corpus Synthesis & the 32-Billion Step Horizon:** An exhaustive retrospective across all six phases of the IMF scientific corpus, defining the grand roadmap for executing the remaining 31,000 blocks to achieve 32 billion logged proof steps.
 
@@ -52,7 +52,7 @@ Volume III is an eternal monument to sovereign artificial intelligence: an epist
 | **4** | [Chapter 4: The Chromatic Tower and Stable Homotopy Spheres](#chapter-4-the-chromatic-tower-and-stable-homotopy-spheres) | Editorial note (22 December 2026).** The Lean 4 listings in this chapter are repro... |
 | **5** | [Chapter 5: Devinatz-Hopkins-Smith Nilpotence and Periodicity](#chapter-5-devinatz-hopkins-smith-nilpotence-and-periodicity) | Editorial note (22 December 2026).** The Lean 4 listings in this chapter are repro... |
 | **6** | [Chapter 6: Gross-Hopkins Duality and Goerss-Hopkins Obstruction Theory](#chapter-6-gross-hopkins-duality-and-goerss-hopkins-obstruction-theory) | Editorial note (22 December 2026).** The Lean 4 listings in this chapter are repro... |
-| **7** | [Chapter 7: Deductive MegaGym — One Billion Logged Proof Steps](#chapter-7-deductive-megagym--one-billion-certified-proof-steps) | Mathematical and systems foundations |
+| **7** | [Chapter 7: Deductive MegaGym — Generated Step Records](#chapter-7-deductive-megagym--generated-step-records) | Mathematical and systems foundations |
 | **8** | [Chapter 8: Multi-Agent Swarm Consensus as Homotopy Colimits](#chapter-8-multi-agent-swarm-consensus-as-homotopy-colimits) | Editorial note (22 December 2026).** The Lean 4 listings in this chapter are repro... |
 | **9** | [Chapter 9: The Grand Corpus Synthesis and the Road to 32 Billion Steps](#chapter-9-the-grand-corpus-synthesis-and-the-road-to-32-billion-steps) | Editorial note (22 December 2026).** The Lean 4 listings in this chapter are repro... |
 | **Pack** | [Volume III Numerical Worked Examples Pack](WORKED_EXAMPLES_VOL3.md) | Worked examples with step-by-step arithmetic and float64 residuals. |
