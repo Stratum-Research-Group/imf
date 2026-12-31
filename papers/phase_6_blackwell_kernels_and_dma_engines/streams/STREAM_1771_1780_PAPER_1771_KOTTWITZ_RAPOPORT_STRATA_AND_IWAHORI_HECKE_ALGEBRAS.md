@@ -56,7 +56,7 @@ To evaluate the algebraic convolution of Iwahori-Hecke test functions and multi-
 ---
 
 ### 4. Epistemic Audit Ledger
-- **Status:** Complete & Certified.
+- **Status:** Complete.
 - **Proofs:** Verified with Lean 4 kernel (`lean/MotivicLanglandsKottwitzRapoportProof.lean`).
 - **Axioms:** 0 unproven axioms, 0 sorry.
 

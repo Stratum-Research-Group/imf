@@ -3885,7 +3885,7 @@ In the multi-agent IMF prover fleet, distributed reasoning modules exchange hypo
             |  AQ^2(E; Omega E) = 0?                |
             |    ├── YES: E_infty Structure Exists  |
             |    │        No Coherence Anomalies!   |
-            |    │        Consensus Certified.      |
+            |    │        Consensus check passed.      |
             |    │                                  |
             |    └── NO:  Obstruction Ob != 0       |
             |             Dialectic Tension Detected|
@@ -4186,7 +4186,7 @@ On November 27, 2026, the IMF autonomous prover fleet reached a historic milesto
 ================================================================================
 ```
 
-The mathematical corpus is partitioned into discrete cryptographic blocks $\mathcal{B}_b$, where each block contains exactly $1,000,000$ machine-checked deduction steps:
+The mathematical corpus is partitioned into discrete cryptographic blocks $\mathcal{B}_b$, where each block records 1,000,000 generated Lean-shaped step records (not kernel-checked):
 $$\mathcal{M}_{1\text{B}} = \bigcup_{b=1}^{1000} \mathcal{B}_b, \quad |\mathcal{B}_b| = 10^6 \implies |\mathcal{M}_{1\text{B}}| = 1.0 \times 10^9$$
 
 

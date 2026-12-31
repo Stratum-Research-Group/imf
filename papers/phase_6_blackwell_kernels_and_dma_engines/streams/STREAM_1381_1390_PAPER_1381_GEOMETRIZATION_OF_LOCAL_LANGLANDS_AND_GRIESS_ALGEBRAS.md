@@ -72,7 +72,7 @@ The interactive visualizer `docs/visualizers/bun_g_moduli_stack.html` renders:
 
 ## 5. Horizon Sign-Off & Ledger Parity
 
-| Metric | Certified State | Target Horizon |
+| Metric | Measured State | Target Horizon |
 | :--- | :--- | :--- |
 | **Cumulative Deductive Steps** | **2,500,000,000** | 32,000,000,000 |
 | **Blocks Logged** | **2,500 Blocks** (Blocks 1–2500) | 32,000 Blocks |

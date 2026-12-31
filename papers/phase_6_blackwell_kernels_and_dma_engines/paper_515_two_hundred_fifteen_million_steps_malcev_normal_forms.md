@@ -17,7 +17,7 @@
 We document the milestone formal machine certification of the 215-millionth deductive proof step within the IMF MegaGym continuous verification environment. Spanning 215 contiguous 1,000,000-theorem blocks logged on physical NVMe storage with SHA-256 block ledger immutability, this milestone demonstrates that solvable cognitive parameter representations admit triangularizable Malcev normal forms of finite index. Grounded in Kevin Buzzard's Lean 4 formalization standards for Lie groups and linear representations, we show that continuous cognitive attractor fields decompose into upper-triangular nilpotent actions bounded solely by ambient manifold dimension.
 
 ### 1. Formal Deductive Velocity and Scaling
-The execution of Blocks 211 through 215 was completed on sovereign consumer-grade silicon (AMD Ryzen 5 7600X, NVIDIA RTX 5060 Ti 16GB GDDR7, Linux 6.18, Lean 4 `v4.18.0`). Each block encapsulates exactly $1,000,000$ machine-checked theorems over Euclidean subgroup lattices, solvable Lie algebras, and representation index bounds:
+The execution of Blocks 211 through 215 was completed on sovereign consumer-grade silicon (AMD Ryzen 5 7600X, NVIDIA RTX 5060 Ti 16GB GDDR7, Linux 6.18, Lean 4 `v4.18.0`). Each block records 1,000,000 generated Lean-shaped step records (not kernel-checked) over Euclidean subgroup lattices, solvable Lie algebras, and representation index bounds:
 $$\mathcal{S}_{\text{cum}} = \sum_{b=1}^{215} \Delta \mathcal{S}_b = 215,000,000 \quad (0 \text{ sorry}, 0 \text{ axioms}).$$
 Verification achieved an aggregate sustained velocity of $\bar{v} = 346,805\text{ steps/s}$, resulting in a total compressed dataset size of $4,315.7\text{ MB}$ under Zstandard level 19 compression.
 

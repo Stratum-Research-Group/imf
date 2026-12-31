@@ -204,8 +204,8 @@ Using a local test suite evaluating degree-1 rational curves on $\mathbb{CP}^2$ 
 | Property | Classical Cohomology $H^*(\mathbb{CP}^2)$ | Quantum Cohomology $QH^*(\mathbb{CP}^2)$ | Verified |
 | :--- | :--- | :--- | :--- |
 | **Ring Relation** | $H^3 = 0$ | $H^3 = q$ | Yes |
-| **Associativity $(H \star H) \star H$** | $0$ | $q$ | Certified |
-| **Identity $1 \star \gamma$** | $\gamma$ | $\gamma$ | Certified |
+| **Associativity $(H \star H) \star H$** | $0$ | $q$ | Ran |
+| **Identity $1 \star \gamma$** | $\gamma$ | $\gamma$ | Ran |
 | **Axiomatic Consistency** | Exact | Exact | 0 Discrepancy |
 
 

@@ -76,7 +76,7 @@ The interactive visualizer `docs/visualizers/prismatization_cartier_witt.html` r
 
 ## 5. Horizon Sign-Off & Ledger Parity
 
-| Metric | Certified State | Target Horizon |
+| Metric | Measured State | Target Horizon |
 | :--- | :--- | :--- |
 | **Cumulative Deductive Steps** | **2,550,000,000** | 32,000,000,000 |
 | **Blocks Logged** | **2,550 Blocks** (Blocks 1–2550) | 32,000 Blocks |

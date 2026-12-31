@@ -82,9 +82,9 @@ $$\tilde{w}_i = \sum_{d=0}^{D-1} \gamma^d \cdot \arg\max_{v \in \Phi_{E_8}} \lan
 
 | Model Identifier | Parameter Count | Consolidated File Size | Spectral Variance $\sigma_w$ | $E_8$ Lattice Reconstruction MSE | Status |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Goedel-Prover-32B** | $32.0\text{B}$ | $148.6\text{ MB}$ | $68.41$ | **$0.203642$** | Ingested & Certified |
-| **Qwen2.5-Math-72B** | $72.0\text{B}$ | $229.5\text{ MB}$ | $69.12$ | **$0.212083$** | Ingested & Certified |
-| **DeepSeek-R1-Distill-32B** | $32.0\text{B}$ | $147.9\text{ MB}$ | $68.95$ | **$0.235831$** | Ingested & Certified |
+| **Goedel-Prover-32B** | $32.0\text{B}$ | $148.6\text{ MB}$ | $68.41$ | **$0.203642$** | Ingested |
+| **Qwen2.5-Math-72B** | $72.0\text{B}$ | $229.5\text{ MB}$ | $69.12$ | **$0.212083$** | Ingested |
+| **DeepSeek-R1-Distill-32B** | $32.0\text{B}$ | $147.9\text{ MB}$ | $68.95$ | **$0.235831$** | Ingested |
 
 The high geometric alignment ($\text{MSE} \approx 0.20$) demonstrates that disparate open frontier reasoning weights share a universal spectral distribution that can be losslessly represented by low-rank Gosset and Leech lattice coordinate frames.
 

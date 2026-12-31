@@ -73,7 +73,7 @@ The interactive visualizer `docs/visualizers/solid_analytic_manifold.html` rende
 
 ## 5. Horizon Sign-Off & Ledger Parity
 
-| Metric | Certified State | Target Horizon |
+| Metric | Measured State | Target Horizon |
 | :--- | :--- | :--- |
 | **Cumulative Deductive Steps** | **2,600,000,000** | 32,000,000,000 |
 | **Blocks Logged** | **2,600 Blocks** (Blocks 1–2600) | 32,000 Blocks |

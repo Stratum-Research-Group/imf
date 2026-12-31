@@ -198,7 +198,7 @@ In the multi-agent IMF prover fleet, distributed reasoning modules exchange hypo
             |  AQ^2(E; Omega E) = 0?                |
             |    ├── YES: E_infty Structure Exists  |
             |    │        No Coherence Anomalies!   |
-            |    │        Consensus Certified.      |
+            |    │        Consensus check passed.      |
             |    │                                  |
             |    └── NO:  Obstruction Ob != 0       |
             |             Dialectic Tension Detected|

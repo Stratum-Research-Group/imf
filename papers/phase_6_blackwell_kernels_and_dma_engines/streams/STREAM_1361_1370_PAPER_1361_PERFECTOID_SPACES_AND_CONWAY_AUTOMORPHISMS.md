@@ -75,7 +75,7 @@ The interactive visualizer `docs/visualizers/perfectoid_tilting_tate_curve.html`
 
 ## 5. Horizon Sign-Off & Ledger Parity
 
-| Metric | Certified State | Target Horizon |
+| Metric | Measured State | Target Horizon |
 | :--- | :--- | :--- |
 | **Cumulative Deductive Steps** | **2,400,000,000** | 32,000,000,000 |
 | **Blocks Logged** | **2,400 Blocks** (Blocks 1–2400) | 32,000 Blocks |

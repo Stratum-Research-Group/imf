@@ -73,7 +73,7 @@ The interactive visualizer `docs/visualizers/condensed_stone_spectrum.html` feat
 
 ## 5. Horizon Sign-Off & Ledger Parity
 
-| Metric | Certified State | Target Horizon |
+| Metric | Measured State | Target Horizon |
 | :--- | :--- | :--- |
 | **Cumulative Deductive Steps** | **2,450,000,000** | 32,000,000,000 |
 | **Blocks Logged** | **2,450 Blocks** (Blocks 1–2450) | 32,000 Blocks |

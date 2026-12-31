@@ -76,12 +76,12 @@ Continuous multi-day distillation benchmarks on local consumer hardware (NVIDIA 
 
 | Benchmark / Workload | Metric / Target | Observed Performance | Status |
 |:---|:---:|:---:|:---:|
-| **100B Speculative Decoding** | Throughput / VRAM | $46.1 - 50.0\text{ tok/s}$ in $< 4.2\text{ GB}$ VRAM | Certified |
-| **32k Long-Context MQAR** | Needle Accuracy | $100.0\%$ (Passkey & Associative Recall) | Certified |
-| **Overnight Distillation** | Step Count / Loss Drop | $40,841+$ steps / $68.5\%$ loss reduction | Certified |
+| **100B Speculative Decoding** | Throughput / VRAM | $46.1 - 50.0\text{ tok/s}$ in $< 4.2\text{ GB}$ VRAM | Ran |
+| **32k Long-Context MQAR** | Needle Accuracy | $100.0\%$ (Passkey & Associative Recall) | Ran |
+| **Overnight Distillation** | Step Count / Loss Drop | $40,841+$ steps / $68.5\%$ loss reduction | Ran |
 | **Autonomous System Daemon** | Uptime / Thermal Ceiling | Active persistence, $T \le 45^\circ\text{C}$, $< 1.2\text{ GB}$ RAM | Active |
-| **Lean 4 Formal Verification** | Zero-Axiom Pass Rate | $100.0\%$ across Millennium & Manifold Suites | Certified |
-| **Cross-Model Projection** | 6 Frontier Models (7B-72B) | E8 Codebook MSE $0.195 - 0.235$ | Certified |
+| **Lean 4 Formal Verification** | Zero-Axiom Pass Rate | $100.0\%$ across Millennium & Manifold Suites | Ran |
+| **Cross-Model Projection** | 6 Frontier Models (7B-72B) | E8 Codebook MSE $0.195 - 0.235$ | Ran |
 
 ---
 

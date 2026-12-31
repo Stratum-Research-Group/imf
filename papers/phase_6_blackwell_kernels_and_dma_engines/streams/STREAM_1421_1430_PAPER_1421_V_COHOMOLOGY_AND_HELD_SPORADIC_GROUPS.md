@@ -72,7 +72,7 @@ The interactive visualizer `docs/visualizers/v_topological_site.html` renders:
 
 ## 5. Horizon Sign-Off & Ledger Parity
 
-| Metric | Certified State | Target Horizon |
+| Metric | Measured State | Target Horizon |
 | :--- | :--- | :--- |
 | **Cumulative Deductive Steps** | **2,700,000,000** | 32,000,000,000 |
 | **Blocks Logged** | **2,700 Blocks** (Blocks 1–2700) | 32,000 Blocks |

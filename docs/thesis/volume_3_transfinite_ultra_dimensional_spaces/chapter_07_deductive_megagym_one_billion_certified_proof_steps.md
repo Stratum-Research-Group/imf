@@ -34,7 +34,7 @@ This chapter records what the manifest now holds: **28 blocks / 28,000,000 steps
 ================================================================================
 ```
 
-The mathematical corpus is partitioned into discrete cryptographic blocks $\mathcal{B}_b$, where each block contains exactly $1,000,000$ machine-checked deduction steps:
+The mathematical corpus is partitioned into discrete cryptographic blocks $\mathcal{B}_b$, where each block records 1,000,000 generated Lean-shaped step records (not kernel-checked):
 $$\mathcal{M}_{1\text{B}} = \bigcup_{b=1}^{1000} \mathcal{B}_b, \quad |\mathcal{B}_b| = 10^6 \implies |\mathcal{M}_{1\text{B}}| = 1.0 \times 10^9$$
 
 
