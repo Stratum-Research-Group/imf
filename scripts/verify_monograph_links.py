@@ -9,7 +9,7 @@
      and synchronize the module counts in Chapter 7 and `v03.md`.
   3. Every module row in `docs/thesis/proofs/LEAN4_KERNEL_AXIOM_VERIFICATION_REPORT.md`
      corresponds 1-for-1 to a live `lakefile.lean` root module on disk (0 stale retired modules).
-  4. All 21 rows in `docs/thesis/CHECKSUMS.sha256` and `docs/thesis/CHECKSUMS.sha512` match
+  4. All 24 rows in `docs/thesis/CHECKSUMS.sha256` and `docs/thesis/CHECKSUMS.sha512` match
      without any file exclusions (checked directly on disk, or against the committed git index
      blob `--index-checksums` when a developer has unstaged local working-tree edits)."""
 import argparse
@@ -26,7 +26,7 @@ AXIOM_REPORT_DOC = THESIS_DIR / "proofs" / "LEAN4_KERNEL_AXIOM_VERIFICATION_REPO
 CH7_DOC = (
     THESIS_DIR
     / "volume_3_transfinite_ultra_dimensional_spaces"
-    / "chapter_07_deductive_megagym_one_billion_certified_proof_steps.md"
+    / "chapter_07_deductive_megagym_generated_step_records.md"
 )
 V03_DOC = THESIS_DIR / "The_Sacred_Sanctum-Foundations_of_Sovereign_Intelligence_v03.md"
 
@@ -420,7 +420,7 @@ def main() -> int:
     ap.add_argument(
         "--index-checksums",
         action="store_true",
-        help="Verify all 21 CHECKSUMS.sha256/.sha512 rows against git index blobs (:docs/thesis/...) with zero exclusions.",
+        help="Verify all 24 CHECKSUMS.sha256/.sha512 rows against git index blobs (:docs/thesis/...) with zero exclusions.",
     )
     args = ap.parse_args()
 

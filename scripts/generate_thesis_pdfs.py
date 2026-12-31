@@ -488,6 +488,21 @@ def render_volume_to_pdf(vol):
         print(f"[-] Target PDF was not created: {out_pdf}")
         return False
 
+def regenerate_release_checksums():
+    """Re-digest docs/thesis so CHECKSUMS never lags a rebuilt volume.
+
+    The three root PDFs are the last release artifacts this script writes, so
+    the manifests are regenerated here. Anything that rewrites compiled/ or the
+    EPUBs after this point has to run the same generator.
+    """
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "generate_release_checksums.py")
+    print("[*] Regenerating docs/thesis/CHECKSUMS.sha{256,512} ...")
+    result = subprocess.run([sys.executable, script])
+    if result.returncode != 0:
+        print("[-] Checksum regeneration failed; docs/thesis/CHECKSUMS.* are stale and CI will go red.")
+        sys.exit(1)
+
+
 def main():
     print("=== THE SACRED SANCTUM: HIGH-DPI MASTER THESIS PDF COMPILER ===")
     success = True
@@ -497,6 +512,7 @@ def main():
             
     if success:
         print("=== ALL THREE MASTER THESIS VOLUMES COMPILED TO HIGH-DPI PDF SUCCESSFULLY ===")
+        regenerate_release_checksums()
     else:
         print("[-] Some volumes failed to compile to PDF.")
         sys.exit(1)
