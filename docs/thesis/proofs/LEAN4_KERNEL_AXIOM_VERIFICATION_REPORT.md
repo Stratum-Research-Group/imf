@@ -101,6 +101,7 @@
 | `GeodesicEnergyProof` | 2 | `8f45707d15c8...efd1` | FORMAL_SPEC_OK |
 | `HilbertNullstellensatzProof` | 1 | `890362d1bb45...9bf5` | FORMAL_SPEC_OK |
 | `HodgeIndexTheoremProof` | 2 | `eabd1ba50144...b159` | FORMAL_SPEC_OK |
+| `HolographicNormInvariant` | 4 | `723961fb66f4...8b89` | FORMAL_SPEC_OK |
 | `HomologicalComplexDifferentialFacts` | 3 | `a1a9a5f83616...03ce` | FORMAL_SPEC_OK |
 | `IMF.Architecture70BSpec` | 20 | `6a6b3522cc1c...dc62` | FORMAL_SPEC_OK |
 | `IMF.CognitiveFlowSpec` | 7 | `98638864b748...83d4` | FORMAL_SPEC_OK |
