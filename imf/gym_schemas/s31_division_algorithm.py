@@ -38,7 +38,7 @@ def instantiate(step_idx: int, block_idx: int, fam_idx: int = 0) -> Dict[str, An
         "step_id": step_idx, "block_id": block_idx, "schema_id": SCHEMA_ID,
         "family": "Division-Algorithm", "theorem": f"s31_b{block_idx}_{step_idx}",
         "params": params, "polarity": pol,
-        "statement": f"{a} = {b} * {q} + {r} ∧ 0 ≤ {r} ∧ {r} < {b}",
+        "statement": f"∀ k : Nat, ({a} + k * {b}) = {b} * ({q} + k) + {r} ∧ 0 ≤ {r} ∧ {r} < {b}",
         "stmt_hash": ckey[:16], "canonical_key": ckey,
         "axioms": None, "axioms_count": None, "certified": None, "verification": "not_run",
     }

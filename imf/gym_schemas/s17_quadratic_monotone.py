@@ -36,7 +36,7 @@ def instantiate(step_idx: int, block_idx: int, fam_idx: int = 0) -> Dict[str, An
         "step_id": step_idx, "block_id": block_idx, "schema_id": SCHEMA_ID,
         "family": "Quadratic-Monotone", "theorem": f"s17_b{block_idx}_{step_idx}",
         "params": params, "polarity": pol,
-        "statement": f"{a} * {n}^2 + {b} * {n} + {c} ≤ {a} * ({n} + 1)^2 + {b} * ({n} + 1) + {c}",
+        "statement": f"∀ n : Nat, {a} * n^2 + {b} * n + {c} ≤ {a} * (n + 1)^2 + {b} * (n + 1) + {c}",
         "stmt_hash": ckey[:16], "canonical_key": ckey,
         "axioms": None, "axioms_count": None, "certified": None, "verification": "not_run",
     }

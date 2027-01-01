@@ -34,7 +34,7 @@ def instantiate(step_idx: int, block_idx: int, fam_idx: int = 0) -> Dict[str, An
         "step_id": step_idx, "block_id": block_idx, "schema_id": SCHEMA_ID,
         "family": "AM-GM-Two-Terms", "theorem": f"s13_b{block_idx}_{step_idx}",
         "params": params, "polarity": pol,
-        "statement": f"{c} * {a} * {b} ≤ ({a} + {b}) * ({a} + {b})",
+        "statement": f"∀ x y : Nat, {c} * ({a} * x) * ({b} * y) ≤ ({a} * x + {b} * y) * ({a} * x + {b} * y)",
         "stmt_hash": ckey[:16], "canonical_key": ckey,
         "axioms": None, "axioms_count": None, "certified": None, "verification": "not_run",
     }
