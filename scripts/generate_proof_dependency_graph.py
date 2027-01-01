@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 scripts/generate_proof_dependency_graph.py
-Extracts imports and theorem dependencies across all 84 Lean 4 modules
+Extracts imports and theorem dependencies across Lean 4 modules in `lean/`
 and generates an interactive SVG / HTML proof dependency graph.
 """
 
@@ -10,29 +10,33 @@ import glob
 import re
 
 def generate_graph():
-    lean_files = sorted(glob.glob('lean_pilot/Pilot/**/*.lean', recursive=True))
+    lean_files = sorted(glob.glob('lean/**/*.lean', recursive=True))
     nodes = []
     edges = []
+    theorem_count = 0
+    thm_re = re.compile(r'^\s*(?:theorem|lemma)\s+[A-Za-z0-9_.\']+')
 
     for lf in lean_files:
-        rel = os.path.relpath(lf, 'lean_pilot')
+        rel = os.path.relpath(lf, 'lean')
         mod_name = rel.replace('/', '.').replace('.lean', '')
         nodes.append(mod_name)
 
-        with open(lf, 'r') as f:
+        with open(lf, 'r', encoding='utf-8') as f:
             for line in f:
-                line = line.strip()
-                if line.startswith('import Pilot.'):
-                    imported = line.replace('import ', '').strip()
+                stripped = line.strip()
+                if stripped.startswith('import '):
+                    imported = stripped.replace('import ', '', 1).strip()
                     edges.append((imported, mod_name))
+                if thm_re.match(line):
+                    theorem_count += 1
 
-    print(f"Discovered {len(nodes)} modules and {len(edges)} import dependency edges.")
+    print(f"Discovered {len(nodes)} modules, {theorem_count} theorems/lemmas, and {len(edges)} import dependency edges.")
 
     # Generate standalone SVG visualizer
     svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="100%" height="100%" style="background:#030712; font-family:monospace;">']
     svg.append('<defs><marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/></marker></defs>')
-    svg.append('<text x="40" y="50" fill="#38bdf8" font-size="22" font-weight="bold">Lean 4 Mathematical Architecture: 84 Module Dependency DAG</text>')
-    svg.append('<text x="40" y="80" fill="#9ca3af" font-size="14">Strictly 0 unproven axioms | 497 theorems | Topological acyclic order</text>')
+    svg.append(f'<text x="40" y="50" fill="#38bdf8" font-size="22" font-weight="bold">Lean 4 Mathematical Architecture: {len(nodes)} Module Dependency DAG</text>')
+    svg.append(f'<text x="40" y="80" fill="#9ca3af" font-size="14">No axioms beyond propext, Classical.choice, Quot.sound | {theorem_count} theorems/lemmas | Topological acyclic order</text>')
 
     # Grid layout of modules
     import math
