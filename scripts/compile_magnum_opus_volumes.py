@@ -168,7 +168,7 @@ def compile_volume(vol):
 **Date:** November 27, 2026  
 **Edition:** First Edition (Machine-Certified Sovereign Monograph)  
 **Generated Proof Steps:** 28,000,000 step records (28 blocks, status `generated_step_records_unverified`; 11,000,000 measured on silicon, the remainder telemetry-logged). Earlier editions reported 1,000,000,000 certified steps; that figure rested on block records removed on 2026-12-23.  
-**Formally Verified Lean 4 Modules:** 131 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
+**Formally Verified Lean 4 Modules:** 132 Lake Root Modules (0 `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`)  
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
 **Hardware Baseline:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti 16GB GDDR7 (Blackwell SM 12.0)  
 

@@ -2,7 +2,7 @@
 
 **Author:** Nicholas Charles Mynhardt (Stratum Research Group)  
 **Orchestration System:** IMF MegaScale Deductive Prover Fleet  
-**Verification Bedrock:** Lean 4 Theorem Prover (`0 sorry`, `0 unproven axioms`; standard Mathlib CIC axioms `propext`, `Classical.choice`, `Quot.sound` per `AXIOMS.md`)  
+**Verification Bedrock:** Lean 4 Theorem Prover (`0 sorry`, no axioms beyond the standard three: `propext`, `Classical.choice`, `Quot.sound` per `AXIOMS.md`)  
 **Standardized Target Profile:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti (Blackwell SM 12.0 / 16GB GDDR7) | Linux 7.2+ io_uring Direct-DMA  
 **Current Logged Milestone:** 15,937 generated `.tar.zst` archives on disk (`1,000,000` generated Lean-shaped step records each; Lean 4 kernel certification not performed; `28` blocks / `28,000,000` steps itemized in manifest as `generated_step_records_unverified`)  
 

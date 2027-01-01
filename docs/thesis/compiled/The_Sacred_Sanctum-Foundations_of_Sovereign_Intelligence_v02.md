@@ -12,7 +12,7 @@
 **Date:** November 27, 2026  
 **Edition:** First Edition (Machine-Certified Sovereign Monograph)  
 **Generated Proof Steps:** 28,000,000 step records (28 blocks, status `generated_step_records_unverified`; 11,000,000 measured on silicon, the remainder telemetry-logged). Earlier editions reported 1,000,000,000 certified steps; that figure rested on block records removed on 2026-12-23.  
-**Formally Verified Lean 4 Modules:** 131 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
+**Formally Verified Lean 4 Modules:** 132 Lake Root Modules (0 `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`)  
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
 **Hardware Baseline:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti 16GB GDDR7 (Blackwell SM 12.0)  
 
@@ -2508,7 +2508,7 @@ Bridging pure mathematics to ultra-scale foundation model engineering, we presen
 ---
 
 
-Bridging pure mathematics to ultra-scale foundation model engineering, we present the **Megascale Polytope Mixture-of-Projected-Experts (MoPE)** architecture, deploying the 196,560 minimal Leech vectors as discrete, hyperspherically isotropic routing centroids for ultra-deep expert dispatch without routing collapse. Finally, we provide complete, production-grade implementations: an optimized C++20 bounded-distance Leech lattice decoder based on the Conway-Sloane hexacode algorithm, a CUDA warp-intrinsic kernel (`csrc/fused_blackwell_leech_mope.cu`) exploiting Blackwell SM120 asynchronous matrix execution, an asynchronous Linux `io_uring` zero-copy state dispatch engine, and a formal specification in the Lean 4 proof assistant verifying the metric involution and kissing symmetries of the Leech lattice with zero unproven axioms.
+Bridging pure mathematics to ultra-scale foundation model engineering, we present the **Megascale Polytope Mixture-of-Projected-Experts (MoPE)** architecture, deploying the 196,560 minimal Leech vectors as discrete, hyperspherically isotropic routing centroids for ultra-deep expert dispatch without routing collapse. Finally, we provide complete, production-grade implementations: an optimized C++20 bounded-distance Leech lattice decoder based on the Conway-Sloane hexacode algorithm, a CUDA warp-intrinsic kernel (`csrc/fused_blackwell_leech_mope.cu`) exploiting Blackwell SM120 asynchronous matrix execution, an asynchronous Linux `io_uring` zero-copy state dispatch engine, and a formal specification in the Lean 4 proof assistant verifying the metric involution and kissing symmetries of the Leech lattice with no axioms beyond the standard three (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## 1. Introduction and Pedagogical Intuition: The Miracles of Dimension 24
 
@@ -2933,7 +2933,7 @@ To contextualize the mathematical optimality of $E_8$ and $\Lambda_{24}$ against
 +-----------+------------------+---------------------+-------------------+------------------------------------------------+
 | d = 1     | Z_1              | 1.0000              | 2                 | Trivial                                        |
 | d = 2     | A_2 (Hexagonal)  | pi / sqrt(12) = 0.9069 | 6              | Thue (1892), Fejes Tóth (1940)                 |
-| d = 3     | A_3 (FCC)        | pi / sqrt(18) = 0.7405 | 12             | Kepler Conjecture; Hales (2005, Lean certified)|
+| d = 3     | A_3 (FCC)        | pi / sqrt(18) = 0.7405 | 12             | Kepler Conjecture; Hales (2005, HOL Light / Isabelle)|
 | d = 8     | E_8 (Gosset)     | pi^4 / 384 = 0.25367| 240               | Maryna Viazovska (Annals of Math, 2017)        |
 | d = 24    | Lambda_24 (Leech)| pi^12 / 12! = 0.00193| 196,560          | Cohn, Kumar, Miller, Radchenko, Viazovska(2017)|
 +-----------+------------------+---------------------+-------------------+------------------------------------------------+

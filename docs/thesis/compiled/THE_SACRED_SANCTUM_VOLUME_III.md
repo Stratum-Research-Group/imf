@@ -12,7 +12,7 @@
 **Date:** November 27, 2026  
 **Edition:** First Edition (Machine-Certified Sovereign Monograph)  
 **Generated Proof Steps:** 28,000,000 step records (28 blocks, status `generated_step_records_unverified`; 11,000,000 measured on silicon, the remainder telemetry-logged). Earlier editions reported 1,000,000,000 certified steps; that figure rested on block records removed on 2026-12-23.  
-**Formally Verified Lean 4 Modules:** 131 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
+**Formally Verified Lean 4 Modules:** 132 Lake Root Modules (0 `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`)  
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
 **Hardware Baseline:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti 16GB GDDR7 (Blackwell SM 12.0)  
 
@@ -1806,7 +1806,7 @@ This criterion guarantees that divergent chain-of-thought token streams correspo
 
 ## 11. Deductive Foundations in Lean 4
 
-The following certified Lean 4 module is deployed in the IMF proof repository under `Pilot.VoevodskyMotivicCohomology`. It formally certifies Spencer Bloch's higher Chow dimension identities, Picard group calculations, the cancellation theorem weight shift, and the diagonal vanishing bounds with 0 axioms and 0 `sorry`.
+The following retired Lean 4 module previously appeared in the IMF pilot repository under `Pilot.VoevodskyMotivicCohomology` (retired; not present in `AXIOMS.md` or the current `lakefile.lean` roots). It is retained here for historical context only.
 
 ```lean
 -- ==============================================================================
@@ -2136,7 +2136,7 @@ Voevodsky’s motivic homotopy theory elevates the mathematical rigor of machine
 
 ## 11. Deductive Formalization in Lean 4
 
-The following certified Lean 4 module is deployed in the IMF proof repository under `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/HigherChowBidegreeOffsetArithmetic.lean`. It formally certifies Spencer Bloch's higher Chow dimension identities, Picard group calculations, the cancellation theorem weight shift, and the diagonal vanishing bounds with 0 axioms and 0 `sorry`.
+The following kernel-checked Lean 4 module is deployed in the IMF proof repository under `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/HigherChowBidegreeOffsetArithmetic.lean`. It formalizes Spencer Bloch's higher Chow dimension identities, Picard group calculations, the cancellation theorem weight shift, and the diagonal vanishing bounds with no axioms beyond the standard three (`propext`, `Classical.choice`, `Quot.sound`) and 0 `sorry`.
 
 ```lean
 -- ==============================================================================
@@ -2877,7 +2877,7 @@ The degree-grading arithmetic for Section 10.1 is checked in Lean 4 (`Pilot/Moti
 
 
 
-### 10.1 Certified Brown-Peterson Grading: `Pilot/MotivicBP.lean`
+### 10.1 Illustrative Brown-Peterson Grading: `Pilot/MotivicBP.lean` (retired)
 ```lean
 import Mathlib
 
@@ -2960,7 +2960,7 @@ end Pilot.MotivicBP
 ```
 
 
-All proofs are certified with zero unproven clauses (0 sorry) and standard Lean 4 axioms.
+All proofs in `AXIOMS.md` are checked with zero unproven clauses (0 sorry) and standard Lean 4 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 10.2 Retired Chromatic Tower Arithmetic Model (Post-Audit Note)
 
@@ -4278,7 +4278,7 @@ maintaining rigid geometric separation of expert centroids across the 1,000-bloc
 
 
 
-## 4. The 132 Certified Mathlib Modules
+## 4. The 132 Lake Root Modules
 
 The 28,000,000 generated step records are grounded in the 132 kernel-checked Lean 4 + Mathlib root modules declared in `lakefile.lean` (`lean/`, `docs/thesis/volume_1..4_*/proofs/`, and `proofs/lean/IMF/`). Below is the complete inventory grouped by Lake library:
 
@@ -4341,7 +4341,7 @@ To maintain continuous 1,100 steps/sec throughput without OS jitter, the prover 
 ### 6.1 Memory Sealing (`mseal`) Implementation
 At startup, once all 132 Mathlib ASTs and shared libraries are loaded, the runtime executes `sys_mseal`:
 ```c
-// Seal executable text and Lean 4 certified proof cache against runtime mutation
+// Seal executable text and Lean 4 checked proof cache against runtime mutation
 int ret = syscall(SYS_mseal, proof_buffer_addr, proof_buffer_len, 0);
 if (ret < 0) {
     perror("sys_mseal failed: critical protection gate compromised");
@@ -4638,7 +4638,7 @@ induces an elaboration in the Lean 4 environment.
 ---
 
 
-   producing an elaboration term with strictly zero unproven axioms.
+   producing an elaboration term with no axioms beyond the standard three (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## 5. Deductive Foundations in Lean 4
 

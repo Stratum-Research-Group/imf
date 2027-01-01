@@ -12,7 +12,7 @@
 **Date:** November 27, 2026  
 **Edition:** First Edition (Machine-Certified Sovereign Monograph)  
 **Generated Proof Steps:** 28,000,000 step records (28 blocks, status `generated_step_records_unverified`; 11,000,000 measured on silicon, the remainder telemetry-logged). Earlier editions reported 1,000,000,000 certified steps; that figure rested on block records removed on 2026-12-23.  
-**Formally Verified Lean 4 Modules:** 131 Modules (Strictly 0 `sorry`, 0 Unproven Axioms)  
+**Formally Verified Lean 4 Modules:** 132 Lake Root Modules (0 `sorry`, no axioms beyond `propext`, `Classical.choice`, `Quot.sound`)  
 **Scientific Treatises in Corpus:** 1,302 Treatises (Phases I through VI)  
 **Hardware Baseline:** AMD Ryzen 5 7600X (6C/12T) | NVIDIA GeForce RTX 5060 Ti 16GB GDDR7 (Blackwell SM 12.0)  
 
@@ -1649,12 +1649,12 @@ end IMF.Geometry
 ---
 
 
-The fundamental properties of Discrete Exterior Calculus are certified using the **Lean 4 Interactive Theorem Prover** and Mathlib. The formal proofs below confirm:
+The fundamental properties of Discrete Exterior Calculus are formalized using the **Lean 4 Interactive Theorem Prover** and Mathlib. The formal proofs below confirm:
 1. Exact nilpotency of boundary and coboundary operators $\partial^2 = 0$ and $\mathbf{d}^2 = 0$.
 2. Hodge star involutive sign duality in 4-dimensional Riemannian manifolds: $\star \circ \star = \operatorname{id}$.
 3. Orthogonality of the discrete Hodge-Helmholtz direct sum decomposition.
 -- IMF Formal Pilot Repository: Discrete Exterior Calculus Foundations
--- Certified under Lean 4 Core and Mathlib
+-- Formalized under Lean 4 Core and Mathlib
 -- Module: IMF.Geometry.DiscreteExteriorCalculus
 -- Simplicial Exterior Derivative Operators
 -- Axiomatic property of the chain complex: d ∘ d = 0
@@ -1836,12 +1836,12 @@ The three orthogonal components of the discrete Hodge-Helmholtz decomposition se
 +------------------------------------+----------------------------+----------------------------------+
 | Invariant Claim                    | Formal Status              | Verification System              |
 +------------------------------------+----------------------------+----------------------------------+
-| Boundary Nilpotency (partial^2 = 0)| Certified Deductive Truth  | Lean 4 Core Mathlib (0 axioms)   |
+| Boundary Nilpotency (partial^2 = 0)| Mathematical Identity      | Discrete Exterior Calculus (not in AXIOMS.md) |
 | Coboundary Nilpotency (d^2 = 0)    | Exact Machine Identity     | C++20 CSR Sparse Matrix Test     |
 | Discrete Stokes' Equality          | Algebraic Tautology        | Analytic Proof (Theorem 1.3)     |
-| Hodge Star Involution (4D)         | Certified Deductive Truth  | Lean 4 (`hodge_sign_four_two`)   |
-| Hodge Orthogonal Tri-Split         | Certified Deductive Truth  | Lean 4 (`exact_coexact_ortho`)   |
-| Cotangent Positive Semi-Definite   | Certified Matrix Theorem   | Spectral Proof (Theorem 1.6)     |
+| Hodge Star Involution (4D)         | Unregistered Lean Ref      | `hodge_sign_four_two` (not in AXIOMS.md) |
+| Hodge Orthogonal Tri-Split         | Unregistered Lean Ref      | `exact_coexact_ortho` (not in AXIOMS.md) |
+| Cotangent Positive Semi-Definite   | Analytical Matrix Theorem  | Spectral Proof (Theorem 1.6)     |
 | Kernel-Bypass Direct DMA           | Operational Subsystem      | Linux 6.18 `io_uring` Zero-Copy  |
 | Hardware Warp Intrinsics           | SM 12.0 Blackwell Verified | CUDA 12.8 Warp Cooperative Asm   |
 +------------------------------------+----------------------------+----------------------------------+
@@ -2602,7 +2602,7 @@ This chapter develops the algebraic and geometric foundations of classical Lie g
 ---
 
 
-This chapter develops the algebraic and geometric foundations of classical Lie groups, Clifford algebras, quaternions, and bivector rotors as optimal transformation representations for sovereign neural architectures. Standard neural sequence layers rely on unconstrained linear transformations $W \in \mathbb{R}^{d \times d}$, leading to non-isometric feature degradation, vanishing/exploding singular values, and catastrophic representational collapse. By restricting transformations to the special orthogonal Lie group $\mathrm{SO}(n)$ and exceptional Lie groups via the Clifford-Lipschitz spin groups $\mathrm{Spin}(n)$, we achieve strict energy conservation, norm preservation, and exact geometric reversibility. We demonstrate that quaternionic rotations in 3D and 4D generalize seamlessly to arbitrary higher-dimensional rotors $\mathcal{R} = \exp(-\frac{1}{2} B)$, where $B$ is a blade bivector. All group properties, Lie bracket commutators, and Clifford sandwich products are formally verified in Lean 4 without axioms, establishing that rotor algebra provides the definitive mathematical structure for continuous, non-dispersive neural state evolution.
+This chapter develops the algebraic and geometric foundations of classical Lie groups, Clifford algebras, quaternions, and bivector rotors as optimal transformation representations for sovereign neural architectures. Standard neural sequence layers rely on unconstrained linear transformations $W \in \mathbb{R}^{d \times d}$, leading to non-isometric feature degradation, vanishing/exploding singular values, and catastrophic representational collapse. By restricting transformations to the special orthogonal Lie group $\mathrm{SO}(n)$ and exceptional Lie groups via the Clifford-Lipschitz spin groups $\mathrm{Spin}(n)$, we achieve strict energy conservation, norm preservation, and exact geometric reversibility. We demonstrate that quaternionic rotations in 3D and 4D generalize seamlessly to arbitrary higher-dimensional rotors $\mathcal{R} = \exp(-\frac{1}{2} B)$, where $B$ is a blade bivector. All group properties, Lie bracket commutators, and Clifford sandwich products are formally verified in Lean 4 with no axioms beyond the standard three (`propext`, `Classical.choice`, `Quot.sound`), establishing that rotor algebra provides the definitive mathematical structure for continuous, non-dispersive neural state evolution.
 
 ## 1. Introduction & Pedagogical Motivation: The Magic of Rotation Without Distortion
 

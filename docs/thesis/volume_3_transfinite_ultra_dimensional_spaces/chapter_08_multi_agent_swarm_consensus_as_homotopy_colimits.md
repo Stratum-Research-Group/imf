@@ -186,7 +186,7 @@ induces an elaboration in the Lean 4 environment.
 ---
 
 
-   producing an elaboration term with strictly zero unproven axioms.
+   producing an elaboration term with no axioms beyond the standard three (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## 5. Deductive Foundations in Lean 4
 
