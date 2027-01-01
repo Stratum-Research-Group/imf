@@ -125,15 +125,12 @@ def check_module_axioms(target: tuple[str, list[tuple[str, str]]]) -> list[tuple
         raise RuntimeError(f"lake env lean failed for {root}:\n{proc.stderr or proc.stdout}")
 
     found: dict[str, list[str]] = {}
-    for ln in (proc.stdout + "\n" + proc.stderr).splitlines():
-        m_none = re.match(r"^'([^']+)' does not depend on any axioms\s*$", ln.strip())
-        if m_none:
-            found[m_none.group(1)] = []
-            continue
-        m_dep = re.match(r"^'([^']+)' depends on axioms:\s*\[([^\]]*)\]\s*$", ln.strip())
-        if m_dep:
-            axs = [a.strip() for a in m_dep.group(2).split(",") if a.strip()]
-            found[m_dep.group(1)] = axs
+    combined = proc.stdout + "\n" + proc.stderr
+    for m_none in re.finditer(r"^'([^']+)' does not depend on any axioms\s*$", combined, flags=re.M):
+        found[m_none.group(1)] = []
+    for m_dep in re.finditer(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", combined, flags=re.DOTALL):
+        axs = [a.strip() for a in m_dep.group(2).split(",") if a.strip()]
+        found[m_dep.group(1)] = axs
 
     rows: list[tuple[str, str, list[str]]] = []
     for short, fq in pairs:
