@@ -57,15 +57,22 @@ def main() -> int:
     print(f"{'Schema':8s} " + " ".join(f"{t:>10s}" for t in TACTICS) + "   Verdict")
     print("-" * 60)
     for name, mod in schemas:
-        recs = [mod.instantiate(i, 1) for i in range(1, 6)]
+        # Collect 30 TRUE instances only so false instances never dilute the denominator
+        true_recs = []
+        idx = 1
+        while len(true_recs) < 30 and idx <= 200:
+            r = mod.instantiate(idx, 1)
+            if r["polarity"] == "true":
+                true_recs.append(r)
+            idx += 1
         row = []
-        any_full = False
+        any_high = False
         for tac in TACTICS:
-            closed = sum(1 for r in recs if try_tactic(r["statement"], tac))
-            row.append(f"{closed}/5")
-            if closed == len(recs):
-                any_full = True
-        verdict = "REJECT (auto-closed)" if any_full else "SURVIVES"
+            closed = sum(1 for r in true_recs if try_tactic(r["statement"], tac))
+            row.append(f"{closed}/{len(true_recs)}")
+            if true_recs and closed == len(true_recs):
+                any_high = True
+        verdict = "REJECT (auto-closed)" if any_high else "SURVIVES (core)"
         print(f"{name:8s} " + " ".join(f"{c:>10s}" for c in row) + f"   {verdict}")
     return 0
 
