@@ -1585,12 +1585,12 @@ end IMF.Geometry
 ---
 
 
-The fundamental properties of Discrete Exterior Calculus are certified using the **Lean 4 Interactive Theorem Prover** and Mathlib. The formal proofs below confirm:
+The fundamental properties of Discrete Exterior Calculus are formalized using the **Lean 4 Interactive Theorem Prover** and Mathlib. The formal proofs below confirm:
 1. Exact nilpotency of boundary and coboundary operators $\partial^2 = 0$ and $\mathbf{d}^2 = 0$.
 2. Hodge star involutive sign duality in 4-dimensional Riemannian manifolds: $\star \circ \star = \operatorname{id}$.
 3. Orthogonality of the discrete Hodge-Helmholtz direct sum decomposition.
 -- IMF Formal Pilot Repository: Discrete Exterior Calculus Foundations
--- Certified under Lean 4 Core and Mathlib
+-- Formalized under Lean 4 Core and Mathlib
 -- Module: IMF.Geometry.DiscreteExteriorCalculus
 -- Simplicial Exterior Derivative Operators
 -- Axiomatic property of the chain complex: d ∘ d = 0
@@ -1772,12 +1772,12 @@ The three orthogonal components of the discrete Hodge-Helmholtz decomposition se
 +------------------------------------+----------------------------+----------------------------------+
 | Invariant Claim                    | Formal Status              | Verification System              |
 +------------------------------------+----------------------------+----------------------------------+
-| Boundary Nilpotency (partial^2 = 0)| Certified Deductive Truth  | Lean 4 Core Mathlib (0 axioms)   |
+| Boundary Nilpotency (partial^2 = 0)| Mathematical Identity      | Discrete Exterior Calculus (not in AXIOMS.md) |
 | Coboundary Nilpotency (d^2 = 0)    | Exact Machine Identity     | C++20 CSR Sparse Matrix Test     |
 | Discrete Stokes' Equality          | Algebraic Tautology        | Analytic Proof (Theorem 1.3)     |
-| Hodge Star Involution (4D)         | Certified Deductive Truth  | Lean 4 (`hodge_sign_four_two`)   |
-| Hodge Orthogonal Tri-Split         | Certified Deductive Truth  | Lean 4 (`exact_coexact_ortho`)   |
-| Cotangent Positive Semi-Definite   | Certified Matrix Theorem   | Spectral Proof (Theorem 1.6)     |
+| Hodge Star Involution (4D)         | Unregistered Lean Ref      | `hodge_sign_four_two` (not in AXIOMS.md) |
+| Hodge Orthogonal Tri-Split         | Unregistered Lean Ref      | `exact_coexact_ortho` (not in AXIOMS.md) |
+| Cotangent Positive Semi-Definite   | Analytical Matrix Theorem  | Spectral Proof (Theorem 1.6)     |
 | Kernel-Bypass Direct DMA           | Operational Subsystem      | Linux 6.18 `io_uring` Zero-Copy  |
 | Hardware Warp Intrinsics           | SM 12.0 Blackwell Verified | CUDA 12.8 Warp Cooperative Asm   |
 +------------------------------------+----------------------------+----------------------------------+

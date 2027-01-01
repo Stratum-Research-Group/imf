@@ -725,7 +725,7 @@ This criterion guarantees that divergent chain-of-thought token streams correspo
 
 ## 11. Deductive Foundations in Lean 4
 
-The following certified Lean 4 module is deployed in the IMF proof repository under `Pilot.VoevodskyMotivicCohomology`. It formally certifies Spencer Bloch's higher Chow dimension identities, Picard group calculations, the cancellation theorem weight shift, and the diagonal vanishing bounds with 0 axioms and 0 `sorry`.
+The following retired Lean 4 module previously appeared in the IMF pilot repository under `Pilot.VoevodskyMotivicCohomology` (retired; not present in `AXIOMS.md` or the current `lakefile.lean` roots). It is retained here for historical context only.
 
 ```lean
 -- ==============================================================================
@@ -1055,7 +1055,7 @@ Voevodsky’s motivic homotopy theory elevates the mathematical rigor of machine
 
 ## 11. Deductive Formalization in Lean 4
 
-The following certified Lean 4 module is deployed in the IMF proof repository under `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/HigherChowBidegreeOffsetArithmetic.lean`. It formally certifies Spencer Bloch's higher Chow dimension identities, Picard group calculations, the cancellation theorem weight shift, and the diagonal vanishing bounds with 0 axioms and 0 `sorry`.
+The following kernel-checked Lean 4 module is deployed in the IMF proof repository under `docs/thesis/volume_3_transfinite_ultra_dimensional_spaces/proofs/HigherChowBidegreeOffsetArithmetic.lean`. It formalizes Spencer Bloch's higher Chow dimension identities, Picard group calculations, the cancellation theorem weight shift, and the diagonal vanishing bounds with no axioms beyond the standard three (`propext`, `Classical.choice`, `Quot.sound`) and 0 `sorry`.
 
 ```lean
 -- ==============================================================================

@@ -128,7 +128,7 @@ maintaining rigid geometric separation of expert centroids across the 1,000-bloc
 
 
 
-## 4. The 132 Certified Mathlib Modules
+## 4. The 132 Lake Root Modules
 
 The 28,000,000 generated step records are grounded in the 132 kernel-checked Lean 4 + Mathlib root modules declared in `lakefile.lean` (`lean/`, `docs/thesis/volume_1..4_*/proofs/`, and `proofs/lean/IMF/`). Below is the complete inventory grouped by Lake library:
 
@@ -191,7 +191,7 @@ To maintain continuous 1,100 steps/sec throughput without OS jitter, the prover 
 ### 6.1 Memory Sealing (`mseal`) Implementation
 At startup, once all 132 Mathlib ASTs and shared libraries are loaded, the runtime executes `sys_mseal`:
 ```c
-// Seal executable text and Lean 4 certified proof cache against runtime mutation
+// Seal executable text and Lean 4 checked proof cache against runtime mutation
 int ret = syscall(SYS_mseal, proof_buffer_addr, proof_buffer_len, 0);
 if (ret < 0) {
     perror("sys_mseal failed: critical protection gate compromised");

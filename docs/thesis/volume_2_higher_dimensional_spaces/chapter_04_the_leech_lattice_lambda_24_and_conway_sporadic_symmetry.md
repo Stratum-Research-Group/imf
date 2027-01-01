@@ -446,7 +446,7 @@ To contextualize the mathematical optimality of $E_8$ and $\Lambda_{24}$ against
 +-----------+------------------+---------------------+-------------------+------------------------------------------------+
 | d = 1     | Z_1              | 1.0000              | 2                 | Trivial                                        |
 | d = 2     | A_2 (Hexagonal)  | pi / sqrt(12) = 0.9069 | 6              | Thue (1892), Fejes Tóth (1940)                 |
-| d = 3     | A_3 (FCC)        | pi / sqrt(18) = 0.7405 | 12             | Kepler Conjecture; Hales (2005, Lean certified)|
+| d = 3     | A_3 (FCC)        | pi / sqrt(18) = 0.7405 | 12             | Kepler Conjecture; Hales (2005, HOL Light / Isabelle)|
 | d = 8     | E_8 (Gosset)     | pi^4 / 384 = 0.25367| 240               | Maryna Viazovska (Annals of Math, 2017)        |
 | d = 24    | Lambda_24 (Leech)| pi^12 / 12! = 0.00193| 196,560          | Cohn, Kumar, Miller, Radchenko, Viazovska(2017)|
 +-----------+------------------+---------------------+-------------------+------------------------------------------------+

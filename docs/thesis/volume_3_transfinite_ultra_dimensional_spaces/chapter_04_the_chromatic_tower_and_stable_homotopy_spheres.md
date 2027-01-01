@@ -636,7 +636,7 @@ The degree-grading arithmetic for Section 10.1 is checked in Lean 4 (`Pilot/Moti
 
 
 
-### 10.1 Certified Brown-Peterson Grading: `Pilot/MotivicBP.lean`
+### 10.1 Illustrative Brown-Peterson Grading: `Pilot/MotivicBP.lean` (retired)
 ```lean
 import Mathlib
 
@@ -719,7 +719,7 @@ end Pilot.MotivicBP
 ```
 
 
-All proofs are certified with zero unproven clauses (0 sorry) and standard Lean 4 axioms.
+All proofs in `AXIOMS.md` are checked with zero unproven clauses (0 sorry) and standard Lean 4 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 10.2 Retired Chromatic Tower Arithmetic Model (Post-Audit Note)
 
