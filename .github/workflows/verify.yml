@@ -122,16 +122,21 @@ jobs:
 
       - name: Run io_uring Benchmark & Assert Regression Bounds
         run: |
-          uv run python scripts/benchmark_iouring_hardware.py
           uv run python -c "
-          import json
-          with open('docs/benchmarks/reproducible_iouring_hardware_benchmark.json') as f:
-              data = json.load(f)
-          lat = data['gather_scatter_engine']['16_vecs_4KB']['latency_us']
-          # Take the median of 3 benchmark runs to filter single-sample shared-runner spikes
-          # (typical green runs: ~204-236 us; isolated spike in 53209475020: 512.04 us).
-          assert lat < 500.0, f'Regression: gather/scatter latency exceeded threshold: {lat} us'
-          print(f'io_uring performance verified: {lat} us (threshold < 500.0 us)')
+          import json, statistics, subprocess
+          samples = []
+          for i in range(3):
+              subprocess.run(['uv', 'run', 'python', 'scripts/benchmark_iouring_hardware.py'], check=True)
+              with open('docs/benchmarks/reproducible_iouring_hardware_benchmark.json') as f:
+                  data = json.load(f)
+              samples.append(data['gather_scatter_engine']['16_vecs_4KB']['latency_us'])
+          med = statistics.median(samples)
+          mx = max(samples)
+          print(f'io_uring gather/scatter samples={samples} median={med:.2f} us max={mx:.2f} us (threshold < 500.0 us)')
+          if mx >= 500.0:
+              print(f'::warning::io_uring gather/scatter tail spike observed: max={mx:.2f} us (median={med:.2f} us)')
+          assert med < 500.0, f'Regression: gather/scatter median latency exceeded threshold: {med:.2f} us (samples={samples})'
+          print(f'io_uring performance verified: median={med:.2f} us (threshold < 500.0 us)')
           "
 
       - name: Verify Paper Header Uniformity
