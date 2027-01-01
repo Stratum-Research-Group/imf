@@ -51,7 +51,7 @@ GYM_32_FAMILY_SPECS: List[Tuple[str, str, str]] = [
     ("Cryptographic-Hash-Soundness", "Random Oracle Collision-Resistance Bound Invariants", "hash_soundness")
 ]
 
-def generate_step_theorem(fam_idx: int, step_idx: int, block_idx: int) -> Dict[str, Any]:
+def generate_step_theorem(fam_idx: int, step_idx: int, block_idx: int, batch_id: str = "") -> Dict[str, Any]:
     """
     Generates a parameterised, non-trivial mathematical theorem in Lean 4 Core.
     Guarantees non-identical statement text across steps while ensuring zero external axioms.
@@ -61,7 +61,8 @@ def generate_step_theorem(fam_idx: int, step_idx: int, block_idx: int) -> Dict[s
     
     # Deterministic entropy source with vast parameter space
     # Ensures strictly zero birthday-paradox collisions across billions of steps
-    h = int(hashlib.sha256(f"{block_idx}_{step_idx}_{fam_idx}".encode()).hexdigest(), 16)
+    hash_input = f"{block_idx}_{step_idx}_{fam_idx}" if not batch_id else f"{batch_id}_{block_idx}_{step_idx}_{fam_idx}"
+    h = int(hashlib.sha256(hash_input.encode()).hexdigest(), 16)
     c1 = (h % 999999) + step_idx + 2
     c2 = ((h >> 20) % 999983) + block_idx + 1
     m = ((h >> 40) % 9999991) + 10007
