@@ -135,7 +135,7 @@ def build_ch7_section4_markdown() -> tuple[str, int, dict[str, list[str]]]:
     ]
 
     lines = [
-        f"## 4. The {total} Certified Mathlib Modules",
+        f"## 4. The {total} Lake Root Modules",
         "",
         f"The 28,000,000 generated step records are grounded in the {total} kernel-checked Lean 4 + Mathlib root modules declared in `lakefile.lean` (`lean/`, `docs/thesis/volume_1..4_*/proofs/`, and `proofs/lean/IMF/`). Below is the complete inventory grouped by Lake library:",
         "",
@@ -158,7 +158,7 @@ def sync_ch7_and_v03() -> int:
         txt = doc.read_text(encoding="utf-8")
         # 1. Replace Section 4 block up to `## 5.`
         txt, n_sec = re.subn(
-            r"## 4\. The \d+ Certified Mathlib Modules.*?(?=## 5\.)",
+            r"## 4\. The \d+ Lake Root Modules.*?(?=## 5\.)",
             lambda _m: sec4_md + "\n",
             txt,
             count=1,
@@ -318,9 +318,9 @@ def check_ch7_taxonomy_tables(missing: list[tuple[str, str]]) -> int:
             if re.search(pat, txt):
                 missing.append((rel, f"<stale count or path matching /{pat}/>"))
 
-        m = re.search(rf"(## 4\. The {expected_total} Certified Mathlib Modules.*?)(?=## 5\.)", txt, flags=re.DOTALL)
+        m = re.search(rf"(## 4\. The {expected_total} Lake Root Modules.*?)(?=## 5\.)", txt, flags=re.DOTALL)
         if not m:
-            missing.append((rel, f"<missing or out-of-date heading '## 4. The {expected_total} Certified Mathlib Modules'>"))
+            missing.append((rel, f"<missing or out-of-date heading '## 4. The {expected_total} Lake Root Modules'>"))
             continue
 
         actual_block = m.group(1).strip()

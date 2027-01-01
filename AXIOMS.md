@@ -1,6 +1,6 @@
 # Deductive Axiomatic Dependency Audit (AXIOMS.md)
 
-**Status:** Formally Verified Kernel Axioms Audit (100% of `lakefile.lean` Root Modules)  
+**Status:** Kernel Axioms Audit (132 of 132 declared `lakefile.lean` root modules)  
 **Audit Timestamp:** 2027-01-01T00:21:15.235560+00:00  
 **Allowed Foundational Axioms:** `propext`, `Classical.choice`, `Quot.sound`  
 **Active Formal Stubs (`sorryAx`):** strictly 0  

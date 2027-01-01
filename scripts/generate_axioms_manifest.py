@@ -145,12 +145,17 @@ def check_module_axioms(target: tuple[str, list[tuple[str, str]]]) -> list[tuple
     return rows
 
 
-def render_axioms_md(rows: list[tuple[str, str, list[str]]], timestamp: str) -> str:
+def render_axioms_md(
+    rows: list[tuple[str, str, list[str]]],
+    timestamp: str,
+    audited_roots: int,
+    declared_roots: int,
+) -> str:
     sorted_rows = sorted(rows, key=lambda r: (r[0], r[1]))
     lines = [
         "# Deductive Axiomatic Dependency Audit (AXIOMS.md)",
         "",
-        "**Status:** Formally Verified Kernel Axioms Audit (100% of `lakefile.lean` Root Modules)  ",
+        f"**Status:** Kernel Axioms Audit ({audited_roots} of {declared_roots} declared `lakefile.lean` root modules)  ",
         f"**Audit Timestamp:** {timestamp}  ",
         "**Allowed Foundational Axioms:** `propext`, `Classical.choice`, `Quot.sound`  ",
         "**Active Formal Stubs (`sorryAx`):** strictly 0  ",
@@ -176,7 +181,7 @@ def main() -> int:
             all_rows.extend(mod_rows)
 
     ts = datetime.now(timezone.utc).isoformat()
-    content = render_axioms_md(all_rows, ts)
+    content = render_axioms_md(all_rows, ts, audited_roots=len(targets), declared_roots=len(roots))
     AXIOMS_PATH.write_text(content, encoding="utf-8")
     print(f"[+] Wrote {AXIOMS_PATH} ({len(all_rows)} rows across {len(targets)} roots)")
     return 0
