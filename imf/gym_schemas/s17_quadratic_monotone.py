@@ -25,7 +25,7 @@ def oracle(params: Dict[str, Any]) -> Dict[str, Any]:
 def instantiate(step_idx: int, block_idx: int, fam_idx: int = 0) -> Dict[str, Any]:
     seed = f"{block_idx}_{step_idx}_{fam_idx}".encode()
     w_pol = _entropy_word(seed, 0)
-    a = -(1 + (_entropy_word(seed, 1) % 5)) if (w_pol % 100) < 28 else (_entropy_word(seed, 1) % 6)
+    a = -(1 + (_entropy_word(seed, 1) % 5)) if (w_pol % 100) < 28 else (1 + (_entropy_word(seed, 1) % 5))
     b = _entropy_word(seed, 2) % 51
     c = _entropy_word(seed, 3) % 501
     n = _entropy_word(seed, 4) % 500
