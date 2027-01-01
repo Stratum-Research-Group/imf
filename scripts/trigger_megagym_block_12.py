@@ -12,6 +12,7 @@ import os
 import sys
 import time
 import json
+import math
 import hashlib
 import subprocess
 from pathlib import Path
@@ -51,7 +52,7 @@ def run_block_12():
                 "family": "Euclidean-GCD-Lattices",
                 "problem": "Euclidean Algorithm & Subgroup Lattice Invariants",
                 "theorem": f"gcd_lat_b{BLOCK_ID}_{step_id}",
-                "statement": f"Nat.gcd ({val1}) ({val2}) = {4 if (val1 % 4 == 0 and val2 % 4 == 0) else 2}",
+                "statement": f"Nat.gcd ({val1}) ({val2}) = {math.gcd(val1, val2)}",
                 "stmt_hash": hashlib.sha256(f"{step_id}:{val1}:{val2}".encode()).hexdigest()[:16],
                 "axioms": None,
                 "axioms_count": None,
