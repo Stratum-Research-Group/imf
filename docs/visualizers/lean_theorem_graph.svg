@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="100%" height="100%" style="background:#030712; font-family:monospace;">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/></marker></defs>
 <text x="40" y="50" fill="#38bdf8" font-size="22" font-weight="bold">Lean 4 Mathematical Architecture: 67 Module Dependency DAG</text>
-<text x="40" y="80" fill="#9ca3af" font-size="14">No axioms beyond propext, Classical.choice, Quot.sound | 319 theorems/lemmas | Topological acyclic order</text>
+<text x="40" y="80" fill="#9ca3af" font-size="14">319 theorems/lemmas | 107 import edges | Topological acyclic order</text>
 <rect x="40" y="120" width="145" height="36" rx="6" fill="#111827" stroke="#1f2937" stroke-width="1.5"/>
 <text x="48" y="142" fill="#e5e7eb" font-size="11">BasicMatrixLemma</text>
 <rect x="200" y="120" width="145" height="36" rx="6" fill="#111827" stroke="#1f2937" stroke-width="1.5"/>

@@ -36,7 +36,7 @@ def generate_graph():
     svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="100%" height="100%" style="background:#030712; font-family:monospace;">']
     svg.append('<defs><marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/></marker></defs>')
     svg.append(f'<text x="40" y="50" fill="#38bdf8" font-size="22" font-weight="bold">Lean 4 Mathematical Architecture: {len(nodes)} Module Dependency DAG</text>')
-    svg.append(f'<text x="40" y="80" fill="#9ca3af" font-size="14">No axioms beyond propext, Classical.choice, Quot.sound | {theorem_count} theorems/lemmas | Topological acyclic order</text>')
+    svg.append(f'<text x="40" y="80" fill="#9ca3af" font-size="14">{theorem_count} theorems/lemmas | {len(edges)} import edges | Topological acyclic order</text>')
 
     # Grid layout of modules
     import math
