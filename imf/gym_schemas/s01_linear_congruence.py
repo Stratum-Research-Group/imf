@@ -70,11 +70,8 @@ def instantiate(step_idx: int, block_idx: int, fam_idx: int = 0) -> Dict[str, An
     w_a = _entropy_word(seed, 2)
     w_b = _entropy_word(seed, 3)
 
-    # One third of draws on small moduli m in [2, 12], two thirds in [13, 500]
-    if w_bucket % 3 == 0:
-        m = 2 + (w_m % 11)
-    else:
-        m = 13 + (w_m % 488)
+    # Uniform modulus m in [2, 500] (no 1/3 overweight on m <= 12)
+    m = 2 + (w_m % 499)
     a = 1 + (w_a % (m - 1))
     b = w_b % m
 
